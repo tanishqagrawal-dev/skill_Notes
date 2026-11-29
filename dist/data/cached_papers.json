@@ -8582,5 +8582,112 @@
       ]
     },
     "createdAt": "2026-11-29T18:25:54.253Z"
+  },
+  {
+    "id": 1795977209071,
+    "subjectId": "Cloud Computing",
+    "subjectName": "Cloud Computing",
+    "examType": "MST 1",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "MST 1 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Cloud Computing",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Define Infrastructure as a Service (IaaS) and provide one example.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "01",
+                  "po": "1",
+                  "pso": "1"
+                },
+                {
+                  "id": "ii",
+                  "text": "Differentiate between Public Cloud and Private Cloud deployment models, highlighting their primary use cases.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "01",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": {
+                "id": "iv",
+                "text": "Explain the three primary service models of Cloud Computing (IaaS, PaaS, SaaS). Provide a scenario for each where it would be the most suitable choice.",
+                "marks": "5",
+                "bl": "03",
+                "co": "02",
+                "po": "3",
+                "pso": "1"
+              },
+              "defaultQuestion": {
+                "id": "iii",
+                "text": "Discuss the five essential characteristics of Cloud Computing as defined by NIST. For each characteristic, provide a brief explanation.",
+                "marks": "5",
+                "bl": "02",
+                "co": "01",
+                "po": "2",
+                "pso": "1"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "2",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "What is a Hypervisor? Name two types of hypervisors.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "03",
+                  "po": "1",
+                  "pso": "2"
+                },
+                {
+                  "id": "ii",
+                  "text": "Differentiate between Type-1 (Bare-metal) and Type-2 (Hosted) Hypervisors, providing an advantage for each.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iv",
+                "text": "Compare and contrast Virtual Machines (VMs) and Containers, highlighting their differences in terms of isolation, resource utilization, and portability. Provide use cases where each would be preferred.",
+                "marks": "5",
+                "bl": "04",
+                "co": "04",
+                "po": "4",
+                "pso": "2"
+              },
+              "defaultQuestion": {
+                "id": "iii",
+                "text": "Explain the concept of Virtual Machine (VM) migration. Describe the different types of VM migration and their benefits in a cloud environment.",
+                "marks": "5",
+                "bl": "02",
+                "co": "03",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-11-29T18:33:29.071Z"
   }
 ]

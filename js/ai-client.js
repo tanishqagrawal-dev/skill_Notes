@@ -61,7 +61,8 @@ window.aiClient = {
 
         try {
             const user = (window.auth && window.auth.currentUser) || window.currentUser || JSON.parse(localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session') || '{}');
-            const isAdmin = user && (user.role === 'admin' || user.isAdmin || (user.email && (user.email.toLowerCase().includes('tanishq') || user.email.toLowerCase().includes('skilmatrix3'))));
+            const ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+            const isAdmin = user && (user.role === 'admin' || user.isAdmin || (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())));
 
             // Admins bypass usage limits completely
             if (!isAdmin && user && (user.uid || user.id)) {
