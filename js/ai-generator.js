@@ -331,44 +331,37 @@ window.AIGenerator = {
 
         let responseContent = null;
 
-        // These placeholders will be replaced by actual keys during `npm run build`
-        let geminiKey = "INJECT_GEMINI_API_KEY" && !"INJECT_GEMINI_API_KEY".includes("INJECT_") ? "INJECT_GEMINI_API_KEY".split("").reverse().join("") : "INJECT_GEMINI_API_KEY";
-        let groqKey = "INJECT_GROQ_API_KEY" && !"INJECT_GROQ_API_KEY".includes("INJECT_") ? "INJECT_GROQ_API_KEY".split("").reverse().join("") : "INJECT_GROQ_API_KEY";
+        // Injected frontend keys
+        let geminiKey = "INJECT_GEMINI_API_KEY" && !"INJECT_GEMINI_API_KEY".includes("INJECT_") ? "INJECT_GEMINI_API_KEY".split("").reverse().join("") : "";
+        let groqKey = "INJECT_GROQ_API_KEY" && !"INJECT_GROQ_API_KEY".includes("INJECT_") ? "INJECT_GROQ_API_KEY".split("").reverse().join("") : "";
         
-        let geminiKeys = [geminiKey];
-        let groqKeys = [groqKey];
-
-        // If running locally without build, attempt to fetch keys from the backend API or reuse window keys
-        if (geminiKey.includes("INJECT")) {
-            if (window.GEMINI_KEYS && window.GEMINI_KEYS.length > 0) {
-                geminiKeys = window.GEMINI_KEYS;
-            }
-            if (window.GROQ_KEYS && window.GROQ_KEYS.length > 0) {
-                groqKeys = window.GROQ_KEYS;
-            }
-
-            if (geminiKeys.some(k => k.includes("INJECT")) || geminiKeys.length === 0 || geminiKeys[0] === "INJECT_GEMINI_API_KEY") {
-                try {
-                    const apiKeysRes = await fetch('/api/get-ai-keys');
-                    if (apiKeysRes.ok) {
-                        const keysData = await apiKeysRes.json();
-                        if (keysData.gemini && keysData.gemini.length > 0) geminiKeys = keysData.gemini;
-                        if (keysData.groq && keysData.groq.length > 0) groqKeys = keysData.groq;
-                    }
-                } catch (e) {
-                    console.warn("Local API keys fetch failed.");
+        // Fetch server keys if needed
+        const backendUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+        if (!window.GEMINI_KEYS || !window.GROQ_KEYS) {
+            try {
+                const apiKeysRes = await fetch(`${backendUrl}/api/get-ai-keys`);
+                if (apiKeysRes.ok) {
+                    const keysData = await apiKeysRes.json();
+                    if (keysData.gemini && keysData.gemini.length > 0) window.GEMINI_KEYS = keysData.gemini;
+                    if (keysData.groq && keysData.groq.length > 0) window.GROQ_KEYS = keysData.groq;
                 }
-            }
+            } catch (e) { }
         }
 
-        // 1. Tier 1: Try Gemini
+        let geminiKeys = [...(window.GEMINI_KEYS || [])];
+        if (geminiKey && !geminiKeys.includes(geminiKey)) geminiKeys.push(geminiKey);
+
+        let groqKeys = [...(window.GROQ_KEYS || [])];
+        if (groqKey && !groqKeys.includes(groqKey)) groqKeys.push(groqKey);
+
+        // 1. Tier 1: Try Gemini (gemini-2.5-flash)
         for (let i = 0; i < geminiKeys.length; i++) {
             const key = geminiKeys[i];
             if (!key || key.includes("INJECT")) continue;
             
             try {
                 console.log(`✨ [Tier 1] Attempting Gemini API Generation (Key index: ${i})...`);
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`, {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -383,7 +376,7 @@ window.AIGenerator = {
             }
         }
 
-        // 2. Tier 2: Try Groq
+        // 2. Tier 2: Try Groq (openai/gpt-oss-120b)
         if (!responseContent) {
             for (let i = 0; i < groqKeys.length; i++) {
                 const key = groqKeys[i];
@@ -398,7 +391,7 @@ window.AIGenerator = {
                             "Content-Type": "application/json"
                         },
                         body: JSON.stringify({
-                            model: "llama-3.3-70b-versatile",
+                            model: "openai/gpt-oss-120b",
                             messages: [{ role: "user", content: prompt }],
                             response_format: { type: "json_object" }
                         })
@@ -597,32 +590,29 @@ window.AIGenerator = {
     },
 
     getSummary: async (subjectName, summaryType, syllabusText, unitNumber) => {
-        let geminiKey = "INJECT_GEMINI_API_KEY" && !"INJECT_GEMINI_API_KEY".includes("INJECT_") ? "INJECT_GEMINI_API_KEY".split("").reverse().join("") : "INJECT_GEMINI_API_KEY";
-        let groqKey = "INJECT_GROQ_API_KEY" && !"INJECT_GROQ_API_KEY".includes("INJECT_") ? "INJECT_GROQ_API_KEY".split("").reverse().join("") : "INJECT_GROQ_API_KEY";
+        let geminiKey = "INJECT_GEMINI_API_KEY" && !"INJECT_GEMINI_API_KEY".includes("INJECT_") ? "INJECT_GEMINI_API_KEY".split("").reverse().join("") : "";
+        let groqKey = "INJECT_GROQ_API_KEY" && !"INJECT_GROQ_API_KEY".includes("INJECT_") ? "INJECT_GROQ_API_KEY".split("").reverse().join("") : "";
         
-        let geminiKeys = [geminiKey];
-        let groqKeys = [groqKey];
-        
-        if (geminiKey.includes("INJECT")) {
-            if (window.GEMINI_KEYS && window.GEMINI_KEYS.length > 0) {
-                geminiKeys = window.GEMINI_KEYS;
-            }
-            if (window.GROQ_KEYS && window.GROQ_KEYS.length > 0) {
-                groqKeys = window.GROQ_KEYS;
-            }
-            if (geminiKeys.some(k => k.includes("INJECT")) || geminiKeys.length === 0 || geminiKeys[0] === "INJECT_GEMINI_API_KEY") {
-                try {
-                    const apiKeysRes = await fetch('/api/get-ai-keys');
-                    if (apiKeysRes.ok) {
-                        const keysData = await apiKeysRes.json();
-                        if (keysData.gemini && keysData.gemini.length > 0) geminiKeys = keysData.gemini;
-                        if (keysData.groq && keysData.groq.length > 0) groqKeys = keysData.groq;
-                    }
-                } catch (e) {
-                    console.warn("Local API keys fetch failed.");
+        // Fetch server keys dynamically from backend if not already present
+        const backendUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+        if (!window.GEMINI_KEYS || !window.GROQ_KEYS) {
+            try {
+                const apiKeysRes = await fetch(`${backendUrl}/api/get-ai-keys`);
+                if (apiKeysRes.ok) {
+                    const keysData = await apiKeysRes.json();
+                    if (keysData.gemini && keysData.gemini.length > 0) window.GEMINI_KEYS = keysData.gemini;
+                    if (keysData.groq && keysData.groq.length > 0) window.GROQ_KEYS = keysData.groq;
                 }
+            } catch (e) {
+                console.warn("Backend API keys fetch failed:", e.message);
             }
         }
+
+        let geminiKeys = [...(window.GEMINI_KEYS || [])];
+        if (geminiKey && !geminiKeys.includes(geminiKey)) geminiKeys.push(geminiKey);
+
+        let groqKeys = [...(window.GROQ_KEYS || [])];
+        if (groqKey && !groqKeys.includes(groqKey)) groqKeys.push(groqKey);
 
         let cleanSyllabus = "";
         if (summaryType === 'single-unit' && unitNumber) {
@@ -676,14 +666,14 @@ window.AIGenerator = {
 
         let responseContent = null;
 
-        // Tier 1: Try Gemini
+        // Tier 1: Try Gemini (gemini-2.5-flash)
         for (let i = 0; i < geminiKeys.length; i++) {
             const key = geminiKeys[i];
             if (!key || key.includes("INJECT")) continue;
             
             try {
                 console.log(`✨ [Summary] Attempting Gemini API (Key index: ${i})...`);
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`, {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -698,7 +688,7 @@ window.AIGenerator = {
             }
         }
 
-        // Tier 2: Try Groq
+        // Tier 2: Try Groq (openai/gpt-oss-120b)
         if (!responseContent) {
             for (let i = 0; i < groqKeys.length; i++) {
                 const key = groqKeys[i];
@@ -713,7 +703,7 @@ window.AIGenerator = {
                             "Content-Type": "application/json"
                         },
                         body: JSON.stringify({
-                            model: "llama-3.3-70b-versatile",
+                            model: "openai/gpt-oss-120b",
                             messages: [{ role: "user", content: prompt }]
                         })
                     });

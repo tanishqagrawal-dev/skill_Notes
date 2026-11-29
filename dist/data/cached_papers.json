@@ -8475,5 +8475,112 @@
       ]
     },
     "createdAt": "2026-11-29T08:54:04.110Z"
+  },
+  {
+    "id": 1795976754253,
+    "subjectId": "Cloud Computing",
+    "subjectName": "Cloud Computing",
+    "examType": "MST 2",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "MST 2 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Cloud Computing",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Define virtualization. Differentiate between Type-1 and Type-2 Hypervisors with a suitable example for each.",
+                  "marks": "2",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "1",
+                  "pso": "2"
+                },
+                {
+                  "id": "ii",
+                  "text": "Explain the concept of Virtual Private Cloud (VPC) and list its key components.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iii",
+                "text": "Discuss the advantages and disadvantages of using containers (e.g., Docker) compared to Virtual Machines in a cloud environment.",
+                "marks": "5",
+                "bl": "04",
+                "co": "03",
+                "po": "2",
+                "pso": "2"
+              },
+              "alternativeOrQuestion": {
+                "id": "iv",
+                "text": "Elaborate on different types of storage services available in cloud computing, providing examples for each type and describing their typical use cases.",
+                "marks": "5",
+                "bl": "02",
+                "co": "03",
+                "po": "1",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "2",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "What is Identity and Access Management (IAM) in cloud computing, and why is it crucial?",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "04",
+                  "po": "1",
+                  "pso": "3"
+                },
+                {
+                  "id": "ii",
+                  "text": "Explain the Shared Responsibility Model in cloud security, providing examples of responsibilities for both the cloud provider and the customer.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "04",
+                  "po": "2",
+                  "pso": "3"
+                }
+              ],
+              "orQuestion": {
+                "id": "iii",
+                "text": "Discuss common security challenges and threats specific to cloud computing environments, elaborating on how they differ from traditional on-premise setups.",
+                "marks": "5",
+                "bl": "04",
+                "co": "04",
+                "po": "2",
+                "pso": "3"
+              },
+              "alternativeOrQuestion": {
+                "id": "iv",
+                "text": "Describe the importance of compliance and governance in cloud deployments. Cite two relevant industry regulations or standards and explain their impact.",
+                "marks": "5",
+                "bl": "02",
+                "co": "04",
+                "po": "6",
+                "pso": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-11-29T18:25:54.253Z"
   }
 ]

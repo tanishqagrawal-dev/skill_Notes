@@ -7,12 +7,102 @@ import { initGlobalAnalytics } from './analytics.js?v=6.0';
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
 
+// ── DYNAMIC ASSET LAZY-LOADER (PERFORMANCE OPTIMIZATION PHASE 2) ──
+window.loadResource = (function() {
+    const loaded = new Map();
+    return function(url, type = 'script') {
+        const cleanUrl = url.split('?')[0];
+        if (loaded.has(cleanUrl)) return loaded.get(cleanUrl);
+        const promise = new Promise((resolve, reject) => {
+            if (type === 'script') {
+                const existing = document.querySelector(`script[src*="${cleanUrl}"]`);
+                if (existing) {
+                    if (existing.dataset.loaded === 'true' || document.readyState === 'complete') {
+                        existing.dataset.loaded = 'true';
+                        return resolve();
+                    }
+                    existing.addEventListener('load', () => {
+                        existing.dataset.loaded = 'true';
+                        resolve();
+                    });
+                    existing.addEventListener('error', (err) => reject(err));
+                    setTimeout(() => resolve(), 800); // Safety fallback so promise never hangs
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = url;
+                script.async = true;
+                script.onload = () => {
+                    script.dataset.loaded = 'true';
+                    resolve();
+                };
+                script.onerror = (err) => reject(err);
+                document.head.appendChild(script);
+            } else if (type === 'style') {
+                const existing = document.querySelector(`link[href*="${cleanUrl}"]`);
+                if (existing) return resolve();
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = url;
+                link.onload = () => resolve();
+                link.onerror = (err) => reject(err);
+                document.head.appendChild(link);
+            }
+        });
+        loaded.set(cleanUrl, promise);
+        return promise;
+    };
+})();
+
+window.loadChartJs = function() {
+    if (window.Chart) return Promise.resolve();
+    return window.loadResource('https://cdn.jsdelivr.net/npm/chart.js', 'script');
+};
+
+window.loadHtml2Pdf = function() {
+    if (window.html2pdf) return Promise.resolve();
+    return window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', 'script');
+};
+
+window.loadQrCodeStyling = function() {
+    if (window.QRCodeStyling) return Promise.resolve();
+    return window.loadResource('https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js', 'script');
+};
+
+window.loadCodeMirror = function() {
+    if (window.CodeMirror) return Promise.resolve();
+    return Promise.all([
+        window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css', 'style'),
+        window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css', 'style'),
+        window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js', 'script')
+    ]).then(() => {
+        return Promise.all([
+            window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js', 'script'),
+            window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js', 'script'),
+            window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js', 'script')
+        ]);
+    });
+};
+
+window.loadKaTeX = function() {
+    if (typeof window.renderMathInElement === 'function') return Promise.resolve();
+    return Promise.all([
+        window.loadResource('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css', 'style'),
+        window.loadResource('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js', 'script')
+    ]).then(() => {
+        return window.loadResource('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js', 'script');
+    });
+};
+
 window.openCodingArena = async function(container) {
     const mainContent = container || document.getElementById('tab-content');
     if (mainContent) {
         mainContent.innerHTML = window.caLoadingHTML;
-        // Smooth intentional delay to display the aerodynamic turbine loading animation
-        await new Promise(r => setTimeout(r, 850));
+        // Smooth intentional delay to display the aerodynamic turbine loading animation while lazy-loading CodeMirror
+        await Promise.all([
+            window.loadCodeMirror ? window.loadCodeMirror() : Promise.resolve(),
+            new Promise(r => setTimeout(r, 850))
+        ]);
         const html = await renderCodingArena();
         mainContent.innerHTML = html;
         if (typeof window.initCodingArenaListeners === 'function') {
@@ -2217,6 +2307,7 @@ function renderTabContent(tabId) {
                 contentArea.innerHTML = `<p>Loading NeuroSprint Pro...</p>`;
             }
         } else if (tabId === 'cgpa-analyzer') {
+            if (window.loadChartJs) window.loadChartJs();
             if (window.renderCGPAAnalyzer) {
                 contentArea.innerHTML = window.renderCGPAAnalyzer();
                 if (window.initCGPAAnalyzer) window.initCGPAAnalyzer();
@@ -2224,12 +2315,14 @@ function renderTabContent(tabId) {
                 contentArea.innerHTML = `<p>Loading CGPA Analyzer...</p>`;
             }
         } else if (tabId === 'attendance' || tabId === 'attendance-pro') {
+            if (window.loadChartJs) window.loadChartJs();
             if (window.AttendancePro) {
                 contentArea.innerHTML = window.AttendancePro.render();
             } else {
                 contentArea.innerHTML = `<p>Loading Attendance Pro...</p>`;
             }
         } else if (tabId === 'profile') {
+            if (window.loadChartJs) window.loadChartJs();
             if (window.profileManager) {
                 contentArea.innerHTML = window.profileManager.render();
                 if (window.profileManager.userData) {
@@ -2249,6 +2342,7 @@ function renderTabContent(tabId) {
                 `;
             }
         } else if (tabId === 'qr-generator') {
+            if (window.loadQrCodeStyling) window.loadQrCodeStyling();
             if (window.renderQrGenerator) {
                 contentArea.innerHTML = window.renderQrGenerator();
                 if (window.initQrGenerator) window.initQrGenerator();
@@ -3981,6 +4075,9 @@ function renderTimetableCards() {
 
 
 function renderAITools() {
+    // Pre-warm KaTeX so math renders instantaneously in AI Coach
+    if (window.loadKaTeX) window.loadKaTeX();
+
     // Real-time Backend Sync: Automatically lock/unlock AI coach based on real database status
     setTimeout(async () => {
         try {
@@ -4821,6 +4918,9 @@ window.handleAIChatSubmit = async function(e) {
     `;
     historyBox.scrollTop = historyBox.scrollHeight;
 
+    // Concurrently pre-warm KaTeX while AI request is in-flight
+    if (window.loadKaTeX) window.loadKaTeX();
+
     try {
         let answer = "I'm sorry, my API is currently disconnected. Please check `ai-client.js` configuration.";
         if (window.aiClient && typeof window.aiClient.askDoubt === 'function') {
@@ -4863,18 +4963,32 @@ window.handleAIChatSubmit = async function(e) {
             </div>
         `);
         
-        if (window.renderMathInElement) {
-            try {
-                renderMathInElement(document.getElementById(msgId), {
-                    delimiters: [
-                        {left: '$$', right: '$$', display: true},
-                        {left: '$', right: '$', display: false},
-                        {left: '\\(', right: '\\)', display: false},
-                        {left: '\\[', right: '\\]', display: true}
-                    ],
-                    throwOnError: false
-                });
-            } catch(e) {}
+        const renderMath = () => {
+            const targetEl = document.getElementById(msgId);
+            if (!targetEl) return;
+            const renderFn = window.renderMathInElement || (window.katex && window.katex.renderMathInElement);
+            if (typeof renderFn === 'function') {
+                try {
+                    renderFn(targetEl, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false},
+                            {left: '\\[', right: '\\]', display: true}
+                        ],
+                        throwOnError: false
+                    });
+                } catch(e) {
+                    console.debug("KaTeX parse warning:", e);
+                }
+            }
+        };
+
+        const hasRenderMath = typeof window.renderMathInElement === 'function' || (window.katex && typeof window.katex.renderMathInElement === 'function');
+        if (hasRenderMath) {
+            renderMath();
+        } else if (window.loadKaTeX) {
+            window.loadKaTeX().then(renderMath).catch(() => {});
         }
     } catch (err) {
         document.getElementById(loaderId).remove();
@@ -5454,7 +5568,10 @@ window.openCodingArena = async (container) => {
     const contentArea = container || document.getElementById('tab-content');
     if (!contentArea) return;
     contentArea.innerHTML = window.caLoadingHTML;
-    await new Promise(r => setTimeout(r, 850));
+    await Promise.all([
+        window.loadCodeMirror ? window.loadCodeMirror() : Promise.resolve(),
+        new Promise(r => setTimeout(r, 850))
+    ]);
     const html = await renderCodingArena();
     contentArea.innerHTML = html;
     if (typeof window.initCodingArenaListeners === 'function') {
