@@ -131,6 +131,38 @@ window.copyShareLink = async function (btnElement) {
         return;
     }
 
+    const shareUrl = window.RoutingSystem.getShareableURL(state);
+    
+    // Build human-friendly title and minimal description for WhatsApp & social sharing
+    let shareTitle = 'SKiL MATRiX Notes';
+    let shareText = 'Study notes and academic resources.';
+
+    if (state.subject && state.college) {
+        shareTitle = `${state.subject.name} | ${state.college.name}`;
+        shareText = `Study notes, PYQs & resources for ${state.subject.name}.`;
+    } else if (state.branch && state.college) {
+        const brName = state.branch.name || state.branch.id?.toUpperCase();
+        shareTitle = `${brName} | ${state.college.name}`;
+        shareText = `Study notes & resources for ${brName}.`;
+    } else if (state.college) {
+        shareTitle = `${state.college.name} | SKiL MATRiX Notes`;
+        shareText = `Free study notes & resources for ${state.college.name}.`;
+    }
+
+    // Try native share (e.g. mobile WhatsApp)
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: shareTitle,
+                text: shareText,
+                url: shareUrl
+            });
+            return;
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+        }
+    }
+
     const success = await window.RoutingSystem.copyShareLink(state);
     if (success && btn) {
         const originalText = btn.innerHTML;
@@ -139,6 +171,8 @@ window.copyShareLink = async function (btnElement) {
         btn.innerHTML = '✅ Link Copied!';
         btn.style.background = 'rgba(0, 255, 127, 0.2)';
         
+        if (typeof showToast === 'function') showToast("Link copied to clipboard!", "success");
+
         setTimeout(() => {
             btn.innerHTML = originalText;
             btn.style.background = originalBg;
@@ -185,7 +219,7 @@ window.shareResource = function (id) {
     
     const displayTitle = noteTitle || 'Study Resource';
     const shareTitle = `${displayTitle} | SKiL MATRiX Notes`;
-    const shareText = `Check out "${displayTitle}" on SKiL MATRiX!`;
+    const shareText = `Study notes: ${displayTitle}`;
 
     if (navigator.share) {
         navigator.share({

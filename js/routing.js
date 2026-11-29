@@ -362,11 +362,20 @@ export const RoutingSystem = {
                 window.history.replaceState(state, '', targetPath);
             }
             
+            let metaTitle = `${state.college?.name || 'College'} | SKiL MATRiX Notes`;
+            let metaDesc = `Free study notes, PYQs & resources for ${state.college?.name || 'College'}.`;
+            if (subjectObj && subjectObj.name) {
+                metaTitle = `${subjectObj.name} | ${state.college?.name || 'College'}`;
+                metaDesc = `Study notes, PYQs & resources for ${subjectObj.name}.`;
+            } else if (state.branch && state.branch.name) {
+                metaTitle = `${state.branch.name} | ${state.college?.name || 'College'}`;
+                metaDesc = `Study notes & resources for ${state.branch.name}.`;
+            }
+            document.title = metaTitle;
+            this.updateMetaTags(metaTitle, metaDesc, targetPath);
+
             if (typeof window.trackSPAView === 'function') {
-                const title = (subjectObj && subjectObj.name) 
-                    ? `${subjectObj.name} Notes | SKiL MATRiX` 
-                    : `${state.college.name || 'College'} Notes | SKiL MATRiX`;
-                window.trackSPAView(targetPath, title);
+                window.trackSPAView(targetPath, metaTitle);
             }
         }
     },
@@ -383,6 +392,21 @@ export const RoutingSystem = {
         const college = this.matchCollege(route.college, colleges) || colleges.find(c => c.id === route.college);
         
         if (!college) return null;
+
+        // Sync page title and social meta tags
+        let initTitle = `${college.name} | SKiL MATRiX Notes`;
+        let initDesc = `Free study notes, PYQs & resources for ${college.name}.`;
+        if (route.subject) {
+            const formattedSub = route.subject.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            initTitle = `${formattedSub} | ${college.name}`;
+            initDesc = `Study notes, PYQs & resources for ${formattedSub}.`;
+        } else if (route.branch) {
+            const formattedBr = route.branch.toUpperCase();
+            initTitle = `${formattedBr} | ${college.name}`;
+            initDesc = `Study notes & resources for ${formattedBr}.`;
+        }
+        document.title = initTitle;
+        this.updateMetaTags(initTitle, initDesc, window.location.pathname);
 
         stateApplier('college', { id: college.id, name: college.name });
 
@@ -493,6 +517,28 @@ export const RoutingSystem = {
         const origin = isLocal ? window.location.origin : 'https://skilmatrix.site';
         const cleanPath = this.generateCanonicalPath(state);
         return origin + cleanPath;
+    },
+
+    /**
+     * Updates Open Graph and Twitter meta tags in DOM for WhatsApp and web previews.
+     */
+    updateMetaTags(title, desc, path) {
+        if (typeof document === 'undefined') return;
+        const setMeta = (attr, val, content) => {
+            let el = document.querySelector(`meta[${attr}="${val}"]`);
+            if (!el) {
+                el = document.createElement('meta');
+                el.setAttribute(attr, val);
+                document.head.appendChild(el);
+            }
+            el.setAttribute('content', content);
+        };
+        setMeta('name', 'description', desc);
+        setMeta('property', 'og:title', title);
+        setMeta('property', 'og:description', desc);
+        setMeta('property', 'og:url', `https://skilmatrix.site${path}`);
+        setMeta('name', 'twitter:title', title);
+        setMeta('name', 'twitter:description', desc);
     },
 
     /**

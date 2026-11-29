@@ -66,7 +66,8 @@ https://skillnotes.netlify.app/* https://skilmatrix.site/:splat 301!
 /pages/*               /pages/:splat.html       200
 
 # 5. Dynamic WhatsApp Share Proxy
-/share/*  https://skil-matrix-server.onrender.com/api/share/:splat  200
+/share/*        https://skil-matrix-server.onrender.com/api/share/:splat        200
+/share-clean/*  https://skil-matrix-server.onrender.com/api/share-clean/:splat  200
 
 # 6. Clean URL specific pages
 /subscription          https://skil-matrix-server.onrender.com/api/subscription-seo    200

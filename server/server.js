@@ -1013,8 +1013,8 @@ const serveSubscriptionSeo = (req, res) => {
         const templatePath = path.join(__dirname, '../pages/dashboard.html');
         let template = fs.readFileSync(templatePath, 'utf8');
         
-        const title = "SKiL MATRiX Subscription Plans | Unlock Premium Features";
-        const description = "Choose the perfect plan to elevate your studies. Unlock exclusive CodeTantra lab solutions, unlimited AI Model Papers, an ad-free 24/7 AI Coach, and deep analytics.";
+        const title = "Subscription Plans | SKiL MATRiX";
+        const description = "Unlock exclusive CodeTantra solutions, AI Model Papers & ad-free AI Coach.";
         const image = "https://skilmatrix.site/assets/plan_subscription_compressed.jpg?v=3";
         
         let finalHtml = template
@@ -1029,6 +1029,141 @@ const serveSubscriptionSeo = (req, res) => {
         res.send(finalHtml);
     } catch (e) {
         console.error("Subscription SEO endpoint error:", e);
+        res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
+    }
+};
+
+app.get(['/api/subscription-seo', '/subscription'], serveSubscriptionSeo);
+
+// Dynamic Open Graph titles and minimal descriptions for College, Branch & Subject deep-links
+const COLLEGE_DISPLAY_NAMES = {
+    'medicaps': 'Medi-Caps University',
+    'medicaps-university': 'Medi-Caps University',
+    'lnct': 'LNCT College Bhopal',
+    'lnct-college-bhopal': 'LNCT College Bhopal',
+    'cdgi': 'CDGI University',
+    'cdgi-university': 'CDGI University',
+    'ips': 'IPS Academy',
+    'ips-academy': 'IPS Academy'
+};
+
+const BRANCH_DISPLAY_NAMES = {
+    'cse': 'Computer Science & Engineering',
+    'csbs': 'CSBS',
+    'advanced-ai-ibm': 'ADVANCED AI-IBM',
+    'aiml': 'AI & Machine Learning',
+    'it': 'Information Technology',
+    'ec': 'Electronics & Communication',
+    'ece': 'Electronics & Communication',
+    'me': 'Mechanical Engineering',
+    'mech': 'Mechanical Engineering',
+    'ce': 'Civil Engineering',
+    'civil': 'Civil Engineering'
+};
+
+function formatSlugToTitle(slug) {
+    if (!slug) return '';
+    const ACRONYMS = new Set(['AI', 'ML', 'IBM', 'CSE', 'CSBS', 'IT', 'ECE', 'EE', 'ME', 'DBMS', 'OS', 'CN', 'TOC', 'ADA', 'OOP', 'PYQ', 'PYQS']);
+    return slug.split('-').map(word => {
+        const upper = word.toUpperCase();
+        if (ACRONYMS.has(upper)) return upper;
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    }).join(' ');
+}
+
+const serveDynamicDashboard = (req, res, next) => {
+    try {
+        const reserved = [
+            'assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 
+            'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 
+            'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt', 
+            'sitemap.xml', 'ads.txt'
+        ];
+        
+        // Ignore static asset requests, file extensions, or reserved endpoints
+        if (/\.[a-zA-Z0-9]+$/.test(req.path)) {
+            return next();
+        }
+        
+        let pathParts = req.path.split('/').filter(Boolean).map(p => p.toLowerCase());
+        if (pathParts[0] === 'share-clean' || (pathParts[0] === 'api' && pathParts[1] === 'share-clean')) {
+            pathParts = pathParts.slice(pathParts[0] === 'api' ? 2 : 1);
+        }
+
+        if (pathParts.some(part => reserved.includes(part))) {
+            return next();
+        }
+
+        const collegeSlug = pathParts[0];
+        const secondSlug = pathParts[1];
+        const thirdSlug = pathParts[2];
+
+        if (!collegeSlug) return next();
+
+        const collegeName = COLLEGE_DISPLAY_NAMES[collegeSlug] || formatSlugToTitle(collegeSlug);
+
+        let branchName = '';
+        let subjectName = '';
+
+        if (thirdSlug && secondSlug) {
+            // 3-level route: /college/branch/subject
+            branchName = BRANCH_DISPLAY_NAMES[secondSlug] || formatSlugToTitle(secondSlug);
+            subjectName = formatSlugToTitle(thirdSlug);
+        } else if (secondSlug) {
+            // 2-level route: could be /college/branch or /college/subject
+            if (BRANCH_DISPLAY_NAMES[secondSlug] || ['cse', 'csbs', 'advanced-ai-ibm', 'aiml', 'it', 'me', 'ce', 'civil', 'mech', 'ec', 'ece'].includes(secondSlug)) {
+                branchName = BRANCH_DISPLAY_NAMES[secondSlug] || formatSlugToTitle(secondSlug);
+            } else {
+                subjectName = formatSlugToTitle(secondSlug);
+            }
+        }
+
+        let title = `${collegeName} | SKiL MATRiX Notes`;
+        let description = `Free study notes, PYQs & resources for ${collegeName}.`;
+
+        if (subjectName) {
+            title = `${subjectName} | ${collegeName}`;
+            description = `Study notes, PYQs & resources for ${subjectName}.`;
+        } else if (branchName) {
+            title = `${branchName} | ${collegeName}`;
+            description = `Study notes, syllabus & PYQs for ${branchName}.`;
+        }
+
+        const distDashPath = path.join(__dirname, '../dist/pages/dashboard.html');
+        const srcDashPath = path.join(__dirname, '../pages/dashboard.html');
+        const templatePath = fs.existsSync(distDashPath) ? distDashPath : srcDashPath;
+        let template = fs.readFileSync(templatePath, 'utf8');
+
+        const canonicalUrl = `https://skilmatrix.site${req.path}`;
+        const ogImage = 'https://skilmatrix.site/assets/og-banner.png?v=2';
+
+        // Clean existing tags
+        template = template.replace(/<title>.*?<\/title>/gi, `<title>${title}</title>`);
+        template = template.replace(/<meta\s+(property|name)=["'](og:|twitter:)[^"']*["']\s+content=["'][^"']*["']\s*\/?>/gi, '');
+        template = template.replace(/<meta\s+content=["'][^"']*["']\s+(property|name)=["'](og:|twitter:)[^"']*["']\s*\/?>/gi, '');
+        template = template.replace(/<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?>/gi, '');
+
+        const injection = `
+    <!-- Dynamic WhatsApp & Social Preview Meta Tags -->
+    <meta name="description" content="${description}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SKiL MATRiX Notes" />
+    <meta property="og:url" content="${canonicalUrl}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:image" content="${ogImage}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${ogImage}" />`;
+
+        const finalHtml = template.replace('</head>', `${injection}\n</head>`);
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+        res.send(finalHtml);
+    } catch (e) {
+        console.error("serveDynamicDashboard error:", e);
         res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
     }
 };
@@ -1062,30 +1197,13 @@ app.use(['/:p1/data', '/:p1/:p2/data', '/:p1/:p2/:p3/data', '/:p1/:p2/:p3/:p4/da
 // Serve Static Files (The Frontend)
 app.use(express.static(path.join(__dirname, '../'), { extensions: ['html'] }));
 
-// Clean URLs for College, Branch, and Subject deep-links (e.g. /medicaps-university, /medicaps-university/csbs, or /medicaps-university/csbs/software-engineering)
+// Clean URLs and WhatsApp/Social Preview Proxies for College, Branch, and Subject deep-links
 app.get([
     '/:college', '/:college/', 
     '/:college/:branch', '/:college/:branch/', 
-    '/:college/:branch/:subject', '/:college/:branch/:subject/'
-], (req, res, next) => {
-    const reserved = [
-        'assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 
-        'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 
-        'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt', 
-        'sitemap.xml', 'ads.txt'
-    ];
-    
-    // Ignore static asset requests, file extensions, or reserved endpoints
-    if (/\.[a-zA-Z0-9]+$/.test(req.path)) {
-        return next();
-    }
-    const pathParts = req.path.split('/').filter(Boolean).map(p => p.toLowerCase());
-    if (pathParts.some(part => reserved.includes(part))) {
-        return next();
-    }
-    
-    res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
-});
+    '/:college/:branch/:subject', '/:college/:branch/:subject/',
+    '/api/share-clean/*', '/share-clean/*'
+], serveDynamicDashboard);
 
 // Save generated paper to local cache
 app.post('/api/save-paper', (req, res) => {
