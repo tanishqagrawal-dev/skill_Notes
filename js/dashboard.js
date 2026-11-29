@@ -1,4 +1,4 @@
-window.getViewerUrl = function(url, title, id) { if (id) return '../pages/view?id=' + id; if (!url) return '#'; try { return '../pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
+window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
 import { globalNotes } from "../data/globalNotes.js?v=6.0";
 import { renderCodingArena } from './coding-arena.js?v=2.0';
 import { RoutingSystem } from "./routing.js?v=6.0";
@@ -5275,7 +5275,7 @@ async function fetchAndPopulateLiveStats() {
         if (liveTopNoteEl && topNoteData && topNoteData[0]) {
             const note = topNoteData[0];
             const truncatedTitle = note.title.length > 20 ? note.title.substring(0, 18) + '...' : note.title;
-            const noteUrl = `../pages/view?id=${note.id}`;
+            const noteUrl = `/pages/view?id=${note.id}`;
             liveTopNoteEl.innerHTML = `Top note: <span style="color: var(--text-dim); font-weight: 400;">"${truncatedTitle}" (${note.views || 0} views)</span> 
             <a href="${noteUrl}" target="_blank" class="btn-live-view" style="
                 display: inline-flex;

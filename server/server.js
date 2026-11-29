@@ -997,6 +997,16 @@ app.get('/api/share/:id', serveDynamicView);
 app.get('/share/:id', serveDynamicView);
 app.get(['/pages/view', '/pages/view.html'], serveDynamicView);
 
+// Redirect any accidentally nested /pages/view (e.g. from relative links) directly to /pages/view
+app.get([
+    '/:p1/pages/view', '/:p1/pages/view.html',
+    '/:p1/:p2/pages/view', '/:p1/:p2/pages/view.html',
+    '/:p1/:p2/:p3/pages/view', '/:p1/:p2/:p3/pages/view.html'
+], (req, res) => {
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    res.redirect(301, `/pages/view${qs}`);
+});
+
 // --- DYNAMIC SUBSCRIPTION SEO PROXY ---
 const serveSubscriptionSeo = (req, res) => {
     try {

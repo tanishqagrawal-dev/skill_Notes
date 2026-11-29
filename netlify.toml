@@ -110,6 +110,42 @@
   to = "/data/:splat"
   status = 200
 
+# View Page Rewrites
+[[redirects]]
+  from = "/*/*/*/pages/view"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/pages/view.html"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/pages/view"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/pages/view.html"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/pages/view"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/pages/view.html"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/pages/view"
+  to = "/pages/view.html"
+  status = 200
+
 # App Routing
 [[redirects]]
   from = "/pages/dashboard/*"

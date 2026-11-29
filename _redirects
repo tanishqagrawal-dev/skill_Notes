@@ -31,10 +31,18 @@ https://skillnotes.netlify.app/* https://skilmatrix.site/:splat 301!
 /*/data/*                  /data/:splat             200
 
 # 2. Support sub-path routing for JS-driven pages (200)
-/pages/dashboard/*     /pages/dashboard.html    200
-/pages/auth/*          /pages/auth.html         200
-/dashboard             /pages/dashboard.html    200
-/notes                 /pages/dashboard.html    200
+/*/*/*/pages/view        /pages/view.html         200
+/*/*/*/pages/view.html   /pages/view.html         200
+/*/*/pages/view          /pages/view.html         200
+/*/*/pages/view.html     /pages/view.html         200
+/*/pages/view            /pages/view.html         200
+/*/pages/view.html       /pages/view.html         200
+/pages/view              /pages/view.html         200
+/pages/view.html         /pages/view.html         200
+/pages/dashboard/*       /pages/dashboard.html    200
+/pages/auth/*            /pages/auth.html         200
+/dashboard               /pages/dashboard.html    200
+/notes                   /pages/dashboard.html    200
 
 # 3. Clean University, Branch & Subject Routes
 /medicaps-university       /pages/dashboard.html    200

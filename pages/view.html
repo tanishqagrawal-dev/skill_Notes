@@ -29,7 +29,7 @@
             }
         } catch (e) {}
     </script>
-    <link rel="shortcut icon" href="../assets/logo_transparent.png" type="image/png">
+    <link rel="shortcut icon" href="/assets/logo_transparent.png" type="image/png">
 
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-KSCJTPP875"></script>
@@ -552,8 +552,8 @@
     <!-- Top Bar Navigation -->
     <header class="viewer-header">
         <div class="header-left">
-            <a href="../index.html">
-                <img src="../assets/logo.jpg" alt="Logo" class="brand-logo">
+            <a href="/">
+                <img src="/assets/logo.jpg" alt="Logo" class="brand-logo">
             </a>
             <div class="note-info">
                 <h1 class="note-title" id="ui-title">Loading...</h1>
@@ -609,8 +609,8 @@
     </div>
 
     <script type="module">
-        import { supabase } from '../js/supabase-config.js?v=6.0';
-        import { globalNotes } from '../data/globalNotes.js?v=6.0';
+        import { supabase } from '/js/supabase-config.js?v=6.0';
+        import { globalNotes } from '/data/globalNotes.js?v=6.0';
 
         // Configure PDF.js worker
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js';
