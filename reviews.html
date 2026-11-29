@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                var script = document.createElement('script');
+                script.async = true;
+                script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8465813445488249';
+                script.crossOrigin = 'anonymous';
+                document.head.appendChild(script);
+            }, 1000);
+        });
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KSCJTPP875"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-KSCJTPP875', {
+            page_title: 'Home | SKiL MATRiX',
+            page_path: window.location.pathname
+        });
+
+        window.trackSPAView = function(path, title) {
+            const pageTitle = title || document.title;
+            const pagePath = path || (window.location.pathname + window.location.search + window.location.hash);
+            if (typeof gtag === 'function') {
+                gtag('event', 'page_view', {
+                    page_title: pageTitle,
+                    page_location: window.location.origin + pagePath,
+                    page_path: pagePath
+                });
+            }
+        };
+    </script>
+    <link rel="shortcut icon" href="assets/logo_transparent.png?v=7.0" type="image/png">
+    <title>Student Reviews & Ratings | SKiL MATRiX</title>
+    <meta name="description" content="Read real feedback and reviews from engineering students on study notes, PYQs, and semester prep on SKiL MATRiX." />
+
+    <!-- ═══ Open Graph (WhatsApp / Telegram / LinkedIn / Facebook) ═══ -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://skilmatrix.site/reviews" />
+    <meta property="og:site_name" content="SKiL MATRiX Notes" />
+    <meta property="og:title" content="Student Reviews & Ratings | SKiL MATRiX" />
+    <meta property="og:description" content="Read real feedback and reviews from engineering students on study notes, PYQs, and semester prep on SKiL MATRiX." />
+    <meta property="og:image" content="https://skilmatrix.site/assets/og-banner.png?v=4" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SKiL MATRiX Notes – Your Smartest Academic Companion" />
+
+    <!-- ═══ Twitter / X Card ═══ -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Student Reviews & Ratings | SKiL MATRiX" />
+    <meta name="twitter:description" content="Read real feedback and reviews from engineering students on study notes, PYQs, and semester prep on SKiL MATRiX." />
+    <meta name="twitter:image" content="https://skilmatrix.site/assets/og-banner.png?v=4" />
+
+    <meta name="robots" content="index, follow">
+    
+    <!-- ═══ Structured Data for Google Sitelinks & SEO ═══ -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "SKiL MATRiX",
+      "alternateName": ["Skil Matrix", "skilmatrix", "Skill Matrix"],
+      "url": "https://skilmatrix.site/"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "SKiL MATRiX",
+      "url": "https://skilmatrix.site/",
+      "logo": "https://skilmatrix.site/assets/logo_transparent.png"
+    }
+    </script>
+
+    <meta name="keywords" content="SKiL MATRiX, Skil Matrix, skilmatrix, medicaps university notes, medicaps notes, engineering notes, CSE notes, study notes platform, free college notes, PYQs, previous year question papers, AI doubt solver, model papers for students, BTech notes, RGPV notes">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://www.googletagmanager.com">
+    
+    <!-- Preloads for LCP -->
+    <link rel="preload" as="image" href="assets/students_hero.png">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&family=Poppins:wght@600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/main.css?v=11.0">
+    <link rel="stylesheet" href="css/reviews.css?v=6.0">
+    <link rel="stylesheet" href="css/lockOverlay.css?v=6.0">
+    <link rel="stylesheet" href="css/assistant-widget.css?v=3.5">
+
+    <!-- Trending Notes Showcase Styles -->
+    <style>
+        .premium-note-card {
+            background: rgba(13, 17, 23, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 240px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+        .premium-note-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(800px circle at var(--x, 0px) var(--y, 0px), rgba(99, 102, 241, 0.15), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .premium-note-card:hover::before {
+            opacity: 1;
+        }
+        .premium-note-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.15);
+        }
+        .premium-rank-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .rank-gold {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.15), rgba(202, 138, 4, 0.25));
+            color: #facc15;
+            border: 1px solid rgba(234, 179, 8, 0.4);
+        }
+        .rank-silver {
+            background: linear-gradient(135deg, rgba(148, 163, 184, 0.15), rgba(100, 116, 139, 0.25));
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+        }
+        .rank-bronze {
+            background: linear-gradient(135deg, rgba(180, 83, 9, 0.15), rgba(146, 64, 14, 0.25));
+            color: #fb923c;
+            border: 1px solid rgba(180, 83, 9, 0.4);
+        }
+        .rank-regular {
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .trending-notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .note-preview-wrapper {
+            height: 140px;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .premium-note-card:hover .note-preview-wrapper {
+            border-color: rgba(99, 102, 241, 0.3);
+            background: rgba(0, 0, 0, 0.6);
+            transform: scale(1.02);
+        }
+        .extra-note-card {
+            display: none !important;
+        }
+        .btn-see-more-premium {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+            padding: 10px 24px;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+        .btn-see-more-premium:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.2);
+            transform: translateY(-2px);
+        }
+        @media (max-width: 768px) {
+            .trending-notes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                gap: 1rem;
+            }
+            .premium-note-card {
+                padding: 1rem !important;
+            }
+            .note-preview-wrapper {
+                height: 110px !important;
+            }
+            .note-preview-wrapper i {
+                font-size: 1.8rem !important;
+            }
+            .premium-note-card h3 {
+                font-size: 0.95rem !important;
+                height: 2.5rem !important;
+                margin-bottom: 0.4rem !important;
+            }
+        }
+    </style>
+
+    <!-- Libraries -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" defer></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js" defer></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <!-- Payment Integration -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+    <script src="js/payment.js" defer></script>
+    <script>
+    // Dynamically update pricing from backend on page load
+    (async function loadDynamicPricing() {
+        try {
+            const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+            const res = await fetch(`${apiUrl}/api/pricing-config`);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data.success || !data.config) return;
+            const plans = data.config.plans;
+
+            // Update CodeTantra price display
+            const ctEl = document.getElementById('price-codetantra');
+            if (ctEl && plans.codetantra_1mo && plans.codetantra_6mo) {
+                ctEl.innerHTML = `&#8377;${plans.codetantra_1mo.amount/100} <span>/ 1mo</span>
+                    <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or &#8377;${plans.codetantra_6mo.amount/100} / 6mo</div>`;
+            }
+
+            // Update Premium Scholar price display
+            const proEl = document.getElementById('price-pro');
+            if (proEl && plans.pro_1mo && plans.pro_6mo) {
+                proEl.innerHTML = `&#8377;${plans.pro_1mo.amount/100} <span>/ 1mo</span>
+                    <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or &#8377;${plans.pro_6mo.amount/100} / 6mo</div>`;
+            }
+        } catch(e) {
+            // Silently fail — hardcoded prices will display
+        }
+    })();
+    </script>
+    <link rel="canonical" href="https://skilmatrix.site/">
+</head>
+
+<body>
+    <!-- Cyber Grid Background -->
+    <div class="cyber-grid"></div>
+
+    <!-- Navigation Hub -->
+    <nav id="navbar-container">
+        <!-- SEO Fallback Navigation for Bots -->
+        <div style="display:none;">
+            <ul>
+                <li><a href="https://skilmatrix.site/">Home</a></li>
+                <li><a href="https://skilmatrix.site/pages/dashboard.html">Dashboard</a></li>
+                <li><a href="https://skilmatrix.site/pages/about.html">About Us</a></li>
+                <li><a href="https://skilmatrix.site/pages/contact.html">Contact</a></li>
+                <li><a href="https://skilmatrix.site/pages/privacy.html">Privacy Policy</a></li>
+                <li><a href="https://skilmatrix.site/pages/terms.html">Terms & Conditions</a></li>
+            </ul>
+        </div>
+    </nav>
+    <script src="js/navbar.js?v=6.0" defer></script>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <!-- Futuristic Volumetric Torch Light Beam from Left Corner -->
+        <div class="hero-torch-light"></div>
+        
+        <div class="container hero-content-pro">
+            <!-- Hidden fallback counters for scripts -->
+            <div style="display:none;"><span id="stat-views">0</span><span id="stat-downloads">0</span><span id="stat-active">0</span></div>
+            
+            <div class="hero-grid-top">
+                <div class="hero-text-pro" data-aos="fade-up">
+                    <div class="badge-pro">
+                        <span>✨ The Ultimate Study Hub</span>
+                    </div>
+                    <h1 class="hero-heading-pro">
+                        <span class="desktop-only">
+                            Master Your Studies<br>
+                            Stay Ahead<br>
+                            <span class="gradient-text-pro">With SKiL MATRiX</span>
+                        </span>
+                        <span class="mobile-only">
+                            Master Your Studies<br>
+                            <span class="gradient-text-pro">With SKiL MATRiX</span>
+                        </span>
+                    </h1>
+                    <p class="hero-subtitle-pro desktop-only">Your all-in-one platform for structured engineering notes, AI-powered logic compilers, and real-time CGPA analytics. Built by students, for students.</p>
+                    <p class="hero-subtitle-pro mobile-only">Your all-in-one platform for engineering notes, AI tools, and real-time CGPA analytics.</p>
+                    <div class="hero-cta-pro">
+                        <button class="btn-primary-tech" onclick="window.location.href='pages/dashboard#/notes'">
+                            <span>Explore Notes</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button class="btn-secondary-tech" onclick="window.location.href='pages/dashboard?tab=ai-tools'">
+                            <span>Explore Tools</span>
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color: #00F2FF;"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="hero-visual-pro" data-aos="fade-left" data-aos-delay="100">
+                    <!-- Futuristic Cyber-HUD Matrix Orbit System (Million Dollar Sci-Fi Precision) -->
+                    <div class="tech-orbit-system">
+                        <div class="orbit-ring ring-1"></div>
+                        <div class="orbit-ring ring-2"></div>
+                        <div class="orbit-ring ring-3"></div>
+                    </div>
+                    
+                    <!-- Branded Real Students Image Scene (100% Fixed & Immovable) -->
+                    <div class="students-scene-wrapper">
+                        <img src="assets/students_hero.png" alt="SKiL MATRiX NOTES Students Study Scene" class="students-scene-img" fetchpriority="high" decoding="sync" />
+                        <div class="students-scene-vignette"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Premium Mobile Scroll Indicator -->
+        <div class="mobile-scroll-indicator-pro" id="mobileScrollIndicator">
+            <div class="scroll-mouse">
+                <div class="scroll-wheel"></div>
+            </div>
+            <div class="scroll-arrows">
+                <span class="arrow-down a1"></span>
+                <span class="arrow-down a2"></span>
+                <span class="arrow-down a3"></span>
+            </div>
+            <div class="scroll-text">Scroll Down</div>
+        </div>
+    </section>
+
+    <!-- Scroll Indicator Logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const scrollIndicator = document.getElementById("mobileScrollIndicator");
+            if (scrollIndicator) {
+                window.addEventListener("scroll", () => {
+                    if (window.scrollY > 50) {
+                        scrollIndicator.classList.add("hidden");
+                    } else {
+                        scrollIndicator.classList.remove("hidden");
+                    }
+                }, { passive: true });
+            }
+        });
+    </script>
+
+    <div class="section-divider"></div>
+
+    <!-- Features Section -->
+    <section id="features" class="features container">
+        <div class="ai-ecosystem-heading">
+            <h2 class="section-title" data-aos="fade-up">Your Complete <span class="gradient-text">Academic Intelligence</span> Hub</h2>
+            <span class="ai-badge">✦ All-In-One AI Ecosystem ✦</span>
+        </div>
+
+
+        <div class="ai-ecosystem-wrapper" id="ai-ecosystem-wrapper">
+            <!-- Radial SVG Connections -->
+            <svg id="ai-radial-lines" class="ai-radial-lines">
+                <defs>
+                    <filter id="ai-glow-blue"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="ai-glow-purple"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="ai-glow-cyan"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="ai-glow-pink"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="ai-glow-orange"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="ai-glow-green"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                </defs>
+                <g id="ai-paths-group"></g>
+            </svg>
+
+            <!-- Center Node -->
+            <div class="ai-center-node" id="ai-center-node">
+                <div class="ai-center-icon-wrapper">
+                    <i data-lucide="brain-circuit"></i>
+                </div>
+                <h3>SKiL MATRiX</h3>
+                <p>AI ENGINE</p>
+            </div>
+
+            <!-- Top Nodes -->
+            <div class="ai-node-card ai-color-blue node-top pos-1" id="ai-node-1" data-color="blue">
+                <div class="ai-node-icon"><i data-lucide="book-open"></i></div>
+                <div class="ai-node-info">
+                    <h4>Notes Hub</h4>
+                    <p>Curated engineering notes for every subject</p>
+                    <span class="ai-node-badge">5000+ Notes</span>
+                </div>
+            </div>
+
+            <div class="ai-node-card ai-color-green node-top pos-2" id="ai-node-2" data-color="green">
+                <div class="ai-node-icon"><i data-lucide="calendar-check"></i></div>
+                <div class="ai-node-info">
+                    <h4>Attendance Pro</h4>
+                    <p>Track your attendance and stay on track</p>
+                    <span class="ai-node-badge">75% Target</span>
+                </div>
+            </div>
+
+            <div class="ai-node-card ai-color-orange node-top pos-3" id="ai-node-3" data-color="orange">
+                <div class="ai-node-icon"><i data-lucide="bookmark"></i></div>
+                <div class="ai-node-info">
+                    <h4>Bookmarks</h4>
+                    <p>Save & organize your important resources</p>
+                    <span class="ai-node-badge">Quick Access</span>
+                </div>
+            </div>
+
+            <!-- Left Side Nodes -->
+            <div class="ai-node-card ai-color-blue node-left pos-4" id="ai-node-4" data-color="blue">
+                <div class="ai-node-icon"><i data-lucide="code"></i></div>
+                <div class="ai-node-info">
+                    <h4>CodeTantra</h4>
+                    <p>Access lab solutions and practical codes</p>
+                    <span class="ai-node-badge">Lab Support</span>
+                </div>
+            </div>
+
+            <div class="ai-node-card ai-color-purple node-left pos-5" id="ai-node-5" data-color="purple">
+                <div class="ai-node-icon"><i data-lucide="bot"></i></div>
+                <div class="ai-node-info">
+                    <h4>AI Coach</h4>
+                    <p>Instant doubt solving with AI assistance</p>
+                    <span class="ai-node-badge">24/7 Available</span>
+                </div>
+            </div>
+
+            <div class="ai-node-card ai-color-cyan node-left pos-6" id="ai-node-6" data-color="cyan">
+                <div class="ai-node-icon"><i data-lucide="line-chart"></i></div>
+                <div class="ai-node-info">
+                    <h4>CGPA Analyzer</h4>
+                    <p>Track, analyze & predict your CGPA easily</p>
+                    <span class="ai-node-badge">Smart Analytics</span>
+                </div>
+            </div>
+
+            <!-- Right Side Nodes -->
+            <div class="ai-node-card ai-color-pink node-right pos-7" id="ai-node-7" data-color="pink">
+                <div class="ai-node-icon"><i data-lucide="target"></i></div>
+                <div class="ai-node-info">
+                    <h4>NeuroSprint Pro</h4>
+                    <p>Deep work timer for maximum productivity</p>
+                    <span class="ai-node-badge">Focus Mode</span>
+                </div>
+            </div>
+
+            <div class="ai-node-card ai-color-purple node-right pos-8" id="ai-node-8" data-color="purple">
+                <div class="ai-node-icon"><i data-lucide="calendar"></i></div>
+                <div class="ai-node-info">
+                    <h4>Study Planner</h4>
+                    <p>Plan your study schedule and never miss a topic</p>
+                    <span class="ai-node-badge">Stay Organized</span>
+                </div>
+            </div>
+
+            <div class="ai-node-card ai-color-blue node-right pos-9" id="ai-node-9" data-color="blue">
+                <div class="ai-node-icon"><i data-lucide="file-text"></i></div>
+                <div class="ai-node-info">
+                    <h4>Model Paper Generator</h4>
+                    <p>Generate practice papers instantly with AI</p>
+                    <span class="ai-node-badge">Exam Ready</span>
+                </div>
+            </div>
+
+            <!-- Bottom Nodes -->
+            <div class="ai-node-card ai-color-green node-bottom pos-10" id="ai-node-10" data-color="green">
+                <div class="ai-node-icon"><i data-lucide="qr-code"></i></div>
+                <div class="ai-node-info">
+                    <h4>QR Generator</h4>
+                    <p>Create custom QR codes for anything instantly</p>
+                    <span class="ai-node-badge">Fast & Easy</span>
+                </div>
+            </div>
+
+            <!-- Bottom Nodes -->
+            <div class="ai-node-card ai-color-orange node-bottom pos-11" id="ai-node-11" data-color="orange">
+                <div class="ai-node-icon"><i data-lucide="trophy"></i></div>
+                <div class="ai-node-info">
+                    <h4>Coding Arena</h4>
+                    <p>Practice coding & improve your programming skills</p>
+                    <span class="ai-node-badge">Level Up</span>
+                </div>
+            </div>
+
+            <div class="ai-node-card ai-color-purple node-bottom pos-12" id="ai-node-12" data-color="purple">
+                <div class="ai-node-icon"><i data-lucide="calendar-clock"></i></div>
+                <div class="ai-node-info">
+                    <h4>Timetable & Exams</h4>
+                    <p>Manage your timetable and exam schedule</p>
+                    <span class="ai-node-badge">Never Miss</span>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Trending Notes Showcase Section -->
+    <section id="trending-notes" class="trending-notes container" style="margin-top: 5rem; margin-bottom: 5rem;">
+        <div class="section-header" style="text-align: center; margin-bottom: 3.5rem;" data-aos="fade-up">
+            <h2 class="section-title">Trending <span class="gradient-text">Study Resources</span></h2>
+            <p class="section-subtitle" style="color: #94a3b8; font-size: 1.05rem; margin-top: 0.5rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+                Explore the top 20 most viewed lecture notes and study guides, updated in real-time.
+            </p>
+        </div>
+        <div id="trending-notes-grid" class="trending-notes-grid" data-aos="fade-up" data-aos-delay="100">
+            <!-- Loading Indicator -->
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: #64748b;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2.2rem; color: #6366f1; margin-bottom: 1rem;"></i>
+                <p style="font-size: 0.95rem;">Retrieving trending resources live...</p>
+            </div>
+        </div>
+        <div id="see-more-container" style="text-align: center; margin-top: 3rem; display: none;">
+            <button id="btn-see-more" class="btn-see-more-premium">
+                See More <i class="fas fa-chevron-down"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-it-works container">
+        <h2 class="section-title" data-aos="fade-up">How <span class="gradient-text">It Works</span></h2>
+        <div class="steps-zigzag-container" id="steps-zigzag-container">
+            <svg id="magical-rope-svg" class="magical-rope-svg">
+                <defs>
+                    <linearGradient id="rope-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#4facfe" />
+                        <stop offset="50%" stop-color="#ffd54f" />
+                        <stop offset="100%" stop-color="#00f2fe" />
+                    </linearGradient>
+                    <filter id="glow-effect" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                        <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+                <path id="magical-rope-path-strand1" class="magical-rope-path strand" filter="url(#glow-effect)" />
+                <path id="magical-rope-path-strand2" class="magical-rope-path strand" filter="url(#glow-effect)" />
+                <path id="magical-rope-path" class="magical-rope-path core" filter="url(#glow-effect)" />
+            </svg>
+            <div class="step-card-premium zigzag-left" data-aos="fade-right">
+                <div class="flare top"></div>
+                <div class="flare bottom"></div>
+                <div class="step-card-inner">
+                    <div class="card-header-split">
+                        <div class="title-and-number">
+                            <h3 class="card-title">CREATE ACCOUNT</h3>
+                            <div class="step-number-premium">01</div>
+                        </div>
+                        <div class="step-icon-container">
+                            <i data-lucide="user-plus"></i>
+                        </div>
+                    </div>
+                    <p class="step-description">Sign up in seconds and set up your personalized profile to get started.</p>
+                </div>
+            </div>
+            <div class="step-card-premium zigzag-right" data-aos="fade-left">
+                <div class="flare top"></div>
+                <div class="flare bottom"></div>
+                <div class="step-card-inner">
+                    <div class="card-header-split">
+                        <div class="title-and-number">
+                            <h3 class="card-title">PICK YOUR BRANCH</h3>
+                            <div class="step-number-premium">02</div>
+                        </div>
+                        <div class="step-icon-container">
+                            <i data-lucide="target"></i>
+                        </div>
+                    </div>
+                    <p class="step-description">Tell us your stream and semester. SKiL MATRiX instantly filters everything to what's relevant for you.</p>
+                </div>
+            </div>
+            <div class="step-card-premium zigzag-left" data-aos="fade-right">
+                <div class="flare top"></div>
+                <div class="flare bottom"></div>
+                <div class="step-card-inner">
+                    <div class="card-header-split">
+                        <div class="title-and-number">
+                            <h3 class="card-title">READ CURATED NOTES</h3>
+                            <div class="step-number-premium">03</div>
+                        </div>
+                        <div class="step-icon-container">
+                            <i data-lucide="book-open"></i>
+                        </div>
+                    </div>
+                    <p class="step-description">Access high-quality, professor-verified notes tailored precisely to your university syllabus.</p>
+                </div>
+            </div>
+            <div class="step-card-premium zigzag-right" data-aos="fade-left">
+                <div class="flare top"></div>
+                <div class="flare bottom"></div>
+                <div class="step-card-inner">
+                    <div class="card-header-split">
+                        <div class="title-and-number">
+                            <h3 class="card-title">ACCESS AI TOOLS</h3>
+                            <div class="step-number-premium">04</div>
+                        </div>
+                        <div class="step-icon-container">
+                            <i data-lucide="cpu"></i>
+                        </div>
+                    </div>
+                    <p class="step-description">Generate model papers, take mock tests, and fire questions at the AI Doubt Solver—all in one place.</p>
+                </div>
+            </div>
+            <div class="step-card-premium zigzag-left" data-aos="fade-right">
+                <div class="flare top"></div>
+                <div class="flare bottom"></div>
+                <div class="step-card-inner">
+                    <div class="card-header-split">
+                        <div class="title-and-number">
+                            <h3 class="card-title">TRACK PROGRESS</h3>
+                            <div class="step-number-premium">05</div>
+                        </div>
+                        <div class="step-icon-container">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                    </div>
+                    <p class="step-description">Your dashboard logs every note read and query solved so you can see real improvement week over week.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Premium Student Reviews & Ratings Section (Clean Matte Theme) -->
+    <section id="reviews" class="reviews-section-v2 container">
+        <div class="reviews-header-v2" data-aos="fade-up">
+            <div class="live-pill-badge">
+                <i class="fas fa-check-circle" style="color: var(--rv-accent-green);"></i>
+                <span>Student Feedback</span>
+            </div>
+            <h2 class="reviews-main-title">Real Feedback from <span class="gradient-text">Engineers</span></h2>
+            <p class="reviews-subtitle-v2">
+                Share your semester exam prep, practical labs, or study experience on SKiL MATRiX.
+            </p>
+            <div class="reviews-metrics-ribbon">
+                <div class="ribbon-item">
+                    <span class="ribbon-stars" id="stat-ribbon-stars"><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i></span>
+                    <strong><span id="stat-avg-score">0.0</span>/5.0</strong> Rating
+                </div>
+                <div class="ribbon-item">
+                    <i class="fas fa-users" style="color: var(--rv-accent-blue);"></i>
+                    <strong id="stat-total-voices">0</strong> Reviews
+                </div>
+                <div class="ribbon-item">
+                    <i class="fas fa-shield-alt" style="color: var(--rv-accent-green);"></i>
+                    <strong>100%</strong> Verified Students
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTERED REVIEW COMPOSER BOX -->
+        <div class="review-box-card-v2" data-aos="fade-up">
+            <div class="rb-top-bar">
+                <div class="rb-title-group">
+                    <i class="fas fa-pen-nib" style="color: var(--rv-primary);"></i>
+                    <div>
+                        <h3 class="rb-heading">Share Your Experience</h3>
+                        <p class="rb-subheading">Rate SKiL MATRiX and share your thoughts with peers</p>
+                    </div>
+                </div>
+
+                <!-- User Auth Status Bar -->
+                <div class="user-auth-state-bar-v2" id="user-auth-state-bar">
+                    <div class="auth-user-preview-compact">
+                        <div class="auth-user-avatar-initial-compact"><i class="fas fa-user-graduate"></i></div>
+                        <div class="rc-name-col">
+                            <div class="auth-user-name-compact">Student Reviewer</div>
+                            <div class="rc-sub-compact">Sign in for verified badge</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-google-auth-micro" id="rv-google-login-btn">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                        <span>Sign in</span>
+                    </button>
+                </div>
+            </div>
+
+            <form id="rv-submit-form">
+                <!-- Rating Stars Row (Starts at 0 by default) -->
+                <div class="rb-controls-row">
+                    <div class="rb-star-picker-wrapper">
+                        <span class="rb-label">Your Rating:</span>
+                        <div class="interactive-stars-v2" id="rv-star-container">
+                            <i class="far fa-star interactive-star-v2" data-val="1"></i>
+                            <i class="far fa-star interactive-star-v2" data-val="2"></i>
+                            <i class="far fa-star interactive-star-v2" data-val="3"></i>
+                            <i class="far fa-star interactive-star-v2" data-val="4"></i>
+                            <i class="far fa-star interactive-star-v2" data-val="5"></i>
+                        </div>
+                        <span class="rb-star-badge" id="rv-star-feedback">Tap to rate (1–5 Stars)</span>
+                    </div>
+                </div>
+
+                <!-- Inputs Grid (Name, Branch & Sem) -->
+                <div class="rb-inputs-grid-v2">
+                    <input type="text" id="rv-input-name" class="rb-input-v2" placeholder="Your Name (e.g. Rahul Sharma)">
+                    <input type="text" id="rv-input-branch" class="rb-input-v2" placeholder="Branch & Sem (e.g. CSE 5th Sem)" required>
+                </div>
+
+                <!-- Review Textarea -->
+                <div class="rb-textarea-wrapper">
+                    <textarea id="rv-textarea" class="rb-textarea-v2" placeholder="Share how SKiL MATRiX helped your exam prep, practicals, or daily study..." maxlength="500" required></textarea>
+                    <div class="rb-textarea-footer">
+                        <span class="rb-hint"><i class="fas fa-info-circle"></i> Honest student reviews help engineering peers nationwide.</span>
+                        <span id="rv-char-count">0 / 500</span>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-submit-review-action" class="btn-submit-review-v2">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Submit Review</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- HORIZONTAL SCROLLING REVIEWS TRACK -->
+        <div class="reviews-horizontal-section-v2" data-aos="fade-up">
+            <!-- Header Bar with Review Count & Arrow Navigation -->
+            <div class="reviews-horizontal-header-bar">
+                <div class="reviews-wall-title">
+                    <i class="fas fa-comments" style="color: var(--rv-primary);"></i>
+                    <span>Student Reviews Wall</span>
+                </div>
+
+                <div class="carousel-nav-group">
+                    <span class="filter-status-text-v2" id="filter-results-count">0 Reviews</span>
+                    <button type="button" class="btn-carousel-arrow" id="btn-carousel-left" aria-label="Previous Reviews"><i class="fas fa-chevron-left"></i></button>
+                    <button type="button" class="btn-carousel-arrow" id="btn-carousel-right" aria-label="Next Reviews"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Horizontal Cards Track Container -->
+            <div class="reviews-horizontal-track-container" id="reviews-track-container">
+                <div class="reviews-horizontal-track" id="reviews-grid-container">
+                    <!-- Dynamic review cards loaded from database -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing container">
+        <div class="section-header" data-aos="fade-up">
+            <h2 class="section-title">Invest in Your <span class="gradient-text">Future</span></h2>
+            <p class="section-subtitle">Choose the plan that fits your academic goals.</p>
+        </div>
+        <div class="mobile-pricing-tabs" style="display: none;">
+            <button class="pricing-tab active" data-plan="free">Free</button>
+            <button class="pricing-tab" data-plan="codetantra">CodeTantra</button>
+            <button class="pricing-tab" data-plan="scholar">Scholar</button>
+        </div>
+
+        <div class="pricing-grid">
+            <!-- Free Plan -->
+            <div class="pricing-card-wrapper active-mobile-plan" id="mobile-plan-free" data-aos="zoom-in" data-aos-delay="100">
+                <div class="premium-pricing-card">
+                    <div>
+                        <div class="plan-header">
+                            <h3>Free Tier</h3>
+                            <p>Essential access for every student.</p>
+                        </div>
+                        <div class="price">₹0 <span>/ mo</span></div>
+                        <ul class="plan-features">
+                            <li><i data-lucide="check" class="icon-check"></i> Unlimited Note Views</li>
+                            <li><i data-lucide="check" class="icon-check"></i> Free AI Exam Strategist</li>
+                            <li><i data-lucide="check" class="icon-check"></i> Free AI Study Plan</li>
+                            <li><i data-lucide="check" class="icon-check"></i> Free Coding Arena</li>
+                            <div class="plan-features-more" id="more-features-free">
+                                <li><i data-lucide="zap" class="icon-zap"></i> AI Coach (5/day)</li>
+                                <li><i data-lucide="zap" class="icon-zap"></i> 3 AI Model Papers / mo</li>
+                                <li><i data-lucide="zap" class="icon-zap"></i> 5 AI Summaries / mo</li>
+                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> CodeTantra Solutions</li>
+                            </div>
+                        </ul>
+                    </div>
+                    <div>
+                        <button type="button" class="btn-plan-toggle-more" onclick="togglePlanFeatures(this, event)">
+                            <span>See More</span> <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <button class="btn btn-ghost btn-full" onclick="window.location.href='/pages/dashboard'">Get Started</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CodeTantra Plan -->
+            <div class="pricing-card-wrapper" id="mobile-plan-codetantra" data-aos="zoom-in" data-aos-delay="150" onclick="window.location.href='/pages/dashboard.html?tab=subscription'" style="cursor:pointer;">
+                <div class="premium-pricing-card">
+                    <div>
+                        <div class="plan-header">
+                            <h3>CodeTantra <span style="color: var(--secondary)">Hub</span></h3>
+                            <p>Unlock premium lab solutions.</p>
+                        </div>
+                        <div class="price" id="price-codetantra">₹19 <span>/ 1mo</span>
+                            <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or ₹89 / 6mo</div>
+                        </div>
+                        <ul class="plan-features">
+                            <li><i data-lucide="sparkles" class="icon-pro"></i> <strong>Everything in Free</strong></li>
+                            <li><i data-lucide="check" class="icon-check" style="color: var(--secondary)"></i> CodeTantra Solutions</li>
+                            <li><i data-lucide="zap" class="icon-zap"></i> AI Coach (5/day)</li>
+                            <li><i data-lucide="zap" class="icon-zap"></i> 3 AI Model Papers / mo</li>
+                            <div class="plan-features-more" id="more-features-codetantra">
+                                <li><i data-lucide="zap" class="icon-zap"></i> 5 AI Summaries / mo</li>
+                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> Verified Badge</li>
+                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> Ad-free Experience</li>
+                            </div>
+                        </ul>
+                    </div>
+                    <div>
+                        <button type="button" class="btn-plan-toggle-more" onclick="togglePlanFeatures(this, event)">
+                            <span>See More</span> <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <button class="btn btn-primary btn-full" onclick="event.stopPropagation(); window.location.href='/pages/dashboard.html?tab=subscription'">Subscribe Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Premium Scholar Plan -->
+            <div class="pricing-card-wrapper featured" id="mobile-plan-scholar" data-aos="zoom-in" data-aos-delay="200" onclick="window.location.href='/pages/dashboard.html?tab=subscription'" style="cursor:pointer;">
+                <div class="premium-pricing-card featured">
+                    <div class="popular-badge">MOST POPULAR</div>
+                    <div>
+                        <div class="plan-header">
+                            <h3>Premium <span class="gradient-text">Scholar</span></h3>
+                            <p>Detailed insights &amp; powerful AI tools.</p>
+                        </div>
+                        <div class="price" id="price-pro">₹49 <span>/ 1mo</span>
+                            <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or ₹149 / 6mo</div>
+                        </div>
+                        <ul class="plan-features">
+                            <li><i data-lucide="sparkles" class="icon-pro"></i> <strong>Everything in CodeTantra Hub</strong></li>
+                            <li><i data-lucide="check" class="icon-check"></i> Company-Wise Practice (Google, Amazon, Meta)</li>
+                            <li><i data-lucide="check" class="icon-check"></i> Full Optimal Solutions & Code</li>
+                            <li><i data-lucide="check" class="icon-check"></i> Unlimited 24/7 AI Doubt Solver</li>
+                            <div class="plan-features-more" id="more-features-scholar">
+                                <li><i data-lucide="check" class="icon-check"></i> 30 AI Model Papers / mo</li>
+                                <li><i data-lucide="check" class="icon-check"></i> 30 AI Summaries / mo</li>
+                                <li><i data-lucide="shield-check" class="icon-check"></i> Verified "Scholar" Badge</li>
+                                <li><i data-lucide="check" class="icon-check"></i> 100% Ad-Free Interface</li>
+                            </div>
+                        </ul>
+                    </div>
+                    <div>
+                        <button type="button" class="btn-plan-toggle-more" onclick="togglePlanFeatures(this, event)">
+                            <span>See More</span> <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <button class="btn btn-primary btn-full" onclick="event.stopPropagation(); window.location.href='/pages/dashboard.html?tab=subscription'">Subscribe Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function togglePlanFeatures(btn, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const card = btn.closest('.premium-pricing-card');
+            if (!card) return;
+            const moreDiv = card.querySelector('.plan-features-more');
+            if (!moreDiv) return;
+
+            const isExpanded = moreDiv.classList.toggle('expanded');
+            const span = btn.querySelector('span');
+            const icon = btn.querySelector('i');
+
+            if (span) span.textContent = isExpanded ? 'See Less' : 'See More';
+            if (icon) icon.className = isExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.pricing-tab');
+            const plans = {
+                'free': document.getElementById('mobile-plan-free'),
+                'codetantra': document.getElementById('mobile-plan-codetantra'),
+                'scholar': document.getElementById('mobile-plan-scholar')
+            };
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Update active plan
+                    Object.values(plans).forEach(p => p.classList.remove('active-mobile-plan'));
+                    if (plans[tab.dataset.plan]) {
+                        plans[tab.dataset.plan].classList.add('active-mobile-plan');
+                    }
+                });
+            });
+        });
+    </script>
+
+
+    <!-- FAQ Section -->
+    <!-- FAQ Section -->
+    <section id="faq" class="faq-section container">
+        <div class="section-header" data-aos="fade-up">
+            <h2 class="section-title">Frequently Asked <span class="gradient-text">Questions</span></h2>
+            <p class="section-subtitle">Everything you need to know about SKiL MATRiX and our intelligent tools.</p>
+        </div>
+
+        <div class="faq-grid">
+            <div class="faq-accordion-block-wrapper" data-aos="fade-right">
+                <div class="faq-accordion-block">
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>What is SKiL MATRiX?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>SKiL MATRiX is an advanced, all-in-one academic and coding platform designed for engineering students. We provide curated notes, competitive coding environments, AI-assisted learning tools, and comprehensive performance tracking to help you excel in your career.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>Is the platform free to use?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>Yes! Our "Free Tier" plan is completely free and gives you access to unlimited note viewing, basic dashboard features, the free Coding Arena, and limited AI queries. For advanced features, we offer the "CodeTantra Hub" and "Premium Scholar" plans.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>What is the Coding Arena?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>The Coding Arena is a competitive programming environment integrated directly into our platform. You can solve curated problems, compile and run code in multiple languages right in your browser, and climb the Global Leaderboard!</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>How does the AI Coach work?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>Our AI Coach is a specialized language model trained on engineering curricula. It provides instant, step-by-step explanations for complex doubts, making it feel like you have a personal tutor available 24/7.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>What is the CodeTantra Hub?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>CodeTantra Hub is a premium subscription tier that unlocks exclusive, detailed lab solutions and study guides. It's tailored specifically to help you ace your CodeTantra assignments with ease.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>Can the CGPA Analyzer predict future grades?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>Yes! The CGPA Analyzer allows you to input your current results and set targets. It then calculates exactly what SGPA you need in upcoming semesters to reach your goal, helping you plan your study efforts effectively.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>What are NeuroSprint Pro and Attendance Pro?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>NeuroSprint Pro is an advanced productivity timer that uses a customized Pomodoro technique to help you maintain deep focus. Attendance Pro tracks your lecture history and tells you exactly how many classes you can afford to miss while staying above 75%.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>How do Referral Codes work?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>When you create an account, you get a unique referral code. By sharing it with your friends, you can both earn exclusive rewards and even unlock premium subscription features for free!</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>What is included in the Premium Scholar plan?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>Premium Scholar includes unlimited AI Model Paper generation, unlimited AI Coach access, deep performance analytics, a verified "Scholar" badge, priority support, and a completely ad-free experience across the platform.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>Can I generate my own Model Papers?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>Yes! Our AI-powered Model Paper Generator creates custom practice exams based on your syllabus. It analyzes previous year patterns and focuses on high-weightage topics to maximize your exam readiness.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>How does the Global Leaderboard work?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>You earn XP by solving problems in the Coding Arena and actively participating on the platform. The top students are featured on the global leaderboard, giving you ultimate bragging rights and a competitive edge!</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div class="faq-q-wrapper">
+                                <h3>Is my academic data secure?</h3>
+                            </div>
+                            <span class="faq-toggle">+</span>
+                        </div>
+                        <div class="faq-body">
+                            <p>Absolutely. We use industry-standard encryption to protect your personal information. Your learning data is strictly confidential and used solely to personalize your experience and improve our recommendations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-sidebar" data-aos="fade-left">
+                <div class="faq-support-card-wrapper">
+                    <div class="faq-support-card">
+                        <div class="support-icon-box">
+                            <i data-lucide="message-circle"></i>
+                        </div>
+                        <h3>Still have questions?</h3>
+                        <p>Can't find the answer you're looking for? Reach out to our community or contact us
+                            directly.
+                        </p>
+                        <div class="support-actions">
+                            <a href="https://chat.whatsapp.com/JRfWjBhzkALJHPgeMAnNvT"
+                                class="btn btn-primary btn-full">Join Community</a>
+                            <a href="pages/contact" class="btn btn-ghost btn-full">Contact Support</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <!-- Brand Section -->
+                <div class="footer-brand">
+                    <div class="footer-logo-area">
+                        <img src="assets/logo.jpg?v=7.0" alt="SKiL MATRiX" class="footer-logo-img">
+                        <span class="footer-logo-text">SKiL MATRiX <span
+                                class="footer-logo-highlight">NOTES</span></span>
+                    </div>
+                    <p>Empowering students with intelligent tools to master their curriculum.</p>
+
+                    <div class="footer-dynamic-stats" id="footer-stats">
+                        <!-- Loaded by stats.js -->
+                    </div>
+                    <div class="social-links">
+                        <a href="https://github.com/SKiLMATRiX" class="social-icon github" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i
+                                class="fa-brands fa-github"></i></a>
+                        <a href="https://chat.whatsapp.com/JRfWjBhzkALJHPgeMAnNvT" class="social-icon whatsapp"
+                            target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i
+                                class="fa-brands fa-whatsapp"></i></a>
+                        <a href="mailto:skilmatrix3@gmail.com" class="social-icon gmail" aria-label="Gmail"><i
+                                class="fa-solid fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/company/skil-matrix-ai/" class="social-icon linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i
+                                class="fa-brands fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <!-- Platform Column -->
+                <div class="link-group">
+                    <h4>Platform</h4>
+                    <div id="footer-role-links" class="footer-nav-links">
+                        <a href="pages/dashboard?tab=notes">Notes Hub</a>
+                        <a href="pages/dashboard?tab=leaderboard">Leaderboard</a>
+                        <a href="/reviews">Student Reviews</a>
+                        <a href="pages/dashboard?tab=planner">AI Study Planner</a>
+                        <a href="pages/dashboard?tab=ai-tools">Exam Strategist</a>
+                    </div>
+                </div>
+
+                <!-- Tools Column -->
+                <div class="link-group">
+                    <h4>Smart Tools</h4>
+                    <div class="footer-nav-links">
+                        <a href="pages/dashboard?tab=ai-tools">AI Coach</a>
+                        <a href="pages/dashboard?tab=cgpa-analyzer">CGPA Analyzer</a>
+                        <a href="pages/dashboard?tab=attendance">Attendance Pro</a>
+                        <a href="pages/dashboard?tab=focusflow">NeuroSprint Pro</a>
+                        <a href="#">Model Papers</a>
+                    </div>
+                </div>
+
+                <!-- Company Column -->
+                <div class="link-group">
+                    <h4>Company</h4>
+                    <div class="footer-nav-links">
+                        <a href="pages/about">About Us</a>
+                        <a href="pages/contact">Contact Support</a>
+                        <a href="pages/privacy">Privacy Policy</a>
+                        <a href="pages/terms">Terms of Service</a>
+                        <a href="pages/contact">Report an Issue</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-bottom-content">
+                    <p>&copy; 2026 SKiL MATRiX. All rights reserved.</p>
+                    <p class="footer-legal-notice">We respect academic integrity. No copyrighted content is hosted
+                        directly.</p>
+                    <div class="made-with">
+                        Made with <span class="heart-beat">❤️</span> for students
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Back to Top -->
+    </footer>
+
+    <!-- Founder Modal -->
+    <div id="profile-modal" class="founder-modal">
+        <div class="founder-content">
+            <div class="modal-close" onclick="closeFounderModal()">&times;</div>
+            <div class="modal-header-bg"></div>
+            <div class="modal-body" id="modal-body-content">
+                <!-- Dynamically Filled -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Trending Notes Showcase Script -->
+    <script type="module">
+        import { supabase } from './js/supabase-config.js?v=6.0';
+
+        function getFileExtension(url) {
+            if (!url) return 'pdf';
+            const parts = url.split(/[#?]/)[0].split('.');
+            return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : 'pdf';
+        }
+
+        async function initLiveTrendingNotes() {
+            const grid = document.getElementById('trending-notes-grid');
+            if (!grid) return;
+
+            try {
+                const { data: notes, error } = await supabase
+                    .from('approved_notes')
+                    .select('id, title, subject, college, branch, type, views, file_url, uploader_name')
+                    .order('views', { ascending: false })
+                    .limit(20);
+
+                if (error) throw error;
+
+                if (!notes || notes.length === 0) {
+                    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:#64748b;">No documents found in database.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = notes.map((note, index) => {
+                    const rank = index + 1;
+                    let rankClass = 'rank-regular';
+                    let rankText = `#${rank}`;
+                    if (rank === 1) { rankClass = 'rank-gold'; rankText = '🏆 #1 View'; }
+                    else if (rank === 2) { rankClass = 'rank-silver'; rankText = '🥈 #2 View'; }
+                    else if (rank === 3) { rankClass = 'rank-bronze'; rankText = '🥉 #3 View'; }
+
+                    // Format College: If 'medicaps' (case-insensitive), show 'Medicaps University'
+                    const rawCollege = note.college || 'General';
+                    const college = rawCollege.toLowerCase() === 'medicaps' ? 'Medicaps University' : rawCollege;
+                    const branch = note.branch ? note.branch.toUpperCase() : 'ALL';
+                    
+                    const fileExt = getFileExtension(note.file_url).toUpperCase();
+                    let formatIconHTML = '';
+                    let previewHTML = '';
+
+                    if (fileExt === 'PDF') {
+                        formatIconHTML = `<span style="font-size:0.75rem; font-weight:600; color:#f87171; display:flex; align-items:center; gap:4px;"><i class="fa-solid fa-file-pdf"></i> PDF</span>`;
+                        previewHTML = `
+                        <div class="note-preview-wrapper" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(185, 28, 28, 0.15) 100%);">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2.2rem; margin-bottom: 6px;"><i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i></div>
+                                <div style="font-size: 0.68rem; color: #f87171; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">PDF Document</div>
+                            </div>
+                        </div>`;
+                    } else if (fileExt === 'PPT' || fileExt === 'PPTX') {
+                        formatIconHTML = `<span style="font-size:0.75rem; font-weight:600; color:#fb923c; display:flex; align-items:center; gap:4px;"><i class="fa-solid fa-file-powerpoint"></i> PPT</span>`;
+                        previewHTML = `
+                        <div class="note-preview-wrapper" style="background: linear-gradient(135deg, rgba(251, 146, 60, 0.08) 0%, rgba(234, 88, 12, 0.15) 100%);">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2.2rem; margin-bottom: 6px;"><i class="fa-solid fa-file-powerpoint" style="color: #ea580c;"></i></div>
+                                <div style="font-size: 0.68rem; color: #fdba74; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Slide Show</div>
+                            </div>
+                        </div>`;
+                    } else if (fileExt === 'DOC' || fileExt === 'DOCX') {
+                        formatIconHTML = `<span style="font-size:0.75rem; font-weight:600; color:#60a5fa; display:flex; align-items:center; gap:4px;"><i class="fa-solid fa-file-word"></i> WORD</span>`;
+                        previewHTML = `
+                        <div class="note-preview-wrapper" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(29, 78, 216, 0.15) 100%);">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2.2rem; margin-bottom: 6px;"><i class="fa-solid fa-file-word" style="color: #2563eb;"></i></div>
+                                <div style="font-size: 0.68rem; color: #93c5fd; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Word Document</div>
+                            </div>
+                        </div>`;
+                    } else {
+                        formatIconHTML = `<span style="font-size:0.75rem; font-weight:600; color:#a5b4fc; display:flex; align-items:center; gap:4px;"><i class="fa-solid fa-file-lines"></i> DOC</span>`;
+                        previewHTML = `
+                        <div class="note-preview-wrapper" style="background: linear-gradient(135deg, rgba(165, 180, 252, 0.08) 0%, rgba(99, 102, 241, 0.15) 100%);">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2.2rem; margin-bottom: 6px;"><i class="fa-solid fa-file-lines" style="color: #6366f1;"></i></div>
+                                <div style="font-size: 0.68rem; color: #c7d2fe; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Study Guide</div>
+                            </div>
+                        </div>`;
+                    }
+
+                    const extraClass = rank > 8 ? 'extra-note-card' : '';
+                    const viewLink = `pages/view.html?id=${note.id}`;
+
+                    return `
+                    <div class="premium-note-card ${extraClass}" onmousemove="this.style.setProperty('--x', event.offsetX + 'px'); this.style.setProperty('--y', event.offsetY + 'px')">
+                        <span class="premium-rank-badge ${rankClass}">${rankText}</span>
+                        <div style="z-index: 2; width: 100%;">
+                            ${previewHTML}
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                                ${formatIconHTML}
+                            </div>
+                            <h3 style="font-size: 1.05rem; color: #fff; margin: 0 0 0.5rem 0; font-weight: 700; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 2.8rem;" title="${note.title}">
+                                ${note.title}
+                            </h3>
+                            <p style="font-size: 0.8rem; color: #818cf8; font-weight: 600; margin: 0 0 0.8rem 0; text-transform: uppercase; letter-spacing: 0.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                ${note.subject || 'Core Subject'}
+                            </p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem;">
+                                <span style="font-size: 0.7rem; background: rgba(99, 102, 241, 0.1); color: #a5b4fc; padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(99, 102, 241, 0.2); font-weight: 500;">
+                                    ${branch}
+                                </span>
+                                <span style="font-size: 0.7rem; background: rgba(255,255,255,0.05); color: #cbd5e1; padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); font-weight: 500; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${college}">
+                                    ${college}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1rem; z-index: 2; width: 100%;">
+                            <span style="font-size: 0.8rem; color: #94a3b8; display: flex; align-items: center; gap: 4px;">
+                                <i class="far fa-eye" style="color: #6366f1;"></i> ${note.views || 0} views
+                            </span>
+                            <a href="${viewLink}" target="_blank" style="background: linear-gradient(135deg, #6366f1, #3b82f6); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 4px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2); transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                                View Notes <i class="fas fa-arrow-right" style="font-size: 0.7rem;"></i>
+                            </a>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                const seeMoreContainer = document.getElementById('see-more-container');
+                if (notes.length > 8 && seeMoreContainer) {
+                    seeMoreContainer.style.display = 'block';
+                    const btn = document.getElementById('btn-see-more');
+                    let expanded = false;
+                    btn.addEventListener('click', () => {
+                        expanded = !expanded;
+                        const extraCards = document.querySelectorAll('.extra-note-card');
+                        extraCards.forEach(card => {
+                            card.style.setProperty('display', expanded ? 'flex' : 'none', 'important');
+                        });
+                        btn.innerHTML = expanded ? 'See Less <i class="fas fa-chevron-up"></i>' : 'See More <i class="fas fa-chevron-down"></i>';
+                    });
+                }
+
+            } catch (e) {
+                console.error('Trending notes fetch error:', e);
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:#ef4444; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.15); border-radius: 12px;">Failed to load trending notes. Please try refreshing.</div>`;
+            }
+        }
+        document.addEventListener('DOMContentLoaded', initLiveTrendingNotes);
+    </script>
+
+    <script type="module" src="js/firebase-config.js?v=6.0"></script>
+    <script type="module" src="js/supabase-config.js?v=6.0"></script>
+    <script type="module">
+        import { initRealtimeStats } from './js/stats.js?v=6.0';
+        initRealtimeStats();
+    </script>
+    <script src="js/note-actions.js?v=6.0" defer></script>
+    <script src="js/lockOverlay.js?v=6.0" defer></script>
+    <script src="js/founders.js?v=6.0" defer></script>
+    <script src="js/footer.js?v=6.0" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/reviews.js?v=6.0" defer></script>
+    <script src="js/main.js?v=6.0" defer></script>
+    <script>
+        /* Theme Sync */
+        function syncTheme() {
+            if (document.body.classList.contains("light")) {
+                document.body.classList.remove("dark");
+            }
+        }
+
+        syncTheme();
+
+        /* If your toggle changes class */
+        const observer = new MutationObserver(syncTheme);
+        observer.observe(document.body, { attributes: true });
+    </script>
+
+    <script>
+        // Initialize Lucide Icons
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+
+    <script>
+        // Magical Rope Animation
+        function updateMagicalRope() {
+            const container = document.getElementById('steps-zigzag-container');
+            const svg = document.getElementById('magical-rope-svg');
+            const path = document.getElementById('magical-rope-path');
+            const pathStrand1 = document.getElementById('magical-rope-path-strand1');
+            const pathStrand2 = document.getElementById('magical-rope-path-strand2');
+            
+            if (!container || !svg || !path) return;
+            
+            const cards = container.querySelectorAll('.step-card-premium');
+            if (cards.length === 0) return;
+            
+            const containerRect = container.getBoundingClientRect();
+            
+            let d = '', dS1 = '', dS2 = '';
+            let prevX = 0, prevY = 0;
+            
+            // Fixed horizontal center line for the lightning to travel down
+            const centerX = containerRect.width / 2;
+            
+            const isMobile = window.innerWidth <= 768;
+
+            cards.forEach((card, index) => {
+                const rect = card.getBoundingClientRect();
+                
+                let targetX = rect.left - containerRect.left + rect.width / 2;
+                let targetY = rect.top - containerRect.top + rect.height / 2;
+                
+                // On desktop, connect to the icons to create the zigzag effect. 
+                // On mobile, lock the rope to the center of the cards for a symmetrical central spine.
+                const icon = card.querySelector('.step-icon-container');
+                if (icon && !isMobile) {
+                    const iconRect = icon.getBoundingClientRect();
+                    targetX = iconRect.left - containerRect.left + iconRect.width / 2;
+                    targetY = iconRect.top - containerRect.top + iconRect.height / 2;
+                }
+                
+                if (isMobile) {
+                    targetX = centerX;
+                }
+                
+                if (index === 0) {
+                    // Start from above the first card, at center X
+                    const startY = targetY - 100;
+                    d += `M ${centerX} ${startY} `;
+                    dS1 += `M ${centerX-15} ${startY} `;
+                    dS2 += `M ${centerX+10} ${startY} `;
+                    
+                    // Curve into the first card
+                    const midY1 = startY + (targetY - startY) / 2;
+                    d += `C ${centerX} ${midY1}, ${targetX} ${midY1 - 20}, ${targetX} ${targetY} `;
+                    dS1 += `C ${centerX-25} ${midY1}, ${targetX-10} ${midY1 - 30}, ${targetX-5} ${targetY} `;
+                    dS2 += `C ${centerX+20} ${midY1}, ${targetX+15} ${midY1 - 10}, ${targetX+5} ${targetY} `;
+                } else {
+                    const midY = prevY + (targetY - prevY) / 2;
+                    
+                    if (isMobile) {
+                        // Swing elegantly into the exact center of the screen 
+                        // in the gap between the cards, keeping the design perfectly centered.
+                        d += `C ${prevX} ${prevY + 40}, ${centerX} ${midY - 40}, ${centerX} ${midY} `;
+                        d += `S ${targetX} ${targetY - 40}, ${targetX} ${targetY} `;
+                        
+                        dS1 += `C ${prevX-10} ${prevY + 50}, ${centerX-15} ${midY - 50}, ${centerX-5} ${midY} `;
+                        dS1 += `S ${targetX-10} ${targetY - 30}, ${targetX-5} ${targetY} `;
+                        
+                        dS2 += `C ${prevX+10} ${prevY + 30}, ${centerX+15} ${midY - 30}, ${centerX+5} ${midY} `;
+                        dS2 += `S ${targetX+10} ${targetY - 50}, ${targetX+5} ${targetY} `;
+                    } else {
+                        // Draw a complex multi-curve path crossing the center for desktop zigzag
+                        d += `C ${prevX} ${prevY + 40}, ${centerX} ${midY - 40}, ${centerX} ${midY} `;
+                        d += `S ${targetX} ${targetY - 40}, ${targetX} ${targetY} `;
+                        
+                        dS1 += `C ${prevX-10} ${prevY + 50}, ${centerX-30} ${midY - 50}, ${centerX-15} ${midY} `;
+                        dS1 += `S ${targetX-10} ${targetY - 30}, ${targetX-5} ${targetY} `;
+                        
+                        dS2 += `C ${prevX+10} ${prevY + 30}, ${centerX+25} ${midY - 30}, ${centerX+10} ${midY} `;
+                        dS2 += `S ${targetX+10} ${targetY - 50}, ${targetX+5} ${targetY} `;
+                    }
+                }
+                
+                // If it's the last card, draw a tail going down to the center
+                if (index === cards.length - 1) {
+                    const endY = targetY + 150;
+                    const endMidY = targetY + (endY - targetY) / 2;
+                    d += `C ${targetX} ${targetY + 40}, ${centerX} ${endMidY - 20}, ${centerX} ${endY} `;
+                    dS1 += `C ${targetX-5} ${targetY + 50}, ${centerX-15} ${endMidY - 30}, ${centerX-5} ${endY} `;
+                    dS2 += `C ${targetX+5} ${targetY + 30}, ${centerX+20} ${endMidY - 10}, ${centerX+10} ${endY} `;
+                }
+                
+                prevX = targetX;
+                prevY = targetY;
+            });
+            
+            const setPath = (p, pathData) => {
+                if (p) {
+                    p.setAttribute('d', pathData);
+                    const pathLength = p.getTotalLength();
+                    p.style.strokeDasharray = pathLength;
+                }
+            };
+            
+            setPath(path, d);
+            setPath(pathStrand1, dS1);
+            setPath(pathStrand2, dS2);
+            
+            animateRopeOnScroll();
+        }
+
+        function animateRopeOnScroll() {
+            const paths = [
+                document.getElementById('magical-rope-path'),
+                document.getElementById('magical-rope-path-strand1'),
+                document.getElementById('magical-rope-path-strand2')
+            ];
+            
+            const container = document.getElementById('steps-zigzag-container');
+            if (!container) return;
+            
+            const containerRect = container.getBoundingClientRect();
+            const scrollPercentage = (window.innerHeight - containerRect.top) / (containerRect.height + window.innerHeight * 0.2);
+            const clampedScroll = Math.max(0, Math.min(1, scrollPercentage));
+            
+            paths.forEach(p => {
+                if (p && p.getTotalLength) {
+                    const length = p.getTotalLength();
+                    p.style.strokeDashoffset = length - (length * clampedScroll);
+                }
+            });
+        }
+
+        window.addEventListener('resize', updateMagicalRope);
+        window.addEventListener('scroll', animateRopeOnScroll);
+        // Use ResizeObserver for accurate sizing after layout changes
+        const observer_rope = new ResizeObserver(() => {
+            updateMagicalRope();
+        });
+        const zc = document.getElementById('steps-zigzag-container');
+        if (zc) observer_rope.observe(zc);
+        
+        window.addEventListener('load', updateMagicalRope);
+        setTimeout(updateMagicalRope, 100);
+
+        // AI Ecosystem — Chakra/Wheel Layout
+        // Positions all 12 cards at equal angles on a perfect ellipse using math
+
+        function positionEcosystemCards() {
+            const wrapper = document.getElementById('ai-ecosystem-wrapper');
+            if (!wrapper || window.innerWidth <= 1024) return;
+
+            const cards = [...wrapper.querySelectorAll('.ai-node-card')];
+            const n = cards.length;
+            if (n === 0) return;
+
+            const W = wrapper.offsetWidth;
+            const H = wrapper.offsetHeight;
+            const cx = W / 2;
+            const cy = H / 2;
+            const CARD_W = 185;
+            const CARD_H = 82;
+
+            // Ellipse radii: leave room for cards on all sides
+            const rx = cx - CARD_W / 2 - 14;   // horizontal radius
+            const ry = cy - CARD_H / 2 - 12;    // vertical radius
+
+            cards.forEach((card, i) => {
+                // Start from top (−π/2), go clockwise
+                const angle = (2 * Math.PI * i / n) - Math.PI / 2;
+                const ex = cx + rx * Math.cos(angle);  // ellipse point x
+                const ey = cy + ry * Math.sin(angle);  // ellipse point y
+                card.style.position = 'absolute';
+                card.style.left   = Math.round(ex - CARD_W / 2) + 'px';
+                card.style.top    = Math.round(ey - CARD_H / 2) + 'px';
+                card.style.right  = 'auto';
+                card.style.bottom = 'auto';
+            });
+        }
+
+        function updateRadialEcosystem() {
+            // First position the cards on the ellipse
+            positionEcosystemCards();
+
+            const wrapper   = document.getElementById('ai-ecosystem-wrapper');
+            const svgGroup  = document.getElementById('ai-paths-group');
+            const centerNode = document.getElementById('ai-center-node');
+            if (!wrapper || !svgGroup || !centerNode) return;
+
+            // Clear existing paths
+            svgGroup.innerHTML = '';
+            if (window.innerWidth <= 1024) return;
+
+            const wrapperRect  = wrapper.getBoundingClientRect();
+            const centerRect   = centerNode.getBoundingClientRect();
+            const cx = centerRect.left - wrapperRect.left + centerRect.width  / 2;
+            const cy = centerRect.top  - wrapperRect.top  + centerRect.height / 2;
+
+            const colorMap = {
+                'blue':   'rgba(0, 123, 255, 0.85)',
+                'purple': 'rgba(167, 139, 250, 0.85)',
+                'cyan':   'rgba(6, 182, 212, 0.85)',
+                'pink':   'rgba(236, 72, 153, 0.85)',
+                'orange': 'rgba(245, 158, 11, 0.85)',
+                'green':  'rgba(16, 185, 129, 0.85)'
+            };
+
+            const cards = wrapper.querySelectorAll('.ai-node-card');
+            cards.forEach(card => {
+                const colorName   = card.getAttribute('data-color') || 'blue';
+                const strokeColor = colorMap[colorName] || colorMap.blue;
+                const cardRect    = card.getBoundingClientRect();
+
+                // Card centre relative to wrapper
+                const cardCX = cardRect.left - wrapperRect.left + cardRect.width  / 2;
+                const cardCY = cardRect.top  - wrapperRect.top  + cardRect.height / 2;
+
+                // Direction vector: center → card
+                const tdx = cardCX - cx;
+                const tdy = cardCY - cy;
+                const len = Math.sqrt(tdx * tdx + tdy * tdy) || 1;
+
+                // Connect to the nearest edge of the card (the face closest to center)
+                // Intersection of center→card ray with card rectangle
+                const halfW = cardRect.width  / 2;
+                const halfH = cardRect.height / 2;
+                let tx, ty;
+                // Scale factor to reach the card edge along the ray
+                const scaleX = halfW / Math.abs(tdx || 1e-6);
+                const scaleY = halfH / Math.abs(tdy || 1e-6);
+                const scale  = Math.min(scaleX, scaleY);
+                tx = cardCX - tdx * scale;
+                ty = cardCY - tdy * scale;
+
+                // Universal smooth cubic bezier with perpendicular bend
+                // All lines curve the same amount regardless of direction
+                const ux = tdx / len;
+                const uy = tdy / len;
+                // Perpendicular (clockwise): rotate 90°
+                const px = -uy;
+                const py =  ux;
+                const bend = len * 0.22;  // curve strength
+
+                const cp1x = cx + tdx * 0.33 + px * bend;
+                const cp1y = cy + tdy * 0.33 + py * bend;
+                const cp2x = cx + tdx * 0.67 + px * bend;
+                const cp2y = cy + tdy * 0.67 + py * bend;
+                const d = `M ${cx} ${cy} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${tx} ${ty}`;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', d);
+                path.setAttribute('stroke', strokeColor);
+                path.setAttribute('filter', `url(#ai-glow-${colorName})`);
+                svgGroup.appendChild(path);
+            });
+        }
+
+
+        
+        window.addEventListener('resize', updateRadialEcosystem);
+        window.addEventListener('load', updateRadialEcosystem);
+        const observer_ai = new ResizeObserver(() => {
+            updateRadialEcosystem();
+        });
+        const aw = document.getElementById('ai-ecosystem-wrapper');
+        if (aw) observer_ai.observe(aw);
+        // Fire multiple times to catch after Lucide icons render and fonts load
+        setTimeout(updateRadialEcosystem, 100);
+        setTimeout(updateRadialEcosystem, 400);
+        setTimeout(updateRadialEcosystem, 900);
+        document.addEventListener('DOMContentLoaded', updateRadialEcosystem);
+    </script>
+
+    <!-- Referral Handler -->
+    <script src="js/referral-handler.js?v=3.0" defer></script>
+    <script src="js/showcase.js" defer></script>
+    <!-- Marked.js for AI Chat Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- AI Assistant Voiceflow Widget -->
+    <script src="js/assistant-widget.js?v=4.0" defer></script>
+
+    <!-- Reviews Deep Link & Auto-Scroll Engine -->
+    <script>
+        (function handleReviewsDeepLink() {
+            const path = window.location.pathname.toLowerCase().replace(/\/$/, '');
+            const isReviews = path.endsWith('/reviews') ||
+                              path.endsWith('/reviews.html') ||
+                              path.includes('reviews') ||
+                              window.location.hash === '#reviews' ||
+                              window.location.hash === '#testimonials' ||
+                              new URLSearchParams(window.location.search).get('scroll') === 'reviews';
+
+            if (isReviews) {
+                const scrollToReviews = () => {
+                    const section = document.getElementById('reviews') || document.getElementById('testimonials');
+                    if (section) {
+                        const headerOffset = 90;
+                        const elementPosition = section.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                };
+
+                // Trigger in stages to ensure images, fonts, and AOS render properly
+                if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                    setTimeout(scrollToReviews, 150);
+                    setTimeout(scrollToReviews, 450);
+                    setTimeout(scrollToReviews, 900);
+                } else {
+                    window.addEventListener('DOMContentLoaded', () => {
+                        setTimeout(scrollToReviews, 200);
+                        setTimeout(scrollToReviews, 600);
+                    });
+                    window.addEventListener('load', () => setTimeout(scrollToReviews, 300));
+                }
+            }
+        })();
+    </script>
+</body>
+
+</html>

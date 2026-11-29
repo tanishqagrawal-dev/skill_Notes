@@ -44,10 +44,12 @@ https://skillnotes.netlify.app/* https://skilmatrix.site/:splat 301!
 /dashboard               /pages/dashboard.html    200
 /dashboard.html          /pages/dashboard.html    200
 /notes                   /pages/dashboard.html    200
-/subscription            /pages/dashboard.html    200
-/subscription.html       /pages/dashboard.html    200
-/pages/subscription      /pages/dashboard.html    200
-/pages/subscription.html /pages/dashboard.html    200
+/subscription            https://skil-matrix-server.onrender.com/api/subscription-seo 200!
+/subscription.html       https://skil-matrix-server.onrender.com/api/subscription-seo 200!
+/pages/subscription      https://skil-matrix-server.onrender.com/api/subscription-seo 200!
+/pages/subscription.html https://skil-matrix-server.onrender.com/api/subscription-seo 200!
+/reviews                 /reviews.html            200
+/reviews.html            /reviews.html            200
 
 # 3. Clean University, Branch & Subject Routes (Proxied to Render server for dynamic WhatsApp/Social OG meta tags)
 /medicaps-university       https://skil-matrix-server.onrender.com/medicaps-university          200!

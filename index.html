@@ -675,7 +675,7 @@
     </section>
 
     <!-- Premium Student Reviews & Ratings Section (Clean Matte Theme) -->
-    <section id="testimonials" class="reviews-section-v2 container">
+    <section id="reviews" class="reviews-section-v2 container">
         <div class="reviews-header-v2" data-aos="fade-up">
             <div class="live-pill-badge">
                 <i class="fas fa-check-circle" style="color: var(--rv-accent-green);"></i>
@@ -1164,6 +1164,7 @@
                     <div id="footer-role-links" class="footer-nav-links">
                         <a href="pages/dashboard?tab=notes">Notes Hub</a>
                         <a href="pages/dashboard?tab=leaderboard">Leaderboard</a>
+                        <a href="/reviews">Student Reviews</a>
                         <a href="pages/dashboard?tab=planner">AI Study Planner</a>
                         <a href="pages/dashboard?tab=ai-tools">Exam Strategist</a>
                     </div>
@@ -1677,6 +1678,47 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <!-- AI Assistant Voiceflow Widget -->
     <script src="js/assistant-widget.js?v=4.0" defer></script>
+
+    <!-- Reviews Deep Link & Auto-Scroll Engine -->
+    <script>
+        (function handleReviewsDeepLink() {
+            const path = window.location.pathname.toLowerCase().replace(/\/$/, '');
+            const isReviews = path.endsWith('/reviews') ||
+                              path.endsWith('/reviews.html') ||
+                              path.includes('reviews') ||
+                              window.location.hash === '#reviews' ||
+                              window.location.hash === '#testimonials' ||
+                              new URLSearchParams(window.location.search).get('scroll') === 'reviews';
+
+            if (isReviews) {
+                const scrollToReviews = () => {
+                    const section = document.getElementById('reviews') || document.getElementById('testimonials');
+                    if (section) {
+                        const headerOffset = 90;
+                        const elementPosition = section.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                };
+
+                // Trigger in stages to ensure images, fonts, and AOS render properly
+                if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                    setTimeout(scrollToReviews, 150);
+                    setTimeout(scrollToReviews, 450);
+                    setTimeout(scrollToReviews, 900);
+                } else {
+                    window.addEventListener('DOMContentLoaded', () => {
+                        setTimeout(scrollToReviews, 200);
+                        setTimeout(scrollToReviews, 600);
+                    });
+                    window.addEventListener('load', () => setTimeout(scrollToReviews, 300));
+                }
+            }
+        })();
+    </script>
 </body>
 
 </html>

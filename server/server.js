@@ -942,15 +942,49 @@ const serveDynamicView = async (req, res, next) => {
         try {
             const distViewPath = path.join(__dirname, '../dist/pages/view.html');
             const srcViewPath = path.join(__dirname, '../pages/view.html');
+            const userAgent = (req.headers['user-agent'] || '').toLowerCase();
+            const isSocialCrawler = /whatsapp|facebookexternalhit|twitterbot|telegrambot|linkedinbot|slackbot|discordbot/i.test(userAgent);
+
+            if (isSocialCrawler) {
+                const botHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${cleanTitle} | SKiL MATRiX Notes</title>
+    <meta name="description" content="${cleanDesc}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:url" content="https://skilmatrix.site/pages/view.html?id=${noteId}">
+    <meta property="og:title" content="${cleanTitle} | SKiL MATRiX Notes">
+    <meta property="og:description" content="${cleanDesc}">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${cleanTitle} | SKiL MATRiX Notes">
+    <meta name="twitter:description" content="${cleanDesc}">
+    <meta name="twitter:image" content="${image}">
+</head>
+<body>
+    <h1>${cleanTitle}</h1>
+    <p>${cleanDesc}</p>
+    <script>window.location.replace("https://skilmatrix.site/pages/view.html?id=${noteId}");</script>
+</body>
+</html>`;
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+                res.setHeader('Pragma', 'no-cache');
+                res.setHeader('Expires', '0');
+                return res.send(botHtml);
+            }
+
             const templatePath = fs.existsSync(distViewPath) ? distViewPath : srcViewPath;
             let template = fs.readFileSync(templatePath, 'utf8');
             
-            // Cleanly remove any pre-existing Open Graph or Twitter meta tags (supports both minified and unminified code)
-            template = template.replace(/<meta\s+(property|name)=["'](og:|twitter:)[^"']*["']\s+content=["'][^"']*["']\s*\/?>/gi, '');
-            template = template.replace(/<meta\s+content=["'][^"']*["']\s+(property|name)=["'](og:|twitter:)[^"']*["']\s*\/?>/gi, '');
-
-            // Replace page title
-            template = template.replace(/<title>.*?<\/title>/gi, `<title>${cleanTitle} | SKiL MATRiX Notes</title>`);
+            // Cleanly remove any pre-existing Open Graph or Twitter meta tags
+            template = template.replace(/<title>[\s\S]*?<\/title>/gi, `<title>${cleanTitle} | SKiL MATRiX Notes</title>`);
+            template = template.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
+            template = template.replace(/<meta\s+[^>]*(property|name)=["'](og:|twitter:)[^"']*["'][^>]*>/gi, '');
 
             const injection = `
     <!-- Dynamic OG & Twitter Meta Tags -->
@@ -977,7 +1011,7 @@ const serveDynamicView = async (req, res, next) => {
         };
     </script>
 `;
-            finalHtml = template.replace('</head>', `${injection}\n</head>`);
+            finalHtml = template.replace(/(<head[^>]*>)/i, `$1\n${injection}`);
         } catch(e) {
             console.error(e);
             finalHtml = `<html><body>Redirecting... <script>window.location.replace("https://skilmatrix.site/pages/view.html?id=${noteId}");</script></body></html>`;
@@ -1010,22 +1044,74 @@ app.get([
 // --- DYNAMIC SUBSCRIPTION SEO PROXY ---
 const serveSubscriptionSeo = (req, res) => {
     try {
-        const templatePath = path.join(__dirname, '../pages/dashboard.html');
-        let template = fs.readFileSync(templatePath, 'utf8');
-        
         const title = "Subscription Plans | SKiL MATRiX";
         const description = "Unlock exclusive CodeTantra solutions, AI Model Papers & ad-free AI Coach.";
         const image = "https://skilmatrix.site/assets/plan_subscription_compressed.jpg?v=3";
+        const canonicalUrl = "https://skilmatrix.site/subscription";
+
+        const userAgent = (req.headers['user-agent'] || '').toLowerCase();
+        const isSocialCrawler = /whatsapp|facebookexternalhit|twitterbot|telegrambot|linkedinbot|slackbot|discordbot/i.test(userAgent);
+
+        if (isSocialCrawler) {
+            const botHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${image}">
+</head>
+<body>
+    <h1>${title}</h1>
+    <p>${description}</p>
+    <script>window.location.replace("${canonicalUrl}");</script>
+</body>
+</html>`;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+            return res.send(botHtml);
+        }
+
+        const templatePath = path.join(__dirname, '../pages/dashboard.html');
+        let template = fs.readFileSync(templatePath, 'utf8');
         
-        let finalHtml = template
-            .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
-            .replace(/<meta property="og:title" content=".*?"\s*\/?>/g, `<meta property="og:title" content="${title}" />`)
-            .replace(/<meta property="og:description" content=".*?"\s*\/?>/g, `<meta property="og:description" content="${description}" />`)
-            .replace(/<meta property="og:image" content=".*?"\s*\/?>/g, `<meta property="og:image" content="${image}" />`)
-            .replace(/<meta name="twitter:title" content=".*?"\s*\/?>/g, `<meta name="twitter:title" content="${title}" />`)
-            .replace(/<meta name="twitter:description" content=".*?"\s*\/?>/g, `<meta name="twitter:description" content="${description}" />`)
-            .replace(/<meta name="twitter:image" content=".*?"\s*\/?>/g, `<meta name="twitter:image" content="${image}" />`);
-            
+        template = template.replace(/<title>[\s\S]*?<\/title>/gi, `<title>${title}</title>`);
+        template = template.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
+        template = template.replace(/<meta\s+[^>]*(property|name)=["'](og:|twitter:)[^"']*["'][^>]*>/gi, '');
+        
+        const injection = `
+    <!-- Dynamic Subscription Meta Tags -->
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${image}">`;
+
+        const finalHtml = template.replace(/(<head[^>]*>)/i, `$1\n${injection}`);
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
         res.send(finalHtml);
     } catch (e) {
         console.error("Subscription SEO endpoint error:", e);
@@ -1075,7 +1161,7 @@ const serveDynamicDashboard = (req, res, next) => {
     try {
         const reserved = [
             'assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 
-            'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 
+            'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 'reviews',
             'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt', 
             'sitemap.xml', 'ads.txt'
         ];
@@ -1129,38 +1215,77 @@ const serveDynamicDashboard = (req, res, next) => {
             description = `Study notes, syllabus & PYQs for ${branchName}.`;
         }
 
+        const canonicalUrl = `https://skilmatrix.site${req.path}`;
+        const ogImage = 'https://skilmatrix.site/assets/og-banner.png?v=2';
+
+        const userAgent = (req.headers['user-agent'] || '').toLowerCase();
+        const isSocialCrawler = /whatsapp|facebookexternalhit|twitterbot|telegrambot|linkedinbot|slackbot|discordbot/i.test(userAgent);
+
+        if (isSocialCrawler) {
+            // Ultra-lightweight, high-priority HTML response for social bots (WhatsApp, Facebook, Twitter, Telegram)
+            const botHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${ogImage}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${ogImage}">
+</head>
+<body>
+    <h1>${title}</h1>
+    <p>${description}</p>
+    <script>window.location.replace("${canonicalUrl}");</script>
+</body>
+</html>`;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+            return res.send(botHtml);
+        }
+
         const distDashPath = path.join(__dirname, '../dist/pages/dashboard.html');
         const srcDashPath = path.join(__dirname, '../pages/dashboard.html');
         const templatePath = fs.existsSync(distDashPath) ? distDashPath : srcDashPath;
         let template = fs.readFileSync(templatePath, 'utf8');
 
-        const canonicalUrl = `https://skilmatrix.site${req.path}`;
-        const ogImage = 'https://skilmatrix.site/assets/og-banner.png?v=2';
-
-        // Clean existing tags
-        template = template.replace(/<title>.*?<\/title>/gi, `<title>${title}</title>`);
-        template = template.replace(/<meta\s+(property|name)=["'](og:|twitter:)[^"']*["']\s+content=["'][^"']*["']\s*\/?>/gi, '');
-        template = template.replace(/<meta\s+content=["'][^"']*["']\s+(property|name)=["'](og:|twitter:)[^"']*["']\s*\/?>/gi, '');
-        template = template.replace(/<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?>/gi, '');
+        // Clean existing title and all old meta tags cleanly
+        template = template.replace(/<title>[\s\S]*?<\/title>/gi, `<title>${title}</title>`);
+        template = template.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
+        template = template.replace(/<meta\s+[^>]*(property|name)=["'](og:|twitter:)[^"']*["'][^>]*>/gi, '');
 
         const injection = `
     <!-- Dynamic WhatsApp & Social Preview Meta Tags -->
-    <meta name="description" content="${description}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="SKiL MATRiX Notes" />
-    <meta property="og:url" content="${canonicalUrl}" />
-    <meta property="og:title" content="${title}" />
-    <meta property="og:description" content="${description}" />
-    <meta property="og:image" content="${ogImage}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${title}" />
-    <meta name="twitter:description" content="${description}" />
-    <meta name="twitter:image" content="${ogImage}" />`;
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${ogImage}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${ogImage}">`;
 
-        const finalHtml = template.replace('</head>', `${injection}\n</head>`);
+        // Inject right at the top of <head> for immediate parsing
+        const finalHtml = template.replace(/(<head[^>]*>)/i, `$1\n${injection}`);
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
         res.send(finalHtml);
     } catch (e) {
         console.error("serveDynamicDashboard error:", e);
@@ -1180,6 +1305,66 @@ app.get(['/privacy', '/pages/privacy'], (req, res) => {
 app.get(['/terms', '/pages/terms'], (req, res) => {
     res.sendFile(path.join(__dirname, '../pages/terms.html'));
 });
+// --- DYNAMIC REVIEWS SEO & SOCIAL PREVIEW HANDLER ---
+const serveReviewsSeo = (req, res) => {
+    try {
+        const title = "Student Reviews & Ratings | SKiL MATRiX";
+        const description = "Read real feedback and reviews from engineering students on study notes, PYQs, and semester prep on SKiL MATRiX.";
+        const image = "https://skilmatrix.site/assets/og-banner.png?v=4";
+        const canonicalUrl = "https://skilmatrix.site/reviews";
+
+        const userAgent = (req.headers['user-agent'] || '').toLowerCase();
+        const isSocialCrawler = /whatsapp|facebookexternalhit|twitterbot|telegrambot|linkedinbot|slackbot|discordbot/i.test(userAgent);
+
+        if (isSocialCrawler) {
+            const botHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${image}">
+</head>
+<body>
+    <h1>${title}</h1>
+    <p>${description}</p>
+    <script>window.location.replace("${canonicalUrl}");</script>
+</body>
+</html>`;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+            return res.send(botHtml);
+        }
+
+        const distReviewsPath = path.join(__dirname, '../dist/reviews.html');
+        const srcReviewsPath = path.join(__dirname, '../reviews.html');
+        if (fs.existsSync(distReviewsPath)) {
+            return res.sendFile(distReviewsPath);
+        }
+        if (fs.existsSync(srcReviewsPath)) {
+            return res.sendFile(srcReviewsPath);
+        }
+        res.sendFile(path.join(__dirname, '../index.html'));
+    } catch (e) {
+        console.error("Reviews SEO endpoint error:", e);
+        res.sendFile(path.join(__dirname, '../index.html'));
+    }
+};
+
+app.get(['/reviews', '/reviews.html', '/api/reviews-seo'], serveReviewsSeo);
 app.get([
     '/notes', '/dashboard', '/dashboard.html', 
     '/pages/dashboard', '/pages/dashboard.html',

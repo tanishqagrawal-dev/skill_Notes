@@ -188,6 +188,16 @@
   status = 200
 
 [[redirects]]
+  from = "/reviews"
+  to = "/reviews.html"
+  status = 200
+
+[[redirects]]
+  from = "/reviews.html"
+  to = "/reviews.html"
+  status = 200
+
+[[redirects]]
   from = "/medicaps-university/*"
   to = "https://skil-matrix-server.onrender.com/medicaps-university/:splat"
   status = 200

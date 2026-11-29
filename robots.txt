@@ -6,6 +6,7 @@ Allow: /
 Allow: /
 Allow: /pages/dashboard.html
 Allow: /subscription
+Allow: /reviews
 Allow: /pages/about.html
 Allow: /pages/contact.html
 Allow: /pages/privacy.html
