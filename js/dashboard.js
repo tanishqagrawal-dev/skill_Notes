@@ -6637,7 +6637,7 @@ function renderInstantStaticNotes(notes) {
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                         </button>
                     </div>
-                    <a href="${window.getViewerUrl(note.url || note.fileUrl || note.driveLink, note.title || note.name, note.id)}" target="_blank" class="btn-download-pro" onclick="downloadNote('${note.id}')">
+                    <a href="${window.getViewerUrl(note.url || note.fileUrl || note.driveLink, note.title || note.name, note.id)}" target="_blank" class="btn-download-pro" onclick="if(window.viewNote)window.viewNote('${note.id}');if(window.downloadNote)window.downloadNote('${note.id}');">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                         View
                     </a>
@@ -6646,12 +6646,6 @@ function renderInstantStaticNotes(notes) {
     };
 
     const html = notes.map((n, idx) => createNoteCard(n, idx)).join('');
-
-    setTimeout(() => {
-        notes.forEach(n => { if (n.id) window.incrementNoteView?.(n.id); });
-        if (typeof window.runAnalyticsSimulation === 'function') window.runAnalyticsSimulation();
-    }, 100);
-
     return html;
 }
 
@@ -7480,7 +7474,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                             </button>
                         </div>
-                        <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="downloadNote('${n.id}')">
+                        <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="if(window.viewNote)window.viewNote('${n.id}');if(window.downloadNote)window.downloadNote('${n.id}');">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             View
                         </a>
@@ -7496,8 +7490,6 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
 
         setTimeout(() => {
             if (typeof attachNoteRealtimeListeners === 'function') attachNoteRealtimeListeners('tab-content');
-            sortedFiltered.forEach(n => { if (n.id) window.incrementNoteView?.(n.id); });
-            if (typeof window.runAnalyticsSimulation === 'function') window.runAnalyticsSimulation();
         }, 150);
     })();
 }

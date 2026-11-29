@@ -1044,9 +1044,6 @@ function renderStaticNotes(notes, activeTab = 'notes') {
     setTimeout(() => {
         if (typeof attachNoteRealtimeListeners === 'function') attachNoteRealtimeListeners('final-notes-view');
         if (typeof syncAllInteractionIcons === 'function') syncAllInteractionIcons();
-        notes.forEach(n => {
-            if (n.id && typeof window.incrementNoteView === 'function') window.incrementNoteView(n.id);
-        });
     }, 150);
 
     return cards;
