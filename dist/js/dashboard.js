@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx21ud8e-quqb';
-import { renderCodingArena } from './coding-arena.js?v=mx21ud8e-quqb';
-import { RoutingSystem } from './routing.js?v=mx21ud8e-quqb';
-import { initGlobalAnalytics } from './analytics.js?v=mx21ud8e-quqb';
+import { globalNotes } from '../data/globalNotes.js?v=mx23n65m-llve';
+import { renderCodingArena } from './coding-arena.js?v=mx23n65m-llve';
+import { RoutingSystem } from './routing.js?v=mx23n65m-llve';
+import { initGlobalAnalytics } from './analytics.js?v=mx23n65m-llve';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -724,7 +724,7 @@ function initDynamicColleges() {
     });
 }
 
-import { supabase } from './supabase-config.js?v=mx21ud8e-quqb';
+import { supabase } from './supabase-config.js?v=mx23n65m-llve';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -2236,7 +2236,12 @@ function renderTabContent(tabId) {
                     window.profileManager.hydrateUI(window.profileManager.userData);
                 }
             } else {
-                contentArea.innerHTML = `
+                contentArea.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+                    title: 'SKiL MATRiX',
+                    badge: 'PROFILE',
+                    message: 'Initializing student profile matrix',
+                    compact: false
+                }) : `
                     <div class="loading-state" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 1.5rem;">
                         <div class="loader-pro"></div>
                         <p style="color: var(--text-dim); font-weight: 500; letter-spacing: 1px;">INITIALIZING MATRiX CORE...</p>
@@ -3839,20 +3844,19 @@ window.initTimetable = async function() {
         console.warn('URL sync error:', err);
     }
     
-    list.innerHTML = `
-        <style>
-        @keyframes spin-glow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes spin-glow-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
-        </style>
+    list.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+        title: 'SKiL MATRiX',
+        badge: 'SCHEDULE',
+        message: 'Retrieving academic timetable',
+        compact: true
+    }) : `
         <div class="premium-loader-wrapper" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1.5rem;">
             <div class="premium-glow-spinner" style="position: relative; width: 60px; height: 60px;">
-                <div style="box-sizing: border-box; display: block; position: absolute; width: 60px; height: 60px; margin: 0; border: 4px solid transparent; border-radius: 50%; animation: spin-glow 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-top-color: var(--primary); box-shadow: 0 0 20px rgba(123, 97, 255, 0.4);"></div>
-                <div style="box-sizing: border-box; display: block; position: absolute; width: 60px; height: 60px; margin: 0; border: 4px solid transparent; border-radius: 50%; animation: spin-glow-reverse 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-bottom-color: var(--secondary); box-shadow: 0 0 20px rgba(0, 242, 255, 0.3); animation-delay: -0.6s;"></div>
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.2rem; filter: drop-shadow(0 0 8px var(--primary));">📅</div>
+                <div style="box-sizing: border-box; display: block; position: absolute; width: 60px; height: 60px; margin: 0; border: 4px solid transparent; border-radius: 50%; animation: spin-glow 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-top-color: var(--primary);"></div>
             </div>
             <div style="text-align: center;">
-                <h4 style="margin: 0 0 0.4rem; color: white; font-weight: 700; letter-spacing: 0.5px; font-size: 1.05rem; background: linear-gradient(90deg, #fff, rgba(255,255,255,0.7)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Retrieving Academic Timetable</h4>
-                <p style="margin: 0; color: var(--text-dim); font-size: 0.85rem; font-family: 'JetBrains Mono', monospace; opacity: 0.8; animation: pulse 1.5s infinite alternate;">Connecting to secure cloud nodes...</p>
+                <h4 style="margin: 0 0 0.4rem; color: white; font-weight: 700;">Retrieving Academic Timetable</h4>
+                <p style="margin: 0; color: var(--text-dim); font-size: 0.85rem;">Synchronizing latest schedule...</p>
             </div>
         </div>`;
     
@@ -6271,7 +6275,12 @@ async function renderSubjectStep() {
     document.getElementById('explorer-main-title').innerHTML = `Select your <span class="gradient-text">Subject</span>`;
 
     const container = document.getElementById('explorer-content');
-    container.innerHTML = `<div class="ap-loader" style="grid-column: 1/-1; margin: 4rem auto;"><div class="ap-spin"></div><p style="color:var(--text-dim); margin-top:1rem;">Loading subjects...</p></div>`;
+    container.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+        title: 'SKiL MATRiX',
+        badge: 'CURRICULUM',
+        message: 'Loading verified subjects & curriculum',
+        compact: true
+    }) : `<div class="ap-loader" style="grid-column: 1/-1; margin: 4rem auto;"><div class="ap-spin"></div><p style="color:var(--text-dim); margin-top:1rem;">Loading subjects...</p></div>`;
 
     // Try College-Specific Key first, then fallback to Common Key
     const collegeKey = `${selState.college.id}-${selState.branch.id}-${selState.semester}`;
@@ -6450,6 +6459,73 @@ function showNotes(activeTab = 'notes') {
 
     // Completely defer to NotesDB (Firestore snapshot) for rendering
     renderDetailedNotes(selState.subject.id, activeTab);
+};
+
+// ── SKiL MATRiX AERODYNAMIC JET TURBINE LOADER (MATCHING CODING ARENA) ───
+window.getSmTurbineLoaderHtml = function(options = {}) {
+    const title = options.title || 'SKiL MATRiX';
+    const badge = options.badge || 'WORKSPACE';
+    const message = options.message || 'Synchronizing your educational workspace';
+    const compact = options.compact || false;
+    const wheelSize = compact ? 64 : 80;
+    const fanSize = compact ? 54 : 68;
+    const hubSize = compact ? 26 : 32;
+    const spiralSize = compact ? 18 : 22;
+    const padding = compact ? '3rem 1.5rem' : '4rem 1.5rem';
+    const minHeight = compact ? '260px' : '320px';
+    const gradId = 'smTurbineGrad_' + Math.random().toString(36).substring(2, 8);
+
+    return `
+    <div class="sm-turbine-loader-container" style="padding: ${padding}; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: ${minHeight}; width: 100%; grid-column: 1 / -1; user-select: none; animation: smFadeIn 0.3s ease-out;">
+        <!-- Centered Jet Engine Turbine Wheel (${wheelSize}px) -->
+        <div style="position: relative; width: ${wheelSize}px; height: ${wheelSize}px; margin-bottom: 1.3rem; display: flex; align-items: center; justify-content: center;">
+            <!-- Outer Jet Engine Casing Rim -->
+            <div style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.12); background: radial-gradient(circle, #0e1422 0%, #05070d 100%); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.15), inset 0 -3px 8px rgba(0, 0, 0, 0.9);"></div>
+            <!-- Outer Air Flow Ring Guide -->
+            <div style="position: absolute; inset: 3px; border-radius: 50%; border: 1px dashed rgba(56, 189, 248, 0.25); animation: smReverseAirFlow 9s linear infinite;"></div>
+            <!-- Rotating Turbine Blades Rotor -->
+            <svg class="sm-turbine-fan" style="width: ${fanSize}px; height: ${fanSize}px; position: relative; z-index: 2; animation: smTurbineSpin 1.7s linear infinite;" viewBox="0 0 100 100">
+                <defs>
+                    <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#475569" />
+                        <stop offset="50%" stop-color="#1e293b" />
+                        <stop offset="100%" stop-color="#0b0f19" />
+                    </linearGradient>
+                </defs>
+                <g transform="translate(50,50)">
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(30)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(60)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(90)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(120)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(150)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(180)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(210)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(240)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(270)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(300)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(330)" />
+                </g>
+            </svg>
+            <!-- Center Turbine Nosecone Hub with Vortex Spiral -->
+            <div style="position: absolute; width: ${hubSize}px; height: ${hubSize}px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #334155 0%, #07090e 80%); border: 1.5px solid rgba(255, 255, 255, 0.22); z-index: 3; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.4); display: flex; align-items: center; justify-content: center; pointer-events: none;">
+                <svg style="width: ${spiralSize}px; height: ${spiralSize}px; animation: smTurbineSpin 1.7s linear infinite;" viewBox="0 0 30 30">
+                    <path d="M 15,15 Q 18,11 20,8 Q 23,4 26,10 Q 28,16 23,20 Q 18,24 13,22 Q 8,20 8,14 Q 8,8 14,8 Q 18,8 17,13" fill="none" stroke="#f1f5f9" stroke-width="1.8" stroke-linecap="round" opacity="0.95" />
+                </svg>
+            </div>
+        </div>
+        <!-- Typography & Status -->
+        <div style="text-align: center; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.35rem;">
+                <h3 style="font-family: 'Poppins', -apple-system, sans-serif; font-size: 1.15rem; font-weight: 700; margin: 0; color: #ffffff; letter-spacing: 0.3px;">${title}</h3>
+                <span style="font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28); color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px;">${badge}</span>
+            </div>
+            <p style="margin: 0; color: #94a3b8; font-size: 0.82rem; font-family: 'Inter', -apple-system, sans-serif; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                <span>${message}</span>
+                <span class="sm-load-dots"><span>.</span><span>.</span><span>.</span></span>
+            </p>
+        </div>
+    </div>`;
 };
 
 // ── AUTHENTIC FILE FORMAT DETECTOR & ICONS ──────────────────────────────
@@ -6649,17 +6725,24 @@ window.renderMyUploads = function () {
     const cacheKey = `my_uploads_${currentUser.id}`;
     
     // Quick load from cache
+    const myUploadsLoader = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+        title: 'SKiL MATRiX',
+        badge: 'ACADEMIC',
+        message: 'Synchronizing your verified study material',
+        compact: true
+    }) : '<div style="grid-column: 1/-1; display: flex; justify-content: center; padding: 4rem;"><div class="loader-pro"></div></div>';
+
     try {
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
             const cachedNotes = JSON.parse(cached);
             if (cachedNotes && cachedNotes.length > 0) render(cachedNotes);
-            else container.innerHTML = '<div style="grid-column: 1/-1; display: flex; justify-content: center; padding: 4rem;"><div class="loader-pro"></div></div>';
+            else container.innerHTML = myUploadsLoader;
         } else {
-            container.innerHTML = '<div style="grid-column: 1/-1; display: flex; justify-content: center; padding: 4rem;"><div class="loader-pro"></div></div>';
+            container.innerHTML = myUploadsLoader;
         }
     } catch (e) {
-        container.innerHTML = '<div style="grid-column: 1/-1; display: flex; justify-content: center; padding: 4rem;"><div class="loader-pro"></div></div>';
+        container.innerHTML = myUploadsLoader;
     }
 
     // Dynamic import to ensure supabase is available
@@ -7142,9 +7225,14 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
         return;
     }
 
-    grid.innerHTML = `<div class="ap-loader" style="margin: 4rem auto; text-align: center; grid-column: 1/-1;">
+    grid.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+        title: 'SKiL MATRiX',
+        badge: 'VERIFIED',
+        message: `Loading verified ${tabType || 'notes'}`,
+        compact: true
+    }) : `<div class="ap-loader" style="margin: 4rem auto; text-align: center; grid-column: 1/-1;">
         <div class="ap-spin" style="margin: 0 auto;"></div>
-        <p style="color: var(--text-dim); margin-top: 1rem;">Loading premium ${tabType}...</p>
+        <p style="color: var(--text-dim); margin-top: 1rem;">Loading verified ${tabType}...</p>
     </div>`;
 
     (async () => {
