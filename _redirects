@@ -50,6 +50,8 @@ https://skillnotes.netlify.app/* https://skilmatrix.site/:splat 301!
 /pages/subscription.html https://skil-matrix-server.onrender.com/api/subscription-seo 200!
 /reviews                 /reviews.html            200
 /reviews.html            /reviews.html            200
+/timetable               https://skil-matrix-server.onrender.com/timetable                    200!
+/timetable/*             https://skil-matrix-server.onrender.com/timetable/:splat             200!
 
 # 3. Clean University, Branch & Subject Routes (Proxied to Render server for dynamic WhatsApp/Social OG meta tags)
 /medicaps-university       https://skil-matrix-server.onrender.com/medicaps-university          200!

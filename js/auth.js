@@ -47,7 +47,7 @@ const isCleanAppRoute = (function() {
     return !reserved.includes(segments[0].toLowerCase());
 })();
 
-const isUserDashboard = path.endsWith('/dashboard') || path.includes('dashboard') || path.includes('notes') || isCleanAppRoute;
+const isUserDashboard = path.endsWith('/dashboard') || path.includes('dashboard') || path.includes('notes') || path.includes('timetable') || window.location.search.includes('tab=timetable') || isCleanAppRoute;
 
 if (lastUser && isUserDashboard) {
     try {

@@ -784,15 +784,30 @@
         (function () {
             try {
                 let raw = localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session');
-                const path = window.location.pathname;
+                const path = window.location.pathname.toLowerCase();
                 const segments = path.split('/').filter(Boolean);
                 const reserved = ['assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 'welcome.html', 'index.html', 'about', 'contact', 'privacy', 'terms', 'ping', 'share', '404', '404.html'];
                 const isCleanRoute = segments.length > 0 && !reserved.includes(segments[0].toLowerCase());
+                const isTimetableRoute = path.includes('timetable') || window.location.search.includes('tab=timetable');
 
-                if (!raw && isCleanRoute) {
+                // Zero-Latency Fast Path: If visiting timetable directly, immediately hide Overview and highlight Timetable in sidebar!
+                if (isTimetableRoute) {
+                    const overviewPane = document.getElementById('overview');
+                    if (overviewPane) {
+                        overviewPane.classList.remove('active');
+                        overviewPane.style.display = 'none';
+                    }
+                    document.querySelectorAll('.nav-item').forEach(el => {
+                        el.classList.remove('active');
+                        if (el.dataset.tab === 'timetable') el.classList.add('active');
+                    });
+                }
+
+                // Auto-generate guest session so Timetable & Notes Hub work 100% seamlessly without requiring login
+                if (!raw && (isCleanRoute || isTimetableRoute || path.includes('dashboard') || path.includes('notes'))) {
                     const guestSession = {
                         id: 'guest_' + Date.now(),
-                        name: 'Guest User',
+                        name: 'Guest Scholar',
                         role: 'guest',
                         isGuest: true
                     };

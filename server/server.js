@@ -1161,7 +1161,7 @@ const serveDynamicDashboard = (req, res, next) => {
     try {
         const reserved = [
             'assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 
-            'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 'reviews',
+            'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 'reviews', 'timetable',
             'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt', 
             'sitemap.xml', 'ads.txt'
         ];
@@ -1365,6 +1365,154 @@ const serveReviewsSeo = (req, res) => {
 };
 
 app.get(['/reviews', '/reviews.html', '/api/reviews-seo'], serveReviewsSeo);
+
+// --- DYNAMIC TIMETABLE SEO & SOCIAL PREVIEW HANDLER ---
+const serveDynamicTimetable = (req, res) => {
+    try {
+        let pathParts = req.path.split('/').filter(Boolean).map(p => p.toLowerCase());
+        // e.g. ['timetable', 'mu', 'cs', '5'] or ['api', 'timetable', 'mu', 'cs', '5']
+        if (pathParts[0] === 'api' && pathParts[1] === 'timetable') {
+            pathParts = pathParts.slice(2);
+        } else if (pathParts[0] === 'timetable') {
+            pathParts = pathParts.slice(1);
+        }
+
+        const rawCollege = pathParts[0] || (req.query.college || req.query.c || '');
+        const rawBranch = pathParts[1] || (req.query.branch || req.query.b || '');
+        const rawSem = pathParts[2] || (req.query.sem || req.query.semester || req.query.s || '');
+
+        let collegeName = 'All Colleges';
+        let branchName = '';
+        let semName = '';
+
+        const colMap = {
+            'mu': 'Medi-Caps University',
+            'medicaps': 'Medi-Caps University',
+            'medicaps-university': 'Medi-Caps University',
+            'lnct': 'LNCT College Bhopal',
+            'lnct-college-bhopal': 'LNCT College Bhopal',
+            'cdgi': 'CDGI University',
+            'cdgi-university': 'CDGI University',
+            'ips': 'IPS Academy',
+            'ips-academy': 'IPS Academy'
+        };
+
+        const branchMap = {
+            'cs': 'Computer Science',
+            'cse': 'Computer Science',
+            'computer-science': 'Computer Science',
+            'csbs': 'CSBS',
+            'ece': 'Electronics',
+            'ec': 'Electronics',
+            'ee': 'Electrical Engineering',
+            'me': 'Mechanical Engineering',
+            'mech': 'Mechanical Engineering',
+            'aiml': 'AI & Machine Learning',
+            'advanced-ai-ibm': 'ADVANCED AI-IBM',
+            'ibm': 'ADVANCED AI-IBM',
+            'vlsi': 'VLSI Design',
+            'ce': 'Civil Engineering',
+            'civil': 'Civil Engineering'
+        };
+
+        if (rawCollege) {
+            collegeName = colMap[rawCollege.toLowerCase()] || formatSlugToTitle(rawCollege);
+        }
+        if (rawBranch) {
+            branchName = branchMap[rawBranch.toLowerCase()] || formatSlugToTitle(rawBranch);
+        }
+        if (rawSem) {
+            const num = rawSem.replace(/\D/g, '');
+            if (num) semName = `Sem ${num}`;
+        }
+
+        let title = 'Exam Timetable & Countdown | SKiL MATRiX';
+        let description = 'Check live exam countdowns, test dates, and academic schedule on SKiL MATRiX.';
+
+        if (branchName && semName && collegeName !== 'All Colleges') {
+            title = `Exam Timetable - ${branchName} ${semName} | ${collegeName}`;
+            description = `Live exam schedule, subject dates & dynamic countdowns for ${collegeName} ${branchName} ${semName} on SKiL MATRiX.`;
+        } else if (collegeName !== 'All Colleges') {
+            title = `Exam Timetable | ${collegeName}`;
+            description = `Personalized exam timetable, countdown timers & study schedule for ${collegeName} students on SKiL MATRiX.`;
+        }
+
+        const canonicalUrl = `https://skilmatrix.site${req.path}`;
+        const ogImage = 'https://skilmatrix.site/assets/og-banner.png?v=2';
+
+        const userAgent = (req.headers['user-agent'] || '').toLowerCase();
+        const isSocialCrawler = /whatsapp|facebookexternalhit|twitterbot|telegrambot|linkedinbot|slackbot|discordbot/i.test(userAgent);
+
+        if (isSocialCrawler) {
+            const botHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${ogImage}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${ogImage}">
+</head>
+<body>
+    <h1>${title}</h1>
+    <p>${description}</p>
+    <script>window.location.replace("${canonicalUrl}");</script>
+</body>
+</html>`;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+            return res.send(botHtml);
+        }
+
+        const distDashPath = path.join(__dirname, '../dist/pages/dashboard.html');
+        const srcDashPath = path.join(__dirname, '../pages/dashboard.html');
+        const templatePath = fs.existsSync(distDashPath) ? distDashPath : srcDashPath;
+        let template = fs.readFileSync(templatePath, 'utf8');
+
+        template = template.replace(/<title>[\s\S]*?<\/title>/gi, `<title>${title}</title>`);
+        template = template.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
+        template = template.replace(/<meta\s+[^>]*(property|name)=["'](og:|twitter:)[^"']*["'][^>]*>/gi, '');
+
+        const injection = `
+    <!-- Dynamic Timetable Meta Tags -->
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${ogImage}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${ogImage}">`;
+
+        const finalHtml = template.replace(/(<head[^>]*>)/i, `$1\n${injection}`);
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+        res.send(finalHtml);
+    } catch (e) {
+        console.error("Timetable SEO endpoint error:", e);
+        res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
+    }
+};
+
+app.get(['/timetable', '/timetable/*', '/api/timetable/*'], serveDynamicTimetable);
 app.get([
     '/notes', '/dashboard', '/dashboard.html', 
     '/pages/dashboard', '/pages/dashboard.html',

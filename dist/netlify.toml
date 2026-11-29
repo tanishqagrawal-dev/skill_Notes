@@ -198,6 +198,18 @@
   status = 200
 
 [[redirects]]
+  from = "/timetable/*"
+  to = "https://skil-matrix-server.onrender.com/timetable/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/timetable"
+  to = "https://skil-matrix-server.onrender.com/timetable"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/medicaps-university/*"
   to = "https://skil-matrix-server.onrender.com/medicaps-university/:splat"
   status = 200

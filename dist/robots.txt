@@ -7,6 +7,7 @@ Allow: /
 Allow: /pages/dashboard.html
 Allow: /subscription
 Allow: /reviews
+Allow: /timetable
 Allow: /pages/about.html
 Allow: /pages/contact.html
 Allow: /pages/privacy.html

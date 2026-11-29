@@ -430,7 +430,11 @@ function handleAuthReady(data) {
 
         // 3. Dynamic Routing (On load or Role upgrade)
         const contentArea = document.getElementById('tab-content');
-        const isSkeleton = contentArea && (contentArea.innerHTML.includes('Loading') || contentArea.innerHTML.includes('skeleton'));
+        const isSkeleton = contentArea && (
+            contentArea.innerHTML.includes('Loading') || 
+            contentArea.innerHTML.includes('skeleton') ||
+            contentArea.innerHTML.includes('Synchronizing your educational workspace')
+        );
 
         if (isNewSession || roleChanged || isSkeleton) {
             const urlParams = new URLSearchParams(window.location.search);
@@ -456,13 +460,16 @@ function handleAuthReady(data) {
                 }
             }
 
-            // Clean path detection for /notes, /dashboard or /subscription
+            // Clean path detection for /notes, /dashboard, /subscription or /timetable
             if (!tabParam) {
                 const p = window.location.pathname.toLowerCase().replace(/\/$/, '');
                 if (p === '/notes' || p.endsWith('/notes')) {
                     tabParam = 'notes';
                 } else if (p === '/subscription' || p.endsWith('/subscription')) {
                     tabParam = 'subscription';
+                } else if (p === '/timetable' || p.startsWith('/timetable')) {
+                    tabParam = 'timetable';
+                    console.log("📍 Detected Timetable from Clean URL:", p);
                 }
             }
 
@@ -568,6 +575,12 @@ window.addEventListener('popstate', (e) => {
     // 1. Subscription clean route
     if (pathname.endsWith('/subscription')) {
         renderTabContent('subscription');
+        return;
+    }
+
+    // 1b. Timetable clean route (e.g. /timetable/mu/cs/5)
+    if (pathname.startsWith('/timetable')) {
+        renderTabContent('timetable');
         return;
     }
 
@@ -1112,6 +1125,11 @@ document.addEventListener('DOMContentLoaded', () => {
         tabParam = 'subscription';
     }
 
+    // Support clean URL /timetable (e.g. /timetable/mu/cs/5)
+    if (!tabParam && (window.location.pathname === '/timetable' || window.location.pathname.startsWith('/timetable/'))) {
+        tabParam = 'timetable';
+    }
+
     // Support clean URLs for College & Subject in Notes Hub
     if (!tabParam && typeof RoutingSystem !== 'undefined') {
         const cleanRoute = RoutingSystem.parseURLFilters();
@@ -1126,6 +1144,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (tabParam) {
         window.pendingTab = tabParam;
+        // Fast-path immediate tab switch before background auth services finish booting
+        if (typeof renderTabContent === 'function') {
+            renderTabContent(tabParam);
+        }
     }
 }); // End DOMContentLoaded
 
@@ -1785,6 +1807,10 @@ function initTabs() {
         }
     }
 
+    if (!initialTab && (window.location.pathname === '/timetable' || window.location.pathname.startsWith('/timetable/'))) {
+        initialTab = 'timetable';
+    }
+
     if (!initialTab && (window.location.pathname.replace(/\/$/, '').endsWith('/subscription'))) {
         initialTab = 'subscription';
     }
@@ -1876,7 +1902,8 @@ function renderTabContent(tabId) {
     if (!contentArea) return;
 
     if (window.currentUser && window.currentUser.isGuest) {
-        if (tabId !== 'notes' && tabId !== 'subscription') {
+        const guestAllowedTabs = ['overview', 'notes', 'timetable', 'subscription', 'coding-arena', 'cgpa-analyzer', 'focusflow', 'ai-coach', 'leaderboard'];
+        if (!guestAllowedTabs.includes(tabId)) {
             window.location.href = '/pages/auth';
             return;
         }
@@ -2107,6 +2134,44 @@ function renderTabContent(tabId) {
 
         } else if (tabId === 'timetable') {
             contentArea.innerHTML = renderTimetable();
+
+            // Auto-fill from clean URL /timetable/mu/cs/5 or query params or profile
+            let ttRoute = null;
+            if (typeof RoutingSystem !== 'undefined' && typeof RoutingSystem.parseTimetableRoute === 'function') {
+                ttRoute = RoutingSystem.parseTimetableRoute();
+            }
+
+            const colEl = document.getElementById('user-tt-college');
+            const brEl = document.getElementById('user-tt-branch');
+            const semEl = document.getElementById('user-tt-sem');
+
+            if (colEl && brEl && semEl) {
+                if (ttRoute) {
+                    if (ttRoute.college) colEl.value = ttRoute.college;
+                    if (ttRoute.branch) brEl.value = ttRoute.branch;
+                    if (ttRoute.semester) semEl.value = ttRoute.semester;
+                }
+
+                // Fallback to user academic profile if dropdowns are still unselected
+                if (window.currentUser && !currentUser.isGuest) {
+                    if (!colEl.value && currentUser.college) {
+                        colEl.value = currentUser.college;
+                    }
+                    if (!brEl.value && currentUser.branch) {
+                        brEl.value = currentUser.branch;
+                    }
+                    if (!semEl.value && currentUser.semester) {
+                        const sNum = currentUser.semester.toString().replace(/\D/g, '');
+                        if (sNum) semEl.value = `Semester ${sNum}`;
+                    }
+                }
+
+                // Guest or first-time fallback: default to Medicaps CSE Sem 5 so exams are immediately visible without login
+                if (!colEl.value) colEl.value = 'medicaps';
+                if (!brEl.value) brEl.value = 'cse';
+                if (!semEl.value) semEl.value = 'Semester 5';
+            }
+
             if (window.initTimetable) window.initTimetable();
         } else if (tabId === 'coding-arena') {
             window.openCodingArena();
@@ -3758,6 +3823,21 @@ window.initTimetable = async function() {
     const list = document.getElementById('tt-user-list');
     
     if(!col || !br || !sem) return;
+
+    // Update browser URL seamlessly to /timetable/:college/:branch/:sem
+    try {
+        if (window.history && window.history.replaceState) {
+            const colSlug = (col === 'medicaps') ? 'mu' : col;
+            const brSlug = (br === 'cse') ? 'cs' : br;
+            const semNum = sem.toString().replace(/\D/g, '');
+            const targetUrl = `/timetable/${colSlug}/${brSlug}/${semNum}`;
+            if (window.location.pathname.startsWith('/timetable') || (window.location.search && window.location.search.includes('tab=timetable'))) {
+                window.history.replaceState({ tab: 'timetable', college: col, branch: br, sem: sem }, '', targetUrl);
+            }
+        }
+    } catch (err) {
+        console.warn('URL sync error:', err);
+    }
     
     list.innerHTML = `
         <style>

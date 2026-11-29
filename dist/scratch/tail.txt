@@ -1,0 +1,728 @@
+btn.style.setProperty('cursor', 'not-allowed', 'important');
+        btn.innerHTML = `<span class="loader-pro" style="width: 14px; height: 14px; border-width: 2px; border-color: rgba(255,255,255,0.4) transparent transparent transparent;"></span> Processing...`;
+        
+        statusMsg.innerText = "Processing High-Quality Model Paper...";
+        statusMsg.style.color = "var(--secondary)";
+
+        // Fetch syllabus context
+        let syllabusText = "";
+        if (window._currentSyllabusContext) {
+            syllabusText = window.AIGenerator.filterSyllabus(window._currentSyllabusContext, window.selectedExamType);
+        }
+
+        const paperData = await window.AIGenerator.getPaper(subject, subject, window.selectedExamType, syllabusText);
+        const paperHTML = window.AIGenerator.renderPaperHTML(paperData);
+
+        // Update UI to Success State
+        statusMsg.style.color = "#2ed573";
+        statusMsg.innerText = "✨ Paper Generated Successfully!";
+
+        // Transform the generator area into a Download Center
+        const modalBody = document.getElementById('dynamic-ai-modal-content');
+        if (modalBody) {
+            modalBody.innerHTML = `
+                <div style="text-align: center; padding: 0.5rem 0.25rem; animation: fadeIn 0.5s ease-out;">
+                    <div style="margin-bottom: 1.25rem;">
+                        <h3 style="color: white; font-size: 1.3rem; margin-bottom: 0.5rem;">${window.selectedExamType} Paper Ready</h3>
+                        <p style="color: var(--text-dim); font-size: 0.85rem; line-height: 1.4;">A professional academic model paper with marking scheme has been generated.</p>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 8px; max-width: 280px; margin: 0 auto;">
+                        <button id="final-download-btn" class="btn" style="width: 100%; border-radius: 12px; padding: 0.8rem; font-weight: 700; background: #ffffff !important; border: 1px solid #ffffff !important; color: #050505 !important; cursor: pointer; transition: all 0.25s ease;" onmouseenter="this.style.background='rgba(255,255,255,0.9)'" onmouseleave="this.style.background='#ffffff'">
+                            📥 Download PDF
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Attach download listener
+            document.getElementById('final-download-btn').onclick = () => {
+                const fileName = `SKiL_MATRiX_${subject.replace(/\s+/g, '_')}_${window.selectedExamType.replace(/\s+/g, '_')}.pdf`;
+                window.AIGenerator.downloadAsPDF(paperHTML, fileName);
+            };
+        }
+
+    } catch (e) {
+        console.error(e);
+        statusMsg.style.color = "#ff4757";
+        statusMsg.innerText = "Error: " + e.message;
+        btn.disabled = false;
+        btn.innerHTML = `✨ Try Again`;
+    }
+};
+
+window.selectSummaryType = function (el, type) {
+    document.querySelectorAll('.summary-type-card').forEach(c => {
+        c.classList.remove('active');
+    });
+    el.classList.add('active');
+    window.selectedSummaryType = type;
+    
+    const unitContainer = document.getElementById('unit-pills-container');
+    const btn = document.getElementById('ai-summary-generate-btn');
+    
+    if (type === 'single-unit') {
+        unitContainer.style.display = 'flex';
+        window.selectedUnitNumber = null;
+        document.querySelectorAll('.unit-pill').forEach(p => {
+            p.style.background = 'rgba(255,255,255,0.02)';
+            p.style.color = 'rgba(255,255,255,0.7)';
+            p.style.borderColor = 'rgba(255,255,255,0.08)';
+        });
+        
+        btn.disabled = true;
+        btn.style.setProperty('background', 'rgba(255,255,255,0.02)', 'important');
+        btn.style.setProperty('color', 'rgba(255,255,255,0.2)', 'important');
+        btn.style.setProperty('border-color', 'rgba(255,255,255,0.05)', 'important');
+        btn.style.setProperty('cursor', 'not-allowed', 'important');
+        document.getElementById('ai-summary-credits-left').innerText = "Please select a specific Unit from the pills above.";
+    } else {
+        unitContainer.style.display = 'none';
+        window.selectedUnitNumber = null;
+        
+        btn.disabled = false;
+        btn.style.setProperty('background', '#ffffff', 'important');
+        btn.style.setProperty('color', '#050505', 'important');
+        btn.style.setProperty('cursor', 'pointer', 'important');
+        btn.style.setProperty('border-color', '#ffffff', 'important');
+        document.getElementById('ai-summary-credits-left').innerText = "Ready to summarize using Full Unit-wise Summary mode.";
+    }
+    
+    btn.onmouseenter = () => {
+        if (!btn.disabled) {
+            btn.style.setProperty('background', 'rgba(255,255,255,0.9)', 'important');
+            btn.style.setProperty('transform', 'translateY(-1px)', 'important');
+            btn.style.setProperty('box-shadow', '0 8px 24px rgba(255, 255, 255, 0.1)', 'important');
+        }
+    };
+    btn.onmouseleave = () => {
+        if (!btn.disabled) {
+            btn.style.setProperty('background', '#ffffff', 'important');
+            btn.style.setProperty('transform', 'none', 'important');
+            btn.style.setProperty('box-shadow', 'none', 'important');
+        }
+    };
+};
+
+window.selectUnitNumber = function (el, unitNum) {
+    window.selectedUnitNumber = unitNum;
+    document.querySelectorAll('.unit-pill').forEach(p => {
+        p.style.background = 'rgba(255,255,255,0.02)';
+        p.style.color = 'rgba(255,255,255,0.7)';
+        p.style.borderColor = 'rgba(255,255,255,0.08)';
+    });
+    if (el) {
+        el.style.background = 'rgba(123, 97, 255, 0.12)';
+        el.style.color = '#a18eff';
+        el.style.borderColor = '#a18eff';
+    }
+    
+    const btn = document.getElementById('ai-summary-generate-btn');
+    btn.disabled = false;
+    btn.style.setProperty('background', '#ffffff', 'important');
+    btn.style.setProperty('color', '#050505', 'important');
+    btn.style.setProperty('cursor', 'pointer', 'important');
+    btn.style.setProperty('border-color', '#ffffff', 'important');
+    document.getElementById('ai-summary-credits-left').innerText = `Ready to summarize Unit ${unitNum} only.`;
+};
+
+window.fetchSubjectSyllabusText = async function(subjectName) {
+    try {
+        let sb = window.supabase;
+        if (!sb) {
+            const module = await import('./supabase-config.js?v=1.0');
+            sb = module.supabase;
+            window.supabase = sb;
+        }
+        if (!sb) throw new Error("Supabase client not initialized.");
+
+        const colId = selState?.college?.id;
+        const branchId = selState?.branch?.id;
+        const semName = selState?.semester;
+        
+        let { data, error } = await sb.from('college_subjects')
+            .select('syllabus, description')
+            .eq('college_id', colId)
+            .eq('branch_id', branchId)
+            .eq('semester', semName)
+            .eq('subject_name', subjectName)
+            .single();
+
+        let syllabusText = null;
+        if (data && (data.syllabus || data.description)) {
+            syllabusText = data.syllabus || data.description;
+        }
+        
+        if (!syllabusText) {
+            const { data: globalData } = await sb.from('college_subjects')
+                .select('syllabus, description')
+                .eq('college_id', 'global')
+                .eq('subject_name', subjectName)
+                .single();
+                
+            if (globalData && (globalData.syllabus || globalData.description)) {
+                syllabusText = globalData.syllabus || globalData.description;
+            }
+        }
+        
+        return syllabusText || "";
+    } catch (err) {
+        console.error('[Dashboard] Error fetching syllabus text:', err);
+        return "";
+    }
+};
+
+window.handleAISummaryGeneration = async function (subject) {
+    const btn = document.getElementById('ai-summary-generate-btn');
+    const statusMsg = document.getElementById('ai-summary-status-msg');
+
+    if (!window.selectedSummaryType) return;
+
+    try {
+        btn.disabled = true;
+        btn.style.setProperty('background', 'rgba(255,255,255,0.05)', 'important');
+        btn.style.setProperty('color', 'rgba(255,255,255,0.5)', 'important');
+        btn.style.setProperty('border-color', 'rgba(255,255,255,0.08)', 'important');
+        btn.style.setProperty('cursor', 'not-allowed', 'important');
+        btn.innerHTML = `<span class="loader-pro" style="width: 14px; height: 14px; border-width: 2px; border-color: rgba(255,255,255,0.4) transparent transparent transparent;"></span> Processing...`;
+        
+        statusMsg.innerText = "Checking usage limits...";
+        statusMsg.style.color = "var(--secondary)";
+
+        // 0. Server-side usage gate
+        const currentUser = window.currentUser;
+        const uid = currentUser?.uid || currentUser?.id;
+        if (uid) {
+            const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+            const usageRes = await fetch(`${apiUrl}/api/use-feature`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uid, feature: 'aiSummary' })
+            });
+            if (!usageRes.ok) {
+                const usageData = await usageRes.json();
+                statusMsg.style.color = "#f87171";
+                statusMsg.innerText = usageData.error || "Usage limit reached.";
+                btn.disabled = false;
+                btn.style.removeProperty('background');
+                btn.style.removeProperty('color');
+                btn.style.removeProperty('border-color');
+                btn.style.removeProperty('cursor');
+                btn.innerHTML = `Generate AI Summary`;
+                return;
+            }
+        }
+
+        statusMsg.innerText = "Analyzing course syllabus from database...";
+        statusMsg.style.color = "var(--secondary)";
+
+
+        // 1. Fetch latest syllabus context from database
+        const syllabusText = await window.fetchSubjectSyllabusText(subject);
+
+        statusMsg.innerText = "Generating AI concept summary...";
+        // 2. Call summary generation API
+        const rawSummary = await window.AIGenerator.getSummary(subject, window.selectedSummaryType, syllabusText, window.selectedUnitNumber);
+
+        statusMsg.style.color = "#2ed573";
+        statusMsg.innerText = "✨ Concept Summary Generated!";
+
+        // 3. Simple elegant local Markdown parser
+        const parseMarkdownToHTML = (md) => {
+            if (!md) return "";
+            
+            const lines = md.split(/\r?\n/);
+            const parsedLines = [];
+            let inTable = false;
+            let tableRows = [];
+            let inCodeBlock = false;
+            let codeContent = [];
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                const trimmed = line.trim();
+                
+                // 1. Handle Fenced Code Blocks (ASCII diagrams / code)
+                if (trimmed.startsWith('```')) {
+                    if (inCodeBlock) {
+                        parsedLines.push(`<pre style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); padding: 1.25rem; border-radius: 8px; overflow-x: auto; font-family: monospace; color: #e4e4e7; line-height: 1.4; margin: 1.5rem 0; white-space: pre;"><code style="font-family: monospace;">${codeContent.join('\n')}</code></pre>`);
+                        inCodeBlock = false;
+                        codeContent = [];
+                    } else {
+                        inCodeBlock = true;
+                    }
+                    continue;
+                }
+                
+                if (inCodeBlock) {
+                    const escapedLine = line
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
+                    codeContent.push(escapedLine);
+                    continue;
+                }
+                
+                // 2. Handle Markdown Tables
+                if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+                    inTable = true;
+                    tableRows.push(trimmed);
+                    continue;
+                } else {
+                    if (inTable) {
+                        parsedLines.push(renderHTMLTable(tableRows));
+                        inTable = false;
+                        tableRows = [];
+                    }
+                }
+                
+                // 3. Horizontal Rules
+                if (trimmed === '---') {
+                    parsedLines.push('<hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 1.5rem 0;">');
+                    continue;
+                }
+                
+                parsedLines.push(line);
+            }
+            
+            if (inTable && tableRows.length > 0) {
+                parsedLines.push(renderHTMLTable(tableRows));
+            }
+            
+            // Helper to render HTML table inside the parser scope
+            function renderHTMLTable(rows) {
+                if (rows.length < 2) return rows.join('\n');
+                let tableHtml = '<div style="overflow-x: auto; margin: 1.5rem 0; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;"><table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">';
+                let isFirstRow = true;
+                
+                rows.forEach(row => {
+                    if (row.includes('---')) return; // skip divider
+                    const cells = row.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+                    if (cells.length === 0) return;
+                    
+                    tableHtml += '<tr style="' + (isFirstRow ? 'background: rgba(255,255,255,0.04); border-bottom: 1.5px solid rgba(255,255,255,0.12);' : 'border-bottom: 1px solid rgba(255,255,255,0.06);') + '">';
+                    cells.forEach(cell => {
+                        const cellTag = isFirstRow ? 'th' : 'td';
+                        const parsedCell = cell
+                            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                            .replace(/`([^`]+)`/g, '<code>$1</code>');
+                        const cellStyle = isFirstRow 
+                            ? 'padding: 0.8rem 1rem; font-weight: 700; color: white;' 
+                            : 'padding: 0.8rem 1rem; color: rgba(255,255,255,0.75);';
+                        tableHtml += `<${cellTag} style="${cellStyle}">${parsedCell}</${cellTag}>`;
+                    });
+                    tableHtml += '</tr>';
+                    isFirstRow = false;
+                });
+                
+                tableHtml += '</table></div>';
+                return tableHtml;
+            }
+            
+            // 4. Do inline regex replaces
+            let htmlContent = parsedLines.join('\n');
+            htmlContent = htmlContent
+                .replace(/### (.*?)(\n|$)/g, '<h4>$1</h4>')
+                .replace(/## (.*?)(\n|$)/g, '<h3>$1</h3>')
+                .replace(/# (.*?)(\n|$)/g, '<h2>$1</h2>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/> (.*?)(\n|$)/g, '<blockquote>$1</blockquote>')
+                .replace(/^\s*-\s+(.*?)(\n|$)/gm, '<li>$1</li>');
+                
+            htmlContent = htmlContent.replace(/(<li.*?>.*?<\/li>)+/g, '<ul>$&</ul>');
+            
+            const finalLines = htmlContent.split('\n');
+            const finalParsed = finalLines.map(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return "";
+                if (trimmed.startsWith('<h') || trimmed.startsWith('<ul') || trimmed.startsWith('<li') || trimmed.startsWith('<blockquote') || trimmed.startsWith('</ul') || trimmed.startsWith('<div') || trimmed.startsWith('<table') || trimmed.startsWith('<tr') || trimmed.startsWith('<td') || trimmed.startsWith('<th') || trimmed.startsWith('</table') || trimmed.startsWith('</div') || trimmed.startsWith('<pre') || trimmed.startsWith('</pre>') || trimmed.startsWith('<hr')) {
+                    return line;
+                }
+                return `<p>${line}</p>`;
+            });
+            
+            return finalParsed.join('\n');
+        };
+
+        const htmlContent = parseMarkdownToHTML(rawSummary);
+        const today = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        const logoUrl = window.location.origin + '/assets/logo.jpg';
+        const summaryMode = window.selectedSummaryType === 'single-unit' ? `Unit ${window.selectedUnitNumber} Summary` : 'Full Unit-wise Revision';
+
+        // High fidelity branded university revision template in Dark Mode
+        const summaryHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SKiL MATRiX AI Summary - ${subject}</title>
+    <!-- MathJax for rendering high-fidelity equations, matrices, LaTeX -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],
+                displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']],
+                processEscapes: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #09090b;
+            color: #e4e4e7;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        .summary-print-container {
+            background: rgba(18, 18, 24, 0.7);
+            color: #e4e4e7;
+            padding: 4rem;
+            position: relative;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 2rem auto;
+            line-height: 1.6;
+            box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-sizing: border-box;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .summary-print-container::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' opacity='0.02'><text x='50%' y='50%' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif' transform='rotate(-45 200,200)' font-weight='900'>SKiL MATRiX</text></svg>");
+            background-repeat: repeat;
+            opacity: 1;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .header-section {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+        .logo-box {
+            flex: 0 0 100px;
+        }
+        .logo-box img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+        }
+        .header-text {
+            flex: 1;
+            text-align: center;
+        }
+        .header-text h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+        .header-text h3 {
+            margin: 3px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 5px 0;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+            position: relative;
+            z-index: 1;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .note-box {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+            padding: 10px;
+            border: 1px dashed rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.02);
+            color: rgba(255, 255, 255, 0.55);
+            border-radius: 6px;
+        }
+        .summary-body {
+            position: relative;
+            z-index: 1;
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: justify;
+        }
+        .summary-body h2 {
+            font-size: 1.35rem;
+            font-weight: bold;
+            margin: 2rem 0 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.4rem;
+            color: #ffffff;
+        }
+        .summary-body h3 {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 1.5rem 0 0.75rem;
+            color: #ffffff;
+        }
+        .summary-body h4 {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 1.25rem 0 0.5rem;
+            color: #ffffff;
+        }
+        .summary-body p {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        .summary-body ul {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+        .summary-body li {
+            margin-bottom: 0.5rem;
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .summary-body blockquote {
+            border-left: 4px solid #7B61FF;
+            background: rgba(123, 97, 255, 0.04);
+            margin: 1.5rem 0;
+            padding: 1rem 1.5rem;
+            font-style: italic;
+            border-radius: 4px;
+        }
+        .summary-body pre {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.25rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: monospace;
+            color: #e4e4e7;
+            line-height: 1.4;
+            margin: 1.5rem 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .footer-branding {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin-top: 4rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 1.5rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .summary-print-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 1.5rem !important;
+                width: 100% !important;
+                background: white !important;
+                color: black !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+            .summary-print-container::before {
+                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' opacity='0.08'><text x='50%' y='50%' text-anchor='middle' fill='black' font-size='40' font-family='sans-serif' transform='rotate(-45 200,200)' font-weight='900'>SKiL MATRiX</text></svg>") !important;
+            }
+            .logo-box img {
+                filter: none !important;
+            }
+            .header-section {
+                border-bottom: 2px solid #000 !important;
+            }
+            .header-text h2, .header-text h3 {
+                color: #000 !important;
+            }
+            .metadata-grid {
+                border-bottom: 2px solid #000 !important;
+                color: #333 !important;
+            }
+            .note-box {
+                border: 1px dashed #ccc !important;
+                background: #fcfcfc !important;
+                color: #333 !important;
+            }
+            .summary-body {
+                color: black !important;
+            }
+            .summary-body h2 {
+                color: #000 !important;
+                border-bottom: 1px solid #ccc !important;
+            }
+            .summary-body h3, .summary-body h4 {
+                color: #111 !important;
+            }
+            .summary-body p {
+                color: #222 !important;
+            }
+            .summary-body li {
+                color: #222 !important;
+            }
+            .summary-body td {
+                color: #222 !important;
+                border-bottom: 1px solid #ddd !important;
+            }
+            .summary-body th {
+                background: #f0f0f0 !important;
+                color: #000 !important;
+                border-bottom: 2px solid #000 !important;
+            }
+            .summary-body blockquote {
+                border-left: 4px solid #333 !important;
+                background: #f7f7f7 !important;
+                color: #222 !important;
+            }
+            .summary-body pre {
+                background: #f4f4f4 !important;
+                border: 1px solid #ddd !important;
+                color: #000 !important;
+            }
+            .footer-branding {
+                color: #666 !important;
+                border-top: 1px solid #ccc !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="position: fixed; top: 1rem; right: 1rem; z-index: 1000; display: flex; gap: 8px;">
+        <button onclick="window.copyRawSummary()" style="background: rgba(255,255,255,0.06); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem 1.2rem; font-weight: bold; border-radius: 6px; cursor: pointer; backdrop-filter: blur(10px); transition: all 0.2s;" onmouseenter="this.style.background='rgba(255,255,255,0.12)'" onmouseleave="this.style.background='rgba(255,255,255,0.06)'">📋 Copy Text</button>
+        <button onclick="window.downloadSummaryPDF()" style="background: white; color: black; border: 1px solid white; padding: 0.6rem 1.2rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onmouseenter="this.style.opacity='0.9'" onmouseleave="this.style.opacity='1'">📥 Download PDF</button>
+        <button onclick="window.close()" style="background: #ef4444; color: white; border: none; padding: 0.6rem 1.2rem; font-weight: bold; border-radius: 6px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">❌ Close Tab</button>
+    </div>
+
+    <div class="summary-print-container">
+        <div class="header-section">
+            <div class="logo-box">
+                <img src="${logoUrl}" alt="Logo">
+            </div>
+            <div class="header-text">
+                <h2>Faculty of Engineering</h2>
+                <h3>AI Concept Summary ${today}</h3>
+                <h3>SKL-MOD / ${subject}</h3>
+            </div>
+        </div>
+
+        <div class="metadata-grid">
+            <div>
+                <div>Programme: B.Tech. / B.Sc.</div>
+                <div>Document: Concept Revision Pack</div>
+            </div>
+            <div>
+                <div>Branch/Specialization: CSE</div>
+                <div>Summary Mode: ${summaryMode}</div>
+            </div>
+        </div>
+
+        <div class="note-box">
+            <b>Note:</b> This is an AI-generated study summary by <b>SKiL MATRiX</b> for revision purposes. It is structured based on the active course syllabus registered in the database.
+        </div>
+
+        <div class="summary-body">
+            ${htmlContent}
+        </div>
+
+        <div class="footer-branding">
+            For more resources visit <a href="https://skilmatrix.site/" style="color: #666; text-decoration: none; font-weight: bold;">skilmatrix.site</a>
+        </div>
+    </div>
+
+    <script>
+        window.copyRawSummary = async function() {
+            try {
+                const text = \`${rawSummary.replace(/`/g, '\\`').replace(/\$/g, '\\$')}\`;
+                await navigator.clipboard.writeText(text);
+                alert("✅ Summary text copied to clipboard!");
+            } catch (e) {
+                alert("❌ Copy failed. Please select and copy manually.");
+            }
+        };
+
+        window.downloadSummaryPDF = function() {
+            window.print();
+        };
+    </script>
+</body>
+</html>`;
+
+        // 4. Update UI to Success State
+        const modalBody = document.getElementById('dynamic-ai-modal-content');
+        if (modalBody) {
+            modalBody.innerHTML = `
+                <div style="animation: fadeIn 0.4s ease-out; position: relative; text-align: center; padding: 0.5rem 0.25rem;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="font-size: 2rem; margin-bottom: 0.6rem;">✨</div>
+                        <h3 style="color: white; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px;">Summary Prepared</h3>
+                        <p style="color: var(--text-dim); font-size: 0.85rem; margin-top: 0.25rem; line-height: 1.4;">
+                            AI has analyzed the syllabus for <strong style="color: white;">${subject}</strong> and prepared a branded revision pack.
+                        </p>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px; max-width: 280px; margin: 0 auto 1rem;">
+                        <button id="summary-view-btn" class="btn" style="width: 100%; border-radius: 12px; padding: 0.8rem; font-weight: 700; background: #ffffff !important; border: 1px solid #ffffff !important; color: #050505 !important; cursor: pointer; transition: all 0.25s ease;" onmouseenter="this.style.background='rgba(255,255,255,0.9)'" onmouseleave="this.style.background='#ffffff'">
+                            👁️ View Summary
+                        </button>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 0.85rem;">
+                        <span onclick="window.showAIModal('summary', '${subject}')" style="font-size: 0.8rem; color: #7B61FF; cursor: pointer; text-decoration: underline;" onmouseenter="this.style.color='#00F2FF'" onmouseleave="this.style.color='#7B61FF'">
+                            Choose a different summary mode
+                        </span>
+                    </div>
+                </div>
+            `;
+
+            // View in new tab listener
+            document.getElementById('summary-view-btn').onclick = () => {
+                const newTab = window.open("", "_blank");
+                if (newTab) {
+                    newTab.document.write(summaryHTML);
+                    newTab.document.close();
+                } else {
+                    alert("Pop-up blocked. Please allow pop-ups for this site.");
+                }
+            };
+        }
+    } catch (e) {
+        console.error(e);
+        statusMsg.style.color = "#ff4757";
+        statusMsg.innerText = "Error: " + e.message;
+        btn.disabled = false;
+        btn.innerHTML = `Generate AI Summary`;
+        
+        // Restore button styling
+        btn.style.setProperty('background', '#ffffff', 'important');
+        btn.style.setProperty('color', '#050505', 'important');
+        btn.style.setProperty('cursor', 'pointer', 'important');
+        btn.style.setProperty('border-color', '#ffffff', 'important');
+    }
+};
+

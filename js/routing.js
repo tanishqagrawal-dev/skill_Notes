@@ -23,7 +23,8 @@ const COLLEGE_NAMES = {
 const RESERVED_PATHS = new Set([
     'pages', 'dashboard', 'auth', 'login', 'about', 'terms', 'privacy',
     'contact', 'api', 'assets', 'css', 'js', 'data', 'dist', 'scripts',
-    'server', 'subscription', 'share', 'codetantra', 'ping', 'index.html', '404.html'
+    'server', 'subscription', 'share', 'codetantra', 'ping', 'index.html', '404.html',
+    'timetable', 'reviews'
 ]);
 
 export const RoutingSystem = {
@@ -517,6 +518,92 @@ export const RoutingSystem = {
         const origin = isLocal ? window.location.origin : 'https://skilmatrix.site';
         const cleanPath = this.generateCanonicalPath(state);
         return origin + cleanPath;
+    },
+
+    /**
+     * Parses timetable deep-links like /timetable/mu/cs/5 or query params.
+     */
+    parseTimetableRoute() {
+        if (typeof window === 'undefined') return null;
+        const pathname = window.location.pathname.toLowerCase().replace(/\/$/, '');
+        const parts = pathname.split('/').filter(Boolean);
+        const searchParams = new URLSearchParams(window.location.search);
+
+        // Case A: Path starting with /timetable (e.g. /timetable/mu/cs/5)
+        if (parts[0] === 'timetable') {
+            const collegeSlug = parts[1] || searchParams.get('college') || searchParams.get('c');
+            const branchSlug = parts[2] || searchParams.get('branch') || searchParams.get('b');
+            const semSlug = parts[3] || searchParams.get('sem') || searchParams.get('semester') || searchParams.get('s');
+            return this.resolveTimetableParams(collegeSlug, branchSlug, semSlug);
+        }
+
+        // Case B: Query param ?tab=timetable&college=mu&branch=cs&sem=5
+        if (searchParams.get('tab') === 'timetable') {
+            const collegeSlug = searchParams.get('college') || searchParams.get('c');
+            const branchSlug = searchParams.get('branch') || searchParams.get('b');
+            const semSlug = searchParams.get('sem') || searchParams.get('semester') || searchParams.get('s');
+            return this.resolveTimetableParams(collegeSlug, branchSlug, semSlug);
+        }
+
+        return null;
+    },
+
+    /**
+     * Resolves raw college/branch/sem slugs to canonical DB IDs.
+     */
+    resolveTimetableParams(colSlug, brSlug, semSlug) {
+        let college = null;
+        let branch = null;
+        let semester = null;
+
+        if (colSlug) {
+            const normCol = this.slugify(colSlug);
+            if (normCol === 'mu' || normCol === 'medicaps' || normCol === 'medicaps-university') {
+                college = 'medicaps';
+            } else if (normCol === 'lnct' || normCol === 'lnct-college-bhopal') {
+                college = 'lnct';
+            } else if (normCol === 'cdgi' || normCol === 'cdgi-university') {
+                college = 'cdgi';
+            } else if (normCol === 'ips' || normCol === 'ips-academy') {
+                college = 'ips';
+            } else {
+                college = normCol;
+            }
+        }
+
+        if (brSlug) {
+            const normBr = this.slugify(brSlug);
+            if (normBr === 'cs' || normBr === 'cse' || normBr === 'computer-science') {
+                branch = 'cse';
+            } else if (normBr === 'csbs') {
+                branch = 'csbs';
+            } else if (normBr === 'ec' || normBr === 'ece' || normBr === 'electronics') {
+                branch = 'ece';
+            } else if (normBr === 'ee' || normBr === 'electrical') {
+                branch = 'ee';
+            } else if (normBr === 'me' || normBr === 'mech' || normBr === 'mechanical') {
+                branch = 'me';
+            } else if (normBr === 'ai' || normBr === 'ml' || normBr === 'aiml' || normBr === 'ai-ml') {
+                branch = 'aiml';
+            } else if (normBr === 'ibm' || normBr === 'advanced-ai-ibm') {
+                branch = 'advanced-ai-ibm';
+            } else if (normBr === 'vlsi') {
+                branch = 'vlsi';
+            } else if (normBr === 'ce' || normBr === 'civil') {
+                branch = 'ce';
+            } else {
+                branch = normBr;
+            }
+        }
+
+        if (semSlug) {
+            const rawSem = semSlug.toString().toLowerCase().replace(/[^0-9]/g, '');
+            if (rawSem && ['1', '2', '3', '4', '5', '6', '7', '8'].includes(rawSem)) {
+                semester = `Semester ${rawSem}`;
+            }
+        }
+
+        return { college, branch, semester };
     },
 
     /**
