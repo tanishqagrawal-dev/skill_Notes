@@ -74,9 +74,10 @@ const AttendancePro = {
         }
 
         // 2. Try Cloud Sync (Firestore)
-        if (window.db && window.currentUser && !window.currentUser.isGuest) {
+        const uid = window.currentUser?.uid || window.currentUser?.id;
+        if (window.db && window.currentUser && !window.currentUser.isGuest && uid) {
             try {
-                const docRef = window.doc(window.db, "attendance", window.currentUser.uid);
+                const docRef = window.doc(window.db, "attendance", uid);
                 const docSnap = await window.getDoc(docRef);
                 if (docSnap.exists()) {
                     const cloudData = docSnap.data();
@@ -108,9 +109,10 @@ const AttendancePro = {
         localStorage.setItem(key, JSON.stringify(this.state));
         
         // 2. Cloud Save
-        if (window.db && window.currentUser && !window.currentUser.isGuest) {
+        const uid = window.currentUser?.uid || window.currentUser?.id;
+        if (window.db && window.currentUser && !window.currentUser.isGuest && uid) {
             try {
-                const docRef = window.doc(window.db, "attendance", window.currentUser.uid);
+                const docRef = window.doc(window.db, "attendance", uid);
                 await window.setDoc(docRef, this.state);
             } catch (e) {
                 console.error("☁️ Cloud save failed:", e);
@@ -188,9 +190,10 @@ const AttendancePro = {
 
     getOverallStats() {
         let att = 0, miss = 0;
-        this.state.subjects.forEach(s => {
-            att += Math.max(0, s.attended);
-            miss += Math.max(0, s.missed);
+        const subjects = Array.isArray(this.state.subjects) ? this.state.subjects : [];
+        subjects.forEach(s => {
+            att += Math.max(0, s.attended || 0);
+            miss += Math.max(0, s.missed || 0);
         });
         const total = att + miss;
         let percent = total === 0 ? 0 : (att / total) * 100;
@@ -228,7 +231,7 @@ const AttendancePro = {
                 <div class="atpro-header-row">
                     <div class="atpro-title">
                         <h2 class="font-heading atpro-premium-title">Attendance <span class="atpro-glow-text">Pro</span></h2>
-                        <p style="font-size:0.75rem; color:var(--text-dim); margin-top:4px">Sync: ${new Date(this.state.lastSync).toLocaleTimeString()}</p>
+                        <p style="font-size:0.75rem; color:var(--text-dim); margin-top:4px">Sync: ${this.state.lastSync ? new Date(this.state.lastSync).toLocaleTimeString() : 'Live'}</p>
                     </div>
                     <div class="atpro-header-actions">
                         <div class="atpro-stat-pill">
@@ -1910,6 +1913,11 @@ const AttendancePro = {
     },
 
     refreshUI() {
+        const activeNav = document.querySelector('.nav-item.active');
+        const activeTab = activeNav?.dataset.tab;
+        const isAttendanceActive = activeTab === 'attendance' || activeTab === 'attendance-pro' || !!document.querySelector('.attendance-container');
+        if (!isAttendanceActive) return;
+
         const content = document.getElementById('tab-content');
         if (content) content.innerHTML = this.render();
     }

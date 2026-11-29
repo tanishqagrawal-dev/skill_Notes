@@ -410,6 +410,12 @@
                                 const hasIncomplete = !u.branch && (!u.college);
                                 metaEl.innerText = (u.isGuest || hasIncomplete) ? "Scholar • Welcome to SKiL MATRiX" : `${roleText} • ${college}`;
                             }
+
+                            const streakEl = document.querySelector('.streak-count');
+                            if (streakEl) {
+                                const s = u.coding_streak || 0;
+                                streakEl.innerText = s === 1 ? '1 Day' : `${s} Days`;
+                            }
                         }
                     } catch (e) { console.error("Hydration Error:", e); }
                 };
@@ -750,7 +756,7 @@
                             </div>
                             <div class="streak-info">
                                 <span class="streak-label">CODING STREAK</span>
-                                <span class="streak-count">12 Days</span>
+                                <span class="streak-count">0 Days</span>
                             </div>
                             <div class="streak-glow"></div>
                         </div>

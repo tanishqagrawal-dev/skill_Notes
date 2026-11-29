@@ -541,7 +541,9 @@ function handleAuthReady(data) {
                     }).catch(err => console.warn("Dynamic college load non-fatal:", err));
                 }
             } else {
-                renderTabContent('overview');
+                if (isSkeleton || !document.querySelector('.dashboard-overview-wrapper')) {
+                    renderTabContent('overview');
+                }
             }
         }
     } catch (e) {
@@ -3181,12 +3183,20 @@ function renderTabContent(tabId) {
         }
     } catch (err) {
         console.error("Tab Render Error:", err);
+        if (tabId !== 'overview') {
+            console.warn(`Recovering from ${tabId} render error, falling back to overview...`);
+            try {
+                contentArea.innerHTML = renderOverview();
+                return;
+            } catch (fallbackErr) {
+                console.error("Fallback render error:", fallbackErr);
+            }
+        }
         contentArea.innerHTML = `
             <div style="padding: 4rem; text-align: center;">
-                <h2 style="color: #ff4757;">⚠️ Rendering Error</h2>
-                <p style="color: var(--text-dim); margin-top: 1rem;">Something went wrong while loading this module.</p>
-                <pre style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; margin-top: 1rem; color: #ff4757; font-size: 0.8rem;">${err.message}</pre>
-                <button onclick="location.reload()" class="btn btn-primary" style="margin-top: 2rem;">Reload Page</button>
+                <h2 style="color: var(--primary);">Refreshing Workspace...</h2>
+                <p style="color: var(--text-dim); margin-top: 1rem;">Modules are syncing. Click below if not redirected automatically.</p>
+                <button onclick="location.reload()" class="btn btn-primary" style="margin-top: 1.5rem;">Reload Dashboard</button>
             </div>
         `;
     }
@@ -4925,8 +4935,9 @@ function renderOverview() {
         aiRec.actionLabel = "Browse Resource Hub";
     }
 
-    const isProfileIncomplete = !currentUser.program || !currentUser.year || !currentUser.branch || !currentUser.college;
-    const alertBannerHtml = (isProfileIncomplete && !isGuest) ? `
+    const isAdmin = currentUser.role === 'admin' || currentUser.role === 'superadmin' || currentUser.role === 'coadmin';
+    const isProfileIncomplete = !isAdmin && !isGuest && (!currentUser.college || (!currentUser.branch && !currentUser.year));
+    const alertBannerHtml = isProfileIncomplete ? `
         <div class="profile-alert-banner-modern stagger-1">
             <div class="alert-inner-row">
                 <div class="alert-left">
