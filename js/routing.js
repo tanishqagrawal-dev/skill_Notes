@@ -11,7 +11,7 @@ export const RoutingSystem = {
         const hash = window.location.hash;
         const searchParams = new URLSearchParams(window.location.search);
 
-        // Try hash segments first (e.g. #/notes/medicaps/cs/2/dbms)
+        // Try hash segments first (supports both legacy 5-part and stream 6-part)
         const parts = hash.split('/').filter(p =>
             p !== '' &&
             p !== '#' &&
@@ -19,12 +19,26 @@ export const RoutingSystem = {
             p !== 'notes'
         );
 
+        if (parts.length >= 6) {
+            return {
+                college: parts[0] || searchParams.get('college') || null,
+                stream: parts[1] || searchParams.get('stream') || null,
+                branch: parts[2] || searchParams.get('branch') || null,
+                year: parts[3] || searchParams.get('year') || null,
+                semester: parts[4] || searchParams.get('sem') || null,
+                subject: parts[5] || searchParams.get('subject') || null,
+                _rawParts: parts
+            };
+        }
+
         return {
             college: parts[0] || searchParams.get('college') || null,
+            stream: searchParams.get('stream') || null,
             branch: parts[1] || searchParams.get('branch') || null,
             year: parts[2] || searchParams.get('year') || null,
             semester: parts[3] || searchParams.get('sem') || null,
-            subject: parts[4] || searchParams.get('subject') || null
+            subject: parts[4] || searchParams.get('subject') || null,
+            _rawParts: parts
         };
     },
 
@@ -36,6 +50,9 @@ export const RoutingSystem = {
 
         const collegeId = state.college ? (state.college.id || state.college) : null;
         if (collegeId) hash += `/${collegeId}`;
+
+        const streamId = state.stream ? (state.stream.id || state.stream) : null;
+        if (streamId) hash += `/${streamId}`;
 
         const branchId = state.branch ? (state.branch.id || state.branch) : null;
         if (branchId) hash += `/${branchId}`;
@@ -77,14 +94,36 @@ export const RoutingSystem = {
      * Applies filters to the UI by resolving data and navigating steps.
      */
     applyFiltersToUI(GlobalData, stateApplier) {
-        const route = this.parseURLFilters();
+        let route = this.parseURLFilters();
         if (!route.college) return null;
 
         const college = GlobalData.colleges.find(c => c.id === route.college);
         if (college) {
             stateApplier('college', { id: college.id, name: college.name });
+            // Support partial stream URLs (e.g. #/notes/medicaps/btech or #/notes/medicaps/btech/cse)
+            if (!route.stream && route.branch && GlobalData.getStreamsForCollege) {
+                const matchedStream = GlobalData.getStreamsForCollege(college.id).find(s => s.id === route.branch);
+                if (matchedStream) {
+                    const raw = route._rawParts || [];
+                    route = {
+                        college: route.college,
+                        stream: matchedStream.id,
+                        branch: raw[2] || null,
+                        year: raw[3] || null,
+                        semester: raw[4] || null,
+                        subject: raw[5] || null
+                    };
+                }
+            }
+            if (route.stream && GlobalData.getStreamsForCollege) {
+                const stream = GlobalData.getStreamsForCollege(college.id).find(s => s.id === route.stream);
+                if (stream) stateApplier('stream', { id: stream.id, name: stream.name });
+            }
             if (route.branch) {
-                const branch = GlobalData.branches.find(b => b.id === route.branch);
+                const branchList = GlobalData.getBranchesForContext
+                    ? GlobalData.getBranchesForContext(college.id, route.stream || null)
+                    : GlobalData.branches;
+                const branch = branchList.find(b => b.id === route.branch) || GlobalData.branches.find(b => b.id === route.branch);
                 if (branch) {
                     stateApplier('branch', { id: branch.id, name: branch.name });
                     if (route.year) {
@@ -113,6 +152,9 @@ export const RoutingSystem = {
                     return "YEAR_STEP";
                 }
             }
+            if (GlobalData.getStreamsForCollege && GlobalData.getStreamsForCollege(college.id).length > 0) {
+                return "STREAM_STEP";
+            }
             return "BRANCH_STEP";
         }
         return null;
@@ -126,6 +168,9 @@ export const RoutingSystem = {
 
         const collegeId = state.college ? (state.college.id || state.college) : null;
         if (collegeId) hash += `/${collegeId}`;
+
+        const streamId = state.stream ? (state.stream.id || state.stream) : null;
+        if (streamId) hash += `/${streamId}`;
 
         const branchId = state.branch ? (state.branch.id || state.branch) : null;
         if (branchId) hash += `/${branchId}`;

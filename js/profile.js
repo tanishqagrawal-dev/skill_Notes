@@ -1209,11 +1209,12 @@ class ProfileManager {
             console.warn('Supabase profile load failed, trying Firestore:', sbErr);
         }
 
-        // FALLBACK: Load from Firestore
+        // FALLBACK: Load from Firestore (own user doc if owner, else public_profiles)
         try {
             if (!window.firebaseServices) return;
-            const { db, doc, getDoc } = window.firebaseServices;
-            const docRef = doc(db, 'users', uid);
+            const { db, auth, doc, getDoc } = window.firebaseServices;
+            const isOwner = auth?.currentUser?.uid === uid;
+            const docRef = doc(db, isOwner ? 'users' : 'public_profiles', uid);
             const docSnap = await getDoc(docRef);
 
             if (docSnap.exists()) {
@@ -1260,7 +1261,7 @@ class ProfileManager {
                 }
             } else if (window.firebaseServices) {
                 const { db, collection, query, orderBy, limit, getDocs } = window.firebaseServices;
-                const q = query(collection(db, 'users'), orderBy('xp', 'desc'), limit(1));
+                const q = query(collection(db, 'public_profiles'), orderBy('xp', 'desc'), limit(1));
                 const snapshot = await getDocs(q);
                 if (!snapshot.empty) {
                     const topUser = snapshot.docs[0].data();

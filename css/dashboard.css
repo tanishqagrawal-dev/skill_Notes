@@ -2408,6 +2408,37 @@
 }
 
 @media (min-width: 769px) and (max-width: 1180px) {
+    /* Top bar split-screen / tablet optimization (desktop > 1180px untouched) */
+    .top-bar.glass-card {
+        gap: 0.6rem !important;
+        padding: 0.65rem 0.9rem !important;
+    }
+    .top-bar-flex {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        width: auto !important;
+    }
+    .search-bar,
+    .search-bar-expand {
+        width: 100% !important;
+        max-width: 430px !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+    .top-actions {
+        gap: 0.5rem !important;
+        flex-shrink: 0 !important;
+    }
+    .top-actions .upload-btn {
+        padding: 0 14px !important;
+        font-size: 0.82rem !important;
+    }
+    #top-watch-demo-btn {
+        padding: 0 0.65rem !important;
+        font-size: 0.82rem !important;
+        white-space: nowrap;
+    }
+
     /* Subject Hero Layout for Tablet */
     .subject-page-hero {
         padding: 1.5rem !important;

@@ -17,7 +17,7 @@ const LeaderboardData = {
     college: [
         { id: 'u1', name: 'Medi-Caps University', views: 42000, students: 3400, score: 9800, rank: 1, logo: '🏛️' },
         { id: 'u2', name: 'SGSITS Indore', views: 31000, students: 2100, score: 8500, rank: 2, logo: '🎓' },
-        { id: 'u3', name: 'IIPS DAVV', views: 18000, students: 1500, score: 6200, rank: 3, logo: '📚' },
+        { id: 'u3', name: 'CDGI University', views: 18000, students: 1500, score: 6200, rank: 3, logo: '📚' },
     ]
 };
 
@@ -277,13 +277,11 @@ function updateLeaderboardUI(type, timeframe) {
                         if (lower.includes('svvv') || lower.includes('vaishnav')) return 'SVVV Indore';
                         if (lower.includes('ips')) return 'IPS Academy';
                         if (lower.includes('sgsits')) return 'SGSITS Indore';
-                        if (lower.includes('davv') || lower.includes('devi') || lower.includes('ahilya')) return 'DAVV Indore';
                         if (lower.includes('vit') || lower.includes('vellore')) return 'VIT Vellore';
                         if (lower.includes('srm')) return 'SRM University';
                         if (lower.includes('iitd') || lower.includes('delhi')) return 'IIT Delhi';
                         if (lower.includes('lpu') || lower.includes('lovely')) return 'LPU Punjab';
                         if (lower.includes('manipal')) return 'Manipal University';
-                        if (lower.includes('lnct')) return 'LNCT Bhopal';
                         if (lower.includes('cdgi') || lower.includes('chameli')) return 'CDGI Indore';
                         return name.trim().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
                     };
@@ -294,13 +292,11 @@ function updateLeaderboardUI(type, timeframe) {
                             'SVVV Indore': 'assets/logos/svvv.png', // Assuming we have it or it'll gracefully fallback
                             'IPS Academy': 'assets/logos/ips.png',
                             'SGSITS Indore': 'assets/logos/sgsits.png',
-                            'DAVV Indore': 'assets/logos/davv.png',
                             'VIT Vellore': 'assets/logos/vit.png',
                             'SRM University': 'assets/logos/srm.png',
                             'IIT Delhi': 'assets/logos/iitd.png',
                             'LPU Punjab': 'assets/logos/lpu.png',
                             'Manipal University': 'assets/logos/manipal.png',
-                            'LNCT Bhopal': 'assets/logos/lnct.jpg',
                             'CDGI Indore': 'assets/logos/cdgi.png'
                         };
                         return logos[normalizedName] || null;

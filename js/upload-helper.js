@@ -1,9 +1,13 @@
 let storageConfig = null;
+let storageConfigLoadedAt = 0;
 let supabaseClients = [];
+const CLIENT_CONFIG_TTL_MS = 60 * 1000;
 
-// Initialize Dynamic Configuration
-async function getStorageConfig() {
-    if (storageConfig) return storageConfig;
+// Initialize Dynamic Configuration (with TTL refresh for provider recovery)
+async function getStorageConfig(forceRefresh = false) {
+    if (!forceRefresh && storageConfig && (Date.now() - storageConfigLoadedAt) < CLIENT_CONFIG_TTL_MS) {
+        return storageConfig;
+    }
     
     const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') 
         ? '' 
@@ -11,16 +15,20 @@ async function getStorageConfig() {
 
     try {
         const res = await fetch(`${API_BASE}/api/storage-config`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         storageConfig = await res.json();
+        storageConfigLoadedAt = Date.now();
         
-        // Initialize all Supabase clients
+        // Initialize healthy, validly configured Supabase clients in priority order
         const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-        supabaseClients = storageConfig.databases.map(db => {
-            return {
+        supabaseClients = (storageConfig.databases || [])
+            .filter(db => db && db.url && db.anonKey && db.healthy !== false)
+            .map(db => ({
                 id: db.id,
+                url: db.url,
+                healthy: db.healthy !== false,
                 client: createClient(db.url, db.anonKey)
-            };
-        });
+            }));
         
         return storageConfig;
     } catch (e) {
@@ -74,6 +82,70 @@ async function uploadToR2(filename, file) {
     return urlData.publicUrl;
 }
 
+/**
+ * Verifies that the selected college, stream, and branch are active before
+ * uploading files or inserting into pending_notes.
+ */
+async function verifyActiveAcademicContext(metadata) {
+    const college = (metadata?.college || '').trim();
+    const stream = (metadata?.stream || '').trim();
+    const branch = (metadata?.branch || '').trim();
+    if (!college || college.toLowerCase() === 'unknown') return;
+
+    const primaryClient = supabaseClients[0]?.client;
+    if (!primaryClient) return;
+
+    const { data: cols, error: colErr } = await primaryClient
+        .from('colleges')
+        .select('id, name, status');
+    if (colErr) {
+        if (colErr.code === '42P01' || colErr.code === '42703' || /does not exist/i.test(colErr.message || '')) return;
+        throw new Error(`Academic validation failed: ${colErr.message}`);
+    }
+    const cLower = college.toLowerCase();
+    const matchedCol = (cols || []).find(
+        c => (c.id && c.id.toLowerCase() === cLower) || (c.name && c.name.toLowerCase() === cLower)
+    );
+    if (matchedCol && matchedCol.status && matchedCol.status !== 'active') {
+        throw new Error(`Cannot upload note: college "${matchedCol.name || matchedCol.id}" is archived.`);
+    }
+    const collegeId = matchedCol ? matchedCol.id : college;
+
+    const [strRes, brRes] = await Promise.all([
+        primaryClient.from('academic_streams').select('id, stream_key, name, is_active').eq('college_id', collegeId),
+        primaryClient.from('academic_branches').select('id, stream_id, branch_key, name, is_active').eq('college_id', collegeId)
+    ]);
+    if (strRes.error && strRes.error.code !== '42P01' && !/does not exist/i.test(strRes.error.message || '')) {
+        throw new Error(`Academic stream validation failed: ${strRes.error.message}`);
+    }
+    if (brRes.error && brRes.error.code !== '42P01' && !/does not exist/i.test(brRes.error.message || '')) {
+        throw new Error(`Academic branch validation failed: ${brRes.error.message}`);
+    }
+
+    const streams = strRes.data || [];
+    const branches = brRes.data || [];
+    let matchedStream = null;
+    if (stream && stream.toLowerCase() !== 'unknown' && stream.toLowerCase() !== 'general') {
+        const sLower = stream.toLowerCase();
+        matchedStream = streams.find(
+            s => s.id === stream || (s.stream_key && s.stream_key.toLowerCase() === sLower) || (s.name && s.name.toLowerCase() === sLower)
+        );
+        if (matchedStream && matchedStream.is_active === false) {
+            throw new Error(`Cannot upload note: stream "${matchedStream.name || matchedStream.stream_key}" is archived.`);
+        }
+    }
+    if (branch && branch.toLowerCase() !== 'unknown') {
+        const bLower = branch.toLowerCase();
+        const brCandidates = branches.filter(
+            b => b.id === branch || (b.branch_key && b.branch_key.toLowerCase() === bLower) || (b.name && b.name.toLowerCase() === bLower)
+        );
+        const matchedBranch = (matchedStream ? brCandidates.find(b => b.stream_id === matchedStream.id) : null) || brCandidates[0];
+        if (matchedBranch && matchedBranch.is_active === false) {
+            throw new Error(`Cannot upload note: branch "${matchedBranch.name || matchedBranch.branch_key}" is archived.`);
+        }
+    }
+}
+
 window.uploadNoteToFirebase = async function (file, metadata) {
     if (!file) return;
 
@@ -101,6 +173,9 @@ window.uploadNoteToFirebase = async function (file, metadata) {
 
         await getStorageConfig();
 
+        // ── 0. Academic Context Validation (Reject archived college/stream/branch) ──
+        await verifyActiveAcademicContext(metadata);
+
         const currentUser = window.currentUser || window.authStatus?.data?.currentUser || {};
         const uploaderEmail = currentUser.email || 'guest@example.com';
         
@@ -108,25 +183,38 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         const fileName = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
         const filePath = `${metadata.college || 'general'}/${fileName}`;
 
-        // ── Duplicate Check (Across ALL Databases) ──────────────────────────
+        // ── Duplicate Check (Resilient across healthy/available Databases) ───
         if (statusEl) statusEl.innerText = "🔍 Checking for duplicates...";
         const titleNorm = (metadata.title || file.name).trim().toLowerCase();
         
         const duplicateQueries = [];
         for (const sb of supabaseClients) {
             duplicateQueries.push(
-                sb.client.from('pending_notes').select('id, title').eq('college', metadata.college || 'Unknown').eq('subject', metadata.subject || 'Unknown').ilike('title', titleNorm),
-                sb.client.from('approved_notes').select('id, title').eq('college', metadata.college || 'Unknown').eq('subject', metadata.subject || 'Unknown').ilike('title', titleNorm)
+                sb.client.from('pending_notes').select('id, title').eq('college', metadata.college || 'Unknown').eq('subject', metadata.subject || 'Unknown').ilike('title', titleNorm).then(r => ({ ...r, dbId: sb.id, table: 'pending_notes' })),
+                sb.client.from('approved_notes').select('id, title').eq('college', metadata.college || 'Unknown').eq('subject', metadata.subject || 'Unknown').ilike('title', titleNorm).then(r => ({ ...r, dbId: sb.id, table: 'approved_notes' }))
             );
         }
         
-        const dupeResults = await Promise.all(duplicateQueries);
-        for (let i = 0; i < dupeResults.length; i++) {
-            const { data } = dupeResults[i];
+        const dupeOutcomes = await Promise.allSettled(duplicateQueries);
+        let healthyDuplicateCheckCount = 0;
+        for (const outcome of dupeOutcomes) {
+            if (outcome.status === 'rejected') {
+                console.warn('⚠️ Duplicate check provider error (skipped):', outcome.reason?.message || outcome.reason);
+                continue;
+            }
+            const { data, error, dbId, table } = outcome.value;
+            if (error) {
+                console.warn(`⚠️ Duplicate check failed on ${dbId}.${table} (skipped):`, error.message);
+                continue;
+            }
+            healthyDuplicateCheckCount++;
             if (data && data.length > 0) {
-                const where = (i % 2 === 1) ? 'already published' : 'already pending review';
+                const where = (table === 'approved_notes') ? 'already published' : 'already pending review';
                 throw new Error(`❌ Duplicate detected! A note titled "${metadata.title}" is ${where} for this subject. Please use a unique title.`);
             }
+        }
+        if (supabaseClients.length > 0 && healthyDuplicateCheckCount === 0) {
+            console.warn('⚠️ All duplicate-check queries failed; proceeding to fallback upload/DB check.');
         }
         // ───────────────────────────────────────────────────────────────────
 
@@ -134,12 +222,14 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         if (statusEl) statusEl.innerText = "📤 Uploading note file...";
         if (progressBar) progressBar.style.width = '30%';
 
-        // Build priority list: 1. Primary Supabase -> 2. R2 -> 3. Secondary Supabase
+        // Build priority list: 1. Primary Supabase -> 2. Cloudflare R2 -> 3. Secondary Supabase(s)
         const storageTargets = [];
-        if (supabaseClients.length > 0) storageTargets.push({ type: 'supabase', id: supabaseClients[0].id, client: supabaseClients[0].client });
-        if (storageConfig.r2Enabled) storageTargets.push({ type: 'r2', id: 'cloudflare_r2' });
-        
-        // Add remaining Supabase instances
+        if (supabaseClients.length > 0) {
+            storageTargets.push({ type: 'supabase', id: supabaseClients[0].id, client: supabaseClients[0].client });
+        }
+        if (storageConfig.r2Enabled) {
+            storageTargets.push({ type: 'r2', id: 'cloudflare_r2' });
+        }
         for (let i = 1; i < supabaseClients.length; i++) {
             storageTargets.push({ type: 'supabase', id: supabaseClients[i].id, client: supabaseClients[i].client });
         }
@@ -173,12 +263,26 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         if (progressBar) progressBar.style.width = '60%';
         if (statusEl) statusEl.innerText = "⏳ Saving note metadata...";
 
-        // ── 2. DATABASE K-METHOD (Sequential Fallback) ──────────────────────
+        // ── 2. DATABASE K-METHOD (Sequential Fallback + Idempotency) ────────
         let dbSuccess = false;
+        let savedDbId = '';
         
         for (const sb of supabaseClients) {
             try {
                 if (statusEl) statusEl.innerText = `⏳ Saving note details...`;
+                // Idempotency guard: avoid creating duplicate pending_notes for the same storage_key
+                const { data: existingRow, error: idemErr } = await sb.client
+                    .from('pending_notes')
+                    .select('id')
+                    .eq('storage_key', filePath)
+                    .limit(1);
+                if (!idemErr && existingRow && existingRow.length > 0) {
+                    dbSuccess = true;
+                    savedDbId = sb.id;
+                    console.log(`ℹ️ Metadata already exists in ${sb.id} for key ${filePath}`);
+                    break;
+                }
+
                 const { error: insertError } = await sb.client
                     .from('pending_notes')
                     .insert([{
@@ -200,6 +304,7 @@ window.uploadNoteToFirebase = async function (file, metadata) {
                 if (insertError) throw insertError;
                 
                 dbSuccess = true;
+                savedDbId = sb.id;
                 console.log(`✅ Successfully saved metadata to ${sb.id}`);
                 
                 // Try awarding XP on the SAME database that took the note (or primary)
