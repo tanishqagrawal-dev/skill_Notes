@@ -69,6 +69,7 @@ const GlobalData = {
     ], // Now fetched dynamically from Firestore, seeded with defaults for refresh reliability
     branches: [
         { id: 'cse', name: 'Computer Science', icon: '💻' },
+        { id: 'csbs', name: 'Computer Science & Business Systems', icon: '💼' },
         { id: 'ece', name: 'Electronics', icon: '⚡' },
         { id: 'ee', name: 'Electrical Engineering', icon: '🔌' },
         { id: 'me', name: 'Mechanical', icon: '⚙️' },
@@ -79,7 +80,7 @@ const GlobalData = {
         { id: 'marketing', name: 'Marketing', icon: '📣' }
     ],
     streams: [
-        { id: 'btech', name: 'B.Tech', icon: '🎓', branches: ['cse', 'ece', 'ee', 'me', 'aiml', 'advanced-ai-ibm'] },
+        { id: 'btech', name: 'B.Tech', icon: '🎓', branches: ['cse', 'csbs', 'ece', 'ee', 'me', 'aiml', 'advanced-ai-ibm'] },
         { id: 'mtech', name: 'M.Tech', icon: '🔬', branches: ['cse', 'vlsi'] },
         { id: 'mba', name: 'MBA', icon: '📊', branches: ['finance', 'marketing'] }
     ],
@@ -318,6 +319,14 @@ window.savePlannerChanges = async function () {
 
 // function handleAuthReady removed (duplicate)
 
+// Expose Core Explorer Methods Globally Early
+window.renderCollegeStep = renderCollegeStep;
+window.renderStreamStep = renderStreamStep;
+window.renderBranchStep = renderBranchStep;
+window.renderCombinedSemesterStep = renderCombinedSemesterStep;
+window.renderSubjectStep = renderSubjectStep;
+window.showNotes = showNotes;
+
 // --- CONSOLIDATED AUTH INITIALIZATION ---
 let dashboardReady = false;
 
@@ -427,6 +436,17 @@ function handleAuthReady(data) {
             const urlParams = new URLSearchParams(window.location.search);
             let tabParam = urlParams.get('tab') || window.pendingTab;
 
+            // Clean URL and Route Detection (e.g. /medicaps-university or /medicaps-university/software-engineering)
+            let detectedRoute = null;
+            if (typeof RoutingSystem !== 'undefined') {
+                detectedRoute = RoutingSystem.parseURLFilters();
+            }
+
+            if (!tabParam && detectedRoute && detectedRoute.college) {
+                tabParam = 'notes';
+                console.log("📍 Detected Notes Hub from Clean URL College:", detectedRoute.college);
+            }
+
             // Deep link support via Hash (#/notes/...)
             if (!tabParam && window.location.hash.startsWith('#/')) {
                 const hashParts = window.location.hash.split('/');
@@ -436,10 +456,18 @@ function handleAuthReady(data) {
                 }
             }
 
+            // Clean path detection for /notes or /dashboard
+            if (!tabParam) {
+                const p = window.location.pathname.toLowerCase();
+                if (p === '/notes' || p === '/notes/') {
+                    tabParam = 'notes';
+                }
+            }
+
             // Fallback for old URL path logic
             if (!tabParam) {
                 const pathParts = window.location.pathname.split('/');
-                const dashIdx = pathParts.findIndex(p => p === 'dashboard' || p === 'dashboard');
+                const dashIdx = pathParts.findIndex(p => p === 'dashboard');
                 if (dashIdx !== -1 && pathParts[dashIdx + 1]) {
                     tabParam = pathParts[dashIdx + 1];
                     console.log("📍 Detected Tab from Path:", tabParam);
@@ -450,51 +478,65 @@ function handleAuthReady(data) {
                 renderTabContent(tabParam);
 
                 // Deep Link Restoration
-                if (tabParam === 'notes' && (window.location.hash.includes('#/notes/') || window.location.pathname.includes('/notes/'))) {
-                    initDynamicColleges().then(async () => {
+                if (tabParam === 'notes' && (
+                    (detectedRoute && detectedRoute.college) || 
+                    window.location.hash.includes('#/notes') || 
+                    window.location.pathname.includes('/notes') ||
+                    (window.location.pathname.split('/').filter(Boolean).length >= 1 && !['pages', 'dashboard'].includes(window.location.pathname.split('/').filter(Boolean)[0]))
+                )) {
+                    const executeStepNavigation = () => {
+                        if (typeof RoutingSystem === 'undefined') return;
                         const nextStep = RoutingSystem.applyFiltersToUI(GlobalData, (k, v) => { selState[k] = v; });
                         if (nextStep === "SHOW_NOTES") {
                             showNotes();
-                        } else if (nextStep === "SUBJECT_STEP") {
-                            const route = RoutingSystem.parseURLFilters();
-                            if (route.subject) {
-                                try {
-                                    let sb = window.supabase;
-                                    if (!sb) {
-                                        const module = await import('./supabase-config.js?v=1.0');
-                                        sb = module.supabase;
-                                        window.supabase = sb;
-                                    }
-                                    if (sb) {
-                                        const { data } = await sb.from('college_subjects')
-                                            .select('id, subject_name, subject_code')
-                                            .eq('college_id', selState.college.id)
-                                            .eq('branch_id', selState.branch.id)
-                                            .eq('semester', selState.semester);
-                                        
-                                        if (data) {
-                                            const match = data.find(cs => 
-                                                cs.id === route.subject || 
-                                                cs.subject_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') === route.subject
-                                            );
-                                            if (match) {
-                                                selState.subject = { id: match.id, name: match.subject_name, code: match.subject_code || 'SUB' };
-                                                showNotes();
-                                                return;
-                                            }
-                                        }
-                                    }
-                                } catch (e) {
-                                    console.error("Error resolving custom subject on page load:", e);
-                                }
-                            }
-                            renderSubjectStep();
-                        } else if (nextStep === "SEMESTER_STEP" || nextStep === "YEAR_STEP") {
-                            renderCombinedSemesterStep();
+                        } else if (nextStep === "STREAM_STEP") {
+                            renderStreamStep();
                         } else if (nextStep === "BRANCH_STEP") {
                             renderBranchStep();
+                        } else if (nextStep === "SEMESTER_STEP" || nextStep === "YEAR_STEP") {
+                            renderCombinedSemesterStep();
+                        } else if (nextStep === "SUBJECT_STEP") {
+                            renderSubjectStep();
                         }
-                    });
+                    };
+
+                    // Execute immediately with currently available data
+                    executeStepNavigation();
+
+                    // Re-sync with dynamic colleges and custom subjects in background
+                    initDynamicColleges().then(async () => {
+                        executeStepNavigation();
+                        const route = RoutingSystem ? RoutingSystem.parseURLFilters() : null;
+                        if (route && route.subject && (!selState.subject || selState.subject.id !== route.subject)) {
+                            try {
+                                let sb = window.supabase;
+                                if (!sb) {
+                                    const module = await import('./supabase-config.js?v=1.0');
+                                    sb = module.supabase;
+                                    window.supabase = sb;
+                                }
+                                if (sb && selState.college) {
+                                    const { data } = await sb.from('college_subjects')
+                                        .select('id, subject_name, subject_code')
+                                        .eq('college_id', selState.college.id);
+                                    
+                                    if (data) {
+                                        const match = data.find(cs => 
+                                            cs.id === route.subject || 
+                                            cs.subject_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') === route.subject
+                                        );
+                                        if (match) {
+                                            selState.subject = { id: match.id, name: match.subject_name, code: match.subject_code || 'SUB' };
+                                            showNotes();
+                                            return;
+                                        }
+                                    }
+                                }
+                            } catch (e) {
+                                console.error("Error resolving custom subject on dynamic load:", e);
+                            }
+                        }
+                    }).catch(err => console.warn("Dynamic college load non-fatal:", err));
                 }
             } else {
                 renderTabContent('overview');
@@ -512,6 +554,63 @@ window.addEventListener('auth-ready', (e) => handleAuthReady(e.detail));
 if (window.authStatus && window.authStatus.ready) {
     handleAuthReady(window.authStatus.data);
 }
+
+// Browser Back/Forward (popstate) synchronization
+window.addEventListener('popstate', (e) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
+    const pathname = window.location.pathname.toLowerCase().replace(/\/$/, '');
+
+    // 1. Subscription clean route
+    if (pathname.endsWith('/subscription')) {
+        renderTabContent('subscription');
+        return;
+    }
+
+    // 2. Query param tab (e.g. /dashboard?tab=leaderboard)
+    if (tabParam) {
+        renderTabContent(tabParam);
+        return;
+    }
+
+    // 3. Overview / Dashboard path
+    if (pathname === '/dashboard' || pathname === '/pages/dashboard') {
+        if (window.location.hash.startsWith('#/notes')) {
+            renderTabContent('notes');
+        } else {
+            renderTabContent('overview');
+        }
+        return;
+    }
+
+    // 4. Notes clean route or College / Subject URL
+    if (typeof RoutingSystem !== 'undefined') {
+        const route = RoutingSystem.parseURLFilters();
+        if (route.college || pathname === '/notes') {
+            renderTabContent('notes');
+            if (!route.college) {
+                renderCollegeStep();
+            } else {
+                const nextStep = RoutingSystem.applyFiltersToUI(GlobalData, (k, v) => { selState[k] = v; });
+                if (nextStep === "SHOW_NOTES") {
+                    showNotes();
+                } else if (nextStep === "STREAM_STEP") {
+                    renderStreamStep();
+                } else if (nextStep === "BRANCH_STEP") {
+                    renderBranchStep();
+                } else if (nextStep === "SEMESTER_STEP" || nextStep === "YEAR_STEP") {
+                    renderCombinedSemesterStep();
+                } else if (nextStep === "SUBJECT_STEP") {
+                    renderSubjectStep();
+                }
+            }
+            return;
+        }
+    }
+
+    // 5. Default fallback
+    renderTabContent('overview');
+});
 
 
 // --- RE-INIT SERVICES ON DEMAND ---
@@ -582,22 +681,29 @@ window.viewNote = function (id) { if (window.updateNoteStat) window.updateNoteSt
 window.incrementNoteView = window.viewNote;
 
 function initDynamicColleges() {
-    if (isCollegesInit) return Promise.resolve();
+    if (isCollegesInit) return Promise.resolve(GlobalData.colleges);
     const { db, collection, onSnapshot } = getFirebase();
-    if (!db) return;
+    if (!db) return Promise.resolve(GlobalData.colleges);
 
     isCollegesInit = true; // Mark as started/pending
     return new Promise((resolve) => {
-        onSnapshot(collection(db, 'colleges'), (snap) => {
-            if (!snap.empty) {
-                GlobalData.colleges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                console.log("🏫 Dynamic Colleges Synced:", GlobalData.colleges.length);
-            } else {
-                console.log("⚠️ Colleges collection empty, using defaults.");
-            }
-            window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
-            resolve();
-        });
+        try {
+            onSnapshot(collection(db, 'colleges'), (snap) => {
+                if (!snap.empty) {
+                    GlobalData.colleges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    console.log("🏫 Dynamic Colleges Synced:", GlobalData.colleges.length);
+                } else {
+                    console.log("⚠️ Colleges collection empty, using defaults.");
+                }
+                window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
+                resolve(GlobalData.colleges);
+            }, (err) => {
+                console.warn("Colleges fetch error:", err);
+                resolve(GlobalData.colleges);
+            });
+        } catch(e) {
+            resolve(GlobalData.colleges);
+        }
     });
 }
 
@@ -1002,16 +1108,20 @@ document.addEventListener('DOMContentLoaded', () => {
         tabParam = 'subscription';
     }
 
-    if (tabParam) {
-        const targetTab = document.querySelector(`.nav-item[data-tab="${tabParam}"]`);
-        if (targetTab) {
-            // Need to wait for initTabs to bind click handlers? 
-            // Better to just set it active logic manually or trigger click after initTabs
-            // But initTabs is called later in auth flow.
-            // We'll handle this inside onAuthStateChanged or similar triggering mechanism.
-            // However, since initTabs binds clicks, we can just store the pending tab.
-            window.pendingTab = tabParam;
+    // Support clean URLs for College & Subject in Notes Hub
+    if (!tabParam && typeof RoutingSystem !== 'undefined') {
+        const cleanRoute = RoutingSystem.parseURLFilters();
+        if (cleanRoute && cleanRoute.college) {
+            tabParam = 'notes';
         }
+    }
+
+    if (!tabParam && (window.location.pathname === '/notes' || window.location.pathname.startsWith('/notes/'))) {
+        tabParam = 'notes';
+    }
+
+    if (tabParam) {
+        window.pendingTab = tabParam;
     }
 }); // End DOMContentLoaded
 
@@ -1663,6 +1773,17 @@ function initTabs() {
     // Re-bind listeners and set initial active state
     const urlParams = new URLSearchParams(window.location.search);
     let initialTab = urlParams.get('tab') || window.pendingTab;
+
+    if (!initialTab && typeof RoutingSystem !== 'undefined') {
+        const cleanRoute = RoutingSystem.parseURLFilters();
+        if (cleanRoute && cleanRoute.college) {
+            initialTab = 'notes';
+        }
+    }
+
+    if (!initialTab && (window.location.pathname === '/notes' || window.location.pathname.startsWith('/notes/'))) {
+        initialTab = 'notes';
+    }
     
     if (!initialTab && window.location.hash.startsWith('#/')) {
         const hashParts = window.location.hash.split('/');
@@ -1682,13 +1803,6 @@ function initTabs() {
             document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
             renderTabContent(item.dataset.tab);
-            
-            // Clean URL for subscription tab
-            if (item.dataset.tab === 'subscription') {
-                history.pushState(null, '', '/subscription');
-            } else if (window.location.pathname.replace(/\/$/, '').endsWith('/subscription')) {
-                history.pushState(null, '', '/pages/dashboard');
-            }
 
             // ⚡ Mobile UX: Auto-close sidebar on item selection
             document.querySelector('.sidebar')?.classList.remove('active');
@@ -1833,24 +1947,30 @@ function renderTabContent(tabId) {
     }
 
     // --- URL SYNCHRONIZATION ---
-    let basePath = window.location.pathname;
-    const pathParts = basePath.split('/');
-    const pagesIdx = pathParts.indexOf('pages');
-    if (pagesIdx !== -1) {
-        basePath = pathParts.slice(0, pagesIdx + 1).join('/') + '/dashboard';
-    }
+    const isLegacyPages = window.location.pathname.startsWith('/pages/');
+    const standardBase = isLegacyPages ? '/pages/dashboard' : '/dashboard';
 
     if (tabId === 'notes') {
-        // If moving to notes, we use hash routing. Ensure query params are cleared.
-        if (window.location.search !== '' || !window.location.hash.startsWith('#/notes')) {
-            if (typeof RoutingSystem !== 'undefined') {
-                const notesHash = RoutingSystem.generateCanonicalPath(selState);
-                window.history.pushState({ tab: 'notes' }, '', basePath + notesHash);
+        if (typeof RoutingSystem !== 'undefined') {
+            const detectedRoute = RoutingSystem.parseURLFilters();
+            if (selState && selState.college) {
+                RoutingSystem.updateURL(selState);
+            } else if (detectedRoute && detectedRoute.college) {
+                // Keep clean college/subject URL during page load/refresh
+            } else {
+                const targetClean = isLegacyPages ? '/pages/dashboard#/notes' : '/notes';
+                if (window.location.pathname + (window.location.hash || '') !== targetClean) {
+                    window.history.pushState({ tab: 'notes' }, '', targetClean);
+                }
             }
         }
+    } else if (tabId === 'subscription') {
+        if (window.location.pathname !== '/subscription') {
+            window.history.pushState({ tab: 'subscription' }, '', '/subscription');
+        }
     } else {
-        // Moving to a standard tab. Use query params and clear the hash.
-        const targetPath = tabId === 'overview' ? basePath : `${basePath}?tab=${tabId}`;
+        // Moving to a standard dashboard tab (overview, leaderboard, bookmarks, etc.)
+        const targetPath = tabId === 'overview' ? standardBase : `${standardBase}?tab=${tabId}`;
         if (window.location.pathname + window.location.search !== targetPath || window.location.hash !== '') {
             window.history.pushState({ tab: tabId }, '', targetPath);
         }
@@ -1892,8 +2012,10 @@ function renderTabContent(tabId) {
             }
 
             // Standard Explorer Logic
-            const hasPathFilters = window.location.hash.split('/').length > 2 ||
-                window.location.pathname.split('/').length > 4;
+            const parsedRoute = window.RoutingSystem ? window.RoutingSystem.parseURLFilters() : null;
+            const hasPathFilters = (parsedRoute && parsedRoute.college) ||
+                window.location.hash.split('/').length > 2 ||
+                window.location.pathname.split('/').filter(Boolean).length > 2;
 
             if (!hasPathFilters) {
                 window.selState.college = null; window.selState.branch = null; window.selState.year = null; window.selState.subject = null; window.selState.semester = null;
@@ -1909,7 +2031,17 @@ function renderTabContent(tabId) {
                 if (window.RoutingSystem) {
                     const nextStep = window.RoutingSystem.applyFiltersToUI(GlobalData, (k, v) => { window.selState[k] = v; });
                     if (nextStep === "SHOW_NOTES") {
-                        if (window.showNotes) window.showNotes();
+                        if (typeof showNotes === 'function') showNotes();
+                        else if (window.showNotes) window.showNotes();
+                    } else if (nextStep === "STREAM_STEP") {
+                        if (typeof renderStreamStep === 'function') renderStreamStep();
+                        else if (window.renderStreamStep) window.renderStreamStep();
+                    } else if (nextStep === "BRANCH_STEP") {
+                        if (typeof renderBranchStep === 'function') renderBranchStep();
+                        else if (window.renderBranchStep) window.renderBranchStep();
+                    } else if (nextStep === "SEMESTER_STEP" || nextStep === "YEAR_STEP") {
+                        if (typeof renderCombinedSemesterStep === 'function') renderCombinedSemesterStep();
+                        else if (window.renderCombinedSemesterStep) window.renderCombinedSemesterStep();
                     } else if (nextStep === "SUBJECT_STEP") {
                         const route = window.RoutingSystem.parseURLFilters();
                         if (route.subject) {
@@ -1921,12 +2053,10 @@ function renderTabContent(tabId) {
                                         sb = module.supabase;
                                         window.supabase = sb;
                                     }
-                                    if (sb) {
+                                    if (sb && window.selState.college) {
                                         const { data } = await sb.from('college_subjects')
                                             .select('id, subject_name, subject_code')
-                                            .eq('college_id', window.selState.college.id)
-                                            .eq('branch_id', window.selState.branch.id)
-                                            .eq('semester', window.selState.semester);
+                                            .eq('college_id', window.selState.college.id);
                                         
                                         if (data) {
                                             const match = data.find(cs => 
@@ -5786,6 +5916,15 @@ window.scrollToTop = function() {
 // --- STEP RENDERS ---
 function renderCollegeStep() {
     window.scrollToTop();
+    selState.college = null;
+    selState.stream = null;
+    selState.branch = null;
+    selState.year = null;
+    selState.semester = null;
+    selState.subject = null;
+    if (typeof RoutingSystem !== 'undefined') {
+        RoutingSystem.updateURL(selState);
+    }
     updateStepUI(0);
     const backBtn = document.getElementById('explorer-back-btn');
     if (backBtn) backBtn.style.display = 'none';
@@ -6109,7 +6248,7 @@ window.renderSubjectStep = renderSubjectStep;
 
 let notesUnsubscribe = null;
 
-window.showNotes = function (activeTab = 'notes') {
+function showNotes(activeTab = 'notes') {
     window.scrollToTop();
     const explorerHeader = document.getElementById('explorer-header');
     const explorerContent = document.getElementById('explorer-content');
@@ -6119,17 +6258,24 @@ window.showNotes = function (activeTab = 'notes') {
     const view = document.getElementById('final-notes-view');
     view.style.display = 'block';
 
+    const collegeName = selState.college?.name || 'Academic';
+    const branchName = selState.branch?.name || 'Engineering';
+    const branchIdStr = (selState.branch?.id || 'BRANCH').toUpperCase();
+    const semesterStr = selState.semester || 'Semester';
+    const yearStr = (selState.year || 'Academic Year').toUpperCase();
+    const subjectName = selState.subject?.name || 'Subject';
+
     // 1. Render Shell
     view.innerHTML = `
         <div class="subject-page-container fade-in">
              <div class="breadcrumb-pro" style="display: flex; flex-wrap: nowrap; gap: 0.4rem; align-items: center; font-size: 0.78rem; margin-bottom: 1.5rem; color: var(--text-dim); background: rgba(255,255,255,0.02); padding: 0.4rem 0.8rem; border-radius: 10px; width: fit-content; border: 1px solid rgba(255,255,255,0.03); position: relative; z-index: 10; max-width: 100%; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none;">
                 <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCollegeStep')" style="cursor:pointer; display:flex; align-items:center; gap:4px; -webkit-tap-highlight-color: transparent;">🏠 Home</span>
                 <span style="opacity:0.3; font-size: 0.7rem;">/</span>
-                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderBranchStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${selState.branch.name}</span>
+                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderBranchStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${branchName}</span>
                 <span style="opacity:0.3; font-size: 0.7rem;">/</span>
-                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCombinedSemesterStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${selState.semester}</span>
+                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCombinedSemesterStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${semesterStr}</span>
                 <span style="opacity:0.3; font-size: 0.7rem;">/</span>
-                <span class="breadcrumb-item active" style="color: var(--secondary); font-weight: 600;">${selState.subject.name}</span>
+                <span class="breadcrumb-item active" style="color: var(--secondary); font-weight: 600;">${subjectName}</span>
             </div>
              <div class="subject-page-hero" style="margin-bottom: 2.5rem; padding: 2.5rem; background: linear-gradient(135deg, rgba(123, 97, 255, 0.08) 0%, rgba(0, 242, 255, 0.05) 100%); border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.08); position: relative; overflow: hidden; animation: heroEntrance 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;" id="subject-page-hero-card">
                 <!-- Premium Animated Background Blobs -->
@@ -6140,9 +6286,9 @@ window.showNotes = function (activeTab = 'notes') {
                     <div style="flex: 1;">
                         <div class="stagger-1" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
                              <div class="sub-badges" style="display: flex; gap: 0.6rem;">
-                                <span class="meta-badge" style="background: rgba(123, 97, 255, 0.12); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--secondary); border: 1px solid rgba(123, 97, 255, 0.25); font-weight: 600; letter-spacing: 0.5px;">${selState.college.name}</span>
-                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${selState.branch.id.toUpperCase()}</span>
-                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${selState.year.toUpperCase()}</span>
+                                <span class="meta-badge" style="background: rgba(123, 97, 255, 0.12); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--secondary); border: 1px solid rgba(123, 97, 255, 0.25); font-weight: 600; letter-spacing: 0.5px;">${collegeName}</span>
+                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${branchIdStr}</span>
+                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${yearStr}</span>
                             </div>
                              <span class="subject-code-badge" style="background: linear-gradient(135deg, var(--primary), #6366f1); color: white; padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 4px 12px rgba(123, 97, 255, 0.3); border: 1px solid rgba(255,255,255,0.2); text-shadow: 0 2px 4px rgba(0,0,0,0.2);">
                                 ${(() => {
@@ -6837,12 +6983,39 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                 window.supabase = sb;
             }
             if (sb) {
-                let query = sb.from('approved_notes')
-                    .select('*')
-                    .or(`subjectId.eq.${subjectId},subject.eq.${subjectId},subjectName.eq."${subjectName}"`)
-                    .limit(100);
+                let query = sb.from('approved_notes').select('*');
+
+                // 1. Strict Subject Filter: matches subject by name or id
+                if (subjectName && subjectId && subjectName !== subjectId) {
+                    query = query.or(`subject.eq."${subjectName}",subject.eq."${subjectId}"`);
+                } else {
+                    query = query.eq('subject', subjectName || subjectId);
+                }
+
+                // 2. Strict College Filter: matches both ID ('medicaps') and display name ('Medicaps University')
+                const colId = selState.college?.id;
+                const colName = selState.college?.name;
+                if (colId && colName && colId.toLowerCase() !== colName.toLowerCase()) {
+                    query = query.or(`college.eq."${colId}",college.eq."${colName}"`);
+                } else if (colId) {
+                    query = query.eq('college', colId);
+                }
+
+                // 3. Strict Branch Filter: matches both ID ('cse') and display name ('Computer Science'), or 'advanced-ai-ibm' and 'ADVANCED AI-IBM'
+                const brId = selState.branch?.id;
+                const brName = selState.branch?.name;
+                if (brId && brName && brId.toLowerCase() !== brName.toLowerCase()) {
+                    query = query.or(`branch.eq."${brId}",branch.eq."${brName}"`);
+                } else if (brId) {
+                    query = query.eq('branch', brId);
+                }
+
+                query = query.limit(100);
                 
                 const { data, error } = await query;
+                if (error) {
+                    console.error('dashboard: Supabase fetch error:', error);
+                }
                 if (!error && data) {
                     supabaseNotes = data.map(d => ({
                         ...d,
@@ -6858,15 +7031,22 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
             console.error('dashboard: Direct fetch failed:', e);
         }
 
-        // Combine NotesDB with Global Notes to guarantee hardcoded copies render
-        let staticNotes = globalNotes[selState.college.id]?.[selState.subject.name];
-        if (!staticNotes || staticNotes.length === 0) {
-            staticNotes = globalNotes['global']?.[selState.subject.name] || [];
+        // Only load hardcoded staticNotes if branch matches cse (prevents cross-branch bleeding into CSBS, IIBM, etc.)
+        let staticNotes = [];
+        if ((selState.branch?.id || '').toLowerCase() === 'cse') {
+            staticNotes = globalNotes[selState.college.id]?.[selState.subject.name] || [];
+            if (!staticNotes || staticNotes.length === 0) {
+                staticNotes = globalNotes['global']?.[selState.subject.name] || [];
+            }
         }
         
-        // Merge with window.NotesDB cache
+        // Merge with window.NotesDB cache strictly for active college & branch
         let cachedNotes = [];
         if (window.NotesDB) {
+            const activeColId = (selState.college?.id || '').toLowerCase();
+            const activeColName = (selState.college?.name || '').toLowerCase();
+            const activeBrId = (selState.branch?.id || '').toLowerCase();
+            const activeBrName = (selState.branch?.name || '').toLowerCase();
             cachedNotes = window.NotesDB.filter(n => {
                 const matchesSubject =
                     n.subjectId === subjectId ||
@@ -6874,13 +7054,11 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                     n.subject === subjectName ||
                     n.subjectName === subjectName ||
                     n.name === subjectName;
-                const matchesCollege =
-                    n.collegeId === collegeId ||
-                    n.college === collegeId ||
-                    n.collegeId === 'global' ||
-                    n.college === 'global' ||
-                    !n.collegeId;
-                return matchesSubject && matchesCollege;
+                const noteCol = (n.collegeId || n.college || '').toLowerCase();
+                const matchesCollege = !noteCol || noteCol === activeColId || noteCol === activeColName;
+                const noteBr = (n.branchId || n.branch || '').toLowerCase();
+                const matchesBranch = !noteBr || noteBr === activeBrId || noteBr === activeBrName;
+                return matchesSubject && matchesCollege && matchesBranch;
             });
         }
 
@@ -6894,30 +7072,39 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
         const querySem = selState?.semester;
         const semNum = querySem ? querySem.split(' ')[1] : null;
         const altSem = semNum ? (semNum + (semNum === '1' ? 'st' : semNum === '2' ? 'nd' : semNum === '3' ? 'rd' : 'th')) : null;
+        const activeCollegeId = (selState.college?.id || '').toLowerCase();
+        const activeCollegeName = (selState.college?.name || '').toLowerCase();
+        const activeBranchId = (selState.branch?.id || '').toLowerCase();
+        const activeBranchName = (selState.branch?.name || '').toLowerCase();
 
         const filtered = deduplicatedNotes.filter(n => {
             const noteSem = n.semester || n.semesterId;
-            const semMatch = !noteSem || noteSem === querySem || (altSem && noteSem === altSem) || noteSem === 'Unknown';
+            const semMatch = !querySem || !noteSem || noteSem === querySem || (altSem && noteSem === altSem) || noteSem === 'Unknown';
             
+            // Strict Subject Match
             const isCorrectSubject = (
                 (n.subjectId === subjectId) || 
                 (n.subject === subjectId) || 
                 (n.subject === selState.subject.name) || 
                 (n.subjectName === selState.subject.name) ||
                 (n.name === selState.subject.name)
-            ) && (
-                n.collegeId === selState.college.id || 
-                n.college === selState.college.id || 
-                n.collegeId === 'global' || 
-                n.college === 'global' ||
-                n.college === 'Unknown'
-            ) && (
+            );
+
+            // Strict College Match: NEVER bleed notes across different colleges (checks both ID and Name)
+            const noteCol = (n.collegeId || n.college || '').toLowerCase();
+            const collegeMatch = !noteCol || noteCol === activeCollegeId || (activeCollegeName && noteCol === activeCollegeName);
+
+            // Strict Branch Match: NEVER bleed notes across different branches (checks both ID and Name)
+            const noteBranch = (n.branchId || n.branch || '').toLowerCase();
+            const branchMatch = !noteBranch || noteBranch === activeBranchId || (activeBranchName && noteBranch === activeBranchName);
+
+            const isCorrectType = (
                 n.type === tabType || 
                 !n.type || 
                 (tabType === 'notes' && n.type === undefined)
             );
 
-            if (!semMatch || !isCorrectSubject) return false;
+            if (!semMatch || !isCorrectSubject || !collegeMatch || !branchMatch || !isCorrectType) return false;
 
             const isVisible = n.status !== 'rejected';
             const isAdminOfCollege = currentUser && (
@@ -7293,6 +7480,23 @@ window.jumpToExplorerStep = function (stepFunc) {
     if (view) view.style.display = 'none';
     if (explorerHeader) explorerHeader.style.display = 'block';
     if (explorerContent) explorerContent.style.display = 'grid';
+
+    if (stepFunc === 'renderCollegeStep') {
+        selState.college = null;
+        selState.stream = null;
+        selState.branch = null;
+        selState.year = null;
+        selState.semester = null;
+        selState.subject = null;
+        if (typeof RoutingSystem !== 'undefined') {
+            RoutingSystem.updateURL(selState);
+        }
+    } else if (stepFunc !== 'showNotes') {
+        selState.subject = null;
+        if (typeof RoutingSystem !== 'undefined') {
+            RoutingSystem.updateURL(selState);
+        }
+    }
 
     if (window[stepFunc]) {
         window[stepFunc]();

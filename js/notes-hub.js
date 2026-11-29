@@ -14,6 +14,7 @@ const LocalData = {
     ],
     branches: [
         { id: 'cse', name: 'Computer Science', icon: '💻' },
+        { id: 'csbs', name: 'Computer Science & Business Systems', icon: '💼' },
         { id: 'ece', name: 'Electronics', icon: '⚡' },
         { id: 'me', name: 'Mechanical', icon: '⚙️' },
         { id: 'aiml', name: 'AI & Machine Learning', icon: '🧠' },

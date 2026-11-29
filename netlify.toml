@@ -29,9 +29,180 @@
   to = "/pages/auth.html"
   status = 200
 
+# Static Asset Rewrites (Nested routes)
+[[redirects]]
+  from = "/*/*/*/*/css/*"
+  to = "/css/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/*/js/*"
+  to = "/js/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/*/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/*/data/*"
+  to = "/data/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/css/*"
+  to = "/css/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/js/*"
+  to = "/js/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/data/*"
+  to = "/data/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/css/*"
+  to = "/css/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/js/*"
+  to = "/js/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/data/*"
+  to = "/data/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/css/*"
+  to = "/css/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/js/*"
+  to = "/js/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/data/*"
+  to = "/data/:splat"
+  status = 200
+
 # App Routing
 [[redirects]]
   from = "/pages/dashboard/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/notes"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/medicaps-university/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/medicaps-university"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/medicaps/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/medicaps"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/lnct-college-bhopal/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/lnct-college-bhopal"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/lnct/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/lnct"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/cdgi-university/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/cdgi-university"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/cdgi/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/cdgi"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/ips-academy/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/ips-academy"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/ips/*"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/ips"
   to = "/pages/dashboard.html"
   status = 200
 

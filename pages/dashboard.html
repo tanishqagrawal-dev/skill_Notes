@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <link rel="shortcut icon" href="../assets/logo_transparent.png" type="image/png">
+    <link rel="shortcut icon" href="/assets/logo_transparent.png" type="image/png">
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -47,7 +47,7 @@
             }
         };
     </script>
-    <link rel="shortcut icon" href="../assets/logo_transparent.png?v=7.0" type="image/png">
+    <link rel="shortcut icon" href="/assets/logo_transparent.png?v=7.0" type="image/png">
     <title>Dashboard | SKiL MATRiX Notes</title>
     <meta name="description" id="meta-description" content="Access your personal study dashboard: AI Doubt Solver, Focus Timer, CGPA Analyzer, Attendance Pro, and much more. Free for all students 🚀" />
 
@@ -79,20 +79,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="../css/base.css?v=new1">
-    <link rel="stylesheet" href="../css/main.css?v=new1">
-    <link rel="stylesheet" href="../css/dashboard.css?v=18500e27">
-    <link rel="stylesheet" href="../css/advanced_dashboard.css?v=new1">
-    <link rel="stylesheet" href="../css/settings.css?v=new1">
-    <link rel="stylesheet" href="../css/admin.css?v=new1">
-    <link rel="stylesheet" href="../css/lockOverlay.css?v=new1">
-    <link rel="stylesheet" href="../css/cgpa-analyzer.css?v=6.0">
-    <link rel="stylesheet" href="../css/focusflow.css?v=6.0">
-    <link rel="stylesheet" href="../css/profile.css?v=6.0">
-    <link rel="stylesheet" href="../css/attendance-pro.css?v=6.0">
-    <link rel="stylesheet" href="../css/tour.css?v=1.0">
-    <link rel="stylesheet" href="../css/codetantra.css?v=2.2">
-    <link rel="stylesheet" href="../css/qr-generator.css">
+    <link rel="stylesheet" href="/css/base.css?v=new1">
+    <link rel="stylesheet" href="/css/main.css?v=new1">
+    <link rel="stylesheet" href="/css/dashboard.css?v=18500e27">
+    <link rel="stylesheet" href="/css/advanced_dashboard.css?v=new1">
+    <link rel="stylesheet" href="/css/settings.css?v=new1">
+    <link rel="stylesheet" href="/css/admin.css?v=new1">
+    <link rel="stylesheet" href="/css/lockOverlay.css?v=new1">
+    <link rel="stylesheet" href="/css/cgpa-analyzer.css?v=6.0">
+    <link rel="stylesheet" href="/css/focusflow.css?v=6.0">
+    <link rel="stylesheet" href="/css/assistant-widget.css?v=1.0">
+    <link rel="stylesheet" href="/css/profile.css?v=6.0">
+    <link rel="stylesheet" href="/css/attendance-pro.css?v=6.0">
+    <link rel="stylesheet" href="/css/tour.css?v=1.0">
+    <link rel="stylesheet" href="/css/codetantra.css?v=2.2">
+    <link rel="stylesheet" href="/css/qr-generator.css">
 
     <!-- Prism.js for Syntax Highlighting (CodeTantra) -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
@@ -122,7 +123,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
 
     <!-- Core Firebase (Modular) -->
-    <script src="../js/referral-handler.js?v=4.0" defer></script>
+    <script src="/js/referral-handler.js?v=4.0" defer></script>
 
     <style>
         /* Fixed Lint Warnings */
@@ -211,7 +212,7 @@
 
     <!-- Payment Integration -->
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-    <script src="../js/payment.js" defer></script>
+    <script src="/js/payment.js" defer></script>
 
     <!-- Structured Data for AdSense & SEO -->
     <script type="application/ld+json">
@@ -251,12 +252,12 @@
             <div class="sidebar-close-btn" onclick="document.querySelector('.sidebar').classList.remove('active')">
                 &times;</div>
             <div class="sidebar-header">
-                <img src="../assets/logo.jpg?v=7.0" alt="SKiL MATRiX">
+                <img src="/assets/logo.jpg?v=7.0" alt="SKiL MATRiX">
                 <span class="logo-text font-heading">SKiL MATRiX <span class="highlight">NOTES</span></span>
             </div>
             <nav class="sidebar-nav">
                 <div class="nav-category">MAIN MENU</div>
-                <a href="../index.html" class="nav-item">
+                <a href="/index.html" class="nav-item">
                     <span class="icon">🏠</span> Home
                 </a>
                 <a href="#" class="nav-item active" data-tab="overview">
@@ -271,7 +272,7 @@
                     <span class="icon">💻</span> Coding Arena
                 </a>
                 <a href="#" class="nav-item" data-tab="codetantra">
-                    <img src="../assets/codetantra.png" onerror="this.src='../assets/logo.jpg'" alt="CodeTantra" style="width: 20px; height: 20px; border-radius: 4px; object-fit: cover; margin-right: 6px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.2));">CodeTantra
+                    <img src="/assets/codetantra.png" onerror="this.src='/assets/logo.jpg'" alt="CodeTantra" style="width: 20px; height: 20px; border-radius: 4px; object-fit: cover; margin-right: 6px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.2));">CodeTantra
                 </a>
                 <a href="#" class="nav-item" data-tab="notes">
                     <span class="icon">📚</span> Notes Hub
@@ -772,7 +773,23 @@
         window.authStatus = { ready: false, data: null };
         (function () {
             try {
-                const raw = localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session');
+                let raw = localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session');
+                const path = window.location.pathname;
+                const segments = path.split('/').filter(Boolean);
+                const reserved = ['assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 'welcome.html', 'index.html', 'about', 'contact', 'privacy', 'terms', 'ping', 'share', '404', '404.html'];
+                const isCleanRoute = segments.length > 0 && !reserved.includes(segments[0].toLowerCase());
+
+                if (!raw && isCleanRoute) {
+                    const guestSession = {
+                        id: 'guest_' + Date.now(),
+                        name: 'Guest User',
+                        role: 'guest',
+                        isGuest: true
+                    };
+                    try { localStorage.setItem('guest_session', JSON.stringify(guestSession)); } catch(e){}
+                    raw = JSON.stringify(guestSession);
+                }
+
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     window.authStatus = {
@@ -788,26 +805,26 @@
         })();
     </script>
 
-    <script type="module" src="../js/firebase-config.js?v=6.0"></script>
-    <script src="../js/admin-panel.js?v=2.3" defer></script>
-    <script src="../js/ai-client.js?v=9.1" defer></script>
-    <script src="../js/settings.js?v=6.0" defer></script>
-    <script src="../js/upload-helper.js?v=6.0" defer></script>
-    <script type="module" src="../js/codetantra.js?v=1.4" defer></script>
+    <script type="module" src="/js/firebase-config.js?v=6.0"></script>
+    <script src="/js/admin-panel.js?v=2.3" defer></script>
+    <script src="/js/ai-client.js?v=9.1" defer></script>
+    <script src="/js/settings.js?v=6.0" defer></script>
+    <script src="/js/upload-helper.js?v=6.0" defer></script>
+    <script type="module" src="/js/codetantra.js?v=1.4" defer></script>
     <script type="module">
-        import { initRealtimeStats } from '../js/stats.js?v=6.0';
+        import { initRealtimeStats } from '/js/stats.js?v=6.0';
         initRealtimeStats();
     </script>
-    <script src="../js/note-actions.js?v=6.0" defer></script>
-    <script src="../js/lockOverlay.js?v=6.0" defer></script>
+    <script src="/js/note-actions.js?v=6.0" defer></script>
+    <script src="/js/lockOverlay.js?v=6.0" defer></script>
 
-    <script src="../js/footer.js?v=6.0" defer></script>
-    <script src="../js/ai-generator.js?v=6.0" defer></script>
-    <script src="../js/cgpa-analyzer.js?v=6.0" defer></script>
-    <script src="../js/focusflow.js?v=6.0"></script>
-    <script src="../js/attendance-pro.js?v=6.0" defer></script>
-    <script src="../js/profile.js?v=6.0" defer></script>
-    <script type="module" src="../js/dashboard.js?v=11.0"></script>
+    <script src="/js/footer.js?v=6.0" defer></script>
+    <script src="/js/ai-generator.js?v=6.0" defer></script>
+    <script src="/js/cgpa-analyzer.js?v=6.0" defer></script>
+    <script src="/js/focusflow.js?v=6.0"></script>
+    <script src="/js/attendance-pro.js?v=6.0" defer></script>
+    <script src="/js/profile.js?v=6.0" defer></script>
+    <script type="module" src="/js/dashboard.js?v=11.0"></script>
 
     <!-- SaaS-Grade Refined Fake Analytics Engine (Identity-Based) -->
     <script>
@@ -876,7 +893,7 @@
 
     <!-- Auth Lifecycle & Logout -->
     <script type="module">
-        import { initAuth } from '../js/auth.js?v=6.0';
+        import { initAuth } from '/js/auth.js?v=6.0';
 
         // Boot up real Firebase auth in background
         // requestIdleCallback keeps the immediate load fast
@@ -895,12 +912,12 @@
     <!-- Weekly Mail System -->
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="module">
-        import { sendWeeklyMailIfEligible } from "../js/weekly-mailer.js?v=6.0";
+        import { sendWeeklyMailIfEligible } from "/js/weekly-mailer.js?v=6.0";
         // Initialization handled inside module, trigger is now in attendance-pro.js
     </script>
 
     <!-- Interactive Demo Tour -->
-    <script src="../js/tour.js?v=1.2" defer></script>
+    <script src="/js/tour.js?v=1.2" defer></script>
     <script>
         // Auto-start the tour for first-time visitors OR when logging in with a new email
         // NEVER auto-play on mobile — tour is desktop-only
@@ -926,9 +943,11 @@
         });
     </script>
 
-    <script src="../js/qr-generator.js" defer></script>
+    <script src="/js/qr-generator.js" defer></script>
     <!-- Marked.js for AI Chat Markdown parsing -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- AI Assistant Voiceflow Widget -->
+    <script src="/js/assistant-widget.js?v=4.0" defer></script>
 </body>
 
 </html>

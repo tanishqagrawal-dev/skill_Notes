@@ -9,18 +9,59 @@ https://skillnotes.netlify.app/* https://skilmatrix.site/:splat 301!
 /pages/login             /pages/auth.html         200
 /pages/login.html        /pages/auth.html         200
 
-# 1. Support sub-path routing for JS-driven pages (200)
+# 1. Asset rewrites for nested sub-routes (always prioritize static assets before catch-alls)
+/*/*/*/*/css/*             /css/:splat              200
+/*/*/*/*/js/*              /js/:splat               200
+/*/*/*/*/assets/*          /assets/:splat           200
+/*/*/*/*/data/*            /data/:splat             200
+
+/*/*/*/css/*               /css/:splat              200
+/*/*/*/js/*                /js/:splat               200
+/*/*/*/assets/*            /assets/:splat           200
+/*/*/*/data/*              /data/:splat             200
+
+/*/*/css/*                 /css/:splat              200
+/*/*/js/*                  /js/:splat               200
+/*/*/assets/*              /assets/:splat           200
+/*/*/data/*                /data/:splat             200
+
+/*/css/*                   /css/:splat              200
+/*/js/*                    /js/:splat               200
+/*/assets/*                /assets/:splat           200
+/*/data/*                  /data/:splat             200
+
+# 2. Support sub-path routing for JS-driven pages (200)
 /pages/dashboard/*     /pages/dashboard.html    200
 /pages/auth/*          /pages/auth.html         200
+/dashboard             /pages/dashboard.html    200
+/notes                 /pages/dashboard.html    200
 
-# 2. General clean URL support (200)
+# 3. Clean University, Branch & Subject Routes
+/medicaps-university       /pages/dashboard.html    200
+/medicaps-university/*     /pages/dashboard.html    200
+/medicaps                  /pages/dashboard.html    200
+/medicaps/*                /pages/dashboard.html    200
+/lnct-college-bhopal       /pages/dashboard.html    200
+/lnct-college-bhopal/*     /pages/dashboard.html    200
+/lnct                      /pages/dashboard.html    200
+/lnct/*                    /pages/dashboard.html    200
+/cdgi-university           /pages/dashboard.html    200
+/cdgi-university/*         /pages/dashboard.html    200
+/cdgi                      /pages/dashboard.html    200
+/cdgi/*                    /pages/dashboard.html    200
+/ips-academy               /pages/dashboard.html    200
+/ips-academy/*             /pages/dashboard.html    200
+/ips                       /pages/dashboard.html    200
+/ips/*                     /pages/dashboard.html    200
+
+# 4. General clean URL support (200)
 /pages/*               /pages/:splat.html       200
 
-# 3. Dynamic WhatsApp Share Proxy
+# 5. Dynamic WhatsApp Share Proxy
 /share/*  https://skil-matrix-server.onrender.com/api/share/:splat  200
 
-# 4. Clean URL specific pages
+# 6. Clean URL specific pages
 /subscription          https://skil-matrix-server.onrender.com/api/subscription-seo    200
 
-# 5. Global 404 fallback
+# 7. Global 404 fallback
 /*                     /404.html              404

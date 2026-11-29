@@ -1035,9 +1035,47 @@ app.get(['/privacy', '/pages/privacy'], (req, res) => {
 app.get(['/terms', '/pages/terms'], (req, res) => {
     res.sendFile(path.join(__dirname, '../pages/terms.html'));
 });
+app.get(['/notes', '/dashboard', '/pages/dashboard'], (req, res) => {
+    res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
+});
+
+// Static assets (root paths and nested subpath fallbacks)
+app.use('/css', express.static(path.join(__dirname, '../css')));
+app.use('/js', express.static(path.join(__dirname, '../js')));
+app.use('/assets', express.static(path.join(__dirname, '../assets')));
+app.use('/data', express.static(path.join(__dirname, '../data')));
+app.use(['/:p1/css', '/:p1/:p2/css', '/:p1/:p2/:p3/css', '/:p1/:p2/:p3/:p4/css'], express.static(path.join(__dirname, '../css')));
+app.use(['/:p1/js', '/:p1/:p2/js', '/:p1/:p2/:p3/js', '/:p1/:p2/:p3/:p4/js'], express.static(path.join(__dirname, '../js')));
+app.use(['/:p1/assets', '/:p1/:p2/assets', '/:p1/:p2/:p3/assets', '/:p1/:p2/:p3/:p4/assets'], express.static(path.join(__dirname, '../assets')));
+app.use(['/:p1/data', '/:p1/:p2/data', '/:p1/:p2/:p3/data', '/:p1/:p2/:p3/:p4/data'], express.static(path.join(__dirname, '../data')));
 
 // Serve Static Files (The Frontend)
 app.use(express.static(path.join(__dirname, '../'), { extensions: ['html'] }));
+
+// Clean URLs for College, Branch, and Subject deep-links (e.g. /medicaps-university, /medicaps-university/csbs, or /medicaps-university/csbs/software-engineering)
+app.get([
+    '/:college', '/:college/', 
+    '/:college/:branch', '/:college/:branch/', 
+    '/:college/:branch/:subject', '/:college/:branch/:subject/'
+], (req, res, next) => {
+    const reserved = [
+        'assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 
+        'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 
+        'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt', 
+        'sitemap.xml', 'ads.txt'
+    ];
+    
+    // Ignore static asset requests, file extensions, or reserved endpoints
+    if (/\.[a-zA-Z0-9]+$/.test(req.path)) {
+        return next();
+    }
+    const pathParts = req.path.split('/').filter(Boolean).map(p => p.toLowerCase());
+    if (pathParts.some(part => reserved.includes(part))) {
+        return next();
+    }
+    
+    res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
+});
 
 // Save generated paper to local cache
 app.post('/api/save-paper', (req, res) => {
@@ -1094,7 +1132,11 @@ app.use((req, res) => {
     res.status(404).sendFile(path.join(__dirname, '../404.html'));
 });
 
-app.listen(port, () => {
-    console.log(`\n🚀 AI Server running at http://localhost:${port}`);
-    console.log(`📂 Local Cache active at data/cached_papers.json`);
-});
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log(`\n🚀 AI Server running at http://localhost:${port}`);
+        console.log(`📂 Local Cache active at data/cached_papers.json`);
+    });
+}
+
+module.exports = app;

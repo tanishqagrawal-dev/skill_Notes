@@ -52,7 +52,13 @@ class LockOverlay {
 
     checkAutoLoad() {
         const path = window.location.pathname.toLowerCase();
-        if (path.includes('ai') || path.includes('study') || path.includes('private')) {
+        // Only trigger on actual standalone coming-soon tool pages or explicit coming-soon tabs
+        // Never trigger on college, branch, or subject URLs containing 'ai', 'study', or similar substrings
+        const isComingSoonPage = path.includes('ai-tools') ||
+            path.includes('study-planner') ||
+            path.includes('private-drive');
+
+        if (isComingSoonPage) {
             // Delay slightly to ensure content is there to blur
             setTimeout(() => this.show(), 100);
         }

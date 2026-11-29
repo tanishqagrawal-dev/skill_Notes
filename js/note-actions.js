@@ -121,8 +121,8 @@ window.copyShareLink = async function (btnElement) {
     const btn = btnElement || document.getElementById('share-btn');
     const state = window.selState || {};
     
-    if (!state.subject) {
-        if (window.showToast) window.showToast("Please select a subject to share", "info");
+    if (!state.subject && !state.college) {
+        if (window.showToast) window.showToast("Please select a college or subject to share", "info");
         return;
     }
 
