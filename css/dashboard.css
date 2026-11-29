@@ -783,10 +783,13 @@
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 14px;
     position: relative;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, border-color 0.2s ease;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     box-sizing: border-box;
     width: 100%;
+    contain: content;
+    content-visibility: auto;
+    contain-intrinsic-size: 0 76px;
 }
 
 .premium-note-item:hover,
@@ -1261,9 +1264,8 @@
 .notes-main-hub {
     flex: 1;
     overflow-y: auto;
-    background: var(--bg-card);
+    background: #090d12;
     border-radius: 20px;
-    backdrop-filter: blur(20px);
 }
 
 /* Hero Section Pro */
@@ -1569,14 +1571,13 @@
 /* Explorer Flow Styles */
 .premium-explorer-header {
     position: relative !important;
-    background: linear-gradient(145deg, rgba(23, 26, 35, 0.4), rgba(15, 17, 26, 0.6)) !important;
+    background: #0e1218 !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 24px !important;
     padding: 1.5rem 2rem !important;
     margin-bottom: 2rem !important;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(123, 97, 255, 0.05) !important;
     overflow: hidden;
-    backdrop-filter: blur(10px);
 }
 
 .premium-explorer-header::before {
@@ -2568,11 +2569,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(255, 255, 255, 0.02);
+    background: #0d1117;
     border: 1px solid var(--border-glass);
     border-radius: 12px;
     padding: 1.5rem 2rem;
     transition: var(--transition-base);
+    contain: content;
+    content-visibility: auto;
+    contain-intrinsic-size: 0 85px;
 }
 
 .detailed-item:hover {

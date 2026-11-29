@@ -1210,7 +1210,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (globalSearchInput) {
-        globalSearchInput.addEventListener('input', (e) => updateSearchResults(e.target.value));
+        let globalSearchDebounceTimer = null;
+        globalSearchInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            clearTimeout(globalSearchDebounceTimer);
+            globalSearchDebounceTimer = setTimeout(() => updateSearchResults(val), 120);
+        });
 
         globalSearchInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {

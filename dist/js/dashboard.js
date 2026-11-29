@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx2723rh-4jra';
-import { renderCodingArena } from './coding-arena.js?v=mx2723rh-4jra';
-import { RoutingSystem } from './routing.js?v=mx2723rh-4jra';
-import { initGlobalAnalytics } from './analytics.js?v=mx2723rh-4jra';
+import { globalNotes } from '../data/globalNotes.js?v=mx27xdz0-tgbt';
+import { renderCodingArena } from './coding-arena.js?v=mx27xdz0-tgbt';
+import { RoutingSystem } from './routing.js?v=mx27xdz0-tgbt';
+import { initGlobalAnalytics } from './analytics.js?v=mx27xdz0-tgbt';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -847,7 +847,7 @@ function initDynamicColleges() {
     return Promise.resolve(GlobalData.colleges);
 }
 
-import { supabase } from './supabase-config.js?v=mx2723rh-4jra';
+import { supabase } from './supabase-config.js?v=mx27xdz0-tgbt';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -1210,7 +1210,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (globalSearchInput) {
-        globalSearchInput.addEventListener('input', (e) => updateSearchResults(e.target.value));
+        let globalSearchDebounceTimer = null;
+        globalSearchInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            clearTimeout(globalSearchDebounceTimer);
+            globalSearchDebounceTimer = setTimeout(() => updateSearchResults(val), 120);
+        });
 
         globalSearchInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
