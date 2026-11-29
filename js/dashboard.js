@@ -6452,45 +6452,118 @@ function showNotes(activeTab = 'notes') {
     renderDetailedNotes(selState.subject.id, activeTab);
 };
 
+// ── AUTHENTIC FILE FORMAT DETECTOR & ICONS ──────────────────────────────
+window.getNoteFormatInfo = function(note) {
+    if (!note) note = {};
+    const title = (note.title || note.name || '').toLowerCase();
+    const url = (note.url || note.fileUrl || note.driveLink || '').toLowerCase();
+    const explicitType = (note.format || note.fileType || note.file_type || note.extension || note.ext || '').toLowerCase();
+
+    // 1. PowerPoint / Presentation
+    if (explicitType.includes('ppt') || title.match(/\b(ppt|pptx|presentation|slides?)\b/i) || url.includes('.ppt') || url.includes('.pptx') || url.includes('/presentation/')) {
+        return {
+            type: 'ppt',
+            label: 'PPT',
+            title: 'PowerPoint Presentation',
+            cssClass: 'format-ppt',
+            iconSvg: `<svg class="format-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line><path d="M7 8h5a2 2 0 0 1 0 4H7z"></path></svg>`
+        };
+    }
+
+    // 2. Word / Document
+    if (explicitType.includes('doc') || title.match(/\b(doc|docx|word)\b/i) || url.includes('.doc') || url.includes('.docx') || url.includes('/document/')) {
+        return {
+            type: 'doc',
+            label: 'DOC',
+            title: 'Word Document',
+            cssClass: 'format-doc',
+            iconSvg: `<svg class="format-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line><line x1="9" y1="9" x2="11" y2="9"></line></svg>`
+        };
+    }
+
+    // 3. Excel / Spreadsheet
+    if (explicitType.includes('xls') || explicitType.includes('sheet') || title.match(/\b(xls|xlsx|excel|sheet)\b/i) || url.includes('.xls') || url.includes('.xlsx') || url.includes('/spreadsheets/')) {
+        return {
+            type: 'xls',
+            label: 'XLS',
+            title: 'Excel Spreadsheet',
+            cssClass: 'format-xls',
+            iconSvg: `<svg class="format-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8M8 17h8M12 9v12"></path></svg>`
+        };
+    }
+
+    // 4. Default: PDF
+    return {
+        type: 'pdf',
+        label: 'PDF',
+        title: 'PDF Document',
+        cssClass: 'format-pdf',
+        iconSvg: `<svg class="format-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`
+    };
+};
+
+// ── RELIABLE AUTHOR AVATAR BUILDER ──────────────────────────────────────
+window.getNoteAuthorAvatarHtml = function(note) {
+    if (!note) note = {};
+    const uploader = (note.uploaderName || note.uploader || '').trim();
+    const isSkilMatrix = !uploader || uploader.toLowerCase().includes('skil matrix');
+
+    if (isSkilMatrix) {
+        return `<img src="/assets/logo.jpg?v=7.0" onerror="this.onerror=null; this.src='/assets/logo_transparent.png';" alt="SKiL MATRiX" style="width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid rgba(0,242,255,0.3);flex-shrink:0;vertical-align:middle;display:inline-block;">`;
+    }
+    
+    if (note.uploaderAvatar || note.avatar) {
+        return `<img src="${note.uploaderAvatar || note.avatar}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" alt="${uploader}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.1);flex-shrink:0;vertical-align:middle;display:inline-block;"><span class="sm-fallback-avatar" style="display:none;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.1);align-items:center;justify-content:center;font-size:9px;font-weight:bold;color:#fff;vertical-align:middle;">${(uploader.charAt(0) || 'U').toUpperCase()}</span>`;
+    }
+
+    const initial = (uploader.charAt(0) || 'U').toUpperCase();
+    return `<span class="sm-fallback-avatar" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7b61ff,#ff6b00);font-size:9px;font-weight:bold;color:#fff;vertical-align:middle;flex-shrink:0;">${initial}</span>`;
+};
+
 function renderInstantStaticNotes(notes) {
     const createNoteCard = (note, idx) => {
         const sequentialId = `unit${idx + 1}`;
-        const yearDate = selState?.year && selState.year.includes('2') ? 'Jan 2026' : (selState?.year && selState.year.includes('1') ? 'Feb 2026' : 'Dec 2025');
+        const formatInfo = window.getNoteFormatInfo(note);
+        const authorAvatar = window.getNoteAuthorAvatarHtml(note);
 
         return `
-            <div class="note-card-pro card-reveal" data-note-id="${sequentialId}" style="animation-delay: ${idx * 0.1}s;">
-                <div class="note-info-pro">
-                    <h3 class="note-title-pro">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        ${note.title}
-                    </h3>
-                    <div class="meta-pills-row-pro">
-                        <div class="meta-pill-pro uploader-pro" style="color: var(--secondary); font-weight: 600;">
-                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                             ${note.uploaderName || note.uploader || 'SKiL MATRiX'}
-                        </div>
-                        <div class="meta-pill-pro date-pro" style="color: #2ecc71; font-weight: 600; background: rgba(46, 204, 113, 0.1);">
-                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                             Premium Verified
+            <div class="note-card-pro card-reveal card-${formatInfo.type}" data-note-id="${sequentialId}" style="animation-delay: ${idx * 0.1}s;">
+                <div class="item-left">
+                    <div class="note-format-box ${formatInfo.cssClass}" title="${formatInfo.title}">
+                        ${formatInfo.iconSvg}
+                        <span class="format-tag">${formatInfo.label}</span>
+                    </div>
+                    <div class="item-info">
+                        ${note.unit ? `<span class="unit-tag">${note.unit}</span>` : ''}
+                        <h3 class="item-title">${note.title}</h3>
+                        <div class="item-meta-row">
+                            <span class="uploader-mini">
+                                ${authorAvatar}
+                                <span>${note.uploaderName || note.uploader || 'SKiL MATRiX'}</span>
+                            </span>
+                            <span class="date-mini">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+                                <span>VERIFIED</span>
+                            </span>
                         </div>
                     </div>
-                    <div class="note-actions-pro">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </div>
+                <div class="item-right">
+                    <div class="item-actions-inline">
+                        <div class="note-stat-views">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             <span>${note.views || 0} Views</span>
                         </div>
                         <button class="tool-icon-pro" onclick="toggleBookmark('${note.id}')" title="Bookmark">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2-2z"></path></svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                         </button>
-                        <button class="tool-icon-pro" onclick="reportNote('${note.id}')" title="Report">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        <button class="tool-icon-pro share-btn" onclick="shareResource('${note.id}')" title="Share">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                         </button>
                     </div>
-                </div>
-                <div class="download-section-pro">
-                    <a href="${window.getViewerUrl(note.url || note.fileUrl || note.driveLink, note.title || note.name)}" target="_blank" class="btn-download-white" onclick="downloadNote('${note.id}')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Download
+                    <a href="${window.getViewerUrl(note.url || note.fileUrl || note.driveLink, note.title || note.name, note.id)}" target="_blank" class="btn-download-pro" onclick="downloadNote('${note.id}')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        View
                     </a>
                 </div>
             </div>`;
@@ -6759,40 +6832,47 @@ function renderNotesList(list, tabType) {
     }
 
     const cardsHTML = list.map((n, idx) => {
+        const formatInfo = window.getNoteFormatInfo(n);
+        const authorAvatar = window.getNoteAuthorAvatarHtml(n);
+
         return `
-            <div class="note-card-pro card-reveal" data-note-id="${n.id}" style="animation-delay: ${idx * 0.1}s;">
-                <div class="note-info-pro">
-                    <h3 class="note-title-pro">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        ${n.title}
-                    </h3>
-                    <div class="meta-pills-row-pro">
-                        <div class="meta-pill-pro uploader-pro" style="color: var(--secondary); font-weight: 600;">
-                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                             ${n.uploaderName || n.uploader || 'SKiL MATRiX'}
-                        </div>
-                        <div class="meta-pill-pro date-pro" style="color: #2ecc71; font-weight: 600; background: rgba(46, 204, 113, 0.1);">
-                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                             Premium Verified
+            <div class="note-card-pro card-reveal card-${formatInfo.type}" data-note-id="${n.id}" style="animation-delay: ${idx * 0.1}s;">
+                <div class="item-left">
+                    <div class="note-format-box ${formatInfo.cssClass}" title="${formatInfo.title}">
+                        ${formatInfo.iconSvg}
+                        <span class="format-tag">${formatInfo.label}</span>
+                    </div>
+                    <div class="item-info">
+                        ${n.unit ? `<span class="unit-tag">${n.unit}</span>` : ''}
+                        <h3 class="item-title">${n.title}</h3>
+                        <div class="item-meta-row">
+                            <span class="uploader-mini">
+                                ${authorAvatar}
+                                <span>${n.uploaderName || n.uploader || 'SKiL MATRiX'}</span>
+                            </span>
+                            <span class="date-mini">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+                                <span>VERIFIED</span>
+                            </span>
                         </div>
                     </div>
-                    <div class="note-actions-pro">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </div>
+                <div class="item-right">
+                    <div class="item-actions-inline">
+                        <div class="note-stat-views">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             <span>${n.views || 0} Views</span>
                         </div>
                         <button class="tool-icon-pro" onclick="toggleBookmark('${n.id}')" title="Bookmark">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                         </button>
-                        <button class="tool-icon-pro" onclick="reportNote('${n.id}')" title="Report">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        <button class="tool-icon-pro share-btn" onclick="shareResource('${n.id}')" title="Share">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                         </button>
                     </div>
-                </div>
-                <div class="download-section-pro">
-                    <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name)}" target="_blank" class="btn-download-white" onclick="downloadNote('${n.id}')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Download
+                    <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="downloadNote('${n.id}')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        View
                     </a>
                 </div>
             </div>`;
@@ -7273,25 +7353,25 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
             const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#ff6b00"/><text x="50" y="50" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="45" font-weight="bold" text-anchor="middle" dominant-baseline="central">${initial}</text></svg>`;
             const fallbackUri = `data:image/svg+xml;utf8,${encodeURIComponent(fallbackSvg)}`;
 
+            const formatInfo = window.getNoteFormatInfo(n);
+            const authorAvatar = window.getNoteAuthorAvatarHtml(n);
+
             return `
-                <div class="premium-note-item card-reveal" data-note-id="${n.id}" style="animation-delay: ${idx * 0.1}s;">
-                    <div class="item-left" style="display: flex; gap: 1.25rem; align-items: flex-start; flex: 1;">
-                        <div class="file-type-icon" style="width: 45px; height: 45px; background: rgba(0, 242, 255, 0.1); color: var(--secondary); display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 1.2rem; flex-shrink: 0;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                <div class="premium-note-item card-reveal card-${formatInfo.type}" data-note-id="${n.id}" style="animation-delay: ${idx * 0.1}s;">
+                    <div class="item-left">
+                        <div class="note-format-box ${formatInfo.cssClass}" title="${formatInfo.title}">
+                            ${formatInfo.iconSvg}
+                            <span class="format-tag">${formatInfo.label}</span>
                         </div>
                         <div class="item-info">
-                            ${unitTag ? `<div class="unit-tag" style="font-size: 0.75rem; color: var(--secondary); font-weight: 800; letter-spacing: 1px; margin-bottom: 0.3rem; text-transform: uppercase;">${unitTag}</div>` : ''}
-                            <h3 class="item-title" style="font-size: 1.2rem; font-weight: 700; color: white; margin: 0 0 0.4rem 0;">${n.title}</h3>
-                            <div class="item-meta-row" style="display: flex; align-items: center; gap: 1.2rem; font-size: 0.85rem; color: var(--text-dim);">
-                                <div class="uploader-mini" style="display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; color: var(--secondary); font-weight: 700;">
-                                    ${((n.uploaderName || n.uploader || '').toLowerCase().includes('skil matrix') || (!n.uploaderName && !n.uploader)) ? 
-                                        '<img src="../assets/logo_transparent.png" style="width:18px;height:18px;border-radius:50%;object-fit:contain;background:rgba(0,242,255,0.1);padding:2px;">' :
-                                        (n.uploaderAvatar || n.avatar) ? `<img src="${n.uploaderAvatar || n.avatar}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;">` :
-                                        `<img src="${fallbackUri}" style="width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.05);" onload="if(!this.dataset.loaded){ this.dataset.loaded=true; window.loadUserAvatar('${n.uploadedBy}', this, '${fallbackName.replace(/'/g, "\\'")}'); }">`
-                                    }
+                            ${unitTag ? `<div class="unit-tag">${unitTag}</div>` : ''}
+                            <h3 class="item-title">${n.title}</h3>
+                            <div class="item-meta-row">
+                                <div class="uploader-mini">
+                                    ${authorAvatar}
                                     <span>${n.uploaderName || n.uploader || 'SKiL MATRiX'}</span>
                                 </div>
-                                <div class="date-mini" style="display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(39, 174, 96, 0.1)); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.2); padding: 2px 6px; border-radius: 4px; font-weight: 800; font-size: 0.7rem; letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(46, 204, 113, 0.15);">
+                                <div class="date-mini">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
                                     <span>VERIFIED</span>
                                 </div>
@@ -7299,21 +7379,21 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                         </div>
                     </div>
 
-                    <div class="item-right" style="display: flex; align-items: center; gap: 1.5rem;">
-                        <div class="item-actions-inline" style="display: flex; align-items: center; gap: 0.8rem;">
-                            <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700; cursor: default;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <div class="item-right">
+                        <div class="item-actions-inline">
+                            <div class="note-stat-views">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                 <span>${displayViews} Views</span>
                             </div>
-                            <button class="tool-icon-pro bookmark-btn ${isSaved ? 'active' : ''}" onclick="toggleBookmark('${n.id}')" style="border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem; border-radius: 8px; transition: 0.3s; cursor: pointer;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                            <button class="tool-icon-pro bookmark-btn ${isSaved ? 'active' : ''}" onclick="toggleBookmark('${n.id}')" title="Bookmark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                             </button>
-                            <button class="tool-icon-pro share-btn" onclick="shareResource('${n.id}')" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem; border-radius: 8px; color: var(--text-dim); transition: 0.3s; cursor: pointer;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                            <button class="tool-icon-pro share-btn" onclick="shareResource('${n.id}')" title="Share">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                             </button>
                         </div>
                         <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="downloadNote('${n.id}')">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             View
                         </a>
                     </div>

@@ -770,67 +770,298 @@
     width: 100%;
 }
 
+/* ==========================================================================
+   AUTHENTIC NOTE CARDS & REAL FORMAT ICONS - MATTE FINISH MODERN AESTHETIC
+   ========================================================================== */
+.premium-note-item,
 .note-card-pro {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.2rem 1.5rem;
-    background: rgba(10, 12, 16, 0.6);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--border-glass);
-    border-radius: 16px;
-    border-left: 4px solid var(--primary);
+    padding: 1.15rem 1.5rem;
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
     position: relative;
-    transition: var(--transition-base);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+    width: 100%;
 }
 
-.note-card-pro::before {
-    display: none;
-}
-
+.premium-note-item:hover,
 .note-card-pro:hover {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(123, 97, 255, 0.4);
-    box-shadow: var(--glow-primary);
-    transform: translateY(-4px);
+    background: #111622;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transform: translateY(-1px);
 }
 
-.note-icon-pro {
-    width: 48px;
-    height: 48px;
-    background: rgba(0, 242, 255, 0.1);
-    border-radius: 12px;
+/* Subtle, Quiet Format Left Accent Bar (No glow, no outer border bleed) */
+.premium-note-item.card-pdf,
+.note-card-pro.card-pdf {
+    border-left: 3px solid #ef4444 !important;
+}
+.premium-note-item.card-pdf:hover,
+.note-card-pro.card-pdf:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    border-left: 3px solid #ef4444 !important;
+}
+
+.premium-note-item.card-ppt,
+.note-card-pro.card-ppt {
+    border-left: 3px solid #f97316 !important;
+}
+.premium-note-item.card-ppt:hover,
+.note-card-pro.card-ppt:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    border-left: 3px solid #f97316 !important;
+}
+
+.premium-note-item.card-doc,
+.note-card-pro.card-doc {
+    border-left: 3px solid #3b82f6 !important;
+}
+.premium-note-item.card-doc:hover,
+.note-card-pro.card-doc:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    border-left: 3px solid #3b82f6 !important;
+}
+
+.premium-note-item.card-xls,
+.note-card-pro.card-xls {
+    border-left: 3px solid #10b981 !important;
+}
+.premium-note-item.card-xls:hover,
+.note-card-pro.card-xls:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    border-left: 3px solid #10b981 !important;
+}
+
+.premium-note-item .item-left,
+.note-card-pro .item-left {
+    display: flex;
+    gap: 1.15rem;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.premium-note-item .item-info,
+.note-card-pro .item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.premium-note-item .unit-tag,
+.note-card-pro .unit-tag,
+.unit-tag-pro {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #38bdf8;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    line-height: 1;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    padding: 2.5px 7.5px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    margin-bottom: 2px;
+}
+
+.premium-note-item .item-title,
+.note-card-pro .item-title,
+.note-card-pro .note-title-pro {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.35;
+    word-break: break-word;
+    letter-spacing: -0.2px;
+}
+
+.premium-note-item .item-meta-row,
+.note-card-pro .item-meta-row,
+.note-card-pro .meta-pills-row-pro {
     display: flex;
     align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    margin-top: 0.3rem;
+}
+
+.premium-note-item .uploader-mini,
+.note-card-pro .uploader-mini,
+.meta-pill-pro.uploader-pro {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 600;
+    font-size: 0.8rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 3px 9px 3px 6px;
+    border-radius: 20px;
+}
+
+.uploader-mini img,
+.uploader-pro img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+    flex-shrink: 0;
+    display: inline-block;
+}
+
+.sm-brand-avatar {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    color: var(--secondary);
-    border: 1px solid rgba(0, 242, 255, 0.1);
+    background: linear-gradient(135deg, #00f2ff, #7b61ff);
+    color: #ffffff;
+    font-size: 8px;
+    font-weight: 900;
     flex-shrink: 0;
 }
 
-.note-info-pro {
-    flex: 1;
-    margin-left: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-}
-
-.unit-tag-pro {
-    font-size: 0.65rem;
+.premium-note-item .date-mini,
+.note-card-pro .date-mini,
+.meta-pill-pro.date-pro {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(16, 185, 129, 0.08);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    padding: 2.5px 7px;
+    border-radius: 4px;
     font-weight: 800;
-    color: var(--secondary);
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
+    font-size: 0.68rem;
+    letter-spacing: 0.5px;
 }
 
-.note-title-pro {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: white;
+.premium-note-item .item-right,
+.note-card-pro .item-right {
     display: flex;
     align-items: center;
+    gap: 1.25rem;
+    flex-shrink: 0;
+}
+
+.premium-note-item .item-actions-inline,
+.note-card-pro .item-actions-inline,
+.note-tools-pro {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.note-stat-views {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: default;
+    user-select: none;
+}
+
+/* Authentic Real Format Boxes - Clean Matte Styling */
+.note-format-box,
+.file-type-icon.format-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s ease;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.note-format-box .format-icon-svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+.note-format-box .format-tag {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1;
+    padding: 1.5px 4px;
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+
+/* 1. PDF - Red */
+.note-format-box.format-pdf {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+    color: #ef4444;
+}
+.note-format-box.format-pdf .format-tag {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+/* 2. PPT - Orange/Red */
+.note-format-box.format-ppt {
+    background: rgba(249, 115, 22, 0.08);
+    border: 1px solid rgba(249, 115, 22, 0.22);
+    color: #f97316;
+}
+.note-format-box.format-ppt .format-tag {
+    background: #f97316;
+    color: #ffffff;
+}
+
+/* 3. DOC - Blue */
+.note-format-box.format-doc {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    color: #3b82f6;
+}
+.note-format-box.format-doc .format-tag {
+    background: #3b82f6;
+    color: #ffffff;
+}
+
+/* 4. XLS - Green */
+.note-format-box.format-xls {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    color: #10b981;
+}
+.note-format-box.format-xls .format-tag {
+    background: #10b981;
+    color: #ffffff;
 }
 
 .note-actions-pro {
@@ -864,73 +1095,65 @@
 
 .note-tools-pro {
     display: flex;
-    gap: 0.75rem;
-    margin-right: 2rem;
+    gap: 0.65rem;
+    align-items: center;
 }
 
 .tool-icon-pro {
-    color: var(--text-dim);
-    cursor: pointer;
-    transition: var(--transition-base);
-    display: flex;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.75);
+    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.85rem;
-    padding: 6px;
-    border-radius: 8px;
-    background: transparent;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tool-icon-pro:hover {
-    color: var(--secondary);
-    background: rgba(0, 242, 255, 0.1);
-    transform: scale(1.1);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    transform: translateY(-1px);
 }
 
 .tool-icon-pro.active {
-    color: var(--secondary);
-    background: rgba(0, 242, 255, 0.1);
+    background: rgba(0, 242, 255, 0.14);
+    border-color: rgba(0, 242, 255, 0.35);
+    color: #00f2ff;
 }
 
 .tool-icon-pro.active svg {
     fill: currentColor;
 }
 
-.btn-download-white {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), white);
-    color: #05070a;
-    border: none;
-    padding: 0.6rem 1.2rem;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.85rem;
-    display: flex;
+.btn-download-white,
+.btn-download-pro {
+    background: #f8fafc;
+    color: #0f172a !important;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.52rem 1.35rem;
+    border-radius: 9px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.15);
     cursor: pointer;
-    transition: var(--transition-base);
-    position: relative;
-    overflow: hidden;
+    transition: all 0.2s ease;
 }
 
-.btn-download-white::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 50%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
-    transition: 0.5s;
-}
-
-.btn-download-white:hover::after {
-    left: 150%;
-}
-
-.btn-download-white:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+.btn-download-white:hover,
+.btn-download-pro:hover {
+    background: #ffffff;
+    color: #020617 !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    transform: translateY(-1px);
 }
 
 
@@ -1813,128 +2036,151 @@
         scrollbar-width: thin !important;
     }
 
-    /* Note Item Mobile Fixes - Match Sketch */
-    .premium-note-item, .detailed-item {
-        display: flex !important;
-        flex-direction: column !important;
-        padding: 1rem !important;
+    /* Note Item Mobile Fixes - Clean, Short & Compact Responsive Cards */
+    .notes-list-container-pro {
         gap: 0.75rem !important;
-        border-radius: 14px !important;
     }
 
-    /* DB Notes Layout */
-    .item-left {
-        display: grid !important;
-        grid-template-columns: auto 1fr;
-        gap: 0 0.75rem !important; /* Remove row gap */
-        align-items: center !important;
+    .premium-note-item, .detailed-item, .note-card-pro {
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 0.75rem 0.85rem !important;
+        gap: 0.5rem !important;
+        border-radius: 12px !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+    }
+
+    .item-left, .note-info-pro {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 0.65rem !important;
         margin-left: 0 !important;
-        width: 100%;
+        width: 100% !important;
     }
     
-    .file-type-icon {
-        grid-row: 1 / span 2;
+    .file-type-icon, .note-format-box {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 8px !important;
+        flex-shrink: 0 !important;
+    }
+    .note-format-box .format-icon-svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
+    .note-format-box .format-tag {
+        font-size: 0.52rem !important;
+        padding: 1px 3px !important;
     }
 
     .item-info {
-        display: contents !important;
+        display: flex !important;
+        flex-direction: column !important;
+        min-width: 0 !important;
+        flex: 1 !important;
+        gap: 0.15rem !important;
     }
 
-    .unit-tag {
-        grid-column: 2;
-        font-size: 0.65rem !important;
+    .unit-tag, .unit-tag-pro {
+        font-size: 0.62rem !important;
+        font-weight: 800 !important;
+        color: #38bdf8 !important;
         margin: 0 !important;
-        align-self: end !important;
+        line-height: 1 !important;
+        padding: 1.5px 5.5px !important;
+        border-radius: 3px !important;
+        width: fit-content !important;
     }
 
-    .item-title {
-        grid-column: 2;
-        font-size: 0.95rem !important; /* Slightly smaller to prevent wrapping */
+    .item-title, .note-title-pro {
+        font-size: 0.92rem !important;
+        font-weight: 700 !important;
+        color: #ffffff !important;
         margin: 0 !important;
-        line-height: 1.3 !important;
-        align-self: start !important;
+        line-height: 1.25 !important;
+        word-break: break-word !important;
     }
 
-    .item-meta-row {
-        grid-column: 1 / -1; /* span full width */
-        margin-top: 0.25rem;
+    .item-meta-row, .meta-pills-row-pro {
+        margin-top: 0.2rem !important;
         display: flex !important;
         flex-direction: row !important;
+        align-items: center !important;
         flex-wrap: nowrap !important;
-        gap: 0.5rem !important;
-        justify-content: flex-start !important;
+        gap: 0.35rem !important;
         font-size: 0.7rem !important;
         overflow-x: auto !important;
         white-space: nowrap !important;
-        width: 100% !important;
         scrollbar-width: none !important;
+        width: 100% !important;
     }
-    
-    .item-meta-row::-webkit-scrollbar {
+    .item-meta-row::-webkit-scrollbar,
+    .meta-pills-row-pro::-webkit-scrollbar {
         display: none !important;
+    }
+
+    .uploader-mini, .uploader-pro {
+        padding: 1.5px 6px 1.5px 4px !important;
+        font-size: 0.7rem !important;
+        gap: 4px !important;
+        border-radius: 12px !important;
+    }
+    .uploader-mini img, .uploader-pro img {
+        width: 14px !important;
+        height: 14px !important;
+    }
+
+    .date-mini, .date-pro {
+        padding: 1.5px 5px !important;
+        font-size: 0.62rem !important;
+        gap: 3px !important;
+        border-radius: 12px !important;
+    }
+    .date-mini svg, .date-pro svg {
+        width: 10px !important;
+        height: 10px !important;
     }
 
     .item-right {
         width: 100% !important;
         display: flex !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 0.75rem !important;
-        margin-top: 0.25rem !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+        margin-top: 0 !important;
+        padding-top: 0.4rem !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
     }
     
-    .item-actions-inline {
-        width: 100% !important;
+    .item-actions-inline, .note-tools-pro {
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 0.75rem !important;
+        gap: 0.35rem !important;
     }
 
-    /* Static Notes Layout */
-    .note-card-pro {
-        display: flex !important;
-        flex-direction: column !important;
-        padding: 1rem !important;
-        gap: 0.75rem !important;
-        border-radius: 14px !important;
+    .note-stat-views {
+        padding: 0.28rem 0.55rem !important;
+        font-size: 0.72rem !important;
+        gap: 4px !important;
+        border-radius: 6px !important;
+    }
+    .note-stat-views svg {
+        width: 13px !important;
+        height: 13px !important;
     }
 
-    .note-info-pro {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 0.5rem !important;
-        margin-left: 0 !important;
-        width: 100% !important;
+    .tool-icon-pro {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 6px !important;
     }
-
-    .note-title-pro {
-        font-size: 0.95rem !important; /* Match item-title */
-        margin: 0 !important;
-        line-height: 1.3 !important;
-        display: flex !important;
-        align-items: flex-start !important;
-        gap: 0.75rem !important;
-    }
-
-    .meta-pills-row-pro {
-        margin-top: 0.25rem;
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        gap: 0.5rem !important;
-        justify-content: flex-start !important;
-        font-size: 0.7rem !important;
-        overflow-x: auto !important;
-        white-space: nowrap !important;
-        width: 100% !important;
-        scrollbar-width: none !important;
-    }
-    
-    .meta-pills-row-pro::-webkit-scrollbar {
-        display: none !important;
+    .tool-icon-pro svg {
+        width: 13px !important;
+        height: 13px !important;
     }
 
     .note-actions-pro {
@@ -1942,26 +2188,33 @@
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 0.75rem !important;
-        margin-top: 0.25rem !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+        margin-top: 0 !important;
     }
     
     .download-section-pro {
-        width: 100% !important;
+        width: auto !important;
         margin-top: 0 !important;
     }
 
-    /* Common Buttons */
+    /* Common Buttons - Compact Inline View Button */
     .btn-download-white, .btn-download-pro {
-        width: 100% !important;
+        width: auto !important;
         max-width: none !important;
-        display: flex !important;
+        display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        padding: 0.8rem 1rem !important;
-        font-size: 0.9rem !important;
-        border-radius: 10px !important;
+        padding: 0.35rem 0.95rem !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
+        gap: 5px !important;
+        white-space: nowrap !important;
+    }
+    .btn-download-white svg, .btn-download-pro svg {
+        width: 13px !important;
+        height: 13px !important;
     }
 
     .stat-pill {
