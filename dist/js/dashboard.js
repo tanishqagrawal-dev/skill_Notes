@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx26nmvf-kq9x';
-import { renderCodingArena } from './coding-arena.js?v=mx26nmvf-kq9x';
-import { RoutingSystem } from './routing.js?v=mx26nmvf-kq9x';
-import { initGlobalAnalytics } from './analytics.js?v=mx26nmvf-kq9x';
+import { globalNotes } from '../data/globalNotes.js?v=mx2723rh-4jra';
+import { renderCodingArena } from './coding-arena.js?v=mx2723rh-4jra';
+import { RoutingSystem } from './routing.js?v=mx2723rh-4jra';
+import { initGlobalAnalytics } from './analytics.js?v=mx2723rh-4jra';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -92,6 +92,26 @@ window.loadKaTeX = function() {
     ]).then(() => {
         return window.loadResource('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js', 'script');
     });
+};
+
+// ── TAB LISTENER LIFECYCLE REGISTRY (PERFORMANCE OPTIMIZATION PHASE 3) ──
+window._tabUnsubscribers = [];
+window.registerTabListener = function(unsubFn) {
+    if (typeof unsubFn === 'function') {
+        window._tabUnsubscribers.push(unsubFn);
+    }
+};
+window.cleanupTabListeners = function() {
+    if (Array.isArray(window._tabUnsubscribers) && window._tabUnsubscribers.length > 0) {
+        window._tabUnsubscribers.forEach(fn => {
+            try { fn(); } catch (e) { console.debug("Error unsubscribing listener:", e); }
+        });
+        window._tabUnsubscribers = [];
+    }
+    // Clean up per-card note listeners when switching tabs to prevent memory leaks
+    if (typeof window.cleanupNoteRealtimeListeners === 'function') {
+        try { window.cleanupNoteRealtimeListeners(); } catch(e) {}
+    }
 };
 
 window.openCodingArena = async function(container) {
@@ -788,33 +808,46 @@ window.viewNote = function (id) { if (window.updateNoteStat) window.updateNoteSt
 window.incrementNoteView = window.viewNote;
 
 function initDynamicColleges() {
-    if (isCollegesInit) return Promise.resolve(GlobalData.colleges);
-    const { db, collection, onSnapshot } = getFirebase();
+    if (isCollegesInit && GlobalData.colleges && GlobalData.colleges.length > 0) return Promise.resolve(GlobalData.colleges);
+
+    // Fast Session Cache (TTL 1 Hour) to eliminate redundant network hits and avoid dangling WebSocket listeners
+    try {
+        const cached = sessionStorage.getItem('skilmatrix_cached_colleges');
+        const cacheTime = sessionStorage.getItem('skilmatrix_cached_colleges_time');
+        if (cached && cacheTime && (Date.now() - parseInt(cacheTime)) < 3600000) {
+            GlobalData.colleges = JSON.parse(cached);
+            window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
+            isCollegesInit = true;
+            return Promise.resolve(GlobalData.colleges);
+        }
+    } catch(e) {}
+
+    const { db, collection, getDocs } = getFirebase();
     if (!db) return Promise.resolve(GlobalData.colleges);
 
-    isCollegesInit = true; // Mark as started/pending
-    return new Promise((resolve) => {
-        try {
-            onSnapshot(collection(db, 'colleges'), (snap) => {
-                if (!snap.empty) {
-                    GlobalData.colleges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    console.log("🏫 Dynamic Colleges Synced:", GlobalData.colleges.length);
-                } else {
-                    console.log("⚠️ Colleges collection empty, using defaults.");
-                }
-                window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
-                resolve(GlobalData.colleges);
-            }, (err) => {
-                console.warn("Colleges fetch error:", err);
-                resolve(GlobalData.colleges);
-            });
-        } catch(e) {
-            resolve(GlobalData.colleges);
-        }
-    });
+    isCollegesInit = true;
+    if (typeof getDocs === 'function') {
+        return getDocs(collection(db, 'colleges')).then(snap => {
+            if (!snap.empty) {
+                GlobalData.colleges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                try {
+                    sessionStorage.setItem('skilmatrix_cached_colleges', JSON.stringify(GlobalData.colleges));
+                    sessionStorage.setItem('skilmatrix_cached_colleges_time', Date.now().toString());
+                } catch(e) {}
+                console.log("🏫 Dynamic Colleges Synced:", GlobalData.colleges.length);
+            }
+            window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
+            return GlobalData.colleges;
+        }).catch(err => {
+            console.warn("Colleges fetch error:", err);
+            return GlobalData.colleges;
+        });
+    }
+
+    return Promise.resolve(GlobalData.colleges);
 }
 
-import { supabase } from './supabase-config.js?v=mx26nmvf-kq9x';
+import { supabase } from './supabase-config.js?v=mx2723rh-4jra';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -1990,6 +2023,11 @@ window.renderTabContent = renderTabContent;
 function renderTabContent(tabId) {
     const contentArea = document.getElementById('tab-content');
     if (!contentArea) return;
+
+    // Clean up active listeners from previous tab to prevent memory leaks and WebSocket pile-up
+    if (typeof window.cleanupTabListeners === 'function') {
+        window.cleanupTabListeners();
+    }
 
     if (window.currentUser && window.currentUser.isGuest) {
         const guestAllowedTabs = ['overview', 'notes', 'timetable', 'subscription', 'coding-arena', 'cgpa-analyzer', 'focusflow', 'ai-coach', 'leaderboard'];
@@ -7981,7 +8019,8 @@ window.renderAdminModQueue = function () {
         q = query(collection(db, "notes"), where("status", "==", "pending"), where("collegeId", "==", myCollegeId), orderBy("createdAt", "asc"));
     }
 
-    onSnapshot(q, (snapshot) => {
+    if (window._adminModUnsub) window._adminModUnsub();
+    window._adminModUnsub = onSnapshot(q, (snapshot) => {
         const items = [];
         snapshot.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
 
@@ -7999,6 +8038,14 @@ window.renderAdminModQueue = function () {
             </div>
         `).join('') : '<p style="text-align:center; color: var(--text-dim);">All caught up! No pending approvals.</p>';
     });
+    if (window.registerTabListener) {
+        window.registerTabListener(() => {
+            if (window._adminModUnsub) {
+                window._adminModUnsub();
+                window._adminModUnsub = null;
+            }
+        });
+    }
 
     window.approveNote = async (id) => {
         try {
@@ -8235,11 +8282,34 @@ window.initLeaderboardListeners = function () {
 };
 
 function initLeaderboardRealtime() {
-    const { db, collection, onSnapshot, query } = getFirebase();
+    const { db, collection, onSnapshot, query, limit } = getFirebase();
     if (!db) return;
-    onSnapshot(query(collection(db, "users")), () => {
-        updateLeaderboardUI();
+
+    // Clean up any existing leaderboard listener
+    if (window._leaderboardUnsubscribe) {
+        window._leaderboardUnsubscribe();
+        window._leaderboardUnsubscribe = null;
+    }
+
+    // Scope down: listen only to a small slice (limit 10) instead of unbounded global users
+    const q = limit ? query(collection(db, "users"), limit(10)) : collection(db, "users");
+    const unsub = onSnapshot(q, () => {
+        if (window._lbUpdateTimer) clearTimeout(window._lbUpdateTimer);
+        window._lbUpdateTimer = setTimeout(() => {
+            const container = document.getElementById('lb-sections-container');
+            if (container) updateLeaderboardUI();
+        }, 1200);
     });
+
+    window._leaderboardUnsubscribe = unsub;
+    if (window.registerTabListener) {
+        window.registerTabListener(() => {
+            if (window._leaderboardUnsubscribe) {
+                window._leaderboardUnsubscribe();
+                window._leaderboardUnsubscribe = null;
+            }
+        });
+    }
 }
 
 function updateLeaderboardUI() {
@@ -8978,6 +9048,15 @@ window.renderBookmarks = function () {
             }
         }
     });
+
+    if (window.registerTabListener) {
+        window.registerTabListener(() => {
+            if (window.bookmarksUnsubscribe) {
+                window.bookmarksUnsubscribe();
+                window.bookmarksUnsubscribe = null;
+            }
+        });
+    }
 };
 
 // Open Upload Modal
@@ -9348,6 +9427,14 @@ window.initModerationHub = async function () {
         renderModerationQueue();
         updateModerationStats();
     });
+    if (window.registerTabListener) {
+        window.registerTabListener(() => {
+            if (moderationUnsubscribe) {
+                moderationUnsubscribe();
+                moderationUnsubscribe = null;
+            }
+        });
+    }
 };
 
 function renderModerationQueue() {
