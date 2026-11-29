@@ -1180,7 +1180,12 @@ app.get(['/privacy', '/pages/privacy'], (req, res) => {
 app.get(['/terms', '/pages/terms'], (req, res) => {
     res.sendFile(path.join(__dirname, '../pages/terms.html'));
 });
-app.get(['/notes', '/dashboard', '/pages/dashboard'], (req, res) => {
+app.get([
+    '/notes', '/dashboard', '/dashboard.html', 
+    '/pages/dashboard', '/pages/dashboard.html',
+    '/subscription', '/subscription.html',
+    '/pages/subscription', '/pages/subscription.html'
+], (req, res) => {
     res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
 });
 

@@ -657,7 +657,11 @@
                 window.subProceedToPay = async function(){
                     if(!subPlan){alert('Select a plan first.');return;}
                     const u=window.currentUser||(()=>{try{return JSON.parse(localStorage.getItem('auth_user_full'));}catch(e){return null;}})();
-                    if(!u){alert('Please login to purchase a plan.');return;}
+                    if(!u || u.isGuest){
+                        alert('Please log in or sign up to purchase a subscription plan.');
+                        window.location.href = '/pages/auth';
+                        return;
+                    }
                     const uid=u.uid||u.id, email=u.email||'';
                     const dur=subDur[subPlan], planId=SUB_PRICES[subPlan][dur].planId;
                     const btn=document.getElementById('sub-pay-btn'); btn.disabled=true; btn.textContent='Processing...';

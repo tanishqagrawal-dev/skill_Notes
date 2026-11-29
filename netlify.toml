@@ -163,84 +163,125 @@
   status = 200
 
 [[redirects]]
-  from = "/medicaps-university/*"
+  from = "/dashboard.html"
   to = "/pages/dashboard.html"
   status = 200
+
+[[redirects]]
+  from = "/subscription"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/subscription.html"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/pages/subscription"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/pages/subscription.html"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/medicaps-university/*"
+  to = "https://skil-matrix-server.onrender.com/medicaps-university/:splat"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/medicaps-university"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/medicaps-university"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/medicaps/*"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/medicaps/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/medicaps"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/medicaps"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/lnct-college-bhopal/*"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/lnct-college-bhopal/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/lnct-college-bhopal"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/lnct-college-bhopal"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/lnct/*"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/lnct/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/lnct"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/lnct"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/cdgi-university/*"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/cdgi-university/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/cdgi-university"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/cdgi-university"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/cdgi/*"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/cdgi/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/cdgi"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/cdgi"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/ips-academy/*"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/ips-academy/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/ips-academy"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/ips-academy"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/ips/*"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/ips/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/ips"
-  to = "/pages/dashboard.html"
+  to = "https://skil-matrix-server.onrender.com/ips"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/pages/codetantra/*"

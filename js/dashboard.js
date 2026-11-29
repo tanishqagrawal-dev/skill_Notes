@@ -456,11 +456,13 @@ function handleAuthReady(data) {
                 }
             }
 
-            // Clean path detection for /notes or /dashboard
+            // Clean path detection for /notes, /dashboard or /subscription
             if (!tabParam) {
-                const p = window.location.pathname.toLowerCase();
-                if (p === '/notes' || p === '/notes/') {
+                const p = window.location.pathname.toLowerCase().replace(/\/$/, '');
+                if (p === '/notes' || p.endsWith('/notes')) {
                     tabParam = 'notes';
+                } else if (p === '/subscription' || p.endsWith('/subscription')) {
+                    tabParam = 'subscription';
                 }
             }
 
@@ -1781,6 +1783,10 @@ function initTabs() {
         }
     }
 
+    if (!initialTab && (window.location.pathname.replace(/\/$/, '').endsWith('/subscription'))) {
+        initialTab = 'subscription';
+    }
+
     if (!initialTab && (window.location.pathname === '/notes' || window.location.pathname.startsWith('/notes/'))) {
         initialTab = 'notes';
     }
@@ -1868,7 +1874,7 @@ function renderTabContent(tabId) {
     if (!contentArea) return;
 
     if (window.currentUser && window.currentUser.isGuest) {
-        if (tabId !== 'notes') {
+        if (tabId !== 'notes' && tabId !== 'subscription') {
             window.location.href = '/pages/auth';
             return;
         }

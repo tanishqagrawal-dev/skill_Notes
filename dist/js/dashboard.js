@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx1ots5s-j9iv';
-import { renderCodingArena } from './coding-arena.js?v=mx1ots5s-j9iv';
-import { RoutingSystem } from './routing.js?v=mx1ots5s-j9iv';
-import { initGlobalAnalytics } from './analytics.js?v=mx1ots5s-j9iv';
+import { globalNotes } from '../data/globalNotes.js?v=mx1q6cdk-fl3t';
+import { renderCodingArena } from './coding-arena.js?v=mx1q6cdk-fl3t';
+import { RoutingSystem } from './routing.js?v=mx1q6cdk-fl3t';
+import { initGlobalAnalytics } from './analytics.js?v=mx1q6cdk-fl3t';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -456,11 +456,13 @@ function handleAuthReady(data) {
                 }
             }
 
-            // Clean path detection for /notes or /dashboard
+            // Clean path detection for /notes, /dashboard or /subscription
             if (!tabParam) {
-                const p = window.location.pathname.toLowerCase();
-                if (p === '/notes' || p === '/notes/') {
+                const p = window.location.pathname.toLowerCase().replace(/\/$/, '');
+                if (p === '/notes' || p.endsWith('/notes')) {
                     tabParam = 'notes';
+                } else if (p === '/subscription' || p.endsWith('/subscription')) {
+                    tabParam = 'subscription';
                 }
             }
 
@@ -707,7 +709,7 @@ function initDynamicColleges() {
     });
 }
 
-import { supabase } from './supabase-config.js?v=mx1ots5s-j9iv';
+import { supabase } from './supabase-config.js?v=mx1q6cdk-fl3t';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -1781,6 +1783,10 @@ function initTabs() {
         }
     }
 
+    if (!initialTab && (window.location.pathname.replace(/\/$/, '').endsWith('/subscription'))) {
+        initialTab = 'subscription';
+    }
+
     if (!initialTab && (window.location.pathname === '/notes' || window.location.pathname.startsWith('/notes/'))) {
         initialTab = 'notes';
     }
@@ -1868,7 +1874,7 @@ function renderTabContent(tabId) {
     if (!contentArea) return;
 
     if (window.currentUser && window.currentUser.isGuest) {
-        if (tabId !== 'notes') {
+        if (tabId !== 'notes' && tabId !== 'subscription') {
             window.location.href = '/pages/auth';
             return;
         }
