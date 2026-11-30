@@ -1990,15 +1990,6 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   });
 
   // ── Streams & Branches (Super Admin Only — Direct stream_id + Versioned + Archive-Only) ──
-  async function parseJsonResponse(res) {
-    const text = await res.text();
-    try {
-      return text ? JSON.parse(text) : {};
-    } catch (_) {
-      throw new Error(`API returned non-JSON response (HTTP ${res.status}). Ensure the local/backend server is running the latest server.js.`);
-    }
-  }
-
   async function academicFetch(url, options = {}) {
     const token = await window.firebaseServices?.auth?.currentUser?.getIdToken();
     if (!token) throw new Error('Super Admin authentication token required.');
@@ -2010,7 +2001,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         ...(options.headers || {})
       }
     });
-    const data = await parseJsonResponse(res);
+    const data = await res.json();
     if (!res.ok) {
       const err = new Error(data.error || `Request failed (${res.status})`);
       err.status = res.status;
@@ -2130,7 +2121,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     try {
       const q = `/api/academic/tree?college_id=${encodeURIComponent(collegeId)}${showArchived ? '&include_archived=true' : ''}`;
       const res = await fetch(q);
-      const data = await parseJsonResponse(res);
+      const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load academic tree');
 
       _cmAcademicCache = {
