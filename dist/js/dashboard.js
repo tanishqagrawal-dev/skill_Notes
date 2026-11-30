@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx2qm47g-1l35';
-import { renderCodingArena } from './coding-arena.js?v=mx2qm47g-1l35';
-import { RoutingSystem } from './routing.js?v=mx2qm47g-1l35';
-import { initGlobalAnalytics } from './analytics.js?v=mx2qm47g-1l35';
+import { globalNotes } from '../data/globalNotes.js?v=mx2rqvba-hofn';
+import { renderCodingArena } from './coding-arena.js?v=mx2rqvba-hofn';
+import { RoutingSystem } from './routing.js?v=mx2rqvba-hofn';
+import { initGlobalAnalytics } from './analytics.js?v=mx2rqvba-hofn';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -847,7 +847,7 @@ function initDynamicColleges() {
     return Promise.resolve(GlobalData.colleges);
 }
 
-import { supabase } from './supabase-config.js?v=mx2qm47g-1l35';
+import { supabase } from './supabase-config.js?v=mx2rqvba-hofn';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -3718,42 +3718,298 @@ function renderTimetable() {
         .tt-exam-card:hover::after {
             opacity: 1;
         }
+
+        /* Premium Animated Date Badge */
+        .tt-date-calendar-badge {
+            position: relative;
+            width: 44px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #131b2e 0%, #0a0f1d 100%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            flex-shrink: 0;
+            overflow: hidden;
+            user-select: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tt-exam-card:hover .tt-date-calendar-badge {
+            transform: translateY(-2px) scale(1.05);
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .tt-dcb-month {
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: #38bdf8;
+            text-transform: uppercase;
+            line-height: 1;
+            background: rgba(56, 189, 248, 0.14);
+            width: 100%;
+            text-align: center;
+            padding: 3px 0 2px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+        .tt-dcb-day {
+            font-family: 'Poppins', 'Inter', -apple-system, sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1;
+            margin: auto 0;
+            text-shadow: 0 2px 8px rgba(56, 189, 248, 0.5);
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 2;
+        }
+        .tt-dcb-glow {
+            position: absolute;
+            inset: -40%;
+            background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.25) 0%, transparent 60%);
+            animation: ttDatePulse 3s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes ttDatePulse {
+            0%, 100% { transform: scale(0.9); opacity: 0.4; }
+            50% { transform: scale(1.15); opacity: 0.85; }
+        }
+        .tt-dcb-completed {
+            background: rgba(255, 255, 255, 0.02) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+            box-shadow: none !important;
+        }
+        .tt-dcb-completed .tt-dcb-month {
+            color: #64748b !important;
+            background: rgba(255, 255, 255, 0.04) !important;
+            border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+        }
+        .tt-dcb-completed .tt-dcb-day {
+            color: #64748b !important;
+            text-shadow: none !important;
+        }
+        .tt-dcb-check {
+            position: absolute;
+            bottom: 2px;
+            right: 3px;
+            font-size: 0.6rem;
+            color: #10b981;
+            z-index: 3;
+        }
         @media (max-width: 768px) {
-            .tt-exam-flex-row {
-                flex-direction: column !important;
-                align-items: flex-start !important;
-                gap: 0.8rem !important;
+            .tt-wrapper {
+                padding: 0.5rem 0.6rem !important;
             }
-            .tt-exam-card {
-                padding: 1rem !important;
-            }
-            .tt-exam-card h3 {
-                font-size: 1.1rem !important;
-            }
-            .tt-countdown-box {
-                padding: 0.4rem 0.5rem !important;
-                min-width: 45px !important;
-            }
-            .tt-countdown-val {
-                font-size: 1rem !important;
-            }
-            .tt-countdown-lbl {
-                font-size: 0.55rem !important;
-            }
-            .tt-exam-actions {
-                width: 100%;
-                justify-content: space-between !important;
-                gap: 1rem !important;
-            }
-            .tt-exam-info {
-                min-width: 100% !important;
+            .tt-header-area {
+                margin-bottom: 0.75rem !important;
             }
             .tt-page-title {
-                font-size: 1.5rem !important;
+                font-size: 1.35rem !important;
                 white-space: nowrap;
+            }
+            .tt-page-title i {
+                margin-right: 8px !important;
+                font-size: 1.15rem !important;
             }
             .tt-page-desc {
                 display: none !important;
+            }
+
+            /* Clean 2-row systematic filter selectors (Zero text cutting) */
+            .tt-selectors-card {
+                padding: 0.75rem 0.85rem !important;
+                margin-bottom: 0.85rem !important;
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                grid-template-areas: 
+                    "college college"
+                    "branch sem" !important;
+                gap: 0.5rem 0.6rem !important;
+                border-radius: 14px !important;
+            }
+            .tt-college-group {
+                grid-area: college !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+            .tt-branch-group {
+                grid-area: branch !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+            .tt-sem-group {
+                grid-area: sem !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+            .tt-selectors-card .tt-input-group label {
+                font-size: 0.65rem !important;
+                font-weight: 700 !important;
+                margin-bottom: 0.25rem !important;
+                letter-spacing: 0.05em !important;
+                color: #94a3b8 !important;
+                white-space: nowrap !important;
+            }
+            .tt-selectors-card .tt-select-pro {
+                padding: 0.5rem 1.6rem 0.5rem 0.65rem !important;
+                font-size: 0.82rem !important;
+                font-weight: 600 !important;
+                border-radius: 8px !important;
+                height: 38px !important;
+                background: rgba(255, 255, 255, 0.04) !important;
+                color: #ffffff !important;
+            }
+            .tt-selectors-card .tt-input-group::after {
+                right: 12px !important;
+                bottom: 12px !important;
+                font-size: 0.65rem !important;
+            }
+
+            /* Timetable List on Mobile */
+            #tt-user-list {
+                gap: 0.65rem !important;
+            }
+
+            /* Compact, readable, systematic exam cards without text/date cuts */
+            .tt-exam-card {
+                padding: 0.85rem 1rem !important;
+                border-radius: 14px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 0.65rem !important;
+            }
+            .tt-exam-flex-row {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 0.65rem !important;
+                width: 100% !important;
+            }
+            .tt-exam-info {
+                display: flex !important;
+                align-items: flex-start !important;
+                gap: 0.75rem !important;
+                width: 100% !important;
+                min-width: 0 !important;
+            }
+            .tt-exam-icon, .tt-date-calendar-badge {
+                width: 38px !important;
+                height: 42px !important;
+                border-radius: 9px !important;
+                flex-shrink: 0 !important;
+                margin-top: 1px !important;
+            }
+            .tt-dcb-month {
+                font-size: 0.52rem !important;
+                padding: 2px 0 1px !important;
+                letter-spacing: 0.08em !important;
+            }
+            .tt-dcb-day {
+                font-size: 1.05rem !important;
+            }
+            .tt-exam-text-container {
+                flex: 1 !important;
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+            .tt-subject-title {
+                font-size: 0.95rem !important;
+                font-weight: 700 !important;
+                color: #f8fafc !important;
+                line-height: 1.35 !important;
+                margin: 0 0 0.25rem 0 !important;
+                word-break: normal !important;
+                white-space: normal !important;
+                overflow: visible !important;
+                letter-spacing: 0.2px !important;
+            }
+            .tt-exam-datetime {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                gap: 0.85rem !important;
+                font-size: 0.76rem !important;
+                color: #94a3b8 !important;
+                font-weight: 500 !important;
+            }
+            .tt-date-badge, .tt-time-badge, .tt-exam-datetime div {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 5px !important;
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+            }
+            .tt-date-badge i, .tt-time-badge i, .tt-exam-datetime div i {
+                color: #38bdf8 !important;
+                font-size: 0.75rem !important;
+            }
+            .tt-exam-actions {
+                width: 100% !important;
+                display: flex !important;
+                justify-content: flex-end !important;
+                align-items: center !important;
+                padding-top: 0.55rem !important;
+                border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+            }
+            .tt-countdown-wrapper {
+                display: flex !important;
+                gap: 0.45rem !important;
+                align-items: center !important;
+                width: 100% !important;
+                justify-content: flex-end !important;
+            }
+            .tt-countdown-box {
+                padding: 0.3rem 0.7rem !important;
+                min-width: 46px !important;
+                border-radius: 8px !important;
+                background: rgba(255,255,255,0.04) !important;
+                border: 1px solid rgba(255,255,255,0.08) !important;
+                text-align: center !important;
+            }
+            .tt-countdown-val {
+                font-size: 0.95rem !important;
+                font-weight: 800 !important;
+                color: #ffffff !important;
+                line-height: 1 !important;
+            }
+            .tt-countdown-lbl {
+                font-size: 0.52rem !important;
+                font-weight: 700 !important;
+                color: #64748b !important;
+                text-transform: uppercase !important;
+                margin-top: 2px !important;
+                letter-spacing: 0.06em !important;
+            }
+            .tt-completed-badge {
+                padding: 5px 12px !important;
+                font-size: 0.72rem !important;
+                border-radius: 8px !important;
+                font-weight: 700 !important;
+            }
+            .tt-awaiting-card {
+                padding: 2.5rem 1rem !important;
+            }
+            .tt-awaiting-card i {
+                font-size: 2.2rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+            .tt-awaiting-card h3 {
+                font-size: 1.05rem !important;
+            }
+            .tt-awaiting-card p {
+                font-size: 0.8rem !important;
             }
         }
         .tt-countdown-box {
@@ -3796,8 +4052,8 @@ function renderTimetable() {
             20%, 100% { left: 200%; }
         }
     </style>
-        <div class="tab-pane active fade-in" style="padding: 1rem; max-width: 1000px; margin: 0 auto;">
-            <div style="text-align: center; margin-bottom: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <div class="tab-pane active fade-in tt-wrapper" style="padding: 1rem; max-width: 1000px; margin: 0 auto;">
+            <div class="tt-header-area" style="text-align: center; margin-bottom: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                 <h1 class="font-heading tt-page-title" style="font-size: clamp(2rem, 5vw, 2.8rem); margin: 0; color: #fff;">
                     <i class="fa-solid fa-calendar-days" style="margin-right: 12px; color: #7b61ff;"></i>
                     Exam Timetable
@@ -3807,22 +4063,22 @@ function renderTimetable() {
                 </p>
             </div>
 
-            <div class="tt-premium-card" style="padding: 2.5rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center;">
-                <div class="tt-input-group" style="flex: 1; min-width: 180px; max-width: 250px;">
+            <div class="tt-premium-card tt-selectors-card" style="padding: 2.5rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center;">
+                <div class="tt-input-group tt-college-group" style="flex: 1; min-width: 180px; max-width: 250px;">
                     <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Target College</label>
                     <select id="user-tt-college" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select College --</option>
                         ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>
                 </div>
-                <div class="tt-input-group" style="flex: 1; min-width: 180px; max-width: 250px;">
+                <div class="tt-input-group tt-branch-group" style="flex: 1; min-width: 180px; max-width: 250px;">
                     <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Academic Branch</label>
                     <select id="user-tt-branch" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Branch --</option>
                         ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
                     </select>
                 </div>
-                <div class="tt-input-group" style="flex: 1; min-width: 180px; max-width: 250px;">
+                <div class="tt-input-group tt-sem-group" style="flex: 1; min-width: 180px; max-width: 250px;">
                     <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Current Semester</label>
                     <select id="user-tt-sem" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Semester --</option>
@@ -3832,7 +4088,7 @@ function renderTimetable() {
             </div>
 
             <div id="tt-user-list" style="display: flex; flex-direction: column; gap: 2rem; position: relative;">
-                <div style="text-align: center; padding: 4rem 2rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px;">
+                <div class="tt-awaiting-card" style="text-align: center; padding: 4rem 2rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px;">
                     <i class="fa-solid fa-clipboard-list" style="font-size: 3rem; color: #475569; margin-bottom: 1rem;"></i>
                     <h3 style="margin-bottom: 0.5rem; color: #f8fafc; font-size: 1.25rem; font-weight: 600; letter-spacing: 0.5px;">Awaiting Configuration</h3>
                     <p style="color: #64748b; font-size: 0.95rem; max-width: 400px; margin: 0 auto; line-height: 1.6;">Select your academic profile above to synchronize your personalized exam timeline.</p>
@@ -4042,15 +4298,25 @@ function renderTimetableCards() {
         // Consistent Pseudo-random number for live studying based on subject hash
         const hash = ex.subject.split('').reduce((a,b)=>{a=((a<<5)-a)+b.charCodeAt(0);return a&a},0);
         const liveCount = Math.abs(hash % 45) + 12; 
+
+        const dayNum = examDate.getDate();
+        const dayStr = dayNum < 10 ? '0' + dayNum : '' + dayNum;
+        const monthShort = examDate.toLocaleString('en-US', { month: 'short' }).toUpperCase();
         
         let statusHtml = '';
         let cardStyle = '';
         let iconHtml = '';
         
         if(diffMs < 0) {
-            statusHtml = `<span style="background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; color: rgba(255,255,255,0.5); font-weight: 600; border: 1px solid rgba(255,255,255,0.1); letter-spacing: 0.5px;">✓ COMPLETED</span>`;
+            statusHtml = `<span class="tt-completed-badge" style="background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; color: rgba(255,255,255,0.5); font-weight: 600; border: 1px solid rgba(255,255,255,0.1); letter-spacing: 0.5px;">✓ COMPLETED</span>`;
             cardStyle = 'background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 1px solid rgba(255, 255, 255, 0.05); opacity: 0.65;';
-            iconHtml = `<div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.03); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid rgba(255,255,255,0.05); filter: grayscale(1);">✓</div>`;
+            iconHtml = `
+                <div class="tt-date-calendar-badge tt-dcb-completed" title="Exam Completed: ${dayStr} ${monthShort}">
+                    <div class="tt-dcb-month">${monthShort}</div>
+                    <div class="tt-dcb-day">${dayStr}</div>
+                    <div class="tt-dcb-check"><i class="fa-solid fa-check"></i></div>
+                </div>
+            `;
         } else {
             const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
@@ -4058,10 +4324,16 @@ function renderTimetableCards() {
             
             // Single premium style for all upcoming exams
             cardStyle = 'background: #000000; border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 10px 40px rgba(0,0,0,0.6);';
-            iconHtml = `<div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid rgba(255, 255, 255, 0.08);">📘</div>`;
+            iconHtml = `
+                <div class="tt-date-calendar-badge" title="Exam Date: ${dayStr} ${monthShort}">
+                    <div class="tt-dcb-month">${monthShort}</div>
+                    <div class="tt-dcb-day">${dayStr}</div>
+                    <div class="tt-dcb-glow"></div>
+                </div>
+            `;
             
             statusHtml = `
-                <div style="display: flex; gap: 0.6rem; margin-top: 0;">
+                <div class="tt-countdown-wrapper" style="display: flex; gap: 0.6rem; margin-top: 0;">
                     <div class="tt-countdown-box">
                         <div class="tt-countdown-val">${days}</div>
                         <div class="tt-countdown-lbl">Days</div>
@@ -4086,19 +4358,19 @@ function renderTimetableCards() {
                 <div class="tt-exam-flex-row" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; width: 100%;">
                     <div class="tt-exam-info" style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 250px;">
                         ${iconHtml}
-                        <div>
+                        <div class="tt-exam-text-container" style="flex: 1; min-width: 0;">
                             <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
-                                <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #f8fafc; text-transform: capitalize; letter-spacing: 0.5px;">
+                                <h3 class="tt-subject-title" style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #f8fafc; text-transform: capitalize; letter-spacing: 0.5px;">
                                     ${ex.subject}
                                 </h3>
 
                             </div>
                             
-                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: #64748b; font-weight: 500;">
-                                <div style="display: flex; align-items: center; gap: 6px;">
+                            <div class="tt-exam-datetime" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: #64748b; font-weight: 500;">
+                                <div class="tt-date-badge" style="display: flex; align-items: center; gap: 6px;">
                                     <i class="fa-solid fa-calendar-day" style="color: #475569;"></i> ${examDate.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
                                 </div>
-                                <div style="display: flex; align-items: center; gap: 6px;">
+                                <div class="tt-time-badge" style="display: flex; align-items: center; gap: 6px;">
                                     <i class="fa-solid fa-clock" style="color: #475569;"></i> ${examDate.toLocaleString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
                                 </div>
                             </div>
