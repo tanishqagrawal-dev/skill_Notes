@@ -16,37 +16,120 @@ service cloud.firestore {
       return isSignedIn() && getUserData() != null && getUserData().role == role;
     }
 
+    function isAdminOrSuperAdmin() {
+      return hasRole('admin') || hasRole('superadmin');
+    }
+
+    function isValidCounterIncrement(field) {
+      return !fieldChanged(field)
+             || (request.resource.data[field] is int
+                 && request.resource.data[field] == resource.data.get(field, 0) + 1);
+    }
+
+    function isValidReactionDelta(field) {
+      return !fieldChanged(field)
+             || (request.resource.data[field] is int
+                 && request.resource.data[field] >= 0
+                 && (request.resource.data[field] == resource.data.get(field, 0) + 1
+                     || request.resource.data[field] == resource.data.get(field, 0) - 1));
+    }
+
+    function fieldChanged(field) {
+      return field in request.resource.data.diff(resource.data).affectedKeys();
+    }
+
     // --- Colleges Collection ---
     match /colleges/{collegeId} {
       allow read: if true; 
-      allow write: if hasRole('admin') || hasRole('superadmin');
+      allow write: if isAdminOrSuperAdmin();
     }
 
-    // --- Users Collection ---
+    // --- Users Collection (Private / Admin-Scoped) ---
     match /users/{userId} {
-      allow read: if true; 
-      allow create: if isSignedIn() && (request.auth.uid == userId);
-      allow update: if hasRole('admin') || hasRole('superadmin') || 
-                   (request.auth.uid == userId && 
-                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xp', 'uploads', 'downloads', 'notesCount', 'name', 'avatar', 'views_activity']));
-      allow delete: if hasRole('admin') || hasRole('superadmin');
+      // Restricted: only the owner or authorized admins may read full user documents.
+      // Public profile/leaderboard data must use public_profiles/{userId}.
+      allow read: if (isSignedIn() && request.auth.uid == userId)
+                  || isAdminOrSuperAdmin();
+
+      // Scenario 1 guard: New user cannot self-assign a privileged role on create,
+      // and cannot seed server-controlled stats (xp, uploads, downloads, notesCount) > 0.
+      allow create: if isSignedIn()
+                    && request.auth.uid == userId
+                    && (!('role' in request.resource.data)
+                        || request.resource.data.role == 'student')
+                    && (!('xp' in request.resource.data) || request.resource.data.xp == 0)
+                    && (!('uploads' in request.resource.data) || request.resource.data.uploads == 0)
+                    && (!('downloads' in request.resource.data) || request.resource.data.downloads == 0)
+                    && (!('notesCount' in request.resource.data) || request.resource.data.notesCount == 0);
+
+      // Scenario 2-4 + admin->superadmin escalation guards:
+      // Server-controlled statistics (xp, uploads, downloads, notesCount) are excluded
+      // from client self-service updates so users cannot manipulate their own stats.
+      allow update: if (hasRole('superadmin'))
+                    || (hasRole('admin')
+                        && request.resource.data.diff(resource.data)
+                              .affectedKeys().hasOnly(['name', 'avatar', 'collegeId', 'status']))
+                    || (isSignedIn()
+                        && request.auth.uid == userId
+                        && request.resource.data.diff(resource.data)
+                              .affectedKeys().hasOnly(['name', 'avatar', 'photo', 'views_activity']));
+
+      allow delete: if hasRole('superadmin');
+    }
+
+    // --- Safe Public Profiles (Limited Non-Sensitive Fields Only) ---
+    match /public_profiles/{userId} {
+      allow read: if true;
+      // Owners may only create/update display fields (name, avatar, photo, updatedAt).
+      // Server-controlled fields (xp, rank, collegeId) are restricted to admins/backend.
+      allow create: if isAdminOrSuperAdmin()
+                    || (isSignedIn()
+                        && request.auth.uid == userId
+                        && request.resource.data.keys().hasOnly(['name', 'avatar', 'photo', 'updatedAt']));
+      allow update: if isAdminOrSuperAdmin()
+                    || (isSignedIn()
+                        && request.auth.uid == userId
+                        && request.resource.data.diff(resource.data)
+                              .affectedKeys().hasOnly(['name', 'avatar', 'photo', 'updatedAt']));
+      allow delete: if hasRole('superadmin');
     }
 
     // --- Consolidated Notes Collection ---
     match /notes/{noteId} {
-      // Access Rule: Public read for approved/verified, or signed in users
-      allow read: if true; // Everyone can see counts/metadata
+      // Public read for notes metadata
+      allow read: if true;
 
-      // Creation Rule: Signed in users can upload
+      // Creation Rule: Signed-in users can upload
       allow create: if isSignedIn();
 
-      // Update Rule: Allow anyone to increment stats, full edit for admins/uploader
-      allow update: if hasRole('admin') || hasRole('superadmin') || 
-                    (hasRole('coadmin') && getUserData().collegeId == resource.data.collegeId) ||
-                    (isSignedIn() && resource.data.uploadedBy == request.auth.uid) ||
-                    (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'downloads', 'likes', 'lastViewed', 'dislikes']));
+      // Update Rule:
+      //  - Admins/Superadmins: full moderation/edit access
+      //  - Co-Admins: scoped to their own collegeId AND restricted to moderation/metadata fields
+      //    (protects uploadedBy, collegeId, fileUrl, storageProvider, and counters)
+      //  - Uploaders: restricted to explicit non-privileged metadata fields only
+      //    (protects status, approvedBy, approvedAt, uploadedBy, collegeId, counters)
+      //  - Public/Signed-in engagement counters: validated increments (+1 views/downloads, +-1 likes/dislikes)
+      allow update: if isAdminOrSuperAdmin()
+                    || (hasRole('coadmin')
+                        && getUserData().collegeId == resource.data.collegeId
+                        && request.resource.data.diff(resource.data)
+                              .affectedKeys().hasOnly([
+                                'status', 'approvedBy', 'approved_by', 'approvedAt',
+                                'rejectedBy', 'rejectedAt', 'rejectionReason',
+                                'title', 'description', 'subject', 'subjectId', 'unit', 'tags', 'updatedAt'
+                              ]))
+                    || (isSignedIn()
+                        && resource.data.uploadedBy == request.auth.uid
+                        && request.resource.data.diff(resource.data)
+                              .affectedKeys().hasOnly(['title', 'description', 'subject', 'subjectId', 'unit', 'tags', 'updatedAt']))
+                    || (request.resource.data.diff(resource.data)
+                              .affectedKeys().hasOnly(['views', 'downloads', 'likes', 'lastViewed', 'dislikes'])
+                        && isValidCounterIncrement('views')
+                        && isValidCounterIncrement('downloads')
+                        && isValidReactionDelta('likes')
+                        && isValidReactionDelta('dislikes'));
 
-      allow delete: if hasRole('admin') || hasRole('superadmin') || (isSignedIn() && resource.data.uploadedBy == request.auth.uid);
+      allow delete: if isAdminOrSuperAdmin() || (isSignedIn() && resource.data.uploadedBy == request.auth.uid);
 
       // --- Engagement Subcollections ---
       match /likes/{userId} {
@@ -63,16 +146,25 @@ service cloud.firestore {
       }
     }
 
-    // --- Role Invites ---
+    // --- Role Invites (Admin-Managed; No Cross-User Enumeration or Deletion) ---
     match /role_invites/{emailId} {
-      allow read, delete: if isSignedIn();
-      allow write: if hasRole('admin') || hasRole('superadmin');
+      allow get: if isAdminOrSuperAdmin()
+                 || (isSignedIn() && request.auth.token.email == emailId);
+      allow list: if isAdminOrSuperAdmin();
+      allow create, update: if isAdminOrSuperAdmin();
+      allow delete: if isAdminOrSuperAdmin()
+                    || (isSignedIn() && request.auth.token.email == emailId);
     }
 
-    // --- Analytics (Global Standard) ---
+    // --- Analytics (No Unrestricted Public Writes) ---
     match /analytics/{docId} {
       allow read: if true;
-      allow write: if true; 
+      allow create, delete: if isAdminOrSuperAdmin();
+      allow update: if isAdminOrSuperAdmin()
+                    || (request.resource.data.diff(resource.data)
+                              .affectedKeys().hasOnly(['totalViews', 'totalDownloads', 'updatedAt'])
+                        && isValidCounterIncrement('totalViews')
+                        && isValidCounterIncrement('totalDownloads'));
     }
 
     // --- Presence ---
@@ -86,13 +178,13 @@ service cloud.firestore {
       allow read: if true;
       allow create: if true;
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']);
-      allow delete: if hasRole('admin') || hasRole('superadmin');
+      allow delete: if isAdminOrSuperAdmin();
     }
 
     // --- Legacy / Safety ---
     match /college_admins/{collegeId} {
       allow read: if true;
-      allow write: if hasRole('admin') || hasRole('superadmin');
+      allow write: if isAdminOrSuperAdmin();
     }
   }
 }

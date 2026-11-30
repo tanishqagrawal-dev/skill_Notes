@@ -1,4 +1,5 @@
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 const express = require('express');
 const cors = require('cors');
@@ -8,7 +9,7 @@ const admin = require('firebase-admin');
 const crypto = require('crypto');
 const Razorpay = require('razorpay');
 const { createClient } = require('@supabase/supabase-js');
-const { getSupabaseClients, generateR2UploadUrl } = require('./storage-config');
+const { getSupabaseClients, getStorageProvidersWithHealth, generateR2UploadUrl } = require('./storage-config');
 
 // Initialize Dynamic Supabase Admin Clients
 const supabaseClients = getSupabaseClients();
@@ -35,12 +36,20 @@ const serviceAccountPath = path.join(__dirname, 'service-account.json');
 
 let firebaseAdminInitialized = false;
 try {
+    const rawSaJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON || process.env.FIREBASE_SERVICE_ACCOUNT;
     if (require('fs').existsSync(serviceAccountPath)) {
         const serviceAccount = require(serviceAccountPath);
         initializeApp({
             credential: cert(serviceAccount)
         });
         console.log("🔑 Authenticated using local service-account.json");
+        firebaseAdminInitialized = true;
+    } else if (rawSaJson && rawSaJson.trim().startsWith('{')) {
+        const serviceAccount = JSON.parse(rawSaJson);
+        initializeApp({
+            credential: cert(serviceAccount)
+        });
+        console.log("🔑 Authenticated using FIREBASE_SERVICE_ACCOUNT_JSON environment variable");
         firebaseAdminInitialized = true;
     } else {
         // Fallback to Application Default Credentials
@@ -52,7 +61,7 @@ try {
         if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
             firebaseAdminInitialized = true;
         } else {
-            console.log("⚠️ No local service-account.json or GOOGLE_APPLICATION_CREDENTIALS environment variable found. Server will skip Firestore/Auth direct queries and rely on Supabase + client-side fallbacks.");
+            console.log("⚠️ No local service-account.json, FIREBASE_SERVICE_ACCOUNT_JSON, or GOOGLE_APPLICATION_CREDENTIALS found. Server will fail closed on privileged operations.");
         }
     }
 } catch (e) {
@@ -73,11 +82,25 @@ app.get('/ping', (req, res) => {
 });
 
 // --- STORAGE CONFIG ENDPOINT ---
-app.get('/api/storage-config', (req, res) => {
-    // Return sanitized config (no secret keys!) to the frontend
-    const dbs = supabaseClients.map(c => ({ id: c.id, url: c.url, anonKey: c.anonKey }));
-    const r2Configured = process.env.R2_ACCOUNT_ID ? true : false;
-    res.json({ success: true, databases: dbs, r2Enabled: r2Configured });
+app.get('/api/storage-config', async (req, res) => {
+    try {
+        // Return sanitized config (no secret keys!) with cached non-blocking provider health
+        const dbs = await getStorageProvidersWithHealth({ clients: supabaseClients });
+        const r2Configured = process.env.R2_ACCOUNT_ID ? true : false;
+        res.json({ success: true, databases: dbs, r2Enabled: r2Configured });
+    } catch (err) {
+        console.error('Storage config error:', err.message);
+        const dbs = supabaseClients.map(c => ({
+            id: c.id,
+            url: c.url,
+            anonKey: c.anonKey,
+            healthy: false,
+            status: 'unknown',
+            lastError: err.message
+        }));
+        const r2Configured = process.env.R2_ACCOUNT_ID ? true : false;
+        res.status(503).json({ success: false, error: 'Storage health check unavailable', databases: dbs, r2Enabled: r2Configured });
+    }
 });
 
 // --- CLOUDFLARE R2 UPLOAD ENDPOINT ---
@@ -101,7 +124,7 @@ function checkAndIncrementR2Usage(fileSize) {
     try {
         fs.writeFileSync(r2UsageFile, JSON.stringify({ totalBytes: usage }));
     } catch (e) { console.error("Error writing r2 usage:", e); }
-    
+
     return true; // Allowed
 }
 
@@ -109,12 +132,12 @@ app.post('/api/get-r2-upload-url', async (req, res) => {
     try {
         const { filename, contentType, size } = req.body;
         if (!filename) return res.status(400).json({ error: "Filename is required" });
-        
+
         const fileSize = parseInt(size) || 0;
         if (!checkAndIncrementR2Usage(fileSize)) {
             return res.status(403).json({ success: false, error: 'R2 limit reached' });
         }
-        
+
         const data = await generateR2UploadUrl(filename, contentType);
         res.json({ success: true, ...data });
     } catch (e) {
@@ -128,7 +151,7 @@ app.get('/api/get-ai-keys', (req, res) => {
     // Dynamically grab all GEMINI and GROQ keys from environment variables
     const geminiKeys = Object.keys(process.env).filter(k => k.startsWith('GEMINI_API_KEY')).map(k => process.env[k]);
     const groqKeys = Object.keys(process.env).filter(k => k.startsWith('GROQ_API_KEY')).map(k => process.env[k]);
-    
+
     res.json({
         gemini: geminiKeys.filter(Boolean),
         groq: groqKeys.filter(Boolean)
@@ -248,7 +271,7 @@ async function loadPricingConfig() {
         if (data) {
             pricingConfig = { plans: data.plans || pricingConfig.plans, coupons: data.coupons || {} };
         }
-    } catch(e) {
+    } catch (e) {
         console.error("Error loading pricing config from Supabase:", e.message);
     }
 }
@@ -411,7 +434,7 @@ app.post('/api/verify-payment', async (req, res) => {
 app.post('/api/use-feature', async (req, res) => {
     try {
         const { uid, feature } = req.body; // feature: 'askDoubt', 'modelPaper', or 'aiSummary'
-        
+
         if (!uid) return res.status(400).json({ error: "User ID required" });
 
         const { data, error } = await supabase.from('user_plans').select('*').eq('firebase_uid', uid).single();
@@ -419,19 +442,19 @@ app.post('/api/use-feature', async (req, res) => {
         // Ensure ai_summary fields exist for older records
         if (plan.ai_summary_count === undefined || plan.ai_summary_count === null) plan.ai_summary_count = 0;
         if (!plan.ai_summary_last_reset) plan.ai_summary_last_reset = new Date().toISOString();
-        
+
         const now = new Date();
         const coachReset = new Date(plan.ai_coach_last_reset);
         const paperReset = new Date(plan.model_papers_last_reset);
         let updates = {};
-        
+
         // Reset daily limits
         if (now.getDate() !== coachReset.getDate() || now.getMonth() !== coachReset.getMonth() || now.getFullYear() !== coachReset.getFullYear()) {
             plan.ai_coach_count = 0;
             updates.ai_coach_count = 0;
             updates.ai_coach_last_reset = now.toISOString();
         }
-        
+
         // Reset monthly limits (model papers)
         if (now.getMonth() !== paperReset.getMonth() || now.getFullYear() !== paperReset.getFullYear()) {
             plan.model_papers_count = 0;
@@ -446,15 +469,15 @@ app.post('/api/use-feature', async (req, res) => {
             updates.ai_summary_count = 0;
             updates.ai_summary_last_reset = now.toISOString();
         }
-        
+
         // Check Expiry
         if (plan.plan_expiry && new Date(plan.plan_expiry) < now) {
             plan.plan_id = 'free'; // Expired
             updates.plan_id = 'free';
         }
-        
+
         const isPro = plan.plan_id === 'pro';
-        
+
         if (feature === 'askDoubt') {
             if (!isPro && plan.ai_coach_count >= 5) {
                 return res.status(403).json({ error: "You have reached your free daily limit (5/day) for the AI Coach. Upgrade to Scholar PRO for unlimited access!" });
@@ -473,13 +496,13 @@ app.post('/api/use-feature', async (req, res) => {
             }
             updates.ai_summary_count = plan.ai_summary_count + 1;
         }
-        
+
         if (data) {
-             await supabase.from('user_plans').update(updates).eq('firebase_uid', uid);
+            await supabase.from('user_plans').update(updates).eq('firebase_uid', uid);
         } else {
-             await supabase.from('user_plans').insert([{ firebase_uid: uid, ...updates }]);
+            await supabase.from('user_plans').insert([{ firebase_uid: uid, ...updates }]);
         }
-        
+
         res.json({ success: true });
     } catch (error) {
         console.error("Usage Check Error:", error);
@@ -494,9 +517,9 @@ app.get('/api/user-plan', async (req, res) => {
         if (!uid) return res.status(400).json({ error: "User ID required" });
 
         const { data, error } = await supabase.from('user_plans').select('*').eq('firebase_uid', uid).single();
-        
+
         let plan = data || { plan_id: 'free' };
-        
+
         // Check Expiry
         if (plan.plan_expiry && new Date(plan.plan_expiry) < new Date()) {
             plan.plan_id = 'free';
@@ -520,7 +543,7 @@ app.get('/api/user-payments', async (req, res) => {
             .select('*')
             .eq('firebase_uid', uid)
             .order('created_at', { ascending: false });
-            
+
         if (error) throw error;
         res.json({ success: true, payments: data || [] });
     } catch (error) {
@@ -538,7 +561,7 @@ app.get('/api/admin/subscriptions', async (req, res) => {
         // Fetch all user plans
         const { data: plansData, error: plansError } = await supabase.from('user_plans').select('*');
         if (plansError) throw plansError;
-        
+
         // Fetch all payment logs
         const { data: paymentsData, error: paymentsError } = await supabase.from('payment_logs').select('*').order('created_at', { ascending: false });
         if (paymentsError) throw paymentsError;
@@ -601,7 +624,7 @@ app.get('/api/admin/subscriptions', async (req, res) => {
         }
 
         const profilesMap = {};
-        
+
         // 1. Map Supabase profiles
         profilesData.forEach(pr => {
             profilesMap[pr.id] = {
@@ -652,7 +675,7 @@ app.get('/api/admin/subscriptions', async (req, res) => {
         paymentsData.forEach(pay => {
             const profile = profilesMap[pay.firebase_uid] || { name: 'Unknown User', email: 'N/A' };
             const plan = plansData.find(p => p.firebase_uid === pay.firebase_uid) || { plan_id: 'free' };
-            
+
             rows.push({
                 id: `pay-${pay.id}`,
                 uid: pay.firebase_uid,
@@ -660,7 +683,11 @@ app.get('/api/admin/subscriptions', async (req, res) => {
                 email: profile.email || 'N/A',
                 plan_id: pay.plan_id,
                 plan_expiry: plan.plan_expiry,
-                amount: pay.amount_paid,
+                amount: (pay.amount_paise !== null && pay.amount_paise !== undefined)
+                    ? Number((pay.amount_paise / 100).toFixed(2))
+                    : pay.amount_paid,
+                amount_paise: pay.amount_paise ?? null,
+                currency: pay.currency || 'INR',
                 date: pay.created_at || pay.updated_at,
                 type: 'payment',
                 payment_id: pay.id,
@@ -714,7 +741,7 @@ app.post('/api/admin/update-subscription', async (req, res) => {
             if (!planId || !durationDays) return res.status(400).json({ error: "planId and durationDays required for grant" });
             const expiryDate = new Date();
             expiryDate.setDate(expiryDate.getDate() + parseInt(durationDays));
-            
+
             const { error } = await supabase.from('user_plans').upsert({
                 firebase_uid: targetUid,
                 plan_id: planId,
@@ -739,10 +766,10 @@ app.get('/api/pricing-config', async (req, res) => {
 app.post('/api/admin/pricing-config', async (req, res) => {
     try {
         const { uid, plans, coupons } = req.body;
-        
+
         // Basic verification (Assuming admin email check is done properly in real app, we check if they are super admin)
         if (!uid) return res.status(401).json({ error: "Unauthorized" });
-        
+
         pricingConfig = { plans, coupons };
         await supabase.from('pricing_config').upsert({ id: 1, plans, coupons });
         res.json({ success: true, message: "Pricing configured successfully." });
@@ -851,7 +878,7 @@ Constraint:
 app.post('/api/generate-model-paper', async (req, res) => {
     try {
         const { prompt } = req.body;
-        
+
         const responseContent = await generateAIContent(prompt, true);
 
         res.json({ content: responseContent });
@@ -888,7 +915,7 @@ const serveDynamicView = async (req, res, next) => {
             const globalNotesContent = fs.readFileSync(path.join(__dirname, '../data/globalNotes.js'), 'utf8');
             const getGlobalNotes = new Function(globalNotesContent.replace('export const globalNotes =', 'return '));
             const globalNotes = getGlobalNotes();
-            
+
             for (const college in globalNotes) {
                 for (const subject in globalNotes[college]) {
                     const notes = globalNotes[college][subject];
@@ -902,7 +929,7 @@ const serveDynamicView = async (req, res, next) => {
                 }
                 if (found) break;
             }
-        } catch(e) {
+        } catch (e) {
             console.error("Failed to read static notes for share:", e);
         }
 
@@ -930,7 +957,7 @@ const serveDynamicView = async (req, res, next) => {
                     description = `Study notes for ${data.subject || 'your subject'} on SKiL MATRiX.`;
                     found = true;
                 }
-            } catch(e) {
+            } catch (e) {
                 console.error("Failed to query Firestore for note share:", e);
             }
         }
@@ -980,7 +1007,6 @@ const serveDynamicView = async (req, res, next) => {
 
             const templatePath = fs.existsSync(distViewPath) ? distViewPath : srcViewPath;
             let template = fs.readFileSync(templatePath, 'utf8');
-            
             // Cleanly remove any pre-existing Open Graph or Twitter meta tags
             template = template.replace(/<title>[\s\S]*?<\/title>/gi, `<title>${cleanTitle} | SKiL MATRiX Notes</title>`);
             template = template.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
@@ -1087,7 +1113,6 @@ const serveSubscriptionSeo = (req, res) => {
 
         const templatePath = path.join(__dirname, '../pages/dashboard.html');
         let template = fs.readFileSync(templatePath, 'utf8');
-        
         template = template.replace(/<title>[\s\S]*?<\/title>/gi, `<title>${title}</title>`);
         template = template.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
         template = template.replace(/<meta\s+[^>]*(property|name)=["'](og:|twitter:)[^"']*["'][^>]*>/gi, '');
@@ -1532,6 +1557,1559 @@ app.use(['/:p1/js', '/:p1/:p2/js', '/:p1/:p2/:p3/js', '/:p1/:p2/:p3/:p4/js'], ex
 app.use(['/:p1/assets', '/:p1/:p2/assets', '/:p1/:p2/:p3/assets', '/:p1/:p2/:p3/:p4/assets'], express.static(path.join(__dirname, '../assets')));
 app.use(['/:p1/data', '/:p1/:p2/data', '/:p1/:p2/:p3/data', '/:p1/:p2/:p3/:p4/data'], express.static(path.join(__dirname, '../data')));
 
+// ============================================================================
+// ACADEMIC TAXONOMY API (Canonical Supabase + Super Admin Only + Audit Logged)
+// ============================================================================
+// Phase 7 — Corrected architecture:
+//   * Direct stream_id -> branch ownership (no stream_branches join table)
+//   * No permanent DELETE endpoints -- archive via PATCH { is_active: false }
+//   * Optimistic concurrency via expected_version on PATCH /branches/:id
+//   * copy-global-template delegates to Postgres RPC (atomic, copy-once guard)
+//   * Global template CRUD added for streams + branches
+//   * GET /api/academic/dependencies/:entityType/:id  (read-only, fail-closed)
+//   * requireSuperAdmin: UID derived from verified Firebase token only
+//   * logAcademicAudit: append-only, includes request_id
+// ============================================================================
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SAFE_LOGO_RE = /^(https?:\/\/|assets\/|\.\.\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i;
+const academicWriteBuckets = new Map();
+
+function academicRateLimit(req, res, next) {
+    const key = req.ip || 'unknown';
+    const now = Date.now();
+    const windowMs = 60 * 1000;
+    const maxReq = 60;
+    const timestamps = (academicWriteBuckets.get(key) || []).filter(t => now - t < windowMs);
+    if (timestamps.length >= maxReq) {
+        return res.status(429).json({ error: 'Too many academic write requests. Please wait a minute.' });
+    }
+    timestamps.push(now);
+    academicWriteBuckets.set(key, timestamps);
+    next();
+}
+
+function cleanText(val, maxLen = 80) {
+    if (typeof val !== 'string') return '';
+    return val.replace(/[<>]/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+}
+
+function isValidSlug(val, maxLen = 40) {
+    return typeof val === 'string' && val.length >= 1 && val.length <= maxLen && SLUG_RE.test(val);
+}
+
+function isValidLogo(val) {
+    if (!val) return true;
+    if (typeof val !== 'string' || val.length > 500000) return false;
+    const trimmed = val.trim();
+    if (SAFE_LOGO_RE.test(trimmed)) return !/[<>]/.test(trimmed);
+    return trimmed.length <= 16 && !/[<>]/.test(trimmed);
+}
+
+// Super Admin middleware -- UID derived from verified Firebase token only.
+// Fail-closed: missing credential / bad token / non-superadmin role -> 401/403.
+async function verifyFirebaseIdTokenSafe(idToken, { checkRevoked = false } = {}) {
+    if (firebaseAdminInitialized) {
+        return await getAuth().verifyIdToken(idToken, checkRevoked);
+    }
+    try {
+        return await getAuth().verifyIdToken(idToken, checkRevoked);
+    } catch (adminErr) {
+        const apiKey = process.env.FIREBASE_API_KEY;
+        const expectedProject = process.env.FIREBASE_PROJECT_ID || 'skill-notes';
+        if (!apiKey) throw adminErr;
+
+        // Verify token audience matches the configured Firebase project
+        const parts = String(idToken).split('.');
+        if (parts.length !== 3) throw new Error('Malformed JWT');
+        const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (payload.aud !== expectedProject) {
+            throw new Error('Token project audience mismatch');
+        }
+        if (payload.iss !== `https://securetoken.google.com/${expectedProject}`) {
+            throw new Error('Token issuer mismatch');
+        }
+        if (!payload.sub || typeof payload.sub !== 'string') {
+            throw new Error('Token subject missing');
+        }
+        if (typeof payload.exp !== 'number' || payload.exp <= nowSec) {
+            throw new Error('Token expired');
+        }
+        if (typeof payload.iat !== 'number' || payload.iat > nowSec + 300) {
+            throw new Error('Token issued-at invalid');
+        }
+        if (typeof payload.auth_time !== 'number' || payload.auth_time > nowSec + 300) {
+            throw new Error('Token auth_time invalid');
+        }
+
+        const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken })
+        });
+        const data = await resp.json().catch(() => ({}));
+        const user = data && Array.isArray(data.users) ? data.users[0] : null;
+        if (!resp.ok || !user || !user.localId || user.localId !== payload.sub) {
+            throw new Error(data?.error?.message || adminErr.message || 'Invalid Firebase ID token');
+        }
+        if (user.disabled === true) {
+            throw new Error('User account is disabled');
+        }
+        return { uid: user.localId, email: user.email || '', name: user.displayName || '' };
+    }
+}
+
+async function getUserDocRoleSafe(uid, idToken) {
+    if (firebaseAdminInitialized) {
+        const userSnap = await getFirestore().collection('users').doc(uid).get();
+        return userSnap.exists ? userSnap.data() : null;
+    }
+    const projectId = process.env.FIREBASE_PROJECT_ID || 'skill-notes';
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/users/${encodeURIComponent(uid)}`;
+    const resp = await fetch(url, {
+        headers: { Authorization: `Bearer ${idToken}` }
+    });
+    if (!resp.ok) {
+        throw new Error(`Firestore role lookup failed (${resp.status})`);
+    }
+    const doc = await resp.json().catch(() => null);
+    const fields = doc && doc.fields ? doc.fields : null;
+    if (!fields) return null;
+    return {
+        role: fields.role?.stringValue || '',
+        email: fields.email?.stringValue || ''
+    };
+}
+
+const DEFAULT_SUPER_ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+
+function getSuperAdminAllowlist() {
+    const raw = process.env.SUPER_ADMIN_EMAILS;
+    if (raw && raw.trim()) {
+        return raw.split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+    }
+    return DEFAULT_SUPER_ADMIN_EMAILS;
+}
+
+async function requireSuperAdmin(req, res, next) {
+    try {
+        if (!supabase) {
+            return res.status(503).json({ error: 'Primary Supabase client is not configured.' });
+        }
+        // Privileged Super Admin operations require Firebase Admin SDK for checkRevoked: true
+        if (!firebaseAdminInitialized) {
+            return res.status(503).json({ error: 'Server Firebase Admin credentials not configured; privileged operations fail closed.' });
+        }
+        const authHeader = req.headers.authorization || '';
+        if (!authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({ error: 'Missing Bearer authorization token.' });
+        }
+        const idToken = authHeader.slice(7).trim();
+        if (!idToken) {
+            return res.status(401).json({ error: 'Missing Bearer authorization token.' });
+        }
+        const decoded = await getAuth().verifyIdToken(idToken, true);
+        const uid = decoded.uid; // UID from server-verified token only
+        const verifiedEmail = (decoded.email_verified === true && typeof decoded.email === 'string')
+            ? decoded.email.trim().toLowerCase()
+            : '';
+        const hasClaimSuperAdmin = decoded.role === 'superadmin' || decoded.superadmin === true;
+        const isAllowlistedEmail = Boolean(verifiedEmail && getSuperAdminAllowlist().includes(verifiedEmail));
+
+        let userData = null;
+        let firestoreUnavailable = false;
+        try {
+            const userSnap = await getFirestore().collection('users').doc(uid).get();
+            userData = userSnap.exists ? userSnap.data() : null;
+        } catch (roleErr) {
+            const isNotFound = roleErr && (roleErr.code === 5 || String(roleErr.message || '').includes('NOT_FOUND'));
+            if (isNotFound) {
+                // Project has no (default) Firestore database; fall back to verified claims/allowlist
+                firestoreUnavailable = true;
+            } else {
+                console.error('requireSuperAdmin role lookup failed (fail-closed):', roleErr.message);
+                return res.status(503).json({ error: 'Authorization role verification unavailable.' });
+            }
+        }
+
+        const isFirestoreSuperAdmin = Boolean(userData && userData.role === 'superadmin');
+        const isAuthorized = isFirestoreSuperAdmin
+            || hasClaimSuperAdmin
+            || ((firestoreUnavailable || !userData) && isAllowlistedEmail)
+            || (userData && userData.role === 'admin' && isAllowlistedEmail);
+
+        if (!isAuthorized) {
+            return res.status(403).json({ error: 'Forbidden: Super Admin role required.' });
+        }
+        req.superAdmin = { uid, email: decoded.email || (userData && userData.email) || '' };
+        next();
+    } catch (err) {
+        console.error('requireSuperAdmin error:', err.message);
+        return res.status(401).json({ error: 'Invalid, revoked, or expired authorization token.' });
+    }
+}
+
+// Shared helper: mandatory positive-integer expected_version for all PATCH routes
+function parseRequiredExpectedVersion(req, res) {
+    const v = req.body ? req.body.expected_version : undefined;
+    if (!Number.isInteger(v) || v < 1) {
+        res.status(400).json({
+            error: 'expected_version (positive integer) is required for optimistic concurrency.'
+        });
+        return null;
+    }
+    return v;
+}
+
+// Shared helper: map transactional RPC status ('ok' | 'not_found' | 'conflict' | 'archived_parent')
+function sendTransactionalRpcResponse(res, rpcData, entityKey, successStatus = 200) {
+    if (!rpcData || !rpcData.status) {
+        return res.status(500).json({ error: 'Invalid RPC response from transactional academic write.' });
+    }
+    if (rpcData.status === 'not_found') {
+        return res.status(404).json({ error: rpcData.error || `${entityKey} not found.` });
+    }
+    if (rpcData.status === 'archived_parent') {
+        return res.status(409).json({ error: rpcData.error || 'Parent stream is archived.' });
+    }
+    if (rpcData.status === 'has_dependencies') {
+        return res.status(409).json({
+            error: rpcData.error || `Cannot archive ${entityKey} while active dependencies exist.`,
+            dependencies: rpcData.dependencies || {}
+        });
+    }
+    if (rpcData.status === 'conflict') {
+        return res.status(409).json({
+            error: `Optimistic concurrency conflict: ${entityKey} was modified by another request.`,
+            current_version: rpcData.current_version,
+            hint: `Re-fetch the ${entityKey}, apply your change, and retry with the new version.`
+        });
+    }
+    if (rpcData.status !== 'ok') {
+        return res.status(400).json({ error: rpcData.error || 'Academic write failed.' });
+    }
+    return res.status(successStatus).json({
+        success: true,
+        [entityKey]: rpcData[entityKey],
+        request_id: rpcData.request_id
+    });
+}
+
+function getAcademicRequestId(req) {
+    const hdr = req.headers['x-request-id'];
+    if (typeof hdr === 'string' && hdr.trim()) return hdr.trim().slice(0, 64);
+    if (req.body && typeof req.body.request_id === 'string' && req.body.request_id.trim()) {
+        return req.body.request_id.trim().slice(0, 64);
+    }
+    return require('crypto').randomUUID();
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/academic/tree
+//   Returns colleges -> streams -> branches (direct FK, no stream_branches).
+//   NO silent global fallback. If a college has no streams, returns empty [].
+// ---------------------------------------------------------------------------
+app.get('/api/academic/tree', async (req, res) => {
+    try {
+        if (!supabase) return res.status(503).json({ error: 'Supabase not configured' });
+        const collegeId = req.query.college_id ? String(req.query.college_id).trim() : null;
+        const includeArchived = req.query.include_archived === 'true';
+
+        let colQ = supabase.from('colleges').select('id, name, logo, status').order('name');
+        let strQ = supabase.from('academic_streams').select('*').order('sort_order').order('name');
+        // branches carry stream_id -- callers group by stream_id client-side (sorted A-Z by default)
+        let brQ = supabase.from('academic_branches').select('*').order('name', { ascending: true });
+
+        if (collegeId) {
+            colQ = colQ.eq('id', collegeId);
+            strQ = strQ.eq('college_id', collegeId);
+            brQ = brQ.eq('college_id', collegeId);
+        }
+        if (!includeArchived) {
+            strQ = strQ.eq('is_active', true);
+            brQ = brQ.eq('is_active', true);
+        }
+
+        const [colRes, strRes, brRes] = await Promise.all([colQ, strQ, brQ]);
+        if (colRes.error) throw colRes.error;
+        if (strRes.error) throw strRes.error;
+        if (brRes.error) throw brRes.error;
+
+        const collegesData = (colRes.data || []).filter(c => {
+            const id = String(c.id || '').toLowerCase();
+            const name = String(c.name || '').toLowerCase();
+            return !id.includes('davv') && !name.includes('davv');
+        });
+
+        res.json({
+            success: true,
+            colleges: collegesData,
+            streams: strRes.data || [],
+            branches: brRes.data || []
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// GET /api/academic/validate?college=...&stream=...&branch=...
+// Verifies active college, stream, and branch status before accepting new
+// note uploads, approvals, subject additions, or Co-Admin assignments.
+// Legacy colleges with no normalized rows yet are allowed unless explicitly
+// archived (status !== 'active' or is_active === false).
+// ---------------------------------------------------------------------------
+async function validateActiveAcademicContext(collegeRef, streamRef, branchRef) {
+    if (!supabase) {
+        const err = new Error('Supabase not configured');
+        err.statusCode = 503;
+        throw err;
+    }
+    const cRef = cleanText(collegeRef || '', 120);
+    const sRef = cleanText(streamRef || '', 120);
+    const bRef = cleanText(branchRef || '', 120);
+    if (!cRef) return { valid: false, status: 400, reason: 'College is required.' };
+
+    const { data: colRows, error: colErr } = await supabase
+        .from('colleges')
+        .select('id, name, status');
+    if (colErr) throw colErr;
+
+    const cLower = cRef.toLowerCase();
+    const matchedCollege = (colRows || []).find(
+        c => (c.id && c.id.toLowerCase() === cLower) || (c.name && c.name.toLowerCase() === cLower)
+    );
+    if (matchedCollege && matchedCollege.status && matchedCollege.status !== 'active') {
+        return { valid: false, status: 409, reason: `College "${matchedCollege.name || matchedCollege.id}" is archived.` };
+    }
+
+    const collegeId = matchedCollege ? matchedCollege.id : cRef;
+    const [strRes, brRes] = await Promise.all([
+        supabase.from('academic_streams').select('id, college_id, stream_key, name, is_active').eq('college_id', collegeId),
+        supabase.from('academic_branches').select('id, college_id, stream_id, branch_key, name, is_active').eq('college_id', collegeId)
+    ]);
+    if (strRes.error) throw strRes.error;
+    if (brRes.error) throw brRes.error;
+
+    const streams = strRes.data || [];
+    const branches = brRes.data || [];
+
+    let matchedStream = null;
+    if (sRef && sRef.toLowerCase() !== 'unknown' && sRef.toLowerCase() !== 'general') {
+        const sLower = sRef.toLowerCase();
+        matchedStream = streams.find(
+            s => s.id === sRef || (s.stream_key && s.stream_key.toLowerCase() === sLower) || (s.name && s.name.toLowerCase() === sLower)
+        );
+        if (matchedStream && matchedStream.is_active === false) {
+            return { valid: false, status: 409, reason: `Stream "${matchedStream.name || matchedStream.stream_key}" is archived.` };
+        }
+        if (streams.length > 0 && !matchedStream) {
+            return { valid: false, status: 400, reason: `Stream "${sRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    let matchedBranch = null;
+    if (bRef && bRef.toLowerCase() !== 'unknown') {
+        const bLower = bRef.toLowerCase();
+        const branchCandidates = branches.filter(
+            b => b.id === bRef || (b.branch_key && b.branch_key.toLowerCase() === bLower) || (b.name && b.name.toLowerCase() === bLower)
+        );
+        matchedBranch = (matchedStream
+            ? branchCandidates.find(b => b.stream_id === matchedStream.id)
+            : null) || branchCandidates[0] || null;
+
+        if (matchedBranch && matchedBranch.is_active === false) {
+            return { valid: false, status: 409, reason: `Branch "${matchedBranch.name || matchedBranch.branch_key}" is archived.` };
+        }
+        if (matchedStream && matchedBranch && matchedBranch.stream_id !== matchedStream.id) {
+            return { valid: false, status: 400, reason: `Branch "${matchedBranch.name}" does not belong to stream "${matchedStream.name}".` };
+        }
+        if (branches.length > 0 && !matchedBranch) {
+            return { valid: false, status: 400, reason: `Branch "${bRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    return {
+        valid: true,
+        status: 200,
+        college: matchedCollege || null,
+        stream: matchedStream || null,
+        branch: matchedBranch || null
+    };
+}
+
+app.get('/api/academic/validate', async (req, res) => {
+    try {
+        const result = await validateActiveAcademicContext(
+            req.query.college || '',
+            req.query.stream || '',
+            req.query.branch || ''
+        );
+        if (!result.valid) {
+            return res.status(result.status || 400).json({ success: false, valid: false, error: result.reason });
+        }
+        res.json({ success: true, valid: true, college: result.college, stream: result.stream, branch: result.branch });
+    } catch (err) {
+        res.status(err.statusCode || 500).json({ success: false, valid: false, error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// GET /api/academic/global-templates
+// ---------------------------------------------------------------------------
+app.get('/api/academic/global-templates', async (req, res) => {
+    try {
+        if (!supabase) return res.status(503).json({ error: 'Supabase not configured' });
+        const [strRes, brRes] = await Promise.all([
+            supabase.from('global_stream_templates').select('*').eq('is_active', true).order('sort_order').order('name'),
+            supabase.from('global_branch_templates').select('*').eq('is_active', true).order('sort_order').order('name')
+        ]);
+        if (strRes.error) throw strRes.error;
+        if (brRes.error) throw brRes.error;
+        res.json({ success: true, streams: strRes.data || [], branches: brRes.data || [] });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
+// ---------------------------------------------------------------------------
+// GET /api/academic/validate?college=...&stream=...&branch=...
+// Verifies active college, stream, and branch status before accepting new
+// note uploads, approvals, subject additions, or Co-Admin assignments.
+// Legacy colleges with no normalized rows yet are allowed unless explicitly
+// archived (status !== 'active' or is_active === false).
+// ---------------------------------------------------------------------------
+async function validateActiveAcademicContext(collegeRef, streamRef, branchRef) {
+    if (!supabase) {
+        const err = new Error('Supabase not configured');
+        err.statusCode = 503;
+        throw err;
+    }
+    const cRef = cleanText(collegeRef || '', 120);
+    const sRef = cleanText(streamRef || '', 120);
+    const bRef = cleanText(branchRef || '', 120);
+    if (!cRef) return { valid: false, status: 400, reason: 'College is required.' };
+
+    const { data: colRows, error: colErr } = await supabase
+        .from('colleges')
+        .select('id, name, status');
+    if (colErr) throw colErr;
+
+    const cLower = cRef.toLowerCase();
+    const matchedCollege = (colRows || []).find(
+        c => (c.id && c.id.toLowerCase() === cLower) || (c.name && c.name.toLowerCase() === cLower)
+    );
+    if (matchedCollege && matchedCollege.status && matchedCollege.status !== 'active') {
+        return { valid: false, status: 409, reason: `College "${matchedCollege.name || matchedCollege.id}" is archived.` };
+    }
+
+    const collegeId = matchedCollege ? matchedCollege.id : cRef;
+    const [strRes, brRes] = await Promise.all([
+        supabase.from('academic_streams').select('id, college_id, stream_key, name, is_active').eq('college_id', collegeId),
+        supabase.from('academic_branches').select('id, college_id, stream_id, branch_key, name, is_active').eq('college_id', collegeId)
+    ]);
+    if (strRes.error) throw strRes.error;
+    if (brRes.error) throw brRes.error;
+
+    const streams = strRes.data || [];
+    const branches = brRes.data || [];
+
+    let matchedStream = null;
+    if (sRef && sRef.toLowerCase() !== 'unknown' && sRef.toLowerCase() !== 'general') {
+        const sLower = sRef.toLowerCase();
+        matchedStream = streams.find(
+            s => s.id === sRef || (s.stream_key && s.stream_key.toLowerCase() === sLower) || (s.name && s.name.toLowerCase() === sLower)
+        );
+        if (matchedStream && matchedStream.is_active === false) {
+            return { valid: false, status: 409, reason: `Stream "${matchedStream.name || matchedStream.stream_key}" is archived.` };
+        }
+        if (streams.length > 0 && !matchedStream) {
+            return { valid: false, status: 400, reason: `Stream "${sRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    let matchedBranch = null;
+    if (bRef && bRef.toLowerCase() !== 'unknown') {
+        const bLower = bRef.toLowerCase();
+        const branchCandidates = branches.filter(
+            b => b.id === bRef || (b.branch_key && b.branch_key.toLowerCase() === bLower) || (b.name && b.name.toLowerCase() === bLower)
+        );
+        matchedBranch = (matchedStream
+            ? branchCandidates.find(b => b.stream_id === matchedStream.id)
+            : null) || branchCandidates[0] || null;
+
+        if (matchedBranch && matchedBranch.is_active === false) {
+            return { valid: false, status: 409, reason: `Branch "${matchedBranch.name || matchedBranch.branch_key}" is archived.` };
+        }
+        if (matchedStream && matchedBranch && matchedBranch.stream_id !== matchedStream.id) {
+            return { valid: false, status: 400, reason: `Branch "${matchedBranch.name}" does not belong to stream "${matchedStream.name}".` };
+        }
+        if (branches.length > 0 && !matchedBranch) {
+            return { valid: false, status: 400, reason: `Branch "${bRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    return {
+        valid: true,
+        status: 200,
+        college: matchedCollege || null,
+        stream: matchedStream || null,
+        branch: matchedBranch || null
+    };
+}
+
+app.get('/api/academic/validate', async (req, res) => {
+    try {
+        const result = await validateActiveAcademicContext(
+            req.query.college || '',
+            req.query.stream || '',
+            req.query.branch || ''
+        );
+        if (!result.valid) {
+            return res.status(result.status || 400).json({ success: false, valid: false, error: result.reason });
+        }
+        res.json({ success: true, valid: true, college: result.college, stream: result.stream, branch: result.branch });
+    } catch (err) {
+        res.status(err.statusCode || 500).json({ success: false, valid: false, error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/academic/colleges  -- Canonical College upsert (transactional + audit)
+// ---------------------------------------------------------------------------
+app.post('/api/academic/colleges', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const id = cleanText((req.body && req.body.id) || '', 40).toLowerCase();
+        const name = cleanText((req.body && req.body.name) || '', 100);
+        const logo = req.body && req.body.logo ? String(req.body.logo).trim() : null;
+
+        if (!isValidSlug(id, 40)) return res.status(400).json({ error: 'Invalid college ID slug.' });
+        if (!name) return res.status(400).json({ error: 'College name is required.' });
+        if (!isValidLogo(logo)) return res.status(400).json({ error: 'Invalid logo URL or emoji.' });
+
+        const { data: rpcData, error } = await supabase.rpc('academic_upsert_college_with_audit', {
+            p_id: id,
+            p_name: name,
+            p_logo: logo,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        if (firebaseAdminInitialized) {
+            try {
+                const fsPayload = { name, status: 'active' };
+                if (logo) fsPayload.logo = logo;
+                await getFirestore().collection('colleges').doc(id).set(fsPayload, { merge: true });
+            } catch (fsErr) {
+                console.warn('Firestore colleges mirror skipped:', fsErr.message);
+            }
+        }
+
+        return sendTransactionalRpcResponse(res, rpcData, 'college', 200);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/academic/college-logo  -- Upload college logo to Supabase Storage
+// ---------------------------------------------------------------------------
+app.post('/api/academic/college-logo', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const collegeId = cleanText((req.body && req.body.college_id) || '', 40).toLowerCase();
+        const contentType = cleanText((req.body && req.body.contentType) || '', 60).toLowerCase();
+        const rawBase64 = String((req.body && req.body.dataBase64) || '');
+
+        if (!isValidSlug(collegeId, 40)) return res.status(400).json({ error: 'Invalid college_id.' });
+        const allowedMime = {
+            'image/png': 'png',
+            'image/jpeg': 'jpg',
+            'image/jpg': 'jpg',
+            'image/webp': 'webp',
+            'image/gif': 'gif'
+        };
+        const ext = allowedMime[contentType];
+        if (!ext) return res.status(400).json({ error: 'Unsupported image type (use PNG, JPG, WEBP, or GIF).' });
+
+        const cleanB64 = rawBase64.replace(/^data:image\/[a-z0-9+.-]+;base64,/i, '').trim();
+        if (!cleanB64) return res.status(400).json({ error: 'Image payload is required.' });
+        const buf = Buffer.from(cleanB64, 'base64');
+        if (buf.length === 0 || buf.length > 5 * 1024 * 1024) {
+            return res.status(400).json({ error: 'Logo image must be under 5 MB.' });
+        }
+
+        const storagePath = `logos/${collegeId}_${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+            .from('notes')
+            .upload(storagePath, buf, { contentType, upsert: true });
+        if (upErr) throw upErr;
+
+        const { data: pub } = supabase.storage.from('notes').getPublicUrl(storagePath);
+        return res.json({ success: true, url: pub && pub.publicUrl ? pub.publicUrl : '' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
+// ---------------------------------------------------------------------------
+// GET /api/academic/validate?college=...&stream=...&branch=...
+// Verifies active college, stream, and branch status before accepting new
+// note uploads, approvals, subject additions, or Co-Admin assignments.
+// Legacy colleges with no normalized rows yet are allowed unless explicitly
+// archived (status !== 'active' or is_active === false).
+// ---------------------------------------------------------------------------
+async function validateActiveAcademicContext(collegeRef, streamRef, branchRef) {
+    if (!supabase) {
+        const err = new Error('Supabase not configured');
+        err.statusCode = 503;
+        throw err;
+    }
+    const cRef = cleanText(collegeRef || '', 120);
+    const sRef = cleanText(streamRef || '', 120);
+    const bRef = cleanText(branchRef || '', 120);
+    if (!cRef) return { valid: false, status: 400, reason: 'College is required.' };
+
+    const { data: colRows, error: colErr } = await supabase
+        .from('colleges')
+        .select('id, name, status');
+    if (colErr) throw colErr;
+
+    const cLower = cRef.toLowerCase();
+    const matchedCollege = (colRows || []).find(
+        c => (c.id && c.id.toLowerCase() === cLower) || (c.name && c.name.toLowerCase() === cLower)
+    );
+    if (matchedCollege && matchedCollege.status && matchedCollege.status !== 'active') {
+        return { valid: false, status: 409, reason: `College "${matchedCollege.name || matchedCollege.id}" is archived.` };
+    }
+
+    const collegeId = matchedCollege ? matchedCollege.id : cRef;
+    const [strRes, brRes] = await Promise.all([
+        supabase.from('academic_streams').select('id, college_id, stream_key, name, is_active').eq('college_id', collegeId),
+        supabase.from('academic_branches').select('id, college_id, stream_id, branch_key, name, is_active').eq('college_id', collegeId)
+    ]);
+    if (strRes.error) throw strRes.error;
+    if (brRes.error) throw brRes.error;
+
+    const streams = strRes.data || [];
+    const branches = brRes.data || [];
+
+    let matchedStream = null;
+    if (sRef && sRef.toLowerCase() !== 'unknown' && sRef.toLowerCase() !== 'general') {
+        const sLower = sRef.toLowerCase();
+        matchedStream = streams.find(
+            s => s.id === sRef || (s.stream_key && s.stream_key.toLowerCase() === sLower) || (s.name && s.name.toLowerCase() === sLower)
+        );
+        if (matchedStream && matchedStream.is_active === false) {
+            return { valid: false, status: 409, reason: `Stream "${matchedStream.name || matchedStream.stream_key}" is archived.` };
+        }
+        if (streams.length > 0 && !matchedStream) {
+            return { valid: false, status: 400, reason: `Stream "${sRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    let matchedBranch = null;
+    if (bRef && bRef.toLowerCase() !== 'unknown') {
+        const bLower = bRef.toLowerCase();
+        const branchCandidates = branches.filter(
+            b => b.id === bRef || (b.branch_key && b.branch_key.toLowerCase() === bLower) || (b.name && b.name.toLowerCase() === bLower)
+        );
+        matchedBranch = (matchedStream
+            ? branchCandidates.find(b => b.stream_id === matchedStream.id)
+            : null) || branchCandidates[0] || null;
+
+        if (matchedBranch && matchedBranch.is_active === false) {
+            return { valid: false, status: 409, reason: `Branch "${matchedBranch.name || matchedBranch.branch_key}" is archived.` };
+        }
+        if (matchedStream && matchedBranch && matchedBranch.stream_id !== matchedStream.id) {
+            return { valid: false, status: 400, reason: `Branch "${matchedBranch.name}" does not belong to stream "${matchedStream.name}".` };
+        }
+        if (branches.length > 0 && !matchedBranch) {
+            return { valid: false, status: 400, reason: `Branch "${bRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    return {
+        valid: true,
+        status: 200,
+        college: matchedCollege || null,
+        stream: matchedStream || null,
+        branch: matchedBranch || null
+    };
+}
+
+app.get('/api/academic/validate', async (req, res) => {
+    try {
+        const result = await validateActiveAcademicContext(
+            req.query.college || '',
+            req.query.stream || '',
+            req.query.branch || ''
+        );
+        if (!result.valid) {
+            return res.status(result.status || 400).json({ success: false, valid: false, error: result.reason });
+        }
+        res.json({ success: true, valid: true, college: result.college, stream: result.stream, branch: result.branch });
+    } catch (err) {
+        res.status(err.statusCode || 500).json({ success: false, valid: false, error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/academic/streams  -- Create Stream for a College (transactional + audit)
+// ---------------------------------------------------------------------------
+app.post('/api/academic/streams', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const college_id = cleanText((req.body && req.body.college_id) || '', 40).toLowerCase();
+        const stream_key = cleanText((req.body && req.body.stream_key) || '', 40).toLowerCase();
+        const name = cleanText((req.body && req.body.name) || '', 80);
+        const icon = cleanText((req.body && req.body.icon) || '\u{1F393}', 12) || '\u{1F393}';
+        const sort_order = Number.isInteger(req.body && req.body.sort_order) ? req.body.sort_order : 0;
+
+        if (!isValidSlug(college_id, 40)) return res.status(400).json({ error: 'Invalid college_id.' });
+        if (!isValidSlug(stream_key, 40)) return res.status(400).json({ error: 'Invalid stream_key slug (lowercase letters, numbers, hyphens).' });
+        if (!name) return res.status(400).json({ error: 'Stream name is required.' });
+
+        const { data: rpcData, error } = await supabase.rpc('academic_create_stream_with_audit', {
+            p_college_id: college_id,
+            p_stream_key: stream_key,
+            p_name: name,
+            p_icon: icon,
+            p_sort_order: sort_order,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        return sendTransactionalRpcResponse(res, rpcData, 'stream', 201);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// PATCH /api/academic/streams/:id  -- Update / Archive / Restore Stream
+//   Mandatory expected_version for optimistic concurrency + transactional audit.
+// ---------------------------------------------------------------------------
+app.patch('/api/academic/streams/:id', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const expectedVersion = parseRequiredExpectedVersion(req, res);
+        if (expectedVersion === null) return;
+
+        let pName = null;
+        if (req.body && req.body.name !== undefined) {
+            pName = cleanText(req.body.name, 80);
+            if (!pName) return res.status(400).json({ error: 'Stream name cannot be empty.' });
+        }
+        const pIcon = (req.body && req.body.icon !== undefined) ? (cleanText(req.body.icon, 12) || '\u{1F393}') : null;
+        const pIsActive = (req.body && typeof req.body.is_active === 'boolean') ? req.body.is_active : null;
+        const pSortOrder = (req.body && Number.isInteger(req.body.sort_order)) ? req.body.sort_order : null;
+
+        if (pIsActive === false) {
+            const dep = await computeAcademicDependencies('stream', id);
+            if (dep.status !== 200) return res.status(dep.status).json(dep.body);
+            if (dep.body.total > 0) {
+                return res.status(409).json({
+                    error: 'Unsafe archival blocked: stream has active child branches, subjects, co-admins, or notes.',
+                    dependencies: dep.body.dependencies
+                });
+            }
+        }
+
+        const { data: rpcData, error } = await supabase.rpc('academic_update_stream_with_audit', {
+            p_id: id,
+            p_expected_version: expectedVersion,
+            p_name: pName,
+            p_icon: pIcon,
+            p_is_active: pIsActive,
+            p_sort_order: pSortOrder,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        return sendTransactionalRpcResponse(res, rpcData, 'stream', 200);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/academic/branches  -- Create Branch under a Stream (transactional + audit)
+//   college_id is derived from the stream inside the Postgres RPC.
+// ---------------------------------------------------------------------------
+app.post('/api/academic/branches', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const stream_id = String((req.body && req.body.stream_id) || '').trim();
+        const branch_key = cleanText((req.body && req.body.branch_key) || '', 40).toLowerCase();
+        const name = cleanText((req.body && req.body.name) || '', 80);
+        const icon = cleanText((req.body && req.body.icon) || '\u{1F4BB}', 12) || '\u{1F4BB}';
+        const sort_order = Number.isInteger(req.body && req.body.sort_order) ? req.body.sort_order : 0;
+
+        if (!stream_id) return res.status(400).json({ error: 'stream_id is required.' });
+        if (!isValidSlug(branch_key, 40)) return res.status(400).json({ error: 'Invalid branch_key slug (lowercase letters, numbers, hyphens).' });
+        if (!name) return res.status(400).json({ error: 'Branch name is required.' });
+
+        const { data: rpcData, error } = await supabase.rpc('academic_create_branch_with_audit', {
+            p_stream_id: stream_id,
+            p_branch_key: branch_key,
+            p_name: name,
+            p_icon: icon,
+            p_sort_order: sort_order,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        return sendTransactionalRpcResponse(res, rpcData, 'branch', 201);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// PATCH /api/academic/branches/:id  -- Update / Archive / Restore Branch
+//   Mandatory expected_version for optimistic concurrency + transactional audit.
+// ---------------------------------------------------------------------------
+app.patch('/api/academic/branches/:id', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const expectedVersion = parseRequiredExpectedVersion(req, res);
+        if (expectedVersion === null) return;
+
+        let pName = null;
+        if (req.body && req.body.name !== undefined) {
+            pName = cleanText(req.body.name, 80);
+            if (!pName) return res.status(400).json({ error: 'Branch name cannot be empty.' });
+        }
+        const pIcon = (req.body && req.body.icon !== undefined) ? (cleanText(req.body.icon, 12) || '\u{1F4BB}') : null;
+        const pIsActive = (req.body && typeof req.body.is_active === 'boolean') ? req.body.is_active : null;
+        const pSortOrder = (req.body && Number.isInteger(req.body.sort_order)) ? req.body.sort_order : null;
+
+        if (pIsActive === false) {
+            const dep = await computeAcademicDependencies('branch', id);
+            if (dep.status !== 200) return res.status(dep.status).json(dep.body);
+            if (dep.body.total > 0) {
+                return res.status(409).json({
+                    error: 'Unsafe archival blocked: branch has linked subjects, co-admins, or notes.',
+                    dependencies: dep.body.dependencies
+                });
+            }
+        }
+
+        const { data: rpcData, error } = await supabase.rpc('academic_update_branch_with_audit', {
+            p_id: id,
+            p_expected_version: expectedVersion,
+            p_name: pName,
+            p_icon: pIcon,
+            p_is_active: pIsActive,
+            p_sort_order: pSortOrder,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        return sendTransactionalRpcResponse(res, rpcData, 'branch', 200);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// Shared helper: computeAcademicDependencies(entityType, id)
+//   Checks child branches, subjects (UUID + legacy text), co-admins, and
+//   federated approved_notes / pending_notes across all configured DBs.
+//   Fail-closed: returns status 503 if any federated DB is unreachable.
+// ---------------------------------------------------------------------------
+async function computeAcademicDependencies(entityType, id) {
+    if (entityType !== 'stream' && entityType !== 'branch') {
+        return { status: 400, body: { error: "entityType must be 'stream' or 'branch'." } };
+    }
+
+    let record;
+    if (entityType === 'stream') {
+        const { data, error } = await supabase.from('academic_streams').select('*').eq('id', id).single();
+        if (error || !data) return { status: 404, body: { error: 'Stream not found.' } };
+        record = data;
+    } else {
+        const { data, error } = await supabase.from('academic_branches').select('*').eq('id', id).single();
+        if (error || !data) return { status: 404, body: { error: 'Branch not found.' } };
+        record = data;
+    }
+
+    const college_id = record.college_id;
+    const branch_key = entityType === 'branch' ? record.branch_key : null;
+    const branch_name = entityType === 'branch' ? record.name : null;
+    const stream_key = entityType === 'stream' ? record.stream_key : null;
+    const counts = { subjects: 0, coAdmins: 0, approvedNotes: 0, pendingNotes: 0, childBranches: 0 };
+
+    if (entityType === 'stream') {
+        const { count: brCount } = await supabase
+            .from('academic_branches').select('id', { count: 'exact', head: true }).eq('stream_id', id).eq('is_active', true);
+        counts.childBranches = brCount || 0;
+    }
+
+    let subjQ = supabase.from('college_subjects')
+        .select('id', { count: 'exact', head: true }).eq('college_id', college_id);
+    if (branch_key) subjQ = subjQ.eq('branch_id', branch_key);
+    else if (entityType === 'stream') subjQ = subjQ.eq('academic_stream_id', id);
+    const subjRes = await subjQ;
+    counts.subjects = subjRes.count || 0;
+
+    if (branch_key) {
+        const caRes = await supabase.from('co_admins')
+            .select('id', { count: 'exact', head: true })
+            .eq('college_id', college_id).eq('branch_id', branch_key);
+        counts.coAdmins = caRes.count || 0;
+    } else if (entityType === 'stream') {
+        const caRes = await supabase.from('co_admins')
+            .select('id', { count: 'exact', head: true })
+            .eq('academic_stream_id', id);
+        counts.coAdmins = caRes.count || 0;
+    }
+
+    for (const dbEntry of supabaseClients) {
+        for (const tbl of ['approved_notes', 'pending_notes']) {
+            let nQ = dbEntry.client.from(tbl)
+                .select('id', { count: 'exact', head: true }).eq('college', college_id);
+            if (stream_key) nQ = nQ.eq('stream', stream_key);
+            if (branch_key) {
+                const matchVals = branch_name && branch_name !== branch_key
+                    ? [branch_key, branch_name] : [branch_key];
+                nQ = nQ.in('branch', matchVals);
+            }
+            const nRes = await nQ;
+            if (nRes.error) {
+                return {
+                    status: 503,
+                    body: {
+                        error: 'Federated DB "' + dbEntry.id + '" (' + tbl + ') unreachable -- cannot safely determine dependencies.',
+                        db: dbEntry.id,
+                        detail: nRes.error.message
+                    }
+                };
+            }
+            if (tbl === 'approved_notes') counts.approvedNotes += (nRes.count || 0);
+            else counts.pendingNotes += (nRes.count || 0);
+        }
+    }
+
+    const total = counts.subjects + counts.coAdmins + counts.approvedNotes + counts.pendingNotes + counts.childBranches;
+    return {
+        status: 200,
+        body: { success: true, entity: record, dependencies: counts, total, canArchive: total === 0, canDelete: false }
+    };
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/academic/dependencies/:entityType/:id  -- Read-only dependency check
+// ---------------------------------------------------------------------------
+app.get('/api/academic/dependencies/:entityType/:id', requireSuperAdmin, async (req, res) => {
+    try {
+        const { entityType, id } = req.params;
+        const result = await computeAcademicDependencies(entityType, id);
+        return res.status(result.status).json(result.body);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
+// ---------------------------------------------------------------------------
+// GET /api/academic/validate?college=...&stream=...&branch=...
+// Verifies active college, stream, and branch status before accepting new
+// note uploads, approvals, subject additions, or Co-Admin assignments.
+// Legacy colleges with no normalized rows yet are allowed unless explicitly
+// archived (status !== 'active' or is_active === false).
+// ---------------------------------------------------------------------------
+async function validateActiveAcademicContext(collegeRef, streamRef, branchRef) {
+    if (!supabase) {
+        const err = new Error('Supabase not configured');
+        err.statusCode = 503;
+        throw err;
+    }
+    const cRef = cleanText(collegeRef || '', 120);
+    const sRef = cleanText(streamRef || '', 120);
+    const bRef = cleanText(branchRef || '', 120);
+    if (!cRef) return { valid: false, status: 400, reason: 'College is required.' };
+
+    const { data: colRows, error: colErr } = await supabase
+        .from('colleges')
+        .select('id, name, status');
+    if (colErr) throw colErr;
+
+    const cLower = cRef.toLowerCase();
+    const matchedCollege = (colRows || []).find(
+        c => (c.id && c.id.toLowerCase() === cLower) || (c.name && c.name.toLowerCase() === cLower)
+    );
+    if (matchedCollege && matchedCollege.status && matchedCollege.status !== 'active') {
+        return { valid: false, status: 409, reason: `College "${matchedCollege.name || matchedCollege.id}" is archived.` };
+    }
+
+    const collegeId = matchedCollege ? matchedCollege.id : cRef;
+    const [strRes, brRes] = await Promise.all([
+        supabase.from('academic_streams').select('id, college_id, stream_key, name, is_active').eq('college_id', collegeId),
+        supabase.from('academic_branches').select('id, college_id, stream_id, branch_key, name, is_active').eq('college_id', collegeId)
+    ]);
+    if (strRes.error) throw strRes.error;
+    if (brRes.error) throw brRes.error;
+
+    const streams = strRes.data || [];
+    const branches = brRes.data || [];
+
+    let matchedStream = null;
+    if (sRef && sRef.toLowerCase() !== 'unknown' && sRef.toLowerCase() !== 'general') {
+        const sLower = sRef.toLowerCase();
+        matchedStream = streams.find(
+            s => s.id === sRef || (s.stream_key && s.stream_key.toLowerCase() === sLower) || (s.name && s.name.toLowerCase() === sLower)
+        );
+        if (matchedStream && matchedStream.is_active === false) {
+            return { valid: false, status: 409, reason: `Stream "${matchedStream.name || matchedStream.stream_key}" is archived.` };
+        }
+        if (streams.length > 0 && !matchedStream) {
+            return { valid: false, status: 400, reason: `Stream "${sRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    let matchedBranch = null;
+    if (bRef && bRef.toLowerCase() !== 'unknown') {
+        const bLower = bRef.toLowerCase();
+        const branchCandidates = branches.filter(
+            b => b.id === bRef || (b.branch_key && b.branch_key.toLowerCase() === bLower) || (b.name && b.name.toLowerCase() === bLower)
+        );
+        matchedBranch = (matchedStream
+            ? branchCandidates.find(b => b.stream_id === matchedStream.id)
+            : null) || branchCandidates[0] || null;
+
+        if (matchedBranch && matchedBranch.is_active === false) {
+            return { valid: false, status: 409, reason: `Branch "${matchedBranch.name || matchedBranch.branch_key}" is archived.` };
+        }
+        if (matchedStream && matchedBranch && matchedBranch.stream_id !== matchedStream.id) {
+            return { valid: false, status: 400, reason: `Branch "${matchedBranch.name}" does not belong to stream "${matchedStream.name}".` };
+        }
+        if (branches.length > 0 && !matchedBranch) {
+            return { valid: false, status: 400, reason: `Branch "${bRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    return {
+        valid: true,
+        status: 200,
+        college: matchedCollege || null,
+        stream: matchedStream || null,
+        branch: matchedBranch || null
+    };
+}
+
+app.get('/api/academic/validate', async (req, res) => {
+    try {
+        const result = await validateActiveAcademicContext(
+            req.query.college || '',
+            req.query.stream || '',
+            req.query.branch || ''
+        );
+        if (!result.valid) {
+            return res.status(result.status || 400).json({ success: false, valid: false, error: result.reason });
+        }
+        res.json({ success: true, valid: true, college: result.college, stream: result.stream, branch: result.branch });
+    } catch (err) {
+        res.status(err.statusCode || 500).json({ success: false, valid: false, error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// Global Template CRUD -- Super Admin only, archive-only, transactional + audit
+// ---------------------------------------------------------------------------
+app.post('/api/academic/global-templates/streams', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const stream_key = cleanText((req.body && req.body.stream_key) || '', 40).toLowerCase();
+        const name = cleanText((req.body && req.body.name) || '', 80);
+        const icon = cleanText((req.body && req.body.icon) || '\u{1F393}', 12) || '\u{1F393}';
+        const sort_order = Number.isInteger(req.body && req.body.sort_order) ? req.body.sort_order : 0;
+
+        if (!isValidSlug(stream_key, 40)) return res.status(400).json({ error: 'Invalid stream_key slug.' });
+        if (!name) return res.status(400).json({ error: 'Stream template name is required.' });
+
+        const { data: rpcData, error } = await supabase.rpc('academic_create_global_stream_template_with_audit', {
+            p_stream_key: stream_key,
+            p_name: name,
+            p_icon: icon,
+            p_sort_order: sort_order,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        return sendTransactionalRpcResponse(res, rpcData, 'template', 201);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+app.patch('/api/academic/global-templates/streams/:id', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const expectedVersion = parseRequiredExpectedVersion(req, res);
+        if (expectedVersion === null) return;
+
+        let pName = null;
+        if (req.body && req.body.name !== undefined) {
+            pName = cleanText(req.body.name, 80);
+            if (!pName) return res.status(400).json({ error: 'Name cannot be empty.' });
+        }
+        const pIcon = (req.body && req.body.icon !== undefined) ? (cleanText(req.body.icon, 12) || '\u{1F393}') : null;
+        const pIsActive = (req.body && typeof req.body.is_active === 'boolean') ? req.body.is_active : null;
+        const pSortOrder = (req.body && Number.isInteger(req.body.sort_order)) ? req.body.sort_order : null;
+
+        const { data: rpcData, error } = await supabase.rpc('academic_update_global_stream_template_with_audit', {
+            p_id: id,
+            p_expected_version: expectedVersion,
+            p_name: pName,
+            p_icon: pIcon,
+            p_is_active: pIsActive,
+            p_sort_order: pSortOrder,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        return sendTransactionalRpcResponse(res, rpcData, 'template', 200);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+app.post('/api/academic/global-templates/branches', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const stream_template_id = String((req.body && req.body.stream_template_id) || '').trim();
+        const branch_key = cleanText((req.body && req.body.branch_key) || '', 40).toLowerCase();
+        const name = cleanText((req.body && req.body.name) || '', 80);
+        const icon = cleanText((req.body && req.body.icon) || '\u{1F4BB}', 12) || '\u{1F4BB}';
+        const sort_order = Number.isInteger(req.body && req.body.sort_order) ? req.body.sort_order : 0;
+
+        if (!stream_template_id) return res.status(400).json({ error: 'stream_template_id is required.' });
+        if (!isValidSlug(branch_key, 40)) return res.status(400).json({ error: 'Invalid branch_key slug.' });
+        if (!name) return res.status(400).json({ error: 'Branch template name is required.' });
+
+        const { data: rpcData, error } = await supabase.rpc('academic_create_global_branch_template_with_audit', {
+            p_stream_template_id: stream_template_id,
+            p_branch_key: branch_key,
+            p_name: name,
+            p_icon: icon,
+            p_sort_order: sort_order,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        return sendTransactionalRpcResponse(res, rpcData, 'template', 201);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+app.patch('/api/academic/global-templates/branches/:id', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const expectedVersion = parseRequiredExpectedVersion(req, res);
+        if (expectedVersion === null) return;
+
+        let pName = null;
+        if (req.body && req.body.name !== undefined) {
+            pName = cleanText(req.body.name, 80);
+            if (!pName) return res.status(400).json({ error: 'Name cannot be empty.' });
+        }
+        const pIcon = (req.body && req.body.icon !== undefined) ? (cleanText(req.body.icon, 12) || '\u{1F4BB}') : null;
+        const pIsActive = (req.body && typeof req.body.is_active === 'boolean') ? req.body.is_active : null;
+        const pSortOrder = (req.body && Number.isInteger(req.body.sort_order)) ? req.body.sort_order : null;
+
+        const { data: rpcData, error } = await supabase.rpc('academic_update_global_branch_template_with_audit', {
+            p_id: id,
+            p_expected_version: expectedVersion,
+            p_name: pName,
+            p_icon: pIcon,
+            p_is_active: pIsActive,
+            p_sort_order: pSortOrder,
+            p_actor_uid: req.superAdmin.uid,
+            p_actor_email: req.superAdmin.email || null,
+            p_request_id: getAcademicRequestId(req)
+        });
+        if (error) throw error;
+
+        return sendTransactionalRpcResponse(res, rpcData, 'template', 200);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+const DEFAULT_GLOBAL_BLUEPRINTS = [
+    {
+        stream_key: 'btech',
+        name: 'B.Tech',
+        icon: '🎓',
+        sort_order: 1,
+        branches: [
+            { branch_key: 'cse', name: 'Computer Science', icon: '💻', sort_order: 1 },
+            { branch_key: 'csbs', name: 'Computer Science & Business Systems', icon: '💼', sort_order: 2 },
+            { branch_key: 'ece', name: 'Electronics', icon: '⚡', sort_order: 3 },
+            { branch_key: 'ee', name: 'Electrical Engineering', icon: '🔌', sort_order: 4 },
+            { branch_key: 'me', name: 'Mechanical', icon: '⚙️', sort_order: 5 },
+            { branch_key: 'aiml', name: 'AI & Machine Learning', icon: '🧠', sort_order: 6 },
+            { branch_key: 'advanced-ai-ibm', name: 'ADVANCED AI-IBM', icon: '🤖', sort_order: 7 }
+        ]
+    },
+    {
+        stream_key: 'mtech',
+        name: 'M.Tech',
+        icon: '🔬',
+        sort_order: 2,
+        branches: [
+            { branch_key: 'cse', name: 'Computer Science', icon: '💻', sort_order: 1 },
+            { branch_key: 'vlsi', name: 'VLSI Design', icon: '🔌', sort_order: 2 }
+        ]
+    },
+    {
+        stream_key: 'mba',
+        name: 'MBA',
+        icon: '📊',
+        sort_order: 3,
+        branches: [
+            { branch_key: 'finance', name: 'Finance', icon: '💰', sort_order: 1 },
+            { branch_key: 'marketing', name: 'Marketing', icon: '📣', sort_order: 2 }
+        ]
+    }
+];
+
+async function ensureDefaultGlobalTemplatesSeeded(actorUid, actorEmail, requestId) {
+    const { data: existing, error: checkErr } = await supabase
+        .from('global_stream_templates')
+        .select('id')
+        .limit(1);
+    if (checkErr || (Array.isArray(existing) && existing.length > 0)) return;
+
+    for (const bp of DEFAULT_GLOBAL_BLUEPRINTS) {
+        const { data: sRes, error: sErr } = await supabase.rpc('academic_create_global_stream_template_with_audit', {
+            p_stream_key: bp.stream_key,
+            p_name: bp.name,
+            p_icon: bp.icon,
+            p_sort_order: bp.sort_order,
+            p_actor_uid: actorUid,
+            p_actor_email: actorEmail || null,
+            p_request_id: requestId
+        });
+        if (sErr) throw sErr;
+        const streamTemplateId = sRes && sRes.template && sRes.template.id;
+        if (!streamTemplateId) continue;
+
+        for (const br of bp.branches) {
+            const { error: bErr } = await supabase.rpc('academic_create_global_branch_template_with_audit', {
+                p_stream_template_id: streamTemplateId,
+                p_branch_key: br.branch_key,
+                p_name: br.name,
+                p_icon: br.icon,
+                p_sort_order: br.sort_order,
+                p_actor_uid: actorUid,
+                p_actor_email: actorEmail || null,
+                p_request_id: requestId
+            });
+            if (bErr) throw bErr;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/academic/copy-global-template
+//   Delegates to Postgres RPC copy_global_templates_to_college().
+//   The RPC is SECURITY DEFINER, holds a row-level lock, and enforces the
+//   copy-once guard atomically -- no JS-level race conditions.
+// ---------------------------------------------------------------------------
+app.post('/api/academic/copy-global-template', academicRateLimit, requireSuperAdmin, async (req, res) => {
+    try {
+        const college_id = cleanText((req.body && req.body.college_id) || '', 40).toLowerCase();
+        if (!isValidSlug(college_id, 40)) return res.status(400).json({ error: 'Invalid college_id.' });
+
+        await ensureDefaultGlobalTemplatesSeeded(
+            req.superAdmin.uid,
+            req.superAdmin.email || null,
+            getAcademicRequestId(req)
+        );
+
+        const { data: rpcResult, error: rpcErr } = await supabase.rpc(
+            'copy_global_templates_to_college',
+            { p_college_id: college_id, p_actor_uid: req.superAdmin.uid }
+        );
+        if (rpcErr) {
+            if (rpcErr.message && rpcErr.message.includes('already has')) {
+                return res.status(409).json({ error: rpcErr.message });
+            }
+            throw rpcErr;
+        }
+        res.json(rpcResult);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
+// ---------------------------------------------------------------------------
+// GET /api/academic/validate?college=...&stream=...&branch=...
+// Verifies active college, stream, and branch status before accepting new
+// note uploads, approvals, subject additions, or Co-Admin assignments.
+// Legacy colleges with no normalized rows yet are allowed unless explicitly
+// archived (status !== 'active' or is_active === false).
+// ---------------------------------------------------------------------------
+async function validateActiveAcademicContext(collegeRef, streamRef, branchRef) {
+    if (!supabase) {
+        const err = new Error('Supabase not configured');
+        err.statusCode = 503;
+        throw err;
+    }
+    const cRef = cleanText(collegeRef || '', 120);
+    const sRef = cleanText(streamRef || '', 120);
+    const bRef = cleanText(branchRef || '', 120);
+    if (!cRef) return { valid: false, status: 400, reason: 'College is required.' };
+
+    const { data: colRows, error: colErr } = await supabase
+        .from('colleges')
+        .select('id, name, status');
+    if (colErr) throw colErr;
+
+    const cLower = cRef.toLowerCase();
+    const matchedCollege = (colRows || []).find(
+        c => (c.id && c.id.toLowerCase() === cLower) || (c.name && c.name.toLowerCase() === cLower)
+    );
+    if (matchedCollege && matchedCollege.status && matchedCollege.status !== 'active') {
+        return { valid: false, status: 409, reason: `College "${matchedCollege.name || matchedCollege.id}" is archived.` };
+    }
+
+    const collegeId = matchedCollege ? matchedCollege.id : cRef;
+    const [strRes, brRes] = await Promise.all([
+        supabase.from('academic_streams').select('id, college_id, stream_key, name, is_active').eq('college_id', collegeId),
+        supabase.from('academic_branches').select('id, college_id, stream_id, branch_key, name, is_active').eq('college_id', collegeId)
+    ]);
+    if (strRes.error) throw strRes.error;
+    if (brRes.error) throw brRes.error;
+
+    const streams = strRes.data || [];
+    const branches = brRes.data || [];
+
+    let matchedStream = null;
+    if (sRef && sRef.toLowerCase() !== 'unknown' && sRef.toLowerCase() !== 'general') {
+        const sLower = sRef.toLowerCase();
+        matchedStream = streams.find(
+            s => s.id === sRef || (s.stream_key && s.stream_key.toLowerCase() === sLower) || (s.name && s.name.toLowerCase() === sLower)
+        );
+        if (matchedStream && matchedStream.is_active === false) {
+            return { valid: false, status: 409, reason: `Stream "${matchedStream.name || matchedStream.stream_key}" is archived.` };
+        }
+        if (streams.length > 0 && !matchedStream) {
+            return { valid: false, status: 400, reason: `Stream "${sRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    let matchedBranch = null;
+    if (bRef && bRef.toLowerCase() !== 'unknown') {
+        const bLower = bRef.toLowerCase();
+        const branchCandidates = branches.filter(
+            b => b.id === bRef || (b.branch_key && b.branch_key.toLowerCase() === bLower) || (b.name && b.name.toLowerCase() === bLower)
+        );
+        matchedBranch = (matchedStream
+            ? branchCandidates.find(b => b.stream_id === matchedStream.id)
+            : null) || branchCandidates[0] || null;
+
+        if (matchedBranch && matchedBranch.is_active === false) {
+            return { valid: false, status: 409, reason: `Branch "${matchedBranch.name || matchedBranch.branch_key}" is archived.` };
+        }
+        if (matchedStream && matchedBranch && matchedBranch.stream_id !== matchedStream.id) {
+            return { valid: false, status: 400, reason: `Branch "${matchedBranch.name}" does not belong to stream "${matchedStream.name}".` };
+        }
+        if (branches.length > 0 && !matchedBranch) {
+            return { valid: false, status: 400, reason: `Branch "${bRef}" does not exist for college "${collegeId}".` };
+        }
+    }
+
+    return {
+        valid: true,
+        status: 200,
+        college: matchedCollege || null,
+        stream: matchedStream || null,
+        branch: matchedBranch || null
+    };
+}
+
+app.get('/api/academic/validate', async (req, res) => {
+    try {
+        const result = await validateActiveAcademicContext(
+            req.query.college || '',
+            req.query.stream || '',
+            req.query.branch || ''
+        );
+        if (!result.valid) {
+            return res.status(result.status || 400).json({ success: false, valid: false, error: result.reason });
+        }
+        res.json({ success: true, valid: true, college: result.college, stream: result.stream, branch: result.branch });
+    } catch (err) {
+        res.status(err.statusCode || 500).json({ success: false, valid: false, error: err.message });
+    }
+});
+
+// ---------------------------------------------------------------------------
+// REMOVED in Phase 7:
+//   DELETE /api/academic/branches/:id  -> use PATCH { is_active: false }
+//   DELETE /api/academic/streams/:id   -> use PATCH { is_active: false }
+//   PUT    /api/academic/stream-branches -> replaced by direct stream_id FK
+// Archive via: PATCH /api/academic/streams/:id  { "is_active": false }
+//              PATCH /api/academic/branches/:id  { "is_active": false }
+// ---------------------------------------------------------------------------
+
+
+// ---------------------------------------------------------------------------
+// POST /api/users/track-activity -- Server-controlled XP & download stats
+//   Clients cannot write xp/downloads directly to Firestore (blocked by rules).
+//   Enforces:
+//     1. Fast IP pre-filter (academicRateLimit)
+//     2. Atomic, persistent, cross-instance Firestore-transaction per-UID rate
+//        limit (15 awards / 60s) and (uid, type, noteId) 60s deduplication
+//     3. Preserves existing public_profiles/{uid} avatar/photo/collegeId
+// ---------------------------------------------------------------------------
+const ACTIVITY_MAX_PER_MIN = 15;
+const ACTIVITY_DEDUP_MS = 60 * 1000;
+
+app.post('/api/users/track-activity', academicRateLimit, async (req, res) => {
+    try {
+        if (!firebaseAdminInitialized) {
+            return res.status(503).json({ error: 'Firebase Admin not configured.' });
+        }
+        const authHeader = req.headers.authorization || '';
+        if (!authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({ error: 'Missing Bearer authorization token.' });
+        }
+        const idToken = authHeader.slice(7).trim();
+        const decoded = await getAuth().verifyIdToken(idToken);
+        const uid = decoded.uid;
+
+        const type = req.body && req.body.type;
+        if (type !== 'download' && type !== 'view') {
+            return res.status(400).json({ error: "type must be 'download' or 'view'." });
+        }
+        const noteId = req.body && req.body.noteId ? String(req.body.noteId).trim() : null;
+        if (noteId && !/^[a-zA-Z0-9_.:-]{1,128}$/.test(noteId)) {
+            return res.status(400).json({ error: 'Invalid noteId.' });
+        }
+
+        const xpDelta = type === 'download' ? 5 : 1;
+        const db = getFirestore();
+        const userRef = db.collection('users').doc(uid);
+        const pubRef = db.collection('public_profiles').doc(uid);
+        const dedupRef = noteId
+            ? userRef.collection('activity_dedup').doc(`${type}_${noteId}`)
+            : null;
+        const now = Date.now();
+
+        const result = await db.runTransaction(async (tx) => {
+            const [userSnap, pubSnap, dedupSnap] = await Promise.all([
+                tx.get(userRef),
+                tx.get(pubRef),
+                dedupRef ? tx.get(dedupRef) : Promise.resolve(null)
+            ]);
+
+            // 1. Atomic cross-instance deduplication check
+            if (dedupSnap && dedupSnap.exists) {
+                const lastTs = Number(dedupSnap.data()?.ts || 0);
+                if (now - lastTs < ACTIVITY_DEDUP_MS) {
+                    return { deduplicated: true, xp_awarded: 0 };
+                }
+            }
+
+            // 2. Atomic cross-instance per-UID rate limit check
+            const cur = userSnap.exists ? userSnap.data() : {};
+            const win = cur.activityWindow || {};
+            const winStart = Number(win.windowStart || 0);
+            const inSameWindow = (now - winStart) < 60 * 1000;
+            const nextWinCount = inSameWindow ? (Number(win.count || 0) + 1) : 1;
+            const nextWinStart = inSameWindow ? winStart : now;
+            if (nextWinCount > ACTIVITY_MAX_PER_MIN) {
+                const rateErr = new Error('Activity rate limit exceeded. Please slow down.');
+                rateErr.statusCode = 429;
+                throw rateErr;
+            }
+
+            const curPub = pubSnap.exists ? pubSnap.data() : {};
+            const nextXp = (Number(cur.xp) || 0) + xpDelta;
+            const nextDownloads = (Number(cur.downloads) || 0) + (type === 'download' ? 1 : 0);
+            const nextViewsAct = (Number(cur.views_activity) || 0) + (type === 'view' ? 1 : 0);
+            const nowIso = new Date(now).toISOString();
+
+            const userUpdates = {
+                xp: nextXp,
+                activityWindow: { windowStart: nextWinStart, count: nextWinCount },
+                updatedAt: nowIso
+            };
+            if (type === 'download') userUpdates.downloads = nextDownloads;
+            if (type === 'view') userUpdates.views_activity = nextViewsAct;
+
+            tx.set(userRef, userUpdates, { merge: true });
+            if (dedupRef) {
+                tx.set(dedupRef, {
+                    ts: now,
+                    type,
+                    noteId,
+                    expiresAt: new Date(now + 24 * 60 * 60 * 1000)
+                });
+            }
+
+            // Approved public fields only; preserve existing avatar/photo/collegeId
+            const safeAvatar = cur.avatar || cur.photo || curPub.avatar || null;
+            const safePhoto = cur.photo || cur.avatar || curPub.photo || null;
+            const pubPayload = {
+                name: cur.name || curPub.name || decoded.name || 'Student',
+                xp: nextXp,
+                updatedAt: nowIso
+            };
+            if (safeAvatar) pubPayload.avatar = safeAvatar;
+            if (safePhoto) pubPayload.photo = safePhoto;
+            if (cur.collegeId || curPub.collegeId) pubPayload.collegeId = cur.collegeId || curPub.collegeId;
+
+            tx.set(pubRef, pubPayload, { merge: true });
+
+            return { xp: nextXp, downloads: nextDownloads, views_activity: nextViewsAct, xp_awarded: xpDelta };
+        });
+
+        // Opportunistic bounded cleanup of expired activity_dedup docs (non-fatal)
+        if (!result.deduplicated) {
+            try {
+                const expiredSnap = await userRef.collection('activity_dedup')
+                    .where('ts', '<', now - ACTIVITY_DEDUP_MS)
+                    .limit(10)
+                    .get();
+                if (expiredSnap && !expiredSnap.empty) {
+                    const batch = db.batch();
+                    expiredSnap.docs.forEach(d => batch.delete(d.ref));
+                    await batch.commit();
+                }
+            } catch (_) { /* non-fatal lazy cleanup */ }
+        }
+
+        res.json({ success: true, ...result });
+    } catch (err) {
+        if (err && err.statusCode === 429) {
+            return res.status(429).json({ error: err.message });
+        }
+        console.error('track-activity error:', err.message);
+        res.status(401).json({ error: 'Invalid authorization token or activity update failed.' });
+    }
+});
+
 // Serve Static Files (The Frontend)
 app.use(express.static(path.join(__dirname, '../'), { extensions: ['html'] }));
 
@@ -1548,7 +3126,7 @@ app.post('/api/save-paper', (req, res) => {
     try {
         const { subjectId, subjectName, examType, content } = req.body;
         const data = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
-        
+
         // Add new paper
         console.log(`📝 Saving paper to cache: ${subjectName} (${examType})`);
         data.push({
@@ -1559,10 +3137,10 @@ app.post('/api/save-paper', (req, res) => {
             content,
             createdAt: new Date().toISOString()
         });
-        
+
         // Keep only last 100 papers or so to avoid huge files
         if (data.length > 200) data.shift();
-        
+
         fs.writeFileSync(CACHE_FILE, JSON.stringify(data, null, 2));
         res.json({ success: true, message: "Paper saved to local cache" });
     } catch (e) {
@@ -1576,13 +3154,13 @@ app.get('/api/get-random-paper', (req, res) => {
     try {
         const { subjectId, examType } = req.query;
         const data = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
-        
+
         const matches = data.filter(p => p.subjectId === subjectId && p.examType === examType);
-        
+
         if (matches.length === 0) {
             return res.status(404).json({ error: "No cached papers found for this subject/type" });
         }
-        
+
         const randomPaper = matches[Math.floor(Math.random() * matches.length)];
         res.json({ success: true, paper: randomPaper.content });
     } catch (e) {

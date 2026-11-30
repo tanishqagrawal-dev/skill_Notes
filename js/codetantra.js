@@ -749,6 +749,7 @@ window.showCodeTantraUpgradeModal = function () {
         }
         .ct-up-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0, 136, 255, 0.4); }
         .ct-up-btn:active { transform: translateY(0); }
+        .ct-up-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
         
         /* Checkout View */
         #ct-up-checkout-view { display: none; flex-direction: column; }
@@ -778,7 +779,13 @@ window.showCodeTantraUpgradeModal = function () {
             cursor: pointer; transition: all 0.2s;
         }
         .ct-up-coupon-btn:hover { background: rgba(0, 242, 255, 0.2); }
+        .ct-up-coupon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .ct-up-feedback { font-size: 0.8rem; min-height: 1.2rem; margin-top: 0.5rem; }
+        .ct-up-checkout-error {
+            display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 10px;
+            background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35);
+            color: #fca5a5; font-size: 0.85rem; line-height: 1.4;
+        }
         
         .ct-up-back {
             display: inline-flex; align-items: center; gap: 0.5rem;
@@ -864,6 +871,8 @@ window.showCodeTantraUpgradeModal = function () {
                     <div class="ct-up-feedback" id="ct-coupon-feedback"></div>
                 </div>
                 
+                <div class="ct-up-checkout-error" id="ct-checkout-error" role="alert"></div>
+                
                 <button class="ct-up-btn" id="ct-pay-securely-btn" style="display:flex; justify-content:center; align-items:center; gap:0.5rem;">
                     <i class="fa-solid fa-lock"></i> Pay Securely
                 </button>
@@ -915,6 +924,22 @@ window.showCodeTantraUpgradeModal = function () {
         document.getElementById('ct-disp-sub').innerText = currentDuration === '1mo' ? `Billed ₹${p} for 1 month` : `Billed ₹${p} for 6 months`;
     };
 
+    let isCheckoutInProgress = false;
+
+    const setCheckoutError = (msg) => {
+        const el = document.getElementById('ct-checkout-error');
+        if (!el) return;
+        if (msg) {
+            el.innerText = msg;
+            el.style.display = 'block';
+        } else {
+            el.innerText = '';
+            el.style.display = 'none';
+        }
+    };
+
+    const clearCheckoutError = () => setCheckoutError('');
+
     const updateSummary = () => {
         const p = prices[currentDuration];
         document.getElementById('ct-sum-dur').innerText = currentDuration === '1mo' ? '1 Month' : '6 Months';
@@ -922,7 +947,7 @@ window.showCodeTantraUpgradeModal = function () {
         let finalPrice = p;
         if (activeCoupon && activeDiscount > 0) {
             const discAmt = Math.round(p * activeDiscount / 100);
-            finalPrice = p - discAmt;
+            finalPrice = Math.max(0, p - discAmt);
             document.getElementById('ct-discount-row').style.display = 'flex';
             document.getElementById('ct-sum-disc').innerText = `-₹${discAmt} (${activeDiscount}% off)`;
         } else {
@@ -930,10 +955,54 @@ window.showCodeTantraUpgradeModal = function () {
         }
 
         document.getElementById('ct-sum-total').innerText = `₹${finalPrice}`;
-        document.getElementById('ct-pay-securely-btn').innerHTML = `<i class="fa-solid fa-lock"></i> Pay ₹${finalPrice} Securely`;
+        if (!isCheckoutInProgress) {
+            document.getElementById('ct-pay-securely-btn').innerHTML = finalPrice === 0
+                ? '<i class="fa-solid fa-bolt"></i> Activate Free (₹0)'
+                : `<i class="fa-solid fa-lock"></i> Pay ₹${finalPrice} Securely`;
+        }
     };
 
-    document.getElementById('ct-close-btn').onclick = () => overlay.remove();
+    const setCheckoutBusy = (busy, labelHtml) => {
+        isCheckoutInProgress = busy;
+        const payBtn = document.getElementById('ct-pay-securely-btn');
+        const couponBtn = document.getElementById('ct-coupon-apply');
+        const couponInput = document.getElementById('ct-coupon-input');
+        if (payBtn) {
+            payBtn.disabled = busy;
+            if (busy && labelHtml) payBtn.innerHTML = labelHtml;
+        }
+        if (couponBtn) couponBtn.disabled = busy;
+        if (couponInput) couponInput.disabled = busy;
+        if (!busy) updateSummary();
+    };
+
+    const getAuthHeaders = async () => {
+        const currentUser = window.auth && window.auth.currentUser;
+        if (!currentUser || typeof currentUser.getIdToken !== 'function') {
+            throw new Error('Please sign in again to continue.');
+        }
+        const idToken = await currentUser.getIdToken();
+        if (!idToken) {
+            throw new Error('Authentication token unavailable. Please sign in again.');
+        }
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`
+        };
+    };
+
+    const parseJsonSafe = async (res) => {
+        try {
+            return await res.json();
+        } catch (_) {
+            return {};
+        }
+    };
+
+    document.getElementById('ct-close-btn').onclick = () => {
+        if (isCheckoutInProgress) return;
+        overlay.remove();
+    };
 
     const ensureConfetti = (cb) => {
         if (window.confetti) return cb();
@@ -966,7 +1035,7 @@ window.showCodeTantraUpgradeModal = function () {
 
     // Clicking outside closes modal
     overlay.onclick = (e) => {
-        if (e.target === overlay) overlay.remove();
+        if (e.target === overlay && !isCheckoutInProgress) overlay.remove();
     };
 
     document.getElementById('ct-dur-1mo').onclick = (e) => {
@@ -984,12 +1053,15 @@ window.showCodeTantraUpgradeModal = function () {
     };
 
     document.getElementById('ct-upgrade-now-btn').onclick = () => {
+        clearCheckoutError();
         document.getElementById('ct-up-plan-view').style.display = 'none';
         document.getElementById('ct-up-checkout-view').style.display = 'flex';
         updateSummary();
     };
 
     document.getElementById('ct-back-to-plan').onclick = () => {
+        if (isCheckoutInProgress) return;
+        clearCheckoutError();
         document.getElementById('ct-up-checkout-view').style.display = 'none';
         document.getElementById('ct-up-plan-view').style.display = 'flex';
         activeCoupon = null; activeDiscount = 0;
@@ -998,121 +1070,223 @@ window.showCodeTantraUpgradeModal = function () {
     };
 
     document.getElementById('ct-coupon-apply').onclick = async () => {
+        if (isCheckoutInProgress) return;
+        clearCheckoutError();
+
         const inp = document.getElementById('ct-coupon-input').value.trim().toUpperCase();
         const fb = document.getElementById('ct-coupon-feedback');
-        if (!inp) { fb.innerText = 'Enter a code'; fb.style.color = '#f87171'; return; }
+        if (!inp) {
+            activeCoupon = null; activeDiscount = 0;
+            fb.innerText = 'Enter a coupon code'; fb.style.color = '#f87171';
+            updateSummary();
+            return;
+        }
+        if (!/^[A-Z0-9_-]{2,30}$/.test(inp)) {
+            activeCoupon = null; activeDiscount = 0;
+            fb.innerText = '❌ Invalid coupon format'; fb.style.color = '#f87171';
+            updateSummary();
+            return;
+        }
 
         const btn = document.getElementById('ct-coupon-apply');
         btn.innerText = '...'; btn.disabled = true;
 
         try {
             const { supabase } = window.supabase ? window : await import('./supabase-config.js');
-            const { data } = await supabase.from('pricing_config').select('coupons').eq('id', 1).single();
+            const { data, error } = await supabase.from('pricing_config').select('coupons').eq('id', 1).single();
+            if (error) throw error;
             if (data && data.coupons && data.coupons[inp] !== undefined) {
-                let cv = data.coupons[inp];
-                activeDiscount = typeof cv === 'object' ? cv.discount : cv;
-                activeCoupon = inp;
-                fb.innerText = `✅ "${inp}" applied! ${activeDiscount}% off`; fb.style.color = '#10b981';
-                updateSummary();
-                fireCouponConfetti();
+                const cv = data.coupons[inp];
+                const isObj = cv && typeof cv === 'object';
+                if (isObj && (cv.active === false || (cv.maxUses && (cv.uses || 0) >= cv.maxUses))) {
+                    activeCoupon = null; activeDiscount = 0;
+                    fb.innerText = '❌ Coupon usage limit reached'; fb.style.color = '#f87171';
+                    updateSummary();
+                } else {
+                    const rawDiscount = isObj ? cv.discount : cv;
+                    const parsedDiscount = Math.min(100, Math.max(0, Number(rawDiscount) || 0));
+                    if (parsedDiscount <= 0) {
+                        activeCoupon = null; activeDiscount = 0;
+                        fb.innerText = '❌ Invalid coupon discount'; fb.style.color = '#f87171';
+                        updateSummary();
+                    } else {
+                        activeDiscount = parsedDiscount;
+                        activeCoupon = inp;
+                        fb.innerText = `✅ "${inp}" applied! ${activeDiscount}% off`; fb.style.color = '#10b981';
+                        updateSummary();
+                        fireCouponConfetti();
+                    }
+                }
             } else {
                 activeCoupon = null; activeDiscount = 0;
                 fb.innerText = '❌ Invalid coupon code'; fb.style.color = '#f87171';
                 updateSummary();
             }
         } catch (err) {
-            fb.innerText = '❌ Verification failed'; fb.style.color = '#f87171';
+            fb.innerText = '❌ Could not verify coupon. Try again.'; fb.style.color = '#f87171';
+        } finally {
+            btn.innerText = 'Apply';
+            if (!isCheckoutInProgress) btn.disabled = false;
         }
-        btn.innerText = 'Apply'; btn.disabled = false;
     };
 
-    document.getElementById('ct-pay-securely-btn').onclick = async () => {
-        const uid = window.auth.currentUser.uid;
-        const email = window.auth.currentUser.email || '';
-        const planId = currentDuration === '1mo' ? 'codetantra_1mo' : 'codetantra_6mo';
+    const PENDING_VERIFY_KEY = 'ct_pending_verify';
+    let isVerifyingPayment = false;
 
-        const btn = document.getElementById('ct-pay-securely-btn');
-        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
-        btn.disabled = true;
+    const showSuccessView = () => {
+        isCheckoutInProgress = false;
+        isVerifyingPayment = false;
+        try { sessionStorage.removeItem(PENDING_VERIFY_KEY); } catch (_) {}
+        clearCheckoutError();
+        document.getElementById('ct-up-checkout-view').style.display = 'none';
+        document.getElementById('ct-up-plan-view').style.display = 'none';
+        document.getElementById('ct-up-success-view').style.display = 'flex';
+        document.getElementById('ct-close-btn').style.display = 'none'; // hide close button
+        fireSuccessConfetti();
+        document.getElementById('ct-success-continue-btn').onclick = () => window.location.reload();
+    };
+
+    const verifyPaymentWithTimeout = async (payload, timeoutMs = 20000) => {
+        isVerifyingPayment = true;
+        setCheckoutBusy(true, '<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying payment...');
+        try { sessionStorage.setItem(PENDING_VERIFY_KEY, JSON.stringify(payload)); } catch (_) {}
+
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+            const verifyHeaders = await getAuthHeaders();
+            const vr = await fetch(apiUrl + '/api/verify-payment', {
+                method: 'POST',
+                headers: verifyHeaders,
+                body: JSON.stringify(payload),
+                signal: controller ? controller.signal : undefined
+            });
+            const vd = await parseJsonSafe(vr);
+            if (vr.ok && vd.success) {
+                showSuccessView();
+                return;
+            }
+            if (vr.status === 400 || vr.status === 403 || vr.status === 409) {
+                try { sessionStorage.removeItem(PENDING_VERIFY_KEY); } catch (_) {}
+            }
+            isVerifyingPayment = false;
+            setCheckoutBusy(false);
+            setCheckoutError(vd.error || 'Payment verification failed. Do not pay again; please refresh or contact support.');
+        } catch (e) {
+            isVerifyingPayment = false;
+            setCheckoutBusy(false);
+            if (e && e.name === 'AbortError') {
+                setCheckoutError('Verification timed out. Do not pay again — refresh the page or click Pay to retry verification.');
+            } else {
+                setCheckoutError('Network error verifying payment. Do not pay again — please refresh or try again.');
+            }
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    };
+
+    // Resume pending verification if page was refreshed mid-verification
+    try {
+        const savedRaw = sessionStorage.getItem(PENDING_VERIFY_KEY);
+        if (savedRaw) {
+            const savedPayload = JSON.parse(savedRaw);
+            if (savedPayload && savedPayload.razorpay_payment_id && savedPayload.razorpay_order_id && savedPayload.razorpay_signature) {
+                document.getElementById('ct-up-plan-view').style.display = 'none';
+                document.getElementById('ct-up-checkout-view').style.display = 'flex';
+                verifyPaymentWithTimeout(savedPayload);
+            }
+        }
+    } catch (_) {}
+
+    document.getElementById('ct-pay-securely-btn').onclick = async () => {
+        if (isCheckoutInProgress || isVerifyingPayment) return;
+        clearCheckoutError();
+        setCheckoutBusy(true, '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...');
 
         try {
-            // First check if Razorpay is loaded
-            if (typeof Razorpay === 'undefined') {
-                throw new Error("Payment gateway is still loading. Please try again in a few seconds.");
-            }
+            // If a prior payment verification is pending recovery, resume it instead of creating a new order
+            try {
+                const pendingRaw = sessionStorage.getItem(PENDING_VERIFY_KEY);
+                if (pendingRaw) {
+                    const pendingPayload = JSON.parse(pendingRaw);
+                    if (pendingPayload && pendingPayload.razorpay_payment_id && pendingPayload.razorpay_order_id && pendingPayload.razorpay_signature) {
+                        await verifyPaymentWithTimeout(pendingPayload);
+                        return;
+                    }
+                }
+            } catch (_) {}
+
+            const headers = await getAuthHeaders();
+            const uid = window.auth.currentUser.uid;
+            const email = window.auth.currentUser.email || '';
+            const planId = currentDuration === '1mo' ? 'codetantra_1mo' : 'codetantra_6mo';
+            const normalizedCoupon = activeCoupon ? activeCoupon.trim().toUpperCase() : null;
 
             const res = await fetch(apiUrl + '/api/create-order', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ planId, uid, couponCode: activeCoupon || null })
+                headers,
+                body: JSON.stringify({ planId, uid, couponCode: normalizedCoupon })
             });
-            const data = await res.json();
-            if (!data.success) throw new Error(data.error || 'Failed to create order');
+            const data = await parseJsonSafe(res);
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || `Failed to create order (${res.status})`);
+            }
 
-            const showSuccessView = () => {
-                document.getElementById('ct-up-checkout-view').style.display = 'none';
-                document.getElementById('ct-up-plan-view').style.display = 'none';
-                document.getElementById('ct-up-success-view').style.display = 'flex';
-                document.getElementById('ct-close-btn').style.display = 'none'; // hide close button
-                fireSuccessConfetti();
-                document.getElementById('ct-success-continue-btn').onclick = () => window.location.reload();
-            };
-
-            if (data.zeroAmount) {
+            if (data.freeActivated || data.zeroAmount) {
                 showSuccessView();
                 return;
             }
 
+            if (typeof Razorpay === 'undefined') {
+                throw new Error('Payment gateway is still loading or unavailable. Please try again in a few seconds.');
+            }
+            if (!data.order || !data.order.id || !data.keyId) {
+                throw new Error('Invalid order response from server. Please try again.');
+            }
+
+            let paymentHandled = false;
             const options = {
                 key: data.keyId,
                 amount: data.order.amount,
-                currency: "INR",
-                name: "SKiL MATRiX Notes",
+                currency: 'INR',
+                name: 'SKiL MATRiX Notes',
                 description: `CodeTantra Hub — ${currentDuration === '1mo' ? '1 Month' : '6 Months'}`,
                 order_id: data.order.id,
                 handler: async function (response) {
-                    try {
-                        const vr = await fetch(apiUrl + '/api/verify-payment', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                razorpay_order_id: response.razorpay_order_id,
-                                razorpay_payment_id: response.razorpay_payment_id,
-                                razorpay_signature: response.razorpay_signature,
-                                planId,
-                                uid,
-                                couponCode: activeCoupon || null
-                            })
-                        });
-                        const vd = await vr.json();
-                        if (vd.success) {
-                            showSuccessView();
-                        } else {
-                            alert("Verification failed. Contact support.");
-                        }
-                    } catch (e) { alert("Verification error."); }
+                    if (paymentHandled || isVerifyingPayment) return;
+                    paymentHandled = true;
+                    await verifyPaymentWithTimeout({
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature,
+                        planId,
+                        uid,
+                        couponCode: normalizedCoupon
+                    });
                 },
                 prefill: { email },
-                theme: { color: "#00f2ff" },
+                theme: { color: '#00f2ff' },
                 modal: {
                     ondismiss: function () {
-                        updateSummary();
-                        btn.disabled = false;
+                        if (isVerifyingPayment || paymentHandled) return;
+                        setCheckoutBusy(false);
+                        setCheckoutError('Payment cancelled. You can try again whenever ready.');
                     }
                 }
             };
             const rzp = new Razorpay(options);
             rzp.on('payment.failed', function (response) {
-                alert("Payment failed: " + response.error.description);
-                updateSummary();
-                btn.disabled = false;
+                if (isVerifyingPayment || paymentHandled) return;
+                const desc = (response && response.error && (response.error.description || response.error.reason)) || 'Payment failed. Please try again.';
+                setCheckoutBusy(false);
+                setCheckoutError('Payment failed: ' + desc);
             });
             rzp.open();
 
         } catch (err) {
-            alert(err.message || 'Error initializing checkout');
-            updateSummary();
-            btn.disabled = false;
+            isVerifyingPayment = false;
+            setCheckoutBusy(false);
+            setCheckoutError(err.message || 'Error initializing checkout. Please try again.');
         }
     };
 };

@@ -91,3 +91,162 @@ ALTER PUBLICATION supabase_realtime ADD TABLE student_reviews;
 -- ALTER TABLE co_admins ADD COLUMN IF NOT EXISTS branch_id TEXT;
 -- ALTER TABLE co_admins ADD COLUMN IF NOT EXISTS branch_name TEXT;
 
+-- ============================================================================
+-- 6. CANONICAL COLLEGES & NORMALIZED ACADEMIC TAXONOMY
+-- ============================================================================
+
+-- Canonical colleges table (Supabase is source of truth; Firestore is projection)
+CREATE TABLE IF NOT EXISTS colleges (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  logo TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE colleges ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active';
+ALTER TABLE colleges ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+ALTER TABLE colleges ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+-- Normalized Streams per College
+CREATE TABLE IF NOT EXISTS academic_streams (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  college_id TEXT NOT NULL REFERENCES colleges(id) ON DELETE RESTRICT,
+  stream_key TEXT NOT NULL,
+  name TEXT NOT NULL,
+  icon TEXT NOT NULL DEFAULT '🎓',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (college_id, stream_key)
+);
+
+-- Normalized Branches per College
+CREATE TABLE IF NOT EXISTS academic_branches (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  college_id TEXT NOT NULL REFERENCES colleges(id) ON DELETE RESTRICT,
+  branch_key TEXT NOT NULL,
+  name TEXT NOT NULL,
+  icon TEXT NOT NULL DEFAULT '💻',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (college_id, branch_key)
+);
+
+-- Context-aware Stream <-> Branch mapping per College
+CREATE TABLE IF NOT EXISTS stream_branches (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  college_id TEXT NOT NULL REFERENCES colleges(id) ON DELETE RESTRICT,
+  stream_id UUID NOT NULL REFERENCES academic_streams(id) ON DELETE RESTRICT,
+  branch_id UUID NOT NULL REFERENCES academic_branches(id) ON DELETE RESTRICT,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (college_id, stream_id, branch_id)
+);
+
+-- Copy-only Global Templates (isolated from active college configs; never silent fallback)
+CREATE TABLE IF NOT EXISTS global_stream_templates (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  stream_key TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  icon TEXT NOT NULL DEFAULT '🎓',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS global_branch_templates (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  branch_key TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  icon TEXT NOT NULL DEFAULT '💻',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS global_stream_branch_templates (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  stream_template_id UUID NOT NULL REFERENCES global_stream_templates(id) ON DELETE CASCADE,
+  branch_template_id UUID NOT NULL REFERENCES global_branch_templates(id) ON DELETE CASCADE,
+  UNIQUE (stream_template_id, branch_template_id)
+);
+
+-- Audit Log for all Super Admin academic mutations
+CREATE TABLE IF NOT EXISTS academic_audit_logs (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  actor_uid TEXT NOT NULL,
+  actor_email TEXT,
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  college_id TEXT,
+  payload JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Context-aware Subjects: add stream_key so B.Tech CSE and M.Tech CSE never collide
+ALTER TABLE college_subjects ADD COLUMN IF NOT EXISTS stream_key TEXT;
+CREATE INDEX IF NOT EXISTS idx_college_subjects_context
+  ON college_subjects (college_id, stream_key, branch_id, semester);
+
+-- Indexes for fast academic lookups
+CREATE INDEX IF NOT EXISTS idx_academic_streams_college ON academic_streams (college_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_academic_branches_college ON academic_branches (college_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_stream_branches_lookup ON stream_branches (college_id, stream_id, is_active);
+
+-- Row Level Security: Public READ only; all writes go through authenticated backend (service_role)
+ALTER TABLE colleges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE academic_streams ENABLE ROW LEVEL SECURITY;
+ALTER TABLE academic_branches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE stream_branches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE global_stream_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE global_branch_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE global_stream_branch_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE academic_audit_logs ENABLE ROW LEVEL SECURITY;
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'colleges' AND policyname = 'Public read colleges') THEN
+    CREATE POLICY "Public read colleges" ON colleges FOR SELECT USING (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'academic_streams' AND policyname = 'Public read academic_streams') THEN
+    CREATE POLICY "Public read academic_streams" ON academic_streams FOR SELECT USING (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'academic_branches' AND policyname = 'Public read academic_branches') THEN
+    CREATE POLICY "Public read academic_branches" ON academic_branches FOR SELECT USING (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'stream_branches' AND policyname = 'Public read stream_branches') THEN
+    CREATE POLICY "Public read stream_branches" ON stream_branches FOR SELECT USING (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'global_stream_templates' AND policyname = 'Public read global_stream_templates') THEN
+    CREATE POLICY "Public read global_stream_templates" ON global_stream_templates FOR SELECT USING (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'global_branch_templates' AND policyname = 'Public read global_branch_templates') THEN
+    CREATE POLICY "Public read global_branch_templates" ON global_branch_templates FOR SELECT USING (true);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'global_stream_branch_templates' AND policyname = 'Public read global_stream_branch_templates') THEN
+    CREATE POLICY "Public read global_stream_branch_templates" ON global_stream_branch_templates FOR SELECT USING (true);
+  END IF;
+END $$;
+
+-- Enable Realtime for global client sync
+DO $$ BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE colleges;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE academic_streams;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE academic_branches;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE stream_branches;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+

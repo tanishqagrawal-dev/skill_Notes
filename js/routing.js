@@ -7,14 +7,12 @@
 // Known mapping of college IDs to preferred clean slugs
 const COLLEGE_SLUG_MAP = {
     'medicaps': 'medicaps-university',
-    'lnct': 'lnct-college-bhopal',
     'cdgi': 'cdgi-university',
     'ips': 'ips-academy'
 };
 
 const COLLEGE_NAMES = {
     'medicaps': 'Medicaps University',
-    'lnct': 'LNCT COLLEGE BHOPAL',
     'cdgi': 'CDGI University',
     'ips': 'IPS Academy'
 };
@@ -157,6 +155,7 @@ export const RoutingSystem = {
         const searchParams = new URLSearchParams(window.location.search);
 
         let detectedCollege = null;
+        let detectedStream = null;
         let detectedSubject = null;
         let detectedBranch = null;
         let detectedYear = null;
@@ -207,7 +206,14 @@ export const RoutingSystem = {
                 p !== 'notes'
             );
 
-            if (hashParts.length > 0) {
+            if (hashParts.length >= 6) {
+                detectedCollege = hashParts[0] || null;
+                detectedStream = hashParts[1] || null;
+                detectedBranch = hashParts[2] || null;
+                detectedYear = hashParts[3] || null;
+                detectedSemester = hashParts[4] || null;
+                detectedSubject = hashParts[5] || null;
+            } else if (hashParts.length > 0) {
                 detectedCollege = hashParts[0] || null;
                 detectedBranch = hashParts[1] || null;
                 detectedYear = hashParts[2] || null;
@@ -219,6 +225,7 @@ export const RoutingSystem = {
         // 3. Parse Query Params as final fallback
         return {
             college: detectedCollege || searchParams.get('college') || null,
+            stream: detectedStream || searchParams.get('stream') || null,
             branch: detectedBranch || searchParams.get('branch') || null,
             year: detectedYear || searchParams.get('year') || null,
             semester: detectedSemester || searchParams.get('sem') || null,
@@ -372,7 +379,9 @@ export const RoutingSystem = {
                 metaTitle = `${state.branch.name} | ${state.college?.name || 'College'}`;
                 metaDesc = `Study notes & resources for ${state.branch.name}.`;
             }
-            document.title = metaTitle;
+            if (typeof document !== 'undefined') {
+                document.title = metaTitle;
+            }
             this.updateMetaTags(metaTitle, metaDesc, targetPath);
 
             if (typeof window.trackSPAView === 'function') {
@@ -386,7 +395,7 @@ export const RoutingSystem = {
      * Handles both full 5-level routes, clean 3-level (/college/branch/subject), and legacy 2-level Clean URLs.
      */
     applyFiltersToUI(GlobalData, stateApplier) {
-        const route = this.parseURLFilters();
+        let route = this.parseURLFilters();
         if (!route.college) return null;
 
         const colleges = (GlobalData && GlobalData.colleges) ? GlobalData.colleges : [];
@@ -406,10 +415,17 @@ export const RoutingSystem = {
             initTitle = `${formattedBr} | ${college.name}`;
             initDesc = `Study notes & resources for ${formattedBr}.`;
         }
-        document.title = initTitle;
+        if (typeof document !== 'undefined') {
+            document.title = initTitle;
+        }
         this.updateMetaTags(initTitle, initDesc, window.location.pathname);
 
         stateApplier('college', { id: college.id, name: college.name });
+
+        if (route.stream && GlobalData.getStreamsForCollege) {
+            const stream = GlobalData.getStreamsForCollege(college.id).find(s => s.id === route.stream);
+            if (stream) stateApplier('stream', { id: stream.id, name: stream.name });
+        }
 
         // If route has branch AND subject: e.g. /medicaps-university/csbs/software-engineering
         if (route.branch && route.subject) {
@@ -485,7 +501,10 @@ export const RoutingSystem = {
             }
         }
 
-        return "STREAM_STEP";
+        if (GlobalData.getStreamsForCollege && GlobalData.getStreamsForCollege(college.id).length > 0) {
+            return "STREAM_STEP";
+        }
+        return "BRANCH_STEP";
     },
 
     /**
@@ -560,8 +579,6 @@ export const RoutingSystem = {
             const normCol = this.slugify(colSlug);
             if (normCol === 'mu' || normCol === 'medicaps' || normCol === 'medicaps-university') {
                 college = 'medicaps';
-            } else if (normCol === 'lnct' || normCol === 'lnct-college-bhopal') {
-                college = 'lnct';
             } else if (normCol === 'cdgi' || normCol === 'cdgi-university') {
                 college = 'cdgi';
             } else if (normCol === 'ips' || normCol === 'ips-academy') {

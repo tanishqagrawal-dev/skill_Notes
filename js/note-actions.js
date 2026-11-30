@@ -717,12 +717,18 @@ window.updateNoteStat = async function (noteId, type) {
                 await updateDoc(noteRef, { [type + (type.endsWith('s') ? '' : 's')]: increment(1) });
             }
 
-            if (user.id) {
-                const userRef = doc(db, "users", user.id);
-                const updates = { xp: increment(type === 'download' ? 5 : 1) };
-                if (type === 'download') updates.downloads = increment(1);
-                if (type === 'view') updates.views_activity = increment(1);
-                await updateDoc(userRef, updates).catch(() => { });
+            if (user.id && auth?.currentUser) {
+                try {
+                    const token = await auth.currentUser.getIdToken();
+                    await fetch('/api/users/track-activity', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ type: type === 'download' ? 'download' : 'view', noteId })
+                    });
+                } catch { /* non-blocking stats sync */ }
             }
         } // Restore missing brace
 
