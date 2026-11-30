@@ -88,9 +88,7 @@ window.aiClient = {
             }
 
             // Populate window.GEMINI_KEYS and window.GROQ_KEYS dynamically from the backend
-            if (!window.GEMINI_KEYS || !window.GROQ_KEYS) {
-                window.GEMINI_KEYS = [];
-                window.GROQ_KEYS = [];
+            if (!window.GEMINI_KEYS || !window.GROQ_KEYS || (window.GEMINI_KEYS.length === 0 && window.GROQ_KEYS.length === 0)) {
                 try {
                     const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
                     const envRes = await fetch(`${apiUrl}/api/get-ai-keys`);
@@ -141,7 +139,7 @@ window.aiClient = {
                         }
                     }
                     if (safeGroq.length === 0 || safeGroq[safeGroq.length - 1].role !== "user") {
-                        safeGroq.push({ role: "user", content: doubtText });
+                        safeGroq.push({ role: "user", content: question });
                     }
                     safeGroq.unshift({ role: "system", content: "You are SKiL Coach Pro, an expert engineering mentor. Always give structured, well-formatted answers using markdown. Use **bold** for key terms and headings. Use bullet points or numbered lists to explain concepts point-by-point. Answer ONLY the current question — do NOT add code, programs, or implementations unless the user explicitly asks for code. Use a table ONLY for comparisons (e.g. 'difference between X and Y'). Avoid unnecessary filler. For math, use LaTeX wrapped in $ or $$." });
 
@@ -191,7 +189,7 @@ window.aiClient = {
                         }
                     }
                     if (safeContents.length === 0 || safeContents[safeContents.length - 1].role !== "user") {
-                        safeContents.push({ role: "user", parts: [{ text: doubtText }] });
+                        safeContents.push({ role: "user", parts: [{ text: question }] });
                     }
 
                     const payload = {

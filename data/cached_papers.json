@@ -8689,5 +8689,96 @@
       ]
     },
     "createdAt": "2026-11-29T18:33:29.071Z"
+  },
+  {
+    "id": 1796011241696,
+    "subjectId": "Internet and Web Technology",
+    "subjectName": "Internet and Web Technology",
+    "examType": "MST 2",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "MST 2 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Internet and Web Technology",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Explain the role of HTTP methods in client‑server communication.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "01",
+                  "po": "1",
+                  "pso": "1"
+                },
+                {
+                  "id": "ii",
+                  "text": "Describe the structure of a basic HTML5 document and the purpose of its semantic elements.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "02",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iii_or_iv",
+                "text": "(a) Discuss how CSS cascade and specificity affect page styling. (b) Explain the importance of responsive design principles in modern web development.",
+                "marks": "5",
+                "bl": "03",
+                "co": "03",
+                "po": "3",
+                "pso": "3"
+              }
+            }
+          ]
+        },
+        "title",
+        ":",
+        "Section B",
+        "questions",
+        ":",
+        [
+          {
+            "id": "2",
+            "subQuestions": [
+              {
+                "id": "i",
+                "text": "Define RESTful architecture and list its key constraints.",
+                "marks": "2",
+                "bl": "01",
+                "co": "04",
+                "po": "4",
+                "pso": "1"
+              },
+              {
+                "id": "ii",
+                "text": "Compare synchronous and asynchronous data fetching techniques in JavaScript, giving examples of each.",
+                "marks": "3",
+                "bl": "02",
+                "co": "05",
+                "po": "5",
+                "pso": "2"
+              }
+            ],
+            "orQuestion": {
+              "id": "iii_or_iv",
+              "text": "(a) Outline common web security vulnerabilities (e.g., XSS, CSRF) and mitigation strategies. (b) Describe the process of setting up HTTPS on a web server using TLS certificates.",
+              "marks": "5",
+              "bl": "04",
+              "co": "01",
+              "po": "6",
+              "pso": "3"
+            }
+          }
+        ]
+      ]
+    },
+    "createdAt": "2026-11-30T04:00:41.696Z"
   }
 ]
