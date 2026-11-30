@@ -10,6 +10,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   const SUPABASE_URL = 'https://begbdglouistmaughmot.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJlZ2JkZ2xvdWlzdG1hdWdobW90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyODMxMDEsImV4cCI6MjA5NDg1OTEwMX0.sKOHb6jifGH4P8ZFrc5tkPPkButNtfx1mJj9o-zC-rs';
   const SUPER_ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+  const AP_API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? ''
+    : 'https://skil-matrix-server.onrender.com';
 
   // ── Inject CSS once ─────────────────────────────────────────────────────
   if (!document.getElementById('ap-styles')) {
@@ -1454,7 +1457,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     if (streamRef) params.set('stream', streamRef);
     if (branchRef) params.set('branch', branchRef);
     try {
-      const resp = await fetch(`/api/academic/validate?${params.toString()}`);
+      const resp = await fetch(`${AP_API_BASE}/api/academic/validate?${params.toString()}`);
       const json = await resp.json().catch(() => ({}));
       if (resp.status === 400 || resp.status === 409) {
         throw new Error(json.error || 'Selected college, stream, or branch is archived or invalid.');
@@ -1921,7 +1924,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           reader.onerror = () => reject(new Error('Failed to read selected logo file.'));
           reader.readAsDataURL(pendingLogoFile);
         });
-        const upResp = await fetch('/api/academic/college-logo', {
+        const upResp = await fetch(`${AP_API_BASE}/api/academic/college-logo`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1940,7 +1943,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         logo = upPayload.url;
       }
 
-      const resp = await fetch('/api/academic/colleges', {
+      const resp = await fetch(`${AP_API_BASE}/api/academic/colleges`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -2002,7 +2005,8 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   async function academicFetch(url, options = {}) {
     const token = await window.firebaseServices?.auth?.currentUser?.getIdToken();
     if (!token) throw new Error('Super Admin authentication token required.');
-    const res = await fetch(url, {
+    const targetUrl = url.startsWith('/') ? `${AP_API_BASE}${url}` : url;
+    const res = await fetch(targetUrl, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -2089,7 +2093,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     if (collegeSel) {
       let cols = window.GlobalData?.colleges || [];
       try {
-        const treeRes = await fetch('/api/academic/tree');
+        const treeRes = await fetch(`${AP_API_BASE}/api/academic/tree`);
         if (treeRes.ok) {
           const treeData = await treeRes.json();
           if (treeData.success && Array.isArray(treeData.colleges) && treeData.colleges.length > 0) {
@@ -2128,7 +2132,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     branchesList.innerHTML = `<div class="ap-loader"><div class="ap-spin"></div></div>`;
 
     try {
-      const q = `/api/academic/tree?college_id=${encodeURIComponent(collegeId)}${showArchived ? '&include_archived=true' : ''}`;
+      const q = `${AP_API_BASE}/api/academic/tree?college_id=${encodeURIComponent(collegeId)}${showArchived ? '&include_archived=true' : ''}`;
       const res = await fetch(q);
       const data = await parseJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to load academic tree');
@@ -2351,8 +2355,8 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     const sel = document.getElementById('cm-gt-branch-stream');
     if (!strEl || !brEl) return;
     try {
-      const res = await fetch('/api/academic/global-templates');
-      const data = await res.json();
+      const res = await fetch(`${AP_API_BASE}/api/academic/global-templates`);
+      const data = await parseJsonResponse(res);
       if (!res.ok) throw new Error(data.error || 'Failed to load global templates');
       _cmGlobalCache = { streams: data.streams || [], branches: data.branches || [] };
 

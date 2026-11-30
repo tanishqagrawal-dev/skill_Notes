@@ -53,10 +53,10 @@ window.AIGenerator = {
 
             // 2. Background Save to Local Backend (Filesystem)
             console.log("💾 Attempting to save paper to local cache...");
-            // Force port 3000 if on localhost to match the server.js port
-            const saveUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-                ? 'http://localhost:3000/api/save-paper' 
-                : '/api/save-paper'; 
+            const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? ''
+                : 'https://skil-matrix-server.onrender.com';
+            const saveUrl = `${apiBase}/api/save-paper`;
             
             fetch(saveUrl, {
                 method: 'POST',
@@ -116,8 +116,11 @@ window.AIGenerator = {
                     }
                 }
 
-                // Second try: Legacy API (if running with local Node.js server)
-                const apiRes = await fetch(`/api/get-random-paper?subjectId=${encodeURIComponent(subjectId)}&examType=${encodeURIComponent(examType)}`);
+                // Second try: Legacy API (if running with local Node.js server or Render)
+                const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                    ? ''
+                    : 'https://skil-matrix-server.onrender.com';
+                const apiRes = await fetch(`${apiBase}/api/get-random-paper?subjectId=${encodeURIComponent(subjectId)}&examType=${encodeURIComponent(examType)}`);
                 if (apiRes.ok) {
                     const data = await apiRes.json();
                     console.log("♻️ Fallback paper loaded from local server API");

@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx2vvd1n-q98k';
-import { renderCodingArena } from './coding-arena.js?v=mx2vvd1n-q98k';
-import { RoutingSystem } from './routing.js?v=mx2vvd1n-q98k';
-import { initGlobalAnalytics } from './analytics.js?v=mx2vvd1n-q98k';
+import { globalNotes } from '../data/globalNotes.js?v=mx31tqzh-jja3';
+import { renderCodingArena } from './coding-arena.js?v=mx31tqzh-jja3';
+import { RoutingSystem } from './routing.js?v=mx31tqzh-jja3';
+import { initGlobalAnalytics } from './analytics.js?v=mx31tqzh-jja3';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -898,9 +898,13 @@ async function initDynamicAcademicData(forceReload = false) {
     if (isAcademicInit && !forceReload) return;
     isAcademicInit = true;
 
+    const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? ''
+        : 'https://skil-matrix-server.onrender.com';
+
     async function fetchTree() {
         try {
-            const res = await fetch('/api/academic/tree');
+            const res = await fetch(`${apiBase}/api/academic/tree`);
             if (res.ok) {
                 const payload = await res.json();
                 if (payload.success) {
@@ -957,7 +961,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx2vvd1n-q98k';
+import { supabase } from './supabase-config.js?v=mx31tqzh-jja3';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -972,9 +976,12 @@ async function initNotesSync() {
     isNotesSyncInit = true;
     console.log("📡 Initializing Notes Hub Synchronization (Federated Supabase)...");
 
+    const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? ''
+        : 'https://skil-matrix-server.onrender.com';
     let federatedClients = [supabase]; // default
     try {
-        const configResponse = await fetch('/api/storage-config');
+        const configResponse = await fetch(`${apiBase}/api/storage-config`);
         if (configResponse.ok) {
             const configs = await configResponse.json();
             if (configs.databases && configs.databases.length > 0) {
@@ -7358,9 +7365,12 @@ window.renderMyUploads = function () {
         try {
             const userEmail = currentUser.email;
 
+            const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? ''
+                : 'https://skil-matrix-server.onrender.com';
             let clients = [supabase];
             try {
-                const configResponse = await fetch('/api/storage-config');
+                const configResponse = await fetch(`${apiBase}/api/storage-config`);
                 if (configResponse.ok) {
                     const configs = await configResponse.json();
                     if (configs.databases && configs.databases.length > 0) {

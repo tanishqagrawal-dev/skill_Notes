@@ -720,7 +720,10 @@ window.updateNoteStat = async function (noteId, type) {
             if (user.id && auth?.currentUser) {
                 try {
                     const token = await auth.currentUser.getIdToken();
-                    await fetch('/api/users/track-activity', {
+                    const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                        ? ''
+                        : 'https://skil-matrix-server.onrender.com';
+                    await fetch(`${apiBase}/api/users/track-activity`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',

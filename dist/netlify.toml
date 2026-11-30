@@ -316,6 +316,12 @@
   status = 200
 
 [[redirects]]
+  from = "/api/*"
+  to = "https://skil-matrix-server.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/share/*"
   to = "https://skil-matrix-server.onrender.com/api/share/:splat"
   status = 200

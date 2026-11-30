@@ -66,7 +66,7 @@ check('dashboard.js: avatar lookup reads public_profiles instead of users',
 
 const na = fs.readFileSync('js/note-actions.js', 'utf8');
 check('note-actions.js: routes XP/download stats through /api/users/track-activity',
-    na.includes("'/api/users/track-activity'") && !na.includes('xp: increment'));
+    na.includes('/api/users/track-activity') && !na.includes('xp: increment'));
 
 const prof = fs.readFileSync('js/profile.js', 'utf8');
 check('profile.js: non-owner profile fallback reads public_profiles',
