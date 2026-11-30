@@ -7875,5 +7875,910 @@
       ]
     },
     "createdAt": "2026-09-24T20:32:05.743Z"
+  },
+  {
+    "id": 1795940195590,
+    "subjectId": "Computer Networks",
+    "subjectName": "Computer Networks",
+    "examType": "End Sem",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "End Sem 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Computer Networks",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Define guided and unguided transmission media. Give one example for each.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "01",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ]
+            },
+            {
+              "id": "2",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Compare OSI and TCP/IP reference models based on their layer architecture, design philosophy, and protocol independence.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "01",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ]
+            },
+            {
+              "id": "3",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the operational principles of Circuit Switching and Packet Switching. Calculate the bandwidth-delay product for a link with a capacity of 10 Mbps and a round-trip delay of 45 ms.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "01",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Explain Pulse Code Modulation (PCM) with suitable block diagrams. Discuss how quantization noise occurs and how sampling rate affects signal reconstruction according to Nyquist Theorem.",
+                "marks": "6",
+                "bl": "03",
+                "co": "01",
+                "po": "2",
+                "pso": "1"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "4",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Differentiate between Pure ALOHA and Slotted ALOHA protocols in terms of throughput efficiency.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "02",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ]
+            },
+            {
+              "id": "5",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Illustrate the working mechanism of the CSMA/CD protocol. Explain how collision detection is performed and why a minimum frame size is required in Ethernet.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "02",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "A bit message 1101011011 is transmitted using the CRC generator polynomial G(x) = x^4 + x + 1. Compute the CRC checksum and show the transmitted frame. Demonstrate how the receiver detects errors.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "02",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Explain the Sliding Window Protocol using Selective Repeat ARQ. Draw timing diagrams illustrating retransmission when a frame is lost, and detail the constraints on sender/receiver window sizes.",
+                "marks": "6",
+                "bl": "03",
+                "co": "02",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section C",
+          "questions": [
+            {
+              "id": "7",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Define Subnetting. Distinguish between Classful addressing and Classless Inter-Domain Routing (CIDR).",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "03",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ]
+            },
+            {
+              "id": "8",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Describe the operational procedure of Address Resolution Protocol (ARP) in mapping IP addresses to physical MAC addresses.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Apply Dijkstra's Shortest Path Algorithm on a network graph with 5 routers (A, B, C, D, E) and given edge weights to find the shortest path tree and routing table for source node A.",
+                  "marks": "6",
+                  "bl": "04",
+                  "co": "03",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Compare IPv4 and IPv6 header formats. Discuss the transition mechanisms from IPv4 to IPv6 networks including Dual-Stack, Tunneling, and Header Translation.",
+                "marks": "6",
+                "bl": "03",
+                "co": "03",
+                "po": "2",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section D",
+          "questions": [
+            {
+              "id": "10",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "State the significance of port numbers in the Transport Layer. Mention two standard well-known port numbers.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "04",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ]
+            },
+            {
+              "id": "11",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Illustrate the TCP Three-Way Handshake connection establishment and Four-Way Handshake connection termination processes using sequence diagrams.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "04",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ]
+            },
+            {
+              "id": "12",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Analyze TCP Congestion Control mechanisms including Slow Start, Congestion Avoidance, Fast Retransmit, and Fast Recovery. Draw the congestion window growth graph over multiple transmission rounds.",
+                  "marks": "6",
+                  "bl": "04",
+                  "co": "04",
+                  "po": "4",
+                  "pso": "3"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Compare UDP and TCP transport protocols across parameters like connection state, header size, flow control, and reliability. Provide typical application scenarios for each.",
+                "marks": "6",
+                "bl": "03",
+                "co": "04",
+                "po": "2",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section E",
+          "questions": [
+            {
+              "id": "13",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "What is the primary function of Domain Name System (DNS)? Differentiate between recursive and iterative DNS queries.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "05",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ]
+            },
+            {
+              "id": "14",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Explain HTTP persistent vs non-persistent connections. Analyze how pipelining improves web response times in HTTP/1.1.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "05",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ]
+            },
+            {
+              "id": "15",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the principles of RSA Public-Key Cryptography. Given prime numbers p = 7 and q = 11 with encryption key e = 13, calculate the private key d and encrypt the plaintext message M = 5.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "05",
+                  "po": "3",
+                  "pso": "3"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Describe the architecture and protocol interaction of Electronic Mail system involving SMTP, POP3, and IMAP protocols. Explain the role of User Agents and Message Transfer Agents.",
+                "marks": "6",
+                "bl": "03",
+                "co": "05",
+                "po": "2",
+                "pso": "2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-11-29T08:16:35.590Z"
+  },
+  {
+    "id": 1795942444110,
+    "subjectId": "Data Science",
+    "subjectName": "Data Science",
+    "examType": "End Sem",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "End Sem 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Data Science",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Define Data Science and list its core components.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "01",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "2",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Differentiate between Data Cleaning and Data Transformation with suitable examples.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "01",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "3",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the stages of the Data Science Lifecycle in detail with a clean workflow diagram.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "01",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Describe various techniques for identifying and handling missing data and outliers in a structured dataset.",
+                "marks": "6",
+                "bl": "03",
+                "co": "01",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "4",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "What is the key difference between Descriptive Statistics and Inferential Statistics?",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "02",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "5",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the Pearson correlation coefficient and how it measures the direction and strength of a linear relationship.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "02",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "6",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the concepts of Hypothesis Testing, including Null Hypothesis, Alternative Hypothesis, Type I Error, and Type II Error.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "02",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Discuss the importance of Exploratory Data Analysis (EDA). Explain univariate, bivariate, and multivariate analysis techniques with visualization methods.",
+                "marks": "6",
+                "bl": "03",
+                "co": "02",
+                "po": "4",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section C",
+          "questions": [
+            {
+              "id": "7",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Define overfitting in machine learning and mention two methods to prevent it.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "03",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "8",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Compare Linear Regression and Logistic Regression based on model objective, output variable type, and cost function.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "9",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the working of Decision Tree classification. Describe how Information Gain and Gini Impurity are calculated for split node selection.",
+                  "marks": "6",
+                  "bl": "04",
+                  "co": "03",
+                  "po": "4",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Elaborate on Support Vector Machines (SVM). Explain the concepts of optimal hyperplane, margin maximization, and the kernel trick.",
+                "marks": "6",
+                "bl": "04",
+                "co": "03",
+                "po": "4",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section D",
+          "questions": [
+            {
+              "id": "10",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Define Cluster Analysis and state two real-world industry applications.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "04",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "11",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the metrics Support, Confidence, and Lift used in Association Rule Mining.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "04",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "12",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Detail the step-by-step algorithm of K-Means Clustering and explain how the Elbow Method is used to determine the optimal number of clusters.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "04",
+                  "po": "3",
+                  "pso": "3"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Explain Principal Component Analysis (PCA) for dimensionality reduction. Detail the step-by-step mathematical formulation using covariance matrix and eigenvectors.",
+                "marks": "6",
+                "bl": "03",
+                "co": "04",
+                "po": "3",
+                "pso": "3"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section E",
+          "questions": [
+            {
+              "id": "13",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Define Precision, Recall, and F1-Score used in classification model evaluation.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "05",
+                  "po": "1",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "14",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the 5 V's of Big Data and discuss their significance in modern analytics architecture.",
+                  "marks": "4",
+                  "bl": "02",
+                  "co": "05",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": null
+            },
+            {
+              "id": "15",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain ROC Curve and AUC (Area Under Curve) analysis. How does AUC help in comparing the performance of multiple binary classifiers?",
+                  "marks": "6",
+                  "bl": "04",
+                  "co": "05",
+                  "po": "4",
+                  "pso": "3"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Discuss ethical concerns in Data Science. Focus on algorithmic bias, data privacy, fairness, and data protection frameworks like GDPR.",
+                "marks": "6",
+                "bl": "03",
+                "co": "05",
+                "po": "5",
+                "pso": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-11-29T08:54:04.110Z"
+  },
+  {
+    "id": 1795976754253,
+    "subjectId": "Cloud Computing",
+    "subjectName": "Cloud Computing",
+    "examType": "MST 2",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "MST 2 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Cloud Computing",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Define virtualization. Differentiate between Type-1 and Type-2 Hypervisors with a suitable example for each.",
+                  "marks": "2",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "1",
+                  "pso": "2"
+                },
+                {
+                  "id": "ii",
+                  "text": "Explain the concept of Virtual Private Cloud (VPC) and list its key components.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iii",
+                "text": "Discuss the advantages and disadvantages of using containers (e.g., Docker) compared to Virtual Machines in a cloud environment.",
+                "marks": "5",
+                "bl": "04",
+                "co": "03",
+                "po": "2",
+                "pso": "2"
+              },
+              "alternativeOrQuestion": {
+                "id": "iv",
+                "text": "Elaborate on different types of storage services available in cloud computing, providing examples for each type and describing their typical use cases.",
+                "marks": "5",
+                "bl": "02",
+                "co": "03",
+                "po": "1",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "2",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "What is Identity and Access Management (IAM) in cloud computing, and why is it crucial?",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "04",
+                  "po": "1",
+                  "pso": "3"
+                },
+                {
+                  "id": "ii",
+                  "text": "Explain the Shared Responsibility Model in cloud security, providing examples of responsibilities for both the cloud provider and the customer.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "04",
+                  "po": "2",
+                  "pso": "3"
+                }
+              ],
+              "orQuestion": {
+                "id": "iii",
+                "text": "Discuss common security challenges and threats specific to cloud computing environments, elaborating on how they differ from traditional on-premise setups.",
+                "marks": "5",
+                "bl": "04",
+                "co": "04",
+                "po": "2",
+                "pso": "3"
+              },
+              "alternativeOrQuestion": {
+                "id": "iv",
+                "text": "Describe the importance of compliance and governance in cloud deployments. Cite two relevant industry regulations or standards and explain their impact.",
+                "marks": "5",
+                "bl": "02",
+                "co": "04",
+                "po": "6",
+                "pso": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-11-29T18:25:54.253Z"
+  },
+  {
+    "id": 1795977209071,
+    "subjectId": "Cloud Computing",
+    "subjectName": "Cloud Computing",
+    "examType": "MST 1",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "MST 1 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Cloud Computing",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Define Infrastructure as a Service (IaaS) and provide one example.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "01",
+                  "po": "1",
+                  "pso": "1"
+                },
+                {
+                  "id": "ii",
+                  "text": "Differentiate between Public Cloud and Private Cloud deployment models, highlighting their primary use cases.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "01",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": {
+                "id": "iv",
+                "text": "Explain the three primary service models of Cloud Computing (IaaS, PaaS, SaaS). Provide a scenario for each where it would be the most suitable choice.",
+                "marks": "5",
+                "bl": "03",
+                "co": "02",
+                "po": "3",
+                "pso": "1"
+              },
+              "defaultQuestion": {
+                "id": "iii",
+                "text": "Discuss the five essential characteristics of Cloud Computing as defined by NIST. For each characteristic, provide a brief explanation.",
+                "marks": "5",
+                "bl": "02",
+                "co": "01",
+                "po": "2",
+                "pso": "1"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "2",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "What is a Hypervisor? Name two types of hypervisors.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "03",
+                  "po": "1",
+                  "pso": "2"
+                },
+                {
+                  "id": "ii",
+                  "text": "Differentiate between Type-1 (Bare-metal) and Type-2 (Hosted) Hypervisors, providing an advantage for each.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iv",
+                "text": "Compare and contrast Virtual Machines (VMs) and Containers, highlighting their differences in terms of isolation, resource utilization, and portability. Provide use cases where each would be preferred.",
+                "marks": "5",
+                "bl": "04",
+                "co": "04",
+                "po": "4",
+                "pso": "2"
+              },
+              "defaultQuestion": {
+                "id": "iii",
+                "text": "Explain the concept of Virtual Machine (VM) migration. Describe the different types of VM migration and their benefits in a cloud environment.",
+                "marks": "5",
+                "bl": "02",
+                "co": "03",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-11-29T18:33:29.071Z"
+  },
+  {
+    "id": 1796011241696,
+    "subjectId": "Internet and Web Technology",
+    "subjectName": "Internet and Web Technology",
+    "examType": "MST 2",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "MST 2 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Internet and Web Technology",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Explain the role of HTTP methods in client‑server communication.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "01",
+                  "po": "1",
+                  "pso": "1"
+                },
+                {
+                  "id": "ii",
+                  "text": "Describe the structure of a basic HTML5 document and the purpose of its semantic elements.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "02",
+                  "po": "2",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iii_or_iv",
+                "text": "(a) Discuss how CSS cascade and specificity affect page styling. (b) Explain the importance of responsive design principles in modern web development.",
+                "marks": "5",
+                "bl": "03",
+                "co": "03",
+                "po": "3",
+                "pso": "3"
+              }
+            }
+          ]
+        },
+        "title",
+        ":",
+        "Section B",
+        "questions",
+        ":",
+        [
+          {
+            "id": "2",
+            "subQuestions": [
+              {
+                "id": "i",
+                "text": "Define RESTful architecture and list its key constraints.",
+                "marks": "2",
+                "bl": "01",
+                "co": "04",
+                "po": "4",
+                "pso": "1"
+              },
+              {
+                "id": "ii",
+                "text": "Compare synchronous and asynchronous data fetching techniques in JavaScript, giving examples of each.",
+                "marks": "3",
+                "bl": "02",
+                "co": "05",
+                "po": "5",
+                "pso": "2"
+              }
+            ],
+            "orQuestion": {
+              "id": "iii_or_iv",
+              "text": "(a) Outline common web security vulnerabilities (e.g., XSS, CSRF) and mitigation strategies. (b) Describe the process of setting up HTTPS on a web server using TLS certificates.",
+              "marks": "5",
+              "bl": "04",
+              "co": "01",
+              "po": "6",
+              "pso": "3"
+            }
+          }
+        ]
+      ]
+    },
+    "createdAt": "2026-11-30T04:00:41.696Z"
   }
 ]

@@ -1,0 +1,1067 @@
+/* ==========================================================================
+   SKiL MATRiX - Ultra-Luxurious Minimalist Dark AI Assistant Widget
+   Inspired by Apple Intelligence, OpenAI ChatGPT, Anthropic & Linear aesthetics
+   ========================================================================== */
+
+:root {
+    --skil-ai-bg-glass: rgba(10, 13, 20, 0.94);
+    --skil-ai-border: rgba(251, 191, 36, 0.2);
+    --skil-ai-border-hover: rgba(251, 191, 36, 0.4);
+    --skil-ai-card-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --skil-ai-accent-gradient: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    --skil-ai-text-main: #F8FAFC;
+    --skil-ai-text-muted: #94A3B8;
+    --skil-ai-text-dim: #64748B;
+}
+
+/* Floating Widget Host (Bottom Right) */
+#skil-ai-widget-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 99999;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    pointer-events: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+#skil-ai-widget-container * {
+    box-sizing: border-box;
+    pointer-events: auto;
+}
+
+/* ==========================================================================
+   Dark Obsidian AI Visor with Champagne Gold Dynamic Border
+   ========================================================================== */
+@property --skil-rgb-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes rgbRotate {
+    0% { --skil-rgb-angle: 0deg; }
+    100% { --skil-rgb-angle: 360deg; }
+}
+
+@keyframes eyePulse {
+    0%, 100% { box-shadow: 0 0 3px rgba(253, 224, 71, 0.9), 0 0 6px rgba(245, 158, 11, 0.5); }
+    50% { box-shadow: 0 0 4px rgba(255, 255, 255, 1), 0 0 8px rgba(251, 191, 36, 0.6); }
+}
+
+@keyframes faceBlink {
+    0%, 93%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.12); }
+}
+
+/* Dark Obsidian AI Visor Capsule Unit */
+.skil-ai-face-visor {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #161A28 0%, #06080E 100%);
+    border: none;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    flex-shrink: 0;
+    transition: transform 0.1s ease-out;
+    pointer-events: none;
+}
+
+.skil-ai-launcher-icon-box {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.skil-ai-eyes-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.skil-ai-eye {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FFFFFF 40%, #FCD34D 100%);
+    animation: faceBlink 4.2s infinite ease-in-out, eyePulse 3.5s infinite ease-in-out;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.skil-ai-pupil {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #050609;
+    pointer-events: none;
+    transition: transform 0.05s ease-out;
+}
+
+.skil-ai-mouth {
+    width: 9px;
+    height: 3.5px;
+    border-bottom: 2px solid #FCD34D;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 1px 4px rgba(253, 224, 71, 0.5);
+    opacity: 0.95;
+    transition: all 0.3s ease;
+}
+
+/* Launcher Button Base Container */
+.skil-ai-trigger-btn {
+    position: relative;
+    height: 56px;
+    padding: 0 18px 0 8px;
+    border-radius: 9999px;
+    background: #06080E;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                height 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                padding 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                border-radius 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.25s ease;
+    outline: none;
+    user-select: none;
+    overflow: hidden;
+}
+
+/* Hairline Champagne Gold Dynamic Border Ring */
+.skil-ai-rgb-ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(from var(--skil-rgb-angle, 0deg), #F59E0B, #FCD34D, #B45309, #FBBF24, #F59E0B);
+    animation: rgbRotate 4.5s linear infinite;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    transition: border-radius 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.45), 0 0 28px rgba(252, 211, 77, 0.25);
+}
+
+.skil-ai-trigger-btn:hover {
+    transform: translateY(-3px) scale(1.04);
+}
+
+.skil-ai-trigger-btn:hover .skil-ai-face-visor {
+    border-color: #FCD34D;
+    box-shadow: inset 0 0 12px rgba(253, 224, 71, 0.4), inset 0 1px 1px #FFFFFF, 0 8px 24px rgba(245, 158, 11, 0.45);
+}
+
+.skil-ai-trigger-btn:hover .skil-ai-mouth {
+    width: 11px;
+    height: 4.5px;
+    border-color: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);
+}
+
+.skil-ai-trigger-btn:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Collapsed Circle Orb State (Dead-Center Alignment Guaranteed) */
+.skil-ai-trigger-btn.collapsed {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Ultra-Smooth 60fps Hardware-Accelerated Sliding Text Collapse Wrapper */
+.skil-ai-launcher-text-wrapper {
+    display: flex;
+    align-items: center;
+    max-width: 140px;
+    margin-left: 10px;
+    opacity: 1;
+    transform: translateX(0);
+    transition: max-width 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                margin-left 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    white-space: nowrap;
+    will-change: max-width, margin-left, opacity, transform;
+}
+
+.skil-ai-text-inner {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.skil-ai-trigger-btn.collapsed .skil-ai-launcher-text-wrapper {
+    max-width: 0 !important;
+    margin-left: 0 !important;
+    opacity: 0 !important;
+    transform: translateX(-10px) scale(0.8) !important;
+    pointer-events: none !important;
+}
+
+
+/* Clean Label Text */
+.skil-ai-launcher-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #F8FAFC;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+}
+
+/* Minimalist Emerald Status Dot */
+.skil-ai-launcher-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10B981;
+    opacity: 0.9;
+    flex-shrink: 0;
+}
+
+/* Floating Tooltip */
+.skil-ai-tooltip {
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%) translateX(-12px);
+    margin-right: 10px;
+    background: rgba(8, 10, 16, 0.95);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #F8FAFC;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.skil-ai-tooltip span {
+    color: #FCD34D;
+    font-weight: 600;
+}
+
+.skil-ai-trigger-btn:hover .skil-ai-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+}
+
+/* ==========================================================================
+   Floating AI Assistant Overlay Card
+   ========================================================================== */
+.skil-ai-card {
+    position: absolute;
+    bottom: 68px;
+    right: 0;
+    width: 410px;
+    height: 560px;
+    max-height: calc(100vh - 95px);
+    background: radial-gradient(ellipse at 50% 0%, #131726 0%, #07090F 100%);
+    border: 1px solid rgba(251, 191, 36, 0.22);
+    border-radius: 20px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) scale(0.96);
+    transform-origin: bottom right;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 10;
+}
+
+.skil-ai-card.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+/* Subtle Refined Top Border Hairline */
+.skil-ai-card-top-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #FCD34D, #F59E0B, transparent);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+}
+
+/* Header Section */
+.skil-ai-header {
+    padding: 11px 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.skil-ai-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.skil-ai-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #080A10;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.skil-ai-avatar .skil-ai-face-visor {
+    width: 28px;
+    height: 28px;
+}
+
+.skil-ai-avatar .skil-ai-eye {
+    width: 6.5px;
+    height: 6.5px;
+}
+
+.skil-ai-avatar .skil-ai-pupil {
+    width: 2.8px;
+    height: 2.8px;
+}
+
+.skil-ai-avatar .skil-ai-mouth {
+    width: 6.5px;
+    height: 2.5px;
+}
+
+.skil-ai-meta {
+    display: flex;
+    flex-direction: column;
+}
+
+.skil-ai-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--skil-ai-text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: -0.2px;
+    margin: 0;
+}
+
+.skil-ai-badge {
+    font-size: 0.60rem;
+    font-weight: 600;
+    padding: 1.5px 6px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(252, 211, 77, 0.08));
+    color: #FCD34D;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    letter-spacing: 0.3px;
+}
+
+.skil-ai-status-text {
+    font-size: 0.66rem;
+    color: var(--skil-ai-text-dim);
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.skil-ai-status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+
+/* Header Actions */
+.skil-ai-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.skil-ai-action-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: var(--skil-ai-text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.74rem;
+    transition: all 0.2s ease;
+}
+
+.skil-ai-action-btn:hover {
+    background: rgba(251, 191, 36, 0.15);
+    border-color: rgba(251, 191, 36, 0.35);
+    color: #FCD34D;
+}
+
+/* ==========================================================================
+   Chat Scroll Area
+   ========================================================================== */
+.skil-ai-body {
+    flex: 1;
+    padding: 13px 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+}
+
+.skil-ai-body::-webkit-scrollbar {
+    width: 3.5px;
+}
+.skil-ai-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+.skil-ai-body::-webkit-scrollbar-thumb {
+    background: rgba(251, 191, 36, 0.2);
+    border-radius: 4px;
+}
+
+/* Subtle Minimalist Welcome Card */
+.skil-ai-welcome-card {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.04);
+}
+
+.skil-ai-welcome-title {
+    font-size: 0.79rem;
+    font-weight: 700;
+    color: var(--skil-ai-text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.skil-ai-welcome-title .skil-ai-face-visor {
+    width: 22px;
+    height: 22px;
+}
+
+.skil-ai-welcome-title .skil-ai-eye {
+    width: 5px;
+    height: 5px;
+}
+
+.skil-ai-welcome-title .skil-ai-pupil {
+    width: 2px;
+    height: 2px;
+}
+
+.skil-ai-welcome-title .skil-ai-mouth {
+    width: 5px;
+    height: 2px;
+}
+
+.skil-ai-welcome-desc {
+    font-size: 0.71rem;
+    color: var(--skil-ai-text-muted);
+    line-height: 1.45;
+}
+
+/* Quick Prompt Action Chips */
+.skil-ai-quick-prompts {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 4px;
+}
+
+.skil-ai-prompt-chip {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #CBD5E1;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    text-align: left;
+}
+
+.skil-ai-prompt-chip:hover {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(251, 191, 36, 0.35);
+    color: #FFFFFF;
+    transform: translateX(3px);
+    box-shadow: 0 3px 12px rgba(245, 158, 11, 0.12);
+}
+
+.skil-ai-prompt-chip i {
+    font-size: 0.62rem;
+    color: var(--skil-ai-text-dim);
+    transition: color 0.2s, transform 0.2s;
+}
+
+.skil-ai-prompt-chip:hover i {
+    color: #FCD34D;
+    transform: translateX(2px);
+}
+
+/* Message Bubbles */
+.skil-ai-msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 95%;
+    animation: skilAiMsgFade 0.25s ease-out;
+}
+
+.skil-ai-msg.bot {
+    align-self: flex-start;
+    width: 95%;
+}
+
+.skil-ai-msg.user {
+    align-self: flex-end;
+    max-width: 85%;
+}
+
+.skil-ai-msg-bubble {
+    padding: 9px 12px;
+    border-radius: 13px;
+    font-size: 0.75rem;
+    line-height: 1.48;
+    word-break: break-word;
+}
+
+.skil-ai-msg.bot .skil-ai-msg-bubble {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+    border-bottom-left-radius: 3px;
+}
+
+.skil-ai-msg.user .skil-ai-msg-bubble {
+    background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(217, 119, 6, 0.3);
+    border-bottom-right-radius: 3px;
+}
+
+.skil-ai-msg-time {
+    font-size: 0.58rem;
+    color: var(--skil-ai-text-dim);
+    margin-top: 3px;
+    align-self: flex-end;
+}
+
+/* Typing Dots Animation */
+.skil-ai-typing {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 11px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+    border-bottom-left-radius: 3px;
+    width: fit-content;
+}
+
+.skil-ai-typing-dot {
+    width: 4.5px;
+    height: 4.5px;
+    background: #FCD34D;
+    border-radius: 50%;
+    animation: skilAiTypingFade 1.2s infinite ease-in-out both;
+}
+
+.skil-ai-typing-dot:nth-child(1) { animation-delay: 0s; }
+.skil-ai-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.skil-ai-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Footer Input Area */
+.skil-ai-footer {
+    padding: 9px 12px 11px;
+    background: rgba(8, 10, 16, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.skil-ai-input-bar {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 3px 5px 3px 12px;
+    transition: all 0.22s ease;
+}
+
+.skil-ai-input-bar:focus-within {
+    border-color: rgba(251, 191, 36, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.12);
+}
+
+.skil-ai-input-field {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #F8FAFC;
+    font-size: 0.76rem;
+    font-family: inherit;
+    padding: 5px 0;
+}
+
+.skil-ai-input-field::placeholder {
+    color: var(--skil-ai-text-dim);
+}
+
+.skil-ai-btn-icon {
+    width: 27px;
+    height: 27px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--skil-ai-text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    transition: all 0.2s ease;
+}
+
+.skil-ai-btn-icon:hover {
+    color: #F8FAFC;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.skil-mic-listening {
+    color: #EF4444 !important;
+    background: rgba(239, 68, 68, 0.16) !important;
+    animation: skilMicPulse 1.1s infinite ease-in-out !important;
+    border-radius: 8px;
+}
+
+@keyframes skilMicPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    }
+    50% {
+        transform: scale(1.18);
+        box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.6);
+    }
+}
+
+.skil-ai-send-btn {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    color: #06080E;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+    font-weight: 700;
+}
+
+.skil-ai-send-btn:hover {
+    opacity: 1;
+    transform: scale(1.05);
+    box-shadow: 0 4px 14px rgba(252, 211, 77, 0.45);
+}
+
+.skil-ai-watermark {
+    font-size: 0.58rem;
+    color: #64748B;
+    text-align: center;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    line-height: 1.3;
+}
+
+/* Keyframe Animations */
+@keyframes skilAiMsgFade {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes skilAiTypingFade {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Responsive (Mobile View Tuning) */
+@media (max-width: 640px) {
+    #skil-ai-widget-container {
+        bottom: 14px;
+        right: 14px;
+    }
+
+    .skil-ai-trigger-btn {
+        height: 46px;
+        padding: 0 12px 0 6px;
+    }
+
+    .skil-ai-face-visor,
+    .skil-ai-launcher-icon-box {
+        width: 36px;
+        height: 36px;
+    }
+
+    .skil-ai-eye {
+        width: 7.5px;
+        height: 7.5px;
+    }
+
+    .skil-ai-pupil {
+        width: 3px;
+        height: 3px;
+    }
+
+    .skil-ai-mouth {
+        width: 7.5px;
+        height: 2.8px;
+    }
+
+    .skil-ai-trigger-btn.collapsed {
+        width: 46px;
+        height: 46px;
+        padding: 0;
+    }
+
+    .skil-ai-launcher-text {
+        font-size: 0.74rem;
+    }
+
+    .skil-ai-card {
+        bottom: 54px;
+        right: 0;
+        width: calc(100vw - 28px);
+        max-width: 340px;
+        height: calc(100vh - 90px);
+        max-height: 480px;
+        border-radius: 18px;
+    }
+
+    .skil-ai-header {
+        padding: 10px 13px;
+    }
+
+    .skil-ai-title {
+        font-size: 0.78rem;
+    }
+
+    .skil-ai-welcome-card {
+        padding: 10px 12px;
+        border-radius: 12px;
+    }
+
+    .skil-ai-welcome-title {
+        font-size: 0.76rem;
+    }
+
+    .skil-ai-welcome-desc {
+        font-size: 0.68rem;
+    }
+
+    .skil-ai-prompt-chip {
+        padding: 6px 9px;
+        font-size: 0.68rem;
+        border-radius: 9px;
+    }
+
+    .skil-ai-footer {
+        padding: 8px 10px 10px;
+    }
+
+    .skil-ai-input-field {
+        font-size: 0.72rem;
+    }
+
+    .skil-ai-tooltip {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   Daily Limit / Scholar Upgrade Card
+   ========================================================================== */
+.skil-ai-limit-card {
+    background: linear-gradient(145deg, rgba(26, 16, 42, 0.95), rgba(12, 10, 24, 0.98));
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.skil-ai-limit-badge {
+    align-self: flex-start;
+    font-size: 0.60rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #A78BFA;
+    background: rgba(167, 139, 250, 0.15);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    padding: 2px 7px;
+    border-radius: 5px;
+}
+
+.skil-ai-limit-title {
+    font-size: 0.80rem;
+    font-weight: 700;
+    color: #F1F5F9;
+}
+
+.skil-ai-limit-desc {
+    font-size: 0.72rem;
+    color: #CBD5E1;
+    line-height: 1.4;
+}
+
+.skil-ai-limit-btn {
+    margin-top: 3px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #7B61FF 0%, #A78BFA 100%);
+    color: #FFFFFF;
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 3px 12px rgba(123, 97, 255, 0.35);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.skil-ai-limit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 18px rgba(123, 97, 255, 0.55);
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Rich Markdown & Code Typography Inside Messages
+   ========================================================================== */
+.skil-ai-msg-bubble p {
+    margin: 0 0 5px 0;
+}
+.skil-ai-msg-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.skil-ai-msg-bubble ul,
+.skil-ai-msg-bubble ol {
+    margin: 3px 0 5px 0;
+    padding-left: 15px;
+}
+
+.skil-ai-msg-bubble li {
+    margin-bottom: 3px;
+    font-size: 0.74rem;
+}
+
+.skil-ai-msg-bubble code {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(251, 191, 36, 0.18);
+    color: #FDE68A;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.71rem;
+}
+
+.skil-ai-msg-bubble pre {
+    background: #04060C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 7px 9px;
+    margin: 6px 0;
+    overflow-x: auto;
+}
+
+.skil-ai-msg-bubble pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #E2E8F0;
+    font-size: 0.69rem;
+    display: block;
+    line-height: 1.38;
+}
+
+.skil-ai-msg-bubble strong {
+    color: #FFFFFF;
+}
+
+.skil-ai-msg.bot .skil-ai-msg-bubble strong {
+    color: #FCD34D;
+}
+
+/* Interactive Direct Tool Action Buttons / Links */
+.skil-ai-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(252, 211, 77, 0.08));
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #FCD34D !important;
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 8px;
+    text-decoration: none;
+    margin: 5px 3px 3px 0;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.skil-ai-action-link:hover {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    color: #06080E !important;
+    border-color: #FCD34D;
+    transform: translateY(-1.5px);
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+}
+
+.skil-ai-action-link i {
+    font-size: 0.64rem;
+    transition: transform 0.2s ease;
+}
+
+.skil-ai-action-link:hover i {
+    transform: translateX(1.5px) translateY(-1px);
+}
+
+/* Glassmorphic Tables Inside Messages */
+.skil-table-wrap {
+    overflow-x: auto;
+    margin: 6px 0;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(4, 6, 12, 0.7);
+}
+
+.skil-ai-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.70rem;
+    text-align: left;
+}
+
+.skil-ai-table th {
+    background: rgba(245, 158, 11, 0.14);
+    color: #FCD34D;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+    white-space: nowrap;
+}
+
+.skil-ai-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #CBD5E1;
+    line-height: 1.35;
+}
+
+.skil-ai-table tr:last-child td {
+    border-bottom: none;
+}
+
+.skil-ai-table tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.skil-ai-divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.28), transparent);
+    margin: 8px 0;
+}
+
+.skil-math-block {
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-left: 3px solid #F59E0B;
+    border-radius: 6px;
+    padding: 5px 8px;
+    margin: 4px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #FDE68A;
+    overflow-x: auto;
+}
+
+

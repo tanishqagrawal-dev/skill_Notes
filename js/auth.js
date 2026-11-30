@@ -39,7 +39,15 @@ function dispatchAuthReady(data) {
 // 1. Instant Session Restoration (Guest or Regular)
 const lastUser = localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session');
 const path = window.location.pathname;
-const isUserDashboard = path.endsWith('/dashboard') || path.includes('dashboard') || path.includes('notes');
+
+const isCleanAppRoute = (function() {
+    const segments = path.split('/').filter(Boolean);
+    if (segments.length === 0) return false;
+    const reserved = ['assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 'welcome.html', 'index.html', 'about', 'contact', 'privacy', 'terms', 'ping', 'share', '404', '404.html'];
+    return !reserved.includes(segments[0].toLowerCase());
+})();
+
+const isUserDashboard = path.endsWith('/dashboard') || path.includes('dashboard') || path.includes('notes') || path.includes('timetable') || window.location.search.includes('tab=timetable') || isCleanAppRoute;
 
 if (lastUser && isUserDashboard) {
     try {
@@ -301,15 +309,7 @@ export async function initAuth() {
                 } catch (e) { localStorage.removeItem('guest_session'); }
             }
 
-            dispatchAuthReady({ user: null, currentUser: null });
-
-            // SECURITY GATE: Redirect to auth only if NOT logged in AND NOT a guest
-            const isGuest = localStorage.getItem('guest_session');
-            if (isGuest) {
-                console.log("🎟️ Guest detected in non-auth state. Proceeding...");
-                return;
-            }
-
+            // SECURITY GATE: Auto-generate guest session for Dashboard & Notes Hub
             if (isUserDashboard) {
                 const isBot = /bot|googlebot|crawler|spider|robot|crawling/i.test(navigator.userAgent);
                 if (!isBot) {
@@ -328,6 +328,8 @@ export async function initAuth() {
                     console.log("🤖 Bot detected. Bypassing redirect for SEO indexing.");
                 }
             }
+
+            dispatchAuthReady({ user: null, currentUser: null });
         }
     });
 

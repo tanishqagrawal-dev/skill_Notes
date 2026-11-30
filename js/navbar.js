@@ -440,14 +440,14 @@ function initNavbarLogic() {
     const nav = document.querySelector('.glass-nav');
     if (!nav) return;
 
-    // Scroll Effect
+    // Scroll Effect (Passive for 60fps compositor thread scrolling)
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
             nav.classList.add('scrolled');
         } else {
             nav.classList.remove('scrolled');
         }
-    });
+    }, { passive: true });
 
     // Mobile Toggle
     const toggle = document.getElementById('mobile-toggle');

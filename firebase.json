@@ -45,7 +45,79 @@
                 "destination": "/pages/notes.html"
             },
             {
+                "source": "/notes",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/dashboard",
+                "destination": "/pages/dashboard.html"
+            },
+            {
                 "source": "/pages/dashboard/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/medicaps-university/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/medicaps-university",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/medicaps/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/medicaps",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/lnct-college-bhopal/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/lnct-college-bhopal",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/lnct/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/lnct",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/cdgi-university/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/cdgi-university",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/cdgi/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/cdgi",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/ips-academy/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/ips-academy",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/ips/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/ips",
                 "destination": "/pages/dashboard.html"
             },
             {

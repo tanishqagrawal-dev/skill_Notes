@@ -1279,13 +1279,12 @@ body.light-mode .skeleton {
 
 .premium-syllabus-card {
     position: relative;
-    background: linear-gradient(145deg, rgba(23, 26, 35, 0.4), rgba(15, 17, 26, 0.6));
+    background: #0e1218;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 20px;
     padding: 1.5rem 2rem;
     overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    backdrop-filter: blur(12px);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
     animation: slideUpFade 0.6s ease forwards;
     opacity: 0;
     margin-bottom: 1rem;
@@ -1634,7 +1633,7 @@ body.light-mode .skeleton {
 /* --- Premium Notes Cards (Updated Design) --- */
 
 .detailed-item.glass-card {
-    background: rgba(13, 13, 13, 0.6) !important;
+    background: #0d1117 !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-left: 3px solid #00f2ff !important;
     border-radius: 12px;
@@ -1642,10 +1641,13 @@ body.light-mode .skeleton {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     margin-bottom: 1.2rem;
     position: relative;
     overflow: hidden;
+    contain: content;
+    content-visibility: auto;
+    contain-intrinsic-size: 0 85px;
 }
 
 .detailed-item.glass-card:hover {
@@ -1926,17 +1928,19 @@ body.light-mode .skeleton {
 /* --- PREMIUM NOTE ITEM STYLES --- */
 .premium-note-item {
     position: relative;
-    background: linear-gradient(145deg, rgba(23, 26, 35, 0.4), rgba(15, 17, 26, 0.6));
+    background: #0d1117;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     padding: 1.25rem 1.5rem;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    backdrop-filter: blur(10px);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     margin-bottom: 1.2rem !important;
     display: flex;
     justify-content: space-between;
     align-items: center;
     overflow: hidden;
+    contain: content;
+    content-visibility: auto;
+    contain-intrinsic-size: 0 85px;
 }
 
 .premium-note-item::before {

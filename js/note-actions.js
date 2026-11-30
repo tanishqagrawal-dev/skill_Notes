@@ -121,14 +121,46 @@ window.copyShareLink = async function (btnElement) {
     const btn = btnElement || document.getElementById('share-btn');
     const state = window.selState || {};
     
-    if (!state.subject) {
-        if (window.showToast) window.showToast("Please select a subject to share", "info");
+    if (!state.subject && !state.college) {
+        if (window.showToast) window.showToast("Please select a college or subject to share", "info");
         return;
     }
 
     if (!window.RoutingSystem) {
         console.error("RoutingSystem not loaded.");
         return;
+    }
+
+    const shareUrl = window.RoutingSystem.getShareableURL(state);
+    
+    // Build human-friendly title and minimal description for WhatsApp & social sharing
+    let shareTitle = 'SKiL MATRiX Notes';
+    let shareText = 'Study notes and academic resources.';
+
+    if (state.subject && state.college) {
+        shareTitle = `${state.subject.name} | ${state.college.name}`;
+        shareText = `Study notes, PYQs & resources for ${state.subject.name}.`;
+    } else if (state.branch && state.college) {
+        const brName = state.branch.name || state.branch.id?.toUpperCase();
+        shareTitle = `${brName} | ${state.college.name}`;
+        shareText = `Study notes & resources for ${brName}.`;
+    } else if (state.college) {
+        shareTitle = `${state.college.name} | SKiL MATRiX Notes`;
+        shareText = `Free study notes & resources for ${state.college.name}.`;
+    }
+
+    // Try native share (e.g. mobile WhatsApp)
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: shareTitle,
+                text: shareText,
+                url: shareUrl
+            });
+            return;
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+        }
     }
 
     const success = await window.RoutingSystem.copyShareLink(state);
@@ -139,6 +171,8 @@ window.copyShareLink = async function (btnElement) {
         btn.innerHTML = '✅ Link Copied!';
         btn.style.background = 'rgba(0, 255, 127, 0.2)';
         
+        if (typeof showToast === 'function') showToast("Link copied to clipboard!", "success");
+
         setTimeout(() => {
             btn.innerHTML = originalText;
             btn.style.background = originalBg;
@@ -185,7 +219,7 @@ window.shareResource = function (id) {
     
     const displayTitle = noteTitle || 'Study Resource';
     const shareTitle = `${displayTitle} | SKiL MATRiX Notes`;
-    const shareText = `Check out "${displayTitle}" on SKiL MATRiX!`;
+    const shareText = `Study notes: ${displayTitle}`;
 
     if (navigator.share) {
         navigator.share({
@@ -791,7 +825,23 @@ window.reportNote = async function (noteId) {
 };
 
 /**
- * Attaches Real-time Listeners
+ * Cleanup Real-time Note Listeners
+ */
+window.cleanupNoteRealtimeListeners = function () {
+    if (window.noteUnsubscribers) {
+        Object.keys(window.noteUnsubscribers).forEach(noteId => {
+            try {
+                if (typeof window.noteUnsubscribers[noteId] === 'function') {
+                    window.noteUnsubscribers[noteId]();
+                }
+            } catch (e) { }
+        });
+        window.noteUnsubscribers = {};
+    }
+};
+
+/**
+ * Attaches Real-time Listeners (Streamlined & Capped to Avoid Network Flooding)
  */
 window.attachNoteRealtimeListeners = function (containerId = 'tab-content') {
     const { db, doc, onSnapshot } = getFirebase();
@@ -800,25 +850,22 @@ window.attachNoteRealtimeListeners = function (containerId = 'tab-content') {
         return;
     }
 
+    // Always clean up prior listeners to prevent memory leaks and WebSocket pile-up
+    if (typeof window.cleanupNoteRealtimeListeners === 'function') {
+        window.cleanupNoteRealtimeListeners();
+    }
+
     const container = document.getElementById(containerId) || document.body;
     const cards = container.querySelectorAll('[data-note-id]');
 
-    cards.forEach(card => {
+    // Prioritize visible cards (max 12) to keep UI responsive and avoid browser hanging
+    const activeCards = Array.from(cards).slice(0, 12);
+
+    activeCards.forEach(card => {
         const noteId = card.getAttribute('data-note-id');
         if (!noteId) return;
 
-        if (window.noteUnsubscribers[noteId]) {
-            try { window.noteUnsubscribers[noteId](); } catch (e) { }
-        }
-
         const noteRef = doc(db, "notes", noteId);
-        const { auth, getDoc } = getFirebase();
-        const user = auth?.currentUser || window.currentUser;
-        const userId = user && !user.isGuest ? (user.uid || user.id) : null;
-
-        // Note: Individual hydration of personal states (likes/dislikes) is now handled 
-        // globally by initInteractionsListeners for better performance and reliability.
-        // We only need to attach the real-time listener for public stats here.
 
         window.noteUnsubscribers[noteId] = onSnapshot(noteRef, (snap) => {
             if (!snap.exists()) return; // Preserve hardcoded UI placeholders until a real Firebase interaction occurs
@@ -851,8 +898,8 @@ window.attachNoteRealtimeListeners = function (containerId = 'tab-content') {
                 const sync = (title, set) => {
                     const btn = instance.querySelector(`[title="${title}"]`);
                     if (btn) {
-                        if (set.has(noteId)) btn.classList.add('active');
-                        else btn.classList.remove('active');
+                        if (set && set.has(noteId)) btn.classList.add('active');
+                        else if (btn.classList) btn.classList.remove('active');
                     }
                 };
                 sync('Bookmark', window.savedNoteIds);

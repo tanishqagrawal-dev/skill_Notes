@@ -197,6 +197,9 @@ window.initQrGenerator = function() {
 
             // Ensure QRCodeStyling is loaded
             if (typeof QRCodeStyling === 'undefined') {
+                if (window.loadQrCodeStyling) await window.loadQrCodeStyling();
+            }
+            if (typeof QRCodeStyling === 'undefined') {
                 qrCanvasContainer.innerHTML = '<div style="color:red;">Library failed to load.</div>';
                 return;
             }

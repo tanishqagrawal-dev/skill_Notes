@@ -1,4 +1,4 @@
-window.getViewerUrl = function (url, title, id) { if (id) return '../pages/view?id=' + id; if (!url) return '#'; try { return '../pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch (e) { return url; } };
+window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
 /**
  * admin-panel.js — Premium Admin Control Center v3
  * - Superadmin: manages everything + assigns Co-Admins per college
@@ -2088,7 +2088,7 @@ window.getViewerUrl = function (url, title, id) { if (id) return '../pages/view?
             if (window.GlobalData) window.GlobalData.colleges = cols;
           }
         }
-      } catch (_) {}
+      } catch (_) { }
       const prevCol = collegeSel.value;
       collegeSel.innerHTML = `<option value="">— Select College to Manage —</option>` +
         cols.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');

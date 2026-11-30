@@ -29,11 +29,281 @@
   to = "/pages/auth.html"
   status = 200
 
+# Static Asset Rewrites (Nested routes)
+[[redirects]]
+  from = "/*/*/*/*/css/*"
+  to = "/css/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/*/js/*"
+  to = "/js/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/*/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/*/data/*"
+  to = "/data/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/css/*"
+  to = "/css/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/js/*"
+  to = "/js/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/data/*"
+  to = "/data/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/css/*"
+  to = "/css/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/js/*"
+  to = "/js/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/data/*"
+  to = "/data/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/css/*"
+  to = "/css/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/js/*"
+  to = "/js/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*/data/*"
+  to = "/data/:splat"
+  status = 200
+
+# View Page Rewrites
+[[redirects]]
+  from = "/*/*/*/pages/view"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/*/pages/view.html"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/pages/view"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/*/pages/view.html"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/pages/view"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/*/pages/view.html"
+  to = "/pages/view.html"
+  status = 200
+
+[[redirects]]
+  from = "/pages/view"
+  to = "/pages/view.html"
+  status = 200
+
 # App Routing
 [[redirects]]
   from = "/pages/dashboard/*"
   to = "/pages/dashboard.html"
   status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/notes"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard.html"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/subscription"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/subscription.html"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/pages/subscription"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/pages/subscription.html"
+  to = "/pages/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/reviews"
+  to = "/reviews.html"
+  status = 200
+
+[[redirects]]
+  from = "/reviews.html"
+  to = "/reviews.html"
+  status = 200
+
+[[redirects]]
+  from = "/timetable/*"
+  to = "https://skil-matrix-server.onrender.com/timetable/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/timetable"
+  to = "https://skil-matrix-server.onrender.com/timetable"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/medicaps-university/*"
+  to = "https://skil-matrix-server.onrender.com/medicaps-university/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/medicaps-university"
+  to = "https://skil-matrix-server.onrender.com/medicaps-university"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/medicaps/*"
+  to = "https://skil-matrix-server.onrender.com/medicaps/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/medicaps"
+  to = "https://skil-matrix-server.onrender.com/medicaps"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lnct-college-bhopal/*"
+  to = "https://skil-matrix-server.onrender.com/lnct-college-bhopal/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lnct-college-bhopal"
+  to = "https://skil-matrix-server.onrender.com/lnct-college-bhopal"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lnct/*"
+  to = "https://skil-matrix-server.onrender.com/lnct/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/lnct"
+  to = "https://skil-matrix-server.onrender.com/lnct"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/cdgi-university/*"
+  to = "https://skil-matrix-server.onrender.com/cdgi-university/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/cdgi-university"
+  to = "https://skil-matrix-server.onrender.com/cdgi-university"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/cdgi/*"
+  to = "https://skil-matrix-server.onrender.com/cdgi/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/cdgi"
+  to = "https://skil-matrix-server.onrender.com/cdgi"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ips-academy/*"
+  to = "https://skil-matrix-server.onrender.com/ips-academy/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ips-academy"
+  to = "https://skil-matrix-server.onrender.com/ips-academy"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ips/*"
+  to = "https://skil-matrix-server.onrender.com/ips/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ips"
+  to = "https://skil-matrix-server.onrender.com/ips"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/pages/codetantra/*"
@@ -48,6 +318,11 @@
 [[redirects]]
   from = "/share/*"
   to = "https://skil-matrix-server.onrender.com/api/share/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/share-clean/*"
+  to = "https://skil-matrix-server.onrender.com/api/share-clean/:splat"
   status = 200
 
 [[redirects]]

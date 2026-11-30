@@ -60,27 +60,35 @@ window.aiClient = {
 
 
         try {
-            if (window.auth && window.auth.currentUser) {
-                const uid = window.auth.currentUser.uid;
-                const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-                const limitRes = await fetch(`${apiUrl}/api/use-feature`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ uid, feature: 'askDoubt' })
-                });
-                
-                if (!limitRes.ok) {
-                    const errorData = await limitRes.json();
-                    throw new Error(errorData.error || "Limit reached");
+            const user = (window.auth && window.auth.currentUser) || window.currentUser || JSON.parse(localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session') || '{}');
+            const ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+            const isAdmin = user && (user.role === 'admin' || user.isAdmin || (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())));
+
+            // Admins bypass usage limits completely
+            if (!isAdmin && user && (user.uid || user.id)) {
+                const uid = user.uid || user.id;
+                try {
+                    const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+                    const limitRes = await fetch(`${apiUrl}/api/use-feature`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ uid, feature: 'askDoubt' })
+                    });
+                    
+                    if (!limitRes.ok) {
+                        const errorData = await limitRes.json().catch(() => ({}));
+                        if (errorData.error && errorData.error.toLowerCase().includes('limit')) {
+                            throw new Error(errorData.error);
+                        }
+                    }
+                } catch (limitErr) {
+                    if (limitErr.message && limitErr.message.toLowerCase().includes('limit')) throw limitErr;
+                    console.warn("Backend feature limiter bypassed:", limitErr.message);
                 }
-            } else {
-                throw new Error("Please login to use the AI Coach.");
             }
 
             // Populate window.GEMINI_KEYS and window.GROQ_KEYS dynamically from the backend
-            if (!window.GEMINI_KEYS || !window.GROQ_KEYS) {
-                window.GEMINI_KEYS = [];
-                window.GROQ_KEYS = [];
+            if (!window.GEMINI_KEYS || !window.GROQ_KEYS || (window.GEMINI_KEYS.length === 0 && window.GROQ_KEYS.length === 0)) {
                 try {
                     const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
                     const envRes = await fetch(`${apiUrl}/api/get-ai-keys`);
@@ -96,33 +104,49 @@ window.aiClient = {
                 } catch (e) {
                     console.warn("Could not fetch AI keys dynamically from the server.");
                 }
-                
-                if (window.GEMINI_KEYS.length === 0 && window.GEMINI_API_KEY && !window.GEMINI_API_KEY.includes("INJECT")) {
-                    window.GEMINI_KEYS = [window.GEMINI_API_KEY];
-                }
-                if (window.GROQ_KEYS.length === 0 && window.GROQ_API_KEY && !window.GROQ_API_KEY.includes("INJECT")) {
-                    window.GROQ_KEYS = [window.GROQ_API_KEY];
-                }
             }
 
-            if ((!window.GEMINI_KEYS || window.GEMINI_KEYS.length === 0) && (!window.GROQ_KEYS || window.GROQ_KEYS.length === 0)) {
-                // Free Fallback: Try real-time free AI first, silently fallback to predefined if it fails
-                // Removed predefined block to top
+            // Build Unified Key Pools (Merging Server Keys + Local Injected Keys)
+            const groqPool = [];
+            if (window.GROQ_KEYS && Array.isArray(window.GROQ_KEYS)) groqPool.push(...window.GROQ_KEYS);
+            if (window.GROQ_API_KEY && !window.GROQ_API_KEY.includes("INJECT") && !groqPool.includes(window.GROQ_API_KEY)) {
+                groqPool.push(window.GROQ_API_KEY);
+            }
+
+            const geminiPool = [];
+            if (window.GEMINI_KEYS && Array.isArray(window.GEMINI_KEYS)) geminiPool.push(...window.GEMINI_KEYS);
+            if (window.GEMINI_API_KEY && !window.GEMINI_API_KEY.includes("INJECT") && !geminiPool.includes(window.GEMINI_API_KEY)) {
+                geminiPool.push(window.GEMINI_API_KEY);
+            }
+
+            if (groqPool.length === 0 && geminiPool.length === 0) {
+                throw new Error("No AI credentials available.");
             } else {
                 let success = false;
 
-                // 1. Try Groq API First
-                if (window.GROQ_KEYS && window.GROQ_KEYS.length > 0) {
-                    for (let i = 0; i < window.GROQ_KEYS.length; i++) {
-                        const key = window.GROQ_KEYS[i];
+                // 1. Try Groq API First (High-Speed LLM: openai/gpt-oss-120b)
+                if (groqPool.length > 0) {
+                    let safeGroq = [];
+                    for (const msg of window.aiConversationHistory.slice(-8)) {
+                        const r = msg.role === "user" ? "user" : "assistant";
+                        if (safeGroq.length === 0) {
+                            if (r === "user") safeGroq.push({ role: "user", content: msg.text });
+                        } else {
+                            const lastRole = safeGroq[safeGroq.length - 1].role;
+                            if (lastRole !== r) {
+                                safeGroq.push({ role: r, content: msg.text });
+                            }
+                        }
+                    }
+                    if (safeGroq.length === 0 || safeGroq[safeGroq.length - 1].role !== "user") {
+                        safeGroq.push({ role: "user", content: question });
+                    }
+                    safeGroq.unshift({ role: "system", content: "You are SKiL Coach Pro, an expert engineering mentor. Always give structured, well-formatted answers using markdown. Use **bold** for key terms and headings. Use bullet points or numbered lists to explain concepts point-by-point. Answer ONLY the current question — do NOT add code, programs, or implementations unless the user explicitly asks for code. Use a table ONLY for comparisons (e.g. 'difference between X and Y'). Avoid unnecessary filler. For math, use LaTeX wrapped in $ or $$." });
+
+                    for (let i = 0; i < groqPool.length; i++) {
+                        const key = groqPool[i];
+                        if (!key || key.includes("INJECT")) continue;
                         try {
-                            const recentHistory = window.aiConversationHistory.slice(-6);
-                            const groqMessages = recentHistory.map(msg => ({
-                                role: msg.role === "user" ? "user" : "assistant",
-                                content: msg.text
-                            }));
-                            groqMessages.unshift({ role: "system", content: "You are SKiL Coach Pro, an expert engineering mentor. Always give structured, well-formatted answers using markdown. Use **bold** for key terms and headings. Use bullet points or numbered lists to explain concepts point-by-point. Answer ONLY the current question — do NOT add code, programs, or implementations unless the user explicitly asks for code. Use a table ONLY for comparisons (e.g. 'difference between X and Y'). Avoid unnecessary filler. For math, use LaTeX wrapped in $ or $$." });
-                            
                             const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
                                 method: "POST",
                                 headers: {
@@ -131,13 +155,13 @@ window.aiClient = {
                                 },
                                 body: JSON.stringify({
                                     model: "openai/gpt-oss-120b",
-                                    messages: groqMessages
+                                    messages: safeGroq
                                 })
                             });
 
-                            if (!response.ok) throw new Error("Groq API Error");
+                            if (!response.ok) throw new Error(`Groq API Error: ${response.status}`);
                             const data = await response.json();
-                            aiReply = data.choices[0].message.content || aiReply;
+                            aiReply = data.choices[0]?.message?.content || aiReply;
                             success = true;
                             break; // Success! Break the retry loop
                         } catch (keyError) {
@@ -146,27 +170,38 @@ window.aiClient = {
                     }
                 }
 
-                // 2. Fallback to Gemini API
-                if (!success && window.GEMINI_KEYS && window.GEMINI_KEYS.length > 0) {
+                // 2. Fallback to Gemini 2.5 Flash API
+                if (!success && geminiPool.length > 0) {
                     const systemInstruction = {
                         parts: [{ text: "You are SKiL Coach Pro, an expert engineering mentor. Always give structured, well-formatted answers using markdown. Use **bold** for key terms and headings. Use bullet points or numbered lists to explain concepts point-by-point. Answer ONLY the current question — do NOT add code, programs, or implementations unless the user explicitly asks for code. Use a table ONLY for comparisons (e.g. 'difference between X and Y'). Avoid unnecessary filler. For math, use LaTeX wrapped in $ or $$." }]
                     };
 
-                    const recentContents = window.aiConversationHistory.slice(-6);
-                    const contents = recentContents.map(msg => ({
-                        role: msg.role === "user" ? "user" : "model",
-                        parts: [{ text: msg.text }]
-                    }));
+                    let safeContents = [];
+                    for (const msg of window.aiConversationHistory.slice(-8)) {
+                        const r = msg.role === "user" ? "user" : "model";
+                        if (safeContents.length === 0) {
+                            if (r === "user") safeContents.push({ role: "user", parts: [{ text: msg.text }] });
+                        } else {
+                            const lastRole = safeContents[safeContents.length - 1].role;
+                            if (lastRole !== r) {
+                                safeContents.push({ role: r, parts: [{ text: msg.text }] });
+                            }
+                        }
+                    }
+                    if (safeContents.length === 0 || safeContents[safeContents.length - 1].role !== "user") {
+                        safeContents.push({ role: "user", parts: [{ text: question }] });
+                    }
 
                     const payload = {
                         system_instruction: systemInstruction,
-                        contents: contents
+                        contents: safeContents
                     };
 
-                    for (let i = 0; i < window.GEMINI_KEYS.length; i++) {
-                        const key = window.GEMINI_KEYS[i];
+                    for (let i = 0; i < geminiPool.length; i++) {
+                        const key = geminiPool[i];
+                        if (!key || key.includes("INJECT")) continue;
                         try {
-                            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`, {
+                            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify(payload)
@@ -200,6 +235,9 @@ window.aiClient = {
         } catch (error) {
             console.error("AI Client Request Failed:", error);
             window.aiConversationHistory.pop(); // Remove the user message
+            if (error.message && (error.message.includes("limit") || error.message.includes("login") || error.message.includes("PRO") || error.message.includes("Scholar"))) {
+                return `⚠️ ${error.message}`;
+            }
             return "Our AI servers are currently experiencing unusually high traffic. Please try asking your question again in a few moments!";
         }
     },

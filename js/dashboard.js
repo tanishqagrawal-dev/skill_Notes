@@ -1,4 +1,4 @@
-window.getViewerUrl = function(url, title, id) { if (id) return '../pages/view?id=' + id; if (!url) return '#'; try { return '../pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
+window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
 import { globalNotes } from "../data/globalNotes.js?v=6.0";
 import { renderCodingArena } from './coding-arena.js?v=2.0';
 import { RoutingSystem } from "./routing.js?v=6.0";
@@ -7,12 +7,122 @@ import { initGlobalAnalytics } from './analytics.js?v=6.0';
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
 
+// ── DYNAMIC ASSET LAZY-LOADER (PERFORMANCE OPTIMIZATION PHASE 2) ──
+window.loadResource = (function() {
+    const loaded = new Map();
+    return function(url, type = 'script') {
+        const cleanUrl = url.split('?')[0];
+        if (loaded.has(cleanUrl)) return loaded.get(cleanUrl);
+        const promise = new Promise((resolve, reject) => {
+            if (type === 'script') {
+                const existing = document.querySelector(`script[src*="${cleanUrl}"]`);
+                if (existing) {
+                    if (existing.dataset.loaded === 'true' || document.readyState === 'complete') {
+                        existing.dataset.loaded = 'true';
+                        return resolve();
+                    }
+                    existing.addEventListener('load', () => {
+                        existing.dataset.loaded = 'true';
+                        resolve();
+                    });
+                    existing.addEventListener('error', (err) => reject(err));
+                    setTimeout(() => resolve(), 800); // Safety fallback so promise never hangs
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = url;
+                script.async = true;
+                script.onload = () => {
+                    script.dataset.loaded = 'true';
+                    resolve();
+                };
+                script.onerror = (err) => reject(err);
+                document.head.appendChild(script);
+            } else if (type === 'style') {
+                const existing = document.querySelector(`link[href*="${cleanUrl}"]`);
+                if (existing) return resolve();
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = url;
+                link.onload = () => resolve();
+                link.onerror = (err) => reject(err);
+                document.head.appendChild(link);
+            }
+        });
+        loaded.set(cleanUrl, promise);
+        return promise;
+    };
+})();
+
+window.loadChartJs = function() {
+    if (window.Chart) return Promise.resolve();
+    return window.loadResource('https://cdn.jsdelivr.net/npm/chart.js', 'script');
+};
+
+window.loadHtml2Pdf = function() {
+    if (window.html2pdf) return Promise.resolve();
+    return window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', 'script');
+};
+
+window.loadQrCodeStyling = function() {
+    if (window.QRCodeStyling) return Promise.resolve();
+    return window.loadResource('https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js', 'script');
+};
+
+window.loadCodeMirror = function() {
+    if (window.CodeMirror) return Promise.resolve();
+    return Promise.all([
+        window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css', 'style'),
+        window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css', 'style'),
+        window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js', 'script')
+    ]).then(() => {
+        return Promise.all([
+            window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js', 'script'),
+            window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js', 'script'),
+            window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js', 'script')
+        ]);
+    });
+};
+
+window.loadKaTeX = function() {
+    if (typeof window.renderMathInElement === 'function') return Promise.resolve();
+    return Promise.all([
+        window.loadResource('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css', 'style'),
+        window.loadResource('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js', 'script')
+    ]).then(() => {
+        return window.loadResource('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js', 'script');
+    });
+};
+
+// ── TAB LISTENER LIFECYCLE REGISTRY (PERFORMANCE OPTIMIZATION PHASE 3) ──
+window._tabUnsubscribers = [];
+window.registerTabListener = function(unsubFn) {
+    if (typeof unsubFn === 'function') {
+        window._tabUnsubscribers.push(unsubFn);
+    }
+};
+window.cleanupTabListeners = function() {
+    if (Array.isArray(window._tabUnsubscribers) && window._tabUnsubscribers.length > 0) {
+        window._tabUnsubscribers.forEach(fn => {
+            try { fn(); } catch (e) { console.debug("Error unsubscribing listener:", e); }
+        });
+        window._tabUnsubscribers = [];
+    }
+    // Clean up per-card note listeners when switching tabs to prevent memory leaks
+    if (typeof window.cleanupNoteRealtimeListeners === 'function') {
+        try { window.cleanupNoteRealtimeListeners(); } catch(e) {}
+    }
+};
+
 window.openCodingArena = async function(container) {
     const mainContent = container || document.getElementById('tab-content');
     if (mainContent) {
         mainContent.innerHTML = window.caLoadingHTML;
-        // Smooth intentional delay to display the aerodynamic turbine loading animation
-        await new Promise(r => setTimeout(r, 850));
+        // Smooth intentional delay to display the aerodynamic turbine loading animation while lazy-loading CodeMirror
+        await Promise.all([
+            window.loadCodeMirror ? window.loadCodeMirror() : Promise.resolve(),
+            new Promise(r => setTimeout(r, 850))
+        ]);
         const html = await renderCodingArena();
         mainContent.innerHTML = html;
         if (typeof window.initCodingArenaListeners === 'function') {
@@ -364,6 +474,14 @@ window.savePlannerChanges = async function () {
 
 // function handleAuthReady removed (duplicate)
 
+// Expose Core Explorer Methods Globally Early
+window.renderCollegeStep = renderCollegeStep;
+window.renderStreamStep = renderStreamStep;
+window.renderBranchStep = renderBranchStep;
+window.renderCombinedSemesterStep = renderCombinedSemesterStep;
+window.renderSubjectStep = renderSubjectStep;
+window.showNotes = showNotes;
+
 // --- CONSOLIDATED AUTH INITIALIZATION ---
 let dashboardReady = false;
 
@@ -467,11 +585,26 @@ function handleAuthReady(data) {
 
         // 3. Dynamic Routing (On load or Role upgrade)
         const contentArea = document.getElementById('tab-content');
-        const isSkeleton = contentArea && (contentArea.innerHTML.includes('Loading') || contentArea.innerHTML.includes('skeleton'));
+        const isSkeleton = contentArea && (
+            contentArea.innerHTML.includes('Loading') || 
+            contentArea.innerHTML.includes('skeleton') ||
+            contentArea.innerHTML.includes('Synchronizing your educational workspace')
+        );
 
         if (isNewSession || roleChanged || isSkeleton) {
             const urlParams = new URLSearchParams(window.location.search);
             let tabParam = urlParams.get('tab') || window.pendingTab;
+
+            // Clean URL and Route Detection (e.g. /medicaps-university or /medicaps-university/software-engineering)
+            let detectedRoute = null;
+            if (typeof RoutingSystem !== 'undefined') {
+                detectedRoute = RoutingSystem.parseURLFilters();
+            }
+
+            if (!tabParam && detectedRoute && detectedRoute.college) {
+                tabParam = 'notes';
+                console.log("📍 Detected Notes Hub from Clean URL College:", detectedRoute.college);
+            }
 
             // Deep link support via Hash (#/notes/...)
             if (!tabParam && window.location.hash.startsWith('#/')) {
@@ -482,10 +615,23 @@ function handleAuthReady(data) {
                 }
             }
 
+            // Clean path detection for /notes, /dashboard, /subscription or /timetable
+            if (!tabParam) {
+                const p = window.location.pathname.toLowerCase().replace(/\/$/, '');
+                if (p === '/notes' || p.endsWith('/notes')) {
+                    tabParam = 'notes';
+                } else if (p === '/subscription' || p.endsWith('/subscription')) {
+                    tabParam = 'subscription';
+                } else if (p === '/timetable' || p.startsWith('/timetable')) {
+                    tabParam = 'timetable';
+                    console.log("📍 Detected Timetable from Clean URL:", p);
+                }
+            }
+
             // Fallback for old URL path logic
             if (!tabParam) {
                 const pathParts = window.location.pathname.split('/');
-                const dashIdx = pathParts.findIndex(p => p === 'dashboard' || p === 'dashboard');
+                const dashIdx = pathParts.findIndex(p => p === 'dashboard');
                 if (dashIdx !== -1 && pathParts[dashIdx + 1]) {
                     tabParam = pathParts[dashIdx + 1];
                     console.log("📍 Detected Tab from Path:", tabParam);
@@ -496,54 +642,70 @@ function handleAuthReady(data) {
                 renderTabContent(tabParam);
 
                 // Deep Link Restoration
-                if (tabParam === 'notes' && (window.location.hash.includes('#/notes/') || window.location.pathname.includes('/notes/'))) {
-                    initDynamicColleges().then(async () => {
+                if (tabParam === 'notes' && (
+                    (detectedRoute && detectedRoute.college) || 
+                    window.location.hash.includes('#/notes') || 
+                    window.location.pathname.includes('/notes') ||
+                    (window.location.pathname.split('/').filter(Boolean).length >= 1 && !['pages', 'dashboard'].includes(window.location.pathname.split('/').filter(Boolean)[0]))
+                )) {
+                    const executeStepNavigation = () => {
+                        if (typeof RoutingSystem === 'undefined') return;
                         const nextStep = RoutingSystem.applyFiltersToUI(GlobalData, (k, v) => { selState[k] = v; });
                         if (nextStep === "SHOW_NOTES") {
                             showNotes();
-                        } else if (nextStep === "SUBJECT_STEP") {
-                            const route = RoutingSystem.parseURLFilters();
-                            if (route.subject) {
-                                try {
-                                    let sb = window.supabase;
-                                    if (!sb) {
-                                        const module = await import('./supabase-config.js?v=1.0');
-                                        sb = module.supabase;
-                                        window.supabase = sb;
-                                    }
-                                    if (sb) {
-                                        const { data } = await sb.from('college_subjects')
-                                            .select('id, subject_name, subject_code')
-                                            .eq('college_id', selState.college.id)
-                                            .eq('branch_id', selState.branch.id)
-                                            .eq('semester', selState.semester);
-                                        
-                                        if (data) {
-                                            const match = data.find(cs => 
-                                                cs.id === route.subject || 
-                                                cs.subject_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') === route.subject
-                                            );
-                                            if (match) {
-                                                selState.subject = { id: match.id, name: match.subject_name, code: match.subject_code || 'SUB' };
-                                                showNotes();
-                                                return;
-                                            }
-                                        }
-                                    }
-                                } catch (e) {
-                                    console.error("Error resolving custom subject on page load:", e);
-                                }
-                            }
-                            renderSubjectStep();
-                        } else if (nextStep === "SEMESTER_STEP" || nextStep === "YEAR_STEP") {
-                            renderCombinedSemesterStep();
+                        } else if (nextStep === "STREAM_STEP") {
+                            renderStreamStep();
                         } else if (nextStep === "BRANCH_STEP") {
                             renderBranchStep();
+                        } else if (nextStep === "SEMESTER_STEP" || nextStep === "YEAR_STEP") {
+                            renderCombinedSemesterStep();
+                        } else if (nextStep === "SUBJECT_STEP") {
+                            renderSubjectStep();
                         }
-                    });
+                    };
+
+                    // Execute immediately with currently available data
+                    executeStepNavigation();
+
+                    // Re-sync with dynamic colleges and custom subjects in background
+                    initDynamicColleges().then(async () => {
+                        executeStepNavigation();
+                        const route = RoutingSystem ? RoutingSystem.parseURLFilters() : null;
+                        if (route && route.subject && (!selState.subject || selState.subject.id !== route.subject)) {
+                            try {
+                                let sb = window.supabase;
+                                if (!sb) {
+                                    const module = await import('./supabase-config.js?v=1.0');
+                                    sb = module.supabase;
+                                    window.supabase = sb;
+                                }
+                                if (sb && selState.college) {
+                                    const { data } = await sb.from('college_subjects')
+                                        .select('id, subject_name, subject_code')
+                                        .eq('college_id', selState.college.id);
+                                    
+                                    if (data) {
+                                        const match = data.find(cs => 
+                                            cs.id === route.subject || 
+                                            cs.subject_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') === route.subject
+                                        );
+                                        if (match) {
+                                            selState.subject = { id: match.id, name: match.subject_name, code: match.subject_code || 'SUB' };
+                                            showNotes();
+                                            return;
+                                        }
+                                    }
+                                }
+                            } catch (e) {
+                                console.error("Error resolving custom subject on dynamic load:", e);
+                            }
+                        }
+                    }).catch(err => console.warn("Dynamic college load non-fatal:", err));
                 }
             } else {
-                renderTabContent('overview');
+                if (isSkeleton || !document.querySelector('.dashboard-overview-wrapper')) {
+                    renderTabContent('overview');
+                }
             }
         }
     } catch (e) {
@@ -558,6 +720,69 @@ window.addEventListener('auth-ready', (e) => handleAuthReady(e.detail));
 if (window.authStatus && window.authStatus.ready) {
     handleAuthReady(window.authStatus.data);
 }
+
+// Browser Back/Forward (popstate) synchronization
+window.addEventListener('popstate', (e) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
+    const pathname = window.location.pathname.toLowerCase().replace(/\/$/, '');
+
+    // 1. Subscription clean route
+    if (pathname.endsWith('/subscription')) {
+        renderTabContent('subscription');
+        return;
+    }
+
+    // 1b. Timetable clean route (e.g. /timetable/mu/cs/5)
+    if (pathname.startsWith('/timetable')) {
+        renderTabContent('timetable');
+        return;
+    }
+
+    // 2. Query param tab (e.g. /dashboard?tab=leaderboard)
+    if (tabParam) {
+        renderTabContent(tabParam);
+        return;
+    }
+
+    // 3. Overview / Dashboard path
+    if (pathname === '/dashboard' || pathname === '/pages/dashboard') {
+        if (window.location.hash.startsWith('#/notes')) {
+            renderTabContent('notes');
+        } else {
+            renderTabContent('overview');
+        }
+        return;
+    }
+
+    // 4. Notes clean route or College / Subject URL
+    if (typeof RoutingSystem !== 'undefined') {
+        const route = RoutingSystem.parseURLFilters();
+        if (route.college || pathname === '/notes') {
+            renderTabContent('notes');
+            if (!route.college) {
+                renderCollegeStep();
+            } else {
+                const nextStep = RoutingSystem.applyFiltersToUI(GlobalData, (k, v) => { selState[k] = v; });
+                if (nextStep === "SHOW_NOTES") {
+                    showNotes();
+                } else if (nextStep === "STREAM_STEP") {
+                    renderStreamStep();
+                } else if (nextStep === "BRANCH_STEP") {
+                    renderBranchStep();
+                } else if (nextStep === "SEMESTER_STEP" || nextStep === "YEAR_STEP") {
+                    renderCombinedSemesterStep();
+                } else if (nextStep === "SUBJECT_STEP") {
+                    renderSubjectStep();
+                }
+            }
+            return;
+        }
+    }
+
+    // 5. Default fallback
+    renderTabContent('overview');
+});
 
 
 // --- RE-INIT SERVICES ON DEMAND ---
@@ -628,24 +853,44 @@ window.viewNote = function (id) { if (window.updateNoteStat) window.updateNoteSt
 window.incrementNoteView = window.viewNote;
 
 function initDynamicColleges() {
-    if (isCollegesInit) return Promise.resolve();
-    const { db, collection, onSnapshot } = getFirebase();
     initDynamicAcademicData();
-    if (!db) return Promise.resolve();
+    if (isCollegesInit && GlobalData.colleges && GlobalData.colleges.length > 0) return Promise.resolve(GlobalData.colleges);
 
-    isCollegesInit = true; // Mark as started/pending
-    return new Promise((resolve) => {
-        onSnapshot(collection(db, 'colleges'), (snap) => {
+    // Fast Session Cache (TTL 1 Hour) to eliminate redundant network hits and avoid dangling WebSocket listeners
+    try {
+        const cached = sessionStorage.getItem('skilmatrix_cached_colleges');
+        const cacheTime = sessionStorage.getItem('skilmatrix_cached_colleges_time');
+        if (cached && cacheTime && (Date.now() - parseInt(cacheTime)) < 3600000) {
+            GlobalData.colleges = JSON.parse(cached);
+            window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
+            isCollegesInit = true;
+            return Promise.resolve(GlobalData.colleges);
+        }
+    } catch(e) {}
+
+    const { db, collection, getDocs } = getFirebase();
+    if (!db) return Promise.resolve(GlobalData.colleges);
+
+    isCollegesInit = true;
+    if (typeof getDocs === 'function') {
+        return getDocs(collection(db, 'colleges')).then(snap => {
             if (!snap.empty) {
                 GlobalData.colleges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                try {
+                    sessionStorage.setItem('skilmatrix_cached_colleges', JSON.stringify(GlobalData.colleges));
+                    sessionStorage.setItem('skilmatrix_cached_colleges_time', Date.now().toString());
+                } catch(e) {}
                 console.log("🏫 Dynamic Colleges Synced:", GlobalData.colleges.length);
-            } else {
-                console.log("⚠️ Colleges collection empty, using defaults.");
             }
             window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
-            resolve();
+            return GlobalData.colleges;
+        }).catch(err => {
+            console.warn("Colleges fetch error:", err);
+            return GlobalData.colleges;
         });
-    });
+    }
+
+    return Promise.resolve(GlobalData.colleges);
 }
 
 let isAcademicInit = false;
@@ -1085,7 +1330,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (globalSearchInput) {
-        globalSearchInput.addEventListener('input', (e) => updateSearchResults(e.target.value));
+        let globalSearchDebounceTimer = null;
+        globalSearchInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            clearTimeout(globalSearchDebounceTimer);
+            globalSearchDebounceTimer = setTimeout(() => updateSearchResults(val), 120);
+        });
 
         globalSearchInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
@@ -1123,15 +1373,28 @@ document.addEventListener('DOMContentLoaded', () => {
         tabParam = 'subscription';
     }
 
+    // Support clean URL /timetable (e.g. /timetable/mu/cs/5)
+    if (!tabParam && (window.location.pathname === '/timetable' || window.location.pathname.startsWith('/timetable/'))) {
+        tabParam = 'timetable';
+    }
+
+    // Support clean URLs for College & Subject in Notes Hub
+    if (!tabParam && typeof RoutingSystem !== 'undefined') {
+        const cleanRoute = RoutingSystem.parseURLFilters();
+        if (cleanRoute && cleanRoute.college) {
+            tabParam = 'notes';
+        }
+    }
+
+    if (!tabParam && (window.location.pathname === '/notes' || window.location.pathname.startsWith('/notes/'))) {
+        tabParam = 'notes';
+    }
+
     if (tabParam) {
-        const targetTab = document.querySelector(`.nav-item[data-tab="${tabParam}"]`);
-        if (targetTab) {
-            // Need to wait for initTabs to bind click handlers? 
-            // Better to just set it active logic manually or trigger click after initTabs
-            // But initTabs is called later in auth flow.
-            // We'll handle this inside onAuthStateChanged or similar triggering mechanism.
-            // However, since initTabs binds clicks, we can just store the pending tab.
-            window.pendingTab = tabParam;
+        window.pendingTab = tabParam;
+        // Fast-path immediate tab switch before background auth services finish booting
+        if (typeof renderTabContent === 'function') {
+            renderTabContent(tabParam);
         }
     }
 }); // End DOMContentLoaded
@@ -1779,6 +2042,25 @@ function initTabs() {
     // Re-bind listeners and set initial active state
     const urlParams = new URLSearchParams(window.location.search);
     let initialTab = urlParams.get('tab') || window.pendingTab;
+
+    if (!initialTab && typeof RoutingSystem !== 'undefined') {
+        const cleanRoute = RoutingSystem.parseURLFilters();
+        if (cleanRoute && cleanRoute.college) {
+            initialTab = 'notes';
+        }
+    }
+
+    if (!initialTab && (window.location.pathname === '/timetable' || window.location.pathname.startsWith('/timetable/'))) {
+        initialTab = 'timetable';
+    }
+
+    if (!initialTab && (window.location.pathname.replace(/\/$/, '').endsWith('/subscription'))) {
+        initialTab = 'subscription';
+    }
+
+    if (!initialTab && (window.location.pathname === '/notes' || window.location.pathname.startsWith('/notes/'))) {
+        initialTab = 'notes';
+    }
     
     if (!initialTab && window.location.hash.startsWith('#/')) {
         const hashParts = window.location.hash.split('/');
@@ -1798,13 +2080,6 @@ function initTabs() {
             document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
             item.classList.add('active');
             renderTabContent(item.dataset.tab);
-            
-            // Clean URL for subscription tab
-            if (item.dataset.tab === 'subscription') {
-                history.pushState(null, '', '/subscription');
-            } else if (window.location.pathname.replace(/\/$/, '').endsWith('/subscription')) {
-                history.pushState(null, '', '/pages/dashboard');
-            }
 
             // ⚡ Mobile UX: Auto-close sidebar on item selection
             document.querySelector('.sidebar')?.classList.remove('active');
@@ -1869,8 +2144,14 @@ function renderTabContent(tabId) {
     const contentArea = document.getElementById('tab-content');
     if (!contentArea) return;
 
+    // Clean up active listeners from previous tab to prevent memory leaks and WebSocket pile-up
+    if (typeof window.cleanupTabListeners === 'function') {
+        window.cleanupTabListeners();
+    }
+
     if (window.currentUser && window.currentUser.isGuest) {
-        if (tabId !== 'notes') {
+        const guestAllowedTabs = ['overview', 'notes', 'timetable', 'subscription', 'coding-arena', 'cgpa-analyzer', 'focusflow', 'ai-coach', 'leaderboard'];
+        if (!guestAllowedTabs.includes(tabId)) {
             window.location.href = '/pages/auth';
             return;
         }
@@ -1949,24 +2230,30 @@ function renderTabContent(tabId) {
     }
 
     // --- URL SYNCHRONIZATION ---
-    let basePath = window.location.pathname;
-    const pathParts = basePath.split('/');
-    const pagesIdx = pathParts.indexOf('pages');
-    if (pagesIdx !== -1) {
-        basePath = pathParts.slice(0, pagesIdx + 1).join('/') + '/dashboard';
-    }
+    const isLegacyPages = window.location.pathname.startsWith('/pages/');
+    const standardBase = isLegacyPages ? '/pages/dashboard' : '/dashboard';
 
     if (tabId === 'notes') {
-        // If moving to notes, we use hash routing. Ensure query params are cleared.
-        if (window.location.search !== '' || !window.location.hash.startsWith('#/notes')) {
-            if (typeof RoutingSystem !== 'undefined') {
-                const notesHash = RoutingSystem.generateCanonicalPath(selState);
-                window.history.pushState({ tab: 'notes' }, '', basePath + notesHash);
+        if (typeof RoutingSystem !== 'undefined') {
+            const detectedRoute = RoutingSystem.parseURLFilters();
+            if (selState && selState.college) {
+                RoutingSystem.updateURL(selState);
+            } else if (detectedRoute && detectedRoute.college) {
+                // Keep clean college/subject URL during page load/refresh
+            } else {
+                const targetClean = isLegacyPages ? '/pages/dashboard#/notes' : '/notes';
+                if (window.location.pathname + (window.location.hash || '') !== targetClean) {
+                    window.history.pushState({ tab: 'notes' }, '', targetClean);
+                }
             }
         }
+    } else if (tabId === 'subscription') {
+        if (window.location.pathname !== '/subscription') {
+            window.history.pushState({ tab: 'subscription' }, '', '/subscription');
+        }
     } else {
-        // Moving to a standard tab. Use query params and clear the hash.
-        const targetPath = tabId === 'overview' ? basePath : `${basePath}?tab=${tabId}`;
+        // Moving to a standard dashboard tab (overview, leaderboard, bookmarks, etc.)
+        const targetPath = tabId === 'overview' ? standardBase : `${standardBase}?tab=${tabId}`;
         if (window.location.pathname + window.location.search !== targetPath || window.location.hash !== '') {
             window.history.pushState({ tab: tabId }, '', targetPath);
         }
@@ -2008,8 +2295,10 @@ function renderTabContent(tabId) {
             }
 
             // Standard Explorer Logic
-            const hasPathFilters = window.location.hash.split('/').length > 2 ||
-                window.location.pathname.split('/').length > 4;
+            const parsedRoute = window.RoutingSystem ? window.RoutingSystem.parseURLFilters() : null;
+            const hasPathFilters = (parsedRoute && parsedRoute.college) ||
+                window.location.hash.split('/').length > 2 ||
+                window.location.pathname.split('/').filter(Boolean).length > 2;
 
             if (!hasPathFilters) {
                 window.selState.college = null; window.selState.branch = null; window.selState.year = null; window.selState.subject = null; window.selState.semester = null;
@@ -2025,7 +2314,17 @@ function renderTabContent(tabId) {
                 if (window.RoutingSystem) {
                     const nextStep = window.RoutingSystem.applyFiltersToUI(GlobalData, (k, v) => { window.selState[k] = v; });
                     if (nextStep === "SHOW_NOTES") {
-                        if (window.showNotes) window.showNotes();
+                        if (typeof showNotes === 'function') showNotes();
+                        else if (window.showNotes) window.showNotes();
+                    } else if (nextStep === "STREAM_STEP") {
+                        if (typeof renderStreamStep === 'function') renderStreamStep();
+                        else if (window.renderStreamStep) window.renderStreamStep();
+                    } else if (nextStep === "BRANCH_STEP") {
+                        if (typeof renderBranchStep === 'function') renderBranchStep();
+                        else if (window.renderBranchStep) window.renderBranchStep();
+                    } else if (nextStep === "SEMESTER_STEP" || nextStep === "YEAR_STEP") {
+                        if (typeof renderCombinedSemesterStep === 'function') renderCombinedSemesterStep();
+                        else if (window.renderCombinedSemesterStep) window.renderCombinedSemesterStep();
                     } else if (nextStep === "SUBJECT_STEP") {
                         const route = window.RoutingSystem.parseURLFilters();
                         if (route.subject) {
@@ -2037,12 +2336,10 @@ function renderTabContent(tabId) {
                                         sb = module.supabase;
                                         window.supabase = sb;
                                     }
-                                    if (sb) {
+                                    if (sb && window.selState.college) {
                                         const { data } = await sb.from('college_subjects')
                                             .select('id, subject_name, subject_code')
-                                            .eq('college_id', window.selState.college.id)
-                                            .eq('branch_id', window.selState.branch.id)
-                                            .eq('semester', window.selState.semester);
+                                            .eq('college_id', window.selState.college.id);
                                         
                                         if (data) {
                                             const match = data.find(cs => 
@@ -2085,6 +2382,44 @@ function renderTabContent(tabId) {
 
         } else if (tabId === 'timetable') {
             contentArea.innerHTML = renderTimetable();
+
+            // Auto-fill from clean URL /timetable/mu/cs/5 or query params or profile
+            let ttRoute = null;
+            if (typeof RoutingSystem !== 'undefined' && typeof RoutingSystem.parseTimetableRoute === 'function') {
+                ttRoute = RoutingSystem.parseTimetableRoute();
+            }
+
+            const colEl = document.getElementById('user-tt-college');
+            const brEl = document.getElementById('user-tt-branch');
+            const semEl = document.getElementById('user-tt-sem');
+
+            if (colEl && brEl && semEl) {
+                if (ttRoute) {
+                    if (ttRoute.college) colEl.value = ttRoute.college;
+                    if (ttRoute.branch) brEl.value = ttRoute.branch;
+                    if (ttRoute.semester) semEl.value = ttRoute.semester;
+                }
+
+                // Fallback to user academic profile if dropdowns are still unselected
+                if (window.currentUser && !currentUser.isGuest) {
+                    if (!colEl.value && currentUser.college) {
+                        colEl.value = currentUser.college;
+                    }
+                    if (!brEl.value && currentUser.branch) {
+                        brEl.value = currentUser.branch;
+                    }
+                    if (!semEl.value && currentUser.semester) {
+                        const sNum = currentUser.semester.toString().replace(/\D/g, '');
+                        if (sNum) semEl.value = `Semester ${sNum}`;
+                    }
+                }
+
+                // Guest or first-time fallback: default to Medicaps CSE Sem 5 so exams are immediately visible without login
+                if (!colEl.value) colEl.value = 'medicaps';
+                if (!brEl.value) brEl.value = 'cse';
+                if (!semEl.value) semEl.value = 'Semester 5';
+            }
+
             if (window.initTimetable) window.initTimetable();
         } else if (tabId === 'coding-arena') {
             window.openCodingArena();
@@ -2130,6 +2465,7 @@ function renderTabContent(tabId) {
                 contentArea.innerHTML = `<p>Loading NeuroSprint Pro...</p>`;
             }
         } else if (tabId === 'cgpa-analyzer') {
+            if (window.loadChartJs) window.loadChartJs();
             if (window.renderCGPAAnalyzer) {
                 contentArea.innerHTML = window.renderCGPAAnalyzer();
                 if (window.initCGPAAnalyzer) window.initCGPAAnalyzer();
@@ -2137,19 +2473,26 @@ function renderTabContent(tabId) {
                 contentArea.innerHTML = `<p>Loading CGPA Analyzer...</p>`;
             }
         } else if (tabId === 'attendance' || tabId === 'attendance-pro') {
+            if (window.loadChartJs) window.loadChartJs();
             if (window.AttendancePro) {
                 contentArea.innerHTML = window.AttendancePro.render();
             } else {
                 contentArea.innerHTML = `<p>Loading Attendance Pro...</p>`;
             }
         } else if (tabId === 'profile') {
+            if (window.loadChartJs) window.loadChartJs();
             if (window.profileManager) {
                 contentArea.innerHTML = window.profileManager.render();
                 if (window.profileManager.userData) {
                     window.profileManager.hydrateUI(window.profileManager.userData);
                 }
             } else {
-                contentArea.innerHTML = `
+                contentArea.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+                    title: 'SKiL MATRiX',
+                    badge: 'PROFILE',
+                    message: 'Initializing student profile matrix',
+                    compact: false
+                }) : `
                     <div class="loading-state" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 1.5rem;">
                         <div class="loader-pro"></div>
                         <p style="color: var(--text-dim); font-weight: 500; letter-spacing: 1px;">INITIALIZING MATRiX CORE...</p>
@@ -2157,6 +2500,7 @@ function renderTabContent(tabId) {
                 `;
             }
         } else if (tabId === 'qr-generator') {
+            if (window.loadQrCodeStyling) window.loadQrCodeStyling();
             if (window.renderQrGenerator) {
                 contentArea.innerHTML = window.renderQrGenerator();
                 if (window.initQrGenerator) window.initQrGenerator();
@@ -3161,12 +3505,20 @@ function renderTabContent(tabId) {
         }
     } catch (err) {
         console.error("Tab Render Error:", err);
+        if (tabId !== 'overview') {
+            console.warn(`Recovering from ${tabId} render error, falling back to overview...`);
+            try {
+                contentArea.innerHTML = renderOverview();
+                return;
+            } catch (fallbackErr) {
+                console.error("Fallback render error:", fallbackErr);
+            }
+        }
         contentArea.innerHTML = `
             <div style="padding: 4rem; text-align: center;">
-                <h2 style="color: #ff4757;">⚠️ Rendering Error</h2>
-                <p style="color: var(--text-dim); margin-top: 1rem;">Something went wrong while loading this module.</p>
-                <pre style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; margin-top: 1rem; color: #ff4757; font-size: 0.8rem;">${err.message}</pre>
-                <button onclick="location.reload()" class="btn btn-primary" style="margin-top: 2rem;">Reload Page</button>
+                <h2 style="color: var(--primary);">Refreshing Workspace...</h2>
+                <p style="color: var(--text-dim); margin-top: 1rem;">Modules are syncing. Click below if not redirected automatically.</p>
+                <button onclick="location.reload()" class="btn btn-primary" style="margin-top: 1.5rem;">Reload Dashboard</button>
             </div>
         `;
     }
@@ -3481,42 +3833,298 @@ function renderTimetable() {
         .tt-exam-card:hover::after {
             opacity: 1;
         }
+
+        /* Premium Animated Date Badge */
+        .tt-date-calendar-badge {
+            position: relative;
+            width: 44px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #131b2e 0%, #0a0f1d 100%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            flex-shrink: 0;
+            overflow: hidden;
+            user-select: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tt-exam-card:hover .tt-date-calendar-badge {
+            transform: translateY(-2px) scale(1.05);
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .tt-dcb-month {
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: #38bdf8;
+            text-transform: uppercase;
+            line-height: 1;
+            background: rgba(56, 189, 248, 0.14);
+            width: 100%;
+            text-align: center;
+            padding: 3px 0 2px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+        .tt-dcb-day {
+            font-family: 'Poppins', 'Inter', -apple-system, sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1;
+            margin: auto 0;
+            text-shadow: 0 2px 8px rgba(56, 189, 248, 0.5);
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 2;
+        }
+        .tt-dcb-glow {
+            position: absolute;
+            inset: -40%;
+            background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.25) 0%, transparent 60%);
+            animation: ttDatePulse 3s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes ttDatePulse {
+            0%, 100% { transform: scale(0.9); opacity: 0.4; }
+            50% { transform: scale(1.15); opacity: 0.85; }
+        }
+        .tt-dcb-completed {
+            background: rgba(255, 255, 255, 0.02) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+            box-shadow: none !important;
+        }
+        .tt-dcb-completed .tt-dcb-month {
+            color: #64748b !important;
+            background: rgba(255, 255, 255, 0.04) !important;
+            border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+        }
+        .tt-dcb-completed .tt-dcb-day {
+            color: #64748b !important;
+            text-shadow: none !important;
+        }
+        .tt-dcb-check {
+            position: absolute;
+            bottom: 2px;
+            right: 3px;
+            font-size: 0.6rem;
+            color: #10b981;
+            z-index: 3;
+        }
         @media (max-width: 768px) {
-            .tt-exam-flex-row {
-                flex-direction: column !important;
-                align-items: flex-start !important;
-                gap: 0.8rem !important;
+            .tt-wrapper {
+                padding: 0.5rem 0.6rem !important;
             }
-            .tt-exam-card {
-                padding: 1rem !important;
-            }
-            .tt-exam-card h3 {
-                font-size: 1.1rem !important;
-            }
-            .tt-countdown-box {
-                padding: 0.4rem 0.5rem !important;
-                min-width: 45px !important;
-            }
-            .tt-countdown-val {
-                font-size: 1rem !important;
-            }
-            .tt-countdown-lbl {
-                font-size: 0.55rem !important;
-            }
-            .tt-exam-actions {
-                width: 100%;
-                justify-content: space-between !important;
-                gap: 1rem !important;
-            }
-            .tt-exam-info {
-                min-width: 100% !important;
+            .tt-header-area {
+                margin-bottom: 0.75rem !important;
             }
             .tt-page-title {
-                font-size: 1.5rem !important;
+                font-size: 1.35rem !important;
                 white-space: nowrap;
+            }
+            .tt-page-title i {
+                margin-right: 8px !important;
+                font-size: 1.15rem !important;
             }
             .tt-page-desc {
                 display: none !important;
+            }
+
+            /* Clean 2-row systematic filter selectors (Zero text cutting) */
+            .tt-selectors-card {
+                padding: 0.75rem 0.85rem !important;
+                margin-bottom: 0.85rem !important;
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                grid-template-areas: 
+                    "college college"
+                    "branch sem" !important;
+                gap: 0.5rem 0.6rem !important;
+                border-radius: 14px !important;
+            }
+            .tt-college-group {
+                grid-area: college !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+            .tt-branch-group {
+                grid-area: branch !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+            .tt-sem-group {
+                grid-area: sem !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+            .tt-selectors-card .tt-input-group label {
+                font-size: 0.65rem !important;
+                font-weight: 700 !important;
+                margin-bottom: 0.25rem !important;
+                letter-spacing: 0.05em !important;
+                color: #94a3b8 !important;
+                white-space: nowrap !important;
+            }
+            .tt-selectors-card .tt-select-pro {
+                padding: 0.5rem 1.6rem 0.5rem 0.65rem !important;
+                font-size: 0.82rem !important;
+                font-weight: 600 !important;
+                border-radius: 8px !important;
+                height: 38px !important;
+                background: rgba(255, 255, 255, 0.04) !important;
+                color: #ffffff !important;
+            }
+            .tt-selectors-card .tt-input-group::after {
+                right: 12px !important;
+                bottom: 12px !important;
+                font-size: 0.65rem !important;
+            }
+
+            /* Timetable List on Mobile */
+            #tt-user-list {
+                gap: 0.65rem !important;
+            }
+
+            /* Compact, readable, systematic exam cards without text/date cuts */
+            .tt-exam-card {
+                padding: 0.85rem 1rem !important;
+                border-radius: 14px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 0.65rem !important;
+            }
+            .tt-exam-flex-row {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 0.65rem !important;
+                width: 100% !important;
+            }
+            .tt-exam-info {
+                display: flex !important;
+                align-items: flex-start !important;
+                gap: 0.75rem !important;
+                width: 100% !important;
+                min-width: 0 !important;
+            }
+            .tt-exam-icon, .tt-date-calendar-badge {
+                width: 38px !important;
+                height: 42px !important;
+                border-radius: 9px !important;
+                flex-shrink: 0 !important;
+                margin-top: 1px !important;
+            }
+            .tt-dcb-month {
+                font-size: 0.52rem !important;
+                padding: 2px 0 1px !important;
+                letter-spacing: 0.08em !important;
+            }
+            .tt-dcb-day {
+                font-size: 1.05rem !important;
+            }
+            .tt-exam-text-container {
+                flex: 1 !important;
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+            .tt-subject-title {
+                font-size: 0.95rem !important;
+                font-weight: 700 !important;
+                color: #f8fafc !important;
+                line-height: 1.35 !important;
+                margin: 0 0 0.25rem 0 !important;
+                word-break: normal !important;
+                white-space: normal !important;
+                overflow: visible !important;
+                letter-spacing: 0.2px !important;
+            }
+            .tt-exam-datetime {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                gap: 0.85rem !important;
+                font-size: 0.76rem !important;
+                color: #94a3b8 !important;
+                font-weight: 500 !important;
+            }
+            .tt-date-badge, .tt-time-badge, .tt-exam-datetime div {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 5px !important;
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+            }
+            .tt-date-badge i, .tt-time-badge i, .tt-exam-datetime div i {
+                color: #38bdf8 !important;
+                font-size: 0.75rem !important;
+            }
+            .tt-exam-actions {
+                width: 100% !important;
+                display: flex !important;
+                justify-content: flex-end !important;
+                align-items: center !important;
+                padding-top: 0.55rem !important;
+                border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+            }
+            .tt-countdown-wrapper {
+                display: flex !important;
+                gap: 0.45rem !important;
+                align-items: center !important;
+                width: 100% !important;
+                justify-content: flex-end !important;
+            }
+            .tt-countdown-box {
+                padding: 0.3rem 0.7rem !important;
+                min-width: 46px !important;
+                border-radius: 8px !important;
+                background: rgba(255,255,255,0.04) !important;
+                border: 1px solid rgba(255,255,255,0.08) !important;
+                text-align: center !important;
+            }
+            .tt-countdown-val {
+                font-size: 0.95rem !important;
+                font-weight: 800 !important;
+                color: #ffffff !important;
+                line-height: 1 !important;
+            }
+            .tt-countdown-lbl {
+                font-size: 0.52rem !important;
+                font-weight: 700 !important;
+                color: #64748b !important;
+                text-transform: uppercase !important;
+                margin-top: 2px !important;
+                letter-spacing: 0.06em !important;
+            }
+            .tt-completed-badge {
+                padding: 5px 12px !important;
+                font-size: 0.72rem !important;
+                border-radius: 8px !important;
+                font-weight: 700 !important;
+            }
+            .tt-awaiting-card {
+                padding: 2.5rem 1rem !important;
+            }
+            .tt-awaiting-card i {
+                font-size: 2.2rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+            .tt-awaiting-card h3 {
+                font-size: 1.05rem !important;
+            }
+            .tt-awaiting-card p {
+                font-size: 0.8rem !important;
             }
         }
         .tt-countdown-box {
@@ -3559,8 +4167,8 @@ function renderTimetable() {
             20%, 100% { left: 200%; }
         }
     </style>
-        <div class="tab-pane active fade-in" style="padding: 1rem; max-width: 1000px; margin: 0 auto;">
-            <div style="text-align: center; margin-bottom: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <div class="tab-pane active fade-in tt-wrapper" style="padding: 1rem; max-width: 1000px; margin: 0 auto;">
+            <div class="tt-header-area" style="text-align: center; margin-bottom: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                 <h1 class="font-heading tt-page-title" style="font-size: clamp(2rem, 5vw, 2.8rem); margin: 0; color: #fff;">
                     <i class="fa-solid fa-calendar-days" style="margin-right: 12px; color: #7b61ff;"></i>
                     Exam Timetable
@@ -3570,22 +4178,22 @@ function renderTimetable() {
                 </p>
             </div>
 
-            <div class="tt-premium-card" style="padding: 2.5rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center;">
-                <div class="tt-input-group" style="flex: 1; min-width: 180px; max-width: 250px;">
+            <div class="tt-premium-card tt-selectors-card" style="padding: 2.5rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center;">
+                <div class="tt-input-group tt-college-group" style="flex: 1; min-width: 180px; max-width: 250px;">
                     <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Target College</label>
                     <select id="user-tt-college" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select College --</option>
                         ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>
                 </div>
-                <div class="tt-input-group" style="flex: 1; min-width: 180px; max-width: 250px;">
+                <div class="tt-input-group tt-branch-group" style="flex: 1; min-width: 180px; max-width: 250px;">
                     <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Academic Branch</label>
                     <select id="user-tt-branch" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Branch --</option>
                         ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
                     </select>
                 </div>
-                <div class="tt-input-group" style="flex: 1; min-width: 180px; max-width: 250px;">
+                <div class="tt-input-group tt-sem-group" style="flex: 1; min-width: 180px; max-width: 250px;">
                     <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Current Semester</label>
                     <select id="user-tt-sem" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Semester --</option>
@@ -3595,7 +4203,7 @@ function renderTimetable() {
             </div>
 
             <div id="tt-user-list" style="display: flex; flex-direction: column; gap: 2rem; position: relative;">
-                <div style="text-align: center; padding: 4rem 2rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px;">
+                <div class="tt-awaiting-card" style="text-align: center; padding: 4rem 2rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px;">
                     <i class="fa-solid fa-clipboard-list" style="font-size: 3rem; color: #475569; margin-bottom: 1rem;"></i>
                     <h3 style="margin-bottom: 0.5rem; color: #f8fafc; font-size: 1.25rem; font-weight: 600; letter-spacing: 0.5px;">Awaiting Configuration</h3>
                     <p style="color: #64748b; font-size: 0.95rem; max-width: 400px; margin: 0 auto; line-height: 1.6;">Select your academic profile above to synchronize your personalized exam timeline.</p>
@@ -3728,21 +4336,35 @@ window.initTimetable = async function() {
     const list = document.getElementById('tt-user-list');
     
     if(!col || !br || !sem) return;
+
+    // Update browser URL seamlessly to /timetable/:college/:branch/:sem
+    try {
+        if (window.history && window.history.replaceState) {
+            const colSlug = (col === 'medicaps') ? 'mu' : col;
+            const brSlug = (br === 'cse') ? 'cs' : br;
+            const semNum = sem.toString().replace(/\D/g, '');
+            const targetUrl = `/timetable/${colSlug}/${brSlug}/${semNum}`;
+            if (window.location.pathname.startsWith('/timetable') || (window.location.search && window.location.search.includes('tab=timetable'))) {
+                window.history.replaceState({ tab: 'timetable', college: col, branch: br, sem: sem }, '', targetUrl);
+            }
+        }
+    } catch (err) {
+        console.warn('URL sync error:', err);
+    }
     
-    list.innerHTML = `
-        <style>
-        @keyframes spin-glow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes spin-glow-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
-        </style>
+    list.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+        title: 'SKiL MATRiX',
+        badge: 'SCHEDULE',
+        message: 'Retrieving academic timetable',
+        compact: true
+    }) : `
         <div class="premium-loader-wrapper" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1.5rem;">
             <div class="premium-glow-spinner" style="position: relative; width: 60px; height: 60px;">
-                <div style="box-sizing: border-box; display: block; position: absolute; width: 60px; height: 60px; margin: 0; border: 4px solid transparent; border-radius: 50%; animation: spin-glow 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-top-color: var(--primary); box-shadow: 0 0 20px rgba(123, 97, 255, 0.4);"></div>
-                <div style="box-sizing: border-box; display: block; position: absolute; width: 60px; height: 60px; margin: 0; border: 4px solid transparent; border-radius: 50%; animation: spin-glow-reverse 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-bottom-color: var(--secondary); box-shadow: 0 0 20px rgba(0, 242, 255, 0.3); animation-delay: -0.6s;"></div>
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.2rem; filter: drop-shadow(0 0 8px var(--primary));">📅</div>
+                <div style="box-sizing: border-box; display: block; position: absolute; width: 60px; height: 60px; margin: 0; border: 4px solid transparent; border-radius: 50%; animation: spin-glow 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-top-color: var(--primary);"></div>
             </div>
             <div style="text-align: center;">
-                <h4 style="margin: 0 0 0.4rem; color: white; font-weight: 700; letter-spacing: 0.5px; font-size: 1.05rem; background: linear-gradient(90deg, #fff, rgba(255,255,255,0.7)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Retrieving Academic Timetable</h4>
-                <p style="margin: 0; color: var(--text-dim); font-size: 0.85rem; font-family: 'JetBrains Mono', monospace; opacity: 0.8; animation: pulse 1.5s infinite alternate;">Connecting to secure cloud nodes...</p>
+                <h4 style="margin: 0 0 0.4rem; color: white; font-weight: 700;">Retrieving Academic Timetable</h4>
+                <p style="margin: 0; color: var(--text-dim); font-size: 0.85rem;">Synchronizing latest schedule...</p>
             </div>
         </div>`;
     
@@ -3791,15 +4413,25 @@ function renderTimetableCards() {
         // Consistent Pseudo-random number for live studying based on subject hash
         const hash = ex.subject.split('').reduce((a,b)=>{a=((a<<5)-a)+b.charCodeAt(0);return a&a},0);
         const liveCount = Math.abs(hash % 45) + 12; 
+
+        const dayNum = examDate.getDate();
+        const dayStr = dayNum < 10 ? '0' + dayNum : '' + dayNum;
+        const monthShort = examDate.toLocaleString('en-US', { month: 'short' }).toUpperCase();
         
         let statusHtml = '';
         let cardStyle = '';
         let iconHtml = '';
         
         if(diffMs < 0) {
-            statusHtml = `<span style="background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; color: rgba(255,255,255,0.5); font-weight: 600; border: 1px solid rgba(255,255,255,0.1); letter-spacing: 0.5px;">✓ COMPLETED</span>`;
+            statusHtml = `<span class="tt-completed-badge" style="background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; color: rgba(255,255,255,0.5); font-weight: 600; border: 1px solid rgba(255,255,255,0.1); letter-spacing: 0.5px;">✓ COMPLETED</span>`;
             cardStyle = 'background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 1px solid rgba(255, 255, 255, 0.05); opacity: 0.65;';
-            iconHtml = `<div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.03); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid rgba(255,255,255,0.05); filter: grayscale(1);">✓</div>`;
+            iconHtml = `
+                <div class="tt-date-calendar-badge tt-dcb-completed" title="Exam Completed: ${dayStr} ${monthShort}">
+                    <div class="tt-dcb-month">${monthShort}</div>
+                    <div class="tt-dcb-day">${dayStr}</div>
+                    <div class="tt-dcb-check"><i class="fa-solid fa-check"></i></div>
+                </div>
+            `;
         } else {
             const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
@@ -3807,10 +4439,16 @@ function renderTimetableCards() {
             
             // Single premium style for all upcoming exams
             cardStyle = 'background: #000000; border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 10px 40px rgba(0,0,0,0.6);';
-            iconHtml = `<div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid rgba(255, 255, 255, 0.08);">📘</div>`;
+            iconHtml = `
+                <div class="tt-date-calendar-badge" title="Exam Date: ${dayStr} ${monthShort}">
+                    <div class="tt-dcb-month">${monthShort}</div>
+                    <div class="tt-dcb-day">${dayStr}</div>
+                    <div class="tt-dcb-glow"></div>
+                </div>
+            `;
             
             statusHtml = `
-                <div style="display: flex; gap: 0.6rem; margin-top: 0;">
+                <div class="tt-countdown-wrapper" style="display: flex; gap: 0.6rem; margin-top: 0;">
                     <div class="tt-countdown-box">
                         <div class="tt-countdown-val">${days}</div>
                         <div class="tt-countdown-lbl">Days</div>
@@ -3835,19 +4473,19 @@ function renderTimetableCards() {
                 <div class="tt-exam-flex-row" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; width: 100%;">
                     <div class="tt-exam-info" style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 250px;">
                         ${iconHtml}
-                        <div>
+                        <div class="tt-exam-text-container" style="flex: 1; min-width: 0;">
                             <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
-                                <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #f8fafc; text-transform: capitalize; letter-spacing: 0.5px;">
+                                <h3 class="tt-subject-title" style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #f8fafc; text-transform: capitalize; letter-spacing: 0.5px;">
                                     ${ex.subject}
                                 </h3>
 
                             </div>
                             
-                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: #64748b; font-weight: 500;">
-                                <div style="display: flex; align-items: center; gap: 6px;">
+                            <div class="tt-exam-datetime" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: #64748b; font-weight: 500;">
+                                <div class="tt-date-badge" style="display: flex; align-items: center; gap: 6px;">
                                     <i class="fa-solid fa-calendar-day" style="color: #475569;"></i> ${examDate.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
                                 </div>
-                                <div style="display: flex; align-items: center; gap: 6px;">
+                                <div class="tt-time-badge" style="display: flex; align-items: center; gap: 6px;">
                                     <i class="fa-solid fa-clock" style="color: #475569;"></i> ${examDate.toLocaleString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
                                 </div>
                             </div>
@@ -3867,6 +4505,9 @@ function renderTimetableCards() {
 
 
 function renderAITools() {
+    // Pre-warm KaTeX so math renders instantaneously in AI Coach
+    if (window.loadKaTeX) window.loadKaTeX();
+
     // Real-time Backend Sync: Automatically lock/unlock AI coach based on real database status
     setTimeout(async () => {
         try {
@@ -4707,6 +5348,9 @@ window.handleAIChatSubmit = async function(e) {
     `;
     historyBox.scrollTop = historyBox.scrollHeight;
 
+    // Concurrently pre-warm KaTeX while AI request is in-flight
+    if (window.loadKaTeX) window.loadKaTeX();
+
     try {
         let answer = "I'm sorry, my API is currently disconnected. Please check `ai-client.js` configuration.";
         if (window.aiClient && typeof window.aiClient.askDoubt === 'function') {
@@ -4749,18 +5393,32 @@ window.handleAIChatSubmit = async function(e) {
             </div>
         `);
         
-        if (window.renderMathInElement) {
-            try {
-                renderMathInElement(document.getElementById(msgId), {
-                    delimiters: [
-                        {left: '$$', right: '$$', display: true},
-                        {left: '$', right: '$', display: false},
-                        {left: '\\(', right: '\\)', display: false},
-                        {left: '\\[', right: '\\]', display: true}
-                    ],
-                    throwOnError: false
-                });
-            } catch(e) {}
+        const renderMath = () => {
+            const targetEl = document.getElementById(msgId);
+            if (!targetEl) return;
+            const renderFn = window.renderMathInElement || (window.katex && window.katex.renderMathInElement);
+            if (typeof renderFn === 'function') {
+                try {
+                    renderFn(targetEl, {
+                        delimiters: [
+                            {left: '$$', right: '$$', display: true},
+                            {left: '$', right: '$', display: false},
+                            {left: '\\(', right: '\\)', display: false},
+                            {left: '\\[', right: '\\]', display: true}
+                        ],
+                        throwOnError: false
+                    });
+                } catch(e) {
+                    console.debug("KaTeX parse warning:", e);
+                }
+            }
+        };
+
+        const hasRenderMath = typeof window.renderMathInElement === 'function' || (window.katex && typeof window.katex.renderMathInElement === 'function');
+        if (hasRenderMath) {
+            renderMath();
+        } else if (window.loadKaTeX) {
+            window.loadKaTeX().then(renderMath).catch(() => {});
         }
     } catch (err) {
         document.getElementById(loaderId).remove();
@@ -4905,8 +5563,9 @@ function renderOverview() {
         aiRec.actionLabel = "Browse Resource Hub";
     }
 
-    const isProfileIncomplete = !currentUser.program || !currentUser.year || !currentUser.branch || !currentUser.college;
-    const alertBannerHtml = (isProfileIncomplete && !isGuest) ? `
+    const isAdmin = currentUser.role === 'admin' || currentUser.role === 'superadmin' || currentUser.role === 'coadmin';
+    const isProfileIncomplete = !isAdmin && !isGuest && (!currentUser.college || (!currentUser.branch && !currentUser.year));
+    const alertBannerHtml = isProfileIncomplete ? `
         <div class="profile-alert-banner-modern stagger-1">
             <div class="alert-inner-row">
                 <div class="alert-left">
@@ -5261,7 +5920,7 @@ async function fetchAndPopulateLiveStats() {
         if (liveTopNoteEl && topNoteData && topNoteData[0]) {
             const note = topNoteData[0];
             const truncatedTitle = note.title.length > 20 ? note.title.substring(0, 18) + '...' : note.title;
-            const noteUrl = `../pages/view?id=${note.id}`;
+            const noteUrl = `/pages/view?id=${note.id}`;
             liveTopNoteEl.innerHTML = `Top note: <span style="color: var(--text-dim); font-weight: 400;">"${truncatedTitle}" (${note.views || 0} views)</span> 
             <a href="${noteUrl}" target="_blank" class="btn-live-view" style="
                 display: inline-flex;
@@ -5339,7 +5998,10 @@ window.openCodingArena = async (container) => {
     const contentArea = container || document.getElementById('tab-content');
     if (!contentArea) return;
     contentArea.innerHTML = window.caLoadingHTML;
-    await new Promise(r => setTimeout(r, 850));
+    await Promise.all([
+        window.loadCodeMirror ? window.loadCodeMirror() : Promise.resolve(),
+        new Promise(r => setTimeout(r, 850))
+    ]);
     const html = await renderCodingArena();
     contentArea.innerHTML = html;
     if (typeof window.initCodingArenaListeners === 'function') {
@@ -5928,6 +6590,15 @@ window.scrollToTop = function() {
 // --- STEP RENDERS ---
 function renderCollegeStep() {
     window.scrollToTop();
+    selState.college = null;
+    selState.stream = null;
+    selState.branch = null;
+    selState.year = null;
+    selState.semester = null;
+    selState.subject = null;
+    if (typeof RoutingSystem !== 'undefined') {
+        RoutingSystem.updateURL(selState);
+    }
     updateStepUI(0);
     const backBtn = document.getElementById('explorer-back-btn');
     if (backBtn) backBtn.style.display = 'none';
@@ -6218,7 +6889,12 @@ async function renderSubjectStep() {
     document.getElementById('explorer-main-title').innerHTML = `Select your <span class="gradient-text">Subject</span>`;
 
     const container = document.getElementById('explorer-content');
-    container.innerHTML = `<div class="ap-loader" style="grid-column: 1/-1; margin: 4rem auto;"><div class="ap-spin"></div><p style="color:var(--text-dim); margin-top:1rem;">Loading subjects...</p></div>`;
+    container.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+        title: 'SKiL MATRiX',
+        badge: 'CURRICULUM',
+        message: 'Loading verified subjects & curriculum',
+        compact: true
+    }) : `<div class="ap-loader" style="grid-column: 1/-1; margin: 4rem auto;"><div class="ap-spin"></div><p style="color:var(--text-dim); margin-top:1rem;">Loading subjects...</p></div>`;
 
     // Try College-Specific Key first, then fallback to Common Key
     const collegeKey = `${selState.college.id}-${selState.branch.id}-${selState.semester}`;
@@ -6292,7 +6968,7 @@ window.renderSubjectStep = renderSubjectStep;
 
 let notesUnsubscribe = null;
 
-window.showNotes = function (activeTab = 'notes') {
+function showNotes(activeTab = 'notes') {
     window.scrollToTop();
     const explorerHeader = document.getElementById('explorer-header');
     const explorerContent = document.getElementById('explorer-content');
@@ -6302,17 +6978,24 @@ window.showNotes = function (activeTab = 'notes') {
     const view = document.getElementById('final-notes-view');
     view.style.display = 'block';
 
+    const collegeName = selState.college?.name || 'Academic';
+    const branchName = selState.branch?.name || 'Engineering';
+    const branchIdStr = (selState.branch?.id || 'BRANCH').toUpperCase();
+    const semesterStr = selState.semester || 'Semester';
+    const yearStr = (selState.year || 'Academic Year').toUpperCase();
+    const subjectName = selState.subject?.name || 'Subject';
+
     // 1. Render Shell
     view.innerHTML = `
         <div class="subject-page-container fade-in">
              <div class="breadcrumb-pro" style="display: flex; flex-wrap: nowrap; gap: 0.4rem; align-items: center; font-size: 0.78rem; margin-bottom: 1.5rem; color: var(--text-dim); background: rgba(255,255,255,0.02); padding: 0.4rem 0.8rem; border-radius: 10px; width: fit-content; border: 1px solid rgba(255,255,255,0.03); position: relative; z-index: 10; max-width: 100%; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none;">
                 <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCollegeStep')" style="cursor:pointer; display:flex; align-items:center; gap:4px; -webkit-tap-highlight-color: transparent;">🏠 Home</span>
                 <span style="opacity:0.3; font-size: 0.7rem;">/</span>
-                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderBranchStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${selState.branch.name}</span>
+                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderBranchStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${branchName}</span>
                 <span style="opacity:0.3; font-size: 0.7rem;">/</span>
-                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCombinedSemesterStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${selState.semester}</span>
+                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCombinedSemesterStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${semesterStr}</span>
                 <span style="opacity:0.3; font-size: 0.7rem;">/</span>
-                <span class="breadcrumb-item active" style="color: var(--secondary); font-weight: 600;">${selState.subject.name}</span>
+                <span class="breadcrumb-item active" style="color: var(--secondary); font-weight: 600;">${subjectName}</span>
             </div>
              <div class="subject-page-hero" style="margin-bottom: 2.5rem; padding: 2.5rem; background: linear-gradient(135deg, rgba(123, 97, 255, 0.08) 0%, rgba(0, 242, 255, 0.05) 100%); border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.08); position: relative; overflow: hidden; animation: heroEntrance 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;" id="subject-page-hero-card">
                 <!-- Premium Animated Background Blobs -->
@@ -6323,9 +7006,9 @@ window.showNotes = function (activeTab = 'notes') {
                     <div style="flex: 1;">
                         <div class="stagger-1" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
                              <div class="sub-badges" style="display: flex; gap: 0.6rem;">
-                                <span class="meta-badge" style="background: rgba(123, 97, 255, 0.12); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--secondary); border: 1px solid rgba(123, 97, 255, 0.25); font-weight: 600; letter-spacing: 0.5px;">${selState.college.name}</span>
-                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${selState.branch.id.toUpperCase()}</span>
-                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${selState.year.toUpperCase()}</span>
+                                <span class="meta-badge" style="background: rgba(123, 97, 255, 0.12); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--secondary); border: 1px solid rgba(123, 97, 255, 0.25); font-weight: 600; letter-spacing: 0.5px;">${collegeName}</span>
+                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${branchIdStr}</span>
+                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${yearStr}</span>
                             </div>
                              <span class="subject-code-badge" style="background: linear-gradient(135deg, var(--primary), #6366f1); color: white; padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 4px 12px rgba(123, 97, 255, 0.3); border: 1px solid rgba(255,255,255,0.2); text-shadow: 0 2px 4px rgba(0,0,0,0.2);">
                                 ${(() => {
@@ -6392,57 +7075,191 @@ window.showNotes = function (activeTab = 'notes') {
     renderDetailedNotes(selState.subject.id, activeTab);
 };
 
+// ── SKiL MATRiX AERODYNAMIC JET TURBINE LOADER (MATCHING CODING ARENA) ───
+window.getSmTurbineLoaderHtml = function(options = {}) {
+    const title = options.title || 'SKiL MATRiX';
+    const badge = options.badge || 'WORKSPACE';
+    const message = options.message || 'Synchronizing your educational workspace';
+    const compact = options.compact || false;
+    const wheelSize = compact ? 64 : 80;
+    const fanSize = compact ? 54 : 68;
+    const hubSize = compact ? 26 : 32;
+    const spiralSize = compact ? 18 : 22;
+    const padding = compact ? '3rem 1.5rem' : '4rem 1.5rem';
+    const minHeight = compact ? '260px' : '320px';
+    const gradId = 'smTurbineGrad_' + Math.random().toString(36).substring(2, 8);
+
+    return `
+    <div class="sm-turbine-loader-container" style="padding: ${padding}; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: ${minHeight}; width: 100%; grid-column: 1 / -1; user-select: none; animation: smFadeIn 0.3s ease-out;">
+        <!-- Centered Jet Engine Turbine Wheel (${wheelSize}px) -->
+        <div style="position: relative; width: ${wheelSize}px; height: ${wheelSize}px; margin-bottom: 1.3rem; display: flex; align-items: center; justify-content: center;">
+            <!-- Outer Jet Engine Casing Rim -->
+            <div style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.12); background: radial-gradient(circle, #0e1422 0%, #05070d 100%); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.15), inset 0 -3px 8px rgba(0, 0, 0, 0.9);"></div>
+            <!-- Outer Air Flow Ring Guide -->
+            <div style="position: absolute; inset: 3px; border-radius: 50%; border: 1px dashed rgba(56, 189, 248, 0.25); animation: smReverseAirFlow 9s linear infinite;"></div>
+            <!-- Rotating Turbine Blades Rotor -->
+            <svg class="sm-turbine-fan" style="width: ${fanSize}px; height: ${fanSize}px; position: relative; z-index: 2; animation: smTurbineSpin 1.7s linear infinite;" viewBox="0 0 100 100">
+                <defs>
+                    <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#475569" />
+                        <stop offset="50%" stop-color="#1e293b" />
+                        <stop offset="100%" stop-color="#0b0f19" />
+                    </linearGradient>
+                </defs>
+                <g transform="translate(50,50)">
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(30)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(60)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(90)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(120)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(150)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(180)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(210)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(240)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(270)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(300)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(330)" />
+                </g>
+            </svg>
+            <!-- Center Turbine Nosecone Hub with Vortex Spiral -->
+            <div style="position: absolute; width: ${hubSize}px; height: ${hubSize}px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #334155 0%, #07090e 80%); border: 1.5px solid rgba(255, 255, 255, 0.22); z-index: 3; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.4); display: flex; align-items: center; justify-content: center; pointer-events: none;">
+                <svg style="width: ${spiralSize}px; height: ${spiralSize}px; animation: smTurbineSpin 1.7s linear infinite;" viewBox="0 0 30 30">
+                    <path d="M 15,15 Q 18,11 20,8 Q 23,4 26,10 Q 28,16 23,20 Q 18,24 13,22 Q 8,20 8,14 Q 8,8 14,8 Q 18,8 17,13" fill="none" stroke="#f1f5f9" stroke-width="1.8" stroke-linecap="round" opacity="0.95" />
+                </svg>
+            </div>
+        </div>
+        <!-- Typography & Status -->
+        <div style="text-align: center; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.35rem;">
+                <h3 style="font-family: 'Poppins', -apple-system, sans-serif; font-size: 1.15rem; font-weight: 700; margin: 0; color: #ffffff; letter-spacing: 0.3px;">${title}</h3>
+                <span style="font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28); color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px;">${badge}</span>
+            </div>
+            <p style="margin: 0; color: #94a3b8; font-size: 0.82rem; font-family: 'Inter', -apple-system, sans-serif; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                <span>${message}</span>
+                <span class="sm-load-dots"><span>.</span><span>.</span><span>.</span></span>
+            </p>
+        </div>
+    </div>`;
+};
+
+// ── AUTHENTIC FILE FORMAT DETECTOR & ICONS ──────────────────────────────
+window.getNoteFormatInfo = function(note) {
+    if (!note) note = {};
+    const title = (note.title || note.name || '').toLowerCase();
+    const url = (note.url || note.fileUrl || note.driveLink || '').toLowerCase();
+    const explicitType = (note.format || note.fileType || note.file_type || note.extension || note.ext || '').toLowerCase();
+
+    // 1. PowerPoint / Presentation
+    if (explicitType.includes('ppt') || title.match(/\b(ppt|pptx|presentation|slides?)\b/i) || url.includes('.ppt') || url.includes('.pptx') || url.includes('/presentation/')) {
+        return {
+            type: 'ppt',
+            label: 'PPT',
+            title: 'PowerPoint Presentation',
+            cssClass: 'format-ppt',
+            iconSvg: `<svg class="format-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line><path d="M7 8h5a2 2 0 0 1 0 4H7z"></path></svg>`
+        };
+    }
+
+    // 2. Word / Document
+    if (explicitType.includes('doc') || title.match(/\b(doc|docx|word)\b/i) || url.includes('.doc') || url.includes('.docx') || url.includes('/document/')) {
+        return {
+            type: 'doc',
+            label: 'DOC',
+            title: 'Word Document',
+            cssClass: 'format-doc',
+            iconSvg: `<svg class="format-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line><line x1="9" y1="9" x2="11" y2="9"></line></svg>`
+        };
+    }
+
+    // 3. Excel / Spreadsheet
+    if (explicitType.includes('xls') || explicitType.includes('sheet') || title.match(/\b(xls|xlsx|excel|sheet)\b/i) || url.includes('.xls') || url.includes('.xlsx') || url.includes('/spreadsheets/')) {
+        return {
+            type: 'xls',
+            label: 'XLS',
+            title: 'Excel Spreadsheet',
+            cssClass: 'format-xls',
+            iconSvg: `<svg class="format-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8M8 17h8M12 9v12"></path></svg>`
+        };
+    }
+
+    // 4. Default: PDF
+    return {
+        type: 'pdf',
+        label: 'PDF',
+        title: 'PDF Document',
+        cssClass: 'format-pdf',
+        iconSvg: `<svg class="format-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`
+    };
+};
+
+// ── RELIABLE AUTHOR AVATAR BUILDER ──────────────────────────────────────
+window.getNoteAuthorAvatarHtml = function(note) {
+    if (!note) note = {};
+    const uploader = (note.uploaderName || note.uploader || '').trim();
+    const isSkilMatrix = !uploader || uploader.toLowerCase().includes('skil matrix');
+
+    if (isSkilMatrix) {
+        return `<img src="/assets/logo.jpg?v=7.0" onerror="this.onerror=null; this.src='/assets/logo_transparent.png';" alt="SKiL MATRiX" style="width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid rgba(0,242,255,0.3);flex-shrink:0;vertical-align:middle;display:inline-block;">`;
+    }
+    
+    if (note.uploaderAvatar || note.avatar) {
+        return `<img src="${note.uploaderAvatar || note.avatar}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" alt="${uploader}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.1);flex-shrink:0;vertical-align:middle;display:inline-block;"><span class="sm-fallback-avatar" style="display:none;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.1);align-items:center;justify-content:center;font-size:9px;font-weight:bold;color:#fff;vertical-align:middle;">${(uploader.charAt(0) || 'U').toUpperCase()}</span>`;
+    }
+
+    const initial = (uploader.charAt(0) || 'U').toUpperCase();
+    return `<span class="sm-fallback-avatar" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7b61ff,#ff6b00);font-size:9px;font-weight:bold;color:#fff;vertical-align:middle;flex-shrink:0;">${initial}</span>`;
+};
+
 function renderInstantStaticNotes(notes) {
     const createNoteCard = (note, idx) => {
         const sequentialId = `unit${idx + 1}`;
-        const yearDate = selState?.year && selState.year.includes('2') ? 'Jan 2026' : (selState?.year && selState.year.includes('1') ? 'Feb 2026' : 'Dec 2025');
+        const formatInfo = window.getNoteFormatInfo(note);
+        const authorAvatar = window.getNoteAuthorAvatarHtml(note);
 
         return `
-            <div class="note-card-pro card-reveal" data-note-id="${sequentialId}" style="animation-delay: ${idx * 0.1}s;">
-                <div class="note-info-pro">
-                    <h3 class="note-title-pro">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        ${note.title}
-                    </h3>
-                    <div class="meta-pills-row-pro">
-                        <div class="meta-pill-pro uploader-pro" style="color: var(--secondary); font-weight: 600;">
-                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                             ${note.uploaderName || note.uploader || 'SKiL MATRiX'}
-                        </div>
-                        <div class="meta-pill-pro date-pro" style="color: #2ecc71; font-weight: 600; background: rgba(46, 204, 113, 0.1);">
-                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                             Premium Verified
+            <div class="note-card-pro card-reveal card-${formatInfo.type}" data-note-id="${sequentialId}" style="animation-delay: ${idx * 0.1}s;">
+                <div class="item-left">
+                    <div class="note-format-box ${formatInfo.cssClass}" title="${formatInfo.title}">
+                        ${formatInfo.iconSvg}
+                        <span class="format-tag">${formatInfo.label}</span>
+                    </div>
+                    <div class="item-info">
+                        ${note.unit ? `<span class="unit-tag">${note.unit}</span>` : ''}
+                        <h3 class="item-title">${note.title}</h3>
+                        <div class="item-meta-row">
+                            <span class="uploader-mini">
+                                ${authorAvatar}
+                                <span>${note.uploaderName || note.uploader || 'SKiL MATRiX'}</span>
+                            </span>
+                            <span class="date-mini">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+                                <span>VERIFIED</span>
+                            </span>
                         </div>
                     </div>
-                    <div class="note-actions-pro">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </div>
+                <div class="item-right">
+                    <div class="item-actions-inline">
+                        <div class="note-stat-views">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             <span>${note.views || 0} Views</span>
                         </div>
                         <button class="tool-icon-pro" onclick="toggleBookmark('${note.id}')" title="Bookmark">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2-2z"></path></svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                         </button>
-                        <button class="tool-icon-pro" onclick="reportNote('${note.id}')" title="Report">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        <button class="tool-icon-pro share-btn" onclick="shareResource('${note.id}')" title="Share">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                         </button>
                     </div>
-                </div>
-                <div class="download-section-pro">
-                    <a href="${window.getViewerUrl(note.url || note.fileUrl || note.driveLink, note.title || note.name)}" target="_blank" class="btn-download-white" onclick="downloadNote('${note.id}')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Download
+                    <a href="${window.getViewerUrl(note.url || note.fileUrl || note.driveLink, note.title || note.name, note.id)}" target="_blank" class="btn-download-pro" onclick="if(window.viewNote)window.viewNote('${note.id}');if(window.downloadNote)window.downloadNote('${note.id}');">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        View
                     </a>
                 </div>
             </div>`;
     };
 
     const html = notes.map((n, idx) => createNoteCard(n, idx)).join('');
-
-    setTimeout(() => {
-        notes.forEach(n => { if (n.id) window.incrementNoteView?.(n.id); });
-        if (typeof window.runAnalyticsSimulation === 'function') window.runAnalyticsSimulation();
-    }, 100);
-
     return html;
 }
 
@@ -6516,17 +7333,24 @@ window.renderMyUploads = function () {
     const cacheKey = `my_uploads_${currentUser.id}`;
     
     // Quick load from cache
+    const myUploadsLoader = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+        title: 'SKiL MATRiX',
+        badge: 'ACADEMIC',
+        message: 'Synchronizing your verified study material',
+        compact: true
+    }) : '<div style="grid-column: 1/-1; display: flex; justify-content: center; padding: 4rem;"><div class="loader-pro"></div></div>';
+
     try {
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
             const cachedNotes = JSON.parse(cached);
             if (cachedNotes && cachedNotes.length > 0) render(cachedNotes);
-            else container.innerHTML = '<div style="grid-column: 1/-1; display: flex; justify-content: center; padding: 4rem;"><div class="loader-pro"></div></div>';
+            else container.innerHTML = myUploadsLoader;
         } else {
-            container.innerHTML = '<div style="grid-column: 1/-1; display: flex; justify-content: center; padding: 4rem;"><div class="loader-pro"></div></div>';
+            container.innerHTML = myUploadsLoader;
         }
     } catch (e) {
-        container.innerHTML = '<div style="grid-column: 1/-1; display: flex; justify-content: center; padding: 4rem;"><div class="loader-pro"></div></div>';
+        container.innerHTML = myUploadsLoader;
     }
 
     // Dynamic import to ensure supabase is available
@@ -6699,40 +7523,47 @@ function renderNotesList(list, tabType) {
     }
 
     const cardsHTML = list.map((n, idx) => {
+        const formatInfo = window.getNoteFormatInfo(n);
+        const authorAvatar = window.getNoteAuthorAvatarHtml(n);
+
         return `
-            <div class="note-card-pro card-reveal" data-note-id="${n.id}" style="animation-delay: ${idx * 0.1}s;">
-                <div class="note-info-pro">
-                    <h3 class="note-title-pro">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        ${n.title}
-                    </h3>
-                    <div class="meta-pills-row-pro">
-                        <div class="meta-pill-pro uploader-pro" style="color: var(--secondary); font-weight: 600;">
-                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                             ${n.uploaderName || n.uploader || 'SKiL MATRiX'}
-                        </div>
-                        <div class="meta-pill-pro date-pro" style="color: #2ecc71; font-weight: 600; background: rgba(46, 204, 113, 0.1);">
-                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                             Premium Verified
+            <div class="note-card-pro card-reveal card-${formatInfo.type}" data-note-id="${n.id}" style="animation-delay: ${idx * 0.1}s;">
+                <div class="item-left">
+                    <div class="note-format-box ${formatInfo.cssClass}" title="${formatInfo.title}">
+                        ${formatInfo.iconSvg}
+                        <span class="format-tag">${formatInfo.label}</span>
+                    </div>
+                    <div class="item-info">
+                        ${n.unit ? `<span class="unit-tag">${n.unit}</span>` : ''}
+                        <h3 class="item-title">${n.title}</h3>
+                        <div class="item-meta-row">
+                            <span class="uploader-mini">
+                                ${authorAvatar}
+                                <span>${n.uploaderName || n.uploader || 'SKiL MATRiX'}</span>
+                            </span>
+                            <span class="date-mini">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+                                <span>VERIFIED</span>
+                            </span>
                         </div>
                     </div>
-                    <div class="note-actions-pro">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </div>
+                <div class="item-right">
+                    <div class="item-actions-inline">
+                        <div class="note-stat-views">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             <span>${n.views || 0} Views</span>
                         </div>
                         <button class="tool-icon-pro" onclick="toggleBookmark('${n.id}')" title="Bookmark">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                         </button>
-                        <button class="tool-icon-pro" onclick="reportNote('${n.id}')" title="Report">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        <button class="tool-icon-pro share-btn" onclick="shareResource('${n.id}')" title="Share">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                         </button>
                     </div>
-                </div>
-                <div class="download-section-pro">
-                    <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name)}" target="_blank" class="btn-download-white" onclick="downloadNote('${n.id}')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Download
+                    <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="downloadNote('${n.id}')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        View
                     </a>
                 </div>
             </div>`;
@@ -7002,9 +7833,14 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
         return;
     }
 
-    grid.innerHTML = `<div class="ap-loader" style="margin: 4rem auto; text-align: center; grid-column: 1/-1;">
+    grid.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+        title: 'SKiL MATRiX',
+        badge: 'VERIFIED',
+        message: `Loading verified ${tabType || 'notes'}`,
+        compact: true
+    }) : `<div class="ap-loader" style="margin: 4rem auto; text-align: center; grid-column: 1/-1;">
         <div class="ap-spin" style="margin: 0 auto;"></div>
-        <p style="color: var(--text-dim); margin-top: 1rem;">Loading premium ${tabType}...</p>
+        <p style="color: var(--text-dim); margin-top: 1rem;">Loading verified ${tabType}...</p>
     </div>`;
 
     (async () => {
@@ -7020,12 +7856,39 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                 window.supabase = sb;
             }
             if (sb) {
-                let query = sb.from('approved_notes')
-                    .select('*')
-                    .or(`subjectId.eq.${subjectId},subject.eq.${subjectId},subjectName.eq."${subjectName}"`)
-                    .limit(100);
+                let query = sb.from('approved_notes').select('*');
+
+                // 1. Strict Subject Filter: matches subject by name or id
+                if (subjectName && subjectId && subjectName !== subjectId) {
+                    query = query.or(`subject.eq."${subjectName}",subject.eq."${subjectId}"`);
+                } else {
+                    query = query.eq('subject', subjectName || subjectId);
+                }
+
+                // 2. Strict College Filter: matches both ID ('medicaps') and display name ('Medicaps University')
+                const colId = selState.college?.id;
+                const colName = selState.college?.name;
+                if (colId && colName && colId.toLowerCase() !== colName.toLowerCase()) {
+                    query = query.or(`college.eq."${colId}",college.eq."${colName}"`);
+                } else if (colId) {
+                    query = query.eq('college', colId);
+                }
+
+                // 3. Strict Branch Filter: matches both ID ('cse') and display name ('Computer Science'), or 'advanced-ai-ibm' and 'ADVANCED AI-IBM'
+                const brId = selState.branch?.id;
+                const brName = selState.branch?.name;
+                if (brId && brName && brId.toLowerCase() !== brName.toLowerCase()) {
+                    query = query.or(`branch.eq."${brId}",branch.eq."${brName}"`);
+                } else if (brId) {
+                    query = query.eq('branch', brId);
+                }
+
+                query = query.limit(100);
                 
                 const { data, error } = await query;
+                if (error) {
+                    console.error('dashboard: Supabase fetch error:', error);
+                }
                 if (!error && data) {
                     supabaseNotes = data.map(d => ({
                         ...d,
@@ -7041,15 +7904,22 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
             console.error('dashboard: Direct fetch failed:', e);
         }
 
-        // Combine NotesDB with Global Notes to guarantee hardcoded copies render
-        let staticNotes = globalNotes[selState.college.id]?.[selState.subject.name];
-        if (!staticNotes || staticNotes.length === 0) {
-            staticNotes = globalNotes['global']?.[selState.subject.name] || [];
+        // Only load hardcoded staticNotes if branch matches cse (prevents cross-branch bleeding into CSBS, IIBM, etc.)
+        let staticNotes = [];
+        if ((selState.branch?.id || '').toLowerCase() === 'cse') {
+            staticNotes = globalNotes[selState.college.id]?.[selState.subject.name] || [];
+            if (!staticNotes || staticNotes.length === 0) {
+                staticNotes = globalNotes['global']?.[selState.subject.name] || [];
+            }
         }
         
-        // Merge with window.NotesDB cache
+        // Merge with window.NotesDB cache strictly for active college & branch
         let cachedNotes = [];
         if (window.NotesDB) {
+            const activeColId = (selState.college?.id || '').toLowerCase();
+            const activeColName = (selState.college?.name || '').toLowerCase();
+            const activeBrId = (selState.branch?.id || '').toLowerCase();
+            const activeBrName = (selState.branch?.name || '').toLowerCase();
             cachedNotes = window.NotesDB.filter(n => {
                 const matchesSubject =
                     n.subjectId === subjectId ||
@@ -7057,13 +7927,11 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                     n.subject === subjectName ||
                     n.subjectName === subjectName ||
                     n.name === subjectName;
-                const matchesCollege =
-                    n.collegeId === collegeId ||
-                    n.college === collegeId ||
-                    n.collegeId === 'global' ||
-                    n.college === 'global' ||
-                    !n.collegeId;
-                return matchesSubject && matchesCollege;
+                const noteCol = (n.collegeId || n.college || '').toLowerCase();
+                const matchesCollege = !noteCol || noteCol === activeColId || noteCol === activeColName;
+                const noteBr = (n.branchId || n.branch || '').toLowerCase();
+                const matchesBranch = !noteBr || noteBr === activeBrId || noteBr === activeBrName;
+                return matchesSubject && matchesCollege && matchesBranch;
             });
         }
 
@@ -7077,30 +7945,39 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
         const querySem = selState?.semester;
         const semNum = querySem ? querySem.split(' ')[1] : null;
         const altSem = semNum ? (semNum + (semNum === '1' ? 'st' : semNum === '2' ? 'nd' : semNum === '3' ? 'rd' : 'th')) : null;
+        const activeCollegeId = (selState.college?.id || '').toLowerCase();
+        const activeCollegeName = (selState.college?.name || '').toLowerCase();
+        const activeBranchId = (selState.branch?.id || '').toLowerCase();
+        const activeBranchName = (selState.branch?.name || '').toLowerCase();
 
         const filtered = deduplicatedNotes.filter(n => {
             const noteSem = n.semester || n.semesterId;
-            const semMatch = !noteSem || noteSem === querySem || (altSem && noteSem === altSem) || noteSem === 'Unknown';
+            const semMatch = !querySem || !noteSem || noteSem === querySem || (altSem && noteSem === altSem) || noteSem === 'Unknown';
             
+            // Strict Subject Match
             const isCorrectSubject = (
                 (n.subjectId === subjectId) || 
                 (n.subject === subjectId) || 
                 (n.subject === selState.subject.name) || 
                 (n.subjectName === selState.subject.name) ||
                 (n.name === selState.subject.name)
-            ) && (
-                n.collegeId === selState.college.id || 
-                n.college === selState.college.id || 
-                n.collegeId === 'global' || 
-                n.college === 'global' ||
-                n.college === 'Unknown'
-            ) && (
+            );
+
+            // Strict College Match: NEVER bleed notes across different colleges (checks both ID and Name)
+            const noteCol = (n.collegeId || n.college || '').toLowerCase();
+            const collegeMatch = !noteCol || noteCol === activeCollegeId || (activeCollegeName && noteCol === activeCollegeName);
+
+            // Strict Branch Match: NEVER bleed notes across different branches (checks both ID and Name)
+            const noteBranch = (n.branchId || n.branch || '').toLowerCase();
+            const branchMatch = !noteBranch || noteBranch === activeBranchId || (activeBranchName && noteBranch === activeBranchName);
+
+            const isCorrectType = (
                 n.type === tabType || 
                 !n.type || 
                 (tabType === 'notes' && n.type === undefined)
             );
 
-            if (!semMatch || !isCorrectSubject) return false;
+            if (!semMatch || !isCorrectSubject || !collegeMatch || !branchMatch || !isCorrectType) return false;
 
             const isVisible = n.status !== 'rejected';
             const isAdminOfCollege = currentUser && (
@@ -7172,25 +8049,25 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
             const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#ff6b00"/><text x="50" y="50" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="45" font-weight="bold" text-anchor="middle" dominant-baseline="central">${initial}</text></svg>`;
             const fallbackUri = `data:image/svg+xml;utf8,${encodeURIComponent(fallbackSvg)}`;
 
+            const formatInfo = window.getNoteFormatInfo(n);
+            const authorAvatar = window.getNoteAuthorAvatarHtml(n);
+
             return `
-                <div class="premium-note-item card-reveal" data-note-id="${n.id}" style="animation-delay: ${idx * 0.1}s;">
-                    <div class="item-left" style="display: flex; gap: 1.25rem; align-items: flex-start; flex: 1;">
-                        <div class="file-type-icon" style="width: 45px; height: 45px; background: rgba(0, 242, 255, 0.1); color: var(--secondary); display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 1.2rem; flex-shrink: 0;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                <div class="premium-note-item card-reveal card-${formatInfo.type}" data-note-id="${n.id}" style="animation-delay: ${idx * 0.1}s;">
+                    <div class="item-left">
+                        <div class="note-format-box ${formatInfo.cssClass}" title="${formatInfo.title}">
+                            ${formatInfo.iconSvg}
+                            <span class="format-tag">${formatInfo.label}</span>
                         </div>
                         <div class="item-info">
-                            ${unitTag ? `<div class="unit-tag" style="font-size: 0.75rem; color: var(--secondary); font-weight: 800; letter-spacing: 1px; margin-bottom: 0.3rem; text-transform: uppercase;">${unitTag}</div>` : ''}
-                            <h3 class="item-title" style="font-size: 1.2rem; font-weight: 700; color: white; margin: 0 0 0.4rem 0;">${n.title}</h3>
-                            <div class="item-meta-row" style="display: flex; align-items: center; gap: 1.2rem; font-size: 0.85rem; color: var(--text-dim);">
-                                <div class="uploader-mini" style="display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; color: var(--secondary); font-weight: 700;">
-                                    ${((n.uploaderName || n.uploader || '').toLowerCase().includes('skil matrix') || (!n.uploaderName && !n.uploader)) ? 
-                                        '<img src="../assets/logo_transparent.png" style="width:18px;height:18px;border-radius:50%;object-fit:contain;background:rgba(0,242,255,0.1);padding:2px;">' :
-                                        (n.uploaderAvatar || n.avatar) ? `<img src="${n.uploaderAvatar || n.avatar}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;">` :
-                                        `<img src="${fallbackUri}" style="width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.05);" onload="if(!this.dataset.loaded){ this.dataset.loaded=true; window.loadUserAvatar('${n.uploadedBy}', this, '${fallbackName.replace(/'/g, "\\'")}'); }">`
-                                    }
+                            ${unitTag ? `<div class="unit-tag">${unitTag}</div>` : ''}
+                            <h3 class="item-title">${n.title}</h3>
+                            <div class="item-meta-row">
+                                <div class="uploader-mini">
+                                    ${authorAvatar}
                                     <span>${n.uploaderName || n.uploader || 'SKiL MATRiX'}</span>
                                 </div>
-                                <div class="date-mini" style="display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(39, 174, 96, 0.1)); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.2); padding: 2px 6px; border-radius: 4px; font-weight: 800; font-size: 0.7rem; letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(46, 204, 113, 0.15);">
+                                <div class="date-mini">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
                                     <span>VERIFIED</span>
                                 </div>
@@ -7198,21 +8075,21 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                         </div>
                     </div>
 
-                    <div class="item-right" style="display: flex; align-items: center; gap: 1.5rem;">
-                        <div class="item-actions-inline" style="display: flex; align-items: center; gap: 0.8rem;">
-                            <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700; cursor: default;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <div class="item-right">
+                        <div class="item-actions-inline">
+                            <div class="note-stat-views">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                 <span>${displayViews} Views</span>
                             </div>
-                            <button class="tool-icon-pro bookmark-btn ${isSaved ? 'active' : ''}" onclick="toggleBookmark('${n.id}')" style="border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem; border-radius: 8px; transition: 0.3s; cursor: pointer;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                            <button class="tool-icon-pro bookmark-btn ${isSaved ? 'active' : ''}" onclick="toggleBookmark('${n.id}')" title="Bookmark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                             </button>
-                            <button class="tool-icon-pro share-btn" onclick="shareResource('${n.id}')" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem; border-radius: 8px; color: var(--text-dim); transition: 0.3s; cursor: pointer;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                            <button class="tool-icon-pro share-btn" onclick="shareResource('${n.id}')" title="Share">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                             </button>
                         </div>
-                        <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="downloadNote('${n.id}')">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="if(window.viewNote)window.viewNote('${n.id}');if(window.downloadNote)window.downloadNote('${n.id}');">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             View
                         </a>
                     </div>
@@ -7227,8 +8104,6 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
 
         setTimeout(() => {
             if (typeof attachNoteRealtimeListeners === 'function') attachNoteRealtimeListeners('tab-content');
-            sortedFiltered.forEach(n => { if (n.id) window.incrementNoteView?.(n.id); });
-            if (typeof window.runAnalyticsSimulation === 'function') window.runAnalyticsSimulation();
         }, 150);
     })();
 }
@@ -7477,6 +8352,23 @@ window.jumpToExplorerStep = function (stepFunc) {
     if (explorerHeader) explorerHeader.style.display = 'block';
     if (explorerContent) explorerContent.style.display = 'grid';
 
+    if (stepFunc === 'renderCollegeStep') {
+        selState.college = null;
+        selState.stream = null;
+        selState.branch = null;
+        selState.year = null;
+        selState.semester = null;
+        selState.subject = null;
+        if (typeof RoutingSystem !== 'undefined') {
+            RoutingSystem.updateURL(selState);
+        }
+    } else if (stepFunc !== 'showNotes') {
+        selState.subject = null;
+        if (typeof RoutingSystem !== 'undefined') {
+            RoutingSystem.updateURL(selState);
+        }
+    }
+
     if (window[stepFunc]) {
         window[stepFunc]();
     }
@@ -7586,7 +8478,8 @@ window.renderAdminModQueue = function () {
         q = query(collection(db, "notes"), where("status", "==", "pending"), where("collegeId", "==", myCollegeId), orderBy("createdAt", "asc"));
     }
 
-    onSnapshot(q, (snapshot) => {
+    if (window._adminModUnsub) window._adminModUnsub();
+    window._adminModUnsub = onSnapshot(q, (snapshot) => {
         const items = [];
         snapshot.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
 
@@ -7604,6 +8497,14 @@ window.renderAdminModQueue = function () {
             </div>
         `).join('') : '<p style="text-align:center; color: var(--text-dim);">All caught up! No pending approvals.</p>';
     });
+    if (window.registerTabListener) {
+        window.registerTabListener(() => {
+            if (window._adminModUnsub) {
+                window._adminModUnsub();
+                window._adminModUnsub = null;
+            }
+        });
+    }
 
     window.approveNote = async (id) => {
         try {
@@ -7840,11 +8741,34 @@ window.initLeaderboardListeners = function () {
 };
 
 function initLeaderboardRealtime() {
-    const { db, collection, onSnapshot, query } = getFirebase();
+    const { db, collection, onSnapshot, query, limit } = getFirebase();
     if (!db) return;
-    onSnapshot(query(collection(db, "users")), () => {
-        updateLeaderboardUI();
+
+    // Clean up any existing leaderboard listener
+    if (window._leaderboardUnsubscribe) {
+        window._leaderboardUnsubscribe();
+        window._leaderboardUnsubscribe = null;
+    }
+
+    // Scope down: listen only to a small slice (limit 10) instead of unbounded global users
+    const q = limit ? query(collection(db, "users"), limit(10)) : collection(db, "users");
+    const unsub = onSnapshot(q, () => {
+        if (window._lbUpdateTimer) clearTimeout(window._lbUpdateTimer);
+        window._lbUpdateTimer = setTimeout(() => {
+            const container = document.getElementById('lb-sections-container');
+            if (container) updateLeaderboardUI();
+        }, 1200);
     });
+
+    window._leaderboardUnsubscribe = unsub;
+    if (window.registerTabListener) {
+        window.registerTabListener(() => {
+            if (window._leaderboardUnsubscribe) {
+                window._leaderboardUnsubscribe();
+                window._leaderboardUnsubscribe = null;
+            }
+        });
+    }
 }
 
 function updateLeaderboardUI() {
@@ -8583,6 +9507,15 @@ window.renderBookmarks = function () {
             }
         }
     });
+
+    if (window.registerTabListener) {
+        window.registerTabListener(() => {
+            if (window.bookmarksUnsubscribe) {
+                window.bookmarksUnsubscribe();
+                window.bookmarksUnsubscribe = null;
+            }
+        });
+    }
 };
 
 // Open Upload Modal
@@ -8953,6 +9886,14 @@ window.initModerationHub = async function () {
         renderModerationQueue();
         updateModerationStats();
     });
+    if (window.registerTabListener) {
+        window.registerTabListener(() => {
+            if (moderationUnsubscribe) {
+                moderationUnsubscribe();
+                moderationUnsubscribe = null;
+            }
+        });
+    }
 };
 
 function renderModerationQueue() {

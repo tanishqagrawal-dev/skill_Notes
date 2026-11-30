@@ -379,7 +379,10 @@ window.downloadPDF = async function () {
     }
 
     if (typeof html2pdf === 'undefined') {
-        alert('PDF library not loaded. Please refresh and try again.');
+        if (window.loadHtml2Pdf) await window.loadHtml2Pdf();
+    }
+    if (typeof html2pdf === 'undefined') {
+        alert('PDF library is loading. Please click download again in a moment.');
         return;
     }
 

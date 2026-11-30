@@ -1,4 +1,166 @@
+# robots.txt for https://skilmatrix.site
 User-agent: *
 Allow: /
+
+# Explicit AI Search & Chatbot Crawlers (ChatGPT, Claude, Gemini, Perplexity)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+# Core Pages & Features
+Allow: /
+Allow: /pages/dashboard.html
+Allow: /subscription
+Allow: /reviews
+Allow: /timetable
+Allow: /pages/about.html
+Allow: /pages/contact.html
+Allow: /pages/privacy.html
+Allow: /pages/terms.html
+Allow: /pages/ai-tools.html
+Allow: /pages/leaderboard.html
+
+# College & University Hubs
+Allow: /medicaps-university
+Allow: /medicaps-university/cse
+Allow: /medicaps-university/csbs
+Allow: /medicaps-university/ece
+Allow: /medicaps-university/ee
+Allow: /medicaps-university/me
+Allow: /medicaps-university/aiml
+Allow: /medicaps-university/advanced-ai-ibm
+Allow: /medicaps-university/vlsi
+Allow: /medicaps-university/finance
+Allow: /medicaps-university/marketing
+Allow: /lnct-college-bhopal
+Allow: /lnct-college-bhopal/cse
+Allow: /lnct-college-bhopal/csbs
+Allow: /lnct-college-bhopal/ece
+Allow: /lnct-college-bhopal/ee
+Allow: /lnct-college-bhopal/me
+Allow: /lnct-college-bhopal/aiml
+Allow: /lnct-college-bhopal/advanced-ai-ibm
+Allow: /lnct-college-bhopal/vlsi
+Allow: /lnct-college-bhopal/finance
+Allow: /lnct-college-bhopal/marketing
+Allow: /cdgi-university
+Allow: /cdgi-university/cse
+Allow: /cdgi-university/csbs
+Allow: /cdgi-university/ece
+Allow: /cdgi-university/ee
+Allow: /cdgi-university/me
+Allow: /cdgi-university/aiml
+Allow: /cdgi-university/advanced-ai-ibm
+Allow: /cdgi-university/vlsi
+Allow: /cdgi-university/finance
+Allow: /cdgi-university/marketing
+Allow: /ips-academy
+Allow: /ips-academy/cse
+Allow: /ips-academy/csbs
+Allow: /ips-academy/ece
+Allow: /ips-academy/ee
+Allow: /ips-academy/me
+Allow: /ips-academy/aiml
+Allow: /ips-academy/advanced-ai-ibm
+Allow: /ips-academy/vlsi
+Allow: /ips-academy/finance
+Allow: /ips-academy/marketing
+
+# All Subject-Level Study Notes Links
+Allow: /lnct-college-bhopal/cse/basic-civil-engineering-mechanics
+Allow: /lnct-college-bhopal/cse/basic-computer-engineering
+Allow: /lnct-college-bhopal/cse/basic-electrical-electronics-engineering
+Allow: /lnct-college-bhopal/cse/basic-mechanical-engineering
+Allow: /lnct-college-bhopal/cse/engineering-chemistry
+Allow: /lnct-college-bhopal/cse/engineering-graphics
+Allow: /lnct-college-bhopal/cse/engineering-physics
+Allow: /lnct-college-bhopal/cse/english-for-communication
+Allow: /lnct-college-bhopal/cse/language-lab-seminars
+Allow: /lnct-college-bhopal/cse/manufacturing-practices
+Allow: /lnct-college-bhopal/cse/mathematics-i
+Allow: /lnct-college-bhopal/cse/mathematics-ii
+Allow: /medicaps-university/cse/ad-hoc-networks
+Allow: /medicaps-university/cse/advanced-java-programming
+Allow: /medicaps-university/cse/agile-development
+Allow: /medicaps-university/cse/applied-chemistry
+Allow: /medicaps-university/cse/applied-physics
+Allow: /medicaps-university/cse/artificial-intelligence
+Allow: /medicaps-university/cse/basic-civil-engineering-mechanics
+Allow: /medicaps-university/cse/basic-electrical-electronics-engineering
+Allow: /medicaps-university/cse/basic-mechanical-engineering
+Allow: /medicaps-university/cse/block-chain-architecture
+Allow: /medicaps-university/cse/cloud-computing
+Allow: /medicaps-university/cse/cloud-security
+Allow: /medicaps-university/cse/communication-skills
+Allow: /medicaps-university/cse/compiler-design
+Allow: /medicaps-university/cse/computer-networks
+Allow: /medicaps-university/cse/computer-system-architecture
+Allow: /medicaps-university/cse/cyber-security-fundamentals
+Allow: /medicaps-university/cse/data-communication
+Allow: /medicaps-university/cse/data-science
+Allow: /medicaps-university/cse/data-structures
+Allow: /medicaps-university/cse/data-visualization
+Allow: /medicaps-university/cse/database-management-systems
+Allow: /medicaps-university/cse/design-and-analysis-of-algorithms
+Allow: /medicaps-university/cse/digital-electronics
+Allow: /medicaps-university/cse/discrete-mathematics
+Allow: /medicaps-university/cse/distributed-systems
+Allow: /medicaps-university/cse/engineering-graphics
+Allow: /medicaps-university/cse/engineering-mathematics-i
+Allow: /medicaps-university/cse/engineering-mathematics-ii
+Allow: /medicaps-university/cse/engineering-physics
+Allow: /medicaps-university/cse/engineering-workshop
+Allow: /medicaps-university/cse/expert-systems
+Allow: /medicaps-university/cse/exploratory-data-analysis
+Allow: /medicaps-university/cse/fundamentals-of-management-economics-accountancy
+Allow: /medicaps-university/cse/generative-ai
+Allow: /medicaps-university/cse/internet-and-web-technology
+Allow: /medicaps-university/cse/internet-of-things
+Allow: /medicaps-university/cse/java-programming
+Allow: /medicaps-university/cse/machine-learning
+Allow: /medicaps-university/cse/microprocessor-and-interfacing
+Allow: /medicaps-university/cse/mini-project
+Allow: /medicaps-university/cse/natural-language-processing
+Allow: /medicaps-university/cse/nosql-database
+Allow: /medicaps-university/cse/object-oriented-programming
+Allow: /medicaps-university/cse/open-learning-courses
+Allow: /medicaps-university/cse/operating-systems
+Allow: /medicaps-university/cse/programming-with-c
+Allow: /medicaps-university/cse/programming-with-xml
+Allow: /medicaps-university/cse/project-i
+Allow: /medicaps-university/cse/project-ii
+Allow: /medicaps-university/cse/python-essential
+Allow: /medicaps-university/cse/python-programming
+Allow: /medicaps-university/cse/r-programming
+Allow: /medicaps-university/cse/research-methodology
+Allow: /medicaps-university/cse/soft-skills-ii
+Allow: /medicaps-university/cse/soft-skills-iii
+Allow: /medicaps-university/cse/soft-skills-iv
+Allow: /medicaps-university/cse/software-engineering
+Allow: /medicaps-university/cse/statistical-analysis
+Allow: /medicaps-university/cse/swarm-intelligence
+Allow: /medicaps-university/cse/theory-of-computation
+
+# Disallow internal or admin API routes
+Disallow: /api/
+Disallow: /scratch/
+Disallow: /admin/
 
 Sitemap: https://skilmatrix.site/sitemap.xml

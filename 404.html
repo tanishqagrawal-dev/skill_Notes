@@ -3,6 +3,22 @@
 <head>
     <link rel="shortcut icon" href="assets/logo_transparent.png" type="image/png">
 
+    <!-- SPA Clean Route Fallback Resolver -->
+    <script>
+        (function(l) {
+            var reserved = ['assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'about', 'contact', 'privacy', 'terms', 'ping', '404', '404.html'];
+            var segments = l.pathname.split('/').filter(Boolean);
+            if (segments.length > 0 && !reserved.includes(segments[0].toLowerCase()) && !segments[0].includes('.')) {
+                l.replace(
+                    l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
+                    '/pages/dashboard.html?' + '/' + segments.join('/') +
+                    (l.search ? '&' + l.search.slice(1) : '') +
+                    l.hash
+                );
+            }
+        }(window.location));
+    </script>
+
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-KSCJTPP875"></script>
     <script>
