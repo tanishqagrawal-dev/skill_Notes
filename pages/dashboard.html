@@ -478,12 +478,29 @@
                     document.querySelector('.sidebar')?.classList.toggle('active');
                 });
 
-                // Close sidebar on item click
-                document.querySelectorAll('.sidebar .nav-item').forEach(item => {
-                    item.addEventListener('click', () => {
-                        document.querySelector('.sidebar')?.classList.remove('active');
+                // Immediate Sidebar Navigation & Early-Click Queue (works before dashboard.js / auth-ready finish)
+                (function () {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (!sidebar || sidebar.dataset.earlyNavBound) return;
+                    sidebar.dataset.earlyNavBound = 'true';
+                    sidebar.addEventListener('click', (e) => {
+                        const item = e.target.closest('.nav-item');
+                        if (!item) return;
+                        sidebar.classList.remove('active');
+                        const tab = item.dataset && item.dataset.tab;
+                        if (!tab) return;
+                        e.preventDefault();
+                        window._userSelectedTab = tab;
+                        window.pendingTab = tab;
+                        document.querySelectorAll('.sidebar .nav-item').forEach(i => i.classList.remove('active'));
+                        item.classList.add('active');
+                        if (typeof window.__handleSidebarNavClick === 'function') {
+                            window.__handleSidebarNavClick(tab, item);
+                        } else if (typeof window.renderTabContent === 'function') {
+                            window.renderTabContent(tab);
+                        }
                     });
-                });
+                })();
             </script>
 
             <div class="content-area" id="tab-content">

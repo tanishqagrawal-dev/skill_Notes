@@ -636,7 +636,7 @@ function handleAuthReady(data) {
 
         if (isNewSession || roleChanged || isSkeleton) {
             const urlParams = new URLSearchParams(window.location.search);
-            let tabParam = urlParams.get('tab') || window.pendingTab;
+            let tabParam = window._userSelectedTab || urlParams.get('tab') || window.pendingTab;
 
             // Clean URL and Route Detection (e.g. /medicaps-university or /medicaps-university/software-engineering)
             let detectedRoute = null;
@@ -684,7 +684,9 @@ function handleAuthReady(data) {
             }
 
             if (tabParam) {
-                renderTabContent(tabParam);
+                if (window._currentDashboardTab !== tabParam || isSkeleton || !!document.getElementById('instant-view')) {
+                    renderTabContent(tabParam);
+                }
 
                 // Deep Link Restoration
                 if (tabParam === 'notes' && (
@@ -748,7 +750,12 @@ function handleAuthReady(data) {
                     }).catch(err => console.warn("Dynamic college load non-fatal:", err));
                 }
             } else {
-                if (isSkeleton || !document.querySelector('.dashboard-overview-wrapper')) {
+                const activeTabNow = window._userSelectedTab || window._currentDashboardTab || document.querySelector('.nav-item.active')?.dataset.tab;
+                if (activeTabNow && activeTabNow !== 'overview') {
+                    if (isSkeleton || !!document.getElementById('instant-view')) {
+                        renderTabContent(activeTabNow);
+                    }
+                } else if (isSkeleton || !document.querySelector('.dashboard-overview-wrapper')) {
                     renderTabContent('overview');
                 }
             }
@@ -800,7 +807,11 @@ window.addEventListener('popstate', (e) => {
     if (pathname === '/dashboard' || pathname === '/pages/dashboard') {
         if (window.location.hash.startsWith('#/notes')) {
             renderTabContent('notes');
+        } else if (e.state && e.state.tab) {
+            window._userSelectedTab = e.state.tab;
+            renderTabContent(e.state.tab);
         } else {
+            window._userSelectedTab = 'overview';
             renderTabContent('overview');
         }
         return;
@@ -1451,10 +1462,18 @@ document.addEventListener('DOMContentLoaded', () => {
         tabParam = 'notes';
     }
 
+    if (!tabParam && window._userSelectedTab) {
+        tabParam = window._userSelectedTab;
+    }
+
+    if (typeof bindSidebarNavigation === 'function') {
+        bindSidebarNavigation();
+    }
+
     if (tabParam) {
         window.pendingTab = tabParam;
         // Fast-path immediate tab switch before background auth services finish booting
-        if (typeof renderTabContent === 'function') {
+        if (typeof renderTabContent === 'function' && window._currentDashboardTab !== tabParam) {
             renderTabContent(tabParam);
         }
     }
@@ -2076,8 +2095,36 @@ window.updateUploadSubjects = async function () {
 };
 
 // --- TAB LOGIC ---
+window.__handleSidebarNavClick = function (tab, item) {
+    if (!tab) return;
+    window._userSelectedTab = tab;
+    window.pendingTab = tab;
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    const targetItem = item || document.querySelector(`.nav-item[data-tab="${tab}"]`);
+    if (targetItem) targetItem.classList.add('active');
+    document.querySelector('.sidebar')?.classList.remove('active');
+    renderTabContent(tab);
+};
+
+function bindSidebarNavigation() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar || sidebar.dataset.earlyNavBound || sidebar.dataset.jsNavBound) return;
+    sidebar.dataset.jsNavBound = 'true';
+    sidebar.addEventListener('click', (e) => {
+        const item = e.target.closest('.nav-item');
+        if (!item) return;
+        sidebar.classList.remove('active');
+        const tab = item.dataset && item.dataset.tab;
+        if (!tab) return;
+        e.preventDefault();
+        window.__handleSidebarNavClick(tab, item);
+    });
+}
+bindSidebarNavigation();
+
 let isTabsInit = false;
 function initTabs() {
+    bindSidebarNavigation();
     if (isTabsInit) return;
     isTabsInit = true;
     const sidebarNav = document.querySelector('.sidebar-nav');
@@ -2100,9 +2147,9 @@ function initTabs() {
     // Profile section: Leaderboard, My Profile, My Uploads
     const myUploads = createNavItem('my-uploads', '📤', 'My Uploads', true);
     insertAfter(myUploads, profileItem);
-    // Re-bind listeners and set initial active state
+    // Sync initial active state (respect any early user click before initTabs completed)
     const urlParams = new URLSearchParams(window.location.search);
-    let initialTab = urlParams.get('tab') || window.pendingTab;
+    let initialTab = window._userSelectedTab || urlParams.get('tab') || window.pendingTab;
 
     if (!initialTab && typeof RoutingSystem !== 'undefined') {
         const cleanRoute = RoutingSystem.parseURLFilters();
@@ -2137,22 +2184,14 @@ function initTabs() {
     initialTab = initialTab || 'overview';
 
     document.querySelectorAll('.nav-item').forEach(item => {
-        if (item.dataset.tab === initialTab) item.classList.add('active');
-
-        item.onclick = (e) => {
-            if (!item.dataset.tab) return;
-            e.preventDefault();
-            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-            item.classList.add('active');
-            renderTabContent(item.dataset.tab);
-
-            // ⚡ Mobile UX: Auto-close sidebar on item selection
-            document.querySelector('.sidebar')?.classList.remove('active');
-        };
+        item.classList.toggle('active', item.dataset.tab === initialTab);
     });
 
-    // Actually load the content for the initial tab
-    renderTabContent(initialTab);
+    // Only render if not already showing initialTab (prevents overwriting early user click)
+    const hasInitialSkeleton = !!document.getElementById('instant-view');
+    if (window._currentDashboardTab !== initialTab || hasInitialSkeleton) {
+        renderTabContent(initialTab);
+    }
 }
 
 function createNavItem(id, icon, label, isDynamic = false) {
@@ -2630,9 +2669,15 @@ function renderTabContent(tabId) {
         } else if (tabId === 'profile') {
             if (window.loadChartJs) window.loadChartJs();
             if (window.profileManager) {
+                if (!window.profileManager.userData && typeof window.profileManager.loadProfileFromCache === 'function') {
+                    window.profileManager.loadProfileFromCache();
+                }
                 contentArea.innerHTML = window.profileManager.render();
                 if (window.profileManager.userData) {
                     window.profileManager.hydrateUI(window.profileManager.userData);
+                }
+                if (!window.profileManager.isInitialized && typeof window.profileManager.init === 'function') {
+                    window.profileManager.init();
                 }
             } else {
                 contentArea.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
@@ -2646,6 +2691,28 @@ function renderTabContent(tabId) {
                         <p style="color: var(--text-dim); font-weight: 500; letter-spacing: 1px;">INITIALIZING MATRiX CORE...</p>
                     </div>
                 `;
+                window._profileRetryCount = 0;
+                clearInterval(window._profileWaitTimer);
+                window._profileWaitTimer = setInterval(() => {
+                    window._profileRetryCount++;
+                    if (window._currentDashboardTab !== 'profile' || window._profileRetryCount > 40) {
+                        clearInterval(window._profileWaitTimer);
+                        return;
+                    }
+                    if (window.profileManager) {
+                        clearInterval(window._profileWaitTimer);
+                        if (!window.profileManager.userData && typeof window.profileManager.loadProfileFromCache === 'function') {
+                            window.profileManager.loadProfileFromCache();
+                        }
+                        const area = document.getElementById('tab-content');
+                        if (area && window._currentDashboardTab === 'profile') {
+                            area.innerHTML = window.profileManager.render();
+                            if (window.profileManager.userData) {
+                                window.profileManager.hydrateUI(window.profileManager.userData);
+                            }
+                        }
+                    }
+                }, 100);
             }
         } else if (tabId === 'qr-generator') {
             if (window.loadQrCodeStyling) window.loadQrCodeStyling();
@@ -6949,7 +7016,7 @@ window.goToPlannerForExam = function(subject, dateStr) {
     
     const sidebarLinks = document.querySelectorAll('.nav-item');
     sidebarLinks.forEach(l => l.classList.remove('active'));
-    const plannerLink = Array.from(sidebarLinks).find(l => l.getAttribute('onclick')?.includes('planner'));
+    const plannerLink = Array.from(sidebarLinks).find(l => l.dataset?.tab === 'planner' || l.getAttribute('onclick')?.includes('planner'));
     if(plannerLink) plannerLink.classList.add('active');
     
     if(window.renderTabContent) window.renderTabContent('planner');
@@ -6991,7 +7058,7 @@ window.goToNotesForExam = function(subject, college, branch, semester) {
         
         const sidebarLinks = document.querySelectorAll('.nav-item');
         sidebarLinks.forEach(l => l.classList.remove('active'));
-        const notesLink = Array.from(sidebarLinks).find(l => l.getAttribute('onclick')?.includes('notes'));
+        const notesLink = Array.from(sidebarLinks).find(l => l.dataset?.tab === 'notes' || l.getAttribute('onclick')?.includes('notes'));
         if(notesLink) notesLink.classList.add('active');
         
         if(window.renderTabContent) window.renderTabContent('notes');

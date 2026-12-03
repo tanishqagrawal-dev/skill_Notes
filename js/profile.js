@@ -979,6 +979,7 @@ class ProfileManager {
 
         // Instant Load from Cache (Before Auth)
         this.loadProfileFromCache();
+        this.updateActiveTabUI();
 
         // Wait for Auth
         if (window.firebaseServices && window.firebaseServices.auth) {
@@ -1126,7 +1127,7 @@ class ProfileManager {
             console.log('⏸ updateActiveTabUI blocked during save');
             return;
         }
-        const activeTab = document.querySelector('.nav-item.active')?.dataset.tab;
+        const activeTab = document.querySelector('.nav-item.active')?.dataset.tab || window._currentDashboardTab || window.pendingTab;
         console.log('🎯 Profile UI Update Triggered. Active Tab:', activeTab);
 
         if (activeTab === 'profile') {
