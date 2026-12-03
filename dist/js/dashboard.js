@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx7pyuur-65sm';
-import { renderCodingArena } from './coding-arena.js?v=mx7pyuur-65sm';
-import { RoutingSystem } from './routing.js?v=mx7pyuur-65sm';
-import { initGlobalAnalytics } from './analytics.js?v=mx7pyuur-65sm';
+import { globalNotes } from '../data/globalNotes.js?v=mx7r5y6g-3lsn';
+import { renderCodingArena } from './coding-arena.js?v=mx7r5y6g-3lsn';
+import { RoutingSystem } from './routing.js?v=mx7r5y6g-3lsn';
+import { initGlobalAnalytics } from './analytics.js?v=mx7r5y6g-3lsn';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -1023,7 +1023,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx7pyuur-65sm';
+import { supabase } from './supabase-config.js?v=mx7r5y6g-3lsn';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;

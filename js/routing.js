@@ -19,7 +19,7 @@ const COLLEGE_NAMES = {
 
 // Reserved paths that should never be parsed as a college slug
 const RESERVED_PATHS = new Set([
-    'pages', 'dashboard', 'auth', 'login', 'about', 'terms', 'privacy',
+    'pages', 'dashboard', 'notes', 'auth', 'login', 'about', 'terms', 'privacy',
     'contact', 'api', 'assets', 'css', 'js', 'data', 'dist', 'scripts',
     'server', 'subscription', 'share', 'codetantra', 'coding-arena', 'ping', 'index.html', '404.html',
     'timetable', 'reviews'
