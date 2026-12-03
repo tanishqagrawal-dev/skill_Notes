@@ -1064,4 +1064,239 @@
     overflow-x: auto;
 }
 
+/* ==========================================================================
+   Inline Premium Sign-In Card (Logged-Out / Guest Users — Zero Redirect)
+   ========================================================================== */
+.skil-ai-auth-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, rgba(22, 18, 11, 0.97), rgba(10, 12, 20, 0.99));
+    border: 1px solid rgba(251, 191, 36, 0.34);
+    border-radius: 15px;
+    padding: 13px;
+    margin-top: 4px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62), 0 0 24px rgba(245, 158, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: skilAiMsgFade 0.25s ease-out;
+}
+
+.skil-ai-auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 14%;
+    right: 14%;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #FCD34D, transparent);
+    pointer-events: none;
+}
+
+.skil-ai-auth-badge {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FDE68A;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.36);
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.skil-ai-auth-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.25;
+}
+
+.skil-ai-auth-sub {
+    font-size: 0.69rem;
+    color: #94A3B8;
+    line-height: 1.4;
+}
+
+.skil-ai-auth-google {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.skil-ai-auth-google:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(251, 191, 36, 0.5);
+}
+
+.skil-ai-auth-google:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.skil-ai-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.36);
+}
+
+.skil-ai-auth-divider::before,
+.skil-ai-auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.skil-ai-auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.skil-ai-auth-tab {
+    padding: 5px 6px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.69rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.skil-ai-auth-tab.active {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(251, 191, 36, 0.4);
+    color: #FDE68A;
+    font-weight: 700;
+}
+
+.skil-ai-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.skil-ai-auth-input {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-family: inherit;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+}
+
+.skil-ai-auth-input:focus {
+    border-color: rgba(251, 191, 36, 0.55);
+}
+
+.skil-ai-auth-input::placeholder {
+    color: rgba(255, 255, 255, 0.34);
+}
+
+.skil-ai-auth-meta {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -2px;
+}
+
+.skil-ai-auth-forgot {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #FCD34D;
+    font-size: 0.66rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.skil-ai-auth-forgot:hover {
+    text-decoration: underline;
+}
+
+.skil-ai-auth-err {
+    display: none;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.34);
+    color: #FCA5A5;
+    font-size: 0.67rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.skil-ai-auth-submit {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+    color: #140D02;
+    font-size: 0.74rem;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.skil-ai-auth-submit:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+}
+
+.skil-ai-auth-submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+.skil-ai-auth-success-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(110, 231, 183, 0.35);
+    color: #A7F3D0;
+    font-size: 0.71rem;
+    font-weight: 700;
+}
+
 

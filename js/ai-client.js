@@ -89,20 +89,27 @@ window.aiClient = {
 
             // Populate window.GEMINI_KEYS and window.GROQ_KEYS dynamically from the backend
             if (!window.GEMINI_KEYS || !window.GROQ_KEYS || (window.GEMINI_KEYS.length === 0 && window.GROQ_KEYS.length === 0)) {
-                try {
-                    const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-                    const envRes = await fetch(`${apiUrl}/api/get-ai-keys`);
-                    if (envRes.ok) {
-                        const keysData = await envRes.json();
-                        if (keysData.gemini && keysData.gemini.length > 0) {
-                            window.GEMINI_KEYS = keysData.gemini;
+                const candidateBases = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                    ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+                    : ['https://skil-matrix-server.onrender.com'];
+                for (const base of candidateBases) {
+                    try {
+                        const envRes = await fetch(`${base}/api/get-ai-keys`, { signal: AbortSignal.timeout(15000) });
+                        if (envRes.ok) {
+                            const keysData = await envRes.json();
+                            if (keysData.gemini && keysData.gemini.length > 0) {
+                                window.GEMINI_KEYS = keysData.gemini;
+                            }
+                            if (keysData.groq && keysData.groq.length > 0) {
+                                window.GROQ_KEYS = keysData.groq;
+                            }
+                            if ((window.GEMINI_KEYS && window.GEMINI_KEYS.length) || (window.GROQ_KEYS && window.GROQ_KEYS.length)) {
+                                break;
+                            }
                         }
-                        if (keysData.groq && keysData.groq.length > 0) {
-                            window.GROQ_KEYS = keysData.groq;
-                        }
+                    } catch (e) {
+                        console.warn("Could not fetch AI keys from:", base);
                     }
-                } catch (e) {
-                    console.warn("Could not fetch AI keys dynamically from the server.");
                 }
             }
 
@@ -146,27 +153,31 @@ window.aiClient = {
                     for (let i = 0; i < groqPool.length; i++) {
                         const key = groqPool[i];
                         if (!key || key.includes("INJECT")) continue;
-                        try {
-                            const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                                method: "POST",
-                                headers: {
-                                    "Authorization": `Bearer ${key}`,
-                                    "Content-Type": "application/json"
-                                },
-                                body: JSON.stringify({
-                                    model: "openai/gpt-oss-120b",
-                                    messages: safeGroq
-                                })
-                            });
+                        for (const groqModel of ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]) {
+                            try {
+                                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                                    method: "POST",
+                                    headers: {
+                                        "Authorization": `Bearer ${key}`,
+                                        "Content-Type": "application/json"
+                                    },
+                                    body: JSON.stringify({
+                                        model: groqModel,
+                                        messages: safeGroq
+                                    }),
+                                    signal: AbortSignal.timeout(15000)
+                                });
 
-                            if (!response.ok) throw new Error(`Groq API Error: ${response.status}`);
-                            const data = await response.json();
-                            aiReply = data.choices[0]?.message?.content || aiReply;
-                            success = true;
-                            break; // Success! Break the retry loop
-                        } catch (keyError) {
-                            console.warn(`⚠️ Groq API Failed (Key index: ${i}):`, keyError.message);
+                                if (!response.ok) throw new Error(`Groq API Error: ${response.status}`);
+                                const data = await response.json();
+                                aiReply = data.choices[0]?.message?.content || aiReply;
+                                success = true;
+                                break;
+                            } catch (keyError) {
+                                console.warn(`⚠️ Groq API Failed (Key index: ${i}, model: ${groqModel}):`, keyError.message);
+                            }
                         }
+                        if (success) break;
                     }
                 }
 

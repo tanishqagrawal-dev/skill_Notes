@@ -174,7 +174,7 @@ async function generateAIContent(prompt, isJson = false) {
         try {
             console.log(`✨ [Tier 1] Attempting Gemini API Generation (Key index: ${i})...`);
             const localGenAI = new GoogleGenerativeAI(key);
-            const model = localGenAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+            const model = localGenAI.getGenerativeModel({ model: "gemini-2.5-flash" });
             const result = await model.generateContent(prompt);
             const response = await result.response;
             return response.text();
@@ -196,7 +196,7 @@ async function generateAIContent(prompt, isJson = false) {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    model: "llama-3.3-70b-versatile",
+                    model: "openai/gpt-oss-120b",
                     messages: [{ role: "user", content: prompt }],
                     response_format: isJson ? { type: "json_object" } : undefined
                 })
