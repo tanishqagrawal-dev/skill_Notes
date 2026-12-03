@@ -158,6 +158,18 @@
   status = 200
 
 [[redirects]]
+  from = "/coding-arena/*"
+  to = "https://skil-matrix-server.onrender.com/api/coding-arena-seo"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/coding-arena"
+  to = "https://skil-matrix-server.onrender.com/api/coding-arena-seo"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/notes"
   to = "/pages/dashboard.html"
   status = 200
@@ -307,7 +319,7 @@
 
 [[redirects]]
   from = "/pages/codetantra/*"
-  to = "/pages/codetantra.html"
+  to = "/pages/dashboard.html"
   status = 200
 
 [[redirects]]

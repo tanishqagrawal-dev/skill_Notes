@@ -156,7 +156,12 @@ window.openCodingArena = async function(container) {
     const isSolverView = window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== undefined;
     const isAlreadyInArena = !!mainContent.querySelector('.ca-explorer-container, .coding-arena-container');
     if (!isAlreadyInArena) {
-        mainContent.innerHTML = window.caLoadingHTML || '<div style="padding:3rem;text-align:center;color:#94a3b8;">Loading Coding Arena...</div>';
+        mainContent.innerHTML = window.caLoadingHTML || (typeof window.getSmTurbineLoaderHtml === 'function' ? window.getSmTurbineLoaderHtml({
+            title: 'CODING ARENA',
+            badge: 'INITIALIZING',
+            message: 'Loading Coding Arena & 2,000+ DSA problems',
+            compact: false
+        }) : '<div style="padding:3rem;text-align:center;color:#94a3b8;">Loading Coding Arena...</div>');
     }
 
     try {

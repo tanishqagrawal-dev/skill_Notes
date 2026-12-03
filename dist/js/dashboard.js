@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx7trer4-bsoc';
-import { RoutingSystem } from './routing.js?v=mx7trer4-bsoc';
-import { initGlobalAnalytics } from './analytics.js?v=mx7trer4-bsoc';
+import { globalNotes } from '../data/globalNotes.js?v=mx7v8be0-5035';
+import { RoutingSystem } from './routing.js?v=mx7v8be0-5035';
+import { initGlobalAnalytics } from './analytics.js?v=mx7v8be0-5035';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -156,7 +156,12 @@ window.openCodingArena = async function(container) {
     const isSolverView = window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== undefined;
     const isAlreadyInArena = !!mainContent.querySelector('.ca-explorer-container, .coding-arena-container');
     if (!isAlreadyInArena) {
-        mainContent.innerHTML = window.caLoadingHTML || '<div style="padding:3rem;text-align:center;color:#94a3b8;">Loading Coding Arena...</div>';
+        mainContent.innerHTML = window.caLoadingHTML || (typeof window.getSmTurbineLoaderHtml === 'function' ? window.getSmTurbineLoaderHtml({
+            title: 'CODING ARENA',
+            badge: 'INITIALIZING',
+            message: 'Loading Coding Arena & 2,000+ DSA problems',
+            compact: false
+        }) : '<div style="padding:3rem;text-align:center;color:#94a3b8;">Loading Coding Arena...</div>');
     }
 
     try {
@@ -1046,7 +1051,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx7trer4-bsoc';
+import { supabase } from './supabase-config.js?v=mx7v8be0-5035';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
