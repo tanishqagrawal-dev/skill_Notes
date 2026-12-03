@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx7r5y6g-3lsn';
-import { renderCodingArena } from './coding-arena.js?v=mx7r5y6g-3lsn';
-import { RoutingSystem } from './routing.js?v=mx7r5y6g-3lsn';
-import { initGlobalAnalytics } from './analytics.js?v=mx7r5y6g-3lsn';
+import { globalNotes } from '../data/globalNotes.js?v=mx7sr8gl-s63n';
+import { renderCodingArena } from './coding-arena.js?v=mx7sr8gl-s63n';
+import { RoutingSystem } from './routing.js?v=mx7sr8gl-s63n';
+import { initGlobalAnalytics } from './analytics.js?v=mx7sr8gl-s63n';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -767,11 +767,7 @@ function handleAuthReady(data) {
 
 // Single Event Listener
 window.addEventListener('auth-ready', (e) => handleAuthReady(e.detail));
-
-// Immediate Sync
-if (window.authStatus && window.authStatus.ready) {
-    handleAuthReady(window.authStatus.data);
-}
+// (Initial window.authStatus.ready sync runs at the end of module evaluation so all declarations & helpers are ready)
 
 // Browser Back/Forward (popstate) synchronization
 window.addEventListener('popstate', (e) => {
@@ -1023,7 +1019,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx7r5y6g-3lsn';
+import { supabase } from './supabase-config.js?v=mx7sr8gl-s63n';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -6304,6 +6300,7 @@ function renderTabContent(tabId) {
         if (tabId !== 'overview') {
             console.warn(`Recovering from ${tabId} render error, falling back to overview...`);
             try {
+                window._currentDashboardTab = 'overview';
                 contentArea.innerHTML = renderOverview();
                 return;
             } catch (fallbackErr) {
@@ -9356,19 +9353,25 @@ function updateStepUI(activeIdx) {
 }
 
 // --- SCROLL TO TOP HELPER ---
-window.scrollToTop = function() {
+function scrollToTop() {
     const mainContent = document.querySelector('.main-content');
-    if (mainContent) {
+    if (mainContent && mainContent.style) {
         const original = mainContent.style.scrollBehavior;
         mainContent.style.scrollBehavior = 'auto';
         mainContent.scrollTop = 0;
         setTimeout(() => { mainContent.style.scrollBehavior = original; }, 50);
     }
-    const htmlOriginal = document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior = 'auto';
-    window.scrollTo(0, 0);
-    setTimeout(() => { document.documentElement.style.scrollBehavior = htmlOriginal; }, 50);
-};
+    const docEl = document.documentElement;
+    if (docEl && docEl.style) {
+        const htmlOriginal = docEl.style.scrollBehavior;
+        docEl.style.scrollBehavior = 'auto';
+        window.scrollTo(0, 0);
+        setTimeout(() => { docEl.style.scrollBehavior = htmlOriginal; }, 50);
+    } else {
+        window.scrollTo(0, 0);
+    }
+}
+window.scrollToTop = scrollToTop;
 
 // --- STEP RENDERS ---
 function renderCollegeStep() {
@@ -12188,8 +12191,51 @@ if (!window.formatFocusTime) {
 // --- PRIVATE DRIVE MODULE ---
 
 window.renderBookmarks = function () {
+    const BOOKMARKS_MAINTENANCE_MODE = true;
     const contentArea = document.getElementById('tab-content');
     if (!contentArea) return;
+
+    if (window.bookmarksUnsubscribe) {
+        try { window.bookmarksUnsubscribe(); } catch (_) {}
+        window.bookmarksUnsubscribe = null;
+    }
+
+    if (BOOKMARKS_MAINTENANCE_MODE) {
+        contentArea.innerHTML = `
+            <div class="tab-pane active fade-in" style="padding: 1.5rem;">
+                <div class="welcome-header" style="text-align: center; margin-bottom: 2rem;">
+                    <h1 class="font-heading" style="white-space: nowrap; font-size: clamp(1.5rem, 6vw, 2.5rem);">🔖 Your <span class="gradient-text">Bookmarks</span></h1>
+                </div>
+                <div id="bookmarks-maintenance-board" class="glass-card" style="max-width: 660px; margin: 1.5rem auto; padding: 3rem 2rem; border-radius: 24px; border: 1px solid rgba(123, 97, 255, 0.28); background: radial-gradient(circle at top right, rgba(0, 242, 255, 0.08), transparent 48%), radial-gradient(circle at bottom left, rgba(123, 97, 255, 0.12), transparent 52%), rgba(12, 16, 28, 0.92); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); text-align: center; position: relative; overflow: hidden;">
+                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.42rem 0.95rem; border-radius: 999px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.5rem;">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Under Maintenance</span>
+                    </div>
+
+                    <div style="width: 86px; height: 86px; margin: 0 auto 1.5rem; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(123, 97, 255, 0.22), rgba(0, 242, 255, 0.14)); border: 1px solid rgba(123, 97, 255, 0.4); box-shadow: 0 12px 32px rgba(123, 97, 255, 0.25);">
+                        <i class="fa-solid fa-lock" style="font-size: 2.2rem; color: #00f2ff; filter: drop-shadow(0 0 12px rgba(0, 242, 255, 0.45));"></i>
+                    </div>
+
+                    <h2 class="font-heading" style="font-size: clamp(1.45rem, 3.5vw, 1.95rem); font-weight: 800; color: #ffffff; margin: 0 0 0.9rem;">
+                        Bookmarks is Under Maintenance
+                    </h2>
+                    <p style="color: var(--text-dim); max-width: 460px; margin: 0 auto 2rem; line-height: 1.65; font-size: 0.98rem;">
+                        This section is currently <strong style="color: #e2e8f0;">under maintenance</strong> and <strong style="color: #00f2ff;">will open very soon</strong>. We are upgrading saved collections for a smoother experience.
+                    </p>
+
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 0.85rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="renderTabContent('notes')" style="padding: 0.85rem 1.7rem; border-radius: 12px; font-weight: 700;">
+                            Browse Notes Hub
+                        </button>
+                        <button class="btn btn-ghost" onclick="renderTabContent('overview')" style="padding: 0.85rem 1.5rem; border-radius: 12px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.12);">
+                            Back to Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
 
     contentArea.innerHTML = `
         <div class="tab-pane active fade-in" style="padding: 1.5rem;">
@@ -13934,4 +13980,9 @@ window.handleAISummaryGeneration = async function (subject) {
         btn.style.setProperty('border-color', '#ffffff', 'important');
     }
 };
+
+// Immediate Sync (run after entire module initializes so no TDZ or late window.* helpers fail)
+if (window.authStatus && window.authStatus.ready) {
+    handleAuthReady(window.authStatus.data);
+}
 

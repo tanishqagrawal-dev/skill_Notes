@@ -48,7 +48,7 @@ export const RoutingSystem = {
         if (!college) return '';
         const id = (college.id || college).toString().toLowerCase();
         if (COLLEGE_SLUG_MAP[id]) return COLLEGE_SLUG_MAP[id];
-        
+
         // If college has a display name, derive slug from it
         if (college.name) {
             const derived = this.slugify(college.name);
@@ -173,7 +173,7 @@ export const RoutingSystem = {
             const queryPath = decodeURIComponent(window.location.search.slice(2).split('&')[0]);
             pathSegments = queryPath.split('/').filter(Boolean);
         }
-        
+
         // If first segment is not a reserved system path
         if (pathSegments.length > 0 && !RESERVED_PATHS.has(pathSegments[0].toLowerCase())) {
             const colleges = (window.GlobalData && window.GlobalData.colleges) ? window.GlobalData.colleges : [];
@@ -272,7 +272,7 @@ export const RoutingSystem = {
                     if (s.id === subjectSlugOrId || sIdSlug === targetSlug || sNameSlug === targetSlug || (sCodeSlug && sCodeSlug === targetSlug)) {
                         const branchObj = (GlobalData.branches || []).find(b => b.id === branchId) || { id: branchId, name: branchId.toUpperCase() };
                         const streamObj = (GlobalData.streams || []).find(st => (st.branches || []).includes(branchId)) || { id: 'btech', name: 'B.Tech' };
-                        
+
                         let yearName = '1st Year';
                         const semNumMatch = semester.match(/\d+/);
                         if (semNumMatch) {
@@ -369,7 +369,7 @@ export const RoutingSystem = {
             } else {
                 window.history.replaceState(state, '', targetPath);
             }
-            
+
             let metaTitle = `${state.college?.name || 'College'} | SKiL MATRiX Notes`;
             let metaDesc = `Free study notes, PYQs & resources for ${state.college?.name || 'College'}.`;
             if (subjectObj && subjectObj.name) {
@@ -400,7 +400,7 @@ export const RoutingSystem = {
 
         const colleges = (GlobalData && GlobalData.colleges) ? GlobalData.colleges : [];
         const college = this.matchCollege(route.college, colleges) || colleges.find(c => c.id === route.college);
-        
+
         if (!college) return null;
 
         // Sync page title and social meta tags
@@ -431,7 +431,7 @@ export const RoutingSystem = {
         if (route.branch && route.subject) {
             const branch = (GlobalData.branches || []).find(b => b.id === route.branch) || { id: route.branch, name: route.branch.toUpperCase() };
             stateApplier('branch', branch);
-            
+
             const resolved = this.resolveSubjectContext(college.id, route.subject, GlobalData, route.branch);
             if (resolved) {
                 stateApplier('stream', resolved.stream);
