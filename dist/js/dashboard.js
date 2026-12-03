@@ -1,8 +1,8 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx7iisn0-ke2l';
-import { renderCodingArena } from './coding-arena.js?v=mx7iisn0-ke2l';
-import { RoutingSystem } from './routing.js?v=mx7iisn0-ke2l';
-import { initGlobalAnalytics } from './analytics.js?v=mx7iisn0-ke2l';
+import { globalNotes } from '../data/globalNotes.js?v=mx7o4f2c-9zkp';
+import { renderCodingArena } from './coding-arena.js?v=mx7o4f2c-9zkp';
+import { RoutingSystem } from './routing.js?v=mx7o4f2c-9zkp';
+import { initGlobalAnalytics } from './analytics.js?v=mx7o4f2c-9zkp';
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -29,23 +29,32 @@ window.loadResource = (function() {
                     setTimeout(() => resolve(), 800); // Safety fallback so promise never hangs
                     return;
                 }
+                let settled = false;
+                const done = (fn) => { if (!settled) { settled = true; clearTimeout(timer); fn(); } };
+                const timer = setTimeout(() => {
+                    console.warn('[loadResource] Script timeout fallback:', cleanUrl);
+                    done(resolve);
+                }, 4500);
                 const script = document.createElement('script');
                 script.src = url;
                 script.async = true;
                 script.onload = () => {
                     script.dataset.loaded = 'true';
-                    resolve();
+                    done(resolve);
                 };
-                script.onerror = (err) => reject(err);
+                script.onerror = (err) => done(() => reject(err));
                 document.head.appendChild(script);
             } else if (type === 'style') {
                 const existing = document.querySelector(`link[href*="${cleanUrl}"]`);
                 if (existing) return resolve();
+                let settled = false;
+                const done = (fn) => { if (!settled) { settled = true; clearTimeout(timer); fn(); } };
+                const timer = setTimeout(() => done(resolve), 4500);
                 const link = document.createElement('link');
                 link.rel = 'stylesheet';
                 link.href = url;
-                link.onload = () => resolve();
-                link.onerror = (err) => reject(err);
+                link.onload = () => done(resolve);
+                link.onerror = (err) => done(() => reject(err));
                 document.head.appendChild(link);
             }
         });
@@ -116,18 +125,52 @@ window.cleanupTabListeners = function() {
 
 window.openCodingArena = async function(container) {
     const mainContent = container || document.getElementById('tab-content');
-    if (mainContent) {
-        mainContent.innerHTML = window.caLoadingHTML;
-        // Smooth intentional delay to display the aerodynamic turbine loading animation while lazy-loading CodeMirror
-        await Promise.all([
-            window.loadCodeMirror ? window.loadCodeMirror() : Promise.resolve(),
-            new Promise(r => setTimeout(r, 850))
-        ]);
+    if (!mainContent) return;
+
+    const isSolverView = window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== undefined;
+    const isAlreadyInArena = !!mainContent.querySelector('.ca-explorer-container, .coding-arena-container');
+    if (!isAlreadyInArena) {
+        mainContent.innerHTML = window.caLoadingHTML || '<div style="padding:3rem;text-align:center;color:#94a3b8;">Loading Coding Arena...</div>';
+    }
+
+    try {
+        if (isSolverView) {
+            if (!window.CodeMirror && typeof window.loadCodeMirror === 'function') {
+                let cmTimer = null;
+                try {
+                    await Promise.race([
+                        window.loadCodeMirror().catch(e => console.warn('CodeMirror load warning:', e)),
+                        new Promise(r => { cmTimer = setTimeout(r, 5000); })
+                    ]);
+                } finally {
+                    if (cmTimer) clearTimeout(cmTimer);
+                }
+            }
+        } else if (typeof window.loadCodeMirror === 'function' && !window.CodeMirror) {
+            // Preload CodeMirror silently in background while user browses problems
+            window.loadCodeMirror().catch(() => {});
+        }
+
         const html = await renderCodingArena();
         mainContent.innerHTML = html;
+        if (window.caFilterTab === 'leaderboards' && typeof window.hydrateMissingLbAvatars === 'function') {
+            window.hydrateMissingLbAvatars();
+        }
         if (typeof window.initCodingArenaListeners === 'function') {
             window.initCodingArenaListeners();
         }
+    } catch (err) {
+        console.error('Failed to open Coding Arena:', err);
+        mainContent.innerHTML = `
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:2rem;text-align:center;color:#e4e4e7;">
+                <div style="width:56px;height:56px;border-radius:14px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);display:flex;align-items:center;justify-content:center;color:#f87171;font-size:1.4rem;margin-bottom:1rem;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 style="margin:0 0 0.5rem 0;color:#ffffff;">Could not open Coding Arena</h3>
+                <p style="margin:0 0 1.25rem 0;color:#94a3b8;font-size:0.9rem;max-width:420px;">${err?.message || 'Unexpected error while loading Coding Arena.'}</p>
+                <button onclick="window.caActiveProblemIndex=null;window.openCodingArena();" style="background:#f4f4f5;color:#09090b;border:none;padding:10px 22px;border-radius:9px;font-weight:700;cursor:pointer;">Retry Coding Arena</button>
+            </div>
+        `;
     }
 };
 
@@ -622,6 +665,8 @@ function handleAuthReady(data) {
                     tabParam = 'notes';
                 } else if (p === '/subscription' || p.endsWith('/subscription')) {
                     tabParam = 'subscription';
+                } else if (p === '/coding-arena' || p.endsWith('/coding-arena')) {
+                    tabParam = 'coding-arena';
                 } else if (p === '/timetable' || p.startsWith('/timetable')) {
                     tabParam = 'timetable';
                     console.log("📍 Detected Timetable from Clean URL:", p);
@@ -730,6 +775,12 @@ window.addEventListener('popstate', (e) => {
     // 1. Subscription clean route
     if (pathname.endsWith('/subscription')) {
         renderTabContent('subscription');
+        return;
+    }
+
+    // 1a. Coding Arena clean route (/coding-arena)
+    if (pathname.endsWith('/coding-arena')) {
+        renderTabContent('coding-arena');
         return;
     }
 
@@ -961,7 +1012,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx7iisn0-ke2l';
+import { supabase } from './supabase-config.js?v=mx7o4f2c-9zkp';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -1375,9 +1426,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     let tabParam = urlParams.get('tab');
     
-    // Support clean URL /subscription
+    // Support clean URL /subscription and /coding-arena
     if (!tabParam && window.location.pathname.replace(/\/$/, '').endsWith('/subscription')) {
         tabParam = 'subscription';
+    }
+    if (!tabParam && window.location.pathname.replace(/\/$/, '').endsWith('/coding-arena')) {
+        tabParam = 'coding-arena';
     }
 
     // Support clean URL /timetable (e.g. /timetable/mu/cs/5)
@@ -2065,6 +2119,10 @@ function initTabs() {
         initialTab = 'subscription';
     }
 
+    if (!initialTab && (window.location.pathname.replace(/\/$/, '').endsWith('/coding-arena'))) {
+        initialTab = 'coding-arena';
+    }
+
     if (!initialTab && (window.location.pathname === '/notes' || window.location.pathname.startsWith('/notes/'))) {
         initialTab = 'notes';
     }
@@ -2122,14 +2180,20 @@ function updateUserProfileUI() {
     }
 
     if (avatar) {
-        if (currentUser.photo) {
-            avatar.innerHTML = `<img src="${currentUser.photo}" style="width:100%; height:100%; object-fit: cover; border-radius:50%;">`;
+        const fbGooglePhoto = window.firebaseServices?.auth?.currentUser?.photoURL || window.firebaseServices?.auth?.currentUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+        const resolvedSidebarPhoto = (currentUser.photo && String(currentUser.photo).trim())
+            || (currentUser.photoURL && String(currentUser.photoURL).trim())
+            || fbGooglePhoto
+            || '';
+        if (resolvedSidebarPhoto && !currentUser.photo) currentUser.photo = resolvedSidebarPhoto;
+        if (resolvedSidebarPhoto) {
+            avatar.innerHTML = `<img src="${resolvedSidebarPhoto}" style="width:100%; height:100%; object-fit: cover; border-radius:50%;" onerror="this.style.display='none';this.parentElement.innerText='${((currentUser.name && currentUser.name.charAt(0)) || 'U').toUpperCase()}';">`;
             avatar.style.background = 'transparent';
         } else {
             avatar.innerText = (currentUser.name && currentUser.name.charAt(0)) || 'U';
         }
     }
-    if (name) name.innerText = currentUser.name || currentUser.email.split('@')[0];
+    if (name) name.innerText = currentUser.name || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Scholar');
 
     // Update meta text with role
     if (meta) {
@@ -2278,6 +2342,10 @@ function renderTabContent(tabId) {
             title: 'Leaderboard | SKiL MATRiX Notes',
             desc: 'Compete with your peers and track your academic rankings based on your study consistency and scores.'
         },
+        'coding-arena': {
+            title: 'Coding Arena | SKiL MATRiX',
+            desc: 'Practice 2,000+ Coding Questions with Campus Coders, Live Compiler, Monthly Contests (+500 XP) & Live Top-20 Standings.'
+        },
         'subscription': {
             title: 'Premium Subscriptions | SKiL MATRiX Notes',
             desc: 'Upgrade your SKiL MATRiX experience with premium access to lab solutions and unlimited AI features.'
@@ -2289,6 +2357,16 @@ function renderTabContent(tabId) {
     
     const metaDesc = document.getElementById('meta-description');
     if (metaDesc) metaDesc.setAttribute('content', currentTabData.desc);
+    if (tabId === 'coding-arena') {
+        const setOg = (prop, val) => {
+            const el = document.querySelector(`meta[property="${prop}"]`);
+            if (el) el.setAttribute('content', val);
+        };
+        setOg('og:title', currentTabData.title);
+        setOg('og:description', currentTabData.desc);
+        setOg('og:url', `${window.location.origin}/coding-arena`);
+        setOg('og:image', `${window.location.origin}/assets/coding_arena_og.jpg?v=1`);
+    }
 
     // GA4 SPA Tracking
     if (window.trackSPAView) {
@@ -2316,6 +2394,10 @@ function renderTabContent(tabId) {
     } else if (tabId === 'subscription') {
         if (window.location.pathname !== '/subscription') {
             window.history.pushState({ tab: 'subscription' }, '', '/subscription');
+        }
+    } else if (tabId === 'coding-arena') {
+        if (window.location.pathname !== '/coding-arena' || window.location.search !== '' || window.location.hash !== '') {
+            window.history.pushState({ tab: 'coding-arena' }, '', '/coding-arena');
         }
     } else {
         // Moving to a standard dashboard tab (overview, leaderboard, bookmarks, etc.)
@@ -5844,17 +5926,37 @@ function renderTabContent(tabId) {
 
             async function _subCompleteInlineAuth(fbUser, customName) {
                 if (!fbUser) return;
+                const _isWeakName = (n, em) => {
+                    if (!n || typeof n !== 'string') return true;
+                    const t = n.trim().toLowerCase();
+                    if (!t || ['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'].includes(t)) return true;
+                    if (em && t === em.split('@')[0].trim().toLowerCase()) return true;
+                    return false;
+                };
+                const _pickName = (em, ...cands) => {
+                    for (const c of cands) { if (typeof c === 'string' && c.trim() && !_isWeakName(c, em)) return c.trim(); }
+                    for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
+                    return (em && em.includes('@')) ? em.split('@')[0] : 'Scholar';
+                };
+                const cleanCustom = (customName || '').trim();
                 let existingProfile = {};
                 try {
-                    const { db, doc, getDoc, setDoc, serverTimestamp } = await import('./firebase-config.js?v=6.0');
+                    const { db, doc, getDoc, setDoc, updateProfile, serverTimestamp } = await import('./firebase-config.js?v=6.0');
+                    if (cleanCustom && !fbUser.displayName && typeof updateProfile === 'function') {
+                        try { await updateProfile(fbUser, { displayName: cleanCustom }); } catch (_) {}
+                    }
                     const snap = await getDoc(doc(db, 'users', fbUser.uid));
                     if (snap && snap.exists()) {
                         existingProfile = snap.data() || {};
+                        if (cleanCustom && _isWeakName(existingProfile.name, fbUser.email)) {
+                            existingProfile.name = cleanCustom;
+                            try { await setDoc(doc(db, 'users', fbUser.uid), { name: cleanCustom }, { merge: true }); } catch (_) {}
+                        }
                     } else {
                         const fallbackDoc = {
                             uid: fbUser.uid,
                             email: (fbUser.email || '').toLowerCase(),
-                            name: customName || fbUser.displayName || (fbUser.email || '').split('@')[0],
+                            name: _pickName(fbUser.email, cleanCustom, fbUser.displayName),
                             role: 'user',
                             photo: fbUser.photoURL || '',
                             createdAt: serverTimestamp()
@@ -5864,17 +5966,44 @@ function renderTabContent(tabId) {
                     }
                 } catch (e) {}
 
+                let sbExistingName = '';
+                let sbCollege = '';
+                let sbAvatar = '';
+                try {
+                    const { supabase } = window.supabase ? window : await import('./supabase-config.js');
+                    if (supabase) {
+                        const [{ data: sbU }, { data: sbP }] = await Promise.all([
+                            supabase.from('users').select('name, collegename, avatar').eq('id', fbUser.uid).maybeSingle(),
+                            supabase.from('profiles').select('name, college, avatar').eq('id', fbUser.uid).maybeSingle()
+                        ]);
+                        sbExistingName = _pickName(fbUser.email, sbP?.name, sbU?.name);
+                        if (_isWeakName(sbExistingName, fbUser.email)) sbExistingName = '';
+                        sbCollege = sbP?.college || sbU?.collegename || '';
+                        sbAvatar = sbP?.avatar || sbU?.avatar || '';
+                    }
+                } catch (e) {}
+
+                const resolvedName = _pickName(fbUser.email, cleanCustom, existingProfile.name, fbUser.displayName, sbExistingName);
+
+                const fbGooglePhoto = fbUser.photoURL || fbUser.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+                const subPhotoCands = [sbAvatar, existingProfile.photo, fbGooglePhoto]
+                    .map(v => (typeof v === 'string' ? v.trim() : ''))
+                    .filter(Boolean);
+                const subCustomPhoto = subPhotoCands.find(v => v.includes('supabase') || v.startsWith('data:'));
+                const resolvedPhoto = subCustomPhoto || subPhotoCands[0] || '';
+
                 const userData = {
                     id: fbUser.uid,
                     uid: fbUser.uid,
                     email: (fbUser.email || '').toLowerCase(),
                     role: existingProfile.role || 'user',
-                    college: existingProfile.college || '',
+                    college: existingProfile.college || sbCollege || '',
                     collegeId: existingProfile.collegeId || '',
-                    collegeName: existingProfile.collegeName || '',
+                    collegeName: existingProfile.collegeName || sbCollege || '',
                     year: existingProfile.year || '',
-                    name: customName || existingProfile.name || fbUser.displayName || (fbUser.email || '').split('@')[0],
-                    photo: existingProfile.photo || fbUser.photoURL || ''
+                    name: resolvedName,
+                    displayName: resolvedName,
+                    photo: resolvedPhoto
                 };
 
                 try {
@@ -5892,17 +6021,18 @@ function renderTabContent(tabId) {
                     if (typeof updateUserProfileUI === 'function') updateUserProfileUI();
                 } catch (e) {}
 
-                // Ensure Supabase users row exists cleanly
+                // Ensure Supabase users row exists cleanly without clobbering existing avatar
                 try {
                     const { supabase } = window.supabase ? window : await import('./supabase-config.js');
                     if (supabase) {
-                        await supabase.from('users').upsert({
+                        const sbPayload = {
                             id: userData.uid,
                             email: userData.email,
                             name: userData.name,
-                            collegename: userData.collegeName || userData.college || '',
-                            avatar: userData.photo || ''
-                        }, { onConflict: 'id' });
+                            collegename: userData.collegeName || userData.college || ''
+                        };
+                        if (userData.photo) sbPayload.avatar = userData.photo;
+                        await supabase.from('users').upsert(sbPayload, { onConflict: 'id' });
                     }
                 } catch (e) {}
 
@@ -5950,11 +6080,14 @@ function renderTabContent(tabId) {
                 }
                 if (sBtn) { sBtn.disabled = true; sBtn.textContent = _subAuthMode === 'signup' ? 'Creating account...' : 'Signing in...'; }
                 try {
-                    const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence } = await import('./firebase-config.js?v=6.0');
+                    const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, updateProfile } = await import('./firebase-config.js?v=6.0');
                     await setPersistence(auth, browserLocalPersistence);
                     if (_subAuthMode === 'signup') {
                         const res = await createUserWithEmailAndPassword(auth, email, pass);
-                        await _subCompleteInlineAuth(res.user, name || email.split('@')[0]);
+                        if (name && typeof updateProfile === 'function') {
+                            try { await updateProfile(res.user, { displayName: name }); } catch (_) {}
+                        }
+                        await _subCompleteInlineAuth(res.user, name);
                     } else {
                         const res = await signInWithEmailAndPassword(auth, email, pass);
                         await _subCompleteInlineAuth(res.user);
@@ -8590,20 +8723,7 @@ window.checkServer = async () => {
 
 // Hook into renderAITools to check server
 
-window.openCodingArena = async (container) => {
-    const contentArea = container || document.getElementById('tab-content');
-    if (!contentArea) return;
-    contentArea.innerHTML = window.caLoadingHTML;
-    await Promise.all([
-        window.loadCodeMirror ? window.loadCodeMirror() : Promise.resolve(),
-        new Promise(r => setTimeout(r, 850))
-    ]);
-    const html = await renderCodingArena();
-    contentArea.innerHTML = html;
-    if (typeof window.initCodingArenaListeners === 'function') {
-        window.initCodingArenaListeners();
-    }
-};
+// window.openCodingArena is defined once above with non-blocking CodeMirror preload and error fallback.
 
 // Main Generation Function
 window.generatePaper = async () => {
@@ -11316,6 +11436,74 @@ const LeaderboardData = {
     ]
 };
 
+window.buildLbAvatarHtml = function(item, fallbackClass = '') {
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const raw = (item && (item.logo || item.avatar || item.photo || item.photoURL)) || '';
+    let resolved = typeof raw === 'string' ? raw.trim() : '';
+    if (resolved && resolved.startsWith('assets/')) resolved = '../' + resolved;
+    if (resolved && !/^(https?:\/\/|\/|assets\/|\.\.\/assets\/|data:image\/(png|jpe?g|webp|gif|svg\+xml);)/i.test(resolved)) resolved = '';
+    const uid = (item && (item.id || item.uid)) ? String(item.id || item.uid) : '';
+    const cached = (!resolved && uid && window._lbPhotoCache && window._lbPhotoCache[uid] && window._lbPhotoCache[uid] !== 'none')
+        ? window._lbPhotoCache[uid]
+        : '';
+    const src = esc(resolved || cached);
+    const initial = esc((item && item.name && typeof item.name === 'string' && item.name.trim()) ? item.name.trim()[0].toUpperCase() : '?');
+    const safeAlt = esc(item?.name || 'User');
+    const clsAttr = fallbackClass ? ` class="${fallbackClass}"` : '';
+
+    if (src) {
+        return `<img src="${src}" alt="${safeAlt}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span${clsAttr} style="display:none;">${initial}</span>`;
+    }
+    if (uid && (!window._lbPhotoCache || window._lbPhotoCache[uid] !== 'none')) {
+        return `<img data-lb-uid="${esc(uid)}" alt="${safeAlt}" style="display:none;" onload="this.style.display='block'; if(this.nextElementSibling) this.nextElementSibling.style.display='none';" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"><span${clsAttr}>${initial}</span>`;
+    }
+    return `<span${clsAttr}>${initial}</span>`;
+};
+
+window.hydrateMissingLbAvatars = function() {
+    const els = Array.from(document.querySelectorAll('img[data-lb-uid]'));
+    if (!els.length) return;
+    const fs = window.firebaseServices;
+    if (!fs || !fs.db || !fs.doc || !fs.getDoc) return;
+    window._lbPhotoCache = window._lbPhotoCache || {};
+
+    const uniqueUids = Array.from(new Set(els.map(el => el.getAttribute('data-lb-uid')).filter(Boolean))).slice(0, 30);
+    uniqueUids.forEach(async (uid) => {
+        if (window._lbPhotoCache[uid]) {
+            if (window._lbPhotoCache[uid] !== 'none') {
+                document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = window._lbPhotoCache[uid]; });
+            }
+            return;
+        }
+        try {
+            let snap = await fs.getDoc(fs.doc(fs.db, 'public_profiles', uid));
+            let d = snap && snap.exists() ? snap.data() : null;
+            let photo = d ? (d.photo || d.avatar || d.photoURL || '') : '';
+            if (!photo) {
+                const uSnap = await fs.getDoc(fs.doc(fs.db, 'users', uid)).catch(() => null);
+                const ud = uSnap && uSnap.exists() ? uSnap.data() : null;
+                photo = ud ? (ud.photo || ud.avatar || ud.photoURL || '') : '';
+            }
+            if (photo && typeof photo === 'string' && photo.trim()) {
+                let finalPhoto = photo.trim();
+                if (finalPhoto.startsWith('assets/')) finalPhoto = '../' + finalPhoto;
+                window._lbPhotoCache[uid] = finalPhoto;
+                document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = finalPhoto; });
+            } else if (fs.auth?.currentUser?.uid === uid) {
+                const googleAv = fs.auth.currentUser.photoURL || fs.auth.currentUser.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+                if (googleAv) {
+                    window._lbPhotoCache[uid] = googleAv;
+                    document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = googleAv; });
+                } else {
+                    window._lbPhotoCache[uid] = 'none';
+                }
+            } else {
+                window._lbPhotoCache[uid] = 'none';
+            }
+        } catch (_) {}
+    });
+};
+
 function renderLeaderboard() {
     return `
         <div class="tab-pane active fade-in" style="background-color: transparent;">
@@ -11379,10 +11567,10 @@ function updateLeaderboardUI() {
 
     import('./supabase-config.js?v=1.0').then(async ({ supabase }) => {
         const fetchAndRender = async () => {
-            // Fetch all data
+            // Fetch all data (500 cap so profiles match users accurately)
             const [usersRes, profilesRes] = await Promise.all([
-                supabase.from('users').select('*').limit(100),
-                supabase.from('profiles').select('*').limit(100)
+                supabase.from('users').select('*').limit(500),
+                supabase.from('profiles').select('*').limit(500)
             ]);
 
             if (usersRes.error || profilesRes.error) {
@@ -11393,13 +11581,34 @@ function updateLeaderboardUI() {
             const users = usersRes.data || [];
             const profiles = profilesRes.data || [];
 
-            // Merge data
+            const isWeakLbName = (n, em) => {
+                if (!n || typeof n !== 'string') return true;
+                const t = n.trim().toLowerCase();
+                if (!t || ['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'].includes(t)) return true;
+                if (em && typeof em === 'string' && t === em.split('@')[0].trim().toLowerCase()) return true;
+                return false;
+            };
+            const pickLbName = (em, ...cands) => {
+                for (const c of cands) { if (typeof c === 'string' && c.trim() && !isWeakLbName(c, em)) return c.trim(); }
+                for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
+                return (em && typeof em === 'string' && em.includes('@')) ? em.split('@')[0] : 'Anonymous User';
+            };
+
+            // Merge data (custom/profile photo first, fallback to Google photoURL)
+            const pickLbAvatar = (...cands) => {
+                const list = cands.map(v => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
+                return list.find(v => v.includes('supabase') || v.startsWith('data:')) || list[0] || '';
+            };
             const mergedUsers = users.map(u => {
                 const p = profiles.find(pr => pr.id === u.id || pr.uid === u.id || pr.id === u.uid);
+                const resolvedName = pickLbName(u.email || p?.email, p?.name, p?.display_name, u.name, u.display_name);
+                const resolvedAvatar = pickLbAvatar(p?.avatar, u.avatar, p?.avatar_url, u.avatar_url, p?.logo, u.logo);
                 return {
                     ...u,
-                    referral_count: p ? (p.referral_count || 0) : 0,
-                    college: p ? (p.college || p.collegeName) : (u.college || u.collegeName || '')
+                    name: resolvedName,
+                    avatar: resolvedAvatar,
+                    referral_count: p ? (p.referral_count || 0) : (u.referral_count || 0),
+                    college: p ? (p.college || p.collegeName) : (u.college || u.collegename || u.collegeName || '')
                 };
             });
 
@@ -11410,8 +11619,8 @@ function updateLeaderboardUI() {
                     mergedUsers.push({
                         id: p.id || p.uid,
                         uid: p.uid || p.id,
-                        name: p.name || p.display_name || "Anonymous",
-                        avatar: p.avatar_url || p.logo,
+                        name: pickLbName(p.email, p.name, p.display_name),
+                        avatar: pickLbAvatar(p.avatar, p.avatar_url, p.logo),
                         referral_count: p.referral_count || 0,
                         xp: 0,
                         uploads: 0,
@@ -11421,23 +11630,31 @@ function updateLeaderboardUI() {
                 }
             });
 
-            // Ensure current user is in the dataset so they always get a rank, even with 0 XP
+            // Ensure current user is in the dataset so they always get a rank, proper real name, and avatar (profile first, Google photoURL fallback)
             const currU = window.currentUser;
             if (currU) {
                 const uid = currU.id || currU.uid;
                 if (uid) {
                     const exists = mergedUsers.find(u => u.id === uid || u.uid === uid);
+                    const myRealName = pickLbName(currU.email, currU.name, currU.displayName, currU.user_metadata?.full_name);
+                    const fbAuthU = window.firebaseServices?.auth?.currentUser;
+                    const fbGoogleAv = fbAuthU?.photoURL || fbAuthU?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+                    const myAvatar = pickLbAvatar(exists?.avatar, currU.photo, currU.avatar, currU.logo, currU.photoURL, fbGoogleAv);
                     if (!exists) {
                         mergedUsers.push({
                             id: uid,
                             uid: uid,
-                            name: currU.displayName || currU.name || "You",
-                            avatar: currU.photoURL || currU.avatar || currU.logo,
+                            name: myRealName,
+                            avatar: myAvatar,
                             referral_count: currU.referral_count || 0,
                             xp: currU.xp || 0,
                             uploads: currU.uploads || 0,
-                            coding_xp: currU.coding_xp || 0
+                            coding_xp: currU.coding_xp || 0,
+                            college: currU.collegeName || currU.college || ''
                         });
+                    } else {
+                        exists.name = pickLbName(currU.email, myRealName, exists.name);
+                        if (myAvatar) exists.avatar = myAvatar;
                     }
                 }
             }
@@ -11452,6 +11669,7 @@ function updateLeaderboardUI() {
             window.currentLeaderboardData = sortedData;
 
             container.innerHTML = generateUnifiedLeaderboard(sortedData);
+            if (typeof window.hydrateMissingLbAvatars === 'function') window.hydrateMissingLbAvatars();
 
             // Trigger Count-Up Animation
             setTimeout(() => {
@@ -11545,10 +11763,10 @@ function generateUnifiedLeaderboard(data) {
         let resolvedAvatar = avatar;
         if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
 
-        const avatarHtml = resolvedAvatar
+        const avatarHtml = window.buildLbAvatarHtml ? window.buildLbAvatarHtml(item, 'fallback-avatar') : (resolvedAvatar
             ? `<img src="${resolvedAvatar}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                <span class="fallback-avatar" style="display:none;">${item.name ? item.name[0].toUpperCase() : '?'}</span>`
-            : `<span class="fallback-avatar">${item.name ? item.name[0].toUpperCase() : '?'}</span>`;
+            : `<span class="fallback-avatar">${item.name ? item.name[0].toUpperCase() : '?'}</span>`);
 
         spotlightHtml += `
             <div class="podium-wrapper rank-${item.rank}">
@@ -11612,9 +11830,9 @@ function generateUnifiedLeaderboard(data) {
             let resolvedAvatar = avatar;
             if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
 
-            const avatarHtml = resolvedAvatar
-                ? `<img src="${resolvedAvatar}" alt="${item.name}">`
-                : `<span>${item.name ? item.name[0].toUpperCase() : '?'}</span>`;
+            const avatarHtml = window.buildLbAvatarHtml ? window.buildLbAvatarHtml(item) : (resolvedAvatar
+                ? `<img src="${resolvedAvatar}" alt="${item.name}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span style="display:none;">${item.name ? item.name[0].toUpperCase() : '?'}</span>`
+                : `<span>${item.name ? item.name[0].toUpperCase() : '?'}</span>`);
 
             const isMe = currUid && (item.id === currUid || item.uid === currUid);
             const highlightStyle = isMe ? 'border: 1px solid rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.15);' : '';
@@ -11666,9 +11884,9 @@ function generateUnifiedLeaderboard(data) {
             let resolvedAvatar = avatar;
             if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
 
-            const avatarHtml = resolvedAvatar
-                ? `<img src="${resolvedAvatar}" alt="${myItem.name}">`
-                : `<span>${myItem.name ? myItem.name[0].toUpperCase() : '?'}</span>`;
+            const avatarHtml = window.buildLbAvatarHtml ? window.buildLbAvatarHtml(myItem) : (resolvedAvatar
+                ? `<img src="${resolvedAvatar}" alt="${myItem.name}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span style="display:none;">${myItem.name ? myItem.name[0].toUpperCase() : '?'}</span>`
+                : `<span>${myItem.name ? myItem.name[0].toUpperCase() : '?'}</span>`);
 
             const collegeHtml = college ? `<div style="font-size: 0.7rem; color: #a1a1aa; margin-top: 2px;">${college}</div>` : '';
 
@@ -11766,9 +11984,9 @@ window.updateMobilePodium = function(statType, el) {
             let resolvedAvatar = avatar;
             if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
 
-            const avatarHtml = resolvedAvatar
-                ? `<img src="${resolvedAvatar}" alt="${item.name}">`
-                : `<span>${item.name ? item.name[0].toUpperCase() : '?'}</span>`;
+            const avatarHtml = window.buildLbAvatarHtml ? window.buildLbAvatarHtml(item) : (resolvedAvatar
+                ? `<img src="${resolvedAvatar}" alt="${item.name}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span style="display:none;">${item.name ? item.name[0].toUpperCase() : '?'}</span>`
+                : `<span>${item.name ? item.name[0].toUpperCase() : '?'}</span>`);
 
             const isMe = currUid && (item.id === currUid || item.uid === currUid);
             const highlightStyle = isMe ? 'border: 1px solid rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.15);' : '';
@@ -11811,6 +12029,7 @@ window.updateMobilePodium = function(statType, el) {
     const listContainer = document.getElementById('leaderboard-list-wrapper');
     if (listContainer) {
         listContainer.innerHTML = listHtml;
+        if (typeof window.hydrateMissingLbAvatars === 'function') window.hydrateMissingLbAvatars();
     }
     
     // Retrigger animations for both podium and list

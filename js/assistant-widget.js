@@ -1447,7 +1447,7 @@ Credit-weighted SGPA/CGPA computation with semester target predictor.
 
 #### 4. 💻 Competitive Coding Arena
 40+ company-wise interview problems (Google, Amazon, Meta) with in-browser compiler.
-[💻 Open Coding Arena](pages/dashboard.html?tab=coding-arena)
+[💻 Open Coding Arena](/coding-arena)
 
 #### 5. ⚡ CodeTantra Lab Assistant
 Automated programming lab practicals, testcase explanations & optimal code solutions.
@@ -1533,7 +1533,7 @@ Calculate your exact SGPA, cumulative CGPA, and target GPA requirements:
 
 #### 3. 🎓 Direct Tool Access
 Practice coding problems directly with the in-browser compiler:
-[💻 Launch Coding Arena](pages/dashboard.html?tab=coding-arena)`;
+[💻 Launch Coding Arena](/coding-arena)`;
             }
 
             // 6. CodeTantra & Tool Link
@@ -2035,17 +2035,37 @@ All system architectures, backend configurations, security tokens, and API crede
 
         async function _completeInlineWidgetAuth(fbUser, customName) {
             if (!fbUser) return;
+            const _isWeakName = (n, em) => {
+                if (!n || typeof n !== 'string') return true;
+                const t = n.trim().toLowerCase();
+                if (!t || ['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'].includes(t)) return true;
+                if (em && t === em.split('@')[0].trim().toLowerCase()) return true;
+                return false;
+            };
+            const _pickName = (em, ...cands) => {
+                for (const c of cands) { if (typeof c === 'string' && c.trim() && !_isWeakName(c, em)) return c.trim(); }
+                for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
+                return (em && em.includes('@')) ? em.split('@')[0] : 'Scholar';
+            };
+            const cleanCustom = (customName || '').trim();
             let existingProfile = {};
             try {
-                const { db, doc, getDoc, setDoc, serverTimestamp } = await _loadFirebaseForWidget();
+                const { db, doc, getDoc, setDoc, updateProfile, serverTimestamp } = await _loadFirebaseForWidget();
+                if (cleanCustom && !fbUser.displayName && typeof updateProfile === 'function') {
+                    try { await updateProfile(fbUser, { displayName: cleanCustom }); } catch (_) {}
+                }
                 const snap = await getDoc(doc(db, 'users', fbUser.uid));
                 if (snap && snap.exists()) {
                     existingProfile = snap.data() || {};
+                    if (cleanCustom && _isWeakName(existingProfile.name, fbUser.email)) {
+                        existingProfile.name = cleanCustom;
+                        try { await setDoc(doc(db, 'users', fbUser.uid), { name: cleanCustom }, { merge: true }); } catch (_) {}
+                    }
                 } else {
                     const fallbackDoc = {
                         uid: fbUser.uid,
                         email: (fbUser.email || '').toLowerCase(),
-                        name: customName || fbUser.displayName || (fbUser.email || '').split('@')[0],
+                        name: _pickName(fbUser.email, cleanCustom, fbUser.displayName),
                         role: 'user',
                         photo: fbUser.photoURL || '',
                         createdAt: serverTimestamp()
@@ -2055,17 +2075,40 @@ All system architectures, backend configurations, security tokens, and API crede
                 }
             } catch (e) {}
 
+            let sbExistingName = '';
+            let sbCollege = '';
+            let sbAvatar = '';
+            try {
+                const sb = window.supabase || (await import('/js/supabase-config.js?v=6.0')).supabase;
+                if (sb) {
+                    const [{ data: sbU }, { data: sbP }] = await Promise.all([
+                        sb.from('users').select('name, collegename, avatar').eq('id', fbUser.uid).maybeSingle(),
+                        sb.from('profiles').select('name, college, avatar').eq('id', fbUser.uid).maybeSingle()
+                    ]);
+                    sbExistingName = _pickName(fbUser.email, sbP?.name, sbU?.name);
+                    if (_isWeakName(sbExistingName, fbUser.email)) sbExistingName = '';
+                    sbCollege = sbP?.college || sbU?.collegename || '';
+                    sbAvatar = sbP?.avatar || sbU?.avatar || '';
+                }
+            } catch (e) {}
+
+            const resolvedName = _pickName(fbUser.email, cleanCustom, existingProfile.name, fbUser.displayName, sbExistingName);
+            const fbGooglePhoto = fbUser.photoURL || fbUser.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+            const avCands = [sbAvatar, existingProfile.photo, fbGooglePhoto].map(v => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
+            const resolvedPhoto = avCands.find(v => v.includes('supabase') || v.startsWith('data:')) || avCands[0] || '';
+
             const userData = {
                 id: fbUser.uid,
                 uid: fbUser.uid,
                 email: (fbUser.email || '').toLowerCase(),
                 role: existingProfile.role || 'user',
-                college: existingProfile.college || '',
+                college: existingProfile.college || sbCollege || '',
                 collegeId: existingProfile.collegeId || '',
-                collegeName: existingProfile.collegeName || '',
+                collegeName: existingProfile.collegeName || sbCollege || '',
                 year: existingProfile.year || '',
-                name: customName || existingProfile.name || fbUser.displayName || (fbUser.email || '').split('@')[0],
-                photo: existingProfile.photo || fbUser.photoURL || ''
+                name: resolvedName,
+                displayName: resolvedName,
+                photo: resolvedPhoto
             };
 
             try {
@@ -2087,13 +2130,14 @@ All system architectures, backend configurations, security tokens, and API crede
             try {
                 const sb = window.supabase || (await import('/js/supabase-config.js?v=6.0')).supabase;
                 if (sb) {
-                    await sb.from('users').upsert({
+                    const sbPayload = {
                         id: userData.uid,
                         email: userData.email,
                         name: userData.name,
-                        collegename: userData.collegeName || userData.college || '',
-                        avatar: userData.photo || ''
-                    }, { onConflict: 'id' });
+                        collegename: userData.collegeName || userData.college || ''
+                    };
+                    if (userData.photo) sbPayload.avatar = userData.photo;
+                    await sb.from('users').upsert(sbPayload, { onConflict: 'id' });
                 }
             } catch (e) {}
 
@@ -2256,11 +2300,14 @@ All system architectures, backend configurations, security tokens, and API crede
                 submitBtn.disabled = true;
                 submitBtn.textContent = authMode === 'signup' ? 'Creating account...' : 'Signing in...';
                 try {
-                    const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence } = await _loadFirebaseForWidget();
+                    const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, updateProfile } = await _loadFirebaseForWidget();
                     await setPersistence(auth, browserLocalPersistence);
                     if (authMode === 'signup') {
                         const res = await createUserWithEmailAndPassword(auth, email, pass);
-                        await _completeInlineWidgetAuth(res.user, name || email.split('@')[0]);
+                        if (name && typeof updateProfile === 'function') {
+                            try { await updateProfile(res.user, { displayName: name }); } catch (_) {}
+                        }
+                        await _completeInlineWidgetAuth(res.user, name);
                     } else {
                         const res = await signInWithEmailAndPassword(auth, email, pass);
                         await _completeInlineWidgetAuth(res.user);
@@ -2348,17 +2395,37 @@ All system architectures, backend configurations, security tokens, and API crede
 
         async function _completeInlineWidgetAuth(fbUser, customName) {
             if (!fbUser) return;
+            const _isWeakName = (n, em) => {
+                if (!n || typeof n !== 'string') return true;
+                const t = n.trim().toLowerCase();
+                if (!t || ['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'].includes(t)) return true;
+                if (em && t === em.split('@')[0].trim().toLowerCase()) return true;
+                return false;
+            };
+            const _pickName = (em, ...cands) => {
+                for (const c of cands) { if (typeof c === 'string' && c.trim() && !_isWeakName(c, em)) return c.trim(); }
+                for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
+                return (em && em.includes('@')) ? em.split('@')[0] : 'Scholar';
+            };
+            const cleanCustom = (customName || '').trim();
             let existingProfile = {};
             try {
-                const { db, doc, getDoc, setDoc, serverTimestamp } = await _loadFirebaseForWidget();
+                const { db, doc, getDoc, setDoc, updateProfile, serverTimestamp } = await _loadFirebaseForWidget();
+                if (cleanCustom && !fbUser.displayName && typeof updateProfile === 'function') {
+                    try { await updateProfile(fbUser, { displayName: cleanCustom }); } catch (_) {}
+                }
                 const snap = await getDoc(doc(db, 'users', fbUser.uid));
                 if (snap && snap.exists()) {
                     existingProfile = snap.data() || {};
+                    if (cleanCustom && _isWeakName(existingProfile.name, fbUser.email)) {
+                        existingProfile.name = cleanCustom;
+                        try { await setDoc(doc(db, 'users', fbUser.uid), { name: cleanCustom }, { merge: true }); } catch (_) {}
+                    }
                 } else {
                     const fallbackDoc = {
                         uid: fbUser.uid,
                         email: (fbUser.email || '').toLowerCase(),
-                        name: customName || fbUser.displayName || (fbUser.email || '').split('@')[0],
+                        name: _pickName(fbUser.email, cleanCustom, fbUser.displayName),
                         role: 'user',
                         photo: fbUser.photoURL || '',
                         createdAt: serverTimestamp()
@@ -2368,17 +2435,40 @@ All system architectures, backend configurations, security tokens, and API crede
                 }
             } catch (e) {}
 
+            let sbExistingName = '';
+            let sbCollege = '';
+            let sbAvatar = '';
+            try {
+                const sb = window.supabase || (await import('/js/supabase-config.js?v=6.0')).supabase;
+                if (sb) {
+                    const [{ data: sbU }, { data: sbP }] = await Promise.all([
+                        sb.from('users').select('name, collegename, avatar').eq('id', fbUser.uid).maybeSingle(),
+                        sb.from('profiles').select('name, college, avatar').eq('id', fbUser.uid).maybeSingle()
+                    ]);
+                    sbExistingName = _pickName(fbUser.email, sbP?.name, sbU?.name);
+                    if (_isWeakName(sbExistingName, fbUser.email)) sbExistingName = '';
+                    sbCollege = sbP?.college || sbU?.collegename || '';
+                    sbAvatar = sbP?.avatar || sbU?.avatar || '';
+                }
+            } catch (e) {}
+
+            const resolvedName = _pickName(fbUser.email, cleanCustom, existingProfile.name, fbUser.displayName, sbExistingName);
+            const fbGooglePhoto = fbUser.photoURL || fbUser.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+            const avCands = [sbAvatar, existingProfile.photo, fbGooglePhoto].map(v => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
+            const resolvedPhoto = avCands.find(v => v.includes('supabase') || v.startsWith('data:')) || avCands[0] || '';
+
             const userData = {
                 id: fbUser.uid,
                 uid: fbUser.uid,
                 email: (fbUser.email || '').toLowerCase(),
                 role: existingProfile.role || 'user',
-                college: existingProfile.college || '',
+                college: existingProfile.college || sbCollege || '',
                 collegeId: existingProfile.collegeId || '',
-                collegeName: existingProfile.collegeName || '',
+                collegeName: existingProfile.collegeName || sbCollege || '',
                 year: existingProfile.year || '',
-                name: customName || existingProfile.name || fbUser.displayName || (fbUser.email || '').split('@')[0],
-                photo: existingProfile.photo || fbUser.photoURL || ''
+                name: resolvedName,
+                displayName: resolvedName,
+                photo: resolvedPhoto
             };
 
             try {
@@ -2400,13 +2490,14 @@ All system architectures, backend configurations, security tokens, and API crede
             try {
                 const sb = window.supabase || (await import('/js/supabase-config.js?v=6.0')).supabase;
                 if (sb) {
-                    await sb.from('users').upsert({
+                    const sbPayload = {
                         id: userData.uid,
                         email: userData.email,
                         name: userData.name,
-                        collegename: userData.collegeName || userData.college || '',
-                        avatar: userData.photo || ''
-                    }, { onConflict: 'id' });
+                        collegename: userData.collegeName || userData.college || ''
+                    };
+                    if (userData.photo) sbPayload.avatar = userData.photo;
+                    await sb.from('users').upsert(sbPayload, { onConflict: 'id' });
                 }
             } catch (e) {}
 
@@ -2569,11 +2660,14 @@ All system architectures, backend configurations, security tokens, and API crede
                 submitBtn.disabled = true;
                 submitBtn.textContent = authMode === 'signup' ? 'Creating account...' : 'Signing in...';
                 try {
-                    const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence } = await _loadFirebaseForWidget();
+                    const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, updateProfile } = await _loadFirebaseForWidget();
                     await setPersistence(auth, browserLocalPersistence);
                     if (authMode === 'signup') {
                         const res = await createUserWithEmailAndPassword(auth, email, pass);
-                        await _completeInlineWidgetAuth(res.user, name || email.split('@')[0]);
+                        if (name && typeof updateProfile === 'function') {
+                            try { await updateProfile(res.user, { displayName: name }); } catch (_) {}
+                        }
+                        await _completeInlineWidgetAuth(res.user, name);
                     } else {
                         const res = await signInWithEmailAndPassword(auth, email, pass);
                         await _completeInlineWidgetAuth(res.user);
@@ -2626,7 +2720,7 @@ All system architectures, backend configurations, security tokens, and API crede
         // Universal Path Resolver for Tool Links
         function getLinkPath(targetPath) {
             if (!targetPath) return '#';
-            if (targetPath.startsWith('http://') || targetPath.startsWith('https://')) {
+            if (targetPath.startsWith('http://') || targetPath.startsWith('https://') || targetPath.startsWith('/')) {
                 return targetPath;
             }
             const cleanPath = targetPath.replace(/^\/+/, '');
@@ -2755,7 +2849,7 @@ All system architectures, backend configurations, security tokens, and API crede
             // 6. Action Links: [Label](url)
             html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, label, rawUrl) => {
                 const resolvedUrl = getLinkPath(rawUrl);
-                const isTab = rawUrl.includes('?tab=');
+                const isTab = rawUrl.includes('?tab=') || rawUrl.startsWith('/coding-arena');
                 const targetAttr = isTab ? '' : 'target="_blank" rel="noopener noreferrer"';
                 return `<a href="${resolvedUrl}" class="skil-ai-action-link" ${targetAttr}><i class="fas fa-arrow-up-right-from-square"></i> <span>${label}</span></a>`;
             });

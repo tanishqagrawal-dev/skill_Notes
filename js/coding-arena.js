@@ -99,28 +99,21 @@ const CA_COMPANIES = [
     "PayPal",
     "Phonepe",
     "De Shaw",
-    "Snowflake",
     "Cisco",
-    "Snapchat",
     "Servicenow",
-    "Doordash",
     "JPMorgan Chase",
     "Nutanix",
-    "eBay",
     "Morgan Stanley",
     "Qualcomm",
     "Expedia",
     "Samsung",
     "Intuit",
-    "Airbnb",
     "Palo Alto Networks",
-    "Agoda",
     "Atlassian",
     "SAP",
     "Deloitte",
     "Cognizant",
     "Swiggy",
-    "Pinterest",
     "Wipro",
     "HCLTech",
     "Capgemini"
@@ -156,7 +149,6 @@ const COMPANY_DOMAINS = {
     "Goldman Sachs": "goldmansachs.com",
     "Flipkart": "flipkart.com",
     "Salesforce": "salesforce.com",
-    "ByteDance": "bytedance.com",
     "Atlassian": "atlassian.com",
     "Oracle": "oracle.com",
     "Cisco": "cisco.com",
@@ -165,8 +157,6 @@ const COMPANY_DOMAINS = {
     "Swiggy": "swiggy.com",
     "LinkedIn": "linkedin.com",
     "Stripe": "stripe.com",
-    "Airbnb": "airbnb.com",
-    "Spotify": "spotify.com",
     "PayPal": "paypal.com",
     "TCS": "tcs.com",
     "Infosys": "infosys.com",
@@ -175,132 +165,131 @@ const COMPANY_DOMAINS = {
     "Accenture": "accenture.com",
     "HCLTech": "hcltech.com",
     "Capgemini": "capgemini.com",
-    "TikTok": "tiktok.com",
     "Zoho": "zoho.com",
     "IBM": "ibm.com",
     "Ibm": "ibm.com",
     "NVIDIA": "nvidia.com",
     "Walmart Labs": "walmart.com",
     "Visa": "visa.com",
-    "Yandex": "yandex.ru",
     "Phonepe": "phonepe.com",
     "De Shaw": "deshaw.com",
-    "Snowflake": "snowflake.com",
     "Citadel": "citadel.com",
-    "Snapchat": "snapchat.com",
     "Servicenow": "servicenow.com",
-    "Doordash": "doordash.com",
     "JPMorgan Chase": "jpmorganchase.com",
     "Nutanix": "nutanix.com",
-    "eBay": "ebay.com",
     "Morgan Stanley": "morganstanley.com",
     "Qualcomm": "qualcomm.com",
     "Expedia": "expedia.com",
     "Samsung": "samsung.com",
     "Intuit": "intuit.com",
-    "Wix": "wix.com",
-    "Anduril": "anduril.com",
-    "Capital One": "capitalone.com",
     "Palo Alto Networks": "paloaltonetworks.com",
     "Epam Systems": "epam.com",
-    "Agoda": "agoda.com",
-    "Roblox": "roblox.com",
     "SAP": "sap.com",
-    "Tesla": "tesla.com",
     "Arista Networks": "arista.com",
-    "Coupang": "coupang.com",
-    "Twitter": "twitter.com",
     "Deloitte": "deloitte.com",
-    "Josh Technology": "joshtechnologygroup.com",
-    "Pinterest": "pinterest.com"
+    "Josh Technology": "joshtechnologygroup.com"
 };
 
 const COMPANY_LOGOS = {
-    "Google": { icon: "fa-brands fa-google", color: "#4285F4", bg: "rgba(66, 133, 244, 0.15)", border: "rgba(66, 133, 244, 0.4)" },
-    "Amazon": { icon: "fa-brands fa-amazon", color: "#FF9900", bg: "rgba(255, 153, 0, 0.15)", border: "rgba(255, 153, 0, 0.4)" },
-    "Microsoft": { icon: "fa-brands fa-microsoft", color: "#00A4EF", bg: "rgba(0, 164, 239, 0.15)", border: "rgba(0, 164, 239, 0.4)" },
-    "Meta": { icon: "fa-brands fa-meta", color: "#0064E0", bg: "rgba(0, 100, 224, 0.15)", border: "rgba(0, 100, 224, 0.4)" },
-    "Apple": { icon: "fa-brands fa-apple", color: "#E2E8F0", bg: "rgba(226, 232, 240, 0.12)", border: "rgba(226, 232, 240, 0.3)" },
-    "Netflix": { icon: "fa-solid fa-n", color: "#E50914", bg: "rgba(229, 9, 20, 0.15)", border: "rgba(229, 9, 20, 0.4)" },
-    "Uber": { icon: "fa-brands fa-uber", color: "#FFFFFF", bg: "rgba(255, 255, 255, 0.15)", border: "rgba(255, 255, 255, 0.3)" },
-    "Adobe": { icon: "fa-solid fa-a", color: "#FF0000", bg: "rgba(255, 0, 0, 0.15)", border: "rgba(255, 0, 0, 0.4)" },
-    "Bloomberg": { icon: "fa-solid fa-chart-line", color: "#60A5FA", bg: "rgba(59, 130, 246, 0.15)", border: "rgba(59, 130, 246, 0.4)" },
-    "Goldman Sachs": { icon: "fa-solid fa-vault", color: "#93C5FD", bg: "rgba(147, 197, 253, 0.15)", border: "rgba(147, 197, 253, 0.4)" },
-    "Flipkart": { icon: "fa-solid fa-bag-shopping", color: "#FDE047", bg: "rgba(234, 179, 8, 0.15)", border: "rgba(234, 179, 8, 0.4)" },
-    "Salesforce": { icon: "fa-brands fa-salesforce", color: "#00A1E0", bg: "rgba(0, 161, 224, 0.15)", border: "rgba(0, 161, 224, 0.4)" },
-    "ByteDance": { icon: "fa-solid fa-square-check", color: "#00f2fe", bg: "rgba(0, 242, 254, 0.15)", border: "rgba(0, 242, 254, 0.4)" },
-    "Atlassian": { icon: "fa-brands fa-atlassian", color: "#0052CC", bg: "rgba(0, 82, 204, 0.15)", border: "rgba(0, 82, 204, 0.4)" },
-    "Oracle": { icon: "fa-solid fa-database", color: "#F87171", bg: "rgba(248, 113, 113, 0.15)", border: "rgba(248, 113, 113, 0.4)" },
-    "Cisco": { icon: "fa-solid fa-network-wired", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.15)", border: "rgba(56, 189, 248, 0.4)" },
-    "Paytm": { icon: "fa-solid fa-wallet", color: "#00B9F1", bg: "rgba(0, 185, 241, 0.15)", border: "rgba(0, 185, 241, 0.4)" },
-    "Zomato": { icon: "fa-solid fa-utensils", color: "#F43F5E", bg: "rgba(244, 63, 94, 0.15)", border: "rgba(244, 63, 94, 0.4)" },
-    "Swiggy": { icon: "fa-solid fa-motorcycle", color: "#FB923C", bg: "rgba(251, 146, 60, 0.15)", border: "rgba(251, 146, 60, 0.4)" },
-    "LinkedIn": { icon: "fa-brands fa-linkedin", color: "#0A66C2", bg: "rgba(10, 102, 194, 0.15)", border: "rgba(10, 102, 194, 0.4)" },
-    "Stripe": { icon: "fa-brands fa-stripe", color: "#818CF8", bg: "rgba(129, 140, 248, 0.15)", border: "rgba(129, 140, 248, 0.4)" },
-    "Airbnb": { icon: "fa-brands fa-airbnb", color: "#FB7185", bg: "rgba(251, 113, 133, 0.15)", border: "rgba(251, 113, 133, 0.4)" },
-    "Spotify": { icon: "fa-brands fa-spotify", color: "#4ADE80", bg: "rgba(74, 222, 128, 0.15)", border: "rgba(74, 222, 128, 0.4)" },
-    "PayPal": { icon: "fa-brands fa-paypal", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.15)", border: "rgba(96, 165, 250, 0.4)" },
-    "TCS": { icon: "fa-solid fa-laptop-code", color: "#004b87", bg: "rgba(0, 75, 135, 0.15)", border: "rgba(0, 75, 135, 0.4)" },
-    "Infosys": { icon: "fa-solid fa-network-wired", color: "#007cc3", bg: "rgba(0, 124, 195, 0.15)", border: "rgba(0, 124, 195, 0.4)" },
-    "Wipro": { icon: "fa-solid fa-circle-nodes", color: "#6366f1", bg: "rgba(99, 102, 241, 0.15)", border: "rgba(99, 102, 241, 0.4)" },
-    "Cognizant": { icon: "fa-solid fa-code-branch", color: "#0033a0", bg: "rgba(0, 51, 160, 0.15)", border: "rgba(0, 51, 160, 0.4)" },
-    "Accenture": { icon: "fa-solid fa-chevron-right", color: "#a100ff", bg: "rgba(161, 0, 255, 0.15)", border: "rgba(161, 0, 255, 0.4)" },
-    "HCLTech": { icon: "fa-solid fa-server", color: "#005691", bg: "rgba(0, 86, 145, 0.15)", border: "rgba(0, 86, 145, 0.4)" },
-    "Capgemini": { icon: "fa-solid fa-globe", color: "#0070ad", bg: "rgba(0, 112, 173, 0.15)", border: "rgba(0, 112, 173, 0.4)" },
-    "TikTok": { icon: "fa-brands fa-tiktok", color: "#000000", bg: "rgba(255, 255, 255, 0.15)", border: "rgba(255, 255, 255, 0.3)" },
-    "Zoho": { icon: "fa-solid fa-puzzle-piece", color: "#EAB308", bg: "rgba(234, 179, 8, 0.15)", border: "rgba(234, 179, 8, 0.4)" },
-    "IBM": { icon: "fa-solid fa-server", color: "#0062ff", bg: "rgba(0, 98, 255, 0.15)", border: "rgba(0, 98, 255, 0.4)" },
-    "Ibm": { icon: "fa-solid fa-server", color: "#0062ff", bg: "rgba(0, 98, 255, 0.15)", border: "rgba(0, 98, 255, 0.4)" },
-    "NVIDIA": { icon: "fa-solid fa-microchip", color: "#76B900", bg: "rgba(118, 185, 0, 0.15)", border: "rgba(118, 185, 0, 0.4)" },
-    "Walmart Labs": { icon: "fa-solid fa-store", color: "#FFC220", bg: "rgba(255, 194, 32, 0.15)", border: "rgba(255, 194, 32, 0.4)" },
-    "Visa": { icon: "fa-solid fa-credit-card", color: "#1A1F71", bg: "rgba(26, 31, 113, 0.15)", border: "rgba(26, 31, 113, 0.4)" },
-    "Yandex": { icon: "fa-brands fa-yandex", color: "#FC3F1D", bg: "rgba(252, 63, 29, 0.15)", border: "rgba(252, 63, 29, 0.4)" },
-    "Phonepe": { icon: "fa-solid fa-mobile-screen", color: "#5f259f", bg: "rgba(95, 37, 159, 0.15)", border: "rgba(95, 37, 159, 0.4)" },
-    "De Shaw": { icon: "fa-solid fa-building-columns", color: "#0D9488", bg: "rgba(13, 148, 136, 0.15)", border: "rgba(13, 148, 136, 0.4)" },
-    "Snowflake": { icon: "fa-solid fa-snowflake", color: "#29B6F6", bg: "rgba(41, 182, 246, 0.15)", border: "rgba(41, 182, 246, 0.4)" },
-    "Citadel": { icon: "fa-solid fa-tower-observation", color: "#0284C7", bg: "rgba(2, 132, 199, 0.15)", border: "rgba(2, 132, 199, 0.4)" },
-    "Snapchat": { icon: "fa-brands fa-snapchat", color: "#FFFC00", bg: "rgba(255, 252, 0, 0.15)", border: "rgba(255, 252, 0, 0.4)" },
-    "Servicenow": { icon: "fa-solid fa-gears", color: "#293e40", bg: "rgba(41, 62, 64, 0.15)", border: "rgba(41, 62, 64, 0.4)" },
-    "Doordash": { icon: "fa-solid fa-truck-fast", color: "#FF3008", bg: "rgba(255, 48, 8, 0.15)", border: "rgba(255, 48, 8, 0.4)" },
-    "JPMorgan Chase": { icon: "fa-solid fa-building-columns", color: "#8E7247", bg: "rgba(142, 114, 71, 0.15)", border: "rgba(142, 114, 71, 0.45)" },
-    "Nutanix": { icon: "fa-solid fa-cloud-meatball", color: "#3B82F6", bg: "rgba(59, 130, 246, 0.15)", border: "rgba(59, 130, 246, 0.4)" },
-    "eBay": { icon: "fa-brands fa-ebay", color: "#e53238", bg: "rgba(229, 50, 56, 0.15)", border: "rgba(229, 50, 56, 0.4)" },
-    "Morgan Stanley": { icon: "fa-solid fa-building-columns", color: "#005a9c", bg: "rgba(0, 90, 156, 0.15)", border: "rgba(0, 90, 156, 0.4)" },
-    "Qualcomm": { icon: "fa-solid fa-microchip", color: "#3253dc", bg: "rgba(50, 83, 220, 0.15)", border: "rgba(50, 83, 220, 0.4)" },
-    "Expedia": { icon: "fa-solid fa-plane-departure", color: "#00355f", bg: "rgba(0, 53, 95, 0.15)", border: "rgba(0, 53, 95, 0.4)" },
-    "Samsung": { icon: "fa-solid fa-mobile", color: "#0c4da2", bg: "rgba(12, 77, 162, 0.15)", border: "rgba(12, 77, 162, 0.4)" },
-    "Intuit": { icon: "fa-solid fa-calculator", color: "#3D4DB7", bg: "rgba(61, 77, 183, 0.15)", border: "rgba(61, 77, 183, 0.4)" },
-    "Wix": { icon: "fa-brands fa-wix", color: "#000000", bg: "rgba(255, 255, 255, 0.15)", border: "rgba(255, 255, 255, 0.3)" },
-    "Anduril": { icon: "fa-solid fa-jet-fighter", color: "#1F2937", bg: "rgba(31, 41, 55, 0.15)", border: "rgba(31, 41, 55, 0.4)" },
-    "Capital One": { icon: "fa-solid fa-credit-card", color: "#004975", bg: "rgba(0, 73, 117, 0.15)", border: "rgba(0, 73, 117, 0.4)" },
-    "Palo Alto Networks": { icon: "fa-solid fa-shield-halved", color: "#FA5B0F", bg: "rgba(250, 91, 15, 0.15)", border: "rgba(250, 91, 15, 0.4)" },
-    "Epam Systems": { icon: "fa-solid fa-laptop-code", color: "#7FAD1E", bg: "rgba(127, 173, 30, 0.15)", border: "rgba(127, 173, 30, 0.4)" },
-    "Agoda": { icon: "fa-solid fa-hotel", color: "#4E66C3", bg: "rgba(78, 102, 195, 0.15)", border: "rgba(78, 102, 195, 0.4)" },
-    "Roblox": { icon: "fa-solid fa-gamepad", color: "#FF0000", bg: "rgba(255, 0, 0, 0.15)", border: "rgba(255, 0, 0, 0.4)" },
-    "SAP": { icon: "fa-solid fa-database", color: "#008FD3", bg: "rgba(0, 143, 211, 0.15)", border: "rgba(0, 143, 211, 0.4)" },
-    "Tesla": { icon: "fa-solid fa-car", color: "#CC0000", bg: "rgba(204, 0, 0, 0.15)", border: "rgba(204, 0, 0, 0.4)" },
-    "Arista Networks": { icon: "fa-solid fa-network-wired", color: "#004F9E", bg: "rgba(0, 79, 158, 0.15)", border: "rgba(0, 79, 158, 0.4)" },
-    "Coupang": { icon: "fa-solid fa-truck", color: "#E02020", bg: "rgba(224, 32, 32, 0.15)", border: "rgba(224, 32, 32, 0.4)" },
-    "Twitter": { icon: "fa-brands fa-twitter", color: "#1DA1F2", bg: "rgba(29, 161, 242, 0.15)", border: "rgba(29, 161, 242, 0.4)" },
-    "Deloitte": { icon: "fa-solid fa-square-check", color: "#86BC25", bg: "rgba(134, 188, 37, 0.15)", border: "rgba(134, 188, 37, 0.4)" },
-    "Josh Technology": { icon: "fa-solid fa-laptop-code", color: "#0D9488", bg: "rgba(13, 148, 136, 0.15)", border: "rgba(13, 148, 136, 0.4)" },
-    "Pinterest": { icon: "fa-brands fa-pinterest", color: "#BD081C", bg: "rgba(189, 8, 28, 0.15)", border: "rgba(189, 8, 28, 0.4)" }
+    "Google": { icon: "fa-brands fa-google", color: "#60A5FA", bg: "rgba(66, 133, 244, 0.14)", border: "rgba(66, 133, 244, 0.32)" },
+    "Amazon": { icon: "fa-brands fa-amazon", color: "#FF9900", bg: "rgba(255, 153, 0, 0.14)", border: "rgba(255, 153, 0, 0.32)" },
+    "Microsoft": { icon: "fa-brands fa-microsoft", color: "#38BDF8", bg: "rgba(0, 164, 239, 0.14)", border: "rgba(0, 164, 239, 0.32)" },
+    "Meta": { icon: "fa-brands fa-meta", color: "#3B82F6", bg: "rgba(59, 130, 246, 0.14)", border: "rgba(59, 130, 246, 0.32)" },
+    "Apple": { icon: "fa-brands fa-apple", color: "#F4F4F5", bg: "rgba(244, 244, 245, 0.1)", border: "rgba(244, 244, 245, 0.25)" },
+    "Netflix": { icon: "fa-solid fa-n", color: "#EF4444", bg: "rgba(229, 9, 20, 0.14)", border: "rgba(229, 9, 20, 0.32)" },
+    "Uber": { icon: "fa-brands fa-uber", color: "#F4F4F5", bg: "rgba(255, 255, 255, 0.1)", border: "rgba(255, 255, 255, 0.24)" },
+    "Adobe": { icon: "fa-solid fa-a", color: "#F87171", bg: "rgba(255, 0, 0, 0.14)", border: "rgba(255, 0, 0, 0.32)" },
+    "Bloomberg": { icon: "fa-solid fa-chart-line", color: "#60A5FA", bg: "rgba(59, 130, 246, 0.14)", border: "rgba(59, 130, 246, 0.32)" },
+    "Goldman Sachs": { icon: "fa-solid fa-vault", color: "#93C5FD", bg: "rgba(147, 197, 253, 0.14)", border: "rgba(147, 197, 253, 0.32)" },
+    "Flipkart": { icon: "fa-solid fa-bag-shopping", color: "#FACC15", bg: "rgba(234, 179, 8, 0.14)", border: "rgba(234, 179, 8, 0.32)" },
+    "Salesforce": { icon: "fa-brands fa-salesforce", color: "#38BDF8", bg: "rgba(0, 161, 224, 0.14)", border: "rgba(0, 161, 224, 0.32)" },
+    "Atlassian": { icon: "fa-brands fa-atlassian", color: "#3B82F6", bg: "rgba(59, 130, 246, 0.14)", border: "rgba(59, 130, 246, 0.32)" },
+    "Oracle": { icon: "fa-solid fa-database", color: "#F87171", bg: "rgba(248, 113, 113, 0.14)", border: "rgba(248, 113, 113, 0.32)" },
+    "Cisco": { icon: "fa-solid fa-network-wired", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.32)" },
+    "Paytm": { icon: "fa-solid fa-wallet", color: "#38BDF8", bg: "rgba(0, 185, 241, 0.14)", border: "rgba(0, 185, 241, 0.32)" },
+    "Zomato": { icon: "fa-solid fa-utensils", color: "#FB7185", bg: "rgba(244, 63, 94, 0.14)", border: "rgba(244, 63, 94, 0.32)" },
+    "Swiggy": { icon: "fa-solid fa-motorcycle", color: "#FB923C", bg: "rgba(251, 146, 60, 0.14)", border: "rgba(251, 146, 60, 0.32)" },
+    "LinkedIn": { icon: "fa-brands fa-linkedin", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.32)" },
+    "Stripe": { icon: "fa-brands fa-stripe-s", color: "#A78BFA", bg: "rgba(167, 139, 250, 0.14)", border: "rgba(167, 139, 250, 0.32)" },
+    "PayPal": { icon: "fa-brands fa-paypal", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.32)" },
+    "TCS": { icon: "fa-solid fa-laptop-code", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.32)" },
+    "Infosys": { icon: "fa-solid fa-network-wired", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.32)" },
+    "Wipro": { icon: "fa-solid fa-circle-nodes", color: "#818CF8", bg: "rgba(129, 140, 248, 0.14)", border: "rgba(129, 140, 248, 0.32)" },
+    "Cognizant": { icon: "fa-solid fa-code-branch", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.32)" },
+    "Accenture": { icon: "fa-solid fa-chevron-right", color: "#C084FC", bg: "rgba(192, 132, 252, 0.14)", border: "rgba(192, 132, 252, 0.32)" },
+    "HCLTech": { icon: "fa-solid fa-server", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.32)" },
+    "Capgemini": { icon: "fa-solid fa-globe", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.32)" },
+    "Zoho": { icon: "fa-solid fa-puzzle-piece", color: "#FBBF24", bg: "rgba(251, 191, 36, 0.14)", border: "rgba(251, 191, 36, 0.32)" },
+    "IBM": { icon: "fa-solid fa-server", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.32)" },
+    "Ibm": { icon: "fa-solid fa-server", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.32)" },
+    "NVIDIA": { icon: "fa-solid fa-microchip", color: "#84CC16", bg: "rgba(132, 204, 22, 0.14)", border: "rgba(132, 204, 22, 0.32)" },
+    "Walmart Labs": { icon: "fa-solid fa-store", color: "#FACC15", bg: "rgba(250, 204, 21, 0.14)", border: "rgba(250, 204, 21, 0.32)" },
+    "Visa": { icon: "fa-solid fa-credit-card", color: "#818CF8", bg: "rgba(129, 140, 248, 0.14)", border: "rgba(129, 140, 248, 0.32)" },
+    "Phonepe": { icon: "fa-solid fa-mobile-screen", color: "#C084FC", bg: "rgba(192, 132, 252, 0.14)", border: "rgba(192, 132, 252, 0.32)" },
+    "De Shaw": { icon: "fa-solid fa-building-columns", color: "#2DD4BF", bg: "rgba(45, 212, 191, 0.14)", border: "rgba(45, 212, 191, 0.32)" },
+    "Citadel": { icon: "fa-solid fa-tower-observation", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.32)" },
+    "Servicenow": { icon: "fa-solid fa-gears", color: "#34D399", bg: "rgba(52, 211, 153, 0.14)", border: "rgba(52, 211, 153, 0.32)" },
+    "JPMorgan Chase": { icon: "fa-solid fa-building-columns", color: "#D4A574", bg: "rgba(212, 165, 116, 0.14)", border: "rgba(212, 165, 116, 0.32)" },
+    "Nutanix": { icon: "fa-solid fa-cloud-meatball", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.32)" },
+    "Morgan Stanley": { icon: "fa-solid fa-building-columns", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.32)" },
+    "Qualcomm": { icon: "fa-solid fa-microchip", color: "#818CF8", bg: "rgba(129, 140, 248, 0.14)", border: "rgba(129, 140, 248, 0.32)" },
+    "Expedia": { icon: "fa-solid fa-plane-departure", color: "#FBBF24", bg: "rgba(251, 191, 36, 0.14)", border: "rgba(251, 191, 36, 0.32)" },
+    "Samsung": { icon: "fa-solid fa-mobile", color: "#60A5FA", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.32)" },
+    "Intuit": { icon: "fa-solid fa-calculator", color: "#818CF8", bg: "rgba(129, 140, 248, 0.14)", border: "rgba(129, 140, 248, 0.32)" },
+    "Palo Alto Networks": { icon: "fa-solid fa-shield-halved", color: "#FB923C", bg: "rgba(251, 146, 60, 0.14)", border: "rgba(251, 146, 60, 0.32)" },
+    "Epam Systems": { icon: "fa-solid fa-laptop-code", color: "#A3E635", bg: "rgba(163, 230, 53, 0.14)", border: "rgba(163, 230, 53, 0.32)" },
+    "SAP": { icon: "fa-solid fa-database", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.32)" },
+    "Arista Networks": { icon: "fa-solid fa-network-wired", color: "#38BDF8", bg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.32)" },
+    "Deloitte": { icon: "fa-solid fa-square-check", color: "#A3E635", bg: "rgba(163, 230, 53, 0.14)", border: "rgba(163, 230, 53, 0.32)" },
+    "Josh Technology": { icon: "fa-solid fa-laptop-code", color: "#2DD4BF", bg: "rgba(45, 212, 191, 0.14)", border: "rgba(45, 212, 191, 0.32)" }
 };
 
-const COMPANY_LOGO_OVERRIDES = {
-    // Inline SVG data URIs — zero-latency, never blocked, always visible
-    "TCS": `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60"><rect width="200" height="60" fill="#1a3c8f"/><text x="50%" y="55%" font-family="Arial,sans-serif" font-weight="800" font-size="28" fill="white" text-anchor="middle" dominant-baseline="middle">TCS</text></svg>`)}`,
-    "HCLTech": `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60"><rect width="220" height="60" fill="#0060a9"/><text x="50%" y="55%" font-family="Arial,sans-serif" font-weight="700" font-size="22" fill="white" text-anchor="middle" dominant-baseline="middle">HCLTech</text></svg>`)}`
-};
+function getCaDarkBrandSvg(c, size) {
+    const k = (c || '').toLowerCase();
+    if (k === 'google') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;display:block;"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`;
+    }
+    if (k === 'microsoft') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;display:block;"><rect x="2" y="2" width="9.2" height="9.2" rx="1" fill="#F25022"/><rect x="12.8" y="2" width="9.2" height="9.2" rx="1" fill="#7FBA00"/><rect x="2" y="12.8" width="9.2" height="9.2" rx="1" fill="#00A4EF"/><rect x="12.8" y="12.8" width="9.2" height="9.2" rx="1" fill="#FFB900"/></svg>`;
+    }
+    if (k === 'amazon') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;display:block;"><path d="M15.4 13.7c-.2.1-.5.2-.7.1-.9-.7-1.1-1.1-1.6-1.8-1.5 1.5-2.6 2-4.6 2-2.3 0-4.2-1.4-4.2-4.3 0-2.2 1.2-3.7 2.9-4.5 1.5-.7 3.6-.8 5.2-1v-.4c0-.7.1-1.5-.3-2.1-.4-.6-1.1-.8-1.8-.8-1.2 0-2.3.6-2.5 1.9-.1.3-.3.5-.5.5l-2.9-.3c-.3-.1-.5-.3-.4-.6C4.7 1.3 7.5.4 10.1.4c1.3 0 3.1.4 4.1 1.4 1.3 1.2 1.2 2.9 1.2 4.7v4.2c0 1.3.5 1.8 1 2.5.2.3.2.6 0 .8-.6.5-1.5 1.3-2 1.7zm-3-5.9v-.5c-1.8 0-3.7.4-3.7 2.5 0 1.1.6 1.8 1.5 1.8.7 0 1.4-.4 1.8-1.1.4-.8.4-1.5.4-2.7z" fill="#F4F4F5"/><path d="M19.8 18.2c-2.6 1.9-6.3 2.9-9.5 2.9-4.5 0-8.6-1.7-11.6-4.4-.2-.2 0-.5.3-.3 3.3 1.9 7.4 3.1 11.6 3.1 2.8 0 6-.6 8.9-1.8.4-.2.8.3.3.5z" fill="#FF9900"/><path d="M20.9 17c-.3-.4-2.2-.2-3-.1-.3 0-.3-.2-.1-.4 1.5-1 3.9-.7 4.2-.4.3.4-.1 2.8-1.5 3.9-.2.2-.4.1-.3-.2.3-.7.9-2.4.7-2.8z" fill="#FF9900"/></svg>`;
+    }
+    if (k === 'meta') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;display:block;"><path d="M6.8 6.2c-2.6 0-4.8 3-4.8 6.5 0 2.7 1.3 4.5 3.2 4.5 1.5 0 2.7-1 4.4-3.7l1.3-2.1 1.1 1.9c1.6 2.7 2.9 3.9 4.5 3.9 2 0 3.5-1.7 3.5-4.6 0-3.4-2.1-6.4-4.7-6.4-1.7 0-3.1 1.1-4.3 3.1-.4.6-.7 1.2-1 1.8-.4-.7-.8-1.4-1.3-2.1-1.2-1.8-2.5-2.8-4.2-2.8zm0 2.2c.9 0 1.8.8 2.8 2.4l1.1 1.8-1.1 1.8c-1.3 2.2-2.2 2.9-3.1 2.9-.9 0-1.6-.9-1.6-2.5 0-2.4 1.2-4.4 2.9-4.4zm10.6 0c1.6 0 2.7 2.1 2.7 4.4 0 1.6-.7 2.5-1.7 2.5-.9 0-1.8-.8-3.2-3.1l-1-1.7.9-1.6c.9-1.5 1.7-2.5 2.3-2.5z" fill="#38BDF8"/></svg>`;
+    }
+    if (k === 'apple') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;display:block;"><path d="M16.5 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.7-2.8-.7-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7s1.7.7 2.8.7c1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1-.1-2.5-1-2.5-3.5zM14.4 6.4c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1.1 1.7-.9 2.6 1 .1 2-.5 2.5-1.2z" fill="#F4F4F5"/></svg>`;
+    }
+    if (k === 'netflix') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;display:block;"><path d="M5.5 3h3.3l6.4 17.5V3H18.5v18h-3.2L8.8 3.6V21H5.5V3z" fill="#E50914"/></svg>`;
+    }
+    if (k === 'adobe') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;display:block;"><path d="M14.5 3H21v18L14.5 3zM9.5 3H3v18L9.5 3zM12 9.7L16.3 20h-2.8l-1.3-3.2H9.1L12 9.7z" fill="#EF4444"/></svg>`;
+    }
+    if (k === 'tcs') {
+        return `<span style="font-family:'JetBrains Mono',monospace;font-weight:800;font-size:${Math.max(8, Math.round(size * 0.56))}px;color:#60A5FA;letter-spacing:-0.5px;line-height:1;">TCS</span>`;
+    }
+    if (k === 'hcltech') {
+        return `<span style="font-family:'JetBrains Mono',monospace;font-weight:800;font-size:${Math.max(8, Math.round(size * 0.52))}px;color:#38BDF8;letter-spacing:-0.5px;line-height:1;">HCL</span>`;
+    }
+    if (k === 'ibm') {
+        return `<span style="font-family:'JetBrains Mono',monospace;font-weight:800;font-size:${Math.max(8, Math.round(size * 0.56))}px;color:#60A5FA;letter-spacing:-0.4px;line-height:1;">IBM</span>`;
+    }
+    if (k === 'sap') {
+        return `<span style="font-family:'JetBrains Mono',monospace;font-weight:800;font-size:${Math.max(8, Math.round(size * 0.56))}px;color:#38BDF8;letter-spacing:-0.4px;line-height:1;">SAP</span>`;
+    }
+    return null;
+}
 
 const COMPANY_PRIORITY_ORDER = [
     "Amazon", "Google", "Microsoft", "Meta", "Apple", "Bloomberg", "Netflix", "Uber",
-    "Goldman Sachs", "Adobe", "Salesforce", "LinkedIn", "ByteDance", "TikTok", "NVIDIA",
+    "Goldman Sachs", "Adobe", "Salesforce", "LinkedIn", "NVIDIA",
     "Oracle", "Cisco", "JPMorgan Chase", "Morgan Stanley", "De Shaw", "Citadel",
-    "Airbnb", "Stripe", "Spotify", "PayPal", "Walmart Labs", "Flipkart", "Swiggy",
-    "Zomato", "Paytm", "Phonepe", "Atlassian", "Snowflake", "Palantir", "Nutanix",
-    "Palo Alto Networks", "Doordash", "Databricks", "Snapchat", "Pinterest", "Twitter",
-    "Roblox", "Samsung", "Intuit", "eBay", "Expedia", "Agoda", "SAP", "Tesla",
+    "Stripe", "PayPal", "Walmart Labs", "Flipkart", "Swiggy",
+    "Zomato", "Paytm", "Phonepe", "Atlassian", "Palantir", "Nutanix",
+    "Palo Alto Networks", "Databricks",
+    "Samsung", "Intuit", "Expedia", "SAP",
     "Intel", "AMD", "Zoho", "IBM", "TCS", "Infosys", "Wipro", "Cognizant",
     "Accenture", "HCLTech", "Capgemini", "Deloitte"
 ];
@@ -321,17 +310,13 @@ window.sortCaCompanies = function(comps) {
 };
 
 window.getCaCompanyLogoHtml = function(c, size = 16, isBadge = false) {
-    const overrideUrl = COMPANY_LOGO_OVERRIDES[c] || COMPANY_LOGO_OVERRIDES[c.toUpperCase()] || COMPANY_LOGO_OVERRIDES[c.toLowerCase()];
-    const domain = COMPANY_DOMAINS[c] || (c.toLowerCase().replace(/[^a-z0-9]/g, '') + ".com");
-    const logoMeta = COMPANY_LOGOS[c] || { icon: "fa-solid fa-building", color: "#60a5fa" };
-    const fallbackIconHtml = `<i class='${logoMeta.icon}' style='color: ${logoMeta.color}; font-size: ${size}px; display: inline-flex; align-items: center; justify-content: center; width: ${size}px; height: ${size}px; flex-shrink: 0;'></i>`;
-    
-    const imgSrc = overrideUrl ? overrideUrl : `https://logo.clearbit.com/${domain}`;
-    const imgHtml = `<img src="${imgSrc}" onerror="this.onerror=null; this.src='https://www.google.com/s2/favicons?domain=${domain}&sz=64'; this.onerror=function(){ this.outerHTML = \`${fallbackIconHtml}\`; };" style="width: ${size}px; height: ${size}px; object-fit: contain; border-radius: 2px; flex-shrink: 0;">`;
+    const logoMeta = COMPANY_LOGOS[c] || { icon: "fa-solid fa-building", color: "#94A3B8" };
+    const customSvg = getCaDarkBrandSvg(c, size);
+    const iconHtml = customSvg || `<i class="${logoMeta.icon}" style="color: ${logoMeta.color}; font-size: ${Math.max(11, Math.round(size * 0.92))}px; display: inline-flex; align-items: center; justify-content: center; width: ${size}px; height: ${size}px; flex-shrink: 0;"></i>`;
     if (isBadge) {
-        return `<span style="background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 100px; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">${imgHtml}<span>${c}</span></span>`;
+        return `<span style="background: rgba(255,255,255,0.06); color: #f4f4f5; border: 1px solid rgba(255,255,255,0.12); padding: 4px 11px; border-radius: 100px; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">${iconHtml}<span>${c}</span></span>`;
     }
-    return imgHtml;
+    return iconHtml;
 };
 
 window.caRedirectToSubscription = function() {
@@ -444,6 +429,7 @@ window.caToggleBookmark = function(id, event) {
 };
 window.caToggleBookmarkFilter = function() {
     window.caFilterStatus = window.caFilterStatus === 'Bookmarked' ? 'All' : 'Bookmarked';
+    window.caFilterTab = 'practice';
     window.caPage = 1;
     if (window.renderTabContent) window.renderTabContent('coding-arena');
 };
@@ -473,6 +459,144 @@ window.isProblemSolved = function(idx) {
     return solvedArr.includes(idx);
 };
 
+// ── Monthly Contest Deterministic State + Cloud/Local Persistence ───────────
+window.CA_CONTEST_XP_DIST = [30, 30, 50, 90, 100];
+window.CA_CONTEST_BONUS_XP = 200;
+
+function caGetMonthKey(d = new Date()) {
+    return `${d.getFullYear()}-${d.getMonth() + 1}`;
+}
+
+function caMulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function caHashSeed(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
+
+function caDeterministicPick(pool, count, rng) {
+    const arr = [...pool];
+    const picked = [];
+    for (let i = 0; i < count && arr.length > 0; i++) {
+        const idx = Math.floor(rng() * arr.length);
+        picked.push(arr.splice(idx, 1)[0]);
+    }
+    return picked;
+}
+
+function caResolveContestProblems(ids) {
+    if (!Array.isArray(ids) || typeof codingProblems === 'undefined') return [];
+    const byId = new Map();
+    codingProblems.forEach((p, idx) => {
+        byId.set(p.id || (idx + 1), { ...p, _idx: idx });
+    });
+    return ids.map(id => byId.get(id)).filter(Boolean);
+}
+
+async function caPersistContestStateToCloud(stateObj) {
+    try {
+        if (!window.currentUser?.id) return;
+        let sb = typeof supabase !== 'undefined' ? supabase : (window.supabase || null);
+        if (!sb) return;
+        const { data: row } = await sb.from('users').select('badges').eq('id', window.currentUser.id).maybeSingle();
+        const existingBadges = Array.isArray(row?.badges) ? row.badges.filter(b => !(b && typeof b === 'object' && b._caContest)) : [];
+        existingBadges.push(stateObj);
+        await sb.from('users').update({ badges: existingBadges }).eq('id', window.currentUser.id);
+    } catch (e) {
+        console.warn('Contest cloud save warning:', e);
+    }
+}
+
+function caSaveContestStateLocal(myId, stateObj) {
+    try {
+        const mk = stateObj.monthKey;
+        localStorage.setItem(`ca_contest_state_${myId}`, JSON.stringify(stateObj));
+        localStorage.setItem(`ca_contest_${myId}_${mk}`, JSON.stringify({ _v: 2, ids: stateObj.ids }));
+        localStorage.setItem(`ca_contest_done_${myId}_${mk}`, JSON.stringify(stateObj.done || {}));
+        if (stateObj.bonus) localStorage.setItem(`ca_contest_bonus_${myId}_${mk}`, '1');
+    } catch (e) {}
+}
+
+function caInitMonthlyContestState(myId, userStats) {
+    const monthKey = caGetMonthKey();
+    let cloudState = null;
+    if (userStats && Array.isArray(userStats.badges)) {
+        const found = userStats.badges.find(b => b && typeof b === 'object' && b._caContest && b.monthKey === monthKey);
+        if (found && Array.isArray(found.ids) && found.ids.length === 5) cloudState = found;
+    }
+
+    let localIds = null;
+    let localDone = {};
+    let localBonus = false;
+    try {
+        const compact = JSON.parse(localStorage.getItem(`ca_contest_state_${myId}`) || 'null');
+        if (compact && compact.monthKey === monthKey) {
+            if (Array.isArray(compact.ids) && compact.ids.length === 5) localIds = compact.ids;
+            if (compact.done && typeof compact.done === 'object') localDone = { ...compact.done };
+            if (compact.bonus) localBonus = true;
+        }
+        const legIdsRaw = JSON.parse(localStorage.getItem(`ca_contest_${myId}_${monthKey}`) || 'null');
+        if (!localIds && legIdsRaw) {
+            if (Array.isArray(legIdsRaw.ids) && legIdsRaw.ids.length === 5) localIds = legIdsRaw.ids;
+            else if (Array.isArray(legIdsRaw) && legIdsRaw.length === 5) localIds = legIdsRaw.map((p, i) => p.id || (p._idx + 1));
+        }
+        const legDone = JSON.parse(localStorage.getItem(`ca_contest_done_${myId}_${monthKey}`) || '{}');
+        if (legDone && typeof legDone === 'object') localDone = { ...localDone, ...legDone };
+        if (localStorage.getItem(`ca_contest_bonus_${myId}_${monthKey}`)) localBonus = true;
+    } catch (e) {}
+
+    let finalIds = (cloudState && caResolveContestProblems(cloudState.ids).length === 5)
+        ? cloudState.ids
+        : ((localIds && caResolveContestProblems(localIds).length === 5) ? localIds : null);
+
+    let needsCloudSync = false;
+    if (!finalIds) {
+        const sortedAll = codingProblems.map((p, i) => ({ id: p.id || (i + 1), difficulty: p.difficulty, _idx: i }))
+            .sort((a, b) => a.id - b.id);
+        const easyPool = sortedAll.filter(p => p.difficulty === 'Easy');
+        const medPool = sortedAll.filter(p => p.difficulty === 'Medium');
+        const hardPool = sortedAll.filter(p => p.difficulty === 'Hard');
+        const vhardPool = sortedAll.filter(p => p.difficulty === 'Mega Hard' || p.difficulty === 'Very Hard');
+        const fbHard = hardPool.length ? hardPool : medPool;
+        const fbVH = vhardPool.length ? vhardPool : fbHard;
+
+        const rng = caMulberry32(caHashSeed(`${myId}::${monthKey}`));
+        const ePick = caDeterministicPick(easyPool, 2, rng);
+        const mPick = caDeterministicPick(medPool, 1, rng);
+        const hPick = caDeterministicPick(fbHard, 1, rng);
+        const vPick = caDeterministicPick(fbVH.filter(p => !hPick.some(h => h.id === p.id)), 1, rng);
+        finalIds = [...ePick, ...mPick, ...hPick, ...vPick].slice(0, 5).map(p => p.id);
+        needsCloudSync = true;
+    }
+
+    const mergedDone = { ...(cloudState?.done || {}), ...localDone };
+    const mergedBonus = !!(cloudState?.bonus || localBonus);
+    if (!cloudState || JSON.stringify(cloudState.done || {}) !== JSON.stringify(mergedDone) || !!cloudState.bonus !== mergedBonus) {
+        needsCloudSync = true;
+    }
+
+    const stateObj = { _caContest: true, monthKey, ids: finalIds, done: mergedDone, bonus: mergedBonus };
+    caSaveContestStateLocal(myId, stateObj);
+    if (needsCloudSync) {
+        caPersistContestStateToCloud(stateObj);
+    }
+    window._caMonthlyContest = stateObj;
+    return stateObj;
+}
+
 // Award XP without changing level or streak (used for contest XP)
 window.awardCodingXP = async function(amount, reason) {
     try {
@@ -482,20 +606,70 @@ window.awardCodingXP = async function(amount, reason) {
             finalAmount = amount * 2;
             finalReason = `${reason} (2x Premium Scholar Multiplier)`;
         }
-        let sb = null;
-        if (typeof supabase !== 'undefined') sb = supabase;
-        else if (window.supabase) sb = window.supabase;
+        let sb = typeof supabase !== 'undefined' ? supabase : (window.supabase || null);
         if (sb && window.currentUser && window.currentUser.id) {
             const { data: u } = await sb.from('users').select('coding_xp').eq('id', window.currentUser.id).single();
-            if (u) {
-                const newXp = (u.coding_xp || 0) + finalAmount;
-                await sb.from('users').update({ coding_xp: newXp }).eq('id', window.currentUser.id);
-                if (window.currentUser) window.currentUser.coding_xp = newXp;
-            }
+            const curXp = u ? (u.coding_xp || 0) : (window.currentUser.coding_xp || 0);
+            const newXp = curXp + finalAmount;
+            await sb.from('users').update({ coding_xp: newXp }).eq('id', window.currentUser.id);
+            window.currentUser.coding_xp = newXp;
+            try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
+        } else if (window.currentUser) {
+            window.currentUser.coding_xp = (window.currentUser.coding_xp || 0) + finalAmount;
+            try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
         }
+        window._caLastUserFetchAt = 0;
+        if (window.fetchCaLeaderboard) await window.fetchCaLeaderboard(true);
         if (window.showToast) window.showToast(`+${finalAmount} XP — ${finalReason}`);
         console.log(`[Contest XP] +${finalAmount} — ${finalReason}`);
-    } catch(e) { console.warn('awardCodingXP error', e); }
+        return finalAmount;
+    } catch(e) {
+        console.warn('awardCodingXP error', e);
+        return amount;
+    }
+};
+
+window.caMarkContestSolved = async function(qi, opts = {}) {
+    const myId = window.currentUser?.id || 'me';
+    const monthKey = caGetMonthKey();
+    const state = (window._caMonthlyContest && window._caMonthlyContest.monthKey === monthKey)
+        ? window._caMonthlyContest
+        : caInitMonthlyContestState(myId, null);
+
+    if (state.done && state.done[qi]) {
+        return { baseXp: 0, finalXp: 0, bonusAwarded: false, allDone: Object.keys(state.done).length >= 5, alreadySolved: true };
+    }
+
+    state.done = state.done || {};
+    state.done[qi] = true;
+
+    const baseXp = window.CA_CONTEST_XP_DIST[qi] || 30;
+    const solvedCount = [0, 1, 2, 3, 4].filter(idx => !!state.done[idx]).length;
+    const allDone = solvedCount >= 5;
+    let bonusAwarded = false;
+    let totalBase = baseXp;
+    if (allDone && !state.bonus) {
+        state.bonus = true;
+        bonusAwarded = true;
+        totalBase += window.CA_CONTEST_BONUS_XP;
+    }
+
+    window._caMonthlyContest = state;
+    caSaveContestStateLocal(myId, state);
+    await caPersistContestStateToCloud(state);
+
+    let finalXp = window.checkCaIsPremium() ? totalBase * 2 : totalBase;
+    if (window.awardCodingXP) {
+        const reason = bonusAwarded
+            ? `Contest Q${qi + 1} + Completion Bonus!`
+            : `Contest Q${qi + 1} solved`;
+        finalXp = await window.awardCodingXP(totalBase, reason);
+    }
+
+    if (!opts.skipTabReload && window.caActiveProblemIndex === null && window.renderTabContent) {
+        window.renderTabContent('coding-arena');
+    }
+    return { baseXp: totalBase, finalXp, bonusAwarded, allDone, alreadySolved: false };
 };
 
 window.getCaProblemsTableHTML = function() {
@@ -512,7 +686,11 @@ window.getCaProblemsTableHTML = function() {
         filtered = filtered.filter(p => (p.companies || []).some(c => c.toLowerCase() === window.caFilterCompany.toLowerCase()));
     }
     if (window.caFilterDifficulty && window.caFilterDifficulty !== 'All') {
-        filtered = filtered.filter(p => p.difficulty === window.caFilterDifficulty);
+        if (window.caFilterDifficulty === 'Very Hard' || window.caFilterDifficulty === 'Mega Hard') {
+            filtered = filtered.filter(p => p.difficulty === 'Very Hard' || p.difficulty === 'Mega Hard');
+        } else {
+            filtered = filtered.filter(p => p.difficulty === window.caFilterDifficulty);
+        }
     }
     if (window.caFilterStatus && window.caFilterStatus !== 'All') {
         if (window.caFilterStatus === 'Solved') {
@@ -550,10 +728,10 @@ window.getCaProblemsTableHTML = function() {
 
     const totalCount = filtered.length;
     if (totalCount === 0) {
-        return `<div style="padding: 4rem 2rem; text-align: center; color: var(--text-dim); font-size: 1.05rem; background: #0d1117; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
-            <i class="fa-solid fa-magnifying-glass" style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3; color: #60a5fa;"></i><br>
+        return `<div style="padding: 4.5rem 2rem; text-align: center; color: #71717a; font-size: 0.98rem; background: #0b0d11; border-radius: 14px; border: 1px solid rgba(255,255,255,0.07);">
+            <i class="fa-solid fa-magnifying-glass" style="font-size: 2.2rem; margin-bottom: 1rem; opacity: 0.4; color: #a1a1aa;"></i><br>
             No algorithmic challenges match your selected filters.<br>
-            <button onclick="window.resetCaFilters()" style="margin-top: 1.2rem; padding: 8px 20px; background: linear-gradient(90deg, #4f46e5, #3b82f6); border: none; color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);">Reset All Filters</button>
+            <button onclick="window.resetCaFilters()" style="margin-top: 1.25rem; padding: 8px 20px; background: #f4f4f5; border: none; color: #09090b; border-radius: 8px; font-weight: 700; font-size: 0.84rem; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); transition: opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Reset All Filters</button>
         </div>`;
     }
 
@@ -573,15 +751,15 @@ window.getCaProblemsTableHTML = function() {
 
         // Difficulty styling
         let diffBadge = '';
-        if (p.difficulty === 'Easy') diffBadge = `<span style="color: #10b981; background: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 5px; font-size: 0.67rem; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3);">Easy</span>`;
-        else if (p.difficulty === 'Medium') diffBadge = `<span style="color: #f59e0b; background: rgba(245, 158, 11, 0.12); padding: 2px 8px; border-radius: 5px; font-size: 0.67rem; font-weight: 700; border: 1px solid rgba(245, 158, 11, 0.3);">Medium</span>`;
-        else if (p.difficulty === 'Very Hard' || p.difficulty === 'Mega Hard') diffBadge = `<span style="color: #a855f7; background: rgba(168, 85, 247, 0.12); padding: 2px 8px; border-radius: 5px; font-size: 0.67rem; font-weight: 700; border: 1px solid rgba(168, 85, 247, 0.3);">Very Hard</span>`;
-        else diffBadge = `<span style="color: #ef4444; background: rgba(239, 68, 68, 0.12); padding: 2px 8px; border-radius: 5px; font-size: 0.67rem; font-weight: 700; border: 1px solid rgba(239, 68, 68, 0.3);">Hard</span>`;
+        if (p.difficulty === 'Easy') diffBadge = `<span style="color: #34d399; background: rgba(16, 185, 129, 0.1); padding: 3px 9px; border-radius: 6px; font-size: 0.68rem; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.24);">Easy</span>`;
+        else if (p.difficulty === 'Medium') diffBadge = `<span style="color: #fbbf24; background: rgba(245, 158, 11, 0.1); padding: 3px 9px; border-radius: 6px; font-size: 0.68rem; font-weight: 600; border: 1px solid rgba(245, 158, 11, 0.24);">Medium</span>`;
+        else if (p.difficulty === 'Very Hard' || p.difficulty === 'Mega Hard') diffBadge = `<span style="color: #fb7185; background: rgba(244, 63, 94, 0.12); padding: 3px 9px; border-radius: 6px; font-size: 0.68rem; font-weight: 600; border: 1px solid rgba(244, 63, 94, 0.28);">Very Hard</span>`;
+        else diffBadge = `<span style="color: #f87171; background: rgba(239, 68, 68, 0.1); padding: 3px 9px; border-radius: 6px; font-size: 0.68rem; font-weight: 600; border: 1px solid rgba(239, 68, 68, 0.24);">Hard</span>`;
 
         // Topics badges (up to 2)
         const topicList = (p.category ? [p.category.split('&')[0].trim()] : ['Array']);
         if (p.category && p.category.includes('&')) topicList.push(p.category.split('&')[1].trim());
-        const topicsHtml = topicList.map(t => `<span style="background: rgba(255,255,255,0.06); color: #a5b4fc; padding: 2px 6px; border-radius: 4px; font-size: 0.63rem; margin-right: 4px; border: 1px solid rgba(255,255,255,0.08); font-weight: 500;">${t}</span>`).join('');
+        const topicsHtml = topicList.map(t => `<span style="background: rgba(255,255,255,0.045); color: #cbd5e1; padding: 3px 8px; border-radius: 5px; font-size: 0.65rem; margin-right: 5px; border: 1px solid rgba(255,255,255,0.08); font-weight: 500; white-space: nowrap;">${t}</span>`).join('');
 
         // Companies cleanly aligned boxes with actual original logos
         const isPremium = window.checkCaIsPremium();
@@ -592,41 +770,41 @@ window.getCaProblemsTableHTML = function() {
             const displayLimit = 5;
             const toDisplay = compList.slice(0, displayLimit);
             const compIconsHtml = toDisplay.map((c) => {
-                return `<div title="${c}" style="width: 26px; height: 26px; border-radius: 6px; background: #ffffff; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.4); padding: 3px; flex-shrink: 0;">${window.getCaCompanyLogoHtml(c, 18)}</div>`;
+                return `<div title="${c}" style="width: 26px; height: 26px; border-radius: 7px; background: #14171f; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 2px 6px rgba(0,0,0,0.45); padding: 4px; flex-shrink: 0;">${window.getCaCompanyLogoHtml(c, 15)}</div>`;
             }).join('');
             
             let extraHtml = '';
             if (compList.length > displayLimit) {
-                extraHtml = `<span style="font-size: 0.72rem; color: #a5b4fc; font-weight: 600; background: rgba(165,180,252,0.1); border: 1px solid rgba(165,180,252,0.2); padding: 2px 6px; border-radius: 4px; flex-shrink: 0; white-space: nowrap;">+${compList.length - displayLimit} more</span>`;
+                extraHtml = `<span style="font-size: 0.7rem; color: #d4d4d8; font-weight: 600; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 5px; flex-shrink: 0; white-space: nowrap;">+${compList.length - displayLimit} more</span>`;
             }
             compHtml = `<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">${compIconsHtml}${extraHtml}</div>`;
         } else {
-            compHtml = `<div onclick="event.stopPropagation(); window.caRedirectToSubscription()" style="display: inline-flex; align-items: center; gap: 6px; color: #fbbf24; font-size: 0.72rem; font-weight: 700; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.3); padding: 3px 8px; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(251, 191, 36, 0.25)'" onmouseout="this.style.background='rgba(251, 191, 36, 0.12)'"><i class="fa-solid fa-lock" style="font-size:0.65rem;"></i> Unlock</div>`;
+            compHtml = `<div onclick="event.stopPropagation(); window.caRedirectToSubscription()" style="display: inline-flex; align-items: center; gap: 6px; color: #fbbf24; font-size: 0.72rem; font-weight: 700; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.28); padding: 3px 9px; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(245, 158, 11, 0.2)'" onmouseout="this.style.background='rgba(245, 158, 11, 0.1)'"><i class="fa-solid fa-lock" style="font-size:0.65rem;"></i> Unlock</div>`;
         }
 
         // Acceptance and Frequency
         const acceptance = (45 + ((i * 7) % 40)).toFixed(1) + '%';
         const freqType = (i % 3 === 0) ? 'High' : ((i % 3 === 1) ? 'Medium' : 'Low');
         let freqBadge = '';
-        if (freqType === 'High') freqBadge = `<span style="color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); padding: 1px 7px; border-radius: 4px; font-size: 0.64rem; font-weight: 700;">High</span>`;
-        else if (freqType === 'Medium') freqBadge = `<span style="color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35); padding: 1px 7px; border-radius: 4px; font-size: 0.64rem; font-weight: 700;">Medium</span>`;
-        else freqBadge = `<span style="color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); padding: 1px 7px; border-radius: 4px; font-size: 0.64rem; font-weight: 700;">Low</span>`;
+        if (freqType === 'High') freqBadge = `<span style="color: #f87171; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.24); padding: 2px 8px; border-radius: 5px; font-size: 0.65rem; font-weight: 600;">High</span>`;
+        else if (freqType === 'Medium') freqBadge = `<span style="color: #fbbf24; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.24); padding: 2px 8px; border-radius: 5px; font-size: 0.65rem; font-weight: 600;">Medium</span>`;
+        else freqBadge = `<span style="color: #34d399; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.24); padding: 2px 8px; border-radius: 5px; font-size: 0.65rem; font-weight: 600;">Low</span>`;
 
         return `
-        <div onclick="window.startSpecificProblem(${i})" class="ca-table-row" style="display: grid; grid-template-columns: 44px minmax(200px, 2.5fr) 90px minmax(140px, 1.2fr) minmax(180px, 1.5fr) 100px 90px 40px; gap: 12px; padding: 11px 20px; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: background 0.2s; color: #e2e8f0;">
-            <div style="font-family: monospace; color: #64748b; font-weight: 600; font-size: 0.78rem;">${probId}</div>
-            <div style="font-weight: 600; font-size: 0.85rem; color: #fff; display: flex; align-items: center; gap: 8px; overflow: hidden;">
-                <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ${isToday ? '#60a5fa' : '#f8fafc'};" title="${p.title}">${p.title}</span>
+        <div onclick="window.startSpecificProblem(${i})" class="ca-table-row" style="display: grid; grid-template-columns: 44px minmax(200px, 2.5fr) 90px minmax(140px, 1.2fr) minmax(180px, 1.5fr) 100px 90px 40px; gap: 12px; padding: 12px 20px; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.045); cursor: pointer; transition: background 0.16s ease; color: #e4e4e7;">
+            <div style="font-family: 'JetBrains Mono', monospace; color: #52525b; font-weight: 600; font-size: 0.78rem;">${probId}</div>
+            <div style="font-weight: 600; font-size: 0.86rem; color: #f4f4f5; display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ${isToday ? '#fbbf24' : '#f4f4f5'};" title="${p.title}">${p.title}</span>
                 ${isToday ? `<span title="Today's Daily Problem" style="font-size:0.8rem;">🔥</span>` : ''}
-                ${isSolved ? `<span style="color: #10b981; font-size: 0.72rem;" title="Solved"><i class="fa-solid fa-circle-check"></i></span>` : ''}
+                ${isSolved ? `<span style="color: #10b981; font-size: 0.74rem;" title="Solved"><i class="fa-solid fa-circle-check"></i></span>` : ''}
             </div>
             <div>${diffBadge}</div>
             <div class="ca-hide-md" style="display: flex; align-items: center; overflow: hidden;">${topicsHtml}</div>
             <div class="ca-hide-md">${compHtml}</div>
-            <div class="ca-hide-md" style="color: #94a3b8; font-size: 0.75rem; font-family: monospace;">${acceptance}</div>
+            <div class="ca-hide-md" style="color: #a1a1aa; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace;">${acceptance}</div>
             <div class="ca-hide-md">${freqBadge}</div>
             <div style="text-align: right;" onclick="window.caToggleBookmark(${probId}, event)">
-                <i class="${isBookmarked ? 'fa-solid fa-bookmark' : 'fa-regular fa-bookmark'}" style="color: ${isBookmarked ? '#f59e0b' : '#64748b'}; font-size: 0.88rem; transition: 0.2s;"></i>
+                <i class="${isBookmarked ? 'fa-solid fa-bookmark' : 'fa-regular fa-bookmark'}" style="color: ${isBookmarked ? '#f59e0b' : '#52525b'}; font-size: 0.88rem; transition: 0.2s;"></i>
             </div>
         </div>`;
     }).join('');
@@ -637,8 +815,8 @@ window.getCaProblemsTableHTML = function() {
         endIdx = displayTotal;
     }
     const paginationHtml = `
-    <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: rgba(22, 27, 34, 0.7); border-top: 1px solid rgba(255, 255, 255, 0.08); flex-wrap: wrap; gap: 12px; font-size: 0.85rem; color: #8c959f;">
-        <div>Showing ${startIdx + 1} to ${endIdx} of ${displayTotal} problems</div>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: #0e1015; border-top: 1px solid rgba(255, 255, 255, 0.06); flex-wrap: wrap; gap: 12px; font-size: 0.82rem; color: #71717a;">
+        <div>Showing <span style="color:#d4d4d8;font-weight:600;">${startIdx + 1}</span> to <span style="color:#d4d4d8;font-weight:600;">${endIdx}</span> of <span style="color:#d4d4d8;font-weight:600;">${displayTotal}</span> problems</div>
         <div style="display: flex; gap: 6px; align-items: center;">
             <button onclick="window.setCaPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled style="opacity:0.3;cursor:not-allowed;"' : 'style="cursor:pointer;"'} class="ca-page-btn">&lt;</button>
             ${Array.from({length: Math.min(10, totalPages)}, (_, k) => {
@@ -647,12 +825,12 @@ window.getCaProblemsTableHTML = function() {
                 if (pNum > totalPages) return '';
                 return `<button onclick="window.setCaPage(${pNum})" class="ca-page-btn ${pNum === currentPage ? 'active' : ''}">${pNum}</button>`;
             }).join('')}
-            ${totalPages > 10 && currentPage + 4 < totalPages ? `<span style="color:#64748b;padding:0 4px;">...</span><button onclick="window.setCaPage(${totalPages})" class="ca-page-btn">${totalPages}</button>` : ''}
+            ${totalPages > 10 && currentPage + 4 < totalPages ? `<span style="color:#52525b;padding:0 4px;">...</span><button onclick="window.setCaPage(${totalPages})" class="ca-page-btn">${totalPages}</button>` : ''}
             <button onclick="window.setCaPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled style="opacity:0.3;cursor:not-allowed;"' : 'style="cursor:pointer;"'} class="ca-page-btn">&gt;</button>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
             <span>Problems per page:</span>
-            <select onchange="window.setCaPerPage(this.value)" style="background: #0d1117; border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 4px 8px; border-radius: 6px; outline: none; font-size: 0.8rem; cursor: pointer;">
+            <select onchange="window.setCaPerPage(this.value)" style="background: #14171f; border: 1px solid rgba(255,255,255,0.12); color: #f4f4f5; padding: 5px 10px; border-radius: 7px; outline: none; font-size: 0.78rem; cursor: pointer;">
                 <option value="50" ${perPage === 50 ? 'selected' : ''}>50</option>
                 <option value="100" ${perPage === 100 ? 'selected' : ''}>100</option>
                 <option value="200" ${perPage === 200 ? 'selected' : ''}>200</option>
@@ -663,9 +841,9 @@ window.getCaProblemsTableHTML = function() {
     </div>`;
 
     return `
-    <div style="background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.4); display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%;">
+    <div style="background: #0b0d11; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 45px rgba(0,0,0,0.55); display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%;">
         <!-- TABLE HEADER -->
-        <div style="display: grid; grid-template-columns: 44px minmax(200px, 2.5fr) 90px minmax(140px, 1.2fr) minmax(180px, 1.5fr) 100px 90px 40px; gap: 12px; padding: 10px 20px; background: rgba(22, 27, 34, 0.98); color: #8c959f; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid rgba(255,255,255,0.08); align-items: center; flex-shrink: 0;">
+        <div style="display: grid; grid-template-columns: 44px minmax(200px, 2.5fr) 90px minmax(140px, 1.2fr) minmax(180px, 1.5fr) 100px 90px 40px; gap: 12px; padding: 11px 20px; background: #101319; color: #71717a; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; border-bottom: 1px solid rgba(255,255,255,0.07); align-items: center; flex-shrink: 0;">
             <div>#</div>
             <div>Problem</div>
             <div>Difficulty</div>
@@ -680,7 +858,7 @@ window.getCaProblemsTableHTML = function() {
             ${rowsHtml}
         </div>
         <!-- PAGINATION FOOTER -->
-        <div style="flex-shrink: 0; background: #0d1117; border-top: 1px solid rgba(255,255,255,0.08); z-index: 5;">
+        <div style="flex-shrink: 0; background: #0e1015; border-top: 1px solid rgba(255,255,255,0.06); z-index: 5;">
             ${paginationHtml}
         </div>
     </div>`;
@@ -729,12 +907,54 @@ export async function renderCodingArena() {
         `;
     }
 
-    // Fetch user's current progress
-    const { data: userStats } = await supabase.from('users').select('*').eq('id', window.currentUser.id).single();
+    // Fetch user's current progress + profile name/college in parallel (cached briefly for instant tab switches, timeout-guarded)
+    const myUid = window.currentUser.id;
+    let userStats = null;
+    let userFetchErr = null;
+    let myProfileRow = null;
+    const isFreshUserCache = window._caUserStatsCache
+        && window._caUserStatsCacheId === myUid
+        && (Date.now() - (window._caLastUserFetchAt || 0) < 45000);
+
+    if (isFreshUserCache) {
+        userStats = window._caUserStatsCache.userStats;
+        myProfileRow = window._caUserStatsCache.myProfileRow;
+    } else {
+        let uFetchTimer = null;
+        try {
+            const timeoutFallback = new Promise(resolve => {
+                uFetchTimer = setTimeout(() => resolve([
+                    { data: window._caUserStatsCache?.userStats || null, error: { message: 'timeout' } },
+                    { data: window._caUserStatsCache?.myProfileRow || null, error: null }
+                ]), 2500);
+            });
+            const [uRes, pRes] = await Promise.race([
+                Promise.all([
+                    supabase.from('users').select('*').eq('id', myUid).maybeSingle(),
+                    supabase.from('profiles').select('name, college').eq('id', myUid).maybeSingle()
+                ]),
+                timeoutFallback
+            ]);
+            userStats = uRes?.data || null;
+            userFetchErr = uRes?.error || null;
+            myProfileRow = pRes?.data || null;
+            if (!userFetchErr || userFetchErr.message !== 'timeout') {
+                window._caUserStatsCacheId = myUid;
+                window._caUserStatsCache = { userStats, myProfileRow };
+                window._caLastUserFetchAt = Date.now();
+            }
+        } catch (fetchEx) {
+            console.warn('Coding Arena user fetch fallback:', fetchEx);
+            userStats = window._caUserStatsCache?.userStats || null;
+            myProfileRow = window._caUserStatsCache?.myProfileRow || null;
+        } finally {
+            if (uFetchTimer) clearTimeout(uFetchTimer);
+        }
+    }
     
-    let currentLevel = 1;
-    let xp = 0;
-    let streak = 0;
+    let currentLevel = Number(window.currentUser.current_coding_level || 1);
+    let xp = Number(window.currentUser.coding_xp || 0);
+    let streak = Number(window.currentUser.coding_streak || 0);
     let lastDate = '';
 
     if (userStats) {
@@ -752,14 +972,52 @@ export async function renderCodingArena() {
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             
             if (diffDays > 1) {
-                // Streak broken
+                // Streak broken (sync in background so UI opens immediately)
                 streak = 0;
-                await supabase.from('users').update({ coding_streak: 0 }).eq('id', window.currentUser.id);
+                userStats.coding_streak = 0;
+                Promise.resolve(supabase.from('users').update({ coding_streak: 0 }).eq('id', myUid)).catch(() => {});
             }
         }
-    } else {
-        // Init
-        await supabase.from('users').update({ current_coding_level: 1, coding_xp: 0, coding_streak: 0, max_coding_streak: 0 }).eq('id', window.currentUser.id);
+        if (window.currentUser) {
+            const curEmail = window.currentUser.email || userStats.email || '';
+            const emailPrefix = curEmail.includes('@') ? curEmail.split('@')[0].trim().toLowerCase() : '';
+            const isWeak = (n) => {
+                if (!n || typeof n !== 'string') return true;
+                const s = n.trim();
+                const l = s.toLowerCase();
+                if (!l || ['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'].includes(l)) return true;
+                if (emailPrefix && l === emailPrefix) return true;
+                if (!s.includes(' ') && (/[._\d]/.test(s) || l === s)) return true;
+                return false;
+            };
+            const nameCands = [myProfileRow?.name, userStats.name, window.currentUser.name, window.currentUser.displayName];
+            const bestName = nameCands.find(c => typeof c === 'string' && c.trim() && !isWeak(c))
+                || nameCands.find(c => typeof c === 'string' && c.trim() && c.trim().toLowerCase() !== emailPrefix)
+                || nameCands.find(c => typeof c === 'string' && c.trim());
+            if (bestName) {
+                window.currentUser.name = bestName.trim();
+                window.currentUser.displayName = bestName.trim();
+                if (bestName.trim() !== (userStats.name || '').trim()) {
+                    Promise.resolve(supabase.from('users').update({ name: bestName.trim() }).eq('id', myUid)).catch(() => {});
+                }
+            }
+            const bestCollege = myProfileRow?.college || userStats.collegename || window.currentUser.collegeName || window.currentUser.college || '';
+            if (bestCollege) {
+                window.currentUser.college = bestCollege;
+                window.currentUser.collegeName = bestCollege;
+            }
+            window.currentUser.current_coding_level = currentLevel;
+            window.currentUser.coding_xp = Math.max(xp, Number(window.currentUser.coding_xp ?? 0));
+            window.currentUser.coding_streak = streak;
+            try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
+            if (typeof window.updateUserProfileUI === 'function') window.updateUserProfileUI();
+        }
+        if (lastDate === todayStr) {
+            try { localStorage.setItem('ca_daily_last_date_' + myUid, todayStr); } catch(_) {}
+        }
+    } else if (userFetchErr && userFetchErr.code === 'PGRST116') {
+        // Init only when user row genuinely does not exist
+        Promise.resolve(supabase.from('users').update({ current_coding_level: 1, coding_xp: 0, coding_streak: 0, max_coding_streak: 0 }).eq('id', myUid)).catch(() => {});
     }
 
     const todayStr = new Date().toDateString();
@@ -789,6 +1047,7 @@ export async function renderCodingArena() {
         }
     } catch(e) {}
     window.caSolvedProblems = solvedArr;
+    caInitMonthlyContestState(myId, userStats);
 
     const unsolvedIndices = codingProblems.map((_, idx) => idx).filter(idx => !solvedArr.includes(idx));
     
@@ -860,49 +1119,146 @@ export async function renderCodingArena() {
         window.caIsDoneToday = isDoneToday;
         window.caIsAdmin = isAdmin;
 
-        window.fetchCaLeaderboard = async function() {
-            let lbData = [];
-            try {
-                let sb = null;
-                if (typeof supabase !== 'undefined') sb = supabase;
-                else if (window.supabase) sb = window.supabase;
-                
-                const { data: topCoders } = await sb.from('users')
-                    .select('id, name, collegename, current_coding_level, coding_xp, coding_streak')
-                    .order('coding_xp', { ascending: false })
-                    .limit(50);
-                if (topCoders && topCoders.length > 0) {
-                    lbData = topCoders.map(u => ({
-                        id: u.id,
-                        name: u.name || 'Scholar',
-                        college: u.collegename || '',
-                        solved: Math.max(0, (u.current_coding_level || 1) - 1),
-                        streak: u.coding_streak || 0,
-                        xp: u.coding_xp || 0
-                    }));
+        window.fetchCaLeaderboard = async function(forceRefresh) {
+            if (!forceRefresh && window._caLbPromise) return window._caLbPromise;
+            if (!forceRefresh && Array.isArray(window.caLeaderboardData) && window.caLeaderboardData.length > 0 && (Date.now() - (window._caLbFetchedAt || 0) < 45000)) {
+                return window.caLeaderboardData;
+            }
+            window._caLeaderboardLoading = true;
+            window._caLbPromise = (async () => {
+                let lbData = [];
+                const parseSolvedCount = (caSolvedField, levelField) => {
+                    let parsedCount = 0;
+                    try {
+                        if (caSolvedField) {
+                            const arr = typeof caSolvedField === 'string' ? JSON.parse(caSolvedField) : caSolvedField;
+                            if (Array.isArray(arr)) parsedCount = new Set(arr).size;
+                        }
+                    } catch(e) {}
+                    if (parsedCount > 0) return parsedCount;
+                    return Math.max(0, (levelField || 1) - 1);
+                };
+                const isHandleOrWeakName = (n, em) => {
+                    if (!n || typeof n !== 'string') return true;
+                    const s = n.trim();
+                    const l = s.toLowerCase();
+                    if (!l || ['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user', 'skil matrix'].includes(l)) return true;
+                    if (em && l === em.split('@')[0].trim().toLowerCase()) return true;
+                    if (!s.includes(' ') && (/[._\d]/.test(s) || l === s)) return true;
+                    return false;
+                };
+                const pickCoderDisplayName = (em, ...cands) => {
+                    for (const c of cands) { if (typeof c === 'string' && c.trim() && !isHandleOrWeakName(c, em)) return c.trim(); }
+                    for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
+                    return (em && em.includes('@')) ? em.split('@')[0] : 'Scholar';
+                };
+                let lbTimer = null;
+                try {
+                    let sb = typeof supabase !== 'undefined' ? supabase : (window.supabase || null);
+                    if (sb) {
+                        const lbTimeout = new Promise((_, reject) => {
+                            lbTimer = setTimeout(() => reject(new Error('Leaderboard fetch timeout')), 6000);
+                        });
+                        const [{ data: topCoders }, { data: profRows }] = await Promise.race([
+                            Promise.all([
+                                sb.from('users')
+                                    .select('id, name, avatar, collegename, current_coding_level, coding_xp, coding_streak, ca_solved_problems')
+                                    .order('coding_xp', { ascending: false })
+                                    .limit(200),
+                                sb.from('profiles')
+                                    .select('id, name, avatar, college')
+                                    .limit(500)
+                            ]),
+                            lbTimeout
+                        ]);
+                        const profById = new Map();
+                        if (Array.isArray(profRows)) {
+                            profRows.forEach(pr => { if (pr && pr.id) profById.set(pr.id, pr); });
+                        }
+                        const pickCaAvatar = (...cands) => {
+                            const list = cands.map(v => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
+                            return list.find(v => v.includes('supabase') || v.startsWith('data:')) || list[0] || '';
+                        };
+                        if (topCoders && topCoders.length > 0) {
+                            lbData = topCoders.map(u => {
+                                const p = profById.get(u.id);
+                                return {
+                                    id: u.id,
+                                    name: pickCoderDisplayName('', p?.name, u.name),
+                                    avatar: pickCaAvatar(p?.avatar, u.avatar),
+                                    college: p?.college || u.collegename || '',
+                                    solved: parseSolvedCount(u.ca_solved_problems, u.current_coding_level),
+                                    streak: u.coding_streak || 0,
+                                    xp: Number(u.coding_xp) || 0
+                                };
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Could not fetch leaderboard from Supabase:', err);
+                } finally {
+                    if (lbTimer) clearTimeout(lbTimer);
                 }
-            } catch (err) {
-                console.warn('Could not fetch leaderboard from Supabase:', err);
-            }
-            const myId = window.currentUser?.id || 'me';
-            const myName = window.currentUser?.user_metadata?.full_name || window.currentUser?.name || window.currentUser?.email?.split('@')[0] || 'You (Scholar)';
-            const myCollege = window.currentUser?.user_metadata?.college || window.currentUser?.college || '';
-            const mySolved = window.caSolvedProblems ? window.caSolvedProblems.length : Math.max(0, window.caCurrentLevel - 1);
-            const myXp = window.currentUser?.coding_xp || (mySolved * 25);
-            const myStreak = window.currentUser?.coding_streak || 0;
-            if (!lbData.some(u => u.id === myId)) {
-                lbData.push({ id: myId, name: myName, college: myCollege, solved: mySolved, streak: myStreak, xp: myXp, isMe: true });
-            } else {
-                const u = lbData.find(u => u.id === myId);
-                if (u) { u.name = myName; u.solved = mySolved; u.xp = myXp; u.streak = myStreak; u.isMe = true; }
-            }
-            lbData.sort((a, b) => b.xp - a.xp);
-            window.caLeaderboardData = lbData;
-            
-            const tbody = document.getElementById('ca-leaderboard-tbody');
-            if (tbody && window.getCaLeaderboardHTML) {
-                tbody.innerHTML = window.getCaLeaderboardHTML();
-            }
+                const myId = window.currentUser?.id || 'me';
+                const myEmail = window.currentUser?.email || '';
+                const existingMe = lbData.find(u => u.id === myId);
+                const myName = pickCoderDisplayName(
+                    myEmail,
+                    existingMe?.name,
+                    window.currentUser?.name,
+                    window.currentUser?.displayName,
+                    window.currentUser?.user_metadata?.full_name
+                );
+                const myCollege = existingMe?.college || window.currentUser?.user_metadata?.college || window.currentUser?.collegeName || window.currentUser?.college || '';
+                const fbAuthUser = window.firebaseServices?.auth?.currentUser;
+                const fbGoogleAv = fbAuthUser?.photoURL || fbAuthUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+                const myAvCands = [existingMe?.avatar, window.currentUser?.photo, window.currentUser?.avatar, window.currentUser?.photoURL, fbGoogleAv]
+                    .map(v => (typeof v === 'string' ? v.trim() : ''))
+                    .filter(Boolean);
+                const myAvatar = myAvCands.find(v => v.includes('supabase') || v.startsWith('data:')) || myAvCands[0] || '';
+                const mySolved = window.caSolvedProblems ? window.caSolvedProblems.length : Math.max(0, (window.caCurrentLevel || 1) - 1);
+                const myXp = Number(window.currentUser?.coding_xp ?? 0);
+                const myStreak = Number(window.currentUser?.coding_streak ?? 0);
+                if (!existingMe) {
+                    lbData.push({ id: myId, name: myName, avatar: myAvatar, college: myCollege, solved: mySolved, streak: myStreak, xp: myXp, isMe: true });
+                } else {
+                    existingMe.name = myName;
+                    if (myAvatar) existingMe.avatar = myAvatar;
+                    existingMe.college = myCollege;
+                    existingMe.solved = Math.max(existingMe.solved || 0, mySolved);
+                    existingMe.xp = Math.max(existingMe.xp || 0, myXp);
+                    existingMe.streak = Math.max(existingMe.streak || 0, myStreak);
+                    existingMe.isMe = true;
+                }
+                lbData.sort((a, b) => (b.xp - a.xp) || (b.solved - a.solved) || (b.streak - a.streak));
+                window.caLeaderboardData = lbData;
+                window._caLbFetchedAt = Date.now();
+                window._caLeaderboardLoading = false;
+
+                const podiumEl = document.getElementById('ca-lb-podium');
+                if (podiumEl && window.getCaLbPodiumHTML) {
+                    podiumEl.innerHTML = window.getCaLbPodiumHTML();
+                }
+                const myStripEl = document.getElementById('ca-lb-my-strip');
+                if (myStripEl && window.getCaLbMyStripHTML) {
+                    myStripEl.innerHTML = window.getCaLbMyStripHTML();
+                }
+                const tbody = document.getElementById('ca-leaderboard-tbody');
+                if (tbody && window.getCaLeaderboardHTML) {
+                    tbody.innerHTML = window.getCaLeaderboardHTML();
+                    if (typeof window.hydrateMissingLbAvatars === 'function') window.hydrateMissingLbAvatars();
+                }
+                const newRankIdx = lbData.findIndex(u => u.isMe || u.id === myId);
+                const rankEl = document.getElementById('ca-nav-rank');
+                if (rankEl && newRankIdx >= 0) rankEl.textContent = String(newRankIdx + 1);
+                const streakEl = document.getElementById('ca-nav-streak');
+                if (streakEl && existingMe) streakEl.textContent = String(existingMe.streak);
+                return lbData;
+            })().finally(() => {
+                window._caLeaderboardLoading = false;
+                window._caLbPromise = null;
+            });
+            return window._caLbPromise;
         };
 
         if (!window.caLbSubscribed) {
@@ -913,50 +1269,56 @@ export async function renderCodingArena() {
                 else if (window.supabase) sb = window.supabase;
                 sb.channel('ca_lb_changes')
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, payload => {
-                        window.fetchCaLeaderboard();
+                        if (window._caLbRtTimer) clearTimeout(window._caLbRtTimer);
+                        window._caLbRtTimer = setTimeout(() => {
+                            if (window.fetchCaLeaderboard) window.fetchCaLeaderboard(true).catch(() => {});
+                        }, 2000);
                     }).subscribe();
             } catch(e){}
         }
 
-        await window.fetchCaLeaderboard();
-        
+        // Load leaderboard non-blockingly so Coding Arena opens immediately
+        window.fetchCaLeaderboard(window.caFilterTab === 'leaderboards').catch(() => {});
+
         const lbData = window.caLeaderboardData || [];
         const myId = window.currentUser?.id || 'me';
         const myRankIdx = lbData.findIndex(u => u.isMe || u.id === myId);
-        const myRank = myRankIdx >= 0 ? myRankIdx + 1 : 1;
+        const myRank = myRankIdx >= 0 ? myRankIdx + 1 : '—';
 
         // Handled above
 
         return `
-        <div class="ca-explorer-container fade-in" style="padding: 0.6rem 1rem; width: 100%; max-width: 100%; margin: 0 auto; color: #fff; height: calc(100vh - 40px); max-height: calc(100vh - 40px); overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; background: #0b0f17;">
+        <div class="ca-explorer-container fade-in" style="padding: 0.75rem 1.15rem; width: 100%; max-width: 100%; margin: 0 auto; color: #f4f4f5; height: calc(100vh - 40px); max-height: calc(100vh - 40px); overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; background: radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 158, 11, 0.045), transparent 70%), #060709;">
             
-            <!-- CUSTOM LEETCODE / GFG STYLES -->
+            <!-- OBSIDIAN PRO STUDIO STYLES -->
             <style id="ca-leetcode-styles">
-                .ca-explorer-container::-webkit-scrollbar, .ca-left-sidebar::-webkit-scrollbar, #ca-problems-table-body::-webkit-scrollbar { width: 6px; }
-                .ca-explorer-container::-webkit-scrollbar-thumb, .ca-left-sidebar::-webkit-scrollbar-thumb, #ca-problems-table-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+                .ca-explorer-container *::-webkit-scrollbar, .ca-left-sidebar::-webkit-scrollbar, #ca-problems-table-body::-webkit-scrollbar { width: 6px; height: 6px; }
+                .ca-explorer-container *::-webkit-scrollbar-track, .ca-left-sidebar::-webkit-scrollbar-track, #ca-problems-table-body::-webkit-scrollbar-track { background: transparent; }
+                .ca-explorer-container *::-webkit-scrollbar-thumb, .ca-left-sidebar::-webkit-scrollbar-thumb, #ca-problems-table-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+                .ca-explorer-container *::-webkit-scrollbar-thumb:hover, .ca-left-sidebar::-webkit-scrollbar-thumb:hover, #ca-problems-table-body::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
                 
                 .ca-app-layout {
                     display: flex;
-                    gap: 1.2rem;
+                    gap: 1.15rem;
                     align-items: stretch;
                     flex: 1;
                     min-height: 0;
                     overflow: hidden;
                 }
                 .ca-left-sidebar {
-                    width: 250px;
+                    width: 248px;
                     flex-shrink: 0;
                     height: 100%;
                     overflow-y: auto;
                     overflow-x: hidden;
-                    background: linear-gradient(180deg, rgba(22, 27, 34, 0.95), rgba(13, 17, 23, 0.98));
-                    border: 1px solid rgba(99, 102, 241, 0.25);
-                    border-radius: 12px;
-                    padding: 0.8rem 1rem;
+                    background: linear-gradient(180deg, rgba(14, 16, 22, 0.96), rgba(9, 11, 15, 0.98));
+                    border: 1px solid rgba(255, 255, 255, 0.075);
+                    border-radius: 14px;
+                    padding: 0.95rem 0.9rem;
                     display: flex;
                     flex-direction: column;
-                    gap: 0.45rem;
-                    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+                    gap: 0.65rem;
+                    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
                 }
                 .ca-main-area {
                     flex: 1;
@@ -972,25 +1334,26 @@ export async function renderCodingArena() {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
-                    padding: 7px 12px;
-                    border-radius: 8px;
-                    color: #94a3b8;
-                    font-size: 0.78rem;
+                    padding: 8px 12px;
+                    border-radius: 9px;
+                    color: #8e95a2;
+                    font-size: 0.8rem;
                     font-weight: 500;
                     cursor: pointer;
-                    transition: all 0.2s;
+                    transition: all 0.18s ease;
                     border: 1px solid transparent;
                     text-decoration: none;
                     margin-bottom: 1px;
                 }
                 .ca-side-item:hover {
-                    color: #fff;
-                    background: rgba(255,255,255,0.05);
+                    color: #f4f4f5;
+                    background: rgba(255,255,255,0.045);
                 }
                 .ca-side-item.active {
-                    background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.1));
-                    color: #60a5fa;
-                    border-color: rgba(59, 130, 246, 0.3);
+                    background: linear-gradient(90deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+                    color: #ffffff;
+                    border-color: rgba(255, 255, 255, 0.12);
+                    box-shadow: inset 2.5px 0 0 #f59e0b;
                     font-weight: 600;
                 }
                 .ca-cat-item {
@@ -998,20 +1361,27 @@ export async function renderCodingArena() {
                     align-items: center;
                     justify-content: space-between;
                     padding: 5px 10px;
-                    color: #94a3b8;
-                    font-size: 0.72rem;
+                    color: #8e95a2;
+                    font-size: 0.74rem;
                     cursor: pointer;
-                    border-radius: 6px;
-                    transition: 0.2s;
+                    border-radius: 7px;
+                    transition: all 0.18s ease;
+                    border: 1px solid transparent;
                 }
                 .ca-cat-item:hover {
-                    background: rgba(255,255,255,0.04);
-                    color: #fff;
+                    background: rgba(255,255,255,0.045);
+                    color: #f4f4f5;
+                }
+                .ca-cat-item.active {
+                    background: rgba(245, 158, 11, 0.09);
+                    border-color: rgba(245, 158, 11, 0.25);
+                    color: #fbbf24;
+                    font-weight: 600;
                 }
                 .ca-stat-card {
-                    background: #0d1117;
-                    border: 1px solid rgba(255,255,255,0.08);
-                    border-radius: 12px;
+                    background: #0b0d11;
+                    border: 1px solid rgba(255,255,255,0.075);
+                    border-radius: 14px;
                     padding: 1.2rem;
                     display: flex;
                     flex-direction: column;
@@ -1020,42 +1390,46 @@ export async function renderCodingArena() {
                 }
                 .ca-stat-card:hover {
                     transform: translateY(-3px);
-                    border-color: rgba(255,255,255,0.2);
+                    border-color: rgba(255,255,255,0.18);
                 }
                 .ca-page-btn {
-                    background: #0d1117;
-                    border: 1px solid rgba(255,255,255,0.12);
-                    color: #fff;
+                    background: #14171f;
+                    border: 1px solid rgba(255,255,255,0.09);
+                    color: #a1a1aa;
                     padding: 4px 10px;
-                    border-radius: 6px;
+                    border-radius: 7px;
                     cursor: pointer;
-                    transition: 0.2s;
+                    transition: all 0.18s ease;
+                    font-size: 0.8rem;
+                    font-weight: 500;
                 }
                 .ca-page-btn:hover:not([disabled]) {
-                    border-color: #60a5fa;
-                    color: #60a5fa;
+                    border-color: rgba(255,255,255,0.28);
+                    color: #ffffff;
+                    background: #1c202a;
                 }
                 .ca-page-btn.active {
-                    background: #3b82f6;
-                    border-color: #3b82f6;
-                    color: #fff;
+                    background: #f4f4f5;
+                    border-color: #f4f4f5;
+                    color: #09090b;
                     font-weight: 700;
                 }
                 .ca-table-row:hover {
-                    background: #161b22 !important;
+                    background: rgba(255, 255, 255, 0.035) !important;
                 }
                 .ca-topic-card, .ca-comp-card {
-                    background: #0d1117;
-                    border: 1px solid rgba(255,255,255,0.08);
-                    border-radius: 12px;
-                    padding: 1.2rem;
-                    transition: all 0.25s ease;
+                    background: linear-gradient(160deg, #101319 0%, #090b0f 100%);
+                    border: 1px solid rgba(255,255,255,0.075);
+                    border-radius: 14px;
+                    padding: 1.25rem;
+                    transition: all 0.22s ease;
                     cursor: pointer;
+                    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
                 }
                 .ca-topic-card:hover, .ca-comp-card:hover {
                     transform: translateY(-4px);
-                    border-color: #60a5fa;
-                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+                    border-color: rgba(255,255,255,0.22);
+                    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
                 }
                 @media (max-width: 1024px) {
                     .ca-app-layout { flex-direction: column; }
@@ -1063,56 +1437,58 @@ export async function renderCodingArena() {
                     .ca-hide-md { display: none !important; }
                 }
             </style>
-            <!-- PREMIUM LEETCODE/GFG TOP NAVBAR -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(22, 27, 34, 0.95), rgba(13, 17, 23, 0.98)); padding: 0.8rem 1.5rem; border-radius: 12px; border: 1px solid rgba(99, 102, 241, 0.25); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); flex-wrap: wrap; gap: 1rem;">
-                <div style="display: flex; align-items: center; gap: 14px;">
-                    <button onclick="window.exitCodingArena()" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(239,68,68,0.22)'; this.style.borderColor='rgba(239,68,68,0.5)'" onmouseout="this.style.background='rgba(239,68,68,0.12)'; this.style.borderColor='rgba(239,68,68,0.3)'"><i class="fa-solid fa-arrow-left"></i> Exit</button>
+            <!-- OBSIDIAN PRO TOP NAVBAR -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; background: linear-gradient(180deg, rgba(16, 18, 24, 0.96), rgba(10, 12, 16, 0.98)); padding: 0.72rem 1.25rem; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05); flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button onclick="window.exitCodingArena()" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); color: #cbd5e1; padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(239,68,68,0.12)'; this.style.borderColor='rgba(239,68,68,0.35)'; this.style.color='#fca5a5'" onmouseout="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.09)'; this.style.color='#cbd5e1'"><i class="fa-solid fa-arrow-left"></i> Exit</button>
                     
-                    <div style="display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); width: 340px;">
-                        <div style="width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #6366f1, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #fff; font-weight: 800;"><i class="fa-solid fa-code"></i></div>
-                        <h1 style="font-size: 1.4rem; margin: 0; color: #fff; font-weight: 800; letter-spacing: -0.5px;">Coding Arena</h1>
+                    <div style="display: flex; align-items: center; gap: 11px; padding: 4px 10px 4px 6px;">
+                        <div style="width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(145deg, #1b1e26, #0d0f14); border: 1px solid rgba(245, 158, 11, 0.35); display: flex; align-items: center; justify-content: center; font-size: 0.95rem; color: #fbbf24; font-weight: 800; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12);"><i class="fa-solid fa-code"></i></div>
+                        <div>
+                            <h1 style="font-size: 1.18rem; margin: 0; color: #f8fafc; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15;">Coding Arena</h1>
+                        </div>
                     </div>
                 </div>
 
-                <div id="ca-search-box" style="display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 10px; padding: 8px 16px; width: 420px; max-width: 100%; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); transition: all 0.2s;" onmouseover="this.style.borderColor='rgba(99, 102, 241, 0.7)'; this.style.boxShadow='0 0 15px rgba(99, 102, 241, 0.25)'" onmouseout="this.style.borderColor='rgba(99, 102, 241, 0.35)'; this.style.boxShadow='0 4px 15px rgba(0, 0, 0, 0.3)'">
-                    <i class="fa-solid fa-magnifying-glass" style="color: #818cf8; font-size: 0.95rem;"></i>
-                    <input type="text" id="ca-search-input" value="${window.caSearchQuery || ''}" placeholder="Search by title, topic, company or #id..." oninput="window.onCaSearchInput(this.value)" style="background: transparent; border: none; color: #fff; width: 100%; outline: none; font-size: 0.9rem; font-family: inherit;">
-                    ${window.caSearchQuery ? `<i class="fa-solid fa-circle-xmark" onclick="window.onCaSearchInput(''); document.getElementById('ca-search-input').value='';" style="color: #94a3b8; cursor: pointer; font-size: 0.9rem;" title="Clear Search"></i>` : ''}
-                    <span style="background: rgba(99, 102, 241, 0.15); color: #a5b4fc; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(99, 102, 241, 0.3); font-family: monospace; font-weight: 600;">Ctrl K</span>
+                <div id="ca-search-box" style="display: flex; align-items: center; gap: 10px; background: #07080b; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 10px; padding: 8px 14px; width: 420px; max-width: 100%; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45); transition: all 0.2s;" onmouseover="this.style.borderColor='rgba(255, 255, 255, 0.22)'" onmouseout="this.style.borderColor='rgba(255, 255, 255, 0.09)'">
+                    <i class="fa-solid fa-magnifying-glass" style="color: #71717a; font-size: 0.88rem; flex-shrink: 0;"></i>
+                    <input type="text" id="ca-search-input" value="${String(window.caSearchQuery || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}" placeholder="Search by title, topic, company or #id..." oninput="window.onCaSearchInput(this.value)" style="background: transparent; border: none; color: #f4f4f5; width: 100%; outline: none; font-size: 0.86rem; font-family: inherit;">
+                    ${window.caSearchQuery ? `<i class="fa-solid fa-circle-xmark" onclick="window.onCaSearchInput(''); document.getElementById('ca-search-input').value='';" style="color: #71717a; cursor: pointer; font-size: 0.88rem; flex-shrink: 0;" title="Clear Search"></i>` : ''}
+                    <span style="background: rgba(255, 255, 255, 0.05); color: #a1a1aa; font-size: 0.68rem; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.1); font-family: 'JetBrains Mono', monospace; font-weight: 600; white-space: nowrap; flex-shrink: 0; line-height: 1.2;">Ctrl K</span>
                 </div>
 
-                <div style="display: flex; gap: 1.2rem; align-items: center;">
-                    <div style="display: flex; align-items: center; gap: 6px; color: #f97316; font-weight: 700; font-size: 0.9rem;">
-                        <i class="fa-solid fa-fire"></i>
+                <div style="display: flex; gap: 0.7rem; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); padding: 6px 12px; border-radius: 9px;">
+                        <i class="fa-solid fa-fire" style="color: #f97316; font-size: 0.9rem;"></i>
                         <div>
-                            <div style="line-height: 1;">${streak}</div>
-                            <div style="font-size: 0.65rem; color: #64748b; font-weight: 500;">Day Streak</div>
+                            <div id="ca-nav-streak" style="line-height: 1; color: #f4f4f5; font-weight: 700; font-size: 0.86rem;">${streak}</div>
+                            <div style="font-size: 0.6rem; color: #71717a; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Streak</div>
                         </div>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 6px; color: #eab308; font-weight: 700; font-size: 0.9rem;">
-                        <i class="fa-solid fa-trophy"></i>
+                    <div style="display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); padding: 6px 12px; border-radius: 9px;">
+                        <i class="fa-solid fa-trophy" style="color: #fbbf24; font-size: 0.86rem;"></i>
                         <div>
-                            <div style="line-height: 1;">${myRank}</div>
-                            <div style="font-size: 0.65rem; color: #64748b; font-weight: 500;">Rank</div>
+                            <div id="ca-nav-rank" style="line-height: 1; color: #f4f4f5; font-weight: 700; font-size: 0.86rem;">${myRank}</div>
+                            <div style="font-size: 0.6rem; color: #71717a; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Rank</div>
                         </div>
                     </div>
-                    <button onclick="window.startSpecificProblem(-1)" style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); color: #a5b4fc; padding: 6px 14px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(99, 102, 241, 0.22)'; this.style.borderColor='rgba(99, 102, 241, 0.5)'" onmouseout="this.style.background='rgba(99, 102, 241, 0.12)'; this.style.borderColor='rgba(99, 102, 241, 0.35)'"><i class="fa-solid fa-code"></i> Sandbox</button>
+                    <button onclick="window.startSpecificProblem(-1)" style="background: #f4f4f5; border: 1px solid #f4f4f5; color: #09090b; padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);" onmouseover="this.style.background='#ffffff'; this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#f4f4f5'; this.style.transform='translateY(0)'"><i class="fa-solid fa-code"></i> Sandbox</button>
                 </div>
             </div>
 
-            <!-- 2-COLUMN LEETCODE/GFG LAYOUT -->
+            <!-- 2-COLUMN OBSIDIAN LAYOUT -->
             <div class="ca-app-layout">
                 <!-- LEFT SIDEBAR -->
                 <div class="ca-left-sidebar">
                     <div>
-                        <div style="font-size: 0.7rem; color: #64748b; font-weight: 700; letter-spacing: 1px; margin-bottom: 0.8rem; text-transform: uppercase;">Practice</div>
-                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <div style="font-size: 0.66rem; color: #52525b; font-weight: 700; letter-spacing: 1.2px; margin-bottom: 0.65rem; text-transform: uppercase; padding-left: 6px;">Practice</div>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
                             <div class="ca-side-item ${window.caFilterTab === 'practice' && window.caFilterCategory === 'All' && window.caFilterCompany === 'All' && window.caFilterStatus !== 'Bookmarked' ? 'active' : ''}" onclick="window.resetCaFilters(); window.setCaFilterTab('practice');">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-list-check" style="width: 16px;"></i> All Problems</span>
                             </div>
                             <div class="ca-side-item ${window.caFilterTab === 'daily' ? 'active' : ''}" onclick="window.setCaFilterTab('daily');">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-regular fa-calendar-days" style="width: 16px;"></i> Daily Problem</span>
-                                <span style="background: rgba(168, 85, 247, 0.2); color: #c084fc; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 100px; border: 1px solid rgba(168, 85, 247, 0.4);">New</span>
+                                <span style="background: rgba(245, 158, 11, 0.14); color: #fbbf24; font-size: 0.66rem; font-weight: 700; padding: 2px 8px; border-radius: 100px; border: 1px solid rgba(245, 158, 11, 0.3);">New</span>
                             </div>
                             <div class="ca-side-item ${window.caFilterTab === 'companies' ? 'active' : ''}" onclick="window.setCaFilterTab('companies');">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-regular fa-building" style="width: 16px;"></i> Company Problems</span>
@@ -1135,46 +1511,47 @@ export async function renderCodingArena() {
                         </div>
                     </div>
 
-                    <div>
-                        <div style="font-size: 0.7rem; color: #64748b; font-weight: 700; letter-spacing: 1px; margin-bottom: 0.6rem; text-transform: uppercase; display: flex; justify-content: space-between;"><span>Categories</span><i class="fa-solid fa-chevron-down"></i></div>
-                        <div style="display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow-y: auto; padding-right: 4px;">
+                    <div style="margin-top: 0.4rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06);">
+                        <div style="font-size: 0.66rem; color: #52525b; font-weight: 700; letter-spacing: 1.2px; margin-bottom: 0.55rem; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; padding: 0 6px;"><span>Categories</span><i class="fa-solid fa-chevron-down" style="font-size:0.65rem;"></i></div>
+                        <div style="display: flex; flex-direction: column; gap: 2px; max-height: 310px; overflow-y: auto; padding-right: 4px;">
                             ${CA_CATEGORIES.map(cat => {
                                 const count = codingProblems.filter(p => p.category === cat).length;
-                                return `<div class="ca-cat-item ${window.caFilterCategory === cat ? 'active' : ''}" onclick="window.setCaFilterCategory('${cat}')">
-                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px;"><i class="fa-solid ${CA_TOPIC_ICONS[cat] || 'fa-tag'}" style="margin-right: 6px; color: #60a5fa; font-size: 0.75rem;"></i>${cat.split('&')[0].trim()}</span>
-                                    <span style="font-size: 0.75rem; color: #64748b; background: rgba(255,255,255,0.05); padding: 1px 6px; border-radius: 4px;">${count}</span>
+                                const isActiveCat = window.caFilterCategory === cat;
+                                return `<div class="ca-cat-item ${isActiveCat ? 'active' : ''}" onclick="window.setCaFilterCategory('${cat}')">
+                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px;"><i class="fa-solid ${CA_TOPIC_ICONS[cat] || 'fa-tag'}" style="margin-right: 7px; color: ${isActiveCat ? '#fbbf24' : '#71717a'}; font-size: 0.72rem;"></i>${cat.split('&')[0].trim()}</span>
+                                    <span style="font-size: 0.7rem; color: ${isActiveCat ? '#fbbf24' : '#71717a'}; background: rgba(255,255,255,0.045); padding: 1px 6px; border-radius: 5px; font-family: 'JetBrains Mono', monospace;">${count}</span>
                                 </div>`;
                             }).join('')}
                         </div>
-                        <div onclick="window.setCaFilterTab('topics')" style="color: #60a5fa; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-top: 8px; padding-left: 4px;">View All Categories &gt;</div>
+                        <div onclick="window.setCaFilterTab('topics')" style="color: #a1a1aa; font-size: 0.76rem; font-weight: 600; cursor: pointer; margin-top: 10px; padding-left: 6px; transition: color 0.18s;" onmouseover="this.style.color='#fbbf24'" onmouseout="this.style.color='#a1a1aa'">View All Categories &gt;</div>
                     </div>
                 </div>
 
                 <!-- RIGHT MAIN CONTENT -->
                 <div class="ca-main-area">
                     ${window.caFilterTab === 'practice' ? `
-                    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; gap: 1rem;">
+                    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; gap: 0.9rem;">
                         <!-- UNIFIED COMPACT FILTER BAR -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; background: #0d1117; padding: 0.7rem 1.2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; background: #0b0d11; padding: 0.65rem 1.1rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.075); flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);">
                             <!-- Left Status & Difficulty Pills -->
                             <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-                                <div style="display: flex; gap: 4px; background: rgba(255,255,255,0.03); padding: 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
-                                    <button onclick="window.setCaFilterStatus('All')" style="padding: 5px 12px; border-radius: 6px; border: none; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: ${window.caFilterStatus === 'All' ? '#1e293b' : 'transparent'}; color: ${window.caFilterStatus === 'All' ? '#60a5fa' : '#94a3b8'}; transition: 0.2s;">All</button>
-                                    <button onclick="window.setCaFilterStatus('Solved')" style="padding: 5px 12px; border-radius: 6px; border: none; font-size: 0.8rem; font-weight: 500; cursor: pointer; background: ${window.caFilterStatus === 'Solved' ? '#1e293b' : 'transparent'}; color: ${window.caFilterStatus === 'Solved' ? '#10b981' : '#94a3b8'}; display: flex; align-items: center; gap: 4px; transition: 0.2s;"><i class="fa-regular fa-circle-check"></i> Solved</button>
-                                    <button onclick="window.setCaFilterStatus('Unsolved')" style="padding: 5px 12px; border-radius: 6px; border: none; font-size: 0.8rem; font-weight: 500; cursor: pointer; background: ${window.caFilterStatus === 'Unsolved' ? '#1e293b' : 'transparent'}; color: ${window.caFilterStatus === 'Unsolved' ? '#fff' : '#94a3b8'}; display: flex; align-items: center; gap: 4px; transition: 0.2s;"><i class="fa-regular fa-square"></i> Unsolved</button>
-                                    <button onclick="window.caToggleBookmarkFilter()" style="padding: 5px 12px; border-radius: 6px; border: none; font-size: 0.8rem; font-weight: 500; cursor: pointer; background: ${window.caFilterStatus === 'Bookmarked' ? '#1e293b' : 'transparent'}; color: ${window.caFilterStatus === 'Bookmarked' ? '#f59e0b' : '#94a3b8'}; display: flex; align-items: center; gap: 4px; transition: 0.2s;"><i class="fa-regular fa-bookmark"></i> Bookmarks</button>
+                                <div style="display: flex; gap: 4px; background: #060709; padding: 3px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.06);">
+                                    <button onclick="window.setCaFilterStatus('All')" style="padding: 5px 13px; border-radius: 7px; border: none; font-size: 0.79rem; font-weight: 600; cursor: pointer; background: ${window.caFilterStatus === 'All' ? 'rgba(255,255,255,0.1)' : 'transparent'}; color: ${window.caFilterStatus === 'All' ? '#ffffff' : '#71717a'}; transition: 0.18s;">All</button>
+                                    <button onclick="window.setCaFilterStatus('Solved')" style="padding: 5px 13px; border-radius: 7px; border: none; font-size: 0.79rem; font-weight: 500; cursor: pointer; background: ${window.caFilterStatus === 'Solved' ? 'rgba(16,185,129,0.12)' : 'transparent'}; color: ${window.caFilterStatus === 'Solved' ? '#34d399' : '#71717a'}; display: flex; align-items: center; gap: 5px; transition: 0.18s;"><i class="fa-regular fa-circle-check"></i> Solved</button>
+                                    <button onclick="window.setCaFilterStatus('Unsolved')" style="padding: 5px 13px; border-radius: 7px; border: none; font-size: 0.79rem; font-weight: 500; cursor: pointer; background: ${window.caFilterStatus === 'Unsolved' ? 'rgba(255,255,255,0.1)' : 'transparent'}; color: ${window.caFilterStatus === 'Unsolved' ? '#f4f4f5' : '#71717a'}; display: flex; align-items: center; gap: 5px; transition: 0.18s;"><i class="fa-regular fa-square"></i> Unsolved</button>
+                                    <button onclick="window.caToggleBookmarkFilter()" style="padding: 5px 13px; border-radius: 7px; border: none; font-size: 0.79rem; font-weight: 500; cursor: pointer; background: ${window.caFilterStatus === 'Bookmarked' ? 'rgba(245,158,11,0.12)' : 'transparent'}; color: ${window.caFilterStatus === 'Bookmarked' ? '#fbbf24' : '#71717a'}; display: flex; align-items: center; gap: 5px; transition: 0.18s;"><i class="fa-regular fa-bookmark"></i> Bookmarks</button>
                                 </div>
                             </div>
                             <!-- Right Dropdowns & Sort -->
                             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                                <select onchange="window.setCaFilterDifficulty(this.value)" style="background: #161b22; border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; outline: none; cursor: pointer; max-width: 140px;">
+                                <select onchange="window.setCaFilterDifficulty(this.value)" style="background: #13161d; border: 1px solid rgba(255,255,255,0.1); color: #e4e4e7; padding: 6px 10px; border-radius: 8px; font-size: 0.79rem; outline: none; cursor: pointer; max-width: 140px;">
                                     <option value="All" ${window.caFilterDifficulty === 'All' ? 'selected' : ''}>All Difficulties</option>
-                                    <option value="Easy" ${window.caFilterDifficulty === 'Easy' ? 'selected' : ''} style="color: #10b981;">Easy</option>
-                                    <option value="Medium" ${window.caFilterDifficulty === 'Medium' ? 'selected' : ''} style="color: #f59e0b;">Medium</option>
-                                    <option value="Hard" ${window.caFilterDifficulty === 'Hard' ? 'selected' : ''} style="color: #ef4444;">Hard</option>
-                                    <option value="Very Hard" ${window.caFilterDifficulty === 'Very Hard' || window.caFilterDifficulty === 'Mega Hard' ? 'selected' : ''} style="color: #c084fc;">Very Hard</option>
+                                    <option value="Easy" ${window.caFilterDifficulty === 'Easy' ? 'selected' : ''} style="color: #34d399;">Easy</option>
+                                    <option value="Medium" ${window.caFilterDifficulty === 'Medium' ? 'selected' : ''} style="color: #fbbf24;">Medium</option>
+                                    <option value="Hard" ${window.caFilterDifficulty === 'Hard' ? 'selected' : ''} style="color: #f87171;">Hard</option>
+                                    <option value="Very Hard" ${window.caFilterDifficulty === 'Very Hard' || window.caFilterDifficulty === 'Mega Hard' ? 'selected' : ''} style="color: #fb7185;">Very Hard</option>
                                 </select>
-                                <select onchange="window.setCaFilterCategory(this.value)" style="background: #161b22; border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; outline: none; cursor: pointer; max-width: 140px;">
+                                <select onchange="window.setCaFilterCategory(this.value)" style="background: #13161d; border: 1px solid rgba(255,255,255,0.1); color: #e4e4e7; padding: 6px 10px; border-radius: 8px; font-size: 0.79rem; outline: none; cursor: pointer; max-width: 140px;">
                                     <option value="All">All Topics</option>
                                     ${CA_CATEGORIES.map(c => `<option value="${c}" ${window.caFilterCategory === c ? 'selected' : ''}>${c.split('&')[0].trim()}</option>`).join('')}
                                 </select>
@@ -1182,25 +1559,25 @@ export async function renderCodingArena() {
                                     const isPremium = window.checkCaIsPremium();
                                     if (isPremium) {
                                         return `
-                                        <select onchange="window.setCaFilterCompany(this.value)" style="background: #161b22; border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; outline: none; cursor: pointer; max-width: 140px;">
+                                        <select onchange="window.setCaFilterCompany(this.value)" style="background: #13161d; border: 1px solid rgba(255,255,255,0.1); color: #e4e4e7; padding: 6px 10px; border-radius: 8px; font-size: 0.79rem; outline: none; cursor: pointer; max-width: 140px;">
                                             <option value="All">All Companies</option>
                                             ${CA_COMPANIES.map(comp => `<option value="${comp}" ${window.caFilterCompany === comp ? 'selected' : ''}>${comp}</option>`).join('')}
                                         </select>`;
                                     } else {
                                         return `
-                                        <div onclick="window.caRedirectToSubscription(); alert('Company-wise filtering is a Premium Scholar feature. Please upgrade to unlock!')" style="background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.3); color: #fbbf24; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; transition: all 0.2s;" onmouseover="this.style.background='rgba(251, 191, 36, 0.25)'" onmouseout="this.style.background='rgba(251, 191, 36, 0.12)'">
-                                            <i class="fa-solid fa-lock" style="font-size:0.75rem;"></i> Companies
+                                        <div onclick="window.caRedirectToSubscription(); alert('Company-wise filtering is a Premium Scholar feature. Please upgrade to unlock!')" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.28); color: #fbbf24; padding: 6px 10px; border-radius: 8px; font-size: 0.79rem; display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; transition: all 0.2s;" onmouseover="this.style.background='rgba(245, 158, 11, 0.2)'" onmouseout="this.style.background='rgba(245, 158, 11, 0.1)'">
+                                            <i class="fa-solid fa-lock" style="font-size:0.72rem;"></i> Companies
                                         </div>`;
                                     }
                                 })()}
-                                <select onchange="window.setCaSortBy(this.value)" style="background: #161b22; border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; outline: none; cursor: pointer;">
+                                <select onchange="window.setCaSortBy(this.value)" style="background: #13161d; border: 1px solid rgba(255,255,255,0.1); color: #f4f4f5; padding: 6px 10px; border-radius: 8px; font-size: 0.79rem; outline: none; cursor: pointer;">
                                     <option value="DiffAsc" ${window.caSortBy === 'DiffAsc' ? 'selected' : ''}>Diff (Easy ➔ Hard)</option>
                                     <option value="Newest" ${window.caSortBy === 'Newest' ? 'selected' : ''}>Problem ID (Asc)</option>
                                     <option value="Oldest" ${window.caSortBy === 'Oldest' ? 'selected' : ''}>Problem ID (Desc)</option>
                                     <option value="DiffDesc" ${window.caSortBy === 'DiffDesc' ? 'selected' : ''}>Diff (Hard ➔ Easy)</option>
                                 </select>
                                 ${(window.caFilterCategory !== 'All' || window.caFilterCompany !== 'All' || window.caFilterDifficulty !== 'All' || window.caFilterStatus !== 'All' || window.caSearchQuery) ? `
-                                <button onclick="window.resetCaFilters()" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;"><i class="fa-solid fa-rotate-left"></i></button>
+                                <button onclick="window.resetCaFilters()" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; padding: 6px 10px; border-radius: 8px; font-size: 0.79rem; cursor: pointer;" title="Reset Filters"><i class="fa-solid fa-rotate-left"></i></button>
                                 ` : ''}
                             </div>
                         </div>
@@ -1264,7 +1641,7 @@ export async function renderCodingArena() {
                                 position: absolute;
                                 inset: 1.5px;
                                 z-index: -1;
-                                background: linear-gradient(145deg, #0d111a 0%, #07090e 100%);
+                                background: linear-gradient(155deg, #0e1015 0%, #060709 100%);
                                 border-radius: 18.5px;
                                 transition: background 0.4s ease;
                             }
@@ -1279,31 +1656,31 @@ export async function renderCodingArena() {
                                 background: conic-gradient(
                                     from 0deg,
                                     transparent 15%,
-                                    rgba(99, 102, 241, 0.4) 35%,
-                                    rgba(168, 85, 247, 0.5) 50%,
-                                    rgba(59, 130, 246, 0.4) 65%,
+                                    rgba(245, 158, 11, 0.35) 35%,
+                                    rgba(255, 255, 255, 0.38) 50%,
+                                    rgba(245, 158, 11, 0.35) 65%,
                                     transparent 85%
                                 );
-                                animation: rotate-border 8s linear infinite;
+                                animation: rotate-border 9s linear infinite;
                                 pointer-events: none;
                                 transition: background 0.4s ease;
                             }
                             .ca-daily-premium-card:hover {
-                                box-shadow: 0 35px 80px rgba(0, 0, 0, 0.75) !important;
+                                box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8) !important;
                             }
                             .ca-daily-premium-card:hover::after {
-                                background: linear-gradient(145deg, #111624 0%, #090c13 100%);
+                                background: linear-gradient(155deg, #12151c 0%, #08090c 100%);
                             }
                             .ca-daily-premium-card:hover::before {
                                 background: conic-gradient(
                                     from 0deg,
                                     transparent 10%,
-                                    rgba(99, 102, 241, 0.6) 30%,
-                                    rgba(168, 85, 247, 0.7) 50%,
-                                    rgba(59, 130, 246, 0.6) 70%,
+                                    rgba(245, 158, 11, 0.55) 30%,
+                                    rgba(255, 255, 255, 0.55) 50%,
+                                    rgba(245, 158, 11, 0.55) 70%,
                                     transparent 90%
                                 );
-                                animation: rotate-border 4s linear infinite;
+                                animation: rotate-border 5s linear infinite;
                             }
                             .ca-daily-btn-dark {
                                 position: relative;
@@ -1311,25 +1688,25 @@ export async function renderCodingArena() {
                                 width: 100%;
                                 padding: 13px;
                                 font-size: 0.9rem;
-                                border-radius: 12px;
-                                background: linear-gradient(135deg, #161b26 0%, #0d1017 100%);
-                                color: #cbd5e1;
-                                border: 1px solid rgba(255, 255, 255, 0.08);
+                                border-radius: 11px;
+                                background: #f4f4f5;
+                                color: #09090b;
+                                border: 1px solid #ffffff;
                                 cursor: pointer;
                                 font-weight: 700;
                                 display: flex;
                                 align-items: center;
                                 justify-content: center;
                                 gap: 8px;
-                                letter-spacing: 0.5px;
-                                transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-                                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+                                letter-spacing: 0.3px;
+                                transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+                                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
                             }
                             .ca-daily-btn-dark:hover {
-                                background: linear-gradient(135deg, #1d2332 0%, #111520 100%);
-                                color: #fff;
-                                border-color: rgba(99, 102, 241, 0.35);
-                                box-shadow: 0 8px 24px rgba(99, 102, 241, 0.12);
+                                background: #ffffff;
+                                color: #000000;
+                                transform: translateY(-1px);
+                                box-shadow: 0 10px 26px rgba(255, 255, 255, 0.12);
                             }
                             .ca-daily-btn-dark::after {
                                 content: '';
@@ -1369,19 +1746,19 @@ export async function renderCodingArena() {
 
                                                 <!-- TOP: Badge + ID + Status -->
                                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.9rem;">
-                                                    <span style="font-size: 0.58rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #cbd5e1; padding: 4px 12px; border-radius: 6px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px;">
-                                                        <span style="width: 6px; height: 6px; background: #818cf8; border-radius: 50%; display: inline-block;"></span>
+                                                    <span style="font-size: 0.58rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #e4e4e7; padding: 4px 12px; border-radius: 6px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px;">
+                                                        <span style="width: 6px; height: 6px; background: #fbbf24; border-radius: 50%; display: inline-block;"></span>
                                                         Daily Problem
                                                     </span>
-                                                    <span style="font-size: 0.6rem; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">#${tp.id || (todayIdx + 1)}</span>
+                                                    <span style="font-size: 0.6rem; color: #71717a; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">#${tp.id || (todayIdx + 1)}</span>
                                                     ${isDoneToday
-                                                        ? `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.6rem;font-weight:700;color:#10b981;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:3px 10px;border-radius:100px;"><i class="fa-solid fa-circle-check" style="font-size:0.58rem;"></i> Solved</span>`
-                                                        : `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.6rem;font-weight:700;color:#f59e0b;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);padding:3px 10px;border-radius:100px;"><i class="fa-regular fa-circle" style="font-size:0.58rem;"></i> Unsolved</span>`
+                                                        ? `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.6rem;font-weight:700;color:#34d399;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:3px 10px;border-radius:100px;"><i class="fa-solid fa-circle-check" style="font-size:0.58rem;"></i> Solved</span>`
+                                                        : `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.6rem;font-weight:700;color:#fbbf24;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);padding:3px 10px;border-radius:100px;"><i class="fa-regular fa-circle" style="font-size:0.58rem;"></i> Unsolved</span>`
                                                     }
                                                 </div>
 
                                                 <!-- MID: Title -->
-                                                <h2 style="font-size: 1.35rem; background: linear-gradient(135deg, #ffffff 60%, #cbd5e1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Outfit', sans-serif; font-weight: 800; margin: 0 0 1.1rem 0; line-height: 1.2; letter-spacing: -0.3px;">${tp.title}</h2>
+                                                <h2 style="font-size: 1.35rem; background: linear-gradient(135deg, #ffffff 60%, #d4d4d8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Outfit', sans-serif; font-weight: 800; margin: 0 0 1.1rem 0; line-height: 1.2; letter-spacing: -0.3px;">${tp.title}</h2>
 
                                                 <!-- Info Stats Strip: Time + Approach + XP -->
                                                 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.1rem;">
@@ -1391,13 +1768,13 @@ export async function renderCodingArena() {
                                                         const approachMap = { 'Arrays & Hashing': 'Hash Map', 'Two Pointers': 'Two Pointers', 'Sliding Window': 'Sliding Window', 'Stack & Queue': 'Stack', 'Binary Search': 'Binary Search', 'Linked List': 'Pointers', 'Trees & Graphs': 'DFS / BFS', 'Dynamic Programming': 'Memoization', 'Greedy & Math': 'Greedy', 'Bit Manipulation': 'Bit Ops', 'String Algorithms': 'String', 'Heaps & Priority Queue': 'Heap', 'Trie & Prefix Tree': 'Trie', 'Backtracking & Recursion': 'Backtrack', 'Advanced Graphs & Union-Find': 'Union-Find' };
                                                         const approach = approachMap[tp.category] || 'Optimal';
                                                         return `
-                                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.65rem;color:#94a3b8;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:8px;font-weight:500;">
-                                                            <i class="fa-regular fa-clock" style="color:#818cf8;"></i> ${estTime}
+                                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.65rem;color:#a1a1aa;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:8px;font-weight:500;">
+                                                            <i class="fa-regular fa-clock" style="color:#d4d4d8;"></i> ${estTime}
                                                         </span>
-                                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.65rem;color:#94a3b8;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:8px;font-weight:500;">
+                                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.65rem;color:#a1a1aa;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:8px;font-weight:500;">
                                                             <i class="fa-solid fa-lightbulb" style="color:#fbbf24;"></i> ${approach}
                                                         </span>
-                                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.65rem;color:#94a3b8;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:8px;font-weight:500;">
+                                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.65rem;color:#a1a1aa;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:8px;font-weight:500;">
                                                             <i class="fa-solid fa-star" style="color:#f59e0b;"></i> +${displayXp} XP
                                                         </span>`;
                                                     })()}
@@ -1407,7 +1784,7 @@ export async function renderCodingArena() {
                                                 <div style="padding-top: 0.85rem; border-top: 1px solid rgba(255,255,255,0.06);">
                                                     <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px;">
                                                         ${tpDiffBadge}
-                                                        <span style="background:rgba(255,255,255,0.03);color:#a5b4fc;font-size:0.63rem;padding:3px 10px;border-radius:100px;border:1px solid rgba(129,140,248,0.2);font-weight:500;"><i class="fa-solid fa-brain" style="margin-right:5px;color:#818cf8;font-size:0.55rem;"></i>${tp.category}</span>
+                                                        <span style="background:rgba(255,255,255,0.04);color:#e4e4e7;font-size:0.63rem;padding:3px 10px;border-radius:100px;border:1px solid rgba(255,255,255,0.1);font-weight:500;"><i class="fa-solid fa-brain" style="margin-right:5px;color:#fbbf24;font-size:0.55rem;"></i>${tp.category}</span>
                                                     </div>
                                                     <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
                                                         ${(window.sortCaCompanies ? window.sortCaCompanies(tp.companies || []) : (tp.companies || [])).slice(0, 3).map(c => window.getCaCompanyLogoHtml(c, 14, true)).join('')}
@@ -1420,16 +1797,16 @@ export async function renderCodingArena() {
                                             <div class="ca-daily-right-panel" style="flex: 1; max-width: 260px; display: flex; flex-direction: column; justify-content: center; align-items: stretch; border-left: 1px solid rgba(255, 255, 255, 0.08); padding-left: 2.5rem;">
                                                 
                                                 <!-- Reward Details -->
-                                                <div style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 14px; padding: 1.2rem; margin-bottom: 1.5rem; text-align: center; backdrop-filter: blur(10px);">
+                                                <div style="background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 1.2rem; margin-bottom: 1.5rem; text-align: center; backdrop-filter: blur(10px);">
                                                     <i class="fa-solid fa-fire ca-fire-pulse" style="color: #f97316; font-size: 1.4rem; margin-bottom: 5px;"></i>
-                                                    <div style="font-size: 0.6rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">CHALLENGE REWARD</div>
+                                                    <div style="font-size: 0.6rem; color: #71717a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">CHALLENGE REWARD</div>
                                                     <div style="font-size: 1.15rem; color: #fbbf24; font-weight: 800; margin-top: 4px; font-family: 'JetBrains Mono', monospace; text-shadow: 0 2px 10px rgba(251, 191, 36, 0.15);">+${displayXp} XP</div>
                                                 </div>
 
                                                 <!-- Countdown Status -->
-                                                <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.67rem; color: #94a3b8; margin-bottom: 1.5rem; font-weight: 500;">
-                                                    <i class="fa-regular fa-clock" style="color: #64748b;"></i>
-                                                    Time Remaining: <span style="font-family: monospace; font-weight: 700; color: #cbd5e1;">${countdown}</span>
+                                                <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.67rem; color: #71717a; margin-bottom: 1.5rem; font-weight: 500;">
+                                                    <i class="fa-regular fa-clock" style="color: #71717a;"></i>
+                                                    Time Remaining: <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #d4d4d8;">${countdown}</span>
                                                 </div>
 
                                                 <!-- CTA Button -->
@@ -1439,19 +1816,19 @@ export async function renderCodingArena() {
                                                         <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.25rem; flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(16,185,129,0.2));"></i>
                                                         <div>
                                                             <div style="color: #34d399; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.2px;">Completed!</div>
-                                                            <span style="color: #64748b; font-size: 0.6rem; font-weight: 500;">Challenge solved</span>
+                                                            <span style="color: #71717a; font-size: 0.6rem; font-weight: 500;">Challenge solved</span>
                                                         </div>
                                                     </div>
                                                     <button onclick="window.startSpecificProblem(${todayIdx})"
-                                                        onmouseover="this.style.background='rgba(99,102,241,0.12)'; this.style.borderColor='rgba(99,102,241,0.3)';"
-                                                        onmouseout="this.style.background='rgba(99,102,241,0.05)'; this.style.borderColor='rgba(99,102,241,0.15)';"
-                                                        style="padding: 10px 14px; border-radius: 12px; background: rgba(99,102,241,0.05); color: #cbd5e1; border: 1px solid rgba(99,102,241,0.15); cursor: pointer; font-size: 0.72rem; font-weight: 600; transition: all 0.2s; white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; justify-content: center; height: 40px; width: 40px;">
+                                                        onmouseover="this.style.background='rgba(255,255,255,0.12)'; this.style.borderColor='rgba(255,255,255,0.28)';"
+                                                        onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.borderColor='rgba(255,255,255,0.12)';"
+                                                        style="padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.12); cursor: pointer; font-size: 0.72rem; font-weight: 600; transition: all 0.2s; white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; justify-content: center; height: 40px; width: 40px;">
                                                         <i class="fa-solid fa-rotate-right"></i>
                                                     </button>
                                                 </div>
                                                 ` : `
                                                 <button onclick="window.startSpecificProblem(${todayIdx})" class="ca-daily-btn-dark">
-                                                    <i class="fa-solid fa-bolt" style="color: #facc15; font-size: 0.8rem;"></i> Start Challenge
+                                                    <i class="fa-solid fa-bolt" style="color: #d97706; font-size: 0.8rem;"></i> Start Challenge
                                                 </button>
                                                 `}
                                             </div>
@@ -1477,17 +1854,17 @@ export async function renderCodingArena() {
                                 <div class="ca-topic-card" onclick="window.setCaFilterCategory('${cat}')">
                                     <div>
                                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-                                            <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 1.3rem;">
+                                            <div style="width: 44px; height: 44px; border-radius: 11px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; color: #fbbf24; font-size: 1.2rem;">
                                                 <i class="fa-solid ${icon}"></i>
                                             </div>
-                                            <span style="background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 0.75rem; padding: 3px 10px; border-radius: 100px; font-weight: 600;">${count} Problems</span>
+                                            <span style="background: rgba(255,255,255,0.05); color: #d4d4d8; font-size: 0.72rem; padding: 3px 10px; border-radius: 100px; font-weight: 600; border: 1px solid rgba(255,255,255,0.08);">${count} Problems</span>
                                         </div>
-                                        <h3 style="font-size: 1.15rem; color: #fff; margin: 0 0 0.5rem 0; font-weight: 700;">${cat}</h3>
-                                        <p style="color: var(--text-dim); font-size: 0.8rem; line-height: 1.4; margin: 0;">Practice core data structures and algorithms for ${cat.toLowerCase()}.</p>
+                                        <h3 style="font-size: 1.12rem; color: #f4f4f5; margin: 0 0 0.45rem 0; font-weight: 700;">${cat}</h3>
+                                        <p style="color: #71717a; font-size: 0.8rem; line-height: 1.45; margin: 0;">Practice core data structures and algorithms for ${cat.toLowerCase()}.</p>
                                     </div>
-                                    <div style="margin-top: 1.2rem; pt: 1rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; color: #60a5fa; font-size: 0.85rem; font-weight: 600;">
+                                    <div style="margin-top: 1.2rem; padding-top: 0.9rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; color: #e4e4e7; font-size: 0.82rem; font-weight: 600;">
                                         <span>Browse Topic</span>
-                                        <i class="fa-solid fa-arrow-right"></i>
+                                        <i class="fa-solid fa-arrow-right" style="color:#fbbf24;"></i>
                                     </div>
                                 </div>`;
                             }).join('')}
@@ -1500,14 +1877,14 @@ export async function renderCodingArena() {
                         const isPremium = window.checkCaIsPremium();
                         if (!isPremium) {
                             return `
-                            <div class="fade-in" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 2rem; text-align: center; background: rgba(13, 17, 26, 0.4); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; margin-top: 1rem; box-shadow: inset 0 0 30px rgba(0,0,0,0.4);">
-                                <div style="width: 76px; height: 76px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); color: #fbbf24; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.8rem; box-shadow: 0 0 30px rgba(251, 191, 36, 0.2); animation: caPulse 2s infinite alternate;">
+                            <div class="fade-in" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 2rem; text-align: center; background: #0b0d11; border: 1px solid rgba(255,255,255,0.075); border-radius: 16px; margin-top: 0.5rem; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);">
+                                <div style="width: 74px; height: 74px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; margin-bottom: 1.6rem; box-shadow: 0 0 30px rgba(245, 158, 11, 0.14);">
                                     <i class="fa-solid fa-lock"></i>
                                 </div>
-                                <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 800; color: #fff; margin: 0 0 0.8rem 0; letter-spacing: -0.3px;">Company Interview Questions</h2>
-                                <p style="color: var(--text-dim); max-width: 520px; font-size: 0.95rem; line-height: 1.6; margin: 0 0 2.2rem 0; font-family: 'Inter', sans-serif;">Unlock verified coding questions asked in real technical rounds at TCS, Google, Infosys, Amazon, Microsoft, and 15+ top tech recruiters.</p>
-                                <button onclick="window.caRedirectToSubscription()" style="background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; font-weight: 800; border: none; padding: 13px 32px; border-radius: 12px; cursor: pointer; font-size: 0.92rem; font-family: 'Outfit', sans-serif; transition: transform 0.2s; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(251, 191, 36, 0.25);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-                                    <i class="fa-solid fa-gem"></i> Upgrade to Premium Scholar
+                                <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.75rem; font-weight: 800; color: #f4f4f5; margin: 0 0 0.7rem 0; letter-spacing: -0.3px;">Company Interview Questions</h2>
+                                <p style="color: #71717a; max-width: 500px; font-size: 0.92rem; line-height: 1.6; margin: 0 0 2rem 0;">Unlock verified coding questions asked in real technical rounds at TCS, Google, Infosys, Amazon, Microsoft, and 15+ top tech recruiters.</p>
+                                <button onclick="window.caRedirectToSubscription()" style="background: #f4f4f5; color: #09090b; font-weight: 800; border: none; padding: 13px 30px; border-radius: 11px; cursor: pointer; font-size: 0.9rem; transition: transform 0.2s; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                                    <i class="fa-solid fa-gem" style="color:#d97706;"></i> Upgrade to Premium Scholar
                                 </button>
                             </div>`;
                         }
@@ -1522,18 +1899,18 @@ export async function renderCodingArena() {
                                     const count = codingProblems.filter(p => (p.companies || []).some(c => c.toLowerCase() === comp.toLowerCase())).length;
                                     const logo = COMPANY_LOGOS[comp] || { icon: "fa-solid fa-building", color: "#a855f7", bg: "rgba(168, 85, 247, 0.15)", border: "rgba(168, 85, 247, 0.3)" };
                                     return `
-                                    <div class="ca-comp-card" onclick="window.setCaFilterCompany('${comp}')" style="border-top: 3px solid ${logo.color};">
+                                    <div class="ca-comp-card" onclick="window.setCaFilterCompany('${comp}')" style="border-top: 2px solid ${logo.color};">
                                         <div>
                                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                                                <div style="width: 44px; height: 44px; border-radius: 10px; background: #ffffff; border: 1.5px solid #161b22; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); padding: 4px;">
-                                                    ${window.getCaCompanyLogoHtml(comp, 28)}
+                                                <div style="width: 44px; height: 44px; border-radius: 11px; background: #14171f; border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 12px rgba(0,0,0,0.45); padding: 6px;">
+                                                    ${window.getCaCompanyLogoHtml(comp, 24)}
                                                 </div>
-                                                <span style="background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.15); font-size: 0.75rem; padding: 3px 10px; border-radius: 100px; font-weight: 600;">${count} Questions</span>
+                                                <span style="background: rgba(255,255,255,0.05); color: #d4d4d8; border: 1px solid rgba(255,255,255,0.1); font-size: 0.72rem; padding: 3px 10px; border-radius: 100px; font-weight: 600;">${count} Questions</span>
                                             </div>
-                                            <h3 style="font-size: 1.15rem; color: #fff; margin: 0 0 0.3rem 0; font-weight: 700; display: flex; align-items: center; gap: 8px;">${comp}</h3>
-                                            <p style="color: var(--text-dim); font-size: 0.8rem; margin: 0;">Asked in tech rounds & coding assessments.</p>
+                                            <h3 style="font-size: 1.12rem; color: #f4f4f5; margin: 0 0 0.35rem 0; font-weight: 700; display: flex; align-items: center; gap: 8px;">${comp}</h3>
+                                            <p style="color: #71717a; font-size: 0.8rem; margin: 0;">Asked in tech rounds & coding assessments.</p>
                                         </div>
-                                        <div style="margin-top: 1.2rem; pt: 1rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; color: ${logo.color}; font-size: 0.85rem; font-weight: 600;">
+                                        <div style="margin-top: 1.2rem; padding-top: 0.9rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; color: ${logo.color}; font-size: 0.82rem; font-weight: 600;">
                                             <span>Solve Questions</span>
                                             <i class="fa-solid fa-arrow-right"></i>
                                         </div>
@@ -1545,67 +1922,21 @@ export async function renderCodingArena() {
 
                     <!-- TAB CONTENT: CONTESTS -->
                     ${window.caFilterTab === 'contests' ? (() => {
-                        // ── Monthly Contest Setup ─────────────────────────────
+                        // ── Monthly Contest Setup (Locked per user per month; persisted local + cloud) ──
                         const myId = window.currentUser?.id || 'me';
                         const now = new Date();
-                        const monthKey = `${now.getFullYear()}-${now.getMonth() + 1}`;
-                        const contestKey = `ca_contest_${myId}_${monthKey}`;
-                        const contestDoneKey = `ca_contest_done_${myId}_${monthKey}`;
+                        const monthKey = caGetMonthKey(now);
+                        const contestState = (window._caMonthlyContest && window._caMonthlyContest.monthKey === monthKey)
+                            ? window._caMonthlyContest
+                            : caInitMonthlyContestState(myId, userStats);
 
-                        // Seeded RNG so same user gets same 5 per month but different each month
-                        function seededRand(seed) {
-                            let s = seed;
-                            return function() {
-                                s = (s * 1664525 + 1013904223) & 0xffffffff;
-                                return (s >>> 0) / 0xffffffff;
-                            };
-                        }
-                        const userSeed = [...(myId + monthKey)].reduce((acc, c) => acc + c.charCodeAt(0), 0);
-                        const rand = seededRand(userSeed * 9301 + 49297);
+                        const contestProblems = caResolveContestProblems(contestState.ids);
+                        const XP_DIST = window.CA_CONTEST_XP_DIST;
+                        const BONUS_XP = window.CA_CONTEST_BONUS_XP;
 
-                        // Pick problems by difficulty bucket
-                        function pickRandom(pool, count, rng) {
-                            const shuffled = [...pool].sort(() => rng() - 0.5);
-                            return shuffled.slice(0, count);
-                        }
-                        const easyPool   = codingProblems.map((p, i) => ({...p, _idx: i})).filter(p => p.difficulty === 'Easy');
-                        const medPool    = codingProblems.map((p, i) => ({...p, _idx: i})).filter(p => p.difficulty === 'Medium');
-                        const hardPool   = codingProblems.map((p, i) => ({...p, _idx: i})).filter(p => p.difficulty === 'Hard');
-                        const vhardPool  = codingProblems.map((p, i) => ({...p, _idx: i})).filter(p => p.difficulty === 'Mega Hard' || p.difficulty === 'Very Hard');
-
-                        const fallbackHard = hardPool.length ? hardPool : medPool;
-                        const fallbackVH   = vhardPool.length ? vhardPool : hardPool;
-
-                        let contestProblems = [];
-                        try {
-                            const stored = localStorage.getItem(contestKey);
-                            if (stored) contestProblems = JSON.parse(stored);
-                        } catch(e) {}
-
-                        if (!contestProblems || contestProblems.length !== 5) {
-                            const e1 = pickRandom(easyPool, 1, rand);
-                            const e2 = pickRandom(easyPool.filter(p => !e1.includes(p)), 1, rand);
-                            const m1 = pickRandom(medPool, 1, rand);
-                            const h1 = pickRandom(fallbackHard, 1, rand);
-                            const v1 = pickRandom(fallbackVH.filter(p => !h1.includes(p)), 1, rand);
-                            contestProblems = [
-                                ...(e1.length ? e1 : pickRandom(easyPool, 1, rand)),
-                                ...(e2.length ? e2 : pickRandom(easyPool, 1, rand)),
-                                ...(m1.length ? m1 : pickRandom(medPool, 1, rand)),
-                                ...(h1.length ? h1 : pickRandom(fallbackHard, 1, rand)),
-                                ...(v1.length ? v1 : pickRandom(fallbackVH, 1, rand))
-                            ].slice(0, 5);
-                            try { localStorage.setItem(contestKey, JSON.stringify(contestProblems)); } catch(e) {}
-                        }
-
-                        // XP per question: 2 Easy=30 each, Medium=50, Hard=90, VHard=100 => total=300
-                        const XP_DIST = [30, 30, 50, 90, 100];
-                        const BONUS_XP = 200;
-
-                        // Solved tracking per contest (separate from global solved)
-                        let contestSolved = {};
-                        try { contestSolved = JSON.parse(localStorage.getItem(contestDoneKey) || '{}'); } catch(e) {}
-                        const contestFullDone = Object.keys(contestSolved).length >= 5 && contestProblems.every((p, qi) => contestSolved[qi]);
+                        const contestSolved = contestState.done || {};
+                        const solvedCount = [0, 1, 2, 3, 4].filter(qi => !!contestSolved[qi]).length;
+                        const contestFullDone = solvedCount >= 5 && contestProblems.every((p, qi) => !!contestSolved[qi]);
                         const earnedXP = contestProblems.reduce((sum, p, qi) => sum + (contestSolved[qi] ? XP_DIST[qi] : 0), 0);
 
                         // Timer: time until 1st of next month (00:00:00)
@@ -1619,39 +1950,16 @@ export async function renderCodingArena() {
 
                         const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
                         const contestTitle = `${monthNames[now.getMonth()]} ${now.getFullYear()} Monthly Contest`;
-                        const progressPct = Math.round((Object.keys(contestSolved).length / 5) * 100);
+                        const progressPct = Math.round((solvedCount / 5) * 100);
 
-                        // Register solve handler for contest-specific completion
+                        // Register solve handler
                         window.caContestSolve = function(qi) {
-                            let cs = {};
-                            try { cs = JSON.parse(localStorage.getItem(contestDoneKey) || '{}'); } catch(e) {}
+                            const cs = (window._caMonthlyContest && window._caMonthlyContest.monthKey === caGetMonthKey())
+                                ? (window._caMonthlyContest.done || {})
+                                : {};
                             if (cs[qi]) { alert('You already solved this contest problem!'); return; }
-                            // Launch the problem solver
                             const prob = contestProblems[qi];
                             if (prob) window.startSpecificProblem(prob._idx, true, qi);
-                        };
-
-                        window.caMarkContestSolved = function(qi) {
-                            let cs = {};
-                            try { cs = JSON.parse(localStorage.getItem(contestDoneKey) || '{}'); } catch(e) {}
-                            if (cs[qi]) return;
-                            cs[qi] = true;
-                            try { localStorage.setItem(contestDoneKey, JSON.stringify(cs)); } catch(e) {}
-                            // Award XP for this question
-                            const xpGain = XP_DIST[qi] || 30;
-                            if (window.awardCodingXP) window.awardCodingXP(xpGain, 'Contest problem solved');
-                            const allDone = Object.keys(cs).length >= 5;
-                            if (allDone) {
-                                const bonusKey = `ca_contest_bonus_${myId}_${monthKey}`;
-                                if (!localStorage.getItem(bonusKey)) {
-                                    localStorage.setItem(bonusKey, '1');
-                                    if (window.awardCodingXP) window.awardCodingXP(BONUS_XP, 'Monthly Contest Complete! Bonus XP');
-                                    setTimeout(() => {
-                                        alert('🏆 Congratulations! You completed the Monthly Contest!\n\n+200 Bonus XP awarded!');
-                                    }, 500);
-                                }
-                            }
-                            if (window.renderTabContent) window.renderTabContent('coding-arena');
                         };
 
                         // Start live timer
@@ -1674,115 +1982,113 @@ export async function renderCodingArena() {
                         const diffBg    = d => d === 'Easy' ? 'rgba(16,185,129,0.12)' : d === 'Medium' ? 'rgba(245,158,11,0.12)' : (d === 'Mega Hard' || d === 'Very Hard') ? 'rgba(168,85,247,0.12)' : 'rgba(239,68,68,0.12)';
                         const diffLabel = d => (d === 'Mega Hard' || d === 'Very Hard') ? 'Very Hard' : d;
 
+                        const totalEarnedWithBonus = earnedXP + (contestFullDone ? BONUS_XP : 0);
+
                         return `
-                        <div class="fade-in" style="padding-bottom: 2rem;">
-                            <!-- Header -->
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
-                                <div>
-                                    <span style="background: linear-gradient(90deg,#6366f1,#8b5cf6); color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 14px; border-radius: 6px; text-transform: uppercase; letter-spacing: 1px;">🏆 MONTHLY CONTEST</span>
-                                    <h2 style="font-size: 1.6rem; margin: 0.6rem 0 0.3rem 0; color: #fff;">${contestTitle}</h2>
-                                    <p style="color: #94a3b8; font-size: 0.92rem; margin: 0;">5 problems · 300 XP total · +200 Bonus XP on completion · Resets on 1st of every month</p>
+                        <div class="fade-in" style="display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; gap: 0.72rem; overflow: hidden;">
+                            <!-- COMPACT UNIFIED CONTEST HEADER + PROGRESS + TIMER -->
+                            <div style="flex-shrink: 0; background: linear-gradient(135deg, rgba(18, 20, 27, 0.96), #0b0d11); border: 1px solid rgba(255,255,255,0.085); border-radius: 13px; padding: 0.85rem 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);">
+                                <div style="min-width: 220px;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                        <span style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; font-size: 0.66rem; font-weight: 800; padding: 2px 9px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.9px;">🏆 MONTHLY CONTEST</span>
+                                        ${contestFullDone ? `<span style="background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: #34d399; font-size: 0.66rem; font-weight: 800; padding: 2px 9px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.6px;">✓ COMPLETE</span>` : ''}
+                                    </div>
+                                    <h2 style="font-size: 1.22rem; margin: 0 0 2px 0; color: #f4f4f5; font-weight: 800; letter-spacing: -0.3px;">${contestTitle}</h2>
+                                    <p style="color: #71717a; font-size: 0.76rem; margin: 0;">5 monthly problems · 300 XP + 200 Bonus XP · Resets 1st of month</p>
                                 </div>
-                                <div style="background: rgba(0,0,0,0.5); border: 1px solid rgba(99,102,241,0.35); border-radius: 14px; padding: 1rem 1.5rem; text-align: center; min-width: 200px;">
-                                    <div style="color: #94a3b8; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Resets In</div>
-                                    <div id="ca-contest-timer" style="color: #818cf8; font-size: 1.35rem; font-weight: 800; font-family: monospace; letter-spacing: 2px;">${timerStr}</div>
+
+                                <div style="flex: 1; min-width: 190px; max-width: 300px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.78rem;">
+                                        <span style="color: #a1a1aa; font-weight: 600;">Monthly Progress</span>
+                                        <span style="color: #fbbf24; font-weight: 800; font-family: 'JetBrains Mono', monospace;">${solvedCount}/5 Solved</span>
+                                    </div>
+                                    <div style="height: 7px; background: rgba(255,255,255,0.07); border-radius: 100px; overflow: hidden;">
+                                        <div style="height: 100%; width: ${progressPct}%; background: linear-gradient(90deg, #f59e0b, #10b981); border-radius: 100px; transition: width 0.4s ease;"></div>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 0.65rem; flex-shrink: 0;">
+                                    <div style="background: #07090d; border: 1px solid rgba(255,255,255,0.075); border-radius: 10px; padding: 0.5rem 0.85rem; text-align: center; min-width: 78px;">
+                                        <div style="color: #34d399; font-size: 1.05rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">+${totalEarnedWithBonus}</div>
+                                        <div style="color: #71717a; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Earned XP</div>
+                                    </div>
+                                    <div style="background: #07090d; border: 1px solid rgba(255,255,255,0.075); border-radius: 10px; padding: 0.5rem 0.85rem; text-align: center; min-width: 78px;">
+                                        <div style="color: #fbbf24; font-size: 1.05rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">${contestFullDone ? '✓ +200' : '+200'}</div>
+                                        <div style="color: #71717a; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">${contestFullDone ? 'Claimed' : 'Bonus XP'}</div>
+                                    </div>
+                                    <div style="background: #07090d; border: 1px solid rgba(245,158,11,0.22); border-radius: 10px; padding: 0.5rem 0.9rem; text-align: center; min-width: 148px;">
+                                        <div id="ca-contest-timer" style="color: #fbbf24; font-size: 1rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.8px; line-height: 1.15;">${timerStr}</div>
+                                        <div style="color: #71717a; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Resets In</div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- Progress + Stats Bar -->
-                            <div style="background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(59,130,246,0.15)); border: 1px solid rgba(99,102,241,0.3); border-radius: 16px; padding: 1.5rem 2rem; margin-bottom: 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                                <div style="flex: 1; min-width: 200px;">
-                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                        <span style="color: #e2e8f0; font-weight: 700; font-size: 0.95rem;">Monthly Progress</span>
-                                        <span style="color: #818cf8; font-weight: 700;">${Object.keys(contestSolved).length}/5 Problems</span>
-                                    </div>
-                                    <div style="height: 10px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden;">
-                                        <div style="height: 100%; width: ${progressPct}%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 100px; transition: width 0.4s ease;"></div>
-                                    </div>
-                                </div>
-                                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; text-align: center;">
-                                    <div>
-                                        <div style="color: #60a5fa; font-size: 1.5rem; font-weight: 800; font-family: monospace;">+${earnedXP}</div>
-                                        <div style="color: #64748b; font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">XP Earned</div>
-                                    </div>
-                                    <div>
-                                        <div style="color: #f59e0b; font-size: 1.5rem; font-weight: 800; font-family: monospace;">${contestFullDone ? '✓' : '+200'}</div>
-                                        <div style="color: #64748b; font-size: 0.72rem; font-weight: 600; text-transform: uppercase;">${contestFullDone ? 'Bonus Claimed' : 'Bonus XP'}</div>
-                                    </div>
-                                    ${contestFullDone ? `
-                                    <div style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); border-radius: 10px; padding: 8px 16px; display: flex; align-items: center; gap: 8px;">
-                                        <i class="fa-solid fa-trophy" style="color: #10b981; font-size: 1.2rem;"></i>
-                                        <span style="color: #10b981; font-weight: 700; font-size: 0.9rem;">Contest Complete!</span>
-                                    </div>` : ''}
-                                </div>
-                            </div>
-
-                            <!-- Rules -->
-                            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                            <!-- COMPACT RULES & FORMAT BAR -->
+                            <div style="flex-shrink: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem;">
                                 ${[
-                                    {icon:'fa-bolt', text:'2 Easy · 1 Medium · 1 Hard · 1 Very Hard', color:'#60a5fa'},
-                                    {icon:'fa-rotate', text:'New random problems every 1st of month', color:'#a78bfa'},
-                                    {icon:'fa-shield-halved', text:'Contest XP is separate from practice XP', color:'#34d399'},
-                                    {icon:'fa-gift', text:'+200 Bonus XP for completing all 5', color:'#f59e0b'}
+                                    {icon:'fa-bolt', text:'2 Easy · 1 Med · 1 Hard · 1 V.Hard', color:'#e4e4e7'},
+                                    {icon:'fa-lock', text:'Locked till end of month', color:'#a1a1aa'},
+                                    {icon:'fa-shield-halved', text:'Counts toward Leaderboard XP', color:'#34d399'},
+                                    {icon:'fa-gift', text:'+200 Bonus XP when all 5 solved', color:'#fbbf24'}
                                 ].map(r => `
-                                <div style="display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 8px 14px; font-size: 0.82rem; color: #cbd5e1;">
-                                    <i class="fa-solid ${r.icon}" style="color:${r.color};"></i>
-                                    ${r.text}
+                                <div style="display: flex; align-items: center; gap: 7px; background: #0b0d11; border: 1px solid rgba(255,255,255,0.07); border-radius: 9px; padding: 6px 10px; font-size: 0.74rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    <i class="fa-solid ${r.icon}" style="color:${r.color}; flex-shrink: 0; font-size: 0.76rem;"></i>
+                                    <span style="overflow: hidden; text-overflow: ellipsis;">${r.text}</span>
                                 </div>`).join('')}
                             </div>
 
-                            <!-- Problem List -->
-                            <h3 style="font-size: 1.1rem; color: #f8fafc; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
-                                <i class="fa-solid fa-list-check" style="color:#6366f1;"></i>
-                                Contest Problem Set — ${monthNames[now.getMonth()]} ${now.getFullYear()}
-                            </h3>
-                            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 2rem;">
-                                ${contestProblems.map((p, qi) => {
-                                    const solved = !!contestSolved[qi];
-                                    const xp = XP_DIST[qi];
-                                    const labels = ['Easy','Easy','Medium','Hard','Very Hard'];
-                                    return `
-                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: ${solved ? 'rgba(16,185,129,0.06)' : '#0d1117'}; border: 1px solid ${solved ? 'rgba(16,185,129,0.35)' : 'rgba(255,255,255,0.08)'}; border-radius: 12px; transition: all 0.2s; gap: 12px;" onmouseover="if(!${solved})this.style.background='#161b22'" onmouseout="if(!${solved})this.style.background='#0d1117'">
-                                        <div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0;">
-                                            <div style="width: 36px; height: 36px; border-radius: 8px; background: ${solved ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.06)'}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: monospace; color: ${solved ? '#10b981' : '#64748b'}; font-size: 0.9rem; flex-shrink: 0;">
-                                                ${solved ? '<i class="fa-solid fa-check"></i>' : `Q${qi+1}`}
-                                            </div>
-                                            <div style="min-width: 0;">
-                                                <div style="color: ${solved ? '#10b981' : '#fff'}; font-weight: 700; font-size: 0.97rem; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.title}</div>
-                                                <div style="color: #64748b; font-size: 0.78rem;">${p.category || ''} · +${xp} XP</div>
-                                            </div>
-                                        </div>
-                                        <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-                                            <span style="color: ${diffColor(p.difficulty)}; background: ${diffBg(p.difficulty)}; border: 1px solid ${diffColor(p.difficulty)}40; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;">${diffLabel(p.difficulty)}</span>
-                                            <span style="color: #60a5fa; font-weight: 700; font-family: monospace; font-size: 0.88rem; min-width: 48px; text-align: right;">+${xp} XP</span>
-                                            ${solved
-                                                ? `<span style="background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.4); padding: 6px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem;">✓ Solved</span>`
-                                                : `<button onclick="window.caContestSolve(${qi})" style="background: linear-gradient(90deg,#4f46e5,#7c3aed); color:#fff; border:none; padding: 7px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(99,102,241,0.3); transition: 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Solve →</button>`
-                                            }
-                                        </div>
-                                    </div>`;
-                                }).join('')}
-                            </div>
+                            <!-- SINGLE-VIEW CONTEST PROBLEM SET PANEL -->
+                            <div style="flex: 1; min-height: 0; background: #0b0d11; border: 1px solid rgba(255,255,255,0.08); border-radius: 13px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.45);">
+                                <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1.15rem; background: #101319; border-bottom: 1px solid rgba(255,255,255,0.07);">
+                                    <div style="display: flex; align-items: center; gap: 8px; color: #f4f4f5; font-weight: 700; font-size: 0.86rem;">
+                                        <i class="fa-solid fa-list-check" style="color:#fbbf24;"></i>
+                                        <span>Contest Problem Set — ${monthNames[now.getMonth()]} ${now.getFullYear()}</span>
+                                    </div>
+                                    <span style="font-size: 0.74rem; color: #a1a1aa; font-family: 'JetBrains Mono', monospace;">
+                                        Total Possible: <strong style="color:#fbbf24;">500 XP</strong>
+                                    </span>
+                                </div>
 
-                            <!-- XP Breakdown -->
-                            <div style="background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.5rem 2rem;">
-                                <h4 style="color: #f8fafc; margin: 0 0 1rem 0; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-star" style="color:#f59e0b;"></i> XP Breakdown</h4>
-                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;">
+                                <div style="flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr));">
                                     ${contestProblems.map((p, qi) => {
                                         const solved = !!contestSolved[qi];
-                                        return `<div style="background: ${solved ? 'rgba(16,185,129,0.1)' : 'rgba(255,255,255,0.03)'}; border: 1px solid ${solved ? 'rgba(16,185,129,0.3)' : 'rgba(255,255,255,0.07)'}; border-radius: 10px; padding: 12px; text-align: center;">
-                                            <div style="font-size: 1.3rem; font-weight: 800; color: ${solved ? '#10b981' : '#64748b'}; font-family: monospace;">${solved ? '+'+XP_DIST[qi] : XP_DIST[qi]}</div>
-                                            <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Q${qi+1} · ${diffLabel(p.difficulty)}</div>
+                                        const xp = XP_DIST[qi];
+                                        return `
+                                        <div onclick="${solved ? '' : `window.caContestSolve(${qi})`}" style="display: flex; justify-content: space-between; align-items: center; padding: 0 1.15rem; background: ${solved ? 'rgba(16,185,129,0.055)' : 'transparent'}; border-bottom: ${qi < 4 ? '1px solid rgba(255,255,255,0.055)' : 'none'}; transition: background 0.16s ease; gap: 12px; cursor: ${solved ? 'default' : 'pointer'};" onmouseover="if(!${solved})this.style.background='rgba(255,255,255,0.035)'" onmouseout="if(!${solved})this.style.background='transparent'">
+                                            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;">
+                                                <div style="width: 32px; height: 32px; border-radius: 8px; background: ${solved ? 'rgba(16,185,129,0.18)' : 'rgba(255,255,255,0.05)'}; border: 1px solid ${solved ? 'rgba(16,185,129,0.35)' : 'rgba(255,255,255,0.08)'}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: ${solved ? '#34d399' : '#94a3b8'}; font-size: 0.8rem; flex-shrink: 0;">
+                                                    ${solved ? '<i class="fa-solid fa-check"></i>' : `Q${qi+1}`}
+                                                </div>
+                                                <div style="min-width: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                                    <span style="color: ${solved ? '#34d399' : '#f4f4f5'}; font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.title}</span>
+                                                    <span style="color: #71717a; font-size: 0.72rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 5px;">${p.category || 'Algorithm'}</span>
+                                                </div>
+                                            </div>
+                                            <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+                                                <span style="color: ${diffColor(p.difficulty)}; background: ${diffBg(p.difficulty)}; border: 1px solid ${diffColor(p.difficulty)}40; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; min-width: 68px; text-align: center;">${diffLabel(p.difficulty)}</span>
+                                                <span style="color: ${solved ? '#34d399' : '#e4e4e7'}; font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; min-width: 58px; text-align: right;">+${xp} XP</span>
+                                                ${solved
+                                                    ? `<span style="background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.35); padding: 5px 13px; border-radius: 7px; font-weight: 700; font-size: 0.78rem; min-width: 84px; text-align: center;">✓ Solved</span>`
+                                                    : `<button onclick="event.stopPropagation(); window.caContestSolve(${qi})" style="background: #f4f4f5; color:#09090b; border:none; padding: 6px 14px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.78rem; min-width: 84px; transition: opacity 0.18s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Solve →</button>`
+                                                }
+                                            </div>
                                         </div>`;
                                     }).join('')}
-                                    <div style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 12px; text-align: center;">
-                                        <div style="font-size: 1.3rem; font-weight: 800; color: ${contestFullDone ? '#f59e0b' : '#64748b'}; font-family: monospace;">${contestFullDone ? '+200' : '200'}</div>
-                                        <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Completion Bonus</div>
-                                    </div>
                                 </div>
-                                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center;">
-                                    <span style="color: #94a3b8; font-size: 0.85rem;">Total possible this month:</span>
-                                    <span style="color: #60a5fa; font-weight: 800; font-size: 1.1rem; font-family: monospace;">500 XP</span>
+
+                                <!-- SLIM XP BREAKDOWN FOOTER -->
+                                <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0.52rem 1.15rem; background: #0e1117; border-top: 1px solid rgba(255,255,255,0.065); font-size: 0.72rem;">
+                                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                        <span style="color: #71717a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-right: 4px;"><i class="fa-solid fa-star" style="color:#fbbf24;margin-right:4px;"></i>XP:</span>
+                                        ${contestProblems.map((p, qi) => {
+                                            const s = !!contestSolved[qi];
+                                            return `<span style="padding: 2px 8px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-weight: 700; background: ${s ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.04)'}; color: ${s ? '#34d399' : '#71717a'}; border: 1px solid ${s ? 'rgba(16,185,129,0.3)' : 'rgba(255,255,255,0.06)'};">Q${qi+1} ${s ? '✓' : ''} +${XP_DIST[qi]}</span>`;
+                                        }).join('')}
+                                        <span style="padding: 2px 8px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-weight: 700; background: ${contestFullDone ? 'rgba(245,158,11,0.16)' : 'rgba(255,255,255,0.04)'}; color: ${contestFullDone ? '#fbbf24' : '#71717a'}; border: 1px solid ${contestFullDone ? 'rgba(245,158,11,0.35)' : 'rgba(255,255,255,0.06)'};">Bonus +200</span>
+                                    </div>
+                                    <div style="color: #94a3b8; font-family: 'JetBrains Mono', monospace; font-weight: 700;">
+                                        Month Total: <span style="color: #fbbf24;">+${totalEarnedWithBonus}</span> / 500 XP
+                                    </div>
                                 </div>
                             </div>
                         </div>`;
@@ -1790,76 +2096,199 @@ export async function renderCodingArena() {
 
 
                     <!-- TAB CONTENT: LEADERBOARDS -->
-                    ${window.caFilterTab === 'leaderboards' ? `
-                    <div class="fade-in">
-                        <div style="margin-bottom: 1.5rem;">
-                            <span style="background: #3b82f6; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 12px; border-radius: 6px; text-transform: uppercase; letter-spacing: 1px;">🏆 GLOBAL STANDINGS</span>
-                            <h2 style="font-size: 1.6rem; margin: 0.6rem 0 0.4rem 0; color: #fff;">Global Coder Leaderboard</h2>
-                            <p style="color: var(--text-dim); font-size: 0.95rem; margin: 0;">Rankings updated in real-time based on problems solved, streak multiplier, and contest performance.</p>
-                        </div>
-                        
-                        <div style="background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; overflow: hidden; margin-bottom: 3rem;">
-                            <table style="width: 100%; border-collapse: collapse; text-align: left; color: #e2e8f0;">
-                                <thead>
-                                    <tr style="background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.8rem; color: #94a3b8; text-transform: uppercase;">
-                                        <th style="padding: 14px 20px;">Rank</th>
-                                        <th style="padding: 14px 20px;">Coder Name</th>
-                                        <th style="padding: 14px 20px;">Organization</th>
-                                        <th style="padding: 14px 20px;">Problems Solved</th>
-                                        <th style="padding: 14px 20px;">Day Streak</th>
-                                        <th style="padding: 14px 20px; text-align: right;">Total XP</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="ca-leaderboard-tbody">
-                                    ${(window.getCaLeaderboardHTML = function() {
-                                        const lb = window.caLeaderboardData || [];
-                                        if (lb.length === 0) {
-                                            return `<tr><td colspan="6" style="padding: 2rem; text-align: center; color: #94a3b8;">No leaderboard data available yet. Be the first to solve a challenge!</td></tr>`;
-                                        }
-                                        const displayLb = lb.slice(0, 25);
-                                        let html = displayLb.map((u, idx) => {
-                                            const r = idx + 1;
-                                            let rankStr = `#${r}`;
-                                            let rankColor = '#64748b';
-                                            if (r === 1) { rankStr = '👑 #1'; rankColor = '#f59e0b'; }
-                                            else if (r === 2) { rankStr = '🥈 #2'; rankColor = '#94a3b8'; }
-                                            else if (r === 3) { rankStr = '🥉 #3'; rankColor = '#cd7f32'; }
-                                            
-                                            const isMe = u.isMe || (window.currentUser && u.id === window.currentUser.id);
-                                            const bgStyle = isMe ? 'background: rgba(0, 210, 255, 0.12); border: 2px solid #00d2ff;' : (r === 1 ? 'background: rgba(59, 130, 246, 0.08);' : '');
-                                            
-                                            return `
-                                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); ${bgStyle}">
-                                                <td style="padding: 14px 20px; font-weight: 800; color: ${rankColor};">${rankStr}</td>
-                                                <td style="padding: 14px 20px; font-weight: ${isMe ? '800' : '700'}; color: ${isMe ? '#00d2ff' : '#fff'};"><i class="fa-solid ${isMe ? 'fa-user-check' : 'fa-user-astronaut'}" style="margin-right:8px; color:${isMe ? '#00d2ff' : '#60a5fa'};"></i>${u.name} ${isMe ? '<span style="background:#00d2ff; color:#000; font-size:0.65rem; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:900;">YOU</span>' : ''}</td>
-                                                <td style="padding: 14px 20px; color: #94a3b8;">${u.college || 'Organization'}</td>
-                                                <td style="padding: 14px 20px; font-weight: 700; color: #10b981;">${u.solved}</td>
-                                                <td style="padding: 14px 20px; color: #f97316;">🔥 ${u.streak} days</td>
-                                                <td style="padding: 14px 20px; text-align: right; font-weight: 800; color: ${isMe ? '#00d2ff' : '#60a5fa'}; font-family: monospace;">${u.xp.toLocaleString()} XP</td>
-                                            </tr>`;
-                                        }).join('');
+                    ${window.caFilterTab === 'leaderboards' ? (() => {
+                        const caEsc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                        const caSafeUrl = (uUrl) => {
+                            const s = typeof uUrl === 'string' ? uUrl.trim() : '';
+                            if (!s) return '';
+                            if (/^(https?:\/\/|\/|assets\/|\.\.\/assets\/|data:image\/(png|jpe?g|webp|gif|svg\+xml);)/i.test(s)) return caEsc(s);
+                            return '';
+                        };
+                        const cleanOrg = (col) => {
+                            const c = typeof col === 'string' ? col.trim() : '';
+                            if (!c || /^(unknown|organization|n\/a|none|null|undefined)$/i.test(c)) return 'Community';
+                            return c;
+                        };
+                        const renderCoderAvatar = (u, isMe, size = 32, ringColor = '') => {
+                            const rawAv = caSafeUrl(u.avatar);
+                            const initial = caEsc((u.name && u.name.trim()) ? u.name.trim()[0].toUpperCase() : '?');
+                            const borderCol = ringColor || (isMe ? 'rgba(245,158,11,0.55)' : 'rgba(255,255,255,0.16)');
+                            const bgCol = isMe ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.08)';
+                            const txtCol = isMe ? '#fbbf24' : '#e4e4e7';
+                            const fallbackStyle = `width:${size}px;height:${size}px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:${Math.max(11, Math.round(size * 0.42))}px;font-weight:800;flex-shrink:0;background:${bgCol};color:${txtCol};border:1.5px solid ${borderCol};box-shadow:0 4px 12px rgba(0,0,0,0.4);`;
+                            const imgStyle = `width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid ${borderCol};box-shadow:0 4px 12px rgba(0,0,0,0.45);`;
+                            if (rawAv) {
+                                return `<img src="${rawAv}" alt="" style="${imgStyle}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';"><span style="${fallbackStyle.replace('inline-flex', 'none')}">${initial}</span>`;
+                            }
+                            if (u.id) {
+                                return `<img data-lb-uid="${caEsc(u.id)}" alt="" style="display:none;${imgStyle}" onload="this.style.display='inline-block';if(this.nextElementSibling)this.nextElementSibling.style.display='none';" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';"><span style="${fallbackStyle}">${initial}</span>`;
+                            }
+                            return `<span style="${fallbackStyle}">${initial}</span>`;
+                        };
 
-                                        // If logged in user is not in top 25 displayed, append row at bottom with real rank
-                                        const myIdx = lb.findIndex(u => u.isMe || (window.currentUser && u.id === window.currentUser.id));
-                                        if (myIdx >= 25) {
-                                            const myU = lb[myIdx];
-                                            html += `
-                                            <tr style="border: 2px solid #00d2ff; background: rgba(0, 210, 255, 0.12);">
-                                                <td style="padding: 14px 20px; font-weight: 800; color: #00d2ff;">#${myIdx + 1}</td>
-                                                <td style="padding: 14px 20px; font-weight: 800; color: #00d2ff;"><i class="fa-solid fa-user-check" style="margin-right:8px;"></i>${myU.name} <span style="background:#00d2ff; color:#000; font-size:0.65rem; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:900;">YOU</span></td>
-                                                <td style="padding: 14px 20px; color: #e2e8f0;">${myU.college || 'Organization'}</td>
-                                                <td style="padding: 14px 20px; font-weight: 700; color: #10b981;">${myU.solved}</td>
-                                                <td style="padding: 14px 20px; color: #f97316;">🔥 ${myU.streak} days</td>
-                                                <td style="padding: 14px 20px; text-align: right; font-weight: 800; color: #00d2ff; font-family: monospace;">${myU.xp.toLocaleString()} XP</td>
-                                            </tr>`;
-                                        }
-                                        return html;
-                                    })()}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    ` : ''}
+                        window.getCaLbMyStripHTML = function() {
+                            const lb = window.caLeaderboardData || [];
+                            const meIdx = lb.findIndex(u => u.isMe || (window.currentUser && u.id === window.currentUser.id));
+                            const me = meIdx >= 0 ? lb[meIdx] : null;
+                            const myRankStr = meIdx >= 0 ? `#${meIdx + 1}` : '—';
+                            const myXpVal = me ? Number(me.xp || 0).toLocaleString() : Number(window.currentUser?.coding_xp || 0).toLocaleString();
+                            const mySolvedVal = me ? me.solved : (window.caSolvedProblems ? window.caSolvedProblems.length : 0);
+                            return `
+                            <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+                                <div style="background:#0b0d11;border:1px solid rgba(245,158,11,0.28);border-radius:10px;padding:7px 14px;text-align:center;min-width:78px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
+                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Your Rank</div>
+                                    <div style="font-size:1rem;font-weight:800;color:#fbbf24;font-family:'JetBrains Mono',monospace;margin-top:1px;">${myRankStr}</div>
+                                </div>
+                                <div style="background:#0b0d11;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:7px 14px;text-align:center;min-width:86px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
+                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Solved</div>
+                                    <div style="font-size:1rem;font-weight:800;color:#34d399;font-family:'JetBrains Mono',monospace;margin-top:1px;">${mySolvedVal}</div>
+                                </div>
+                                <div style="background:#0b0d11;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:7px 14px;text-align:center;min-width:96px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
+                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Your XP</div>
+                                    <div style="font-size:1rem;font-weight:800;color:#f4f4f5;font-family:'JetBrains Mono',monospace;margin-top:1px;">${myXpVal}</div>
+                                </div>
+                            </div>`;
+                        };
+
+                        window.getCaLbPodiumHTML = function() {
+                            const lb = window.caLeaderboardData || [];
+                            if (lb.length === 0) return '';
+                            const slots = [
+                                { idx: 1, rank: 2, label: '#2 SILVER', icon: '🥈', accent: '#cbd5e1', border: 'rgba(203,213,225,0.28)', bg: 'linear-gradient(165deg, rgba(203,213,225,0.08) 0%, #0b0d11 68%)', glow: '0 10px 28px rgba(0,0,0,0.45)', avSize: 40, order: 1 },
+                                { idx: 0, rank: 1, label: '👑 #1 CHAMPION', icon: '👑', accent: '#fbbf24', border: 'rgba(251,191,36,0.45)', bg: 'linear-gradient(165deg, rgba(245,158,11,0.14) 0%, #0b0d11 72%)', glow: '0 14px 36px rgba(245,158,11,0.12), 0 12px 30px rgba(0,0,0,0.55)', avSize: 46, order: 2 },
+                                { idx: 2, rank: 3, label: '#3 BRONZE', icon: '🥉', accent: '#fb923c', border: 'rgba(251,146,60,0.28)', bg: 'linear-gradient(165deg, rgba(249,115,22,0.08) 0%, #0b0d11 68%)', glow: '0 10px 28px rgba(0,0,0,0.45)', avSize: 40, order: 3 }
+                            ];
+                            return slots.map(s => {
+                                const u = lb[s.idx];
+                                if (!u) return '<div></div>';
+                                const isMe = u.isMe || (window.currentUser && u.id === window.currentUser.id);
+                                const isFirst = s.rank === 1;
+                                return `
+                                <div style="order:${s.order};position:relative;background:${s.bg};border:1px solid ${isMe ? '#fbbf24' : s.border};border-radius:14px;padding:${isFirst ? '0.9rem 1.05rem' : '0.8rem 1rem'};box-shadow:${s.glow}, inset 0 1px 0 rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:0.65rem;transition:transform 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                        <span style="font-size:0.64rem;font-weight:800;letter-spacing:0.8px;color:${s.accent};background:rgba(255,255,255,0.045);border:1px solid ${s.border};padding:2px 8px;border-radius:100px;">${s.label}</span>
+                                        ${isMe ? '<span style="background:#fbbf24;color:#09090b;font-size:0.6rem;padding:2px 7px;border-radius:5px;font-weight:900;letter-spacing:0.4px;">YOU</span>' : `<span style="font-size:0.72rem;color:#71717a;font-family:\'JetBrains Mono\',monospace;">Rank #${s.rank}</span>`}
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+                                        ${renderCoderAvatar(u, isMe, s.avSize, s.accent)}
+                                        <div style="min-width:0;flex:1;">
+                                            <div style="color:${isFirst || isMe ? '#ffffff' : '#f4f4f5'};font-weight:800;font-size:${isFirst ? '0.98rem' : '0.9rem'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${caEsc(u.name)}</div>
+                                            <div style="color:#8e95a2;font-size:0.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${caEsc(cleanOrg(u.college))}</div>
+                                        </div>
+                                    </div>
+                                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:0.55rem;border-top:1px solid rgba(255,255,255,0.065);text-align:center;">
+                                        <div style="background:rgba(255,255,255,0.025);border-radius:7px;padding:4px 6px;">
+                                            <div style="color:${s.accent};font-weight:800;font-size:0.84rem;font-family:'JetBrains Mono',monospace;">${Number(u.xp || 0).toLocaleString()}</div>
+                                            <div style="color:#71717a;font-size:0.58rem;text-transform:uppercase;font-weight:700;">XP</div>
+                                        </div>
+                                        <div style="background:rgba(255,255,255,0.025);border-radius:7px;padding:4px 6px;">
+                                            <div style="color:#34d399;font-weight:800;font-size:0.84rem;font-family:'JetBrains Mono',monospace;">${u.solved}</div>
+                                            <div style="color:#71717a;font-size:0.58rem;text-transform:uppercase;font-weight:700;">Solved</div>
+                                        </div>
+                                        <div style="background:rgba(255,255,255,0.025);border-radius:7px;padding:4px 6px;">
+                                            <div style="color:#f97316;font-weight:800;font-size:0.84rem;font-family:'JetBrains Mono',monospace;">🔥 ${u.streak}</div>
+                                            <div style="color:#71717a;font-size:0.58rem;text-transform:uppercase;font-weight:700;">Streak</div>
+                                        </div>
+                                    </div>
+                                </div>`;
+                            }).join('');
+                        };
+
+                        window.getCaLeaderboardHTML = function() {
+                            const lb = window.caLeaderboardData || [];
+                            if (lb.length === 0) {
+                                if (window._caLeaderboardLoading) {
+                                    return `<tr><td colspan="6" style="padding: 2.5rem; text-align: center; color: #94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;color:#fbbf24;"></i>Loading Global Standings...</td></tr>`;
+                                }
+                                return `<tr><td colspan="6" style="padding: 2.2rem; text-align: center; color: #71717a;">No leaderboard data available yet. Be the first to solve a challenge!</td></tr>`;
+                            }
+
+                            const startIdx = lb.length > 3 ? 3 : 0;
+                            const tableSlice = lb.slice(startIdx, 20);
+                            let html = tableSlice.map((u, idx) => {
+                                const r = startIdx + idx + 1;
+                                const isMe = u.isMe || (window.currentUser && u.id === window.currentUser.id);
+                                let rankBadge = `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:3px 8px;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:800;background:${isMe ? 'rgba(245,158,11,0.16)' : 'rgba(255,255,255,0.04)'};color:${isMe ? '#fbbf24' : '#94a3b8'};border:1px solid ${isMe ? 'rgba(245,158,11,0.35)' : 'rgba(255,255,255,0.06)'};">#${r}</span>`;
+                                if (r === 1) rankBadge = `<span style="font-weight:800;color:#fbbf24;">👑 #1</span>`;
+                                else if (r === 2) rankBadge = `<span style="font-weight:800;color:#d4d4d8;">🥈 #2</span>`;
+                                else if (r === 3) rankBadge = `<span style="font-weight:800;color:#fb923c;">🥉 #3</span>`;
+
+                                const rowBg = isMe
+                                    ? 'background: linear-gradient(90deg, rgba(245,158,11,0.12), rgba(245,158,11,0.03)); box-shadow: inset 3px 0 0 #fbbf24;'
+                                    : 'background: transparent;';
+
+                                return `
+                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.045); transition: background 0.16s ease; ${rowBg}" onmouseover="if(!${isMe})this.style.background='rgba(255,255,255,0.025)'" onmouseout="if(!${isMe})this.style.background='transparent'">
+                                    <td style="padding: 11px 18px;">${rankBadge}</td>
+                                    <td style="padding: 11px 18px; font-weight: ${isMe ? '800' : '600'}; color: ${isMe ? '#fbbf24' : '#f4f4f5'};">
+                                        <div style="display:flex;align-items:center;gap:11px;">
+                                            ${renderCoderAvatar(u, isMe, 32)}
+                                            <span style="font-size:0.88rem;">${caEsc(u.name)}</span>
+                                            ${isMe ? '<span style="background:#fbbf24;color:#09090b;font-size:0.6rem;padding:2px 7px;border-radius:4px;font-weight:900;letter-spacing:0.4px;">YOU</span>' : ''}
+                                        </div>
+                                    </td>
+                                    <td style="padding: 11px 18px;">
+                                        <span style="color:#a1a1aa;font-size:0.78rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);padding:3px 10px;border-radius:6px;display:inline-block;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${caEsc(cleanOrg(u.college))}</span>
+                                    </td>
+                                    <td style="padding: 11px 18px;">
+                                        <span style="color:#34d399;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.22);padding:3px 10px;border-radius:100px;font-size:0.76rem;font-weight:700;font-family:'JetBrains Mono',monospace;">${u.solved} solved</span>
+                                    </td>
+                                    <td style="padding: 11px 18px;">
+                                        <span style="color:#fb923c;background:rgba(249,115,22,0.09);border:1px solid rgba(249,115,22,0.2);padding:3px 9px;border-radius:100px;font-size:0.75rem;font-weight:700;">🔥 ${u.streak}d</span>
+                                    </td>
+                                    <td style="padding: 11px 18px; text-align: right; font-weight: 800; color: ${isMe ? '#fbbf24' : '#f4f4f5'}; font-family: 'JetBrains Mono', monospace; font-size:0.88rem;">${Number(u.xp || 0).toLocaleString()} XP</td>
+                                </tr>`;
+                            }).join('');
+                            return html;
+                        };
+
+                        return `
+                        <div class="fade-in" style="display:flex;flex-direction:column;flex:1;min-height:0;height:100%;gap:0.85rem;overflow:hidden;">
+                            <!-- HEADER + YOUR STANDINGS STRIP -->
+                            <div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;background:linear-gradient(135deg, rgba(18,20,27,0.96), #0b0d11);border:1px solid rgba(255,255,255,0.08);border-radius:13px;padding:0.85rem 1.25rem;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
+                                <div>
+                                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                                        <span style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;font-size:0.66rem;font-weight:800;padding:2px 10px;border-radius:5px;text-transform:uppercase;letter-spacing:0.9px;">🏆 GLOBAL STANDINGS</span>
+                                        <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#e4e4e7;font-size:0.64rem;font-weight:800;padding:2px 9px;border-radius:5px;text-transform:uppercase;letter-spacing:0.7px;">TOP 20 ONLY</span>
+                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.66rem;font-weight:700;color:#34d399;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:2px 8px;border-radius:100px;"><span style="width:6px;height:6px;border-radius:50%;background:#34d399;"></span>LIVE</span>
+                                    </div>
+                                    <h2 style="font-size:1.3rem;margin:0 0 2px 0;color:#f4f4f5;font-weight:800;letter-spacing:-0.3px;">Global Coder Leaderboard</h2>
+                                    <p style="color:#71717a;font-size:0.78rem;margin:0;">Showing Top 20 coders globally · Ranked by Coding XP, verified problems solved, and daily streak.</p>
+                                </div>
+                                <div id="ca-lb-my-strip">${window.getCaLbMyStripHTML()}</div>
+                            </div>
+
+                            <!-- TOP 3 CHAMPIONSHIP PODIUM -->
+                            <div id="ca-lb-podium" style="flex-shrink:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;align-items:stretch;">
+                                ${window.getCaLbPodiumHTML()}
+                            </div>
+
+                            <!-- SCROLLABLE OBSIDIAN RANKINGS TABLE -->
+                            <div style="flex:1;min-height:0;background:#0b0d11;border:1px solid rgba(255,255,255,0.08);border-radius:13px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+                                <div style="flex:1;min-height:0;overflow-y:auto;">
+                                    <table style="width:100%;border-collapse:collapse;text-align:left;color:#e4e4e7;">
+                                        <thead style="position:sticky;top:0;z-index:2;background:#101319;">
+                                            <tr style="border-bottom:1px solid rgba(255,255,255,0.075);font-size:0.68rem;color:#71717a;text-transform:uppercase;letter-spacing:0.85px;">
+                                                <th style="padding:11px 18px;">Rank</th>
+                                                <th style="padding:11px 18px;">Coder</th>
+                                                <th style="padding:11px 18px;">Organization</th>
+                                                <th style="padding:11px 18px;">Solved</th>
+                                                <th style="padding:11px 18px;">Streak</th>
+                                                <th style="padding:11px 18px;text-align:right;">Total XP</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="ca-leaderboard-tbody">
+                                            ${window.getCaLeaderboardHTML()}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:0.5rem 1.15rem;background:#0e1117;border-top:1px solid rgba(255,255,255,0.06);font-size:0.72rem;color:#71717a;">
+                                    <span><i class="fa-solid fa-crown" style="color:#fbbf24;margin-right:6px;"></i>Only the <strong style="color:#e4e4e7;">Top 20</strong> global coders are shown here (#1–#3 Podium · #4–#20 Standings)</span>
+                                    <span style="font-family:'JetBrains Mono',monospace;color:#94a3b8;">Max 20 Ranks</span>
+                                </div>
+                            </div>
+                        </div>`;
+                    })() : ''}
                 </div>
             </div>
         </div>`;
@@ -2434,6 +2863,29 @@ window.getCaStarterCode = function(problem, lang) {
 function initEditor() {
     const ta = document.getElementById('ca-editor');
     if (!ta) return;
+    if (typeof CodeMirror === 'undefined') {
+        const sel = document.getElementById('ca-lang');
+        const lang = sel ? sel.value : 'cpp';
+        const problem = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
+        ta.style.cssText = 'width:100%;height:100%;background:#0a0b10;color:#d4d4d4;border:none;outline:none;padding:14px;font-family:monospace;font-size:14px;resize:none;';
+        if (problem && window.getCaStarterCode) ta.value = window.getCaStarterCode(problem, lang);
+        editorInstance = {
+            getValue: () => ta.value,
+            setValue: (v) => { ta.value = v || ''; },
+            setOption: () => {},
+            refresh: () => {}
+        };
+        if (typeof window.loadCodeMirror === 'function') {
+            window.loadCodeMirror().then(() => {
+                if (typeof CodeMirror !== 'undefined' && document.getElementById('ca-editor') === ta && !ta.nextElementSibling?.classList?.contains('CodeMirror')) {
+                    const prevCode = ta.value;
+                    initEditor();
+                    if (editorInstance && prevCode) editorInstance.setValue(prevCode);
+                }
+            }).catch(() => {});
+        }
+        return;
+    }
     
     editorInstance = CodeMirror.fromTextArea(ta, {
         mode: "text/x-csrc",
@@ -3510,6 +3962,8 @@ window.selectTestCase = function(idx) {
 }
 window.backToExplorer = async function() {
     window.caActiveProblemIndex = null;
+    window.caIsContestProblem = false;
+    window.caContestQi = null;
     if (window.openCodingArena) {
         window.openCodingArena();
     } else {
@@ -3532,6 +3986,8 @@ window.caNavigateProblem = async function(dir) {
     if (next >= total) next = 0;             // wrap to first
 
     window.caActiveProblemIndex = next;
+    window.caIsContestProblem = false;
+    window.caContestQi = null;
 
     // Re-render the arena in-place (no page reload)
     if (window.openCodingArena) {
@@ -4416,7 +4872,11 @@ window.runUserCode = async function(isSubmit) {
             
             const isPracticeMode = isContestMode;
             let awardedXp = 0;
-            if (!isPracticeMode) {
+            let contestResult = null;
+            if (isContestMode && window.caContestQi !== null && window.caMarkContestSolved) {
+                contestResult = await window.caMarkContestSolved(window.caContestQi, { skipTabReload: true });
+                awardedXp = contestResult ? (contestResult.finalXp || 0) : 0;
+            } else if (!isPracticeMode) {
                 if (!wasAlreadySolved) {
                     awardedXp = problem.xp || 100;
                 } else if (window.caActiveProblemIndex === window.caTodayIdx) {
@@ -4426,6 +4886,10 @@ window.runUserCode = async function(isSubmit) {
                         awardedXp = 20;
                     }
                 }
+            }
+
+            if (isContestMode && awardedXp > 0) {
+                consoleOut.innerHTML += `<div style="color: #fbbf24; margin-top: 8px; font-weight: 700; font-size: 13px;">🏆 Contest Question Solved! +${awardedXp} XP awarded${contestResult?.bonusAwarded ? ' (Includes +200 Bonus XP!)' : ''}.</div>`;
             }
 
             const subsDiv = document.getElementById('ca-subs-list');
@@ -4439,7 +4903,7 @@ window.runUserCode = async function(isSubmit) {
                 const newEntry = `
                     <div style="background: rgba(46, 213, 115, 0.1); border: 1px solid rgba(46, 213, 115, 0.2); border-radius: 8px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; animation: caFadeIn 0.3s ease;">
                         <div>
-                            <div style="color: #2ed573; font-weight: bold; font-size: 16px; margin-bottom: 4px;">Accepted</div>
+                            <div style="color: #2ed573; font-weight: bold; font-size: 16px; margin-bottom: 4px;">${isContestMode ? 'Accepted (Contest)' : 'Accepted'}</div>
                             <div style="font-size: 12px; color: #8c8c8c;">Language: <span style="color:#d4d4d4; font-weight:600;">${langName}</span> &nbsp;|&nbsp; ${timeStr}</div>
                         </div>
                         <div style="text-align: right;">
@@ -4463,7 +4927,7 @@ window.runUserCode = async function(isSubmit) {
                 const localTimeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
                 
                 pastSubs.unshift({
-                    status: 'Accepted',
+                    status: isContestMode ? 'Accepted (Contest)' : 'Accepted',
                     statusColor: '#2ed573',
                     lang: langName,
                     time: localTimeStr,
@@ -4473,15 +4937,16 @@ window.runUserCode = async function(isSubmit) {
                 localStorage.setItem(subKey, JSON.stringify(pastSubs));
             }
 
-            await handleProblemSolved(isPracticeMode, awardedXp);
-            // If this was a contest problem, mark it solved in the contest tracker
-            if (isContestMode && window.caContestQi !== null && window.caMarkContestSolved) {
-                window.caMarkContestSolved(window.caContestQi);
+            await handleProblemSolved(isPracticeMode, awardedXp, contestResult ? { isContest: true, ...contestResult, contestQi: window.caContestQi } : null);
+            if (isContestMode) {
                 window.caIsContestProblem = false;
                 window.caContestQi = null;
             }
         } else if (isContestMode) {
-            consoleOut.innerHTML += `<div style="margin-top:0.5rem; color: var(--text-dim);">Code passed! Click 'Submit' to earn contest XP.</div>`;
+            const qi = window.caContestQi;
+            const cBase = (qi !== null && window.CA_CONTEST_XP_DIST) ? (window.CA_CONTEST_XP_DIST[qi] || 30) : 30;
+            const cFinal = window.checkCaIsPremium() ? cBase * 2 : cBase;
+            consoleOut.innerHTML += `<div style="margin-top:0.5rem; color: var(--text-dim);">Code passed! Click 'Submit' to claim +${cFinal} Contest XP.</div>`;
         } else {
             let pXp = (window.caActiveProblemIndex === window.caTodayIdx) ? 20 : (problem.xp || 100);
             if (!window.caSolvedProblems.includes(window.caActiveProblemIndex) || window.caActiveProblemIndex === window.caTodayIdx) {
@@ -4547,9 +5012,10 @@ window.runUserCode = async function(isSubmit) {
     }
 }
 
-async function handleProblemSolved(isPractice = false, awardedXp = 0) {
+async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInfo = null) {
     try {
-        if (window.checkCaIsPremium() && awardedXp > 0) {
+        const isContest = !!(contestInfo && contestInfo.isContest);
+        if (!isContest && window.checkCaIsPremium() && awardedXp > 0) {
             awardedXp = awardedXp * 2;
         }
         if (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1) {
@@ -4611,9 +5077,9 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0) {
             }
             newMax = Math.max(newStreak, (userStats && userStats.max_coding_streak) ? userStats.max_coding_streak : 0);
             newXP = ((userStats && userStats.coding_xp) ? userStats.coding_xp : 0) + awardedXp;
-            newLevel = ((userStats && userStats.current_coding_level) ? userStats.current_coding_level : 1) + 1;
+            newLevel = Math.max((userStats && userStats.current_coding_level) ? userStats.current_coding_level : 1, (window.caSolvedProblems ? window.caSolvedProblems.length : 0) + 1);
 
-            const myName = window.currentUser?.user_metadata?.full_name || window.currentUser?.name || window.currentUser?.email?.split('@')[0] || 'Scholar';
+            const myName = window.currentUser?.name || window.currentUser?.displayName || window.currentUser?.user_metadata?.full_name || window.currentUser?.email?.split('@')[0] || 'Scholar';
             const myCollege = window.currentUser?.user_metadata?.college || window.currentUser?.collegeName || window.currentUser?.college || '';
 
             await sb.from('users').upsert({
@@ -4633,7 +5099,16 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0) {
             if (window.currentUser) {
                 window.currentUser.current_coding_level = newLevel;
                 window.currentUser.coding_xp = newXP;
+                window.currentUser.coding_streak = newStreak;
+                try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
             }
+            window._caLastUserFetchAt = 0;
+            if (window.fetchCaLeaderboard) window.fetchCaLeaderboard(true);
+        } else if (isContest) {
+            newStreak = Number(window.currentUser?.coding_streak || 0);
+            newXP = Number(window.currentUser?.coding_xp || 0);
+            window._caLastUserFetchAt = 0;
+            if (window.fetchCaLeaderboard) window.fetchCaLeaderboard(true);
         }
 
         if (typeof gtag === 'function') {
@@ -4693,27 +5168,42 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0) {
                 backdrop-filter: blur(10px);
                 animation: caFadeIn 0.5s ease;
             `;
+            const contestDoneObj = (window._caMonthlyContest && window._caMonthlyContest.done) ? window._caMonthlyContest.done : {};
+            const contestDoneCnt = [0, 1, 2, 3, 4].filter(idx => !!contestDoneObj[idx]).length;
+            const modalHeading = isContest
+                ? (contestInfo.allDone ? 'Monthly Contest Complete!' : 'Contest Problem Solved!')
+                : (isPractice ? 'Practice Completed!' : 'Problem Solved!');
+            const modalSubtitle = isContest
+                ? (contestInfo.bonusAwarded
+                    ? `All 5 Monthly Contest problems solved in <b>${pTitle}</b>! +200 Bonus XP unlocked.`
+                    : `Great job! Contest question <b>Q${(contestInfo.contestQi ?? 0) + 1} · ${pTitle}</b> recorded (${contestDoneCnt}/5 completed).`)
+                : `Excellent work! You successfully solved <b>${pTitle}</b>.`;
+            const displayModalXp = isContest ? awardedXp : (isPractice ? 0 : awardedXp);
+            const secondBoxLabel = isContest ? 'Contest Progress' : 'Streak';
+            const secondBoxVal = isContest ? `${contestDoneCnt}/5` : `${newStreak} 🔥`;
+            const returnBtnLabel = isContest ? 'Return to Contest' : 'Return to Menu';
+
             popup.innerHTML = `
-                <div style="background: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 40px; text-align: center; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); transform: translateY(20px); animation: caSlideUp 0.5s ease forwards;">
-                    <div style="font-size: 60px; margin-bottom: 20px;">🎉</div>
-                    <h2 style="color: #2ed573; margin: 0 0 10px 0; font-size: 28px;">${isPractice ? 'Practice Completed!' : 'Problem Solved!'}</h2>
-                    <p style="color: #a3a3a3; font-size: 15px; margin-bottom: 30px;">Excellent work! You successfully solved <b>${pTitle}</b>.</p>
+                <div style="background: #0a0a0a; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 36px; text-align: center; max-width: 420px; box-shadow: 0 24px 50px rgba(0,0,0,0.7); transform: translateY(20px); animation: caSlideUp 0.5s ease forwards;">
+                    <div style="font-size: 56px; margin-bottom: 16px;">${isContest ? '🏆' : '🎉'}</div>
+                    <h2 style="color: ${isContest ? '#fbbf24' : '#2ed573'}; margin: 0 0 10px 0; font-size: 26px;">${modalHeading}</h2>
+                    <p style="color: #a3a3a3; font-size: 14px; line-height: 1.5; margin-bottom: 26px;">${modalSubtitle}</p>
                     
-                    <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 30px;">
-                        <div style="background: rgba(46, 213, 115, 0.1); border: 1px solid rgba(46, 213, 115, 0.2); padding: 15px 25px; border-radius: 12px;">
-                            <div style="color: #8c8c8c; font-size: 12px; font-weight: 600; text-transform: uppercase;">XP Earned</div>
-                            <div style="color: #2ed573; font-size: 24px; font-weight: bold;">+${isPractice ? 0 : awardedXp}</div>
-                            ${window.checkCaIsPremium() && !isPractice ? '<span style="font-size: 0.65rem; color: #fbbf24; display: block; margin-top: 4px; font-weight:700;"><i class="fa-solid fa-gem"></i> 2x Premium</span>' : ''}
+                    <div style="display: flex; justify-content: center; gap: 16px; margin-bottom: 28px;">
+                        <div style="background: rgba(46, 213, 115, 0.1); border: 1px solid rgba(46, 213, 115, 0.25); padding: 14px 22px; border-radius: 12px; min-width: 120px;">
+                            <div style="color: #8c8c8c; font-size: 11px; font-weight: 600; text-transform: uppercase;">XP Earned</div>
+                            <div style="color: #2ed573; font-size: 24px; font-weight: bold;">+${displayModalXp}</div>
+                            ${window.checkCaIsPremium() && displayModalXp > 0 ? '<span style="font-size: 0.65rem; color: #fbbf24; display: block; margin-top: 4px; font-weight:700;"><i class="fa-solid fa-gem"></i> 2x Premium</span>' : ''}
                         </div>
-                        <div style="background: rgba(255, 192, 30, 0.1); border: 1px solid rgba(255, 192, 30, 0.2); padding: 15px 25px; border-radius: 12px;">
-                            <div style="color: #8c8c8c; font-size: 12px; font-weight: 600; text-transform: uppercase;">Streak</div>
-                            <div style="color: #ffc01e; font-size: 24px; font-weight: bold;">${newStreak} 🔥</div>
+                        <div style="background: rgba(255, 192, 30, 0.1); border: 1px solid rgba(255, 192, 30, 0.25); padding: 14px 22px; border-radius: 12px; min-width: 120px;">
+                            <div style="color: #8c8c8c; font-size: 11px; font-weight: 600; text-transform: uppercase;">${secondBoxLabel}</div>
+                            <div style="color: #ffc01e; font-size: 24px; font-weight: bold;">${secondBoxVal}</div>
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 15px;">
+                    <div style="display: flex; gap: 14px;">
                         <button onclick="this.closest('.coding-arena-container').removeChild(this.closest('[style*=\\'position: absolute\\']'))" style="flex: 1; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">Review Code</button>
-                        <button onclick="window.backToExplorer()" style="flex: 1; background: #2cbb5d; border: none; color: #fff; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: filter 0.2s;" onmouseover="this.style.filter='brightness(1.1)'" onmouseout="this.style.filter='none'">Return to Menu</button>
+                        <button onclick="window.backToExplorer()" style="flex: 1; background: #2cbb5d; border: none; color: #fff; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: filter 0.2s;" onmouseover="this.style.filter='brightness(1.1)'" onmouseout="this.style.filter='none'">${returnBtnLabel}</button>
                     </div>
                 </div>
                 <style>

@@ -49,6 +49,14 @@
                 "destination": "/pages/dashboard.html"
             },
             {
+                "source": "/coding-arena",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/coding-arena/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
                 "source": "/dashboard",
                 "destination": "/pages/dashboard.html"
             },

@@ -1168,12 +1168,17 @@ class ProfileManager {
                         await sb2.from('profiles').update({ referral_code: refCode }).eq('id', data.id);
                     } catch (e) { }
                 }
-                // Map Supabase column names to userData fields
+                // Map Supabase column names to userData fields (profile photo first, Google photoURL fallback)
+                const fbAuthUser = window.firebaseServices?.auth?.currentUser;
+                const googlePhoto = fbAuthUser?.photoURL || fbAuthUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || window.currentUser?.photoURL || '';
+                const profilePhoto = (data.avatar && String(data.avatar).trim())
+                    ? String(data.avatar).trim()
+                    : ((window.currentUser?.photo && String(window.currentUser.photo).trim()) || (this.userData?.photo && String(this.userData.photo).trim()) || googlePhoto || '');
                 const profileData = {
                     uid: data.id,
                     name: data.name || '',
                     email: data.email || '',
-                    photo: data.avatar || '',
+                    photo: profilePhoto,
                     phone: data.phone || '',
                     countryCode: data.country_code || '',
                     gender: data.gender || '',
@@ -1220,7 +1225,9 @@ class ProfileManager {
             if (docSnap.exists()) {
                 const freshData = docSnap.data();
                 const mergedData = { ...this.getInitialData(uid), ...freshData };
+                const fbFallbackPhoto = window.firebaseServices?.auth?.currentUser?.photoURL || window.currentUser?.photoURL || '';
                 if (!mergedData.photo && this.userData?.photo) mergedData.photo = this.userData.photo;
+                if (!mergedData.photo && fbFallbackPhoto) mergedData.photo = fbFallbackPhoto;
                 this.userData = mergedData;
                 localStorage.setItem(`profile_cache_${uid}`, JSON.stringify(this.userData));
 

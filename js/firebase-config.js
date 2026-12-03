@@ -17,7 +17,8 @@ import {
     fetchSignInMethodsForEmail,
     EmailAuthProvider,
     linkWithCredential,
-    GithubAuthProvider
+    GithubAuthProvider,
+    updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
     getFirestore,
@@ -173,6 +174,7 @@ export {
     fetchSignInMethodsForEmail,
     EmailAuthProvider,
     linkWithCredential,
+    updateProfile,
     doc,
     getDoc,
     setDoc,

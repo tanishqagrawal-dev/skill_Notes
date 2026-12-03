@@ -23,23 +23,17 @@ export const codingProblems = [
             "JPMorgan Chase",
             "Morgan Stanley",
             "De Shaw",
-            "Airbnb",
-            "Spotify",
             "PayPal",
             "Walmart Labs",
             "Flipkart",
             "Paytm",
             "Phonepe",
             "Atlassian",
-            "Snowflake",
             "Palo Alto Networks",
-            "Doordash",
             "Databricks",
             "Samsung",
             "Intuit",
-            "eBay",
             "Expedia",
-            "Agoda",
             "SAP",
             "Intel",
             "Amd",
@@ -60,17 +54,14 @@ export const codingProblems = [
             "Barclays",
             "Blackrock",
             "Citi",
-            "Comcast",
             "Delhivery",
             "Dell",
             "Deutsche Bank",
             "Ey",
             "Freshworks",
-            "Grab",
             "Honeywell",
             "Jio",
             "Juspay",
-            "Lowe",
             "Mastercard",
             "Meesho",
             "Netapp",
@@ -83,8 +74,7 @@ export const codingProblems = [
             "Synopsys",
             "Thoughtworks",
             "Visa",
-            "Western Digital",
-            "Yahoo"
+            "Western Digital"
         ],
         "tags": [
             "Array",
@@ -135,10 +125,7 @@ export const codingProblems = [
             "NVIDIA",
             "Oracle",
             "Cisco",
-            "Airbnb",
-            "Snowflake",
             "Palo Alto Networks",
-            "Doordash",
             "SAP",
             "Zoho",
             "Ibm",
@@ -209,7 +196,6 @@ export const codingProblems = [
             "JPMorgan Chase",
             "Morgan Stanley",
             "De Shaw",
-            "Spotify",
             "PayPal",
             "Walmart Labs",
             "Flipkart",
@@ -219,10 +205,7 @@ export const codingProblems = [
             "Atlassian",
             "Nutanix",
             "Palo Alto Networks",
-            "Snapchat",
-            "eBay",
             "Expedia",
-            "Agoda",
             "SAP",
             "Intel",
             "Amd",
@@ -241,13 +224,11 @@ export const codingProblems = [
             "American Express",
             "Bny Mellon",
             "Citi",
-            "Comcast",
             "Dell",
             "Dream11",
             "Freshworks",
             "Juspay",
             "Kpmg",
-            "Lyft",
             "Makemytrip",
             "Myntra",
             "Nagarro",
@@ -334,7 +315,6 @@ export const codingProblems = [
             "Servicenow",
             "Udemy",
             "Vmware",
-            "Yahoo",
             "Zeta"
         ],
         "tags": [
@@ -401,9 +381,7 @@ export const codingProblems = [
             "Paytm",
             "Phonepe",
             "Palo Alto Networks",
-            "Doordash",
             "Samsung",
-            "eBay",
             "SAP",
             "Zoho",
             "Ibm",
@@ -415,7 +393,6 @@ export const codingProblems = [
             "Deloitte",
             "Autodesk",
             "Blackrock",
-            "Grab",
             "Hsbc",
             "Info Edge",
             "Makemytrip",
@@ -657,8 +634,7 @@ export const codingProblems = [
             "Capgemini",
             "Deloitte",
             "Lti",
-            "Qualcomm",
-            "Yahoo"
+            "Qualcomm"
         ],
         "tags": [
             "Math"
@@ -701,9 +677,7 @@ export const codingProblems = [
             "Apple",
             "Uber",
             "Oracle",
-            "Airbnb",
             "Phonepe",
-            "Snowflake",
             "Zoho",
             "TCS",
             "Infosys",
@@ -774,7 +748,6 @@ export const codingProblems = [
             "Flipkart",
             "Zomato",
             "Paytm",
-            "Snowflake",
             "Expedia",
             "SAP",
             "Intel",
@@ -848,16 +821,13 @@ export const codingProblems = [
             "Walmart Labs",
             "Swiggy",
             "Palo Alto Networks",
-            "Doordash",
-            "Agoda",
             "Amd",
             "Zoho",
             "Ibm",
             "TCS",
             "Infosys",
             "Accenture",
-            "Blackrock",
-            "Bookingcom"
+            "Blackrock"
         ],
         "tags": [
             "Hash Table",
@@ -911,8 +881,6 @@ export const codingProblems = [
             "Oracle",
             "JPMorgan Chase",
             "Walmart Labs",
-            "Snowflake",
-            "Doordash",
             "Expedia",
             "Amd",
             "Zoho",
@@ -922,9 +890,7 @@ export const codingProblems = [
             "Cognizant",
             "Accenture",
             "Capgemini",
-            "Deloitte",
-            "Bookingcom",
-            "Yahoo"
+            "Deloitte"
         ],
         "tags": [
             "Hash Table",
@@ -993,15 +959,12 @@ export const codingProblems = [
             "Fidelity",
             "Hsbc",
             "Kotak Mahindra Bank",
-            "Maersk",
             "Nokia",
             "Oyo",
             "Publicis Sapient",
             "Qualcomm",
-            "Target",
             "Visa",
-            "Wells Fargo",
-            "Yahoo"
+            "Wells Fargo"
         ],
         "tags": [
             "Array",
@@ -1060,8 +1023,6 @@ export const codingProblems = [
             "Phonepe",
             "Nutanix",
             "Samsung",
-            "eBay",
-            "Agoda",
             "Amd",
             "Zoho",
             "Ibm",
@@ -1183,14 +1144,11 @@ export const codingProblems = [
             "Cisco",
             "De Shaw",
             "Phonepe",
-            "Snapchat",
-            "Pinterest",
             "Expedia",
             "Zoho",
             "Ibm",
             "TCS",
             "Accenture",
-            "Lyft",
             "Servicenow",
             "Societe Generale",
             "Visa"
@@ -1244,7 +1202,6 @@ export const codingProblems = [
             "LinkedIn",
             "NVIDIA",
             "De Shaw",
-            "Doordash",
             "Zoho",
             "TCS",
             "Infosys",
@@ -1362,8 +1319,6 @@ export const codingProblems = [
             "Cisco",
             "JPMorgan Chase",
             "De Shaw",
-            "Airbnb",
-            "Spotify",
             "PayPal",
             "Walmart Labs",
             "Flipkart",
@@ -1372,9 +1327,7 @@ export const codingProblems = [
             "Palo Alto Networks",
             "Samsung",
             "Intuit",
-            "eBay",
             "Expedia",
-            "Agoda",
             "SAP",
             "Intel",
             "Zoho",
@@ -1390,13 +1343,9 @@ export const codingProblems = [
             "Bank Of America",
             "Barclays",
             "Blackrock",
-            "Comcast",
             "Crowdstrike",
             "Dell",
             "Freshworks",
-            "Godaddy",
-            "Grab",
-            "Lucid",
             "Mastercard",
             "Nokia",
             "Qualcomm",
@@ -1404,12 +1353,10 @@ export const codingProblems = [
             "Siemens",
             "Sony",
             "Splunk",
-            "Tripadvisor",
             "Ubs",
             "Udemy",
             "Visa",
-            "Wells Fargo",
-            "Yahoo"
+            "Wells Fargo"
         ],
         "tags": [
             "String",
@@ -1458,7 +1405,6 @@ export const codingProblems = [
             "LinkedIn",
             "NVIDIA",
             "Oracle",
-            "Snowflake",
             "Palo Alto Networks",
             "Zoho",
             "TCS",
@@ -1526,7 +1472,6 @@ export const codingProblems = [
             "Flipkart",
             "Samsung",
             "Intuit",
-            "eBay",
             "Expedia",
             "Zoho",
             "Ibm",
@@ -1588,16 +1533,10 @@ export const codingProblems = [
             "LinkedIn",
             "NVIDIA",
             "Oracle",
-            "Airbnb",
             "Walmart Labs",
             "Flipkart",
-            "Snowflake",
             "Nutanix",
-            "Doordash",
-            "Snapchat",
-            "Pinterest",
             "Samsung",
-            "eBay",
             "Ibm",
             "TCS",
             "Deloitte",
@@ -1977,7 +1916,6 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "Samsung",
-            "eBay",
             "Infosys",
             "Texas Instruments"
         ],
@@ -2036,7 +1974,6 @@ export const codingProblems = [
             "Walmart Labs",
             "Flipkart",
             "Atlassian",
-            "Doordash",
             "Samsung",
             "Intuit",
             "Ibm",
@@ -2105,7 +2042,6 @@ export const codingProblems = [
             "Ibm",
             "Infosys",
             "Accenture",
-            "Bookingcom",
             "Inmobi",
             "Makemytrip",
             "Nykaa",
@@ -2173,7 +2109,6 @@ export const codingProblems = [
             "Paytm",
             "Nutanix",
             "Palo Alto Networks",
-            "Snapchat",
             "Samsung",
             "Expedia",
             "SAP",
@@ -2188,7 +2123,6 @@ export const codingProblems = [
             "Freshworks",
             "Mongodb",
             "Visa",
-            "Yahoo",
             "Zepto"
         ],
         "tags": [
@@ -2247,7 +2181,6 @@ export const codingProblems = [
             "De Shaw",
             "PayPal",
             "Atlassian",
-            "Pinterest",
             "Zoho",
             "TCS",
             "Infosys",
@@ -2359,7 +2292,6 @@ export const codingProblems = [
             "Oracle",
             "PayPal",
             "Walmart Labs",
-            "Snapchat",
             "Zoho",
             "Udemy"
         ],
@@ -2410,10 +2342,7 @@ export const codingProblems = [
             "Uber",
             "Goldman Sachs",
             "Oracle",
-            "Doordash",
-            "Snapchat",
             "Intuit",
-            "eBay",
             "Zoho"
         ],
         "tags": [
@@ -2457,7 +2386,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Oracle",
-            "Pinterest",
             "Expedia",
             "Zoho",
             "TCS"
@@ -2506,16 +2434,12 @@ export const codingProblems = [
             "Salesforce",
             "LinkedIn",
             "Oracle",
-            "Airbnb",
             "PayPal",
             "Walmart Labs",
             "Zomato",
-            "Snapchat",
-            "Pinterest",
             "Zoho",
             "Netapp",
-            "Servicenow",
-            "Yahoo"
+            "Servicenow"
         ],
         "tags": [
             "Array",
@@ -2569,7 +2493,6 @@ export const codingProblems = [
             "LinkedIn",
             "Oracle",
             "Walmart Labs",
-            "Snapchat",
             "Zoho"
         ],
         "tags": [
@@ -2630,7 +2553,6 @@ export const codingProblems = [
             "TCS",
             "Infosys",
             "Cognizant",
-            "General Motors",
             "Makemytrip",
             "Myntra",
             "Ola",
@@ -2691,14 +2613,12 @@ export const codingProblems = [
             "Oracle",
             "JPMorgan Chase",
             "De Shaw",
-            "Airbnb",
             "PayPal",
             "Walmart Labs",
             "Flipkart",
             "Swiggy",
             "Paytm",
             "Phonepe",
-            "Snowflake",
             "Nutanix",
             "Samsung",
             "Expedia",
@@ -2769,7 +2689,6 @@ export const codingProblems = [
             "Meta",
             "Oracle",
             "Palo Alto Networks",
-            "Pinterest",
             "Zoho",
             "Makemytrip"
         ],
@@ -2820,7 +2739,6 @@ export const codingProblems = [
             "De Shaw",
             "Walmart Labs",
             "Atlassian",
-            "Snapchat",
             "Zoho",
             "Infosys"
         ],
@@ -2878,15 +2796,11 @@ export const codingProblems = [
             "Oracle",
             "Phonepe",
             "Atlassian",
-            "Snowflake",
             "Nutanix",
-            "Doordash",
             "Samsung",
-            "eBay",
             "Zoho",
             "Ibm",
             "TCS",
-            "Grab",
             "Servicenow"
         ],
         "tags": [
@@ -2940,11 +2854,9 @@ export const codingProblems = [
             "Cisco",
             "Zomato",
             "Samsung",
-            "Agoda",
             "TCS",
             "Infosys",
             "American Express",
-            "Bookingcom",
             "Qualcomm"
         ],
         "tags": [
@@ -3121,10 +3033,7 @@ export const codingProblems = [
             "Atlassian",
             "Nutanix",
             "Palo Alto Networks",
-            "Doordash",
-            "Snapchat",
             "Intuit",
-            "eBay",
             "Expedia",
             "SAP",
             "Zoho",
@@ -3208,7 +3117,6 @@ export const codingProblems = [
             "Oracle",
             "Cisco",
             "Walmart Labs",
-            "eBay",
             "TCS",
             "Infosys",
             "Accenture",
@@ -3314,7 +3222,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Walmart Labs",
-            "Snowflake",
             "Deutsche Bank"
         ],
         "tags": [
@@ -3366,7 +3273,6 @@ export const codingProblems = [
             "Cisco",
             "JPMorgan Chase",
             "Morgan Stanley",
-            "Airbnb",
             "PayPal",
             "Walmart Labs",
             "Swiggy",
@@ -3389,7 +3295,6 @@ export const codingProblems = [
             "Meesho",
             "Optum",
             "Servicenow",
-            "Target",
             "Tech Mahindra",
             "Visa",
             "Wells Fargo",
@@ -3457,7 +3362,6 @@ export const codingProblems = [
             "Nutanix",
             "Databricks",
             "Intuit",
-            "eBay",
             "Amd",
             "Zoho",
             "Ibm",
@@ -3466,11 +3370,9 @@ export const codingProblems = [
             "Accenture",
             "Akamai",
             "Autodesk",
-            "Epic Games",
             "Netapp",
             "Visa",
-            "Wells Fargo",
-            "Yahoo"
+            "Wells Fargo"
         ],
         "tags": [
             "Array",
@@ -3525,8 +3427,6 @@ export const codingProblems = [
             "PayPal",
             "Walmart Labs",
             "Phonepe",
-            "Doordash",
-            "Agoda",
             "Zoho",
             "TCS",
             "Infosys",
@@ -3596,13 +3496,9 @@ export const codingProblems = [
             "Atlassian",
             "Nutanix",
             "Palo Alto Networks",
-            "Doordash",
             "Databricks",
-            "Snapchat",
-            "Pinterest",
             "Samsung",
             "Intuit",
-            "eBay",
             "Expedia",
             "SAP",
             "Amd",
@@ -3617,9 +3513,7 @@ export const codingProblems = [
             "Broadcom",
             "Cars24",
             "Crowdstrike",
-            "Discovery",
             "Disney",
-            "Godaddy",
             "Juspay",
             "Makemytrip",
             "Mongodb",
@@ -3775,7 +3669,6 @@ export const codingProblems = [
             "Meta",
             "Goldman Sachs",
             "Adobe",
-            "eBay",
             "Zoho",
             "TCS"
         ],
@@ -3967,7 +3860,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "NVIDIA",
-            "Agoda",
             "Zepto"
         ],
         "tags": [
@@ -4016,10 +3908,8 @@ export const codingProblems = [
             "Uber",
             "Goldman Sachs",
             "NVIDIA",
-            "Snapchat",
             "Zoho",
             "Infosys",
-            "General Motors",
             "Texas Instruments"
         ],
         "tags": [
@@ -4166,7 +4056,6 @@ export const codingProblems = [
             "Apple",
             "Adobe",
             "Walmart Labs",
-            "Snapchat",
             "Ibm",
             "TCS",
             "Infosys",
@@ -4225,11 +4114,9 @@ export const codingProblems = [
             "LinkedIn",
             "Oracle",
             "De Shaw",
-            "Airbnb",
             "PayPal",
             "Atlassian",
             "Databricks",
-            "Pinterest",
             "Autodesk",
             "Coinbase",
             "Kotak Mahindra Bank",
@@ -4338,7 +4225,6 @@ export const codingProblems = [
             "Oracle",
             "PayPal",
             "Intuit",
-            "Agoda",
             "Amd",
             "Zoho",
             "Ibm",
@@ -4398,9 +4284,7 @@ export const codingProblems = [
             "Uber",
             "NVIDIA",
             "Oracle",
-            "Snowflake",
             "Ibm",
-            "Grab",
             "Servicenow",
             "Visa"
         ],
@@ -4518,7 +4402,6 @@ export const codingProblems = [
             "JPMorgan Chase",
             "Walmart Labs",
             "Nutanix",
-            "eBay",
             "Zoho",
             "TCS",
             "Infosys",
@@ -4642,8 +4525,6 @@ export const codingProblems = [
             "Swiggy",
             "Phonepe",
             "Samsung",
-            "eBay",
-            "Agoda",
             "Ibm",
             "TCS",
             "Infosys",
@@ -4654,7 +4535,6 @@ export const codingProblems = [
             "Nagarro",
             "Servicenow",
             "Slice",
-            "Target",
             "Visa"
         ],
         "tags": [
@@ -4708,16 +4588,12 @@ export const codingProblems = [
             "LinkedIn",
             "Oracle",
             "Cisco",
-            "Airbnb",
             "Walmart Labs",
             "Swiggy",
-            "Snowflake",
-            "Snapchat",
             "SAP",
             "Zoho",
             "Ibm",
             "Infosys",
-            "Lyft",
             "Meesho",
             "Zeta"
         ],
@@ -4818,7 +4694,6 @@ export const codingProblems = [
             "PayPal",
             "Walmart Labs",
             "Flipkart",
-            "Agoda",
             "Zoho",
             "Ibm",
             "TCS",
@@ -4878,17 +4753,13 @@ export const codingProblems = [
             "PayPal",
             "Walmart Labs",
             "Atlassian",
-            "Snowflake",
-            "Snapchat",
             "Samsung",
-            "eBay",
             "Zoho",
             "Ibm",
             "Accenture",
             "Makemytrip",
             "Mastercard",
-            "Visa",
-            "Yahoo"
+            "Visa"
         ],
         "tags": [
             "Array",
@@ -5136,7 +5007,6 @@ export const codingProblems = [
             "Cisco",
             "Walmart Labs",
             "Flipkart",
-            "Doordash",
             "Zoho",
             "TCS",
             "Infosys",
@@ -5499,10 +5369,8 @@ export const codingProblems = [
             "De Shaw",
             "Walmart Labs",
             "Flipkart",
-            "Snapchat",
             "Intuit",
             "Zoho",
-            "Lyft",
             "Netapp"
         ],
         "tags": [
@@ -5607,8 +5475,7 @@ export const codingProblems = [
             "Palo Alto Networks",
             "Zoho",
             "Visa",
-            "Wells Fargo",
-            "Yahoo"
+            "Wells Fargo"
         ],
         "tags": [
             "String",
@@ -5745,8 +5612,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Oracle",
-            "Swiggy",
-            "Snapchat"
+            "Swiggy"
         ],
         "tags": [
             "Math",
@@ -5792,7 +5658,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Apple",
-            "eBay",
             "Zoho"
         ],
         "tags": [
@@ -5848,8 +5713,7 @@ export const codingProblems = [
             "Oracle",
             "Expedia",
             "Ibm",
-            "Ola",
-            "Yahoo"
+            "Ola"
         ],
         "tags": [
             "Tree",
@@ -6148,12 +6012,10 @@ export const codingProblems = [
             "Uber",
             "LinkedIn",
             "Oracle",
-            "Spotify",
             "TCS",
             "Infosys",
             "Accenture",
-            "Qualcomm",
-            "Yahoo"
+            "Qualcomm"
         ],
         "tags": [
             "Tree",
@@ -6199,8 +6061,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Adobe",
-            "Salesforce",
-            "Snowflake"
+            "Salesforce"
         ],
         "tags": [
             "Array",
@@ -6349,7 +6210,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Apple",
-            "Airbnb",
             "Accenture"
         ],
         "tags": [
@@ -6398,8 +6258,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Apple",
-            "TCS",
-            "Lyft"
+            "TCS"
         ],
         "tags": [
             "Linked List",
@@ -6734,8 +6593,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Oracle",
-            "Walmart Labs",
-            "Snowflake"
+            "Walmart Labs"
         ],
         "tags": [
             "Linked List",
@@ -6781,8 +6639,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Uber",
-            "Snowflake"
+            "Uber"
         ],
         "tags": [
             "Linked List",
@@ -6923,7 +6780,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "Oracle",
             "Walmart Labs",
-            "Agoda",
             "Infosys"
         ],
         "tags": [
@@ -6988,10 +6844,8 @@ export const codingProblems = [
             "Paytm",
             "Phonepe",
             "Atlassian",
-            "Snowflake",
             "Samsung",
             "Expedia",
-            "Agoda",
             "SAP",
             "Zoho",
             "Ibm",
@@ -7010,13 +6864,11 @@ export const codingProblems = [
             "Bny Mellon",
             "Citi",
             "Coinbase",
-            "Comcast",
             "Deutsche Bank",
             "Groww",
             "Hsbc",
             "Mastercard",
             "Myntra",
-            "Nasdaq",
             "Ola",
             "Servicenow",
             "Siemens",
@@ -7070,8 +6922,6 @@ export const codingProblems = [
             "JPMorgan Chase",
             "De Shaw",
             "Atlassian",
-            "eBay",
-            "Agoda",
             "Zoho",
             "TCS",
             "Infosys",
@@ -7130,7 +6980,6 @@ export const codingProblems = [
             "Apple",
             "Goldman Sachs",
             "PayPal",
-            "Snapchat",
             "Visa"
         ],
         "tags": [
@@ -7187,8 +7036,6 @@ export const codingProblems = [
             "PayPal",
             "Flipkart",
             "Nutanix",
-            "Doordash",
-            "Snapchat",
             "TCS",
             "Infosys",
             "Datadog",
@@ -7243,7 +7090,6 @@ export const codingProblems = [
             "Salesforce",
             "Oracle",
             "Cisco",
-            "Spotify",
             "Walmart Labs",
             "Intuit",
             "SAP",
@@ -7254,7 +7100,6 @@ export const codingProblems = [
             "Accenture",
             "HCLTech",
             "Deloitte",
-            "Comcast",
             "Fidelity",
             "Lti",
             "Visa"
@@ -7303,8 +7148,7 @@ export const codingProblems = [
             "Apple",
             "Uber",
             "LinkedIn",
-            "Nutanix",
-            "Lyft"
+            "Nutanix"
         ],
         "tags": [
             "Hash Table",
@@ -7362,9 +7206,7 @@ export const codingProblems = [
             "Oracle",
             "Flipkart",
             "Phonepe",
-            "Snapchat",
             "Samsung",
-            "eBay",
             "Expedia",
             "TCS",
             "Makemytrip",
@@ -7441,7 +7283,6 @@ export const codingProblems = [
             "TCS",
             "Infosys",
             "Deloitte",
-            "Lyft",
             "Meesho",
             "Myntra",
             "Visa",
@@ -7690,7 +7531,6 @@ export const codingProblems = [
             "NVIDIA",
             "Oracle",
             "Nutanix",
-            "eBay",
             "Crowdstrike",
             "Mongodb",
             "Siemens"
@@ -7866,7 +7706,6 @@ export const codingProblems = [
             "Meta",
             "Adobe",
             "Cisco",
-            "Airbnb",
             "TCS",
             "Cognizant",
             "Accenture",
@@ -7964,7 +7803,6 @@ export const codingProblems = [
             "Oracle",
             "Morgan Stanley",
             "Walmart Labs",
-            "Snowflake",
             "Intel",
             "Oyo"
         ],
@@ -8028,7 +7866,6 @@ export const codingProblems = [
             "Autodesk",
             "Mongodb",
             "Visa",
-            "Yahoo",
             "Zeta"
         ],
         "tags": [
@@ -8085,7 +7922,6 @@ export const codingProblems = [
             "Meta",
             "Uber",
             "Oracle",
-            "Snapchat",
             "Mongodb",
             "Visa"
         ],
@@ -8158,8 +7994,7 @@ export const codingProblems = [
             "Accenture",
             "Autodesk",
             "Nagarro",
-            "Qualcomm",
-            "Yahoo"
+            "Qualcomm"
         ],
         "tags": [
             "Hash Table",
@@ -8263,7 +8098,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "LinkedIn",
             "Morgan Stanley",
-            "Snapchat",
             "TCS",
             "Infosys"
         ],
@@ -8417,14 +8251,10 @@ export const codingProblems = [
             "Swiggy",
             "Phonepe",
             "Atlassian",
-            "Snowflake",
             "Nutanix",
             "Palo Alto Networks",
-            "Doordash",
-            "Snapchat",
             "Samsung",
             "Intuit",
-            "eBay",
             "Expedia",
             "SAP",
             "Intel",
@@ -8434,26 +8264,20 @@ export const codingProblems = [
             "TCS",
             "Accenture",
             "Autodesk",
-            "Bookingcom",
             "Broadcom",
             "Cloudflare",
             "Disney",
-            "General Motors",
             "Github",
             "Mongodb",
             "Nokia",
             "Qualcomm",
             "Razorpay",
             "Servicenow",
-            "Shopify",
             "Siemens",
-            "Tripadvisor",
             "Visa",
             "Vmware",
             "Wells Fargo",
             "Whatfix",
-            "Yahoo",
-            "Zoom",
             "Zscaler"
         ],
         "tags": [
@@ -8539,8 +8363,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Oracle",
-            "Lyft"
+            "Oracle"
         ],
         "tags": [
             "Linked List",
@@ -8702,7 +8525,6 @@ export const codingProblems = [
             "NVIDIA",
             "Oracle",
             "Cisco",
-            "Snapchat",
             "Zoho",
             "Ibm",
             "TCS",
@@ -8936,16 +8758,11 @@ export const codingProblems = [
             "Walmart Labs",
             "Flipkart",
             "Paytm",
-            "Snowflake",
             "Palo Alto Networks",
-            "Snapchat",
             "Intel",
             "Ibm",
             "TCS",
-            "Infosys",
-            "Lucid",
-            "Lyft",
-            "Tripadvisor"
+            "Infosys"
         ],
         "tags": [
             "Stack",
@@ -8988,7 +8805,6 @@ export const codingProblems = [
             "Apple",
             "Goldman Sachs",
             "LinkedIn",
-            "Airbnb",
             "Samsung",
             "TCS",
             "Wells Fargo"
@@ -9048,14 +8864,12 @@ export const codingProblems = [
             "PayPal",
             "Walmart Labs",
             "Samsung",
-            "eBay",
             "Infosys",
             "Accenture",
             "Akamai",
             "Servicenow",
             "Urban Company",
             "Visa",
-            "Yahoo",
             "Zepto"
         ],
         "tags": [
@@ -9197,7 +9011,6 @@ export const codingProblems = [
             "Meta",
             "Goldman Sachs",
             "Oracle",
-            "Snapchat",
             "Zoho"
         ],
         "tags": [
@@ -9803,7 +9616,6 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "NVIDIA",
-            "Airbnb",
             "Qualcomm"
         ],
         "tags": [
@@ -9901,21 +9713,18 @@ export const codingProblems = [
             "Oracle",
             "Cisco",
             "De Shaw",
-            "Airbnb",
             "PayPal",
             "Walmart Labs",
             "Phonepe",
             "Databricks",
             "Intuit",
             "Expedia",
-            "Agoda",
             "Zoho",
             "TCS",
             "Infosys",
             "Accenture",
             "Cars24",
             "Datadog",
-            "Grab",
             "Hotstar",
             "Makemytrip",
             "Ola",
@@ -10035,14 +9844,9 @@ export const codingProblems = [
             "Flipkart",
             "Zomato",
             "Phonepe",
-            "Snowflake",
             "Nutanix",
-            "Doordash",
-            "Snapchat",
-            "Pinterest",
             "Samsung",
             "Intuit",
-            "eBay",
             "Expedia",
             "SAP",
             "Intel",
@@ -10056,9 +9860,7 @@ export const codingProblems = [
             "Barclays",
             "Blackrock",
             "Cloudflare",
-            "Comcast",
             "Crowdstrike",
-            "Lucid",
             "Meesho",
             "Ola",
             "Qualcomm",
@@ -10164,11 +9966,8 @@ export const codingProblems = [
             "Oracle",
             "Cisco",
             "JPMorgan Chase",
-            "Airbnb",
             "PayPal",
             "Swiggy",
-            "Snowflake",
-            "Agoda",
             "Zoho",
             "Ibm",
             "TCS",
@@ -10378,7 +10177,6 @@ export const codingProblems = [
             "Oracle",
             "Cisco",
             "Paytm",
-            "Snapchat",
             "SAP",
             "Ibm",
             "TCS",
@@ -10388,9 +10186,7 @@ export const codingProblems = [
             "Nokia",
             "Qualcomm",
             "Servicenow",
-            "Visa",
-            "Yahoo",
-            "Zynga"
+            "Visa"
         ],
         "tags": [
             "Linked List",
@@ -10447,10 +10243,6 @@ export const codingProblems = [
             "Flipkart",
             "Swiggy",
             "Zomato",
-            "Snowflake",
-            "Doordash",
-            "Snapchat",
-            "eBay",
             "Zoho",
             "Infosys",
             "Akamai",
@@ -10508,10 +10300,6 @@ export const codingProblems = [
             "Uber",
             "Goldman Sachs",
             "Oracle",
-            "Snowflake",
-            "Doordash",
-            "General Motors",
-            "Lyft",
             "Mongodb"
         ],
         "tags": [
@@ -10559,7 +10347,6 @@ export const codingProblems = [
             "NVIDIA",
             "Oracle",
             "De Shaw",
-            "Doordash",
             "TCS",
             "Infosys",
             "HCLTech",
@@ -10623,10 +10410,7 @@ export const codingProblems = [
             "Oracle",
             "Walmart Labs",
             "Flipkart",
-            "Snowflake",
             "Nutanix",
-            "Doordash",
-            "Snapchat",
             "Intuit",
             "Ibm",
             "Coinbase",
@@ -10687,9 +10471,6 @@ export const codingProblems = [
             "Apple",
             "Oracle",
             "Atlassian",
-            "Snowflake",
-            "Doordash",
-            "Snapchat",
             "Datadog"
         ],
         "tags": [
@@ -10739,13 +10520,8 @@ export const codingProblems = [
             "Oracle",
             "Cisco",
             "De Shaw",
-            "Airbnb",
-            "Snowflake",
-            "Doordash",
-            "Snapchat",
             "Zoho",
-            "Visa",
-            "Zoom"
+            "Visa"
         ],
         "tags": [
             "Array",
@@ -10907,11 +10683,9 @@ export const codingProblems = [
             "NVIDIA",
             "Oracle",
             "Morgan Stanley",
-            "Spotify",
             "PayPal",
             "Walmart Labs",
             "Flipkart",
-            "eBay",
             "SAP",
             "Zoho",
             "Ibm",
@@ -11019,15 +10793,13 @@ export const codingProblems = [
             "Netflix",
             "NVIDIA",
             "Oracle",
-            "Airbnb",
             "Zoho",
             "Ibm",
             "TCS",
             "Infosys",
             "Accenture",
             "Capgemini",
-            "Visa",
-            "Yahoo"
+            "Visa"
         ],
         "tags": [
             "Array",
@@ -11134,7 +10906,6 @@ export const codingProblems = [
             "Apple",
             "Netflix",
             "Adobe",
-            "Airbnb",
             "Flipkart",
             "Zoho",
             "TCS",
@@ -11183,8 +10954,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Netflix",
-            "Airbnb"
+            "Netflix"
         ],
         "tags": [
             "Array",
@@ -11236,14 +11006,11 @@ export const codingProblems = [
             "Salesforce",
             "NVIDIA",
             "Oracle",
-            "Airbnb",
             "PayPal",
             "Flipkart",
             "Zomato",
             "Phonepe",
-            "eBay",
             "SAP",
-            "Bookingcom",
             "Oppo"
         ],
         "tags": [
@@ -11391,12 +11158,8 @@ export const codingProblems = [
             "Salesforce",
             "Oracle",
             "Walmart Labs",
-            "Snowflake",
             "Palo Alto Networks",
-            "Doordash",
-            "Snapchat",
             "Infosys",
-            "Boeing",
             "Ericsson"
         ],
         "tags": [
@@ -11547,12 +11310,8 @@ export const codingProblems = [
             "Adobe",
             "Oracle",
             "De Shaw",
-            "Airbnb",
             "Walmart Labs",
-            "Snowflake",
             "Palo Alto Networks",
-            "Doordash",
-            "Snapchat",
             "Expedia",
             "Zoho"
         ],
@@ -11752,7 +11511,6 @@ export const codingProblems = [
             "Meta",
             "Goldman Sachs",
             "NVIDIA",
-            "Snapchat",
             "TCS",
             "Infosys",
             "Qualcomm"
@@ -11888,7 +11646,6 @@ export const codingProblems = [
             "NVIDIA",
             "Oracle",
             "Morgan Stanley",
-            "eBay",
             "SAP",
             "Intel",
             "Amd",
@@ -12003,7 +11760,6 @@ export const codingProblems = [
             "Intuit",
             "SAP",
             "Intel",
-            "Lucid",
             "Mongodb"
         ],
         "tags": [
@@ -12118,8 +11874,6 @@ export const codingProblems = [
             "PayPal",
             "Walmart Labs",
             "Flipkart",
-            "Snapchat",
-            "eBay",
             "Intel",
             "Zoho",
             "Ibm",
@@ -12128,7 +11882,6 @@ export const codingProblems = [
             "Accenture",
             "Autodesk",
             "Freshworks",
-            "Lyft",
             "Servicenow",
             "Visa",
             "Wells Fargo"
@@ -12188,15 +11941,12 @@ export const codingProblems = [
             "Phonepe",
             "Nutanix",
             "Palo Alto Networks",
-            "Doordash",
             "Expedia",
-            "Agoda",
             "Zoho",
             "Ibm",
             "TCS",
             "Autodesk",
             "Blinkit",
-            "Bookingcom",
             "Juspay",
             "Mongodb",
             "Servicenow",
@@ -12255,8 +12005,7 @@ export const codingProblems = [
             "Goldman Sachs",
             "Oracle",
             "PayPal",
-            "Zomato",
-            "Tripadvisor"
+            "Zomato"
         ],
         "tags": [
             "Array",
@@ -12717,7 +12466,6 @@ export const codingProblems = [
             "Oracle",
             "Cisco",
             "Morgan Stanley",
-            "Snowflake",
             "Zoho",
             "TCS",
             "Delhivery",
@@ -12942,8 +12690,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Meta",
-            "LinkedIn",
-            "Pinterest"
+            "LinkedIn"
         ],
         "tags": [
             "Math",
@@ -13019,8 +12766,7 @@ export const codingProblems = [
             "Lti",
             "Netapp",
             "Qualcomm",
-            "Servicenow",
-            "Verizon"
+            "Servicenow"
         ],
         "tags": [
             "Array",
@@ -13059,8 +12805,7 @@ export const codingProblems = [
         "description": "<p>Design an iterator that supports the <code>peek</code> operation on an existing iterator in addition to the <code>hasNext</code> and the <code>next</code> operations.</p>\n\n<p>Implement the <code>PeekingIterator</code> class:</p>\n\n<ul>\n\t<li><code>PeekingIterator(Iterator&lt;int&gt; nums)</code> Initializes the object with the given integer iterator <code>iterator</code>.</li>\n\t<li><code>int next()</code> Returns the next element in the array and moves the pointer to the next element.</li>\n\t<li><code>boolean hasNext()</code> Returns <code>true</code> if there are still elements in the array.</li>\n\t<li><code>int peek()</code> Returns the next element in the array <strong>without</strong> moving the pointer.</li>\n</ul>\n\n<p><strong>Note:</strong> Each language may have a different implementation of the constructor and <code>Iterator</code>, but they all support the <code>int next()</code> and <code>boolean hasNext()</code> functions.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<pre>\n<strong>Input</strong>\n[&quot;PeekingIterator&quot;, &quot;next&quot;, &quot;peek&quot;, &quot;next&quot;, &quot;next&quot;, &quot;hasNext&quot;]\n[[[1, 2, 3]], [], [], [], [], []]\n<strong>Output</strong>\n[null, 1, 2, 2, 3, false]\n\n<strong>Explanation</strong>\nPeekingIterator peekingIterator = new PeekingIterator([1, 2, 3]); // [<u><strong>1</strong></u>,2,3]\npeekingIterator.next();    // return 1, the pointer moves to the next element [1,<u><strong>2</strong></u>,3].\npeekingIterator.peek();    // return 2, the pointer does not move [1,<u><strong>2</strong></u>,3].\npeekingIterator.next();    // return 2, the pointer moves to the next element [1,2,<u><strong>3</strong></u>]\npeekingIterator.next();    // return 3, the pointer moves to the next element [1,2,3]\npeekingIterator.hasNext(); // return False\n</pre>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 1000</code></li>\n\t<li><code>1 &lt;= nums[i] &lt;= 1000</code></li>\n\t<li>All the calls to <code>next</code> and <code>peek</code> are valid.</li>\n\t<li>At most <code>1000</code> calls will be made to <code>next</code>, <code>hasNext</code>, and <code>peek</code>.</li>\n</ul>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #a855f7; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-rocket\" style=\"margin-right:6px;\"></i>Follow-up Challenge:</div> How would you extend your design to be generic and work with all types, not just integer?",
         "companies": [
             "Google",
-            "Apple",
-            "Yahoo"
+            "Apple"
         ],
         "tags": [
             "Array",
@@ -13165,8 +12910,7 @@ export const codingProblems = [
             "Meta",
             "Goldman Sachs",
             "Adobe",
-            "Salesforce",
-            "Snapchat"
+            "Salesforce"
         ],
         "tags": [
             "Array",
@@ -13311,14 +13055,10 @@ export const codingProblems = [
             "NVIDIA",
             "Oracle",
             "JPMorgan Chase",
-            "Spotify",
             "PayPal",
             "Walmart Labs",
             "Flipkart",
-            "Snowflake",
-            "Pinterest",
             "Intuit",
-            "eBay",
             "Meesho",
             "Splunk",
             "Sprinklr",
@@ -13374,11 +13114,8 @@ export const codingProblems = [
             "Flipkart",
             "Atlassian",
             "Nutanix",
-            "Doordash",
             "TCS",
-            "General Motors",
-            "Qualcomm",
-            "Yahoo"
+            "Qualcomm"
         ],
         "tags": [
             "String",
@@ -13479,7 +13216,6 @@ export const codingProblems = [
             "Atlassian",
             "Samsung",
             "Intuit",
-            "Agoda",
             "TCS",
             "Infosys",
             "Accenture",
@@ -13624,8 +13360,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Salesforce",
-            "Doordash"
+            "Salesforce"
         ],
         "tags": [
             "Array",
@@ -13851,7 +13586,6 @@ export const codingProblems = [
             "Cisco",
             "Paytm",
             "Phonepe",
-            "Snapchat",
             "Samsung",
             "TCS"
         ],
@@ -14200,13 +13934,10 @@ export const codingProblems = [
             "Salesforce",
             "Oracle",
             "Morgan Stanley",
-            "Airbnb",
             "PayPal",
             "Walmart Labs",
             "Phonepe",
-            "Pinterest",
             "Intuit",
-            "Agoda",
             "SAP",
             "Zoho",
             "Ibm",
@@ -14455,8 +14186,7 @@ export const codingProblems = [
             "Adobe",
             "Salesforce",
             "Phonepe",
-            "Nutanix",
-            "Doordash"
+            "Nutanix"
         ],
         "tags": [
             "Array",
@@ -14613,9 +14343,6 @@ export const codingProblems = [
             "Flipkart",
             "Phonepe",
             "Palo Alto Networks",
-            "Pinterest",
-            "eBay",
-            "Bookingcom",
             "Visa"
         ],
         "tags": [
@@ -14754,7 +14481,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Goldman Sachs",
-            "Airbnb",
             "Expedia"
         ],
         "tags": [
@@ -14902,9 +14628,7 @@ export const codingProblems = [
             "Adobe",
             "LinkedIn",
             "De Shaw",
-            "Airbnb",
-            "Walmart Labs",
-            "Yahoo"
+            "Walmart Labs"
         ],
         "tags": [
             "Stack",
@@ -15148,12 +14872,8 @@ export const codingProblems = [
             "PayPal",
             "Walmart Labs",
             "Atlassian",
-            "Snowflake",
             "Nutanix",
-            "Snapchat",
-            "Pinterest",
             "Intuit",
-            "eBay",
             "Amd",
             "Zoho",
             "TCS",
@@ -15162,8 +14882,7 @@ export const codingProblems = [
             "Servicenow",
             "Siemens",
             "Twilio",
-            "Visa",
-            "Yahoo"
+            "Visa"
         ],
         "tags": [
             "Array",
@@ -15546,8 +15265,7 @@ export const codingProblems = [
             "Microsoft",
             "Apple",
             "Uber",
-            "Oracle",
-            "Lyft"
+            "Oracle"
         ],
         "tags": [
             "Math",
@@ -15947,8 +15665,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "Snapchat"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -16051,11 +15768,8 @@ export const codingProblems = [
             "Oracle",
             "Cisco",
             "De Shaw",
-            "Snowflake",
             "Palo Alto Networks",
-            "Doordash",
             "Intuit",
-            "Agoda",
             "Zeta"
         ],
         "tags": [
@@ -16184,11 +15898,9 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Apple",
-            "Spotify",
             "SAP",
             "TCS",
-            "Disney",
-            "Tripadvisor"
+            "Disney"
         ],
         "tags": [
             "Hash Table",
@@ -16275,8 +15987,7 @@ export const codingProblems = [
         "description": "<p>Given a string s represents the serialization of a nested list, implement a parser to deserialize it and return <em>the deserialized</em> <code>NestedInteger</code>.</p>\n\n<p>Each element is either an integer or a list whose elements may also be integers or other lists.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;324&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">324</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> You should return a NestedInteger object which contains a single integer 324.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;[123,[456,[789]]]&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[123,[456,[789]]]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Return a NestedInteger object containing a nested list with 2 elements:</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= s.length &lt;= 5 * 10<sup>4</sup></code></li>\n\t<li><code>s</code> consists of digits, square brackets <code>&quot;[]&quot;</code>, negative sign <code>&#39;-&#39;</code>, and commas <code>&#39;,&#39;</code>.</li>\n\t<li><code>s</code> is the serialization of valid <code>NestedInteger</code>.</li>\n\t<li>All the values in the input are in the range <code>[-10<sup>6</sup>, 10<sup>6</sup>]</code>.</li>\n</ul>",
         "companies": [
             "Amazon",
-            "Meta",
-            "Airbnb"
+            "Meta"
         ],
         "tags": [
             "String",
@@ -16613,7 +16324,6 @@ export const codingProblems = [
             "Meta",
             "Goldman Sachs",
             "Adobe",
-            "Pinterest",
             "Zoho",
             "Infosys",
             "Qualcomm"
@@ -16658,8 +16368,7 @@ export const codingProblems = [
         "description": "<p>Given an integer array <code>data</code> representing the data, return whether it is a valid <strong>UTF-8</strong> encoding (i.e. it translates to a sequence of valid UTF-8 encoded characters).</p>\n\n<p>A character in <strong>UTF8</strong> can be from <strong>1 to 4 bytes</strong> long, subjected to the following rules:</p>\n\n<ol>\n\t<li>For a <strong>1-byte</strong> character, the first bit is a <code>0</code>, followed by its Unicode code.</li>\n\t<li>For an <strong>n-bytes</strong> character, the first <code>n</code> bits are all one&#39;s, the <code>n + 1</code> bit is <code>0</code>, followed by <code>n - 1</code> bytes with the most significant <code>2</code> bits being <code>10</code>.</li>\n</ol>\n\n<p>This is how the UTF-8 encoding would work:</p>\n\n<pre>\n     Number of Bytes   |        UTF-8 Octet Sequence\n                       |              (binary)\n   --------------------+-----------------------------------------\n            1          |   0xxxxxxx\n            2          |   110xxxxx 10xxxxxx\n            3          |   1110xxxx 10xxxxxx 10xxxxxx\n            4          |   11110xxx 10xxxxxx 10xxxxxx 10xxxxxx\n</pre>\n\n<p><code>x</code> denotes a bit in the binary form of a byte that may be either <code>0</code> or <code>1</code>.</p>\n\n<p><strong>Note: </strong>The input is an array of integers. Only the <strong>least significant 8 bits</strong> of each integer is used to store the data. This means each integer represents only 1 byte of data.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">data = [197,130,1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">true</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> data represents the octet sequence: 11000101 10000010 00000001.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">data = [235,140,4]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">false</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> data represented the octet sequence: 11101011 10001100 00000100.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= data.length &lt;= 2 * 10<sup>4</sup></code></li>\n\t<li><code>0 &lt;= data[i] &lt;= 255</code></li>\n</ul>",
         "companies": [
             "Google",
-            "Meta",
-            "Snapchat"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -16712,13 +16421,10 @@ export const codingProblems = [
             "Phonepe",
             "Nutanix",
             "Palo Alto Networks",
-            "eBay",
-            "Agoda",
             "Zoho",
             "TCS",
             "Ola",
-            "Razorpay",
-            "Yahoo"
+            "Razorpay"
         ],
         "tags": [
             "String",
@@ -16953,9 +16659,7 @@ export const codingProblems = [
             "Stripe",
             "Flipkart",
             "Phonepe",
-            "Snapchat",
-            "Urban Company",
-            "Yahoo"
+            "Urban Company"
         ],
         "tags": [
             "Array",
@@ -17011,7 +16715,6 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Airbnb",
             "Accenture"
         ],
         "tags": [
@@ -17098,8 +16801,6 @@ export const codingProblems = [
             "Oracle",
             "Walmart Labs",
             "Phonepe",
-            "Snowflake",
-            "Snapchat",
             "Zoho",
             "Accenture",
             "Deloitte",
@@ -17154,7 +16855,6 @@ export const codingProblems = [
             "Microsoft",
             "Oracle",
             "Phonepe",
-            "Snapchat",
             "Sprinklr"
         ],
         "tags": [
@@ -17434,7 +17134,6 @@ export const codingProblems = [
             "Flipkart",
             "Phonepe",
             "Nutanix",
-            "Pinterest",
             "Samsung",
             "Infosys",
             "Deloitte",
@@ -17492,7 +17191,6 @@ export const codingProblems = [
             "Cisco",
             "JPMorgan Chase",
             "PayPal",
-            "Agoda",
             "Ibm",
             "TCS",
             "Mastercard"
@@ -17629,7 +17327,6 @@ export const codingProblems = [
             "Meta",
             "Uber",
             "Oracle",
-            "Airbnb",
             "Visa"
         ],
         "tags": [
@@ -17678,7 +17375,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "Salesforce",
             "Flipkart",
-            "eBay",
             "Zoho",
             "TCS",
             "Dream11",
@@ -18012,8 +17708,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Uber",
-            "Snowflake"
+            "Uber"
         ],
         "tags": [
             "Array",
@@ -18146,7 +17841,6 @@ export const codingProblems = [
             "Apple",
             "Uber",
             "LinkedIn",
-            "Airbnb",
             "Atlassian",
             "Optum"
         ],
@@ -18280,7 +17974,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "Oracle",
             "PayPal",
-            "Snowflake",
             "Zoho",
             "Ibm",
             "TCS",
@@ -18433,7 +18126,6 @@ export const codingProblems = [
             "Apple",
             "Uber",
             "Walmart Labs",
-            "Snowflake",
             "Databricks",
             "Accenture",
             "Splunk"
@@ -18520,8 +18212,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "Godaddy"
+            "Meta"
         ],
         "tags": [
             "Math",
@@ -18621,8 +18312,6 @@ export const codingProblems = [
             "Oracle",
             "Paytm",
             "Palo Alto Networks",
-            "Snapchat",
-            "Pinterest",
             "Expedia",
             "Zoho",
             "Ibm",
@@ -18630,8 +18319,6 @@ export const codingProblems = [
             "Cognizant",
             "Accenture",
             "Crowdstrike",
-            "Godaddy",
-            "Lyft",
             "Mongodb",
             "Servicenow"
         ],
@@ -18681,8 +18368,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "NVIDIA",
-            "Oracle",
-            "Pinterest"
+            "Oracle"
         ],
         "tags": [
             "Linked List",
@@ -18971,7 +18657,6 @@ export const codingProblems = [
             "Ibm",
             "Wipro",
             "Accenture",
-            "Target",
             "Visa"
         ],
         "tags": [
@@ -19072,8 +18757,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Ibm",
-            "Indeed"
+            "Ibm"
         ],
         "tags": [
             "Array",
@@ -19214,7 +18898,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Goldman Sachs",
-            "Doordash",
             "Sprinklr"
         ],
         "tags": [
@@ -19353,9 +19036,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "eBay",
             "TCS",
-            "Grab",
             "Myntra"
         ],
         "tags": [
@@ -19410,8 +19091,6 @@ export const codingProblems = [
             "Walmart Labs",
             "Zomato",
             "Nutanix",
-            "Doordash",
-            "Snapchat",
             "Expedia",
             "Servicenow",
             "Visa",
@@ -19816,8 +19495,7 @@ export const codingProblems = [
         "difficulty": "Hard",
         "description": "<p>Given an array of strings <code>words</code> (<strong>without duplicates</strong>), return <em>all the <strong>concatenated words</strong> in the given list of</em> <code>words</code>.</p>\n\n<p>A <strong>concatenated word</strong> is defined as a string that is comprised entirely of at least two shorter words (not necessarily distinct)&nbsp;in the given array.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">words = [&quot;cat&quot;,&quot;cats&quot;,&quot;catsdogcats&quot;,&quot;dog&quot;,&quot;dogcatsdog&quot;,&quot;hippopotamuses&quot;,&quot;rat&quot;,&quot;ratcatdogcat&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[&quot;catsdogcats&quot;,&quot;dogcatsdog&quot;,&quot;ratcatdogcat&quot;]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> &quot;catsdogcats&quot; can be concatenated by &quot;cats&quot;, &quot;dog&quot; and &quot;cats&quot;;</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">words = [&quot;cat&quot;,&quot;dog&quot;,&quot;catdog&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[&quot;catdog&quot;]</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= words.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>1 &lt;= words[i].length &lt;= 30</code></li>\n\t<li><code>words[i]</code> consists of only lowercase English letters.</li>\n\t<li>All the strings of <code>words</code> are <strong>unique</strong>.</li>\n\t<li><code>1 &lt;= sum(words[i].length) &lt;= 10<sup>5</sup></code></li>\n</ul>",
         "companies": [
-            "Amazon",
-            "eBay"
+            "Amazon"
         ],
         "tags": [
             "Array",
@@ -19867,8 +19545,7 @@ export const codingProblems = [
             "Google",
             "Meta",
             "Uber",
-            "Phonepe",
-            "eBay"
+            "Phonepe"
         ],
         "tags": [
             "Array",
@@ -20127,9 +19804,7 @@ export const codingProblems = [
         "category": "String Algorithms",
         "difficulty": "Hard",
         "description": "<p>Given an integer n, return <em>the <strong>largest palindromic integer</strong> that can be represented as the product of two <code>n</code>-digits integers</em>. Since the answer can be very large, return it <strong>modulo</strong> <code>1337</code>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">987</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> 99 x 91 = 9009, 9009 % 1337 = 987</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 1</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">9</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 8</code></li>\n</ul>",
-        "companies": [
-            "Yahoo"
-        ],
+        "companies": [],
         "tags": [
             "Math",
             "Enumeration"
@@ -20172,9 +19847,6 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "Salesforce",
-            "Spotify",
-            "Doordash",
-            "Snapchat",
             "Datadog"
         ],
         "tags": [
@@ -20487,8 +20159,7 @@ export const codingProblems = [
         "description": "<p>Given an integer array <code>nums</code>, return <em>all the different possible non-decreasing subsequences of the given array with at least two elements</em>. You may return the answer in <strong>any order</strong>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [4,6,7,7]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[4,6],[4,6,7],[4,6,7,7],[4,7],[4,7,7],[6,7],[6,7,7],[7,7]]</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [4,4,3,2,1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[4,4]]</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 15</code></li>\n\t<li><code>-100 &lt;= nums[i] &lt;= 100</code></li>\n</ul>",
         "companies": [
             "Amazon",
-            "Google",
-            "Yahoo"
+            "Google"
         ],
         "tags": [
             "Array",
@@ -20573,7 +20244,6 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "Intuit",
-            "eBay",
             "Deloitte"
         ],
         "tags": [
@@ -20622,7 +20292,6 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Pinterest",
             "Zoho",
             "Myntra",
             "Servicenow"
@@ -20720,7 +20389,6 @@ export const codingProblems = [
             "Morgan Stanley",
             "Flipkart",
             "Swiggy",
-            "Agoda",
             "TCS",
             "Accenture",
             "Barclays"
@@ -21223,7 +20891,6 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "NVIDIA",
-            "Spotify",
             "Intel",
             "TCS",
             "Infosys",
@@ -21917,8 +21584,6 @@ export const codingProblems = [
             "Adobe",
             "LinkedIn",
             "PayPal",
-            "Snowflake",
-            "Snapchat",
             "Coinbase",
             "Sony"
         ],
@@ -22114,8 +21779,7 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "Uber",
-            "Salesforce",
-            "Shopify"
+            "Salesforce"
         ],
         "tags": [
             "Hash Table",
@@ -22293,7 +21957,6 @@ export const codingProblems = [
             "JPMorgan Chase",
             "Flipkart",
             "Zomato",
-            "Snowflake",
             "Zoho",
             "TCS",
             "Blinkit",
@@ -22391,7 +22054,6 @@ export const codingProblems = [
             "LinkedIn",
             "Flipkart",
             "Phonepe",
-            "Doordash",
             "Zoho"
         ],
         "tags": [
@@ -22448,7 +22110,6 @@ export const codingProblems = [
             "Flipkart",
             "Nutanix",
             "Palo Alto Networks",
-            "Doordash",
             "TCS",
             "Visa"
         ],
@@ -22547,8 +22208,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Uber",
-            "Adobe",
-            "Pinterest"
+            "Adobe"
         ],
         "tags": [
             "Depth-First Search",
@@ -22767,8 +22427,7 @@ export const codingProblems = [
             "Adobe",
             "Oracle",
             "Morgan Stanley",
-            "Walmart Labs",
-            "Doordash"
+            "Walmart Labs"
         ],
         "tags": [
             "Math",
@@ -22950,7 +22609,6 @@ export const codingProblems = [
             "Flipkart",
             "Swiggy",
             "Palo Alto Networks",
-            "Agoda",
             "Amd",
             "Zoho",
             "Ibm",
@@ -22960,12 +22618,10 @@ export const codingProblems = [
             "Accenture",
             "Capgemini",
             "Deloitte",
-            "Grab",
             "Kpmg",
             "Servicenow",
             "Sprinklr",
-            "Visa",
-            "Yahoo"
+            "Visa"
         ],
         "tags": [
             "Array",
@@ -23052,8 +22708,7 @@ export const codingProblems = [
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Use recursion (DFS) to explore paths deeply, or a queue (BFS) to process nodes level by level.</div><p>Given the <code>root</code> of a binary tree, return <em>the sum of every tree node&#39;s <strong>tilt</strong>.</em></p>\n\n<p>The <strong>tilt</strong> of a tree node is the <strong>absolute difference</strong> between the sum of all left subtree node <strong>values</strong> and all right subtree node <strong>values</strong>. If a node does not have a left child, then the sum of the left subtree node <strong>values</strong> is treated as <code>0</code>. The rule is similar if the node does not have a right child.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2020/10/20/tilt1.jpg\" style=\"width: 712px; height: 182px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">root = [1,2,3]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Tilt of node 2 : |0-0| = 0 (no children)</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2020/10/20/tilt2.jpg\" style=\"width: 800px; height: 203px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">root = [4,2,9,3,5,null,7]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">15</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Tilt of node 3 : |0-0| = 0 (no children)</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li>The number of nodes in the tree is in the range <code>[0, 10<sup>4</sup>]</code>.</li>\n\t<li><code>-1000 &lt;= Node.val &lt;= 1000</code></li>\n</ul>",
         "companies": [
             "Amazon",
-            "Meta",
-            "Indeed"
+            "Meta"
         ],
         "tags": [
             "Tree",
@@ -23282,8 +22937,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "eBay"
+            "Meta"
         ],
         "tags": [
             "Tree",
@@ -23412,7 +23066,6 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "eBay",
             "Deloitte"
         ],
         "tags": [
@@ -23949,7 +23602,6 @@ export const codingProblems = [
             "LinkedIn",
             "Oracle",
             "Cisco",
-            "Airbnb",
             "Atlassian",
             "Nutanix"
         ],
@@ -24185,7 +23837,6 @@ export const codingProblems = [
             "LinkedIn",
             "NVIDIA",
             "Oracle",
-            "Snowflake",
             "Nutanix",
             "TCS",
             "Zeta"
@@ -24244,7 +23895,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "NVIDIA",
             "Oracle",
-            "Snowflake",
             "Cloudflare",
             "Coinbase",
             "Datadog",
@@ -24333,8 +23983,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Microsoft",
-            "Yahoo"
+            "Microsoft"
         ],
         "tags": [
             "Array",
@@ -24519,8 +24168,7 @@ export const codingProblems = [
             "Meta",
             "LinkedIn",
             "Flipkart",
-            "Phonepe",
-            "Lyft"
+            "Phonepe"
         ],
         "tags": [
             "Array",
@@ -24711,8 +24359,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Adobe",
-            "Airbnb"
+            "Adobe"
         ],
         "tags": [
             "Array",
@@ -24854,8 +24501,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Meta",
-            "Goldman Sachs",
-            "Snowflake"
+            "Goldman Sachs"
         ],
         "tags": [
             "Array",
@@ -25135,8 +24781,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Meta",
-            "American Airlines"
+            "Meta"
         ],
         "tags": [
             "String",
@@ -25465,7 +25110,6 @@ export const codingProblems = [
             "NVIDIA",
             "Flipkart",
             "Atlassian",
-            "Doordash",
             "Infosys"
         ],
         "tags": [
@@ -26314,7 +25958,6 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "Uber",
-            "eBay",
             "Ibm",
             "Fortinet",
             "Visa"
@@ -26542,7 +26185,6 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Meta",
-            "Snowflake",
             "Sprinklr",
             "Zepto"
         ],
@@ -26630,8 +26272,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "General Motors"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -26783,9 +26424,7 @@ export const codingProblems = [
             "Oracle",
             "PayPal",
             "Palo Alto Networks",
-            "eBay",
-            "TCS",
-            "Zynga"
+            "TCS"
         ],
         "tags": [
             "Array",
@@ -26834,8 +26473,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Microsoft",
-            "Yahoo"
+            "Microsoft"
         ],
         "tags": [
             "Bit Manipulation"
@@ -26881,8 +26519,6 @@ export const codingProblems = [
             "Adobe",
             "LinkedIn",
             "Oracle",
-            "Snowflake",
-            "Doordash",
             "Intuit",
             "Expedia",
             "Zoho"
@@ -27356,7 +26992,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "LinkedIn",
             "Oracle",
-            "Snowflake",
             "Palo Alto Networks"
         ],
         "tags": [
@@ -27568,10 +27203,8 @@ export const codingProblems = [
             "Goldman Sachs",
             "Salesforce",
             "Oracle",
-            "Airbnb",
             "Walmart Labs",
             "Samsung",
-            "Agoda",
             "TCS",
             "Meesho"
         ],
@@ -27832,8 +27465,7 @@ export const codingProblems = [
         "description": "<p>Given an array of strings <code>words</code> representing an English Dictionary, return <em>the longest word in</em> <code>words</code> <em>that can be built one character at a time by other words in</em> <code>words</code>.</p>\n\n<p>If there is more than one possible answer, return the longest word with the smallest lexicographical order. If there is no answer, return the empty string.</p>\n\n<p>Note that the word should be built from left to right with each additional character being added to the end of a previous word.&nbsp;</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">words = [&quot;w&quot;,&quot;wo&quot;,&quot;wor&quot;,&quot;worl&quot;,&quot;world&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;world&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The word &quot;world&quot; can be built one character at a time by &quot;w&quot;, &quot;wo&quot;, &quot;wor&quot;, and &quot;worl&quot;.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">words = [&quot;a&quot;,&quot;banana&quot;,&quot;app&quot;,&quot;appl&quot;,&quot;ap&quot;,&quot;apply&quot;,&quot;apple&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;apple&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Both &quot;apply&quot; and &quot;apple&quot; can be built from other words in the dictionary. However, &quot;apple&quot; is lexicographically smaller than &quot;apply&quot;.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= words.length &lt;= 1000</code></li>\n\t<li><code>1 &lt;= words[i].length &lt;= 30</code></li>\n\t<li><code>words[i]</code> consists of lowercase English letters.</li>\n</ul>",
         "companies": [
             "Amazon",
-            "Google",
-            "Pinterest"
+            "Google"
         ],
         "tags": [
             "Array",
@@ -27882,10 +27514,7 @@ export const codingProblems = [
             "Meta",
             "Uber",
             "Goldman Sachs",
-            "LinkedIn",
-            "Airbnb",
-            "Pinterest",
-            "Grab"
+            "LinkedIn"
         ],
         "tags": [
             "Array",
@@ -27981,7 +27610,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "Salesforce",
             "Expedia",
-            "Agoda",
             "Ibm",
             "TCS",
             "Accenture",
@@ -28070,8 +27698,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Flipkart",
-            "Agoda"
+            "Flipkart"
         ],
         "tags": [
             "Hash Table",
@@ -28164,7 +27791,6 @@ export const codingProblems = [
             "Apple",
             "Uber",
             "Oracle",
-            "Snowflake",
             "Intuit"
         ],
         "tags": [
@@ -28390,7 +28016,6 @@ export const codingProblems = [
             "Walmart Labs",
             "Flipkart",
             "Phonepe",
-            "Doordash",
             "Zoho",
             "Ibm",
             "TCS",
@@ -28552,16 +28177,13 @@ export const codingProblems = [
             "Walmart Labs",
             "Swiggy",
             "Intuit",
-            "Agoda",
             "SAP",
             "Zoho",
             "TCS",
             "Infosys",
             "Accenture",
             "Browserstack",
-            "Grab",
             "Servicenow",
-            "Verizon",
             "Visa"
         ],
         "tags": [
@@ -29038,9 +28660,7 @@ export const codingProblems = [
             "Goldman Sachs",
             "LinkedIn",
             "Oracle",
-            "De Shaw",
-            "Snapchat",
-            "eBay"
+            "De Shaw"
         ],
         "tags": [
             "Array",
@@ -29175,8 +28795,7 @@ export const codingProblems = [
         "description": "<p>You are stacking blocks to form a pyramid. Each block has a color, which is represented by a single letter. Each row of blocks contains <strong>one less block</strong> than the row beneath it and is centered on top.</p>\n\n<p>To make the pyramid aesthetically pleasing, there are only specific <strong>triangular patterns</strong> that are allowed. A triangular pattern consists of a <strong>single block</strong> stacked on top of <strong>two blocks</strong>. The patterns are given&nbsp;as a list of&nbsp;three-letter strings <code>allowed</code>, where the first two characters of a pattern represent the left and right bottom blocks respectively, and the third character is the top block.</p>\n\n<ul>\n\t<li>For example, <code>&quot;ABC&quot;</code> represents a triangular pattern with a <code>&#39;C&#39;</code> block stacked on top of an <code>&#39;A&#39;</code> (left) and <code>&#39;B&#39;</code> (right) block. Note that this is different from <code>&quot;BAC&quot;</code> where <code>&#39;B&#39;</code> is on the left bottom and <code>&#39;A&#39;</code> is on the right bottom.</li>\n</ul>\n\n<p>You start with a bottom row of blocks <code>bottom</code>, given as a single string, that you <strong>must</strong> use as the base of the pyramid.</p>\n\n<p>Given <code>bottom</code> and <code>allowed</code>, return <code>true</code><em> if you can build the pyramid all the way to the top such that <strong>every triangular pattern</strong> in the pyramid is in </em><code>allowed</code><em>, or </em><code>false</code><em> otherwise</em>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/08/26/pyramid1-grid.jpg\" style=\"width: 600px; height: 232px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">bottom = &quot;BCD&quot;, allowed = [&quot;BCC&quot;,&quot;CDE&quot;,&quot;CEA&quot;,&quot;FFF&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">true</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The allowed triangular patterns are shown on the right.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/08/26/pyramid2-grid.jpg\" style=\"width: 600px; height: 359px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">bottom = &quot;AAAA&quot;, allowed = [&quot;AAB&quot;,&quot;AAC&quot;,&quot;BCD&quot;,&quot;BBE&quot;,&quot;DEF&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">false</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The allowed triangular patterns are shown on the right.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>2 &lt;= bottom.length &lt;= 6</code></li>\n\t<li><code>0 &lt;= allowed.length &lt;= 216</code></li>\n\t<li><code>allowed[i].length == 3</code></li>\n\t<li>The letters in all input strings are from the set <code>{&#39;A&#39;, &#39;B&#39;, &#39;C&#39;, &#39;D&#39;, &#39;E&#39;, &#39;F&#39;}</code>.</li>\n\t<li>All the values of <code>allowed</code> are <strong>unique</strong>.</li>\n</ul>",
         "companies": [
             "Amazon",
-            "Google",
-            "Airbnb"
+            "Google"
         ],
         "tags": [
             "Hash Table",
@@ -29540,9 +29159,7 @@ export const codingProblems = [
             "Salesforce",
             "Oracle",
             "De Shaw",
-            "Pinterest",
             "Expedia",
-            "Agoda",
             "Zoho",
             "Ibm",
             "Infosys"
@@ -29780,8 +29397,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Uber",
-            "NVIDIA",
-            "Airbnb"
+            "NVIDIA"
         ],
         "tags": [
             "Array",
@@ -29917,8 +29533,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Uber",
-            "Salesforce",
-            "Doordash"
+            "Salesforce"
         ],
         "tags": [
             "Array",
@@ -30021,8 +29636,6 @@ export const codingProblems = [
             "Salesforce",
             "JPMorgan Chase",
             "PayPal",
-            "Snapchat",
-            "Blackstone",
             "Cloudflare"
         ],
         "tags": [
@@ -30345,12 +29958,9 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "Uber",
-            "Airbnb",
             "Stripe",
             "Walmart Labs",
             "Flipkart",
-            "Snowflake",
-            "Snapchat",
             "Intuit",
             "Expedia",
             "Makemytrip"
@@ -31031,8 +30641,7 @@ export const codingProblems = [
         "description": "<p>You are given an <code>m x n</code> binary <code>grid</code>, where each <code>1</code> represents a brick and <code>0</code> represents an empty space. A brick is <strong>stable</strong> if:</p>\n\n<ul>\n\t<li>It is directly connected to the top of the grid, or</li>\n\t<li>At least one other brick in its four adjacent cells is <strong>stable</strong>.</li>\n</ul>\n\n<p>You are also given an array <code>hits</code>, which is a sequence of erasures we want to apply. Each time we want to erase the brick at the location <code>hits[i] = (row<sub>i</sub>, col<sub>i</sub>)</code>. The brick on that location&nbsp;(if it exists) will disappear. Some other bricks may no longer be stable because of that erasure and will <strong>fall</strong>. Once a brick falls, it is <strong>immediately</strong> erased from the <code>grid</code> (i.e., it does not land on other stable bricks).</p>\n\n<p>Return <em>an array </em><code>result</code><em>, where each </em><code>result[i]</code><em> is the number of bricks that will <strong>fall</strong> after the </em><code>i<sup>th</sup></code><em> erasure is applied.</em></p>\n\n<p><strong>Note</strong> that an erasure may refer to a location with no brick, and if it does, no bricks drop.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">grid = [[1,0,0,0],[1,1,1,0]], hits = [[1,0]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[2]</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">grid = [[1,0,0,0],[1,1,0,0]], hits = [[1,1],[1,0]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[0,0]</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>m == grid.length</code></li>\n\t<li><code>n == grid[i].length</code></li>\n\t<li><code>1 &lt;= m, n &lt;= 200</code></li>\n\t<li><code>grid[i][j]</code> is <code>0</code> or <code>1</code>.</li>\n\t<li><code>1 &lt;= hits.length &lt;= 4 * 10<sup>4</sup></code></li>\n\t<li><code>hits[i].length == 2</code></li>\n\t<li><code>0 &lt;= x<sub>i&nbsp;</sub>&lt;= m - 1</code></li>\n\t<li><code>0 &lt;=&nbsp;y<sub>i</sub> &lt;= n - 1</code></li>\n\t<li>All <code>(x<sub>i</sub>, y<sub>i</sub>)</code> are unique.</li>\n</ul>",
         "companies": [
             "Google",
-            "Phonepe",
-            "Snapchat"
+            "Phonepe"
         ],
         "tags": [
             "Array",
@@ -31563,8 +31172,6 @@ export const codingProblems = [
             "Oracle",
             "Walmart Labs",
             "Phonepe",
-            "Snapchat",
-            "Pinterest",
             "Info Edge"
         ],
         "tags": [
@@ -32048,8 +31655,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Meta",
-            "Doordash"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -32099,11 +31705,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Uber",
-            "LinkedIn",
-            "Airbnb",
-            "Snowflake",
-            "Doordash",
-            "Snapchat"
+            "LinkedIn"
         ],
         "tags": [
             "Array",
@@ -32200,7 +31802,6 @@ export const codingProblems = [
             "Microsoft",
             "Oracle",
             "De Shaw",
-            "Airbnb",
             "Zoho"
         ],
         "tags": [
@@ -32656,8 +32257,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Meta",
-            "Apple",
-            "Doordash"
+            "Apple"
         ],
         "tags": [
             "Array",
@@ -32754,7 +32354,6 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "Oracle",
-            "Snowflake",
             "Infosys"
         ],
         "tags": [
@@ -32847,8 +32446,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Apple",
-            "General Motors"
+            "Apple"
         ],
         "tags": [
             "Array",
@@ -32901,7 +32499,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "Salesforce",
             "Oracle",
-            "Agoda",
             "Ibm",
             "Wells Fargo"
         ],
@@ -33132,7 +32729,6 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Apple",
-            "Snowflake",
             "Samsung"
         ],
         "tags": [
@@ -33599,7 +33195,6 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Meta",
-            "Doordash",
             "Zoho"
         ],
         "tags": [
@@ -33840,7 +33435,6 @@ export const codingProblems = [
             "Google",
             "Uber",
             "Adobe",
-            "Airbnb",
             "Phonepe"
         ],
         "tags": [
@@ -34032,8 +33626,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Microsoft",
-            "eBay"
+            "Microsoft"
         ],
         "tags": [
             "Bit Manipulation"
@@ -34212,8 +33805,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "Snowflake"
+            "Meta"
         ],
         "tags": [
             "Tree",
@@ -34300,8 +33892,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Apple",
-            "Phonepe",
-            "Shopify"
+            "Phonepe"
         ],
         "tags": [
             "Array",
@@ -34368,10 +33959,7 @@ export const codingProblems = [
             "Phonepe",
             "Atlassian",
             "Palo Alto Networks",
-            "Doordash",
-            "Snapchat",
             "Expedia",
-            "Agoda",
             "Zoho",
             "Ibm",
             "TCS",
@@ -34661,7 +34249,6 @@ export const codingProblems = [
             "Meta",
             "Flipkart",
             "Atlassian",
-            "Snowflake",
             "Ibm"
         ],
         "tags": [
@@ -34889,8 +34476,6 @@ export const codingProblems = [
             "Meta",
             "Uber",
             "LinkedIn",
-            "Snowflake",
-            "Snapchat",
             "Samsung",
             "Meesho"
         ],
@@ -35738,7 +35323,6 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "eBay",
             "TCS"
         ],
         "tags": [
@@ -36288,8 +35872,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Microsoft",
-            "Snowflake"
+            "Microsoft"
         ],
         "tags": [
             "Two Pointers",
@@ -36613,7 +36196,6 @@ export const codingProblems = [
             "Microsoft",
             "Uber",
             "Salesforce",
-            "Doordash",
             "Bny Mellon"
         ],
         "tags": [
@@ -37080,8 +36662,7 @@ export const codingProblems = [
             "Uber",
             "Goldman Sachs",
             "Salesforce",
-            "Flipkart",
-            "Snowflake"
+            "Flipkart"
         ],
         "tags": [
             "Array",
@@ -37306,8 +36887,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Flipkart",
-            "Snapchat"
+            "Flipkart"
         ],
         "tags": [
             "Array",
@@ -37664,9 +37244,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Phonepe",
-            "Snowflake",
-            "Snapchat"
+            "Phonepe"
         ],
         "tags": [
             "Hash Table",
@@ -38172,8 +37750,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "Lyft"
+            "Meta"
         ],
         "tags": [
             "Tree",
@@ -38449,9 +38026,7 @@ export const codingProblems = [
         "category": "Dynamic Programming",
         "difficulty": "Hard",
         "description": "<p>Given a single positive integer <code>x</code>, we will write an expression of the form <code>x (op1) x (op2) x (op3) x ...</code> where each operator <code>op1</code>, <code>op2</code>, etc. is either addition, subtraction, multiplication, or division (<code>+</code>, <code>-</code>, <code>*</code>, or <code>/)</code>. For example, with <code>x = 3</code>, we might write <code>3 * 3 / 3 + 3 - 3</code> which is a value of <font face=\"monospace\">3</font>.</p>\n\n<p>When writing such an expression, we adhere to the following conventions:</p>\n\n<ul>\n\t<li>The division operator (<code>/</code>) returns rational numbers.</li>\n\t<li>There are no parentheses placed anywhere.</li>\n\t<li>We use the usual order of operations: multiplication and division happen before addition and subtraction.</li>\n\t<li>It is not allowed to use the unary negation operator (<code>-</code>). For example, &quot;<code>x - x</code>&quot; is a valid expression as it only uses subtraction, but &quot;<code>-x + x</code>&quot; is not because it uses negation.</li>\n</ul>\n\n<p>We would like to write an expression with the least number of operators such that the expression equals the given <code>target</code>. Return the least number of operators used.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">x = 3, target = 19</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">5</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> 3 * 3 + 3 * 3 + 3 / 3.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">x = 5, target = 501</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">8</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> 5 * 5 * 5 * 5 - 5 * 5 * 5 + 5 / 5.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">x = 100, target = 100000000</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">3</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> 100 * 100 * 100 * 100.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>2 &lt;= x &lt;= 100</code></li>\n\t<li><code>1 &lt;= target &lt;= 2 * 10<sup>8</sup></code></li>\n</ul>",
-        "companies": [
-            "Snapchat"
-        ],
+        "companies": [],
         "tags": [
             "Math",
             "Dynamic Programming",
@@ -38628,7 +38203,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "De Shaw",
             "Nutanix",
-            "eBay",
             "Zeta"
         ],
         "tags": [
@@ -38852,8 +38426,7 @@ export const codingProblems = [
             "Salesforce",
             "LinkedIn",
             "Oracle",
-            "Swiggy",
-            "Snapchat"
+            "Swiggy"
         ],
         "tags": [
             "Array",
@@ -39042,7 +38615,6 @@ export const codingProblems = [
             "Meta",
             "Uber",
             "Adobe",
-            "Agoda",
             "TCS",
             "Infosys",
             "Accenture",
@@ -39245,13 +38817,9 @@ export const codingProblems = [
             "Uber",
             "Salesforce",
             "Oracle",
-            "Airbnb",
-            "Snowflake",
             "Databricks",
-            "eBay",
             "Coinbase",
             "Crowdstrike",
-            "Lyft",
             "Mongodb",
             "Vmware"
         ],
@@ -39339,7 +38907,6 @@ export const codingProblems = [
             "Meta",
             "Uber",
             "Adobe",
-            "Grab",
             "Zepto"
         ],
         "tags": [
@@ -39421,9 +38988,7 @@ export const codingProblems = [
         "category": "Arrays & Hashing",
         "difficulty": "Medium",
         "description": "<p>You are given an integer array <code>nums</code> and an array <code>queries</code> where <code>queries[i] = [val<sub>i</sub>, index<sub>i</sub>]</code>.</p>\n\n<p>For each query <code>i</code>, first, apply <code>nums[index<sub>i</sub>] = nums[index<sub>i</sub>] + val<sub>i</sub></code>, then print the sum of the even values of <code>nums</code>.</p>\n\n<p>Return <em>an integer array </em><code>answer</code><em> where </em><code>answer[i]</code><em> is the answer to the </em><code>i<sup>th</sup></code><em> query</em>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [1,2,3,4], queries = [[1,0],[-3,1],[-4,0],[2,3]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[8,6,2,4]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> At the beginning, the array is [1,2,3,4].</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [1], queries = [[4,0]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[0]</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code></li>\n\t<li><code>1 &lt;= queries.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>-10<sup>4</sup> &lt;= val<sub>i</sub> &lt;= 10<sup>4</sup></code></li>\n\t<li><code>0 &lt;= index<sub>i</sub> &lt; nums.length</code></li>\n</ul>",
-        "companies": [
-            "Indeed"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Simulation"
@@ -39469,8 +39034,7 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Apple",
-            "Uber",
-            "Doordash"
+            "Uber"
         ],
         "tags": [
             "Array",
@@ -39522,7 +39086,6 @@ export const codingProblems = [
             "Salesforce",
             "Oracle",
             "Walmart Labs",
-            "Doordash",
             "Samsung",
             "TCS"
         ],
@@ -39868,20 +39431,15 @@ export const codingProblems = [
             "Walmart Labs",
             "Flipkart",
             "Phonepe",
-            "Snowflake",
-            "Doordash",
             "Databricks",
-            "Pinterest",
             "Samsung",
             "Intuit",
-            "eBay",
             "Expedia",
             "Zoho",
             "Ibm",
             "TCS",
             "Infosys",
             "Dream11",
-            "Lyft",
             "Myntra",
             "Servicenow",
             "Visa",
@@ -40254,8 +39812,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "Tripadvisor"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -40661,7 +40218,6 @@ export const codingProblems = [
             "Walmart Labs",
             "Flipkart",
             "Expedia",
-            "Agoda",
             "Myntra",
             "Visa",
             "Zeta"
@@ -40920,9 +40476,7 @@ export const codingProblems = [
         "description": "<p>Given an integer <code>n</code>, return <em>a binary string representing its representation in base</em> <code>-2</code>.</p>\n\n<p><strong>Note</strong> that the returned string should not have leading zeros unless the string is <code>&quot;0&quot;</code>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;110&quot;</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 3</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;111&quot;</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 4</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;100&quot;</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>0 &lt;= n &lt;= 10<sup>9</sup></code></li>\n</ul>",
         "companies": [
             "Google",
-            "LinkedIn",
-            "Airbnb",
-            "Boeing"
+            "LinkedIn"
         ],
         "tags": [
             "Math"
@@ -41501,9 +41055,7 @@ export const codingProblems = [
         "category": "Greedy & Math",
         "difficulty": "Easy",
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Make the choice that looks best at the current step. Sorting the input first often simplifies greedy decisions.</div><p>You are given four integers <code>row</code>, <code>cols</code>, <code>rCenter</code>, and <code>cCenter</code>. There is a <code>rows x cols</code> matrix and you are on the cell with the coordinates <code>(rCenter, cCenter)</code>.</p>\n\n<p>Return <em>the coordinates of all cells in the matrix, sorted by their <strong>distance</strong> from </em><code>(rCenter, cCenter)</code><em> from the smallest distance to the largest distance</em>. You may return the answer in <strong>any order</strong> that satisfies this condition.</p>\n\n<p>The <strong>distance</strong> between two cells <code>(r<sub>1</sub>, c<sub>1</sub>)</code> and <code>(r<sub>2</sub>, c<sub>2</sub>)</code> is <code>|r<sub>1</sub> - r<sub>2</sub>| + |c<sub>1</sub> - c<sub>2</sub>|</code>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">rows = 1, cols = 2, rCenter = 0, cCenter = 0</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[0,0],[0,1]]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The distances from (0, 0) to other cells are: [0,1]</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">rows = 2, cols = 2, rCenter = 0, cCenter = 1</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[0,1],[0,0],[1,1],[1,0]]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The distances from (0, 1) to other cells are: [0,1,1,2]</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= rows, cols &lt;= 100</code></li>\n\t<li><code>0 &lt;= rCenter &lt; rows</code></li>\n\t<li><code>0 &lt;= cCenter &lt; cols</code></li>\n</ul>",
-        "companies": [
-            "Yahoo"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Math",
@@ -41678,8 +41230,7 @@ export const codingProblems = [
         "description": "<p>You are given an <code>m x n</code> integer matrix <code>grid</code>, and three integers <code>row</code>, <code>col</code>, and <code>color</code>. Each value in the grid represents the color of the grid square at that location.</p>\n\n<p>Two squares are called <strong>adjacent</strong> if they are next to each other in any of the 4 directions.</p>\n\n<p>Two squares belong to the same <strong>connected component</strong> if they have the same color and they are adjacent.</p>\n\n<p>The <strong>border of a connected component</strong> is all the squares in the connected component that are either adjacent to (at least) a square not in the component, or on the boundary of the grid (the first or last row or column).</p>\n\n<p>You should color the <strong>border</strong> of the <strong>connected component</strong> that contains the square <code>grid[row][col]</code> with <code>color</code>.</p>\n\n<p>Return <em>the final grid</em>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">grid = [[1,1],[1,2]], row = 0, col = 0, color = 3</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[3,3],[3,2]]</code></div></div><div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">grid = [[1,2,2],[2,3,2]], row = 0, col = 1, color = 3</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[1,3,3],[2,3,3]]</code></div></div><div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">grid = [[1,1,1],[1,1,1],[1,1,1]], row = 1, col = 1, color = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[2,2,2],[2,1,2],[2,2,2]]</code></div></div>\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>m == grid.length</code></li>\n\t<li><code>n == grid[i].length</code></li>\n\t<li><code>1 &lt;= m, n &lt;= 50</code></li>\n\t<li><code>1 &lt;= grid[i][j], color &lt;= 1000</code></li>\n\t<li><code>0 &lt;= row &lt; m</code></li>\n\t<li><code>0 &lt;= col &lt; n</code></li>\n</ul>",
         "companies": [
             "Google",
-            "Microsoft",
-            "Bookingcom"
+            "Microsoft"
         ],
         "tags": [
             "Array",
@@ -42002,7 +41553,6 @@ export const codingProblems = [
             "Apple",
             "Goldman Sachs",
             "LinkedIn",
-            "Airbnb",
             "Zscaler"
         ],
         "tags": [
@@ -42286,8 +41836,7 @@ export const codingProblems = [
             "LinkedIn",
             "De Shaw",
             "PayPal",
-            "Atlassian",
-            "Agoda"
+            "Atlassian"
         ],
         "tags": [
             "Array",
@@ -42688,9 +42237,7 @@ export const codingProblems = [
         "category": "Greedy & Math",
         "difficulty": "Medium",
         "description": "<p>Given two numbers <code>arr1</code> and <code>arr2</code> in base <strong>-2</strong>, return the result of adding them together.</p>\n\n<p>Each number is given in <em>array format</em>:&nbsp; as an array of 0s and 1s, from most significant bit to least significant bit.&nbsp; For example, <code>arr = [1,1,0,1]</code> represents the number <code>(-2)^3&nbsp;+ (-2)^2 + (-2)^0 = -3</code>.&nbsp; A number <code>arr</code> in <em>array, format</em> is also guaranteed to have no leading zeros: either&nbsp;<code>arr == [0]</code> or <code>arr[0] == 1</code>.</p>\n\n<p>Return the result of adding <code>arr1</code> and <code>arr2</code> in the same format: as an array of 0s and 1s with no leading zeros.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">arr1 = [1,1,1,1,1], arr2 = [1,0,1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[1,0,0,0,0]</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">arr1 = [0], arr2 = [0]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[0]</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">arr1 = [0], arr2 = [1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[1]</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= arr1.length,&nbsp;arr2.length &lt;= 1000</code></li>\n\t<li><code>arr1[i]</code>&nbsp;and <code>arr2[i]</code> are&nbsp;<code>0</code> or <code>1</code></li>\n\t<li><code>arr1</code> and <code>arr2</code> have no leading zeros</li>\n</ul>",
-        "companies": [
-            "Grab"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Math"
@@ -42735,8 +42282,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Meta",
-            "Snapchat"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -43057,10 +42603,7 @@ export const codingProblems = [
             "Apple",
             "Uber",
             "Goldman Sachs",
-            "Airbnb",
-            "Databricks",
-            "Snapchat",
-            "Yahoo"
+            "Databricks"
         ],
         "tags": [
             "Array",
@@ -43197,7 +42740,6 @@ export const codingProblems = [
             "Flipkart",
             "Paytm",
             "Infosys",
-            "Lyft",
             "Zepto"
         ],
         "tags": [
@@ -43540,8 +43082,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Goldman Sachs",
-            "Pinterest"
+            "Goldman Sachs"
         ],
         "tags": [
             "Array",
@@ -43585,8 +43126,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Meta",
-            "Pinterest"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -44192,7 +43732,6 @@ export const codingProblems = [
             "Cisco",
             "Morgan Stanley",
             "Walmart Labs",
-            "Doordash",
             "TCS",
             "Accenture",
             "Optum",
@@ -44328,10 +43867,8 @@ export const codingProblems = [
             "Apple",
             "Netflix",
             "Goldman Sachs",
-            "Snowflake",
             "Nutanix",
             "Databricks",
-            "Snapchat",
             "Mongodb"
         ],
         "tags": [
@@ -45283,8 +44820,7 @@ export const codingProblems = [
             "Amazon",
             "Adobe",
             "Oracle",
-            "Flipkart",
-            "Agoda"
+            "Flipkart"
         ],
         "tags": [
             "String",
@@ -45429,7 +44965,6 @@ export const codingProblems = [
             "JPMorgan Chase",
             "PayPal",
             "Walmart Labs",
-            "Agoda",
             "Ibm",
             "Cognizant"
         ],
@@ -45620,8 +45155,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "eBay"
+            "Meta"
         ],
         "tags": [
             "Linked List",
@@ -45755,7 +45289,6 @@ export const codingProblems = [
             "Morgan Stanley",
             "PayPal",
             "Walmart Labs",
-            "Agoda",
             "Disney"
         ],
         "tags": [
@@ -46261,8 +45794,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Uber",
-            "Snowflake"
+            "Uber"
         ],
         "tags": [
             "Array",
@@ -46358,13 +45890,9 @@ export const codingProblems = [
             "Uber",
             "Goldman Sachs",
             "Oracle",
-            "Airbnb",
             "Swiggy",
             "Phonepe",
-            "Snowflake",
             "Palo Alto Networks",
-            "Doordash",
-            "Pinterest",
             "Infosys",
             "Meesho"
         ],
@@ -46690,8 +46218,7 @@ export const codingProblems = [
             "Meta",
             "Apple",
             "Oracle",
-            "Walmart Labs",
-            "Snapchat"
+            "Walmart Labs"
         ],
         "tags": [
             "String",
@@ -46820,9 +46347,7 @@ export const codingProblems = [
         "category": "Greedy & Math",
         "difficulty": "Medium",
         "description": "<p>Given the following details of a matrix with <code>n</code> columns and <code>2</code> rows :</p>\n\n<ul>\n\t<li>The matrix is a binary matrix, which means each element in the matrix can be <code>0</code> or <code>1</code>.</li>\n\t<li>The sum of elements of the 0-th(upper) row is given as <code>upper</code>.</li>\n\t<li>The sum of elements of the 1-st(lower) row is given as <code>lower</code>.</li>\n\t<li>The sum of elements in the i-th column(0-indexed) is <code>colsum[i]</code>, where <code>colsum</code> is given as an integer array with length <code>n</code>.</li>\n</ul>\n\n<p>Your task is to reconstruct the matrix with <code>upper</code>, <code>lower</code> and <code>colsum</code>.</p>\n\n<p>Return it as a 2-D integer array.</p>\n\n<p>If there are more than one valid solution, any of them will be accepted.</p>\n\n<p>If no valid solution exists, return an empty 2-D array.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">upper = 2, lower = 1, colsum = [1,1,1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[1,1,0],[0,0,1]]</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">upper = 2, lower = 3, colsum = [2,2,1,1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[]</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">upper = 5, lower = 5, colsum = [2,1,2,0,1,0,1,2,0,1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[1,1,1,0,1,0,0,1,0,0],[1,0,1,0,0,0,1,1,0,1]]</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= colsum.length &lt;= 10^5</code></li>\n\t<li><code>0 &lt;= upper, lower &lt;= colsum.length</code></li>\n\t<li><code>0 &lt;= colsum[i] &lt;= 2</code></li>\n</ul>",
-        "companies": [
-            "Grab"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Greedy",
@@ -47265,7 +46790,6 @@ export const codingProblems = [
             "Salesforce",
             "Oracle",
             "PayPal",
-            "Doordash",
             "Twilio",
             "Ubs"
         ],
@@ -47616,7 +47140,6 @@ export const codingProblems = [
             "De Shaw",
             "PayPal",
             "Expedia",
-            "Agoda",
             "Ibm"
         ],
         "tags": [
@@ -47655,9 +47178,7 @@ export const codingProblems = [
         "category": "Trees & Graphs",
         "difficulty": "Hard",
         "description": "<p>Given a <code>m x n</code> binary matrix <code>mat</code>. In one step, you can choose one cell and flip it and all the four neighbors of it if they exist (Flip is changing <code>1</code> to <code>0</code> and <code>0</code> to <code>1</code>). A pair of cells are called neighbors if they share one edge.</p>\n\n<p>Return the <em>minimum number of steps</em> required to convert <code>mat</code> to a zero matrix or <code>-1</code> if you cannot.</p>\n\n<p>A <strong>binary matrix</strong> is a matrix with all cells equal to <code>0</code> or <code>1</code> only.</p>\n\n<p>A <strong>zero matrix</strong> is a matrix with all cells equal to <code>0</code>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2019/11/28/matrix.png\" style=\"width: 409px; height: 86px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">mat = [[0,0],[0,1]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">3</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> One possible solution is to flip (1, 0) then (0, 1) and finally (1, 1) as shown.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">mat = [[0]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">0</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Given matrix is a zero matrix. We do not need to change it.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">mat = [[1,0,0],[1,0,0]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">-1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Given matrix cannot be a zero matrix.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>m == mat.length</code></li>\n\t<li><code>n == mat[i].length</code></li>\n\t<li><code>1 &lt;= m, n &lt;= 3</code></li>\n\t<li><code>mat[i][j]</code> is either <code>0</code> or <code>1</code>.</li>\n</ul>",
-        "companies": [
-            "Airbnb"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Hash Table",
@@ -48002,9 +47523,7 @@ export const codingProblems = [
             "Uber",
             "Adobe",
             "Cisco",
-            "Databricks",
-            "Snapchat",
-            "Pinterest"
+            "Databricks"
         ],
         "tags": [
             "Array",
@@ -48181,9 +47700,7 @@ export const codingProblems = [
         "difficulty": "Hard",
         "description": "<p>You have <code>n</code> boxes labeled from <code>0</code> to <code>n - 1</code>. You are given four arrays: <code>status</code>, <code>candies</code>, <code>keys</code>, and <code>containedBoxes</code> where:</p>\n\n<ul>\n\t<li><code>status[i]</code> is <code>1</code> if the <code>i<sup>th</sup></code> box is open and <code>0</code> if the <code>i<sup>th</sup></code> box is closed,</li>\n\t<li><code>candies[i]</code> is the number of candies in the <code>i<sup>th</sup></code> box,</li>\n\t<li><code>keys[i]</code> is a list of the labels of the boxes you can open after opening the <code>i<sup>th</sup></code> box.</li>\n\t<li><code>containedBoxes[i]</code> is a list of the boxes you found inside the <code>i<sup>th</sup></code> box.</li>\n</ul>\n\n<p>You are given an integer array <code>initialBoxes</code> that contains the labels of the boxes you initially have. You can take all the candies in <strong>any open box</strong> and you can use the keys in it to open new boxes and you also can use the boxes you find in it.</p>\n\n<p>Return <em>the maximum number of candies you can get following the rules above</em>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">status = [1,0,1,0], candies = [7,5,4,100], keys = [[],[],[1],[]], containedBoxes = [[1,2],[3],[],[]], initialBoxes = [0]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">16</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> You will be initially given box 0. You will find 7 candies in it and boxes 1 and 2.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">status = [1,0,0,0,0,0], candies = [1,1,1,1,1,1], keys = [[1,2,3,4,5],[],[],[],[],[]], containedBoxes = [[1,2,3,4,5],[],[],[],[],[]], initialBoxes = [0]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">6</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> You have initially box 0. Opening it you can find boxes 1,2,3,4 and 5 and their keys.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>n == status.length == candies.length == keys.length == containedBoxes.length</code></li>\n\t<li><code>1 &lt;= n &lt;= 1000</code></li>\n\t<li><code>status[i]</code> is either <code>0</code> or <code>1</code>.</li>\n\t<li><code>1 &lt;= candies[i] &lt;= 1000</code></li>\n\t<li><code>0 &lt;= keys[i].length &lt;= n</code></li>\n\t<li><code>0 &lt;= keys[i][j] &lt; n</code></li>\n\t<li>All values of <code>keys[i]</code> are <strong>unique</strong>.</li>\n\t<li><code>0 &lt;= containedBoxes[i].length &lt;= n</code></li>\n\t<li><code>0 &lt;= containedBoxes[i][j] &lt; n</code></li>\n\t<li>All values of <code>containedBoxes[i]</code> are unique.</li>\n\t<li>Each box is contained in one box at most.</li>\n\t<li><code>0 &lt;= initialBoxes.length &lt;= n</code></li>\n\t<li><code>0 &lt;= initialBoxes[i] &lt; n</code></li>\n</ul>",
         "companies": [
-            "Google",
-            "Airbnb",
-            "Lyft"
+            "Google"
         ],
         "tags": [
             "Array",
@@ -49401,7 +48918,6 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Agoda",
             "TCS"
         ],
         "tags": [
@@ -50021,8 +49537,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Oracle",
-            "JPMorgan Chase",
-            "Doordash"
+            "JPMorgan Chase"
         ],
         "tags": [
             "Hash Table",
@@ -50206,8 +49721,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Apple",
-            "Target"
+            "Apple"
         ],
         "tags": [
             "Array",
@@ -50255,7 +49769,6 @@ export const codingProblems = [
             "NVIDIA",
             "Oracle",
             "PayPal",
-            "Snowflake",
             "Expedia",
             "Zoho",
             "Visa"
@@ -50468,8 +49981,7 @@ export const codingProblems = [
         "difficulty": "Hard",
         "description": "<p>Given <code>n</code> orders, each order consists of a pickup and a delivery service.</p>\n\n<p>Count all valid pickup/delivery possible sequences such that delivery(i) is always after of&nbsp;pickup(i).&nbsp;</p>\n\n<p>Since the answer&nbsp;may be too large,&nbsp;return it modulo&nbsp;10^9 + 7.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 1</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Unique order (P1, D1), Delivery 1 always is after of Pickup 1.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">6</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> All possible orders:</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 3</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">90</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 500</code></li>\n</ul>",
         "companies": [
-            "Google",
-            "Doordash"
+            "Google"
         ],
         "tags": [
             "Math",
@@ -51322,7 +50834,6 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "eBay",
             "Cloudflare"
         ],
         "tags": [
@@ -52219,9 +51730,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "General Motors",
-            "Grab"
+            "Meta"
         ],
         "tags": [
             "String",
@@ -53307,7 +52816,6 @@ export const codingProblems = [
             "Salesforce",
             "NVIDIA",
             "Phonepe",
-            "eBay",
             "Visa"
         ],
         "tags": [
@@ -54593,10 +54101,7 @@ export const codingProblems = [
             "Microsoft",
             "Apple",
             "Uber",
-            "Goldman Sachs",
-            "Snowflake",
-            "Doordash",
-            "Snapchat"
+            "Goldman Sachs"
         ],
         "tags": [
             "Array",
@@ -55367,8 +54872,7 @@ export const codingProblems = [
         "description": "<p>You are given an integer <code>n</code>, which indicates that there are <code>n</code> courses labeled from <code>1</code> to <code>n</code>. You are also given an array <code>relations</code> where <code>relations[i] = [prevCourse<sub>i</sub>, nextCourse<sub>i</sub>]</code>, representing a prerequisite relationship between course <code>prevCourse<sub>i</sub></code> and course <code>nextCourse<sub>i</sub></code>: course <code>prevCourse<sub>i</sub></code> has to be taken before course <code>nextCourse<sub>i</sub></code>. Also, you are given the integer <code>k</code>.</p>\n\n<p>In one semester, you can take <strong>at most</strong> <code>k</code> courses as long as you have taken all the prerequisites in the <strong>previous</strong> semesters for the courses you are taking.</p>\n\n<p>Return <em>the <strong>minimum</strong> number of semesters needed to take all courses</em>. The testcases will be generated such that it is possible to take every course.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2020/05/22/leetcode_parallel_courses_1.png\" style=\"width: 269px; height: 147px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 4, relations = [[2,1],[3,1],[1,4]], k = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">3</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The figure above represents the given graph.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2020/05/22/leetcode_parallel_courses_2.png\" style=\"width: 271px; height: 211px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 5, relations = [[2,1],[3,1],[4,1],[1,5]], k = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">4</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The figure above represents the given graph.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 15</code></li>\n\t<li><code>1 &lt;= k &lt;= n</code></li>\n\t<li><code>0 &lt;= relations.length &lt;= n * (n-1) / 2</code></li>\n\t<li><code>relations[i].length == 2</code></li>\n\t<li><code>1 &lt;= prevCourse<sub>i</sub>, nextCourse<sub>i</sub> &lt;= n</code></li>\n\t<li><code>prevCourse<sub>i</sub> != nextCourse<sub>i</sub></code></li>\n\t<li>All the pairs <code>[prevCourse<sub>i</sub>, nextCourse<sub>i</sub>]</code> are <strong>unique</strong>.</li>\n\t<li>The given graph is a directed acyclic graph.</li>\n</ul>",
         "companies": [
             "Amazon",
-            "Google",
-            "Snowflake"
+            "Google"
         ],
         "tags": [
             "Dynamic Programming",
@@ -57030,8 +56534,7 @@ export const codingProblems = [
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Use a stack (last-in, first-out) for matching brackets or reverse order tracking.</div><p>Given a string <code>s</code> of lower and upper case English letters.</p>\n\n<p>A good string is a string which doesn&#39;t have <strong>two adjacent characters</strong> <code>s[i]</code> and <code>s[i + 1]</code> where:</p>\n\n<ul>\n\t<li><code>0 &lt;= i &lt;= s.length - 2</code></li>\n\t<li><code>s[i]</code> is a lower-case letter and <code>s[i + 1]</code> is the same letter but in upper-case or <strong>vice-versa</strong>.</li>\n</ul>\n\n<p>To make the string good, you can choose <strong>two adjacent</strong> characters that make the string bad and remove them. You can keep doing this until the string becomes good.</p>\n\n<p>Return <em>the string</em> after making it good. The answer is guaranteed to be unique under the given constraints.</p>\n\n<p><strong>Notice</strong> that an empty string is also good.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;leEeetcode&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;skilmatrix&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> In the first step, either you choose i = 1 or i = 2, both will result &quot;leEeetcode&quot; to be reduced to &quot;skilmatrix&quot;.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;abBAcC&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> We have many possible scenarios, and all lead to the same answer. For example:</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= s.length &lt;= 100</code></li>\n\t<li><code>s</code> contains only lower and upper case English letters.</li>\n</ul>",
         "companies": [
             "Amazon",
-            "Google",
-            "Blackstone"
+            "Google"
         ],
         "tags": [
             "String",
@@ -57399,8 +56902,7 @@ export const codingProblems = [
         "companies": [
             "Google",
             "Microsoft",
-            "Meta",
-            "Airbnb"
+            "Meta"
         ],
         "tags": [
             "Graph"
@@ -58884,8 +58386,7 @@ export const codingProblems = [
         "difficulty": "Medium",
         "description": "<p>A kingdom consists of a king, his children, his grandchildren, and so on. Every once in a while, someone in the family dies or a child is born.</p>\n\n<p>The kingdom has a well-defined order of inheritance that consists of the king as the first member. Let&#39;s define the recursive function <code>Successor(x, curOrder)</code>, which given a person <code>x</code> and the inheritance order so far, returns who should be the next person after <code>x</code> in the order of inheritance.</p>\n\n<pre>\nSuccessor(x, curOrder):\n    if x has no children or all of x&#39;s children are in curOrder:\n        if x is the king return null\n        else return Successor(x&#39;s parent, curOrder)\n    else return x&#39;s oldest child who&#39;s not in curOrder\n</pre>\n\n<p>For example, assume we have a kingdom that consists of the king, his children Alice and Bob (Alice is older than Bob), and finally Alice&#39;s son Jack.</p>\n\n<ol>\n\t<li>In the beginning, <code>curOrder</code> will be <code>[&quot;king&quot;]</code>.</li>\n\t<li>Calling <code>Successor(king, curOrder)</code> will return Alice, so we append to <code>curOrder</code> to get <code>[&quot;king&quot;, &quot;Alice&quot;]</code>.</li>\n\t<li>Calling <code>Successor(Alice, curOrder)</code> will return Jack, so we append to <code>curOrder</code> to get <code>[&quot;king&quot;, &quot;Alice&quot;, &quot;Jack&quot;]</code>.</li>\n\t<li>Calling <code>Successor(Jack, curOrder)</code> will return Bob, so we append to <code>curOrder</code> to get <code>[&quot;king&quot;, &quot;Alice&quot;, &quot;Jack&quot;, &quot;Bob&quot;]</code>.</li>\n\t<li>Calling <code>Successor(Bob, curOrder)</code> will return <code>null</code>. Thus the order of inheritance will be <code>[&quot;king&quot;, &quot;Alice&quot;, &quot;Jack&quot;, &quot;Bob&quot;]</code>.</li>\n</ol>\n\n<p>Using the above function, we can always obtain a unique order of inheritance.</p>\n\n<p>Implement the <code>ThroneInheritance</code> class:</p>\n\n<ul>\n\t<li><code>ThroneInheritance(string kingName)</code> Initializes an object of the <code>ThroneInheritance</code> class. The name of the king is given as part of the constructor.</li>\n\t<li><code>void birth(string parentName, string childName)</code> Indicates that <code>parentName</code> gave birth to <code>childName</code>.</li>\n\t<li><code>void death(string name)</code> Indicates the death of <code>name</code>. The death of the person doesn&#39;t affect the <code>Successor</code> function nor the current inheritance order. You can treat it as just marking the person as dead.</li>\n\t<li><code>string[] getInheritanceOrder()</code> Returns a list representing the current order of inheritance <strong>excluding</strong> dead people.</li>\n</ul>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<pre>\n<strong>Input</strong>\n[&quot;ThroneInheritance&quot;, &quot;birth&quot;, &quot;birth&quot;, &quot;birth&quot;, &quot;birth&quot;, &quot;birth&quot;, &quot;birth&quot;, &quot;getInheritanceOrder&quot;, &quot;death&quot;, &quot;getInheritanceOrder&quot;]\n[[&quot;king&quot;], [&quot;king&quot;, &quot;andy&quot;], [&quot;king&quot;, &quot;bob&quot;], [&quot;king&quot;, &quot;catherine&quot;], [&quot;andy&quot;, &quot;matthew&quot;], [&quot;bob&quot;, &quot;alex&quot;], [&quot;bob&quot;, &quot;asha&quot;], [null], [&quot;bob&quot;], [null]]\n<strong>Output</strong>\n[null, null, null, null, null, null, null, [&quot;king&quot;, &quot;andy&quot;, &quot;matthew&quot;, &quot;bob&quot;, &quot;alex&quot;, &quot;asha&quot;, &quot;catherine&quot;], null, [&quot;king&quot;, &quot;andy&quot;, &quot;matthew&quot;, &quot;alex&quot;, &quot;asha&quot;, &quot;catherine&quot;]]\n\n<strong>Explanation</strong>\nThroneInheritance t= new ThroneInheritance(&quot;king&quot;); // order: <strong>king</strong>\nt.birth(&quot;king&quot;, &quot;andy&quot;); // order: king &gt; <strong>andy</strong>\nt.birth(&quot;king&quot;, &quot;bob&quot;); // order: king &gt; andy &gt; <strong>bob</strong>\nt.birth(&quot;king&quot;, &quot;catherine&quot;); // order: king &gt; andy &gt; bob &gt; <strong>catherine</strong>\nt.birth(&quot;andy&quot;, &quot;matthew&quot;); // order: king &gt; andy &gt; <strong>matthew</strong> &gt; bob &gt; catherine\nt.birth(&quot;bob&quot;, &quot;alex&quot;); // order: king &gt; andy &gt; matthew &gt; bob &gt; <strong>alex</strong> &gt; catherine\nt.birth(&quot;bob&quot;, &quot;asha&quot;); // order: king &gt; andy &gt; matthew &gt; bob &gt; alex &gt; <strong>asha</strong> &gt; catherine\nt.getInheritanceOrder(); // return [&quot;king&quot;, &quot;andy&quot;, &quot;matthew&quot;, &quot;bob&quot;, &quot;alex&quot;, &quot;asha&quot;, &quot;catherine&quot;]\nt.death(&quot;bob&quot;); // order: king &gt; andy &gt; matthew &gt; <strong><s>bob</s></strong> &gt; alex &gt; asha &gt; catherine\nt.getInheritanceOrder(); // return [&quot;king&quot;, &quot;andy&quot;, &quot;matthew&quot;, &quot;alex&quot;, &quot;asha&quot;, &quot;catherine&quot;]\n</pre>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= kingName.length, parentName.length, childName.length, name.length &lt;= 15</code></li>\n\t<li><code>kingName</code>, <code>parentName</code>, <code>childName</code>, and <code>name</code> consist of lowercase English letters only.</li>\n\t<li>All arguments <code>childName</code> and <code>kingName</code> are <strong>distinct</strong>.</li>\n\t<li>All <code>name</code> arguments of <code>death</code> will be passed to either the constructor or as <code>childName</code> to <code>birth</code> first.</li>\n\t<li>For each call to&nbsp;<code>birth(parentName, childName)</code>, it is guaranteed that&nbsp;<code>parentName</code> is alive.</li>\n\t<li>At most <code>10<sup>5</sup></code> calls will be made to <code>birth</code> and <code>death</code>.</li>\n\t<li>At most <code>10</code> calls will be made to <code>getInheritanceOrder</code>.</li>\n</ul>",
         "companies": [
-            "Google",
-            "Snowflake"
+            "Google"
         ],
         "tags": [
             "Hash Table",
@@ -59013,7 +58514,6 @@ export const codingProblems = [
         "description": "<p>SKiL MATRiX company workers use key-cards to unlock office doors. Each time a worker uses their key-card, the security system saves the worker&#39;s name and the time when it was used. The system emits an <strong>alert</strong> if any worker uses the key-card <strong>three or more times</strong> in a one-hour period.</p>\n\n<p>You are given a list of strings <code>keyName</code> and <code>keyTime</code> where <code>[keyName[i], keyTime[i]]</code> corresponds to a person&#39;s name and the time when their key-card was used <strong>in a</strong> <strong>single day</strong>.</p>\n\n<p>Access times are given in the <strong>24-hour time format &quot;HH:MM&quot;</strong>, such as <code>&quot;23:51&quot;</code> and <code>&quot;09:49&quot;</code>.</p>\n\n<p>Return a <em>list of unique worker names who received an alert for frequent keycard use</em>. Sort the names in <strong>ascending order alphabetically</strong>.</p>\n\n<p>Notice that <code>&quot;10:00&quot;</code> - <code>&quot;11:00&quot;</code> is considered to be within a one-hour period, while <code>&quot;22:51&quot;</code> - <code>&quot;23:52&quot;</code> is not considered to be within a one-hour period.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">keyName = [&quot;daniel&quot;,&quot;daniel&quot;,&quot;daniel&quot;,&quot;luis&quot;,&quot;luis&quot;,&quot;luis&quot;,&quot;luis&quot;], keyTime = [&quot;10:00&quot;,&quot;10:40&quot;,&quot;11:00&quot;,&quot;09:00&quot;,&quot;11:00&quot;,&quot;13:00&quot;,&quot;15:00&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[&quot;daniel&quot;]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> &quot;daniel&quot; used the keycard 3 times in a one-hour period (&quot;10:00&quot;,&quot;10:40&quot;, &quot;11:00&quot;).</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">keyName = [&quot;alice&quot;,&quot;alice&quot;,&quot;alice&quot;,&quot;bob&quot;,&quot;bob&quot;,&quot;bob&quot;,&quot;bob&quot;], keyTime = [&quot;12:01&quot;,&quot;12:00&quot;,&quot;18:00&quot;,&quot;21:00&quot;,&quot;21:20&quot;,&quot;21:30&quot;,&quot;23:00&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[&quot;bob&quot;]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> &quot;bob&quot; used the keycard 3 times in a one-hour period (&quot;21:00&quot;,&quot;21:20&quot;, &quot;21:30&quot;).</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= keyName.length, keyTime.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>keyName.length == keyTime.length</code></li>\n\t<li><code>keyTime[i]</code> is in the format <strong>&quot;HH:MM&quot;</strong>.</li>\n\t<li><code>[keyName[i], keyTime[i]]</code> is <strong>unique</strong>.</li>\n\t<li><code>1 &lt;= keyName[i].length &lt;= 10</code></li>\n\t<li><code>keyName[i] contains only lowercase English letters.</code></li>\n</ul>",
         "companies": [
             "Stripe",
-            "Snowflake",
             "Ibm"
         ],
         "tags": [
@@ -59547,9 +59047,7 @@ export const codingProblems = [
         "category": "Arrays & Hashing",
         "difficulty": "Medium",
         "description": "<p>You are given an array of network towers <code>towers</code>, where <code>towers[i] = [x<sub>i</sub>, y<sub>i</sub>, q<sub>i</sub>]</code> denotes the <code>i<sup>th</sup></code> network tower with location <code>(x<sub>i</sub>, y<sub>i</sub>)</code> and quality factor <code>q<sub>i</sub></code>. All the coordinates are <strong>integral coordinates</strong> on the X-Y plane, and the distance between the two coordinates is the <strong>Euclidean distance</strong>.</p>\n\n<p>You are also given an integer <code>radius</code> where a tower is <strong>reachable</strong> if the distance is <strong>less than or equal to</strong> <code>radius</code>. Outside that distance, the signal becomes garbled, and the tower is <strong>not reachable</strong>.</p>\n\n<p>The signal quality of the <code>i<sup>th</sup></code> tower at a coordinate <code>(x, y)</code> is calculated with the formula <code>&lfloor;q<sub>i</sub> / (1 + d)&rfloor;</code>, where <code>d</code> is the distance between the tower and the coordinate. The <strong>network quality</strong> at a coordinate is the sum of the signal qualities from all the <strong>reachable</strong> towers.</p>\n\n<p>Return <em>the array </em><code>[c<sub>x</sub>, c<sub>y</sub>]</code><em> representing the <strong>integral</strong> coordinate </em><code>(c<sub>x</sub>, c<sub>y</sub>)</code><em> where the <strong>network quality</strong> is maximum. If there are multiple coordinates with the same <strong>network quality</strong>, return the lexicographically minimum <strong>non-negative</strong> coordinate.</em></p>\n\n<p><strong>Note:</strong></p>\n\n<ul>\n\t<li>A coordinate <code>(x1, y1)</code> is lexicographically smaller than <code>(x2, y2)</code> if either:\n\n\t<ul>\n\t\t<li><code>x1 &lt; x2</code>, or</li>\n\t\t<li><code>x1 == x2</code> and <code>y1 &lt; y2</code>.</li>\n\t</ul>\n\t</li>\n\t<li><code>&lfloor;val&rfloor;</code> is the greatest integer less than or equal to <code>val</code> (the floor function).</li>\n</ul>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2020/09/22/untitled-diagram.png\" style=\"width: 176px; height: 176px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">towers = [[1,2,5],[2,1,7],[3,1,9]], radius = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[2,1]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> At coordinate (2, 1) the total quality is 13.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">towers = [[23,11,21]], radius = 9</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[23,11]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Since there is only one tower, the network quality is highest right at the tower&#39;s location.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">towers = [[1,2,13],[2,1,7],[0,1,9]], radius = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[1,2]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Coordinate (1, 2) has the highest network quality.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= towers.length &lt;= 50</code></li>\n\t<li><code>towers[i].length == 3</code></li>\n\t<li><code>0 &lt;= x<sub>i</sub>, y<sub>i</sub>, q<sub>i</sub> &lt;= 50</code></li>\n\t<li><code>1 &lt;= radius &lt;= 50</code></li>\n</ul>",
-        "companies": [
-            "Lyft"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Enumeration"
@@ -59942,7 +59440,6 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Snowflake",
             "Nutanix",
             "Visa"
         ],
@@ -60050,7 +59547,6 @@ export const codingProblems = [
             "Meta",
             "Adobe",
             "Oracle",
-            "Agoda",
             "Zoho",
             "Accenture"
         ],
@@ -60093,8 +59589,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Microsoft",
-            "General Motors"
+            "Microsoft"
         ],
         "tags": [
             "Array",
@@ -60178,8 +59673,6 @@ export const codingProblems = [
             "Google",
             "Meta",
             "Uber",
-            "Snowflake",
-            "Snapchat",
             "Meesho"
         ],
         "tags": [
@@ -60406,8 +59899,7 @@ export const codingProblems = [
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Start by checking simple edge cases. Use a hash map or set to check for complements in a single loop without nested checking!</div><p>You are given an integer <code>n</code>. A <strong>0-indexed</strong> integer array <code>nums</code> of length <code>n + 1</code> is generated in the following way:</p>\n\n<ul>\n\t<li><code>nums[0] = 0</code></li>\n\t<li><code>nums[1] = 1</code></li>\n\t<li><code>nums[2 * i] = nums[i]</code> when <code>2 &lt;= 2 * i &lt;= n</code></li>\n\t<li><code>nums[2 * i + 1] = nums[i] + nums[i + 1]</code> when <code>2 &lt;= 2 * i + 1 &lt;= n</code></li>\n</ul>\n\n<p>Return<strong> </strong><em>the <strong>maximum</strong> integer in the array </em><code>nums</code>​​​.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 7</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">3</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> According to the given rules:</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> According to the given rules, nums = [0,1,1]. The maximum is max(0,1,1) = 1.</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>0 &lt;= n &lt;= 100</code></li>\n</ul>",
         "companies": [
             "Amazon",
-            "Google",
-            "Verizon"
+            "Google"
         ],
         "tags": [
             "Array",
@@ -60448,8 +59940,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Intuit",
-            "American Express",
-            "General Motors"
+            "American Express"
         ],
         "tags": [
             "Hash Table",
@@ -61034,7 +60525,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Phonepe",
-            "Doordash",
             "Twilio"
         ],
         "tags": [
@@ -62996,8 +62486,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "Pinterest"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -63561,8 +63050,7 @@ export const codingProblems = [
         "difficulty": "Easy",
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Make the choice that looks best at the current step. Sorting the input first often simplifies greedy decisions.</div><p>You are working in a ball factory where you have <code>n</code> balls numbered from <code>lowLimit</code> up to <code>highLimit</code> <strong>inclusive</strong> (i.e., <code>n == highLimit - lowLimit + 1</code>), and an infinite number of boxes numbered from <code>1</code> to <code>infinity</code>.</p>\n\n<p>Your job at this factory is to put each ball in the box with a number equal to the sum of digits of the ball&#39;s number. For example, the ball number <code>321</code> will be put in the box number <code>3 + 2 + 1 = 6</code> and the ball number <code>10</code> will be put in the box number <code>1 + 0 = 1</code>.</p>\n\n<p>Given two integers <code>lowLimit</code> and <code>highLimit</code>, return<em> the number of balls in the box with the most balls.</em></p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">lowLimit = 1, highLimit = 10</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">2</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Box Number:  1 2 3 4 5 6 7 8 9 10 11 ...</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">lowLimit = 5, highLimit = 15</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">2</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Box Number:  1 2 3 4 5 6 7 8 9 10 11 ...</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= lowLimit &lt;= highLimit &lt;= 10<sup>5</sup></code></li>\n</ul>",
         "companies": [
-            "Accenture",
-            "Lucid"
+            "Accenture"
         ],
         "tags": [
             "Hash Table",
@@ -63603,7 +63091,6 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Meta",
-            "eBay",
             "Visa"
         ],
         "tags": [
@@ -63862,7 +63349,6 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Phonepe",
-            "Snowflake",
             "TCS"
         ],
         "tags": [
@@ -63995,9 +63481,7 @@ export const codingProblems = [
         "category": "Two Pointers",
         "difficulty": "Medium",
         "description": "<p>You are given two strings <code>word1</code> and <code>word2</code>. You want to construct a string <code>merge</code> in the following way: while either <code>word1</code> or <code>word2</code> are non-empty, choose <strong>one</strong> of the following options:</p>\n\n<ul>\n\t<li>If <code>word1</code> is non-empty, append the <strong>first</strong> character in <code>word1</code> to <code>merge</code> and delete it from <code>word1</code>.\n\n\t<ul>\n\t\t<li>For example, if <code>word1 = &quot;abc&quot; </code>and <code>merge = &quot;dv&quot;</code>, then after choosing this operation, <code>word1 = &quot;bc&quot;</code> and <code>merge = &quot;dva&quot;</code>.</li>\n\t</ul>\n\t</li>\n\t<li>If <code>word2</code> is non-empty, append the <strong>first</strong> character in <code>word2</code> to <code>merge</code> and delete it from <code>word2</code>.\n\t<ul>\n\t\t<li>For example, if <code>word2 = &quot;abc&quot; </code>and <code>merge = &quot;&quot;</code>, then after choosing this operation, <code>word2 = &quot;bc&quot;</code> and <code>merge = &quot;a&quot;</code>.</li>\n\t</ul>\n\t</li>\n</ul>\n\n<p>Return <em>the lexicographically <strong>largest</strong> </em><code>merge</code><em> you can construct</em>.</p>\n\n<p>A string <code>a</code> is lexicographically larger than a string <code>b</code> (of the same length) if in the first position where <code>a</code> and <code>b</code> differ, <code>a</code> has a character strictly larger than the corresponding character in <code>b</code>. For example, <code>&quot;abcd&quot;</code> is lexicographically larger than <code>&quot;abcc&quot;</code> because the first position they differ is at the fourth character, and <code>d</code> is greater than <code>c</code>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">word1 = &quot;cabaa&quot;, word2 = &quot;bcaaa&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;cbcabaaaaa&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> One way to get the lexicographically largest merge is:</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">word1 = &quot;abcabc&quot;, word2 = &quot;abdcaba&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;abdcabcabcaba&quot;</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= word1.length, word2.length &lt;= 3000</code></li>\n\t<li><code>word1</code> and <code>word2</code> consist only of lowercase English letters.</li>\n</ul>",
-        "companies": [
-            "Snapchat"
-        ],
+        "companies": [],
         "tags": [
             "Two Pointers",
             "String",
@@ -64212,8 +63696,7 @@ export const codingProblems = [
         "difficulty": "Hard",
         "description": "<p>You are given an undirected graph. You are given an integer <code>n</code> which is the number of nodes in the graph and an array <code>edges</code>, where each <code>edges[i] = [u<sub>i</sub>, v<sub>i</sub>]</code> indicates that there is an undirected edge between <code>u<sub>i</sub></code> and <code>v<sub>i</sub></code>.</p>\n\n<p>A <strong>connected trio</strong> is a set of <strong>three</strong> nodes where there is an edge between <b>every</b> pair of them.</p>\n\n<p>The <strong>degree of a connected trio</strong> is the number of edges where one endpoint is in the trio, and the other is not.</p>\n\n<p>Return <em>the <strong>minimum</strong> degree of a connected trio in the graph, or</em> <code>-1</code> <em>if the graph has no connected trios.</em></p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/01/26/trios1.png\" style=\"width: 388px; height: 164px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 6, edges = [[1,2],[1,3],[3,2],[4,1],[5,2],[3,6]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">3</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> There is exactly one trio, which is [1,2,3]. The edges that form its degree are bolded in the figure above.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/01/26/trios2.png\" style=\"width: 388px; height: 164px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 7, edges = [[1,3],[4,1],[4,3],[2,5],[5,6],[6,7],[7,5],[2,6]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">0</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> There are exactly three trios:</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>2 &lt;= n &lt;= 400</code></li>\n\t<li><code>edges[i].length == 2</code></li>\n\t<li><code>1 &lt;= edges.length &lt;= n * (n-1) / 2</code></li>\n\t<li><code>1 &lt;= u<sub>i</sub>, v<sub>i</sub> &lt;= n</code></li>\n\t<li><code>u<sub>i </sub>!= v<sub>i</sub></code></li>\n\t<li>There are no repeated edges.</li>\n</ul>",
         "companies": [
-            "Amazon",
-            "Godaddy"
+            "Amazon"
         ],
         "tags": [
             "Graph",
@@ -64789,8 +64272,7 @@ export const codingProblems = [
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Start by checking simple edge cases. Use a hash map or set to check for complements in a single loop without nested checking!</div><p>You are given two integers, <code>x</code> and <code>y</code>, which represent your current location on a Cartesian grid: <code>(x, y)</code>. You are also given an array <code>points</code> where each <code>points[i] = [a<sub>i</sub>, b<sub>i</sub>]</code> represents that a point exists at <code>(a<sub>i</sub>, b<sub>i</sub>)</code>. A point is <strong>valid</strong> if it shares the same x-coordinate or the same y-coordinate as your location.</p>\n\n<p>Return <em>the index <strong>(0-indexed)</strong> of the <strong>valid</strong> point with the smallest <strong>Manhattan distance</strong> from your current location</em>. If there are multiple, return <em>the valid point with the <strong>smallest</strong> index</em>. If there are no valid points, return <code>-1</code>.</p>\n\n<p>The <strong>Manhattan distance</strong> between two points <code>(x<sub>1</sub>, y<sub>1</sub>)</code> and <code>(x<sub>2</sub>, y<sub>2</sub>)</code> is <code>abs(x<sub>1</sub> - x<sub>2</sub>) + abs(y<sub>1</sub> - y<sub>2</sub>)</code>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">x = 3, y = 4, points = [[1,2],[3,1],[2,4],[2,3],[4,4]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">2</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Of all the points, only [3,1], [2,4] and [4,4] are valid. Of the valid points, [2,4] and [4,4] have the smallest Manhattan distance from your current location, with a distance of 1. [2,4] has the smallest index, so return 2.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">x = 3, y = 4, points = [[3,4]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">0</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The answer is allowed to be on the same location as your current location.</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= points.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>points[i].length == 2</code></li>\n\t<li><code>1 &lt;= x, y, a<sub>i</sub>, b<sub>i</sub> &lt;= 10<sup>4</sup></code></li>\n</ul>",
         "companies": [
             "Amazon",
-            "Google",
-            "Doordash"
+            "Google"
         ],
         "tags": [
             "Array"
@@ -65133,8 +64615,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "Doordash"
+            "Meta"
         ],
         "tags": [
             "Hash Table",
@@ -66588,7 +66069,6 @@ export const codingProblems = [
             "Microsoft",
             "Meta",
             "Goldman Sachs",
-            "Doordash",
             "Ibm"
         ],
         "tags": [
@@ -67934,7 +67414,6 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Meta",
-            "eBay",
             "Ibm",
             "Capgemini"
         ],
@@ -68659,8 +68138,7 @@ export const codingProblems = [
         "difficulty": "Medium",
         "description": "<p>You are given two strings <code>s</code> and <code>p</code> where <code>p</code> is a <strong>subsequence </strong>of <code>s</code>. You are also given a <strong>distinct 0-indexed </strong>integer array <code>removable</code> containing a subset of indices of <code>s</code> (<code>s</code> is also <strong>0-indexed</strong>).</p>\n\n<p>You want to choose an integer <code>k</code> (<code>0 &lt;= k &lt;= removable.length</code>) such that, after removing <code>k</code> characters from <code>s</code> using the <strong>first</strong> <code>k</code> indices in <code>removable</code>, <code>p</code> is still a <strong>subsequence</strong> of <code>s</code>. More formally, you will mark the character at <code>s[removable[i]]</code> for each <code>0 &lt;= i &lt; k</code>, then remove all marked characters and check if <code>p</code> is still a subsequence.</p>\n\n<p>Return <em>the <strong>maximum</strong> </em><code>k</code><em> you can choose such that </em><code>p</code><em> is still a <strong>subsequence</strong> of </em><code>s</code><em> after the removals</em>.</p>\n\n<p>A <strong>subsequence</strong> of a string is a new string generated from the original string with some characters (can be none) deleted without changing the relative order of the remaining characters.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;abcacb&quot;, p = &quot;ab&quot;, removable = [3,1,0]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">2</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;abcbddddd&quot;, p = &quot;abcd&quot;, removable = [3,2,1,4,5,6]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;abcab&quot;, p = &quot;abc&quot;, removable = [0,1,2,3,4]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">0</code></div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= p.length &lt;= s.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>0 &lt;= removable.length &lt; s.length</code></li>\n\t<li><code>0 &lt;= removable[i] &lt; s.length</code></li>\n\t<li><code>p</code> is a <strong>subsequence</strong> of <code>s</code>.</li>\n\t<li><code>s</code> and <code>p</code> both consist of lowercase English letters.</li>\n\t<li>The elements in <code>removable</code> are <strong>distinct</strong>.</li>\n</ul>",
         "companies": [
-            "Amazon",
-            "Snowflake"
+            "Amazon"
         ],
         "tags": [
             "Array",
@@ -68923,7 +68401,6 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Doordash",
             "Zepto"
         ],
         "tags": [
@@ -69007,8 +68484,7 @@ export const codingProblems = [
         "difficulty": "Easy",
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Start by checking simple edge cases. Use a hash map or set to check for complements in a single loop without nested checking!</div><p>Given a <strong>0-indexed</strong> integer array <code>nums</code>, return <code>true</code> <em>if it can be made <strong>strictly increasing</strong> after removing <strong>exactly one</strong> element, or </em><code>false</code><em> otherwise. If the array is already strictly increasing, return </em><code>true</code>.</p>\n\n<p>The array <code>nums</code> is <strong>strictly increasing</strong> if <code>nums[i - 1] &lt; nums[i]</code> for each index <code>(1 &lt;= i &lt; nums.length).</code></p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [1,2,</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">true</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> By removing 10 at index 2 from nums, it becomes [1,2,5,7].</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [2,3,1,2]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">false</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> [3,1,2] is the result of removing the element at index 0.</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>2 &lt;= nums.length &lt;= 1000</code></li>\n\t<li><code>1 &lt;= nums[i] &lt;= 1000</code></li>\n</ul>",
         "companies": [
-            "Amazon",
-            "eBay"
+            "Amazon"
         ],
         "tags": [
             "Array"
@@ -69393,8 +68869,7 @@ export const codingProblems = [
         "description": "<p>You are playing a video game where you are defending your city from a group of <code>n</code> monsters. You are given a <strong>0-indexed</strong> integer array <code>dist</code> of size <code>n</code>, where <code>dist[i]</code> is the <strong>initial distance</strong> in kilometers of the <code>i<sup>th</sup></code> monster from the city.</p>\n\n<p>The monsters walk toward the city at a <strong>constant</strong> speed. The speed of each monster is given to you in an integer array <code>speed</code> of size <code>n</code>, where <code>speed[i]</code> is the speed of the <code>i<sup>th</sup></code> monster in kilometers per minute.</p>\n\n<p>You have a weapon that, once fully charged, can eliminate a <strong>single</strong> monster. However, the weapon takes <strong>one minute</strong> to charge. The weapon is fully charged at the very start.</p>\n\n<p>You lose when any monster reaches your city. If a monster reaches the city at the exact moment the weapon is fully charged, it counts as a <strong>loss</strong>, and the game ends before you can use your weapon.</p>\n\n<p>Return <em>the <strong>maximum</strong> number of monsters that you can eliminate before you lose, or </em><code>n</code><em> if you can eliminate all the monsters before they reach the city.</em></p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">dist = [1,3,4], speed = [1,1,1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">3</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> In the beginning, the distances of the monsters are [1,3,4]. You eliminate the first monster.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">dist = [1,1,2,3], speed = [1,1,1,1]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> In the beginning, the distances of the monsters are [1,1,2,3]. You eliminate the first monster.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">dist = [3,2,4], speed = [5,3,2]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> In the beginning, the distances of the monsters are [3,2,4]. You eliminate the first monster.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>n == dist.length == speed.length</code></li>\n\t<li><code>1 &lt;= n &lt;= 10<sup>5</sup></code></li>\n\t<li><code>1 &lt;= dist[i], speed[i] &lt;= 10<sup>5</sup></code></li>\n</ul>",
         "companies": [
             "Google",
-            "Meta",
-            "Agoda"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -69578,8 +69053,7 @@ export const codingProblems = [
             "Meta",
             "Uber",
             "PayPal",
-            "Walmart Labs",
-            "eBay"
+            "Walmart Labs"
         ],
         "tags": [
             "Array",
@@ -69675,7 +69149,6 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Airbnb",
             "Databricks"
         ],
         "tags": [
@@ -70227,7 +69700,6 @@ export const codingProblems = [
             "LinkedIn",
             "NVIDIA",
             "Oracle",
-            "Doordash",
             "Expedia",
             "Citi",
             "Meesho",
@@ -70408,8 +69880,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "NVIDIA",
-            "Bookingcom"
+            "NVIDIA"
         ],
         "tags": [
             "Array",
@@ -71856,9 +71327,7 @@ export const codingProblems = [
         "category": "Dynamic Programming",
         "difficulty": "Hard",
         "description": "<p>You are given an integer array <code>nums</code>. We call a subset of <code>nums</code> <strong>good</strong> if its product can be represented as a product of one or more <strong>distinct prime</strong> numbers.</p>\n\n<ul>\n\t<li>For example, if <code>nums = [1, 2, 3, 4]</code>:\n\n\t<ul>\n\t\t<li><code>[2, 3]</code>, <code>[1, 2, 3]</code>, and <code>[1, 3]</code> are <strong>good</strong> subsets with products <code>6 = 2*3</code>, <code>6 = 2*3</code>, and <code>3 = 3</code> respectively.</li>\n\t\t<li><code>[1, 4]</code> and <code>[4]</code> are not <strong>good</strong> subsets with products <code>4 = 2*2</code> and <code>4 = 2*2</code> respectively.</li>\n\t</ul>\n\t</li>\n</ul>\n\n<p>Return <em>the number of different <strong>good</strong> subsets in </em><code>nums</code><em> <strong>modulo</strong> </em><code>10<sup>9</sup> + 7</code>.</p>\n\n<p>A <strong>subset</strong> of <code>nums</code> is any array that can be obtained by deleting some (possibly none or all) elements from <code>nums</code>. Two subsets are different if and only if the chosen indices to delete are different.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [1,2,3,4]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">6</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The good subsets are:</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [4,2,3,15]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">5</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The good subsets are:</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>1 &lt;= nums[i] &lt;= 30</code></li>\n</ul>",
-        "companies": [
-            "Lowe"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Hash Table",
@@ -73164,7 +72633,6 @@ export const codingProblems = [
         "difficulty": "Easy",
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Deconstruct the problem into simple steps and trace an example input before coding your solution.</div>Given three integer arrays <code>nums1</code>, <code>nums2</code>, and <code>nums3</code>, return <em>a <strong>distinct</strong> array containing all the values that are present in <strong>at least two</strong> out of the three arrays. You may return the values in <strong>any</strong> order</em>.\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums1 = [1,1,3,2], nums2 = [2,3], nums3 = [3]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[3,2]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The values that are present in at least two arrays are:</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums1 = [3,1], nums2 = [2,3], nums3 = [1,2]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[2,3,1]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The values that are present in at least two arrays are:</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= nums1.length, nums2.length, nums3.length &lt;= 100</code></li>\n\t<li><code>1 &lt;= nums1[i], nums2[j], nums3[k] &lt;= 100</code></li>\n</ul>",
         "companies": [
-            "Bookingcom",
             "Info Edge"
         ],
         "tags": [
@@ -73578,7 +73046,6 @@ export const codingProblems = [
             "Uber",
             "Goldman Sachs",
             "Oracle",
-            "Airbnb",
             "Stripe",
             "Phonepe",
             "Coinbase"
@@ -73798,7 +73265,6 @@ export const codingProblems = [
         "description": "<p>There is a <strong>binary</strong> tree rooted at <code>0</code> consisting of <code>n</code> nodes. The nodes are labeled from <code>0</code> to <code>n - 1</code>. You are given a <strong>0-indexed</strong> integer array <code>parents</code> representing the tree, where <code>parents[i]</code> is the parent of node <code>i</code>. Since node <code>0</code> is the root, <code>parents[0] == -1</code>.</p>\n\n<p>Each node has a <strong>score</strong>. To find the score of a node, consider if the node and the edges connected to it were <strong>removed</strong>. The tree would become one or more <strong>non-empty</strong> subtrees. The <strong>size</strong> of a subtree is the number of the nodes in it. The <strong>score</strong> of the node is the <strong>product of the sizes</strong> of all those subtrees.</p>\n\n<p>Return <em>the <strong>number</strong> of nodes that have the <strong>highest score</strong></em>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"example-1\" src=\"https://assets.leetcode.com/uploads/2021/10/03/example-1.png\" style=\"width: 604px; height: 266px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">parents = [-1,2,0,2,0]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">3</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> - The score of node 0 is: 3 * 1 = 3</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"example-2\" src=\"https://assets.leetcode.com/uploads/2021/10/03/example-2.png\" style=\"width: 95px; height: 143px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">parents = [-1,2,0]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">2</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> - The score of node 0 is: 2 = 2</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>n == parents.length</code></li>\n\t<li><code>2 &lt;= n &lt;= 10<sup>5</sup></code></li>\n\t<li><code>parents[0] == -1</code></li>\n\t<li><code>0 &lt;= parents[i] &lt;= n - 1</code> for <code>i != 0</code></li>\n\t<li><code>parents</code> represents a valid binary tree.</li>\n</ul>",
         "companies": [
             "Amazon",
-            "Doordash",
             "Visa"
         ],
         "tags": [
@@ -73846,8 +73312,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Stripe",
-            "Snowflake"
+            "Stripe"
         ],
         "tags": [
             "Array",
@@ -74260,7 +73725,6 @@ export const codingProblems = [
             "Salesforce",
             "Oracle",
             "PayPal",
-            "Snowflake",
             "Expedia",
             "Wells Fargo"
         ],
@@ -74396,7 +73860,6 @@ export const codingProblems = [
             "Google",
             "Apple",
             "Salesforce",
-            "Doordash",
             "SAP"
         ],
         "tags": [
@@ -75015,8 +74478,7 @@ export const codingProblems = [
         "difficulty": "Medium",
         "description": "<p>You are given a <strong>0-indexed</strong> string <code>hamsters</code> where <code>hamsters[i]</code> is either:</p>\n\n<ul>\n\t<li><code>&#39;H&#39;</code> indicating that there is a hamster at index <code>i</code>, or</li>\n\t<li><code>&#39;.&#39;</code> indicating that index <code>i</code> is empty.</li>\n</ul>\n\n<p>You will add some number of food buckets at the empty indices in order to feed the hamsters. A hamster can be fed if there is at least one food bucket to its left or to its right. More formally, a hamster at index <code>i</code> can be fed if you place a food bucket at index <code>i - 1</code> <strong>and/or</strong> at index <code>i + 1</code>.</p>\n\n<p>Return <em>the minimum number of food buckets you should <strong>place at empty indices</strong> to feed all the hamsters or </em><code>-1</code><em> if it is impossible to feed all of them</em>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2022/11/01/example1.png\" style=\"width: 482px; height: 162px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">hamsters = &quot;H..H&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">2</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> We place two food buckets at indices 1 and 2.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2022/11/01/example2.png\" style=\"width: 602px; height: 162px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">hamsters = &quot;.H.H.&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> We place one food bucket at index 2.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2022/11/01/example3.png\" style=\"width: 602px; height: 162px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">hamsters = &quot;.HHH.&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">-1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> If we place a food bucket at every empty index as shown, the hamster at index 2 will not be able to eat.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= hamsters.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>hamsters[i]</code> is either<code>&#39;H&#39;</code> or <code>&#39;.&#39;</code>.</li>\n</ul>",
         "companies": [
-            "Palo Alto Networks",
-            "Grab"
+            "Palo Alto Networks"
         ],
         "tags": [
             "String",
@@ -75424,7 +74886,6 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Meta",
-            "Snowflake",
             "Databricks"
         ],
         "tags": [
@@ -75613,9 +75074,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Uber",
-            "Airbnb",
-            "Lyft"
+            "Uber"
         ],
         "tags": [
             "Array",
@@ -76772,8 +76231,7 @@ export const codingProblems = [
         "difficulty": "Easy",
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Start by checking simple edge cases. Use a hash map or set to check for complements in a single loop without nested checking!</div><p>An <code>n x n</code> matrix is <strong>valid</strong> if every row and every column contains <strong>all</strong> the integers from <code>1</code> to <code>n</code> (<strong>inclusive</strong>).</p>\n\n<p>Given an <code>n x n</code> integer matrix <code>matrix</code>, return <code>true</code> <em>if the matrix is <strong>valid</strong>.</em> Otherwise, return <code>false</code>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/12/21/example1drawio.png\" style=\"width: 250px; height: 251px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">matrix = [[1,2,3],[3,1,2],[2,3,1]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">true</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> In this case, n = 3, and every row and column contains the numbers 1, 2, and 3.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/12/21/example2drawio.png\" style=\"width: 250px; height: 251px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">matrix = [[1,1,1],[1,2,3],[1,2,3]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">false</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> In this case, n = 3, but the first row and the first column do not contain the numbers 2 or 3.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>n == matrix.length == matrix[i].length</code></li>\n\t<li><code>1 &lt;= n &lt;= 100</code></li>\n\t<li><code>1 &lt;= matrix[i][j] &lt;= n</code></li>\n</ul>",
         "companies": [
-            "Zoho",
-            "Indeed"
+            "Zoho"
         ],
         "tags": [
             "Array",
@@ -77206,9 +76664,7 @@ export const codingProblems = [
         "category": "Trees & Graphs",
         "difficulty": "Medium",
         "description": "<p>You are given a <strong>0-indexed</strong> 2D integer array <code>grid</code> of size <code>m x n</code> that represents a map of the items in a shop. The integers in the grid represent the following:</p>\n\n<ul>\n\t<li><code>0</code> represents a wall that you cannot pass through.</li>\n\t<li><code>1</code> represents an empty cell that you can freely move to and from.</li>\n\t<li>All other positive integers represent the price of an item in that cell. You may also freely move to and from these item cells.</li>\n</ul>\n\n<p>It takes <code>1</code> step to travel between adjacent grid cells.</p>\n\n<p>You are also given integer arrays <code>pricing</code> and <code>start</code> where <code>pricing = [low, high]</code> and <code>start = [row, col]</code> indicates that you start at the position <code>(row, col)</code> and are interested only in items with a price in the range of <code>[low, high]</code> (<strong>inclusive</strong>). You are further given an integer <code>k</code>.</p>\n\n<p>You are interested in the <strong>positions</strong> of the <code>k</code> <strong>highest-ranked</strong> items whose prices are <strong>within</strong> the given price range. The rank is determined by the <strong>first</strong> of these criteria that is different:</p>\n\n<ol>\n\t<li>Distance, defined as the length of the shortest path from the <code>start</code> (<strong>shorter</strong> distance has a higher rank).</li>\n\t<li>Price (<strong>lower</strong> price has a higher rank, but it must be <strong>in the price range</strong>).</li>\n\t<li>The row number (<strong>smaller</strong> row number has a higher rank).</li>\n\t<li>The column number (<strong>smaller</strong> column number has a higher rank).</li>\n</ol>\n\n<p>Return <em>the </em><code>k</code><em> highest-ranked items within the price range <strong>sorted</strong> by their rank (highest to lowest)</em>. If there are fewer than <code>k</code> reachable items within the price range, return <em><strong>all</strong> of them</em>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/12/16/example1drawio.png\" style=\"width: 200px; height: 151px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">grid = [[1,2,0,1],[1,3,0,1],[0,2,5,1]], pricing = [2,5], start = [0,0], k = 3</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[0,1],[1,1],[2,1]]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> You start at (0,0).</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/12/16/example2drawio1.png\" style=\"width: 200px; height: 151px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">grid = [[1,2,0,1],[1,3,3,1],[0,2,5,1]], pricing = [2,3], start = [2,3], k = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[2,1],[1,2]]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> You start at (2,3).</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2021/12/30/example3.png\" style=\"width: 149px; height: 150px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">grid = [[1,1,1],[0,0,1],[2,3,4]], pricing = [2,3], start = [0,0], k = 3</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[2,1],[2,0]]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> You start at (0,0).</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>m == grid.length</code></li>\n\t<li><code>n == grid[i].length</code></li>\n\t<li><code>1 &lt;= m, n &lt;= 10<sup>5</sup></code></li>\n\t<li><code>1 &lt;= m * n &lt;= 10<sup>5</sup></code></li>\n\t<li><code>0 &lt;= grid[i][j] &lt;= 10<sup>5</sup></code></li>\n\t<li><code>pricing.length == 2</code></li>\n\t<li><code>2 &lt;= low &lt;= high &lt;= 10<sup>5</sup></code></li>\n\t<li><code>start.length == 2</code></li>\n\t<li><code>0 &lt;= row &lt;= m - 1</code></li>\n\t<li><code>0 &lt;= col &lt;= n - 1</code></li>\n\t<li><code>grid[row][col] &gt; 0</code></li>\n\t<li><code>1 &lt;= k &lt;= m * n</code></li>\n</ul>",
-        "companies": [
-            "Bookingcom"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Breadth-First Search",
@@ -77600,9 +77056,7 @@ export const codingProblems = [
         "category": "Advanced Graphs & Union-Find",
         "difficulty": "Hard",
         "description": "<p>You are given a <strong>0-indexed</strong> array of strings <code>words</code>. Each string consists of <strong>lowercase English letters</strong> only. No letter occurs more than once in any string of <code>words</code>.</p>\n\n<p>Two strings <code>s1</code> and <code>s2</code> are said to be <strong>connected</strong> if the set of letters of <code>s2</code> can be obtained from the set of letters of <code>s1</code> by any <strong>one</strong> of the following operations:</p>\n\n<ul>\n\t<li>Adding exactly one letter to the set of the letters of <code>s1</code>.</li>\n\t<li>Deleting exactly one letter from the set of the letters of <code>s1</code>.</li>\n\t<li>Replacing exactly one letter from the set of the letters of <code>s1</code> with any letter, <strong>including</strong> itself.</li>\n</ul>\n\n<p>The array <code>words</code> can be divided into one or more non-intersecting <strong>groups</strong>. A string belongs to a group if any <strong>one</strong> of the following is true:</p>\n\n<ul>\n\t<li>It is connected to <strong>at least one</strong> other string of the group.</li>\n\t<li>It is the <strong>only</strong> string present in the group.</li>\n</ul>\n\n<p>Note that the strings in <code>words</code> should be grouped in such a manner that a string belonging to a group cannot be connected to a string present in any other group. It can be proved that such an arrangement is always unique.</p>\n\n<p>Return <em>an array</em> <code>ans</code> <em>of size</em> <code>2</code> <em>where:</em></p>\n\n<ul>\n\t<li><code>ans[0]</code> <em>is the <strong>maximum number</strong> of groups</em> <code>words</code> <em>can be divided into, and</em></li>\n\t<li><code>ans[1]</code> <em>is the <strong>size of the largest</strong> group</em>.</li>\n</ul>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">words = [&quot;a&quot;,&quot;b&quot;,&quot;ab&quot;,&quot;cde&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[2,3]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> - words[0] can be used to obtain words[1] (by replacing &#39;a&#39; with &#39;b&#39;), and words[2] (by adding &#39;b&#39;). So words[0] is connected to words[1] and words[2].</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">words = [&quot;a&quot;,&quot;ab&quot;,&quot;abc&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[1,3]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> - words[0] is connected to words[1].</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= words.length &lt;= 2 * 10<sup>4</sup></code></li>\n\t<li><code>1 &lt;= words[i].length &lt;= 26</code></li>\n\t<li><code>words[i]</code> consists of lowercase English letters only.</li>\n\t<li>No letter occurs more than once in <code>words[i]</code>.</li>\n</ul>",
-        "companies": [
-            "Lowe"
-        ],
+        "companies": [],
         "tags": [
             "String",
             "Bit Manipulation",
@@ -79831,8 +79285,7 @@ export const codingProblems = [
         "difficulty": "Medium",
         "description": "<p>You are given an integer array <code>matches</code> where <code>matches[i] = [winner<sub>i</sub>, loser<sub>i</sub>]</code> indicates that the player <code>winner<sub>i</sub></code> defeated player <code>loser<sub>i</sub></code> in a match.</p>\n\n<p>Return <em>a list </em><code>answer</code><em> of size </em><code>2</code><em> where:</em></p>\n\n<ul>\n\t<li><code>answer[0]</code> is a list of all players that have <strong>not</strong> lost any matches.</li>\n\t<li><code>answer[1]</code> is a list of all players that have lost exactly <strong>one</strong> match.</li>\n</ul>\n\n<p>The values in the two lists should be returned in <strong>increasing</strong> order.</p>\n\n<p><strong>Note:</strong></p>\n\n<ul>\n\t<li>You should only consider the players that have played <strong>at least one</strong> match.</li>\n\t<li>The testcases will be generated such that <strong>no</strong> two matches will have the <strong>same</strong> outcome.</li>\n</ul>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">matches = [[1,3],[2,3],[3,6],[5,6],[5,7],[4,5],[4,8],[4,9],[10,4],[10,9]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[1,2,10],[4,5,7,8]]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Players 1, 2, and 10 have not lost any matches.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">matches = [[2,3],[1,3],[5,4],[6,4]]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[[1,2,5,6],[]]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Players 1, 2, 5, and 6 have not lost any matches.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= matches.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>matches[i].length == 2</code></li>\n\t<li><code>1 &lt;= winner<sub>i</sub>, loser<sub>i</sub> &lt;= 10<sup>5</sup></code></li>\n\t<li><code>winner<sub>i</sub> != loser<sub>i</sub></code></li>\n\t<li>All <code>matches[i]</code> are <strong>unique</strong>.</li>\n</ul>",
         "companies": [
-            "Google",
-            "Indeed"
+            "Google"
         ],
         "tags": [
             "Array",
@@ -80001,10 +79454,7 @@ export const codingProblems = [
         "category": "String Algorithms",
         "difficulty": "Medium",
         "description": "<p>You are given a <strong>0-indexed</strong> string <code>expression</code> of the form <code>&quot;&lt;num1&gt;+&lt;num2&gt;&quot;</code> where <code>&lt;num1&gt;</code> and <code>&lt;num2&gt;</code> represent positive integers.</p>\n\n<p>Add a pair of parentheses to <code>expression</code> such that after the addition of parentheses, <code>expression</code> is a <strong>valid</strong> mathematical expression and evaluates to the <strong>smallest</strong> possible value. The left parenthesis <strong>must</strong> be added to the left of <code>&#39;+&#39;</code> and the right parenthesis <strong>must</strong> be added to the right of <code>&#39;+&#39;</code>.</p>\n\n<p>Return <code>expression</code><em> after adding a pair of parentheses such that </em><code>expression</code><em> evaluates to the <strong>smallest</strong> possible value.</em> If there are multiple answers that yield the same result, return any of them.</p>\n\n<p>The input has been generated such that the original value of <code>expression</code>, and the value of <code>expression</code> after adding any pair of parentheses that meets the requirements fits within a signed 32-bit integer.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">expression = &quot;247+38&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;2(47+38)&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">expression = &quot;12+34&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;1(2+3)4&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The expression evaluates to 1 * (2 + 3) * 4 = 1 * 5 * 4 = 20.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">expression = &quot;999+999&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;(999+999)&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>3 &lt;= expression.length &lt;= 10</code></li>\n\t<li><code>expression</code> consists of digits from <code>&#39;1&#39;</code> to <code>&#39;9&#39;</code> and <code>&#39;+&#39;</code>.</li>\n\t<li><code>expression</code> starts and ends with digits.</li>\n\t<li><code>expression</code> contains exactly one <code>&#39;+&#39;</code>.</li>\n\t<li>The original value of <code>expression</code>, and the value of <code>expression</code> after adding any pair of parentheses that meets the requirements fits within a signed 32-bit integer.</li>\n</ul>",
-        "companies": [
-            "Pinterest",
-            "eBay"
-        ],
+        "companies": [],
         "tags": [
             "String",
             "Enumeration"
@@ -80502,8 +79952,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Microsoft",
-            "Uber",
-            "Target"
+            "Uber"
         ],
         "tags": [
             "Array",
@@ -80856,8 +80305,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Uber",
-            "Snapchat"
+            "Uber"
         ],
         "tags": [
             "Array",
@@ -81116,8 +80564,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Meta",
-            "Snowflake"
+            "Meta"
         ],
         "tags": [
             "Tree",
@@ -82207,8 +81654,7 @@ export const codingProblems = [
             "Google",
             "Microsoft",
             "Meta",
-            "Uber",
-            "Shopify"
+            "Uber"
         ],
         "tags": [
             "Linked List",
@@ -82382,8 +81828,7 @@ export const codingProblems = [
             "Amazon",
             "Google",
             "Microsoft",
-            "Meta",
-            "Pinterest"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -82427,8 +81872,7 @@ export const codingProblems = [
         "companies": [
             "Meta",
             "Oracle",
-            "Stripe",
-            "Snowflake"
+            "Stripe"
         ],
         "tags": [
             "Array",
@@ -82803,8 +82247,7 @@ export const codingProblems = [
         "companies": [
             "Amazon",
             "Google",
-            "Microsoft",
-            "Snapchat"
+            "Microsoft"
         ],
         "tags": [
             "Depth-First Search",
@@ -85644,7 +85087,6 @@ export const codingProblems = [
             "Goldman Sachs",
             "Oracle",
             "Walmart Labs",
-            "Pinterest",
             "Ibm"
         ],
         "tags": [
@@ -86156,8 +85598,7 @@ export const codingProblems = [
         "description": "<p>You are given an array <code>words</code> of size <code>n</code> consisting of <strong>non-empty</strong> strings.</p>\n\n<p>We define the <strong>score</strong> of a string <code>term</code> as the <strong>number</strong> of strings <code>words[i]</code> such that <code>term</code> is a <strong>prefix</strong> of <code>words[i]</code>.</p>\n\n<ul>\n\t<li>For example, if <code>words = [&quot;a&quot;, &quot;ab&quot;, &quot;abc&quot;, &quot;cab&quot;]</code>, then the score of <code>&quot;ab&quot;</code> is <code>2</code>, since <code>&quot;ab&quot;</code> is a prefix of both <code>&quot;ab&quot;</code> and <code>&quot;abc&quot;</code>.</li>\n</ul>\n\n<p>Return <em>an array </em><code>answer</code><em> of size </em><code>n</code><em> where </em><code>answer[i]</code><em> is the <strong>sum</strong> of scores of every <strong>non-empty</strong> prefix of </em><code>words[i]</code>.</p>\n\n<p><strong>Note</strong> that a string is considered as a prefix of itself.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">words = [&quot;abc&quot;,&quot;ab&quot;,&quot;bc&quot;,&quot;b&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[5,4,3,2]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The answer for each string is the following:</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">words = [&quot;abcd&quot;]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[4]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> &quot;abcd&quot; has 4 prefixes: &quot;a&quot;, &quot;ab&quot;, &quot;abc&quot;, and &quot;abcd&quot;.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= words.length &lt;= 1000</code></li>\n\t<li><code>1 &lt;= words[i].length &lt;= 1000</code></li>\n\t<li><code>words[i]</code> consists of lowercase English letters.</li>\n</ul>",
         "companies": [
             "Amazon",
-            "Google",
-            "Boeing"
+            "Google"
         ],
         "tags": [
             "Array",
@@ -87728,8 +87169,7 @@ export const codingProblems = [
         "description": "<p>You are given the <code>root</code> of a <strong>binary tree</strong> with <code>n</code> nodes. Each node is assigned a unique value from <code>1</code> to <code>n</code>. You are also given an array <code>queries</code> of size <code>m</code>.</p>\n\n<p>You have to perform <code>m</code> <strong>independent</strong> queries on the tree where in the <code>i<sup>th</sup></code> query you do the following:</p>\n\n<ul>\n\t<li><strong>Remove</strong> the subtree rooted at the node with the value <code>queries[i]</code> from the tree. It is <strong>guaranteed</strong> that <code>queries[i]</code> will <strong>not</strong> be equal to the value of the root.</li>\n</ul>\n\n<p>Return <em>an array </em><code>answer</code><em> of size </em><code>m</code><em> where </em><code>answer[i]</code><em> is the height of the tree after performing the </em><code>i<sup>th</sup></code><em> query</em>.</p>\n\n<p><strong>Note</strong>:</p>\n\n<ul>\n\t<li>The queries are independent, so the tree returns to its <strong>initial</strong> state after each query.</li>\n\t<li>The height of a tree is the <strong>number of edges in the longest simple path</strong> from the root to some node in the tree.</li>\n</ul>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2022/09/07/binaryytreeedrawio-1.png\" style=\"width: 495px; height: 281px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">root = [1,3,4,2,null,6,5,null,null,null,null,null,7], queries = [4]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[2]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> The diagram above shows the tree after removing the subtree rooted at node with value 4.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n<img alt=\"\" src=\"https://assets.leetcode.com/uploads/2022/09/07/binaryytreeedrawio-2.png\" style=\"width: 301px; height: 284px;\" />\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">root = [5,8,9,2,1,3,7,4,6], queries = [3,2,4,8]</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[3,2,3,2]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> We have the following queries:</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li>The number of nodes in the tree is <code>n</code>.</li>\n\t<li><code>2 &lt;= n &lt;= 10<sup>5</sup></code></li>\n\t<li><code>1 &lt;= Node.val &lt;= n</code></li>\n\t<li>All the values in the tree are <strong>unique</strong>.</li>\n\t<li><code>m == queries.length</code></li>\n\t<li><code>1 &lt;= m &lt;= min(n, 10<sup>4</sup>)</code></li>\n\t<li><code>1 &lt;= queries[i] &lt;= n</code></li>\n\t<li><code>queries[i] != root.val</code></li>\n</ul>",
         "companies": [
             "Google",
-            "Meta",
-            "Snowflake"
+            "Meta"
         ],
         "tags": [
             "Array",
@@ -88039,7 +87479,6 @@ export const codingProblems = [
             "Google",
             "Meta",
             "Uber",
-            "Snowflake",
             "Intuit"
         ],
         "tags": [
@@ -89566,9 +89005,7 @@ export const codingProblems = [
         "category": "Heaps & Priority Queue",
         "difficulty": "Medium",
         "description": "<p>You are given two string arrays <code>positive_feedback</code> and <code>negative_feedback</code>, containing the words denoting positive and negative feedback, respectively. Note that <strong>no</strong> word is both positive and negative.</p>\n\n<p>Initially every student has <code>0</code> points. Each positive word in a feedback report <strong>increases</strong> the points of a student by <code>3</code>, whereas each negative word <strong>decreases</strong> the points by <code>1</code>.</p>\n\n<p>You are given <code>n</code> feedback reports, represented by a <strong>0-indexed</strong> string array <code>report</code>&nbsp;and a <strong>0-indexed</strong> integer array <code>student_id</code>, where <code>student_id[i]</code> represents the ID of the student who has received the feedback report <code>report[i]</code>. The ID of each student is <strong>unique</strong>.</p>\n\n<p>Given an integer <code>k</code>, return <em>the top </em><code>k</code><em> students after ranking them in <strong>non-increasing</strong> order by their points</em>. In case more than one student has the same points, the one with the lower ID ranks higher.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">positive_feedback = [&quot;smart&quot;,&quot;brilliant&quot;,&quot;studious&quot;], negative_feedback = [&quot;not&quot;], report = [&quot;this student is studious&quot;,&quot;the student is smart&quot;], student_id = [1,2], k = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[1,2]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> Both the students have 1 positive feedback and 3 points but since student 1 has a lower ID he ranks higher.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">positive_feedback = [&quot;smart&quot;,&quot;brilliant&quot;,&quot;studious&quot;], negative_feedback = [&quot;not&quot;], report = [&quot;this student is not studious&quot;,&quot;the student is smart&quot;], student_id = [1,2], k = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">[2,1]</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> - The student with ID 1 has 1 positive feedback and 1 negative feedback, so he has 3-1=2 points.</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= positive_feedback.length, negative_feedback.length &lt;= 10<sup>4</sup></code></li>\n\t<li><code>1 &lt;= positive_feedback[i].length, negative_feedback[j].length &lt;= 100</code></li>\n\t<li>Both <code>positive_feedback[i]</code> and <code>negative_feedback[j]</code> consists of lowercase English letters.</li>\n\t<li>No word is present in both <code>positive_feedback</code> and <code>negative_feedback</code>.</li>\n\t<li><code>n == report.length == student_id.length</code></li>\n\t<li><code>1 &lt;= n &lt;= 10<sup>4</sup></code></li>\n\t<li><code>report[i]</code> consists of lowercase English letters and spaces <code>&#39; &#39;</code>.</li>\n\t<li>There is a single space between consecutive words of <code>report[i]</code>.</li>\n\t<li><code>1 &lt;= report[i].length &lt;= 100</code></li>\n\t<li><code>1 &lt;= student_id[i] &lt;= 10<sup>9</sup></code></li>\n\t<li>All the values of <code>student_id[i]</code> are <strong>unique</strong>.</li>\n\t<li><code>1 &lt;= k &lt;= n</code></li>\n</ul>",
-        "companies": [
-            "Bookingcom"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Hash Table",
@@ -90031,9 +89468,7 @@ export const codingProblems = [
         "category": "Greedy & Math",
         "difficulty": "Easy",
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Make the choice that looks best at the current step. Sorting the input first often simplifies greedy decisions.</div><p>Given four integers <code>length</code>, <code>width</code>, <code>height</code>, and <code>mass</code>, representing the dimensions and mass of a box, respectively, return <em>a string representing the <strong>category</strong> of the box</em>.</p>\n\n<ul>\n\t<li>The box is <code>&quot;Bulky&quot;</code> if:\n\n\t<ul>\n\t\t<li><strong>Any</strong> of the dimensions of the box is greater or equal to <code>10<sup>4</sup></code>.</li>\n\t\t<li>Or, the <strong>volume</strong> of the box is greater or equal to <code>10<sup>9</sup></code>.</li>\n\t</ul>\n\t</li>\n\t<li>If the mass of the box is greater or equal to <code>100</code>, it is <code>&quot;Heavy&quot;.</code></li>\n\t<li>If the box is both <code>&quot;Bulky&quot;</code> and <code>&quot;Heavy&quot;</code>, then its category is <code>&quot;Both&quot;</code>.</li>\n\t<li>If the box is neither <code>&quot;Bulky&quot;</code> nor <code>&quot;Heavy&quot;</code>, then its category is <code>&quot;Neither&quot;</code>.</li>\n\t<li>If the box is <code>&quot;Bulky&quot;</code> but not <code>&quot;Heavy&quot;</code>, then its category is <code>&quot;Bulky&quot;</code>.</li>\n\t<li>If the box is <code>&quot;Heavy&quot;</code> but not <code>&quot;Bulky&quot;</code>, then its category is <code>&quot;Heavy&quot;</code>.</li>\n</ul>\n\n<p><strong>Note</strong> that the volume of the box is the product of its length, width and height.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">length = 1000, width = 35, height = 700, mass = 300</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;Heavy&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> None of the dimensions of the box is greater or equal to 10</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">length = 200, width = 50, height = 800, mass = 50</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">&quot;Neither&quot;</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> None of the dimensions of the box is greater or equal to 10</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= length, width, height &lt;= 10<sup>5</sup></code></li>\n\t<li><code>1 &lt;= mass &lt;= 10<sup>3</sup></code></li>\n</ul>",
-        "companies": [
-            "Zendesk"
-        ],
+        "companies": [],
         "tags": [
             "Math"
         ],
@@ -90701,7 +90136,6 @@ export const codingProblems = [
         "description": "<div style=\"background: rgba(46, 213, 115, 0.08); border: 1px solid rgba(46, 213, 115, 0.25); border-left: 3px solid #2ed573; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #cbd5e1;\"><strong style=\"color: #2ed573;\"><i class=\"fa-solid fa-lightbulb\" style=\"margin-right:6px;\"></i>Beginner Tip:</strong> Make the choice that looks best at the current step. Sorting the input first often simplifies greedy decisions.</div><p>You are given a positive integer <code>n</code>. Each digit of <code>n</code> has a sign according to the following rules:</p>\n\n<ul>\n\t<li>The <strong>most significant digit</strong> is assigned a <strong>positive</strong> sign.</li>\n\t<li>Each other digit has an opposite sign to its adjacent digits.</li>\n</ul>\n\n<p>Return <em>the sum of all digits with their corresponding sign</em>.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 521</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">4</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> (+5) + (-2) + (+1) = 4.</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">n = 111</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> (+1) + (-1) + (+1) = 1.</div></div>\n\n<p>&nbsp;</p><div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= n &lt;= 10<sup>9</sup></code></li>\n</ul>\n\n<p>&nbsp;</p>\n<style type=\"text/css\">.spoilerbutton {display:block; border:dashed; padding: 0px 0px; margin:10px 0px; font-size:150%; font-weight: bold; color:#000000; background-color:cyan; outline:0; \n}\n.spoiler {overflow:hidden;}\n.spoiler > div {-webkit-transition: all 0s ease;-moz-transition: margin 0s ease;-o-transition: all 0s ease;transition: margin 0s ease;}\n.spoilerbutton[value=\"Show Message\"] + .spoiler > div {margin-top:-500%;}\n.spoilerbutton[value=\"Hide Message\"] + .spoiler {padding:5px;}\n</style>",
         "companies": [
             "Amazon",
-            "eBay",
             "Visa"
         ],
         "tags": [
@@ -90821,9 +90255,7 @@ export const codingProblems = [
         "category": "Dynamic Programming",
         "difficulty": "Hard",
         "description": "<p>You are given an integer array <code>nums</code> and an integer <code>k</code>.</p>\n\n<p>Split the array into some number of non-empty subarrays. The <strong>cost</strong> of a split is the sum of the <strong>importance value</strong> of each subarray in the split.</p>\n\n<p>Let <code>trimmed(subarray)</code> be the version of the subarray where all numbers which appear only once are removed.</p>\n\n<ul>\n\t<li>For example, <code>trimmed([3,1,2,4,3,4]) = [3,4,3,4].</code></li>\n</ul>\n\n<p>The <strong>importance value</strong> of a subarray is <code>k + trimmed(subarray).length</code>.</p>\n\n<ul>\n\t<li>For example, if a subarray is <code>[1,2,3,3,3,4,4]</code>, then <font face=\"monospace\">trimmed(</font><code>[1,2,3,3,3,4,4]) = [3,3,3,4,4].</code>The importance value of this subarray will be <code>k + 5</code>.</li>\n</ul>\n\n<p>Return <em>the minimum possible cost of a split of </em><code>nums</code>.</p>\n\n<p>A <strong>subarray</strong> is a contiguous <strong>non-empty</strong> sequence of elements within an array.</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [1,2,1,2,1,3,3], k = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">8</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> We split nums to have two subarrays: [1,2], [1,2,1,3,3].</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [1,2,1,2,1], k = 2</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">6</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> We split nums to have two subarrays: [1,2], [1,2,1].</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 3:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">nums = [1,2,1,2,1], k = 5</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">10</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> We split nums to have one subarray: [1,2,1,2,1].</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= nums.length &lt;= 1000</code></li>\n\t<li><code>0 &lt;= nums[i] &lt; nums.length</code></li>\n\t<li><code>1 &lt;= k &lt;= 10<sup>9</sup></code></li>\n</ul>\n\n<p>&nbsp;</p>\n<style type=\"text/css\">.spoilerbutton {display:block; border:dashed; padding: 0px 0px; margin:10px 0px; font-size:150%; font-weight: bold; color:#000000; background-color:cyan; outline:0; \n}\n.spoiler {overflow:hidden;}\n.spoiler > div {-webkit-transition: all 0s ease;-moz-transition: margin 0s ease;-o-transition: all 0s ease;transition: margin 0s ease;}\n.spoilerbutton[value=\"Show Message\"] + .spoiler > div {margin-top:-500%;}\n.spoilerbutton[value=\"Hide Message\"] + .spoiler {padding:5px;}\n</style>",
-        "companies": [
-            "Indeed"
-        ],
+        "companies": [],
         "tags": [
             "Array",
             "Hash Table",
@@ -91532,9 +90964,7 @@ export const codingProblems = [
         "category": "Binary Search",
         "difficulty": "Hard",
         "description": "<p>You are given two strings <code>s</code> and <code>t</code>.</p>\n\n<p>You are allowed to remove any number of characters from the string <code>t</code>.</p>\n\n<p>The score of the string is <code>0</code> if no characters are removed from the string <code>t</code>, otherwise:</p>\n\n<ul>\n\t<li>Let <code>left</code> be the minimum index among all removed characters.</li>\n\t<li>Let <code>right</code> be the maximum index among all removed characters.</li>\n</ul>\n\n<p>Then the score of the string is <code>right - left + 1</code>.</p>\n\n<p>Return <em>the minimum possible score to make </em><code>t</code><em>&nbsp;a subsequence of </em><code>s</code><em>.</em></p>\n\n<p>A <strong>subsequence</strong> of a string is a new string that is formed from the original string by deleting some (can be none) of the characters without disturbing the relative positions of the remaining characters. (i.e., <code>&quot;ace&quot;</code> is a subsequence of <code>&quot;<u>a</u>b<u>c</u>d<u>e</u>&quot;</code> while <code>&quot;aec&quot;</code> is not).</p>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 1:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;abacaba&quot;, t = &quot;bzaa&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">1</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> In this example, we remove the character &quot;z&quot; at index 1 (0-indexed).</div></div>\n\n<div style=\"font-weight: 600; font-size: 14px; color: #38bdf8; margin-top: 20px; margin-bottom: 8px;\"><i class=\"fa-solid fa-code\" style=\"margin-right:6px;\"></i>Example 2:</div>\n\n<div style=\"background: #090d16; border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 16px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; margin: 6px 0 16px 0; color: #e2e8f0;\"><div style=\"margin-bottom: 6px;\"><span style=\"color: #94a3b8; font-weight: 600;\">Input:</span> <code style=\"color: #38bdf8; background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 4px;\">s = &quot;cde&quot;, t = &quot;xyz&quot;</code></div><div><span style=\"color: #94a3b8; font-weight: 600;\">Output:</span> <code style=\"color: #2ed573; background: rgba(46, 213, 115, 0.08); padding: 2px 6px; border-radius: 4px;\">3</code></div><div style=\"color: #a1a1aa; font-size: 12px; font-family: sans-serif; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);\"><b>Explanation:</b> In this example, we remove characters &quot;x&quot;, &quot;y&quot; and &quot;z&quot; at indices 0, 1, and 2 (0-indexed).</div></div>\n\n<p>&nbsp;</p>\n<div style=\"font-weight: 700; font-size: 14px; color: #ffc01e; margin-top: 24px; margin-bottom: 10px;\"><i class=\"fa-solid fa-triangle-exclamation\" style=\"margin-right:6px;\"></i>Constraints:</div>\n\n<ul>\n\t<li><code>1 &lt;= s.length, t.length &lt;= 10<sup>5</sup></code></li>\n\t<li><code>s</code> and <code>t</code> consist of only lowercase English letters.</li>\n</ul>",
-        "companies": [
-            "Doordash"
-        ],
+        "companies": [],
         "tags": [
             "Two Pointers",
             "String",

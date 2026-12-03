@@ -94,7 +94,7 @@ function renderNavbar() {
                                         <div class="dropdown-desc">Monitor class attendance & keep 75% on track</div>
                                     </div>
                                 </a>
-                                <a href="${getLinkPath('pages/dashboard')}?tab=coding-arena" class="dropdown-item">
+                                <a href="/coding-arena" class="dropdown-item">
                                     <div class="dropdown-text">
                                         <div class="dropdown-title">Coding Arena</div>
                                         <div class="dropdown-desc">Interactive programming practice & coding challenges</div>

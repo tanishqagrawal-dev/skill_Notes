@@ -21,8 +21,30 @@ import {
     fetchSignInMethodsForEmail,
     EmailAuthProvider,
     linkWithCredential,
-    githubProvider
+    githubProvider,
+    updateProfile
 } from './firebase-config.js?v=6.0';
+
+function isGenericCaName(n, email) {
+    if (!n || typeof n !== 'string') return true;
+    const s = n.trim();
+    const t = s.toLowerCase();
+    if (!t) return true;
+    if (['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'].includes(t)) return true;
+    if (email && typeof email === 'string' && t === email.split('@')[0].trim().toLowerCase()) return true;
+    if (!s.includes(' ') && (/[._\d]/.test(s) || t === s)) return true;
+    return false;
+}
+
+function pickBestUserName(email, ...candidates) {
+    for (const c of candidates) {
+        if (typeof c === 'string' && c.trim() && !isGenericCaName(c, email)) return c.trim();
+    }
+    for (const c of candidates) {
+        if (typeof c === 'string' && c.trim()) return c.trim();
+    }
+    return (email && typeof email === 'string' && email.includes('@')) ? email.split('@')[0] : 'Scholar';
+}
 
 console.log("🚀 Auth Script Loaded (Lazy Mode)");
 
@@ -123,12 +145,29 @@ export async function initAuth() {
 
                 if (docSnap.exists()) {
                     userData = { id: user.uid, ...docSnap.data() };
-
-                    // Removed forced Google photo sync so custom avatars are preserved
+                    const resolvedName = pickBestUserName(user.email, userData.name, user.displayName);
+                    if (resolvedName && resolvedName !== userData.name) {
+                        userData.name = resolvedName;
+                        try { await updateDoc(doc(db, "users", user.uid), { name: resolvedName }); } catch (_) {}
+                    }
+                    const fbGooglePhoto = user.photoURL || user.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+                    if ((!userData.photo || !String(userData.photo).trim()) && fbGooglePhoto) {
+                        userData.photo = fbGooglePhoto;
+                        try { await updateDoc(doc(db, "users", user.uid), { photo: fbGooglePhoto }); } catch (_) {}
+                    }
+                    // Custom avatars are preserved; Google photoURL is used only when no profile photo exists
 
                     console.log("📄 Firestore Profile Found:", userData.role);
                 } else {
                     console.warn("⚠️ No Firestore Profile found for UID:", user.uid);
+                    let pendingName = '';
+                    try {
+                        const flagRaw = sessionStorage.getItem('skilmatrix_new_signup') || localStorage.getItem('skilmatrix_new_signup');
+                        if (flagRaw) {
+                            const f = JSON.parse(flagRaw);
+                            if (f && f.email === (user.email || '').toLowerCase() && f.name) pendingName = f.name;
+                        }
+                    } catch (_) {}
                     userData = {
                         id: user.uid,
                         email: user.email.toLowerCase(),
@@ -136,7 +175,7 @@ export async function initAuth() {
                         college: "",
                         collegeId: "",
                         collegeName: "",
-                        name: user.displayName || user.email.split('@')[0],
+                        name: pickBestUserName(user.email, pendingName, user.displayName),
                         photo: user.photoURL
                     };
                     setDoc(doc(db, "users", user.uid), {
@@ -144,6 +183,7 @@ export async function initAuth() {
                         createdAt: serverTimestamp()
                     });
                 }
+                userData.displayName = userData.name;
                 // Email-based admin check
                 const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
                 const currentRole = userData.role;
@@ -211,38 +251,80 @@ export async function initAuth() {
                         const localSolvedStr = localStorage.getItem('ca_solved_problems_' + userData.id);
                         let localSolved = [];
                         if (localSolvedStr) { try { localSolved = JSON.parse(localSolvedStr); } catch(e) {} }
-                        const localXp = localSolved.length * 25;
-                        const localLevel = localSolved.length > 0 ? localSolved.length + 1 : 1;
+                        const localXp = Array.isArray(localSolved) ? localSolved.length * 25 : 0;
+                        const localLevel = (Array.isArray(localSolved) && localSolved.length > 0) ? localSolved.length + 1 : 1;
 
-                        sb.from('users').select('*').eq('id', userData.id).single().then(({ data: sbUser }) => {
+                        Promise.all([
+                            sb.from('users').select('*').eq('id', userData.id).maybeSingle(),
+                            sb.from('profiles').select('name, college, avatar').eq('id', userData.id).maybeSingle()
+                        ]).then(async ([{ data: sbUser }, { data: sbProfile }]) => {
+                            let sbSolved = [];
+                            if (sbUser && sbUser.ca_solved_problems) {
+                                try {
+                                    const parsed = typeof sbUser.ca_solved_problems === 'string'
+                                        ? JSON.parse(sbUser.ca_solved_problems)
+                                        : sbUser.ca_solved_problems;
+                                    if (Array.isArray(parsed)) sbSolved = parsed;
+                                } catch(e) {}
+                            }
+                            const mergedSolved = Array.from(new Set([...(Array.isArray(localSolved) ? localSolved : []), ...sbSolved]));
+                            const mergedSolvedStr = JSON.stringify(mergedSolved);
+                            try { localStorage.setItem('ca_solved_problems_' + userData.id, mergedSolvedStr); } catch(_) {}
+
                             const sbXp = sbUser ? (sbUser.coding_xp || 0) : 0;
                             const finalXp = Math.max(localXp, sbXp);
-                            const finalLevel = Math.max(localLevel, sbUser ? (sbUser.current_coding_level || 1) : 1);
-                            const finalSolved = (localXp >= sbXp) ? (localSolvedStr || '[]') : (sbUser?.ca_solved_problems || '[]');
+                            const finalLevel = Math.max(localLevel, sbUser ? (sbUser.current_coding_level || 1) : 1, mergedSolved.length + 1);
+                            const finalName = pickBestUserName(
+                                userData.email,
+                                userData.name,
+                                user.displayName,
+                                sbProfile?.name,
+                                sbUser?.name
+                            );
+                            const finalCollege = userData.collegeName || userData.college || sbProfile?.college || sbUser?.collegename || '';
+                            const fbGooglePhoto = user.photoURL || user.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+                            const photoCands = [sbProfile?.avatar, sbUser?.avatar, userData.photo, fbGooglePhoto]
+                                .map(v => (typeof v === 'string' ? v.trim() : ''))
+                                .filter(Boolean);
+                            const customUploadPhoto = photoCands.find(v => v.includes('supabase') || v.startsWith('data:'));
+                            const finalAvatar = customUploadPhoto || photoCands[0] || '';
 
-                            sb.from('users').upsert({
+                            if (finalName !== userData.name) {
+                                userData.name = finalName;
+                                userData.displayName = finalName;
+                                try { await updateDoc(doc(db, "users", userData.id), { name: finalName }); } catch(_) {}
+                                try { if (!user.displayName || isGenericCaName(user.displayName, userData.email)) await updateProfile(user, { displayName: finalName }); } catch(_) {}
+                            }
+                            if (finalAvatar && finalAvatar !== userData.photo) {
+                                userData.photo = finalAvatar;
+                            }
+
+                            if (window.currentUser && window.currentUser.id === userData.id) {
+                                window.currentUser.name = finalName;
+                                window.currentUser.displayName = finalName;
+                                if (finalAvatar) window.currentUser.photo = finalAvatar;
+                                window.currentUser.coding_xp = finalXp;
+                                window.currentUser.current_coding_level = finalLevel;
+                                if (sbUser && typeof sbUser.coding_streak === 'number') {
+                                    window.currentUser.coding_streak = sbUser.coding_streak;
+                                }
+                                try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
+                                if (typeof window.updateUserProfileUI === 'function') window.updateUserProfileUI();
+                            }
+
+                            const userUpsertPayload = {
                                 id: userData.id,
                                 email: userData.email,
-                                name: userData.name || userData.email.split('@')[0],
-                                collegename: userData.collegeName || userData.college || '',
-                                avatar: userData.photo || '',
+                                name: finalName,
+                                collegename: finalCollege,
                                 coding_xp: finalXp,
                                 current_coding_level: finalLevel,
-                                ca_solved_problems: finalSolved
-                            }, { onConflict: 'id' }).then().catch(e => console.warn("Supabase auto-sync failed:", e));
-                        }).catch(() => {
-                            // If select fails (e.g. user doesn't exist), insert local data
-                            sb.from('users').upsert({
-                                id: userData.id,
-                                email: userData.email,
-                                name: userData.name || userData.email.split('@')[0],
-                                collegename: userData.collegeName || userData.college || '',
-                                avatar: userData.photo || '',
-                                coding_xp: localXp,
-                                current_coding_level: localLevel,
-                                ca_solved_problems: localSolvedStr || '[]'
-                            }, { onConflict: 'id' }).then().catch(e => console.warn("Supabase auto-sync failed:", e));
-                        });
+                                ca_solved_problems: mergedSolvedStr
+                            };
+                            if (finalAvatar) userUpsertPayload.avatar = finalAvatar;
+
+                            sb.from('users').upsert(userUpsertPayload, { onConflict: 'id' }).then().catch(e => console.warn("Supabase auto-sync failed:", e));
+                        }).catch(() => {});
                     }
                 } catch(e) {}
 
@@ -404,9 +486,38 @@ function initAuthForms() {
             try {
                 window.isSigningUp = true; // Set flag
                 const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                const fullName = name || email.split('@')[0];
+                try {
+                    if (name) await updateProfile(userCredential.user, { displayName: name });
+                } catch (_) {}
+                try {
+                    await setDoc(doc(db, "users", userCredential.user.uid), {
+                        id: userCredential.user.uid,
+                        email: email.toLowerCase(),
+                        role: "user",
+                        college: "",
+                        collegeId: "",
+                        collegeName: "",
+                        name: fullName,
+                        photo: "",
+                        createdAt: serverTimestamp()
+                    }, { merge: true });
+                } catch (_) {}
+                try {
+                    const sb = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
+                    if (sb) {
+                        await sb.from('users').upsert({
+                            id: userCredential.user.uid,
+                            email: email.toLowerCase(),
+                            name: fullName,
+                            collegename: '',
+                            avatar: ''
+                        }, { onConflict: 'id' });
+                    }
+                } catch (_) {}
                 // ✅ Save 'just signed up' flag so referral fires on the next login
                 const pendingRef = window.getPendingRefCode ? window.getPendingRefCode() : '';
-                const newUserMeta = JSON.stringify({ email: email.toLowerCase(), refCode: pendingRef, ts: Date.now() });
+                const newUserMeta = JSON.stringify({ email: email.toLowerCase(), name: fullName, refCode: pendingRef, ts: Date.now() });
                 try { sessionStorage.setItem('skilmatrix_new_signup', newUserMeta); } catch (_) {}
                 try { localStorage.setItem('skilmatrix_new_signup', newUserMeta); } catch (_) {}
                 // Also sign out so user logs in fresh (original behaviour)

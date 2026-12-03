@@ -1253,6 +1253,95 @@ const serveSubscriptionSeo = (req, res) => {
 
 app.get(['/api/subscription-seo', '/subscription'], serveSubscriptionSeo);
 
+// --- DYNAMIC CODING ARENA SEO / WHATSAPP PREVIEW HANDLER ---
+const serveCodingArenaSeo = (req, res) => {
+    try {
+        const host = (req.get('host') || '').toLowerCase();
+        const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
+        const origin = isLocal ? `${req.protocol}://${req.get('host')}` : 'https://skilmatrix.site';
+
+        const title = "Coding Arena | SKiL MATRiX";
+        const description = "Practice 2,000+ Coding Questions with Campus Coders, Live Compiler, Monthly Contests (+500 XP) & Live Top-20 Standings.";
+        const image = `${origin}/assets/coding_arena_og.jpg?v=1`;
+        const canonicalUrl = `${origin}/coding-arena`;
+
+        const userAgent = (req.headers['user-agent'] || '').toLowerCase();
+        const isSocialCrawler = /whatsapp|facebookexternalhit|twitterbot|telegrambot|linkedinbot|slackbot|discordbot/i.test(userAgent);
+
+        if (isSocialCrawler) {
+            const botHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:secure_url" content="${image}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${image}">
+</head>
+<body>
+    <h1>${title}</h1>
+    <p>${description}</p>
+    <script>window.location.replace("${canonicalUrl}");</script>
+</body>
+</html>`;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+            return res.send(botHtml);
+        }
+
+        const distDashPath = path.join(__dirname, '../dist/pages/dashboard.html');
+        const srcDashPath = path.join(__dirname, '../pages/dashboard.html');
+        const templatePath = fs.existsSync(distDashPath) ? distDashPath : srcDashPath;
+        let template = fs.readFileSync(templatePath, 'utf8');
+        template = template.replace(/<title>[\s\S]*?<\/title>/gi, `<title>${title}</title>`);
+        template = template.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
+        template = template.replace(/<meta\s+[^>]*(property|name)=["'](og:|twitter:)[^"']*["'][^>]*>/gi, '');
+
+        const injection = `
+    <!-- Dynamic Coding Arena WhatsApp & Social Preview Meta Tags -->
+    <meta name="description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SKiL MATRiX">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:image" content="${image}">
+    <meta property="og:image:secure_url" content="${image}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${image}">`;
+
+        const finalHtml = template.replace(/(<head[^>]*>)/i, `$1\n${injection}`);
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+        res.send(finalHtml);
+    } catch (e) {
+        console.error("Coding Arena SEO endpoint error:", e);
+        res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
+    }
+};
+
+app.get(['/api/coding-arena-seo', '/coding-arena', '/coding-arena/*', '/coding-arena.html', '/pages/coding-arena', '/pages/coding-arena.html'], serveCodingArenaSeo);
+
 // Dynamic Open Graph titles and minimal descriptions for College, Branch & Subject deep-links
 const COLLEGE_DISPLAY_NAMES = {
     'medicaps': 'Medi-Caps University',
@@ -1294,7 +1383,7 @@ const serveDynamicDashboard = (req, res, next) => {
         const reserved = [
             'assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 
             'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 'reviews', 'timetable',
-            'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt', 
+            'coding-arena', 'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt', 
             'sitemap.xml', 'ads.txt'
         ];
         
@@ -1648,11 +1737,16 @@ app.get(['/timetable', '/timetable/*', '/api/timetable/*'], serveDynamicTimetabl
 app.get([
     '/notes', '/dashboard', '/dashboard.html', 
     '/pages/dashboard', '/pages/dashboard.html',
+    '/coding-arena', '/coding-arena/*', '/coding-arena.html',
+    '/pages/coding-arena', '/pages/coding-arena.html',
     '/subscription', '/subscription.html',
     '/pages/subscription', '/pages/subscription.html'
 ], (req, res) => {
     if (req.query.tab === 'subscription' || req.path.includes('subscription')) {
         return serveSubscriptionSeo(req, res);
+    }
+    if (req.query.tab === 'coding-arena' || req.path.includes('coding-arena')) {
+        return serveCodingArenaSeo(req, res);
     }
     res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
 });
