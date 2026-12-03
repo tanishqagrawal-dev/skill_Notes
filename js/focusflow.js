@@ -568,18 +568,17 @@ window.updateSettings = function() {
 };
 
 const SOUND_BANK = {
-    piano: '../public/sounds/freesound_community-piano-bell-sound-1-27144.mp3',
-    zen: '../public/sounds/lucadialessandro-under-the-rain-256186.mp3',
-    harry: '../public/sounds/luis_humanoide-school-of-magic-inspired-by-harry-potter-289617.mp3'
+    piano: '/public/sounds/freesound_community-piano-bell-sound-1-27144.mp3',
+    zen: '/public/sounds/lucadialessandro-under-the-rain-256186.mp3',
+    harry: '/public/sounds/luis_humanoide-school-of-magic-inspired-by-harry-potter-289617.mp3'
 };
 
-// Pre-load audio to prevent "slow" start
+// Pre-load metadata only (avoids downloading ~4.3 MB of MP3s until played)
 let preloadedSounds = {};
 function preloadFocusSounds() {
     Object.keys(SOUND_BANK).forEach(key => {
         const audio = new Audio(SOUND_BANK[key]);
-        audio.preload = 'auto';
-        audio.load();
+        audio.preload = 'metadata';
         preloadedSounds[key] = audio;
     });
 }

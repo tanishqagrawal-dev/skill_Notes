@@ -1,8 +1,18 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
 import { globalNotes } from "../data/globalNotes.js?v=6.0";
-import { renderCodingArena } from './coding-arena.js?v=2.0';
 import { RoutingSystem } from "./routing.js?v=6.0";
 import { initGlobalAnalytics } from './analytics.js?v=6.0';
+
+// Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
+let _codingArenaModulePromise = null;
+async function getRenderCodingArena() {
+    if (typeof window.renderCodingArena === 'function') return window.renderCodingArena;
+    if (!_codingArenaModulePromise) {
+        _codingArenaModulePromise = import('./coding-arena.js?v=2.0');
+    }
+    const mod = await _codingArenaModulePromise;
+    return mod.renderCodingArena;
+}
 
 // Initialize analytics (Supabase & Firebase) so dashboard stats are populated globally
 initGlobalAnalytics();
@@ -117,9 +127,25 @@ window.cleanupTabListeners = function() {
         });
         window._tabUnsubscribers = [];
     }
-    // Clean up per-card note listeners when switching tabs to prevent memory leaks
+    // Clean up per-card note listeners and lingering tab intervals when switching tabs
     if (typeof window.cleanupNoteRealtimeListeners === 'function') {
         try { window.cleanupNoteRealtimeListeners(); } catch(e) {}
+    }
+    if (window._caContestTimerInterval) {
+        clearInterval(window._caContestTimerInterval);
+        window._caContestTimerInterval = null;
+    }
+    if (window._ttInterval) {
+        clearInterval(window._ttInterval);
+        window._ttInterval = null;
+    }
+    if (window._profileWaitTimer) {
+        clearInterval(window._profileWaitTimer);
+        window._profileWaitTimer = null;
+    }
+    if (window.bookmarksUnsubscribe) {
+        try { window.bookmarksUnsubscribe(); } catch(e) {}
+        window.bookmarksUnsubscribe = null;
     }
 };
 
@@ -151,7 +177,8 @@ window.openCodingArena = async function(container) {
             window.loadCodeMirror().catch(() => {});
         }
 
-        const html = await renderCodingArena();
+        const renderArenaFn = await getRenderCodingArena();
+        const html = await renderArenaFn();
         mainContent.innerHTML = html;
         if (window.caFilterTab === 'leaderboards' && typeof window.hydrateMissingLbAvatars === 'function') {
             window.hydrateMissingLbAvatars();
@@ -1082,7 +1109,9 @@ async function initNotesSync() {
             // Limit overall
             const data = allData.slice(0, 500);
             
-            if (JSON.stringify(NotesDB) !== JSON.stringify(data)) {
+            const nextSig = data.map(d => `${d.id || d.title || ''}:${d.created_at || ''}:${d.views || 0}:${d.likes || 0}`).join('|');
+            if (!window._lastNotesSyncSig || window._lastNotesSyncSig !== nextSig) {
+                window._lastNotesSyncSig = nextSig;
                 NotesDB = data.map(d => ({
                     ...d,
                     url: d.file_url,

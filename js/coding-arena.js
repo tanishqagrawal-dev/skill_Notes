@@ -448,9 +448,17 @@ window.resetCaFilters = function() {
 window.onCaSearchInput = function(val) {
     window.caSearchQuery = (val || '').toLowerCase();
     window.caPage = 1;
-    const tbody = document.getElementById('ca-problems-table-body');
-    if (tbody && window.getCaProblemsTableHTML) {
-        tbody.innerHTML = window.getCaProblemsTableHTML();
+    clearTimeout(window._caSearchDebounceTimer);
+    const applyFilter = () => {
+        const tbody = document.getElementById('ca-problems-table-body');
+        if (tbody && window.getCaProblemsTableHTML) {
+            tbody.innerHTML = window.getCaProblemsTableHTML();
+        }
+    };
+    if (!window.caSearchQuery) {
+        applyFilter();
+    } else {
+        window._caSearchDebounceTimer = setTimeout(applyFilter, 120);
     }
 };
 

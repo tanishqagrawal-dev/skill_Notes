@@ -38,7 +38,7 @@
             },
             {
                 "source": "/pages/codetantra/**",
-                "destination": "/pages/codetantra.html"
+                "destination": "/pages/dashboard.html"
             },
             {
                 "source": "/notes/**",
@@ -47,6 +47,22 @@
             {
                 "source": "/notes",
                 "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/subscription",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/timetable",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/timetable/**",
+                "destination": "/pages/dashboard.html"
+            },
+            {
+                "source": "/reviews",
+                "destination": "/reviews.html"
             },
             {
                 "source": "/coding-arena",
