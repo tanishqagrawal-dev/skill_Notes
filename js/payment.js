@@ -132,11 +132,18 @@ window.handlePayment = async function(planId) {
         }
 
         // 1. Create Order
-        const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-        
+        const apiUrl = _getLpApiBase();
+        const orderHeaders = { 'Content-Type': 'application/json' };
+        try {
+            if (window.auth?.currentUser && typeof window.auth.currentUser.getIdToken === 'function') {
+                const tok = await window.auth.currentUser.getIdToken();
+                if (tok) orderHeaders['Authorization'] = `Bearer ${tok}`;
+            }
+        } catch (e) {}
+
         const response = await fetch(`${apiUrl}/api/create-order`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: orderHeaders,
             body: JSON.stringify({ planId, uid, couponCode })
         });
 
@@ -176,9 +183,16 @@ window.handlePayment = async function(planId) {
             handler: async function (response) {
                 try {
                     // 3. Verify Payment
+                    const verifyHeaders = { 'Content-Type': 'application/json' };
+                    try {
+                        if (window.auth?.currentUser && typeof window.auth.currentUser.getIdToken === 'function') {
+                            const tok = await window.auth.currentUser.getIdToken();
+                            if (tok) verifyHeaders['Authorization'] = `Bearer ${tok}`;
+                        }
+                    } catch (e) {}
                     const verifyRes = await fetch(`${apiUrl}/api/verify-payment`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: verifyHeaders,
                         body: JSON.stringify({
                             razorpay_order_id: response.razorpay_order_id,
                             razorpay_payment_id: response.razorpay_payment_id,
@@ -252,124 +266,424 @@ window.handlePayment = async function(planId) {
 };
 
 
-// --- Check and Update Pricing UI on Home Page ---
-function initializePricingUI() {
-    const path = window.location.pathname;
-    const isHomePage = path.endsWith('index.html') || path === '/' || path.endsWith('/skill_Notes/') || path.endsWith('dist/');
-    if (!isHomePage) return;
+function _getLpApiBase() {
+    const h = window.location.hostname;
+    if (h === 'localhost' || h === '127.0.0.1') {
+        return (window.location.port === '5500' || window.location.port === '5501')
+            ? 'http://localhost:3000'
+            : window.location.origin;
+    }
+    return 'https://skil-matrix-server.onrender.com';
+}
 
-    const checkCurrentAuth = () => {
-        if (window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser) {
-            checkAndRenderSubscription(window.firebaseServices.auth.currentUser.uid);
-            return true;
+// --- Live Landing Page Pricing, Timeline Offers & Active Membership Sync ---
+(function initLandingPricingSystem() {
+    const _lpState = {
+        dur: '1mo',
+        plans: {
+            codetantra_1mo: { amount: 1900 },
+            codetantra_6mo: { amount: 8900 },
+            pro_1mo: { amount: 4900 },
+            pro_6mo: { amount: 14900 }
+        },
+        offer: null,
+        activePlan: 'free',
+        activeExpiry: null,
+        countdownTimer: null,
+        startTimer: null
+    };
+
+    function _escHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function _getActiveOffer(planKey) {
+        const o = _lpState.offer;
+        if (!o || !o.enabled || !(Number(o.discountPercent) > 0)) return null;
+        const now = Date.now();
+        if (o.startAt && new Date(o.startAt).getTime() > now) return null;
+        if (o.endAt && new Date(o.endAt).getTime() <= now) return null;
+        if (planKey) {
+            const target = o.targetPlan || 'all';
+            if (target !== 'all' && target !== planKey) return null;
         }
-        // Fallback for fullUser in localStorage
-        const fullUser = localStorage.getItem('auth_user_full');
-        if (fullUser) {
+        return o;
+    }
+
+    function _getLpSale(planKey, dur) {
+        const key = `${planKey}_${dur}`;
+        const rawAmt = _lpState.plans[key] && _lpState.plans[key].amount !== undefined
+            ? Number(_lpState.plans[key].amount)
+            : (planKey === 'pro' ? (dur === '6mo' ? 14900 : 4900) : (dur === '6mo' ? 8900 : 1900));
+        const base = Math.round(rawAmt / 100);
+        const offer = _getActiveOffer(planKey);
+        if (!offer) return { base, sale: base, hasOffer: false, offerPct: 0 };
+        const pct = Number(offer.discountPercent);
+        const sale = Math.max(1, Math.round(base * (1 - pct / 100)));
+        return { base, sale, hasOffer: sale < base, offerPct: pct };
+    }
+
+    function _syncLpTimelineBanner() {
+        const bar = document.getElementById('lp-timeline-banner');
+        const titleEl = document.getElementById('lp-timeline-title');
+        const timerEl = document.getElementById('lp-timeline-timer');
+        if (!bar) return;
+
+        if (_lpState.countdownTimer) {
+            clearInterval(_lpState.countdownTimer);
+            _lpState.countdownTimer = null;
+        }
+        if (_lpState.startTimer) {
+            clearTimeout(_lpState.startTimer);
+            _lpState.startTimer = null;
+        }
+
+        const rawOffer = _lpState.offer;
+        if (rawOffer && rawOffer.enabled && Number(rawOffer.discountPercent) > 0 && rawOffer.startAt) {
+            const startDiff = new Date(rawOffer.startAt).getTime() - Date.now();
+            if (!isNaN(startDiff) && startDiff > 0) {
+                _lpState.startTimer = setTimeout(_renderLpPricing, Math.min(startDiff + 100, 2147483647));
+            }
+        }
+
+        const offer = _getActiveOffer();
+        if (!offer) {
+            bar.style.display = 'none';
+            return;
+        }
+
+        bar.style.display = 'inline-flex';
+        const targetTag = offer.targetPlan === 'pro' ? 'Scholar' : (offer.targetPlan === 'codetantra' ? 'CodeTantra' : 'All Plans');
+        if (titleEl) {
+            titleEl.innerHTML = `<span class="lp-tl-pill">✦ ${Number(offer.discountPercent)}% OFF</span><span>${_escHtml(offer.title || 'Flash Offer')} &middot; ${targetTag}</span>`;
+        }
+
+        const tick = () => {
+            const tEl = document.getElementById('lp-timeline-timer');
+            if (!tEl) return;
+            if (!offer.endAt) {
+                tEl.textContent = 'LIMITED TIME';
+                return;
+            }
+            const endMs = new Date(offer.endAt).getTime();
+            if (isNaN(endMs)) {
+                tEl.textContent = 'LIMITED TIME';
+                return;
+            }
+            const diff = endMs - Date.now();
+            if (diff <= 0) {
+                clearInterval(_lpState.countdownTimer);
+                _lpState.countdownTimer = null;
+                _renderLpPricing();
+                return;
+            }
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            const pad = n => String(n).padStart(2, '0');
+            tEl.textContent = d > 0 ? `Ends ${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s` : `Ends ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+        };
+        tick();
+        if (offer.endAt) {
+            _lpState.countdownTimer = setInterval(tick, 1000);
+        }
+    }
+
+    function _formatExpiryStr(exp) {
+        if (!exp) return '';
+        const d = exp instanceof Date ? exp : new Date(exp);
+        if (isNaN(d.getTime())) return '';
+        const diffDays = Math.max(0, Math.ceil((d.getTime() - Date.now()) / 86400000));
+        if (diffDays > 3650 || d.getFullYear() >= 2090) return 'Active · Lifetime Access';
+        return `Expires on ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} (${diffDays}d Left)`;
+    }
+
+    function _renderLpPricing() {
+        const isPricingDomPresent = document.getElementById('price-codetantra') || document.getElementById('price-pro');
+        if (!isPricingDomPresent) return;
+
+        document.getElementById('lp-dur-1mo')?.classList.toggle('active', _lpState.dur === '1mo');
+        document.getElementById('lp-dur-6mo')?.classList.toggle('active', _lpState.dur === '6mo');
+
+        _syncLpTimelineBanner();
+
+        const owned = (_lpState.activePlan && _lpState.activePlan !== 'free') ? _lpState.activePlan : null;
+        const expiryStr = owned ? _formatExpiryStr(_lpState.activeExpiry) : '';
+
+        ['codetantra', 'pro'].forEach((planKey) => {
+            const pr = _getLpSale(planKey, _lpState.dur);
+            const pr1mo = _getLpSale(planKey, '1mo').sale;
+            const pr6mo = _getLpSale(planKey, '6mo').sale;
+            const totalNormal6 = pr1mo * 6;
+            const savePct6 = totalNormal6 > 0 ? Math.max(0, Math.round(((totalNormal6 - pr6mo) / totalNormal6) * 100)) : 0;
+
+            const priceEl = document.getElementById(`price-${planKey === 'pro' ? 'pro' : 'codetantra'}`);
+            const badgeEl = document.getElementById(`lp-badge-${planKey}`);
+            const wrapperEl = document.getElementById(planKey === 'pro' ? 'mobile-plan-scholar' : 'mobile-plan-codetantra');
+            const cardEl = wrapperEl?.querySelector('.premium-pricing-card');
+            const ctaEl = document.getElementById(`lp-cta-${planKey}`);
+
+            const isThisOwned = (planKey === 'pro' && owned === 'pro') || (planKey === 'codetantra' && owned === 'codetantra');
+            const isIncludedByPro = (planKey === 'codetantra' && owned === 'pro');
+            const isUpgradeTarget = (planKey === 'pro' && owned === 'codetantra');
+
+            if (priceEl) {
+                const strikeHtml = pr.hasOffer ? `<span class="lp-price-strike">₹${pr.base}</span>` : '';
+                const periodTxt = _lpState.dur === '6mo' ? '/ 6 months' : '/ 1 month';
+                let subTxt = _lpState.dur === '6mo'
+                    ? `Save ${savePct6}% &bull; ₹${Math.round(pr.sale / 6)}/mo`
+                    : (pr.hasOffer ? `Live Offer (-${pr.offerPct}% OFF)` : `Save ${savePct6}% on 6 Months`);
+
+                if (isThisOwned) {
+                    subTxt = 'Current Active Plan';
+                } else if (isIncludedByPro) {
+                    subTxt = 'Unlocked via Premium Scholar';
+                }
+
+                const expHtml = isThisOwned && expiryStr
+                    ? `<div class="lp-expiry-note">✓ ${_escHtml(expiryStr)}</div>`
+                    : '';
+
+                priceEl.innerHTML = `
+                    <div class="lp-price-row">${strikeHtml}₹${pr.sale} <span class="lp-price-period">${periodTxt}</span></div>
+                    <div class="lp-price-sub">${subTxt}</div>
+                    ${expHtml}
+                `;
+            }
+
+            if (badgeEl) {
+                badgeEl.classList.remove('lp-badge-offer', 'lp-badge-active');
+                if (isThisOwned) {
+                    badgeEl.textContent = 'ACTIVE PASS';
+                    badgeEl.classList.add('lp-badge-active');
+                } else if (isIncludedByPro) {
+                    badgeEl.textContent = 'INCLUDED';
+                } else if (pr.hasOffer) {
+                    badgeEl.textContent = `-${pr.offerPct}% OFF`;
+                    badgeEl.classList.add('lp-badge-offer');
+                } else {
+                    badgeEl.textContent = planKey === 'pro' ? 'POPULAR' : 'LABS';
+                }
+            }
+
+            if (cardEl) {
+                cardEl.classList.toggle('lp-card-active', isThisOwned);
+            }
+
+            if (ctaEl) {
+                ctaEl.classList.remove('lp-cta-active', 'lp-cta-included');
+                if (isThisOwned) {
+                    ctaEl.classList.add('lp-cta-active');
+                    ctaEl.innerHTML = '<span>✓ Active Pass &bull; Manage Subscription &rarr;</span>';
+                    ctaEl.onclick = (e) => {
+                        if (e) e.stopPropagation();
+                        window.location.href = '/pages/dashboard.html?tab=subscription';
+                    };
+                } else if (isIncludedByPro) {
+                    ctaEl.classList.add('lp-cta-included');
+                    ctaEl.innerHTML = '<span>✓ Included in Scholar &bull; Open Labs &rarr;</span>';
+                    ctaEl.onclick = (e) => {
+                        if (e) e.stopPropagation();
+                        window.location.href = '/pages/dashboard#/codetantra';
+                    };
+                } else if (isUpgradeTarget) {
+                    ctaEl.innerHTML = `<span>Upgrade for ₹${pr.sale} &rarr;</span>`;
+                    ctaEl.onclick = (e) => {
+                        if (e) e.stopPropagation();
+                        window.location.href = '/pages/dashboard.html?tab=subscription';
+                    };
+                } else {
+                    ctaEl.innerHTML = planKey === 'pro'
+                        ? `<span>Unlock Premium Scholar &rarr;</span>`
+                        : `<span>Unlock CodeTantra Hub &rarr;</span>`;
+                    ctaEl.onclick = (e) => {
+                        if (e) e.stopPropagation();
+                        window.location.href = '/pages/dashboard.html?tab=subscription';
+                    };
+                }
+            }
+
+            if (wrapperEl) {
+                wrapperEl.onclick = () => {
+                    window.location.href = isIncludedByPro ? '/pages/dashboard#/codetantra' : '/pages/dashboard.html?tab=subscription';
+                };
+            }
+        });
+    }
+
+    window._lpSetDur = function (dur) {
+        _lpState.dur = dur === '6mo' ? '6mo' : '1mo';
+        _renderLpPricing();
+    };
+
+    function _applyPricingPayload(plans) {
+        if (!plans || typeof plans !== 'object') return;
+        ['codetantra_1mo', 'codetantra_6mo', 'pro_1mo', 'pro_6mo'].forEach(k => {
+            if (plans[k] && plans[k].amount !== undefined) {
+                _lpState.plans[k] = { ..._lpState.plans[k], amount: Number(plans[k].amount) };
+            }
+        });
+        _lpState.offer = plans._timelineOffer || null;
+        _renderLpPricing();
+    }
+
+    async function _loadLandingPricingConfig() {
+        try {
+            let plans = null;
             try {
-                const parsed = JSON.parse(fullUser);
-                if (parsed && (parsed.uid || parsed.id)) {
-                    checkAndRenderSubscription(parsed.uid || parsed.id);
+                const res = await fetch(`${_getLpApiBase()}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const d = await res.json();
+                    if (d && d.success && d.config && d.config.plans) plans = d.config.plans;
+                }
+            } catch (e) {}
+
+            if (!plans) {
+                try {
+                    const { supabase } = await import('./supabase-config.js?v=1.0');
+                    const { data } = await supabase.from('pricing_config').select('plans').eq('id', 1).single();
+                    if (data && data.plans) plans = data.plans;
+                } catch (e) {}
+            }
+
+            if (plans) _applyPricingPayload(plans);
+        } catch (e) {}
+    }
+
+    async function _checkUserPlanForLanding(uid, emailHint) {
+        if (!uid) return;
+        try {
+            let planId = 'free';
+            let expiry = null;
+
+            const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+            let email = (emailHint || '').toLowerCase();
+            if (!email) {
+                try {
+                    const u = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
+                    email = (u.email || '').toLowerCase();
+                } catch (e) {}
+            }
+
+            try {
+                const r = await fetch(`${_getLpApiBase()}/api/user-plan?uid=${uid}&_t=${Date.now()}`, { cache: 'no-store' });
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d && d.plan) {
+                        planId = d.plan;
+                        expiry = d.expiry ? new Date(d.expiry) : null;
+                    }
+                }
+            } catch (e) {}
+
+            if (planId === 'free') {
+                try {
+                    const { supabase } = await import('./supabase-config.js?v=1.0');
+                    const { data } = await supabase.from('user_plans').select('plan_id, plan_expiry').eq('firebase_uid', uid).single();
+                    if (data && data.plan_id) {
+                        planId = data.plan_id;
+                        expiry = data.plan_expiry ? new Date(data.plan_expiry) : null;
+                    }
+                } catch (e) {}
+            }
+
+            if (expiry && expiry < new Date()) {
+                planId = 'free';
+                expiry = null;
+            }
+            if (adminEmails.includes(email)) {
+                planId = 'pro';
+                expiry = new Date('2099-12-31T23:59:59Z');
+            }
+
+            _lpState.activePlan = planId || 'free';
+            _lpState.activeExpiry = expiry;
+            _renderLpPricing();
+        } catch (e) {}
+    }
+
+    function _bootLandingPricing() {
+        if (!document.getElementById('price-codetantra') && !document.getElementById('price-pro')) return;
+
+        _renderLpPricing();
+        _loadLandingPricingConfig();
+
+        window.addEventListener('pricing-config-updated', (ev) => {
+            if (ev && ev.detail && ev.detail.plans) _applyPricingPayload(ev.detail.plans);
+            else _loadLandingPricingConfig();
+        });
+        window.addEventListener('storage', (ev) => {
+            if (ev && ev.key === 'skm_pricing_sync_ts') _loadLandingPricingConfig();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) _loadLandingPricingConfig();
+        });
+
+        (async () => {
+            try {
+                const { supabase } = await import('./supabase-config.js?v=1.0');
+                supabase.channel('lp_pricing_sync')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_config' }, (payload) => {
+                        if (payload && payload.new && payload.new.plans) {
+                            _applyPricingPayload(payload.new.plans);
+                        } else {
+                            _loadLandingPricingConfig();
+                        }
+                    }).subscribe();
+            } catch (e) {}
+        })();
+
+        const tryAuth = () => {
+            const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
+            if (fbUser && fbUser.uid) {
+                _checkUserPlanForLanding(fbUser.uid, fbUser.email);
+                return true;
+            }
+            try {
+                const u = JSON.parse(localStorage.getItem('auth_user_full') || 'null');
+                if (u && !u.isGuest && (u.uid || u.id)) {
+                    _checkUserPlanForLanding(u.uid || u.id, u.email);
                     return true;
                 }
             } catch (e) {}
-        }
-        return false;
-    };
+            return false;
+        };
 
-    if (!checkCurrentAuth()) {
-        window.addEventListener('auth-ready', (e) => {
-            const uid = e.detail?.user?.uid || e.detail?.id;
-            if (uid) checkAndRenderSubscription(uid);
-        });
-    }
-}
-initializePricingUI();
+        if (!tryAuth()) {
+            window.addEventListener('auth-ready', (e) => {
+                const u = e?.detail?.user || e?.detail?.currentUser || e?.detail;
+                if (u && !u.isGuest && (u.uid || u.id)) {
+                    _checkUserPlanForLanding(u.uid || u.id, u.email);
+                }
+            });
 
-
-async function checkAndRenderSubscription(uid) {
-    try {
-        const { supabase } = await import('./supabase-config.js?v=1.0');
-        const { data, error } = await supabase
-            .from('user_plans')
-            .select('*')
-            .eq('firebase_uid', uid)
-            .single();
-
-        if (!error && data) {
-            let planId = data.plan_id;
-            const expiry = data.plan_expiry ? new Date(data.plan_expiry) : null;
-            if (expiry && expiry < new Date()) planId = 'free';
-
-            if (planId !== 'free') {
-                updatePricingUI(planId, expiry);
-            }
-        }
-    } catch (err) {
-        console.warn("Could not fetch user plan for pricing UI", err);
-    }
-}
-
-function updatePricingUI(planId, expiry) {
-    const pricingCards = document.querySelectorAll('.pricing-card-wrapper');
-    if (!pricingCards || pricingCards.length === 0) return;
-
-    let targetCardIndex = -1;
-    if (planId === 'codetantra' || planId?.startsWith('codetantra')) targetCardIndex = 1;
-    if (planId === 'pro' || planId?.startsWith('pro')) targetCardIndex = 2;
-
-    if (targetCardIndex !== -1 && pricingCards[targetCardIndex]) {
-        const activeCard = pricingCards[targetCardIndex].querySelector('.premium-pricing-card');
-        if (!activeCard) return;
-        
-        // Remove existing badge if any
-        const existingBadge = activeCard.querySelector('.popular-badge');
-        if (existingBadge) existingBadge.remove();
-
-        // Add Active Subscription badge
-        const badge = document.createElement('div');
-        badge.className = 'popular-badge';
-        badge.style.background = '#00ff88';
-        badge.style.color = '#000';
-        badge.innerText = 'ACTIVE SUBSCRIPTION';
-        activeCard.insertBefore(badge, activeCard.firstChild);
-
-        // Highlight card border
-        activeCard.style.border = '2px solid #00ff88';
-        activeCard.style.boxShadow = '0 0 30px rgba(0,255,136,0.2)';
-
-        // Update expiry text in the price section if needed
-        const priceSection = activeCard.querySelector('.price');
-        if (priceSection) {
-            const formatDate = (d) => {
-                if (!d) return '—';
-                return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-            };
-            const expiryText = expiry ? `Expires on ${formatDate(expiry)}` : 'Active';
-            priceSection.innerHTML += `<div style="font-size: 0.9rem; opacity: 0.9; margin-top: 10px; color: #00ff88;">${expiryText}</div>`;
-        }
-
-        // Update card wrapper click destination when subscription is already active
-        pricingCards[targetCardIndex].onclick = () => window.location.href = 'pages/dashboard#/notes';
-
-        // Change the action button to "Go to Dashboard"
-        const flexContainer = activeCard.querySelector('div[style*="display: flex"]');
-        if (flexContainer && flexContainer !== activeCard) {
-            flexContainer.innerHTML = `
-                <button class="btn btn-primary btn-full" onclick="event.stopPropagation(); window.location.href='pages/dashboard#/notes'">Go to Dashboard</button>
-            `;
-        } else {
-            const oldBtn = activeCard.querySelector('button');
-            if (oldBtn) {
-                const newBtn = document.createElement('button');
-                newBtn.className = 'btn btn-primary btn-full';
-                newBtn.onclick = (e) => {
-                    if (e) e.stopPropagation();
-                    window.location.href = 'pages/dashboard#/notes';
-                };
-                newBtn.innerText = 'Go to Dashboard';
-                oldBtn.replaceWith(newBtn);
-            }
+            // Also attach Firebase onAuthStateChanged once firebase-config module mounts
+            let authPollCount = 0;
+            const authPoll = setInterval(() => {
+                authPollCount++;
+                const fbAuth = window.firebaseServices && window.firebaseServices.auth;
+                if (fbAuth && typeof fbAuth.onAuthStateChanged === 'function') {
+                    clearInterval(authPoll);
+                    fbAuth.onAuthStateChanged((fbUser) => {
+                        if (fbUser && fbUser.uid) {
+                            _checkUserPlanForLanding(fbUser.uid, fbUser.email);
+                        } else {
+                            _lpState.activePlan = 'free';
+                            _lpState.activeExpiry = null;
+                            _renderLpPricing();
+                        }
+                    });
+                } else if (authPollCount >= 20) {
+                    clearInterval(authPoll);
+                }
+            }, 300);
         }
     }
-}
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', _bootLandingPricing);
+    } else {
+        _bootLandingPricing();
+    }
+})();

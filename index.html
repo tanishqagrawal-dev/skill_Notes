@@ -235,7 +235,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=11.0">
+    <link rel="stylesheet" href="css/main.css?v=13.0">
     <link rel="stylesheet" href="css/reviews.css?v=6.0">
     <link rel="stylesheet" href="css/lockOverlay.css?v=6.0">
     <link rel="stylesheet" href="css/assistant-widget.css?v=3.5">
@@ -387,38 +387,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js" defer></script>
     <script src="https://unpkg.com/lucide@latest" defer></script>
 
-    <!-- Payment Integration -->
+    <!-- Payment & Live Pricing Integration -->
     <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
-    <script src="js/payment.js" defer></script>
-    <script>
-    // Dynamically update pricing from backend on page load
-    (async function loadDynamicPricing() {
-        try {
-            const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-            const res = await fetch(`${apiUrl}/api/pricing-config`);
-            if (!res.ok) return;
-            const data = await res.json();
-            if (!data.success || !data.config) return;
-            const plans = data.config.plans;
-
-            // Update CodeTantra price display
-            const ctEl = document.getElementById('price-codetantra');
-            if (ctEl && plans.codetantra_1mo && plans.codetantra_6mo) {
-                ctEl.innerHTML = `&#8377;${plans.codetantra_1mo.amount/100} <span>/ 1mo</span>
-                    <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or &#8377;${plans.codetantra_6mo.amount/100} / 6mo</div>`;
-            }
-
-            // Update Premium Scholar price display
-            const proEl = document.getElementById('price-pro');
-            if (proEl && plans.pro_1mo && plans.pro_6mo) {
-                proEl.innerHTML = `&#8377;${plans.pro_1mo.amount/100} <span>/ 1mo</span>
-                    <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or &#8377;${plans.pro_6mo.amount/100} / 6mo</div>`;
-            }
-        } catch(e) {
-            // Silently fail — hardcoded prices will display
-        }
-    })();
-    </script>
+    <script src="js/payment.js?v=2.0" defer></script>
     <link rel="canonical" href="https://skilmatrix.site/">
 </head>
 
@@ -925,113 +896,137 @@
     <!-- Pricing Section -->
     <section id="pricing" class="pricing container">
         <div class="section-header" data-aos="fade-up">
+            <div class="lp-sub-eyebrow">✦ Plans &amp; Billing</div>
             <h2 class="section-title">Invest in Your <span class="gradient-text">Future</span></h2>
-            <p class="section-subtitle">Choose the plan that fits your academic goals.</p>
+
+            <div class="lp-sub-controls">
+                <div class="lp-timeline-banner" id="lp-timeline-banner" style="display:none;">
+                    <span class="lp-timeline-left" id="lp-timeline-title"></span>
+                    <span class="lp-timeline-timer" id="lp-timeline-timer"></span>
+                </div>
+
+                <div class="lp-dur-toggle" role="tablist" aria-label="Billing Duration">
+                    <button type="button" class="lp-dur-opt active" id="lp-dur-1mo" onclick="window._lpSetDur && window._lpSetDur('1mo')">1 Month</button>
+                    <button type="button" class="lp-dur-opt" id="lp-dur-6mo" onclick="window._lpSetDur && window._lpSetDur('6mo')">6 Months <span class="lp-dur-save">&middot; Save</span></button>
+                </div>
+            </div>
         </div>
         <div class="mobile-pricing-tabs" style="display: none;">
-            <button class="pricing-tab active" data-plan="free">Free</button>
-            <button class="pricing-tab" data-plan="codetantra">CodeTantra</button>
-            <button class="pricing-tab" data-plan="scholar">Scholar</button>
+            <button type="button" class="pricing-tab" data-plan="free">Free</button>
+            <button type="button" class="pricing-tab" data-plan="codetantra">CodeTantra</button>
+            <button type="button" class="pricing-tab active" data-plan="scholar">Scholar</button>
         </div>
 
         <div class="pricing-grid">
             <!-- Free Plan -->
-            <div class="pricing-card-wrapper active-mobile-plan" id="mobile-plan-free" data-aos="zoom-in" data-aos-delay="100">
-                <div class="premium-pricing-card">
+            <div class="pricing-card-wrapper" id="mobile-plan-free" data-aos="zoom-in" data-aos-delay="100">
+                <div class="premium-pricing-card lp-card-free">
                     <div>
                         <div class="plan-header">
-                            <h3>Free Tier</h3>
+                            <div class="lp-plan-top">
+                                <span class="lp-plan-eyebrow">Free Forever</span>
+                                <span class="lp-plan-badge lp-badge-free">FREE</span>
+                            </div>
+                            <h3>Free <span style="color: #00F2FF">Tier</span></h3>
                             <p>Essential access for every student.</p>
                         </div>
-                        <div class="price">₹0 <span>/ mo</span></div>
+                        <div class="lp-price-box">
+                            <div class="lp-price-row">₹0 <span class="lp-price-period">/ forever</span></div>
+                            <div class="lp-price-sub">No credit card required</div>
+                        </div>
                         <ul class="plan-features">
                             <li><i data-lucide="check" class="icon-check"></i> Unlimited Note Views</li>
-                            <li><i data-lucide="check" class="icon-check"></i> Free AI Exam Strategist</li>
-                            <li><i data-lucide="check" class="icon-check"></i> Free AI Study Plan</li>
+                            <li><i data-lucide="check" class="icon-check"></i> AI Assistant on every page (3/day)</li>
+                            <li><i data-lucide="check" class="icon-check"></i> Free AI Exam Strategist &amp; Study Plan</li>
                             <li><i data-lucide="check" class="icon-check"></i> Free Coding Arena</li>
-                            <div class="plan-features-more" id="more-features-free">
-                                <li><i data-lucide="zap" class="icon-zap"></i> AI Coach (5/day)</li>
-                                <li><i data-lucide="zap" class="icon-zap"></i> 3 AI Model Papers / mo</li>
-                                <li><i data-lucide="zap" class="icon-zap"></i> 5 AI Summaries / mo</li>
-                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> CodeTantra Solutions</li>
-                            </div>
+                            <li class="lp-feat-extra"><i data-lucide="zap" class="icon-zap"></i> AI Coach &amp; Doubt Solver (5/day)</li>
+                            <li class="lp-feat-extra"><i data-lucide="zap" class="icon-zap"></i> 3 AI Model Papers &amp; 5 Summaries / mo</li>
+                            <li class="lp-feat-extra disabled"><i data-lucide="x" class="icon-x"></i> CodeTantra Lab Solutions</li>
+                            <li class="lp-feat-extra disabled"><i data-lucide="x" class="icon-x"></i> 65+ Company Prep &amp; 2x XP</li>
                         </ul>
                     </div>
                     <div>
                         <button type="button" class="btn-plan-toggle-more" onclick="togglePlanFeatures(this, event)">
                             <span>See More</span> <i class="fas fa-chevron-down"></i>
                         </button>
-                        <button class="btn btn-ghost btn-full" onclick="window.location.href='/pages/dashboard'">Get Started</button>
+                        <button type="button" class="lp-cta-btn lp-cta-free" onclick="window.location.href='/pages/dashboard'"><span>Get Started Free &rarr;</span></button>
                     </div>
                 </div>
             </div>
 
             <!-- CodeTantra Plan -->
             <div class="pricing-card-wrapper" id="mobile-plan-codetantra" data-aos="zoom-in" data-aos-delay="150" onclick="window.location.href='/pages/dashboard.html?tab=subscription'" style="cursor:pointer;">
-                <div class="premium-pricing-card">
+                <div class="premium-pricing-card lp-card-gold">
                     <div>
                         <div class="plan-header">
-                            <h3>CodeTantra <span style="color: var(--secondary)">Hub</span></h3>
-                            <p>Unlock premium lab solutions.</p>
+                            <div class="lp-plan-top">
+                                <span class="lp-plan-eyebrow">Verified Lab Solutions</span>
+                                <span class="lp-plan-badge lp-badge-gold" id="lp-badge-codetantra">LABS</span>
+                            </div>
+                            <h3>CodeTantra <span class="lp-title-gold">Hub</span></h3>
+                            <p>All lab practicals + theory solutions.</p>
                         </div>
-                        <div class="price" id="price-codetantra">₹19 <span>/ 1mo</span>
-                            <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or ₹89 / 6mo</div>
+                        <div class="lp-price-box" id="price-codetantra">
+                            <div class="lp-price-row">₹19 <span class="lp-price-period">/ 1 month</span></div>
+                            <div class="lp-price-sub">Save 22% on 6 Months</div>
                         </div>
                         <ul class="plan-features">
-                            <li><i data-lucide="sparkles" class="icon-pro"></i> <strong>Everything in Free</strong></li>
-                            <li><i data-lucide="check" class="icon-check" style="color: var(--secondary)"></i> CodeTantra Solutions</li>
-                            <li><i data-lucide="zap" class="icon-zap"></i> AI Coach (5/day)</li>
-                            <li><i data-lucide="zap" class="icon-zap"></i> 3 AI Model Papers / mo</li>
-                            <div class="plan-features-more" id="more-features-codetantra">
-                                <li><i data-lucide="zap" class="icon-zap"></i> 5 AI Summaries / mo</li>
-                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> Verified Badge</li>
-                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> Ad-free Experience</li>
-                            </div>
+                            <li><i data-lucide="check" class="icon-check lp-check-gold"></i> All locked CodeTantra lab weeks &amp; units</li>
+                            <li><i data-lucide="check" class="icon-check lp-check-gold"></i> Verified CodeTantra code &amp; theory solutions</li>
+                            <li><i data-lucide="check" class="icon-check lp-check-gold"></i> AI Assistant on every page (15 queries/day)</li>
+                            <li><i data-lucide="zap" class="icon-zap"></i> AI Coach &amp; Doubt Solver (5 queries/day)</li>
+                            <li class="lp-feat-extra"><i data-lucide="zap" class="icon-zap"></i> 3 AI Model Papers &amp; 5 AI Summaries / mo</li>
+                            <li class="lp-feat-extra"><i data-lucide="shield-check" class="icon-check lp-check-gold"></i> Standard Coding Arena + CT Crown badge</li>
+                            <li class="lp-feat-extra disabled"><i data-lucide="x" class="icon-x"></i> 65+ Company Prep &amp; 2x XP</li>
                         </ul>
                     </div>
                     <div>
                         <button type="button" class="btn-plan-toggle-more" onclick="togglePlanFeatures(this, event)">
                             <span>See More</span> <i class="fas fa-chevron-down"></i>
                         </button>
-                        <button class="btn btn-primary btn-full" onclick="event.stopPropagation(); window.location.href='/pages/dashboard.html?tab=subscription'">Subscribe Now</button>
+                        <button type="button" class="lp-cta-btn lp-cta-gold" id="lp-cta-codetantra" onclick="event.stopPropagation(); window.location.href='/pages/dashboard.html?tab=subscription'"><span>Unlock CodeTantra Hub &rarr;</span></button>
                     </div>
                 </div>
             </div>
 
             <!-- Premium Scholar Plan -->
-            <div class="pricing-card-wrapper featured" id="mobile-plan-scholar" data-aos="zoom-in" data-aos-delay="200" onclick="window.location.href='/pages/dashboard.html?tab=subscription'" style="cursor:pointer;">
-                <div class="premium-pricing-card featured">
-                    <div class="popular-badge">MOST POPULAR</div>
+            <div class="pricing-card-wrapper featured lp-featured-wrap active-mobile-plan" id="mobile-plan-scholar" data-aos="zoom-in" data-aos-delay="200" onclick="window.location.href='/pages/dashboard.html?tab=subscription'" style="cursor:pointer;">
+                <div class="premium-pricing-card featured lp-card-pro">
                     <div>
                         <div class="plan-header">
-                            <h3>Premium <span class="gradient-text">Scholar</span></h3>
-                            <p>Detailed insights &amp; powerful AI tools.</p>
+                            <div class="lp-plan-top">
+                                <span class="lp-plan-eyebrow">Complete Platform Access</span>
+                                <span class="lp-plan-badge lp-badge-pro" id="lp-badge-pro">POPULAR</span>
+                            </div>
+                            <h3>Premium <span class="lp-title-pro">Scholar</span></h3>
+                            <p>Unlimited AI + Company prep + 2x XP.</p>
                         </div>
-                        <div class="price" id="price-pro">₹49 <span>/ 1mo</span>
-                            <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or ₹149 / 6mo</div>
+                        <div class="lp-price-box" id="price-pro">
+                            <div class="lp-price-row">₹49 <span class="lp-price-period">/ 1 month</span></div>
+                            <div class="lp-price-sub">Save 49% on 6 Months</div>
                         </div>
                         <ul class="plan-features">
-                            <li><i data-lucide="sparkles" class="icon-pro"></i> <strong>Everything in CodeTantra Hub</strong></li>
-                            <li><i data-lucide="check" class="icon-check"></i> Company-Wise Practice (Google, Amazon, Meta)</li>
-                            <li><i data-lucide="check" class="icon-check"></i> Full Optimal Solutions & Code</li>
-                            <li><i data-lucide="check" class="icon-check"></i> Unlimited 24/7 AI Doubt Solver</li>
-                            <div class="plan-features-more" id="more-features-scholar">
-                                <li><i data-lucide="check" class="icon-check"></i> 30 AI Model Papers / mo</li>
-                                <li><i data-lucide="check" class="icon-check"></i> 30 AI Summaries / mo</li>
-                                <li><i data-lucide="shield-check" class="icon-check"></i> Verified "Scholar" Badge</li>
-                                <li><i data-lucide="check" class="icon-check"></i> 100% Ad-Free Interface</li>
-                            </div>
+                            <li><i data-lucide="sparkles" class="icon-pro lp-check-pro"></i> <strong>Everything unlocked in CodeTantra Hub</strong></li>
+                            <li><i data-lucide="check" class="icon-check lp-check-pro"></i> AI Assistant on every page (Unlimited)</li>
+                            <li><i data-lucide="check" class="icon-check lp-check-pro"></i> 65+ Tech Company interview problem filters</li>
+                            <li><i data-lucide="check" class="icon-check lp-check-pro"></i> Full Hints, Complexity &amp; Optimal Code Loader</li>
+                            <li class="lp-feat-extra"><i data-lucide="check" class="icon-check lp-check-pro"></i> Unlimited AI Coach &amp; 30 Model Papers / mo</li>
+                            <li class="lp-feat-extra"><i data-lucide="check" class="icon-check lp-check-pro"></i> 30 AI Summaries / mo</li>
+                            <li class="lp-feat-extra"><i data-lucide="shield-check" class="icon-check lp-check-pro"></i> 2x Coding Arena XP &amp; PRO Crown badge</li>
+                            <li class="lp-feat-extra"><i data-lucide="check" class="icon-check lp-check-pro"></i> 100% Ad-Free Interface</li>
                         </ul>
                     </div>
                     <div>
                         <button type="button" class="btn-plan-toggle-more" onclick="togglePlanFeatures(this, event)">
                             <span>See More</span> <i class="fas fa-chevron-down"></i>
                         </button>
-                        <button class="btn btn-primary btn-full" onclick="event.stopPropagation(); window.location.href='/pages/dashboard.html?tab=subscription'">Subscribe Now</button>
+                        <button type="button" class="lp-cta-btn lp-cta-pro" id="lp-cta-pro" onclick="event.stopPropagation(); window.location.href='/pages/dashboard.html?tab=subscription'"><span>Unlock Premium Scholar &rarr;</span></button>
                     </div>
                 </div>
             </div>
         </div>
+
+        <p class="lp-trust-line">Cancel anytime &bull; Seasonal offers &amp; coupon codes supported at checkout &bull; Secured by <strong>Razorpay</strong></p>
     </section>
 
     <script>
@@ -1040,17 +1035,28 @@
                 event.preventDefault();
                 event.stopPropagation();
             }
-            const card = btn.closest('.premium-pricing-card');
-            if (!card) return;
-            const moreDiv = card.querySelector('.plan-features-more');
-            if (!moreDiv) return;
+            const clickedCard = btn ? btn.closest('.premium-pricing-card') : null;
+            const pricingSection = document.getElementById('pricing');
+            if (!pricingSection) return;
 
-            const isExpanded = moreDiv.classList.toggle('expanded');
-            const span = btn.querySelector('span');
-            const icon = btn.querySelector('i');
+            const allCards = pricingSection.querySelectorAll('.premium-pricing-card');
+            const shouldExpand = clickedCard
+                ? !clickedCard.classList.contains('is-expanded')
+                : !allCards[0]?.classList.contains('is-expanded');
 
-            if (span) span.textContent = isExpanded ? 'See Less' : 'See More';
-            if (icon) icon.className = isExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            allCards.forEach(card => {
+                card.classList.toggle('is-expanded', shouldExpand);
+                const moreDiv = card.querySelector('.plan-features-more');
+                if (moreDiv) moreDiv.classList.toggle('expanded', shouldExpand);
+
+                const toggleBtn = card.querySelector('.btn-plan-toggle-more');
+                if (toggleBtn) {
+                    const span = toggleBtn.querySelector('span');
+                    const icon = toggleBtn.querySelector('i');
+                    if (span) span.textContent = shouldExpand ? 'See Less' : 'See More';
+                    if (icon) icon.className = shouldExpand ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+                }
+            });
 
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
                 lucide.createIcons();

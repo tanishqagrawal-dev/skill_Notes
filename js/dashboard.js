@@ -515,7 +515,7 @@ function handleAuthReady(data) {
         // 1.5. Dynamic Plan & Cache Sync
         if (currentUser && !currentUser.isGuest) {
             const uid = currentUser.uid || currentUser.id;
-            const apiUrl = location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+            const apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? ((location.port === '5500' || location.port === '5501') ? 'http://localhost:3000' : location.origin) : 'https://skil-matrix-server.onrender.com';
             
             // Try loading cached plan from localStorage immediately to prevent layout lock flashes
             try {
@@ -2146,10 +2146,69 @@ function updateUserProfileUI() {
 
 
 
+window.subGoBack = function () {
+    document.body.classList.remove('subscription-fullscreen', 'sub-scroll-allowed');
+    window._forceShowPlans = false;
+    window._subShowingActivePass = false;
+    if (window._subCountdownTimer) {
+        clearInterval(window._subCountdownTimer);
+        window._subCountdownTimer = null;
+    }
+    if (window._subStartTimer) {
+        clearTimeout(window._subStartTimer);
+        window._subStartTimer = null;
+    }
+    if (window._subCouponExpTimer) {
+        clearTimeout(window._subCouponExpTimer);
+        window._subCouponExpTimer = null;
+    }
+    const target = (window._prevDashboardTab && window._prevDashboardTab !== 'subscription')
+        ? window._prevDashboardTab
+        : 'overview';
+    if (typeof window.renderTabContent === 'function') {
+        window.renderTabContent(target);
+    } else {
+        window.location.href = '/dashboard';
+    }
+};
+
 window.renderTabContent = renderTabContent;
 function renderTabContent(tabId) {
     const contentArea = document.getElementById('tab-content');
     if (!contentArea) return;
+
+    if (window._currentDashboardTab && window._currentDashboardTab !== 'subscription') {
+        window._prevDashboardTab = window._currentDashboardTab;
+    }
+    window._currentDashboardTab = tabId;
+
+    const isSubTab = tabId === 'subscription';
+    document.body.classList.toggle('subscription-fullscreen', isSubTab);
+    if (!isSubTab) {
+        document.body.classList.remove('sub-scroll-allowed');
+        window._forceShowPlans = false;
+        window._subShowingActivePass = false;
+    }
+    if (window._subCountdownTimer) {
+        clearInterval(window._subCountdownTimer);
+        window._subCountdownTimer = null;
+    }
+    if (window._subStartTimer) {
+        clearTimeout(window._subStartTimer);
+        window._subStartTimer = null;
+    }
+    if (window._subCouponExpTimer) {
+        clearTimeout(window._subCouponExpTimer);
+        window._subCouponExpTimer = null;
+    }
+    if (!isSubTab && window._subPricingChannel && window.supabase) {
+        try { window.supabase.removeChannel(window._subPricingChannel); } catch(e) {}
+        window._subPricingChannel = null;
+    }
+    if (!isSubTab && window._subSyncCleanup) {
+        try { window._subSyncCleanup(); } catch(e) {}
+        window._subSyncCleanup = null;
+    }
 
     // Clean up active listeners from previous tab to prevent memory leaks and WebSocket pile-up
     if (typeof window.cleanupTabListeners === 'function') {
@@ -2531,402 +2590,2148 @@ function renderTabContent(tabId) {
                 }, 1000);
             }
         } else if (tabId === 'subscription') {
-            const _apiUrl = location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+            const _apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+                ? ((location.port === '5500' || location.port === '5501') ? 'http://localhost:3000' : location.origin)
+                : 'https://skil-matrix-server.onrender.com';
+            const _subRenderSeq = (window._subRenderSeq = (window._subRenderSeq || 0) + 1);
+            window._subShowingActivePass = false;
+            window._activeUserPlan = null;
+            window._activeUserExpiry = null;
+            let _userPickedSubPlan = false;
 
             contentArea.innerHTML = `
             <style>
-            /* ═══ ULTRA PREMIUM SPLIT-PANE STYLES ═══ */
-            
-            /* CSS Custom Properties for plan theming */
             :root {
-                --sub-accent-color: #a78bfa;
-                --sub-accent-grad: linear-gradient(135deg,#7b61ff,#a78bfa);
-                --sub-accent-glow: 0 8px 28px rgba(123,97,255,.5);
-                --sub-card-border: rgba(167,139,250,.25);
-                --sub-top-line: linear-gradient(90deg,transparent,rgba(167,139,250,.9),transparent);
-                --sub-dur-active-bg: rgba(123,97,255,.2);
-                --sub-icon-bg: rgba(123,97,255,.15);
-                --sub-icon-color: #a78bfa;
-                --sub-feat-border: rgba(123,97,255,.08);
+                --sub-bg: #040509;
+                --sub-glow-1: rgba(147, 197, 253, 0.11);
+                --sub-glow-2: rgba(226, 232, 240, 0.05);
+                --sub-accent: #bfdbfe;
+                --sub-card-bg: #0c101b;
+                --sub-card-border: rgba(147, 197, 253, 0.55);
+                --sub-capsule-bg: #0b0e16;
+                --sub-capsule-border: rgba(147, 197, 253, 0.28);
+                --sub-rim: linear-gradient(90deg, transparent, #bfdbfe, transparent);
+                --sub-pill-bg: rgba(147, 197, 253, 0.18);
+                --sub-pill-border: rgba(147, 197, 253, 0.36);
+                --sub-pill-text: #e0f2fe;
+                --sub-check-bg: rgba(147, 197, 253, 0.12);
+                --sub-check-border: rgba(147, 197, 253, 0.36);
+                --sub-check-color: #bfdbfe;
+                --sub-cta-bg: linear-gradient(135deg, #f8fafc, #cbd5e1);
+                --sub-cta-text: #040509;
+                --sub-cta-glow: 0 10px 30px rgba(147, 197, 253, 0.18);
             }
-            
+
             #sub-root {
-                display:flex; justify-content:center; align-items:flex-start;
-                min-height:85vh; padding:0.5rem 1.5rem 2.5rem; position:relative; overflow:hidden;
+                min-height: 100dvh;
+                display: flex;
+                flex-direction: column;
+                background:
+                    radial-gradient(circle at 74% 32%, var(--sub-glow-1), transparent 48%),
+                    radial-gradient(circle at 26% 30%, var(--sub-glow-2), transparent 44%),
+                    var(--sub-bg);
+                color: #f1f5f9;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                transition: background 0.35s ease;
+                overflow-x: hidden;
+                overflow-y: auto;
             }
-            /* Main Container */
+
+            #sub-root.sub-has-history {
+                height: auto;
+                min-height: 100dvh;
+                overflow-y: auto;
+            }
+
+            /* ── Minimal Header (No Sidebar) ── */
+            .sub-topbar {
+                height: 58px;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 2rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+                background: rgba(6, 7, 11, 0.72);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                position: relative;
+                z-index: 10;
+            }
+
+            .sub-back-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.45rem 0.95rem;
+                border-radius: 999px;
+                border: 1px solid var(--sub-capsule-border);
+                background: rgba(255, 255, 255, 0.04);
+                color: #f1f5f9;
+                font-size: 0.78rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                font-family: inherit;
+            }
+            .sub-back-btn:hover {
+                background: rgba(255, 255, 255, 0.09);
+                transform: translateX(-2px);
+            }
+            .sub-back-btn .sub-back-long { display: inline; }
+            .sub-back-btn .sub-back-short { display: none; }
+
+            .sub-brand-center {
+                font-family: 'Poppins', sans-serif;
+                font-size: 0.74rem;
+                font-weight: 700;
+                letter-spacing: 0.22em;
+                color: rgba(255, 255, 255, 0.52);
+                text-transform: uppercase;
+                user-select: none;
+            }
+
+            .sub-support-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                padding: 0.42rem 0.9rem;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.03);
+                color: rgba(255, 255, 255, 0.72);
+                font-size: 0.76rem;
+                font-weight: 600;
+                text-decoration: none;
+                transition: all 0.2s ease;
+            }
+            .sub-support-link:hover {
+                color: #fff;
+                background: rgba(255, 255, 255, 0.08);
+            }
+
+            /* ── Main Zero-Scroll Stage (scrolls cleanly when Payment History Timeline is visible) ── */
+            .sub-stage {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 1.25rem 2rem;
+                gap: 1.75rem;
+            }
+            #sub-root.sub-has-history .sub-stage {
+                justify-content: flex-start;
+                padding: 1.15rem 2rem 2.75rem;
+                gap: 1.2rem;
+            }
+
             .sub-container {
-                width:100%; max-width:1120px;
-                display:grid; grid-template-columns: 1fr 420px; gap:2.5rem;
-                position:relative; z-index:1;
-                animation: subFadeIn .5s cubic-bezier(.4,0,.2,1) both;
+                width: 100%;
+                max-width: 1080px;
+                display: grid;
+                grid-template-columns: minmax(0, 1.28fr) 406px;
+                gap: 2rem;
+                align-items: center;
+                animation: subFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
             }
-            @media (max-width: 992px) { .sub-container { grid-template-columns: 1fr; gap:2rem; } }
-            @keyframes subFadeIn { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
-
-            /* ── Left Pane ── */
-            .sub-left { display:flex; flex-direction:column; gap:1.75rem; }
-            
-            .sub-plan-switch {
-                display:inline-flex; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09);
-                border-radius:32px; padding:4px; width:fit-content;
-            }
-            .sub-plan-btn {
-                padding:.6rem 1.5rem; border-radius:28px; border:none; background:transparent;
-                color:rgba(255,255,255,.4); font-size:.82rem; font-weight:700; cursor:pointer;
-                transition:all .35s cubic-bezier(.4,0,.2,1); letter-spacing:.03em;
-            }
-            .sub-plan-btn.active {
-                background:var(--sub-accent-grad); color:#fff;
-                box-shadow:var(--sub-accent-glow);
+            @keyframes subFadeIn {
+                from { opacity: 0; transform: translateY(14px); }
+                to   { opacity: 1; transform: translateY(0); }
             }
 
-            .sub-left-hdr {}
+            /* ── Left Column ── */
+            .sub-left {
+                display: flex;
+                flex-direction: column;
+                gap: 1.15rem;
+                min-width: 0;
+            }
+
             .sub-left-hdr h2 {
-                font-family:'Poppins',sans-serif; font-size:clamp(2rem, 4vw, 2.85rem);
-                font-weight:800; line-height:1.2; margin-bottom:.6rem; letter-spacing:-0.025em; color:#fff;
+                font-family: 'Poppins', sans-serif;
+                font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+                font-weight: 700;
+                line-height: 1.15;
+                letter-spacing: -0.025em;
+                color: #f8fafc;
+                margin: 0 0 0.45rem 0;
+                -webkit-font-smoothing: antialiased;
             }
-            .sub-left-hdr p { color:rgba(255,255,255,.7); font-size:1.05rem; max-width:520px; line-height:1.7; margin:0; font-weight:400; letter-spacing:0.015em; }
-            .sub-left-hdr p strong { color:#fff; font-weight:600; }
-            .pro-grad { background:linear-gradient(135deg,#8b5cf6,#6d28d9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-            .ct-grad  { background:linear-gradient(135deg,#eab308,#a16207); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-            
-            /* Feature box */
+            .sub-left-hdr h2::after {
+                content: '';
+                display: block;
+                width: 44px;
+                height: 2px;
+                margin-top: 0.38rem;
+                border-radius: 999px;
+                background: linear-gradient(90deg, var(--sub-accent), transparent);
+                opacity: 0.78;
+            }
+            .sub-hdr-accent {
+                background: linear-gradient(125deg, #ffffff 8%, var(--sub-accent) 62%, #ffffff 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .sub-left-hdr p {
+                margin: 0;
+                font-size: 0.88rem;
+                font-weight: 500;
+                color: rgba(226, 232, 240, 0.6);
+                line-height: 1.48;
+            }
+
+            /* Dual Plan Selector Tiles */
+            .sub-plan-tiles {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.9rem;
+            }
+
+            .sub-plan-tile {
+                position: relative;
+                text-align: left;
+                padding: 1.1rem 1.2rem;
+                border-radius: 16px;
+                background: #090b11;
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                cursor: pointer;
+                transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+                font-family: inherit;
+                overflow: hidden;
+            }
+            .sub-plan-tile:hover {
+                border-color: rgba(255, 255, 255, 0.2);
+                transform: translateY(-1px);
+            }
+            .sub-plan-tile.active {
+                background: var(--sub-card-bg);
+                border: 1.5px solid var(--sub-card-border);
+                box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+            }
+            .sub-plan-tile.active::before {
+                content: '';
+                position: absolute;
+                top: -1px;
+                left: 12%;
+                right: 12%;
+                height: 2px;
+                background: var(--sub-rim);
+            }
+
+            .sub-tile-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                margin-bottom: 0.7rem;
+            }
+            .sub-tile-name {
+                font-size: 0.84rem;
+                font-weight: 700;
+                color: rgba(255, 255, 255, 0.65);
+                transition: color 0.25s;
+            }
+            .sub-plan-tile.active .sub-tile-name {
+                color: var(--sub-accent);
+            }
+
+            .sub-tile-badge {
+                font-size: 0.62rem;
+                font-weight: 800;
+                letter-spacing: 0.06em;
+                padding: 0.18rem 0.55rem;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.55);
+                text-transform: uppercase;
+            }
+            .sub-plan-tile.active .sub-tile-badge {
+                background: var(--sub-pill-bg);
+                border-color: var(--sub-pill-border);
+                color: var(--sub-pill-text);
+            }
+
+            .sub-tile-price-row {
+                display: flex;
+                align-items: baseline;
+                gap: 0.3rem;
+                margin-bottom: 0.35rem;
+            }
+            .sub-tile-price {
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.95rem;
+                font-weight: 800;
+                line-height: 1;
+                color: #ffffff;
+                font-variant-numeric: tabular-nums;
+            }
+            .sub-tile-period {
+                font-size: 0.78rem;
+                color: rgba(255, 255, 255, 0.42);
+            }
+            .sub-tile-sub {
+                font-size: 0.76rem;
+                color: rgba(255, 255, 255, 0.45);
+                line-height: 1.35;
+            }
+            .sub-plan-tile.active .sub-tile-sub {
+                color: rgba(255, 255, 255, 0.76);
+            }
+
+            /* Included Features Panel */
             .sub-feats-box {
-                background:#050505; border:1px solid rgba(255,255,255,.04);
-                border-radius:24px; padding:2rem; transition: border-color .4s ease;
-                box-shadow: inset 0 0 20px rgba(0,0,0,.8);
+                background: var(--sub-capsule-bg);
+                border: 1px solid rgba(255, 255, 255, 0.075);
+                border-radius: 18px;
+                padding: 1.15rem 1.3rem;
+                transition: background 0.35s ease;
             }
             .sub-feats-hdr {
-                font-size:.75rem; font-weight:800; color:rgba(255,255,255,.5);
-                margin-bottom:1.5rem; letter-spacing:.15em; text-transform:uppercase;
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: var(--sub-accent);
+                margin-bottom: 0.85rem;
+                transition: color 0.3s;
             }
-            .sub-feats-list { list-style:none; display:flex; flex-direction:column; gap:.4rem; }
+            .sub-feats-list {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 0.58rem;
+            }
             .sub-feats-list li {
-                display:flex; align-items:center; gap:1rem;
-                color:rgba(255,255,255,.85); font-size:.95rem; font-weight:500;
-                padding:.75rem 1rem; border-radius:12px; background:#0c0d12; border:1px solid rgba(255,255,255,.04);
-                transition:all .25s; cursor:default;
+                display: flex;
+                align-items: center;
+                gap: 0.72rem;
+                font-size: 0.84rem;
+                font-weight: 500;
+                color: rgba(241, 245, 249, 0.9);
+                line-height: 1.35;
             }
-            .sub-feats-list li:hover { background:rgba(255,255,255,.03); border-color:rgba(255,255,255,.08); }
             .sub-feat-icon {
-                width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
-                font-size:.75rem; flex-shrink:0; transition:all .3s;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                background: var(--sub-check-bg);
+                border: 1px solid var(--sub-check-border);
+                color: var(--sub-check-color);
+                transition: all 0.3s ease;
             }
-            .sub-feat-ok { background:rgba(16,185,129,0.1); color:#10b981; border: 1px solid rgba(16,185,129,0.25); box-shadow: 0 0 12px rgba(16,185,129,0.15); }
-            .premium-svg-tick { width:15px; height:15px; stroke-dasharray:25; stroke-dashoffset:25; animation:drawCheck .6s cubic-bezier(.65,0,.45,1) forwards; }
-            @keyframes drawCheck { to { stroke-dashoffset:0; } }
-            .sub-feat-no { background:rgba(255,255,255,.05); color:rgba(255,255,255,.2); }
-            .sub-feats-list li.dim { color:rgba(255,255,255,.3); }
+            .sub-feat-icon svg {
+                width: 11px;
+                height: 11px;
+            }
 
-            /* ── Contact Section ── */
-            .sub-contact-section {
-                background:#050505; border:1px solid rgba(255,255,255,.04);
-                border-radius:24px; padding:2rem; box-shadow: inset 0 0 20px rgba(0,0,0,.8);
-                margin-top: auto;
-            }
-            .sub-contact-hdr {
-                font-family:'Poppins',sans-serif; font-size:1.05rem; font-weight:700; color:#fff;
-                display:flex; align-items:center; gap:.6rem; margin-bottom:.5rem;
-            }
-            .sub-contact-hdr i { color:var(--sub-accent-color); }
-            .sub-contact-desc { font-size:.83rem; color:rgba(255,255,255,.4); line-height:1.65; margin:0 0 1.25rem; }
-            .sub-contact-form { display:flex; flex-direction:column; gap:.65rem; }
-            .sub-cf-row { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; }
-            @media (max-width:600px) { .sub-cf-row { grid-template-columns:1fr; } }
-            .sub-cf-input {
-                width:100%; padding:.78rem 1rem; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
-                border-radius:12px; color:#fff; font-size:.84rem; outline:none; transition:all .2s;
-                box-sizing:border-box; font-family:inherit; margin-bottom: 0.65rem;
-            }
-            .sub-cf-input::placeholder { color:rgba(255,255,255,.28); }
-            .sub-cf-input:focus { border-color:var(--sub-accent-color); background:rgba(123,97,255,.04); }
-            textarea.sub-cf-input { resize:none; margin-bottom:0; }
-            select.sub-cf-input { cursor: pointer; -webkit-appearance: none; -moz-appearance: none; appearance: none; }
-            .sub-cf-input option { background: #090a10; color: #fff; padding: 10px; font-size: 0.9rem; }
-            .sub-cf-submit {
-                width:100%; padding:.88rem; border-radius:12px; border:1px solid rgba(255,255,255,.1);
-                cursor:pointer; font-size:.88rem; font-weight:700; font-family:inherit;
-                background:rgba(255,255,255,.05); color:rgba(255,255,255,.65); transition:all .2s; letter-spacing:.03em;
-            }
-            .sub-cf-submit:hover { background:rgba(255,255,255,.1); color:#fff; border-color:rgba(255,255,255,.18); }
-            .sub-cf-submit:disabled { opacity:.5; cursor:not-allowed; }
-            .sub-cf-status { font-size:.78rem; text-align:center; min-height:1.1rem; font-weight:600; transition:all .2s; }
-            .sub-cf-status.ok  { color:#10b981; }
-            .sub-cf-status.err { color:#ef4444; }
-
-            /* ── Right Checkout Card ── */
+            /* ── Right Order Summary Capsule ── */
             .sub-right-card {
-                background: rgba(5,5,5,.97); border:1px solid var(--sub-card-border);
-                border-radius:28px; padding:2rem 2rem 1.5rem; backdrop-filter:blur(40px);
-                box-shadow: 0 50px 100px rgba(0,0,0,.55), 0 0 80px rgba(123,97,255,.06);
-                position:relative; transition: border-color .45s, box-shadow .45s;
-                display:flex; flex-direction:column;
-            }
-            @media (min-width: 993px) {
-                .sub-right-card { margin-top: 4.4rem; }
+                position: relative;
+                background: var(--sub-capsule-bg);
+                border: 1px solid var(--sub-capsule-border);
+                border-radius: 22px;
+                padding: 1.6rem;
+                box-shadow: 0 36px 80px rgba(0, 0, 0, 0.55);
+                display: flex;
+                flex-direction: column;
+                transition: background 0.35s ease, border-color 0.35s ease;
             }
             .sub-right-card::before {
-                content:'';position:absolute;top:-1px;left:6%;right:6%;height:2px;border-radius:2px;
-                background:var(--sub-top-line); transition: background .45s;
-            }
-            
-            /* Tag badge */
-            .sub-card-tag {
-                position:absolute; top:-13px; left:50%; transform:translateX(-50%);
-                background:var(--sub-accent-grad); color:#fff;
-                font-size:.6rem; font-weight:900; padding:.35rem 1.2rem; border-radius:20px;
-                letter-spacing:.13em; text-transform:uppercase; white-space:nowrap;
-                box-shadow:var(--sub-accent-glow);
+                content: '';
+                position: absolute;
+                top: -1px;
+                left: 12%;
+                right: 12%;
+                height: 2px;
+                background: var(--sub-rim);
             }
 
-            .sub-card-title { display:flex; align-items:center; gap:.75rem; margin-bottom:1.5rem; padding-top:.3rem; }
-            .sub-card-icon {
-                width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
-                font-size:1.2rem; background:var(--sub-icon-bg); color:var(--sub-icon-color);
-                flex-shrink:0; transition:all .45s; border:1px solid rgba(255,255,255,.07);
+            .sub-os-head {
+                margin-bottom: 1rem;
             }
-            .sub-card-name { font-family:'Poppins',sans-serif; font-size:1.2rem; font-weight:800; color:#fff; line-height:1.2; }
-            .sub-card-sub  { font-size:.74rem; color:rgba(255,255,255,.38); margin-top:.1rem; }
+            .sub-os-title {
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.2rem;
+                font-weight: 700;
+                color: #f8fafc;
+                margin: 0 0 0.2rem 0;
+            }
+            .sub-os-sub {
+                font-size: 0.78rem;
+                color: rgba(255, 255, 255, 0.48);
+            }
 
-            /* Duration toggle */
+            /* Duration Switch */
             .sub-dur-toggle {
-                display:flex; background:rgba(255,255,255,.04); border-radius:14px;
-                padding:4px; margin-bottom:1.2rem; position:relative; border:1px solid rgba(255,255,255,.06);
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 4px;
+                padding: 4px;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                margin-bottom: 1.15rem;
             }
             .sub-dur-opt {
-                flex:1; padding:.7rem; border-radius:10px; border:none; background:transparent;
-                color:rgba(255,255,255,.38); font-size:.8rem; font-weight:700; cursor:pointer;
-                transition:all .25s; font-family:inherit; position:relative;
+                padding: 0.55rem 0.65rem;
+                border-radius: 8px;
+                border: 1px solid transparent;
+                background: transparent;
+                color: rgba(255, 255, 255, 0.55);
+                font-size: 0.78rem;
+                font-weight: 600;
+                cursor: pointer;
+                font-family: inherit;
+                transition: all 0.25s ease;
             }
-            .sub-dur-opt.active { background:var(--sub-dur-active-bg); color:#fff; box-shadow:0 2px 10px rgba(0,0,0,.3); }
-            .sub-save-badge {
-                display:inline-block; background:linear-gradient(135deg,#059669,#10b981); color:#fff;
-                font-size:.54rem; font-weight:900; padding:.15rem .45rem; border-radius:6px;
-                letter-spacing:.05em; margin-left:.35rem; vertical-align:middle;
+            .sub-dur-opt.active {
+                background: var(--sub-pill-bg);
+                border-color: var(--sub-pill-border);
+                color: var(--sub-pill-text);
+                font-weight: 700;
             }
 
-            /* Price */
-            .sub-price-area { margin-bottom:.3rem; display:flex; align-items:baseline; gap:.55rem; }
-            .sub-price-strikethrough { font-size:1.1rem; color:rgba(255,255,255,.25); text-decoration:line-through; font-weight:600; }
-            .sub-price-big { font-family:'Poppins',sans-serif; font-size:3.2rem; font-weight:900; line-height:1; color:#fff; }
-            .sub-price-period { font-size:.9rem; color:rgba(255,255,255,.3); }
-            .sub-billed-note { font-size:.85rem; font-weight:500; margin-bottom:1.2rem; color:#10b981; letter-spacing:.01em; }
+            /* Price Area */
+            .sub-price-row {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                flex-wrap: nowrap;
+                gap: 0.45rem;
+                padding-bottom: 1rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                margin-bottom: 1rem;
+            }
+            .sub-price-left {
+                display: flex;
+                align-items: baseline;
+                flex-wrap: nowrap;
+                flex-shrink: 0;
+                white-space: nowrap;
+                gap: 0.32rem;
+            }
+            .sub-price-big {
+                font-family: 'Poppins', sans-serif;
+                font-size: 2.2rem;
+                font-weight: 800;
+                line-height: 1;
+                color: #ffffff;
+                font-variant-numeric: tabular-nums;
+            }
+            .sub-price-period {
+                font-size: 0.78rem;
+                color: rgba(255, 255, 255, 0.45);
+                white-space: nowrap;
+            }
+            .sub-billed-note {
+                font-size: 0.7rem;
+                font-weight: 600;
+                color: var(--sub-accent);
+                text-align: right;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .sub-price-strike {
+                font-size: 0.86rem;
+                text-decoration: line-through;
+                color: rgba(255, 255, 255, 0.32);
+                margin-right: 0.22rem;
+                font-weight: 500;
+            }
 
             /* Coupon */
-            .sub-coupon-box { margin-top:1.5rem; margin-bottom:1.2rem; }
-            .sub-coupon-row { display:flex; gap:.45rem; }
+            .sub-coupon-box {
+                margin-bottom: 1rem;
+            }
+            .sub-coupon-row {
+                display: flex;
+                gap: 0.45rem;
+            }
             #sub-coupon-inp {
-                flex:1; padding:.75rem 1rem; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09);
-                border-radius:12px; color:#fff; font-size:.82rem; text-transform:uppercase; letter-spacing:1px;
-                outline:none; transition:all .2s; font-family:inherit;
+                flex: 1;
+                min-width: 0;
+                padding: 0.65rem 0.85rem;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: #ffffff;
+                font-size: 0.8rem;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                outline: none;
+                font-family: inherit;
+                transition: border-color 0.2s;
             }
-            #sub-coupon-inp::placeholder { text-transform:none; letter-spacing:0; color:rgba(255,255,255,.22); }
-            #sub-coupon-inp:focus { border-color:var(--sub-accent-color); background:rgba(123,97,255,.04); }
+            #sub-coupon-inp::placeholder {
+                text-transform: none;
+                letter-spacing: 0;
+                color: rgba(255, 255, 255, 0.32);
+            }
+            #sub-coupon-inp:focus {
+                border-color: var(--sub-accent);
+            }
+            #sub-coupon-inp.is-applied {
+                border-color: rgba(110, 231, 183, 0.44);
+                background: rgba(16, 185, 129, 0.08);
+                color: #ecfdf5;
+                font-weight: 700;
+            }
             #sub-coupon-apply {
-                padding:.75rem 1.1rem; border-radius:12px; background:rgba(255,255,255,.04);
-                border:1px solid rgba(255,255,255,.09); color:rgba(255,255,255,.5);
-                font-weight:700; cursor:pointer; transition:all .2s; font-family:inherit; font-size:.8rem;
+                padding: 0.65rem 1rem;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                color: #f8fafc;
+                font-size: 0.78rem;
+                font-weight: 700;
+                cursor: pointer;
+                font-family: inherit;
+                transition: all 0.2s;
+                white-space: nowrap;
             }
-            #sub-coupon-apply:hover { background:rgba(255,255,255,.09); color:#fff; }
-            #sub-coupon-fb { margin-top:.45rem; font-size:.76rem; min-height:.9rem; font-weight:600; }
-            #sub-coupon-fb.ok  { color:#10b981; }
-            #sub-coupon-fb.err { color:#ef4444; }
+            #sub-coupon-apply:hover {
+                background: rgba(255, 255, 255, 0.14);
+            }
+            #sub-coupon-fb {
+                margin-top: 0.42rem;
+                font-size: 0.74rem;
+                font-weight: 600;
+            }
+            #sub-coupon-fb:empty {
+                display: none;
+            }
+            #sub-coupon-fb.ok {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                padding: 0.48rem 0.75rem;
+                border-radius: 10px;
+                background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.05));
+                border: 1px solid rgba(110, 231, 183, 0.36);
+                box-shadow: 0 6px 20px rgba(16, 185, 129, 0.12);
+                color: #a7f3d0;
+                animation: subFadeIn 0.22s ease both;
+            }
+            .sub-coupon-ok-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45rem;
+                min-width: 0;
+                font-size: 0.74rem;
+                font-weight: 700;
+            }
+            .sub-coupon-ok-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #6ee7b7, #34d399);
+                color: #03150e;
+                font-size: 0.62rem;
+                font-weight: 900;
+                flex-shrink: 0;
+            }
+            .sub-coupon-ok-code {
+                font-family: 'JetBrains Mono', monospace;
+                color: #ffffff;
+                letter-spacing: 0.04em;
+            }
+            .sub-coupon-remove-btn {
+                padding: 0.18rem 0.5rem;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                background: rgba(0, 0, 0, 0.28);
+                color: rgba(255, 255, 255, 0.78);
+                font-size: 0.65rem;
+                font-weight: 700;
+                cursor: pointer;
+                font-family: inherit;
+                flex-shrink: 0;
+                transition: all 0.18s ease;
+            }
+            .sub-coupon-remove-btn:hover {
+                background: rgba(248, 113, 113, 0.18);
+                border-color: rgba(248, 113, 113, 0.45);
+                color: #fecaca;
+            }
+            #sub-coupon-fb.err {
+                display: block;
+                padding: 0.38rem 0.65rem;
+                border-radius: 9px;
+                background: rgba(248, 113, 113, 0.1);
+                border: 1px solid rgba(248, 113, 113, 0.3);
+                color: #fca5a5;
+            }
 
-            /* Order Summary */
-            .sub-os-box {
-                background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.06);
-                border-radius:14px; padding:1rem 1.2rem; margin-bottom:1.2rem;
+            /* Summary Breakdown */
+            .sub-os-totals {
+                display: flex;
+                flex-direction: column;
+                gap: 0.45rem;
+                margin-bottom: 1rem;
             }
-            .sub-os-row { display:flex; justify-content:space-between; padding:.32rem 0; font-size:.81rem; color:rgba(255,255,255,.42); }
-            .sub-os-row .val { color:#fff; font-weight:600; }
-            .sub-os-row.disc .val { color:#10b981; }
+            .sub-os-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                font-size: 0.8rem;
+                color: rgba(255, 255, 255, 0.5);
+            }
+            .sub-os-row.disc {
+                padding: 0.44rem 0.72rem;
+                border-radius: 9px;
+                background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(52, 211, 153, 0.04));
+                border: 1px dashed rgba(110, 231, 183, 0.34);
+                color: #d1fae5;
+                font-weight: 600;
+            }
+            .sub-os-row.disc .val {
+                color: #6ee7b7;
+                font-weight: 800;
+            }
             .sub-os-row.tot {
-                margin-top:.4rem; padding-top:.55rem; border-top:1px solid rgba(255,255,255,.07);
-                color:#fff; font-weight:800; font-size:.92rem;
+                font-size: 0.88rem;
+                color: rgba(255, 255, 255, 0.68);
+                font-weight: 600;
             }
-            .sub-os-row.tot .val { color:var(--sub-accent-color); font-size:1.1rem; }
+            .sub-os-row.tot .val {
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.4rem;
+                font-weight: 800;
+                color: #ffffff;
+                font-variant-numeric: tabular-nums;
+            }
 
-            /* Pay Button */
+            /* Primary CTA */
             #sub-pay-btn {
-                width:100%; padding:1.05rem; border-radius:14px; font-size:.98rem; font-weight:800;
-                cursor:pointer; border:none; font-family:'Poppins',sans-serif;
-                background:var(--sub-accent-grad); color:#fff;
-                box-shadow:var(--sub-accent-glow); transition:all .3s; letter-spacing:.04em;
-                margin-top: auto;
-                margin-bottom:1rem;
+                width: 100%;
+                padding: 0.9rem 1.2rem;
+                border-radius: 12px;
+                border: none;
+                background: var(--sub-cta-bg);
+                color: var(--sub-cta-text);
+                font-family: 'Poppins', sans-serif;
+                font-size: 0.92rem;
+                font-weight: 800;
+                cursor: pointer;
+                box-shadow: var(--sub-cta-glow);
+                transition: transform 0.2s ease, filter 0.2s ease;
+                margin-bottom: 0.75rem;
             }
-            #sub-pay-btn:hover { transform:translateY(-3px); filter:brightness(1.1); }
-            #sub-pay-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; filter:none; }
+            #sub-pay-btn:hover {
+                transform: translateY(-1px);
+                filter: brightness(1.04);
+            }
+            #sub-pay-btn:disabled {
+                opacity: 0.65;
+                cursor: not-allowed;
+                transform: none;
+            }
+            #sub-pay-btn.sub-btn-active-locked,
+            #sub-pay-btn.sub-btn-active-locked:hover {
+                opacity: 1;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.55rem;
+                background: linear-gradient(135deg, rgba(255,255,255,0.03), var(--sub-pill-bg));
+                border: 1.5px solid var(--sub-card-border);
+                color: var(--sub-pill-text);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.35);
+                cursor: not-allowed;
+                pointer-events: none;
+                transform: none;
+                filter: none;
+            }
+            .sub-btn-tick-svg {
+                width: 18px;
+                height: 18px;
+                flex-shrink: 0;
+                color: var(--sub-accent);
+            }
+            .sub-btn-tick-svg circle {
+                stroke-dasharray: 64;
+                stroke-dashoffset: 0;
+                animation: subCircleDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            .sub-btn-tick-svg path {
+                stroke-dasharray: 28;
+                stroke-dashoffset: 0;
+                animation: subTickDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+            }
 
-            /* Trust row */
-            .sub-trust {
-                display:flex; justify-content:center; gap:1.1rem; flex-wrap:wrap;
-                font-size:.7rem; color:rgba(255,255,255,.28); margin-bottom:.9rem;
+            /* ── Luxury Tick & Check Animations ── */
+            @keyframes subCircleDraw {
+                from { stroke-dashoffset: 64; opacity: 0.3; }
+                to   { stroke-dashoffset: 0; opacity: 1; }
             }
-            .sub-trust span { display:flex; align-items:center; gap:.28rem; }
-            .sub-trust i { color:#10b981; font-size:.72rem; }
+            @keyframes subTickDraw {
+                from { stroke-dashoffset: 28; opacity: 0; }
+                to   { stroke-dashoffset: 0; opacity: 1; }
+            }
+            @keyframes subCheckPop {
+                0%   { transform: scale(0.75); opacity: 0; }
+                65%  { transform: scale(1.1); opacity: 1; }
+                100% { transform: scale(1); opacity: 1; }
+            }
+            @keyframes subHaloPulse {
+                0%, 100% { box-shadow: 0 0 0 0 var(--sub-pill-bg), 0 0 18px var(--sub-glow-1); }
+                50%      { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0), 0 0 26px var(--sub-glow-1); }
+            }
+            @keyframes subFeatRingCycle {
+                0% {
+                    transform: scale(0.92);
+                    opacity: 0.75;
+                }
+                18% {
+                    transform: scale(1.08);
+                    opacity: 1;
+                }
+                30%, 78% {
+                    transform: scale(1);
+                    opacity: 1;
+                }
+                92%, 100% {
+                    transform: scale(0.92);
+                    opacity: 0.75;
+                }
+            }
+            @keyframes subFeatTickCycle {
+                0% {
+                    stroke-dashoffset: 24;
+                    opacity: 0;
+                }
+                18% {
+                    stroke-dashoffset: 0;
+                    opacity: 1;
+                }
+                78% {
+                    stroke-dashoffset: 0;
+                    opacity: 1;
+                }
+                92% {
+                    stroke-dashoffset: -24;
+                    opacity: 0;
+                }
+                93%, 100% {
+                    stroke-dashoffset: 24;
+                    opacity: 0;
+                }
+            }
 
-            /* ── Razorpay Footer ── */
-            .sub-rzp-footer {
-                display:flex; flex-direction:column; align-items:center; gap:.25rem;
-                padding:.8rem; background:rgba(255,255,255,.02); border-radius:12px;
-                border:1px solid rgba(255,255,255,.05);
+            .sub-feat-icon {
+                box-shadow: 0 0 8px var(--sub-glow-1);
+                will-change: transform, opacity;
+                animation: subFeatRingCycle 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
             }
-            .sub-rzp-line1 {
-                display:flex; align-items:center; gap:.5rem;
-                font-size:.74rem; color:rgba(255,255,255,.3); font-weight:500; letter-spacing:.02em;
+            .sub-feat-icon svg polyline {
+                stroke-dasharray: 24;
+                stroke-dashoffset: 24;
+                will-change: stroke-dashoffset, opacity;
+                animation: subFeatTickCycle 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
             }
-            .sub-rzp-bolt { color:#528FF0; font-size:.9rem; }
-            .sub-rzp-brand { font-weight:900; font-size:.84rem; color:#528FF0; letter-spacing:.02em; }
-            .sub-rzp-line2 { font-size:.65rem; color:rgba(255,255,255,.18); letter-spacing:.04em; }
+
+            /* ── Active Membership Box inside Order Summary ── */
+            .sub-active-card-box {
+                display: none;
+                flex-direction: column;
+                gap: 0.9rem;
+                padding: 1.05rem 1.1rem;
+                border-radius: 16px;
+                background: linear-gradient(155deg, var(--sub-card-bg), rgba(255, 255, 255, 0.02));
+                border: 1px solid var(--sub-capsule-border);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                margin-bottom: 1rem;
+                animation: subFadeIn 0.35s ease both;
+            }
+            .sub-ac-top {
+                display: flex;
+                align-items: center;
+                gap: 0.85rem;
+            }
+            .sub-anim-check-emblem {
+                width: 44px;
+                height: 44px;
+                border-radius: 13px;
+                background: var(--sub-pill-bg);
+                border: 1px solid var(--sub-pill-border);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                color: var(--sub-accent);
+                animation: subHaloPulse 2.6s ease-in-out infinite;
+            }
+            .sub-anim-check-emblem svg {
+                width: 24px;
+                height: 24px;
+            }
+            .sub-anim-check-emblem svg circle {
+                stroke-dasharray: 64;
+                animation: subCircleDraw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            .sub-anim-check-emblem svg path {
+                stroke-dasharray: 28;
+                animation: subTickDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+            }
+            .sub-ac-info {
+                min-width: 0;
+                flex: 1;
+            }
+            .sub-ac-badge {
+                display: inline-block;
+                font-size: 0.62rem;
+                font-weight: 800;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--sub-accent);
+                margin-bottom: 0.18rem;
+            }
+            .sub-ac-name {
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: #ffffff;
+                line-height: 1.2;
+            }
+            .sub-ac-exp {
+                font-size: 0.75rem;
+                color: rgba(255, 255, 255, 0.56);
+                margin-top: 0.14rem;
+            }
+            .sub-ac-meter {
+                padding: 0.72rem 0.85rem;
+                border-radius: 12px;
+                background: rgba(0, 0, 0, 0.28);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+            }
+            .sub-ac-meter-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                font-size: 0.76rem;
+                margin-bottom: 0.45rem;
+            }
+            .sub-ac-meter-row span:first-child {
+                color: rgba(255, 255, 255, 0.52);
+                font-weight: 600;
+            }
+            .sub-ac-meter-row strong {
+                font-family: 'Poppins', sans-serif;
+                font-size: 0.92rem;
+                font-weight: 800;
+                color: var(--sub-accent);
+                font-variant-numeric: tabular-nums;
+            }
+            .sub-validity-track {
+                height: 5px;
+                width: 100%;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.07);
+                overflow: hidden;
+            }
+            .sub-validity-fill {
+                height: 100%;
+                border-radius: 999px;
+                background: linear-gradient(90deg, var(--sub-pill-border), var(--sub-accent));
+                transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            .sub-trust-line {
+                text-align: center;
+                font-size: 0.72rem;
+                color: rgba(255, 255, 255, 0.4);
+                letter-spacing: 0.01em;
+            }
+            .sub-trust-line strong {
+                color: rgba(255, 255, 255, 0.72);
+                font-weight: 700;
+            }
 
             /* Popup */
             .sub-popup-overlay {
-                position:fixed;inset:0;z-index:9999; background:rgba(0,0,0,.82);backdrop-filter:blur(12px);
-                display:flex;align-items:center;justify-content:center; animation:popOverlayIn .3s ease both;
+                position: fixed; inset: 0; z-index: 9999;
+                background: rgba(0, 0, 0, 0.84);
+                backdrop-filter: blur(12px);
+                display: flex; align-items: center; justify-content: center;
             }
-            @keyframes popOverlayIn { from{opacity:0} to{opacity:1} }
             .sub-popup {
-                background:rgba(9,10,20,.98); border:1px solid rgba(255,255,255,.12); border-radius:28px;
-                padding:2.5rem; text-align:center; max-width:440px; width:90%;
-                box-shadow:0 50px 120px rgba(0,0,0,.7); animation:popIn .45s cubic-bezier(.34,1.56,.64,1) both;
+                background: #0c0e16;
+                border: 1px solid var(--sub-capsule-border);
+                border-radius: 24px;
+                padding: 2.2rem;
+                text-align: center;
+                max-width: 420px;
+                width: 90%;
+                box-shadow: 0 40px 100px rgba(0, 0, 0, 0.75);
             }
-            @keyframes popIn { from{opacity:0;transform:scale(.8) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
-            .sub-popup-icon { font-size:4rem;margin-bottom:1rem;display:block;animation:iconBounce .6s .2s cubic-bezier(.34,1.56,.64,1) both; }
-            @keyframes iconBounce { from{transform:scale(0)} to{transform:scale(1)} }
-            .sub-popup h3 { font-family:'Poppins',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:.5rem; }
-            .sub-popup p  { color:rgba(255,255,255,.5);font-size:.9rem;margin-bottom:1.5rem; }
+            .sub-popup-icon { font-size: 3.4rem; margin-bottom: 0.8rem; display: block; }
+            .sub-popup h3 { font-family: 'Poppins', sans-serif; font-size: 1.45rem; font-weight: 800; margin: 0 0 0.5rem; color: #fff; }
+            .sub-popup p { color: rgba(255, 255, 255, 0.58); font-size: 0.88rem; margin: 0 0 1.4rem; line-height: 1.5; }
             .sub-popup-btn {
-                display:inline-block;padding:.85rem 2rem;border-radius:12px;font-size:.95rem;font-weight:800;
-                cursor:pointer;border:none;background:linear-gradient(135deg,#7b61ff,#a78bfa);color:#fff;
-                box-shadow:0 6px 24px rgba(123,97,255,.45);transition:all .2s;
+                display: inline-block; padding: 0.8rem 1.8rem; border-radius: 11px; font-size: 0.9rem; font-weight: 800;
+                cursor: pointer; border: none; background: var(--sub-cta-bg); color: var(--sub-cta-text);
             }
-            .sub-popup-btn:hover { transform:translateY(-2px);box-shadow:0 10px 32px rgba(123,97,255,.6); }
-            
-            /* ── Mobile Responsiveness ── */
-            @media (max-width: 768px) {
-                #sub-root { padding: 0.5rem 1rem 2rem; }
-                .sub-container { gap: 1.5rem; display: flex; flex-direction: column; }
-                .sub-left { display: contents; }
-                .sub-contact-section { order: 10; margin-top: 1rem; }
-                .sub-right-card { order: 3; padding: 1.5rem; margin-top: 2rem; }
-                .sub-plan-switch { display: flex; width: 100%; order: 1; }
-                .sub-left-hdr { order: 2; }
-                .sub-feats-box { padding: 1.5rem; order: 4; }
-                .sub-plan-btn { flex: 1; padding: 0.6rem 0.2rem; font-size: 0.8rem; white-space: nowrap; text-align: center; }
-                .sub-left-hdr h2 { font-size: 1.8rem !important; }
-                .sub-left-hdr p { font-size: 0.95rem; }
-                .sub-feats-hdr { margin-bottom: 1rem; }
-                .sub-feats-list li { font-size: 0.85rem; padding: 0.6rem 0.8rem; gap: 0.75rem; }
-                .sub-price-big { font-size: 2.6rem; }
-                .sub-popup { padding: 1.5rem; }
-                .sub-popup h3 { font-size: 1.4rem; }
+
+            /* ── Timeline Offer Banner (Highlighted Amber-Gold Luxury Strip) ── */
+            .sub-timeline-bar {
+                position: relative;
+                overflow: hidden;
+                display: none;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.65rem;
+                flex-wrap: wrap;
+                padding: 0.56rem 0.9rem;
+                border-radius: 13px;
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.06));
+                border: 1px solid rgba(251, 191, 36, 0.42);
+                box-shadow: 0 10px 26px rgba(245, 158, 11, 0.1), inset 0 1px 0 rgba(254, 243, 199, 0.16);
+                font-size: 0.78rem;
+                color: #fef3c7;
+            }
+            .sub-timeline-bar::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 10%;
+                right: 10%;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.72), transparent);
+                pointer-events: none;
+            }
+            .sub-timeline-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-weight: 700;
+                min-width: 0;
+            }
+            .sub-tl-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.22rem;
+                flex-shrink: 0;
+                padding: 0.16rem 0.5rem;
+                border-radius: 999px;
+                background: linear-gradient(135deg, #fde68a, #f59e0b);
+                color: #1a1002;
+                font-size: 0.66rem;
+                font-weight: 800;
+                letter-spacing: 0.03em;
+                box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+                white-space: nowrap;
+            }
+            .sub-tl-text {
+                color: #fef3c7;
+                font-weight: 700;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .sub-timeline-timer {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.71rem;
+                font-weight: 700;
+                padding: 0.2rem 0.58rem;
+                border-radius: 7px;
+                background: rgba(18, 11, 2, 0.66);
+                border: 1px solid rgba(251, 191, 36, 0.34);
+                color: #fde68a;
+                font-variant-numeric: tabular-nums;
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+            .sub-tile-strike {
+                font-size: 0.95rem;
+                font-weight: 600;
+                color: rgba(255, 255, 255, 0.32);
+                text-decoration: line-through;
+                margin-right: 0.2rem;
+            }
+
+            /* ── Seasonal Offer Coupon Chips ── */
+            .sub-seasonal-box {
+                display: none;
+                margin-bottom: 0.85rem;
+            }
+            .sub-seasonal-hdr {
+                font-size: 0.66rem;
+                font-weight: 800;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--sub-accent);
+                margin-bottom: 0.45rem;
+            }
+            .sub-seasonal-list {
+                display: flex;
+                gap: 0.45rem;
+                overflow-x: auto;
+                scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+            .sub-seasonal-list::-webkit-scrollbar { display: none; }
+            .sub-seasonal-chip {
+                flex: 0 0 auto;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                padding: 0.36rem 0.65rem;
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px dashed var(--sub-capsule-border);
+                color: #f8fafc;
+                font-size: 0.72rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                font-family: 'JetBrains Mono', monospace;
+            }
+            .sub-seasonal-chip:hover,
+            .sub-seasonal-chip.applied {
+                background: var(--sub-pill-bg);
+                border-style: solid;
+                border-color: var(--sub-accent);
+                color: var(--sub-pill-text);
+            }
+            .sub-seasonal-chip .sub-sc-pct {
+                font-family: 'Inter', sans-serif;
+                font-size: 0.66rem;
+                font-weight: 800;
+                color: var(--sub-accent);
+            }
+
+            /* ── Active Membership Banner & Vertical Payment History Timeline ── */
+            .sub-active-banner {
+                display: none;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+                padding: 0.62rem 1rem;
+                border-radius: 14px;
+                background: var(--sub-card-bg);
+                border: 1px solid var(--sub-card-border);
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            }
+            .sub-active-banner-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.55rem;
+                font-size: 0.8rem;
+                font-weight: 700;
+                color: #f8fafc;
+            }
+            .sub-active-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: var(--sub-accent);
+                box-shadow: 0 0 10px var(--sub-accent);
+                flex-shrink: 0;
+            }
+            .sub-active-banner-meta {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.71rem;
+                font-weight: 700;
+                padding: 0.2rem 0.6rem;
+                border-radius: 999px;
+                background: var(--sub-pill-bg);
+                border: 1px solid var(--sub-pill-border);
+                color: var(--sub-pill-text);
+            }
+
+            .sub-history-section {
+                display: none;
+                position: relative;
+                width: 100%;
+                max-width: 1080px;
+                background: linear-gradient(180deg, var(--sub-card-bg), var(--sub-capsule-bg));
+                border: 1px solid var(--sub-capsule-border);
+                border-radius: 22px;
+                padding: 1.25rem 1.5rem;
+                box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
+                animation: subFadeIn 0.4s ease both;
+            }
+            .sub-history-section::before {
+                content: '';
+                position: absolute;
+                top: -1px;
+                left: 12%;
+                right: 12%;
+                height: 2px;
+                background: var(--sub-rim);
+            }
+            .sub-history-hdr {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                flex-wrap: wrap;
+                margin-bottom: 1rem;
+                padding-bottom: 0.78rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            }
+            .sub-history-title-wrap h3 {
+                margin: 0 0 0.2rem;
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.08rem;
+                font-weight: 700;
+                color: #f8fafc;
+            }
+            .sub-history-title-wrap p {
+                margin: 0;
+                font-size: 0.78rem;
+                color: rgba(255, 255, 255, 0.48);
+            }
+            .sub-history-count-pill {
+                font-size: 0.72rem;
+                font-weight: 700;
+                padding: 0.28rem 0.75rem;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: var(--sub-accent);
+            }
+
+            .sub-ph-timeline {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                gap: 1.05rem;
+                padding-left: 1.85rem;
+            }
+            .sub-ph-timeline::before {
+                content: '';
+                position: absolute;
+                left: 9px;
+                top: 10px;
+                bottom: 10px;
+                width: 2px;
+                background: linear-gradient(180deg, var(--sub-accent), rgba(255, 255, 255, 0.12) 70%, rgba(255, 255, 255, 0.04));
+            }
+            .sub-ph-item {
+                position: relative;
+                background: rgba(255, 255, 255, 0.025);
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                border-radius: 14px;
+                padding: 0.95rem 1.15rem;
+                transition: border-color 0.2s ease, background 0.2s ease;
+            }
+            .sub-ph-item:hover {
+                border-color: var(--sub-capsule-border);
+                background: rgba(255, 255, 255, 0.04);
+            }
+            .sub-ph-item.is-current {
+                background: var(--sub-card-bg);
+                border-color: var(--sub-card-border);
+            }
+            .sub-ph-node {
+                position: absolute;
+                left: -1.85rem;
+                top: 1.05rem;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: #0b0e16;
+                border: 2px solid var(--sub-accent);
+                color: var(--sub-accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.64rem;
+                font-weight: 900;
+                box-shadow: 0 0 0 4px var(--sub-capsule-bg);
+            }
+            .sub-ph-item.is-current .sub-ph-node {
+                background: var(--sub-accent);
+                color: #040509;
+                box-shadow: 0 0 0 4px var(--sub-capsule-bg), 0 0 14px var(--sub-glow-1);
+            }
+            .sub-ph-item.is-failed .sub-ph-node {
+                border-color: #f87171;
+                color: #f87171;
+            }
+            .sub-ph-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+            .sub-ph-main {
+                min-width: 0;
+            }
+            .sub-ph-date {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.72rem;
+                color: rgba(255, 255, 255, 0.46);
+                margin-bottom: 0.22rem;
+            }
+            .sub-ph-plan {
+                font-family: 'Poppins', sans-serif;
+                font-size: 0.94rem;
+                font-weight: 700;
+                color: #ffffff;
+                margin-bottom: 0.25rem;
+            }
+            .sub-ph-meta {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                font-size: 0.74rem;
+                color: rgba(255, 255, 255, 0.58);
+            }
+            .sub-ph-ref {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.7rem;
+                padding: 0.14rem 0.48rem;
+                border-radius: 6px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                color: rgba(241, 245, 249, 0.78);
+            }
+            .sub-ph-right {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.3rem;
+                flex-shrink: 0;
+                text-align: right;
+            }
+            .sub-ph-amt {
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.05rem;
+                font-weight: 800;
+                color: var(--sub-accent);
+                font-variant-numeric: tabular-nums;
+            }
+            .sub-ph-status {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.18rem 0.58rem;
+                border-radius: 999px;
+                font-size: 0.65rem;
+                font-weight: 800;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                background: var(--sub-pill-bg);
+                border: 1px solid var(--sub-pill-border);
+                color: var(--sub-pill-text);
+            }
+            .sub-ph-status.failed {
+                background: rgba(248, 113, 113, 0.14);
+                border-color: rgba(248, 113, 113, 0.35);
+                color: #fca5a5;
+            }
+
+            /* Mobile-only Payment History trigger & modal controls (hidden on Desktop >960px) */
+            #sub-mobile-history-btn,
+            .sub-history-close,
+            .sub-history-backdrop {
+                display: none;
+            }
+
+            /* ── Mobile Layout (Adaptive Full-Page 100dvh Fit — Desktop >960px Untouched) ── */
+            @media (max-width: 960px) {
+                #sub-root,
+                #sub-root.sub-has-history {
+                    height: 100dvh;
+                    min-height: 100dvh;
+                    overflow: hidden;
+                    background:
+                        radial-gradient(ellipse at 50% 14%, var(--sub-glow-1), transparent 54%),
+                        radial-gradient(ellipse at 50% 84%, var(--sub-glow-2), transparent 50%),
+                        var(--sub-bg);
+                }
+                .sub-topbar {
+                    flex-shrink: 0;
+                    padding: 0 0.9rem;
+                    height: 44px;
+                    background: rgba(6, 7, 11, 0.86);
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+                }
+                .sub-back-btn { padding: 0.32rem 0.68rem; font-size: 0.72rem; }
+                .sub-back-btn .sub-back-long { display: none; }
+                .sub-back-btn .sub-back-short { display: inline; }
+                .sub-brand-center { font-size: 0.66rem; letter-spacing: 0.18em; }
+                .sub-support-link { padding: 0.32rem 0.68rem; font-size: 0.7rem; }
+
+                .sub-stage,
+                #sub-root.sub-has-history .sub-stage {
+                    flex: 1;
+                    min-height: 0;
+                    align-items: center;
+                    justify-content: flex-start;
+                    padding: 0.65rem 0.9rem 0.75rem;
+                    gap: 0;
+                    overflow: hidden;
+                }
+                .sub-container {
+                    flex: 1;
+                    min-height: 0;
+                    height: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    gap: 0.52rem;
+                    max-width: 440px;
+                    width: 100%;
+                    margin: 0 auto;
+                }
+                .sub-left,
+                .sub-right-card {
+                    display: contents;
+                }
+                .sub-right-card::before,
+                .sub-right-card::after {
+                    display: none;
+                }
+                .sub-left-hdr { order: 1; width: 100%; flex-shrink: 0; }
+                .sub-left-hdr h2 { font-size: 1.3rem; line-height: 1.14; margin: 0; letter-spacing: -0.025em; }
+                .sub-left-hdr h2::after { width: 38px; margin-top: 0.24rem; }
+                .sub-left-hdr p { display: block; font-size: 0.73rem; line-height: 1.28; margin: 0.22rem 0 0; color: rgba(226, 232, 240, 0.6); }
+
+                .sub-active-banner {
+                    order: 2;
+                    width: 100%;
+                    flex-shrink: 0;
+                    padding: 0.38rem 0.72rem;
+                    gap: 0.42rem;
+                    border-radius: 10px;
+                    flex-wrap: nowrap;
+                    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                }
+                .sub-active-banner-left { font-size: 0.68rem; gap: 0.38rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+                #sub-active-banner-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+                .sub-active-dot { width: 6px; height: 6px; }
+                .sub-active-banner-meta { font-size: 0.59rem; padding: 0.14rem 0.46rem; white-space: nowrap; flex-shrink: 0; }
+
+                .sub-timeline-bar {
+                    order: 3;
+                    width: 100%;
+                    flex-shrink: 0;
+                    padding: 0.4rem 0.68rem;
+                    gap: 0.42rem;
+                    border-radius: 11px;
+                    font-size: 0.68rem;
+                    flex-wrap: nowrap;
+                    box-shadow: 0 10px 24px rgba(245, 158, 11, 0.1), inset 0 1px 0 rgba(254, 243, 199, 0.16);
+                }
+                .sub-timeline-left { gap: 0.36rem; min-width: 0; flex: 1; overflow: hidden; }
+                .sub-tl-pill { font-size: 0.57rem; padding: 0.13rem 0.42rem; }
+                .sub-tl-text { font-size: 0.68rem; }
+                .sub-timeline-timer { font-size: 0.58rem; padding: 0.14rem 0.42rem; white-space: nowrap; flex-shrink: 0; }
+
+                .sub-dur-toggle {
+                    order: 4;
+                    width: 100%;
+                    flex-shrink: 0;
+                    margin-bottom: 0;
+                    padding: 3px;
+                    border-radius: 11px;
+                    background: rgba(255, 255, 255, 0.035);
+                    border: 1px solid rgba(255, 255, 255, 0.08);
+                    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+                }
+                .sub-dur-opt { padding: 0.44rem 0.55rem; font-size: 0.74rem; border-radius: 8px; }
+                .sub-dur-opt.active { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+
+                .sub-plan-tiles { order: 5; width: 100%; flex-shrink: 0; gap: 0.55rem; }
+                .sub-plan-tile {
+                    padding: 0.68rem 0.78rem;
+                    border-radius: 15px;
+                    min-width: 0;
+                    background: linear-gradient(165deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
+                    border: 1px solid rgba(255, 255, 255, 0.09);
+                    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                }
+                .sub-plan-tile.active {
+                    background: linear-gradient(160deg, var(--sub-card-bg), #06080e);
+                    border: 1.5px solid var(--sub-card-border);
+                    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), 0 0 18px var(--sub-glow-1), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+                }
+                .sub-tile-top { margin-bottom: 0.28rem; gap: 0.28rem; }
+                .sub-tile-name {
+                    font-size: 0.74rem;
+                    white-space: nowrap;
+                }
+                .sub-tile-badge {
+                    display: inline-flex;
+                    flex-shrink: 0;
+                    font-size: 0.51rem;
+                    padding: 0.12rem 0.38rem;
+                    letter-spacing: 0.03em;
+                }
+                .sub-tile-price-row { gap: 0.22rem; flex-wrap: nowrap; margin-bottom: 0; }
+                .sub-tile-strike { font-size: 0.78rem; margin-right: 0.08rem; }
+                .sub-tile-price { font-size: 1.42rem; }
+                .sub-tile-period { font-size: 0.66rem; }
+                .sub-tile-sub { display: none; }
+
+                .sub-feats-box {
+                    position: relative;
+                    order: 6;
+                    width: 100%;
+                    flex: 1 1 auto;
+                    min-height: 0;
+                    max-height: 255px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    padding: 0.74rem 0.88rem;
+                    border-radius: 16px;
+                    background: linear-gradient(180deg, rgba(255, 255, 255, 0.028), var(--sub-capsule-bg));
+                    border: 1px solid rgba(255, 255, 255, 0.09);
+                    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                    overflow: hidden;
+                }
+                .sub-feats-box::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 14%;
+                    right: 14%;
+                    height: 1.5px;
+                    background: var(--sub-rim);
+                    opacity: 0.7;
+                }
+                .sub-feats-hdr {
+                    flex-shrink: 0;
+                    margin-bottom: 0.44rem;
+                    padding-bottom: 0.32rem;
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+                    font-size: 0.6rem;
+                    letter-spacing: 0.12em;
+                }
+                .sub-feats-list { flex: 1; justify-content: space-evenly; gap: 0.34rem; }
+                .sub-feats-list li { font-size: 0.73rem; gap: 0.5rem; line-height: 1.24; }
+                .sub-feat-icon { width: 16px; height: 16px; }
+                .sub-feat-icon svg { width: 9px; height: 9px; }
+
+                .sub-os-head,
+                .sub-price-row { display: none; }
+
+                .sub-seasonal-box { order: 7; width: 100%; flex-shrink: 0; margin-bottom: 0; }
+                .sub-seasonal-hdr { font-size: 0.58rem; margin-bottom: 0.24rem; }
+                .sub-seasonal-chip { padding: 0.26rem 0.54rem; font-size: 0.66rem; border-radius: 8px; }
+
+                .sub-coupon-box { order: 8; width: 100%; flex-shrink: 0; margin-bottom: 0; }
+                .sub-coupon-row {
+                    padding: 0.24rem;
+                    border-radius: 12px;
+                    background: rgba(255, 255, 255, 0.025);
+                    border: 1px solid rgba(255, 255, 255, 0.085);
+                    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+                }
+                #sub-coupon-inp {
+                    padding: 0.44rem 0.64rem;
+                    font-size: 0.75rem;
+                    border-radius: 8px;
+                    border: none;
+                    background: transparent;
+                }
+                #sub-coupon-inp.is-applied {
+                    background: rgba(16, 185, 129, 0.12);
+                    border: 1px solid rgba(110, 231, 183, 0.36);
+                }
+                #sub-coupon-apply {
+                    padding: 0.46rem 0.9rem;
+                    font-size: 0.74rem;
+                    border-radius: 8px;
+                    background: rgba(255, 255, 255, 0.09);
+                    border-color: rgba(255, 255, 255, 0.14);
+                }
+                #sub-coupon-fb { margin-top: 0.26rem; font-size: 0.68rem; }
+                #sub-coupon-fb.ok { padding: 0.32rem 0.58rem; border-radius: 8px; }
+                .sub-coupon-ok-left { font-size: 0.68rem; }
+                .sub-os-row.disc { padding: 0.32rem 0.56rem; font-size: 0.7rem; }
+
+                .sub-os-totals {
+                    order: 9;
+                    width: 100%;
+                    flex-shrink: 0;
+                    margin-bottom: 0;
+                    gap: 0.28rem;
+                    padding: 0.54rem 0.82rem;
+                    border-radius: 12px;
+                    background: rgba(255, 255, 255, 0.025);
+                    border: 1px solid rgba(255, 255, 255, 0.075);
+                }
+                .sub-os-row { font-size: 0.76rem; }
+                .sub-os-row.tot { font-size: 0.82rem; }
+                .sub-os-row.tot .val { font-size: 1.15rem; color: var(--sub-accent); }
+
+                .sub-active-card-box {
+                    order: 9;
+                    width: 100%;
+                    flex-shrink: 0;
+                    margin-bottom: 0;
+                    padding: 0.62rem 0.78rem;
+                    gap: 0.44rem;
+                    border-radius: 15px;
+                    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+                }
+                .sub-ac-top { gap: 0.62rem; }
+                .sub-anim-check-emblem { width: 36px; height: 36px; border-radius: 10px; }
+                .sub-anim-check-emblem svg { width: 18px; height: 18px; }
+                .sub-ac-badge { font-size: 0.54rem; margin-bottom: 0.06rem; }
+                .sub-ac-name { font-size: 0.92rem; }
+                .sub-ac-exp { font-size: 0.68rem; margin-top: 0.06rem; }
+                .sub-ac-meter { padding: 0.44rem 0.62rem; border-radius: 9px; }
+                .sub-ac-meter-row { font-size: 0.68rem; margin-bottom: 0.26rem; }
+                .sub-ac-meter-row strong { font-size: 0.8rem; }
+
+                #sub-pay-btn {
+                    order: 10;
+                    width: 100%;
+                    flex-shrink: 0;
+                    margin-bottom: 0;
+                    padding: 0.72rem 1rem;
+                    font-size: 0.86rem;
+                    border-radius: 12px;
+                    box-shadow: var(--sub-cta-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+                }
+                .sub-trust-line { order: 11; width: 100%; flex-shrink: 0; font-size: 0.63rem; line-height: 1.15; opacity: 0.85; }
+
+                #sub-mobile-history-btn.has-items {
+                    order: 12;
+                    width: 100%;
+                    flex-shrink: 0;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 0.5rem;
+                    padding: 0.5rem 0.78rem;
+                    border-radius: 12px;
+                    background: linear-gradient(135deg, var(--sub-card-bg), rgba(255, 255, 255, 0.02));
+                    border: 1px solid var(--sub-capsule-border);
+                    color: #f1f5f9;
+                    font-size: 0.73rem;
+                    font-weight: 600;
+                    font-family: inherit;
+                    cursor: pointer;
+                    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                    transition: border-color 0.2s ease, background 0.2s ease;
+                }
+
+                /* Progressive Auto-Fit Tiers (when active banners/offers/small viewports need tighter vertical rhythm) */
+                #sub-root[data-mob-density="compact"] .sub-stage,
+                #sub-root[data-mob-density="compact"].sub-has-history .sub-stage { padding: 0.45rem 0.88rem 0.55rem; }
+                #sub-root[data-mob-density="compact"] .sub-container { gap: 0.36rem; }
+                #sub-root[data-mob-density="compact"] .sub-left-hdr h2 { font-size: 1.14rem; }
+                #sub-root[data-mob-density="compact"] .sub-left-hdr h2::after { width: 32px; margin-top: 0.16rem; }
+                #sub-root[data-mob-density="compact"] .sub-left-hdr p { display: none; }
+                #sub-root[data-mob-density="compact"] .sub-active-banner,
+                #sub-root[data-mob-density="compact"] .sub-timeline-bar { padding: 0.32rem 0.64rem; }
+                #sub-root[data-mob-density="compact"] .sub-tl-pill { font-size: 0.54rem; padding: 0.11rem 0.38rem; }
+                #sub-root[data-mob-density="compact"] .sub-tl-text { font-size: 0.65rem; }
+                #sub-root[data-mob-density="compact"] .sub-dur-opt { padding: 0.36rem 0.5rem; font-size: 0.71rem; }
+                #sub-root[data-mob-density="compact"] .sub-plan-tile { padding: 0.52rem 0.72rem; }
+                #sub-root[data-mob-density="compact"] .sub-tile-top { margin-bottom: 0.2rem; }
+                #sub-root[data-mob-density="compact"] .sub-tile-name { font-size: 0.71rem; }
+                #sub-root[data-mob-density="compact"] .sub-tile-price { font-size: 1.26rem; }
+                #sub-root[data-mob-density="compact"] .sub-feats-box { padding: 0.54rem 0.8rem; max-height: 215px; }
+                #sub-root[data-mob-density="compact"] .sub-feats-hdr { margin-bottom: 0.3rem; padding-bottom: 0.24rem; font-size: 0.56rem; }
+                #sub-root[data-mob-density="compact"] .sub-feats-list { gap: 0.22rem; }
+                #sub-root[data-mob-density="compact"] .sub-feats-list li { font-size: 0.68rem; }
+                #sub-root[data-mob-density="compact"] .sub-feat-icon { width: 14px; height: 14px; }
+                #sub-root[data-mob-density="compact"] .sub-feat-icon svg { width: 8px; height: 8px; }
+                #sub-root[data-mob-density="compact"] .sub-active-card-box { padding: 0.48rem 0.72rem; gap: 0.34rem; }
+                #sub-root[data-mob-density="compact"] .sub-anim-check-emblem { width: 32px; height: 32px; }
+                #sub-root[data-mob-density="compact"] .sub-anim-check-emblem svg { width: 16px; height: 16px; }
+                #sub-root[data-mob-density="compact"] .sub-ac-name { font-size: 0.84rem; }
+                #sub-root[data-mob-density="compact"] .sub-ac-meter { padding: 0.34rem 0.56rem; }
+                #sub-root[data-mob-density="compact"] .sub-os-totals { padding: 0.44rem 0.74rem; }
+                #sub-root[data-mob-density="compact"] #sub-pay-btn { padding: 0.58rem 0.92rem; font-size: 0.82rem; }
+                #sub-root[data-mob-density="compact"] #sub-mobile-history-btn.has-items { padding: 0.42rem 0.72rem; font-size: 0.7rem; }
+
+                #sub-root[data-mob-density="tight"] .sub-topbar { height: 40px; }
+                #sub-root[data-mob-density="tight"] .sub-stage,
+                #sub-root[data-mob-density="tight"].sub-has-history .sub-stage { padding: 0.32rem 0.84rem 0.42rem; }
+                #sub-root[data-mob-density="tight"] .sub-container { gap: 0.24rem; }
+                #sub-root[data-mob-density="tight"] .sub-left-hdr h2 { font-size: 1.04rem; }
+                #sub-root[data-mob-density="tight"] .sub-left-hdr h2::after { width: 28px; margin-top: 0.12rem; }
+                #sub-root[data-mob-density="tight"] .sub-left-hdr p { display: none; }
+                #sub-root[data-mob-density="tight"] .sub-active-banner,
+                #sub-root[data-mob-density="tight"] .sub-timeline-bar { padding: 0.24rem 0.6rem; font-size: 0.62rem; }
+                #sub-root[data-mob-density="tight"] .sub-tl-pill { font-size: 0.5rem; padding: 0.1rem 0.34rem; }
+                #sub-root[data-mob-density="tight"] .sub-tl-text { font-size: 0.61rem; }
+                #sub-root[data-mob-density="tight"] .sub-dur-opt { padding: 0.28rem 0.45rem; font-size: 0.68rem; }
+                #sub-root[data-mob-density="tight"] .sub-plan-tile { padding: 0.38rem 0.66rem; border-radius: 12px; }
+                #sub-root[data-mob-density="tight"] .sub-tile-top { margin-bottom: 0.14rem; }
+                #sub-root[data-mob-density="tight"] .sub-tile-name { font-size: 0.67rem; }
+                #sub-root[data-mob-density="tight"] .sub-tile-price { font-size: 1.12rem; }
+                #sub-root[data-mob-density="tight"] .sub-feats-box { flex: 0 1 auto; max-height: none; padding: 0.4rem 0.72rem; border-radius: 13px; }
+                #sub-root[data-mob-density="tight"] .sub-feats-hdr { margin-bottom: 0.2rem; padding-bottom: 0.18rem; font-size: 0.52rem; }
+                #sub-root[data-mob-density="tight"] .sub-feats-list { gap: 0.14rem; }
+                #sub-root[data-mob-density="tight"] .sub-feats-list li { font-size: 0.62rem; gap: 0.4rem; }
+                #sub-root[data-mob-density="tight"] .sub-feat-icon { width: 13px; height: 13px; }
+                #sub-root[data-mob-density="tight"] .sub-feat-icon svg { width: 7px; height: 7px; }
+                #sub-root[data-mob-density="tight"] .sub-seasonal-hdr { font-size: 0.52rem; margin-bottom: 0.14rem; }
+                #sub-root[data-mob-density="tight"] .sub-seasonal-chip { padding: 0.18rem 0.42rem; font-size: 0.59rem; }
+                #sub-root[data-mob-density="tight"] .sub-coupon-row { padding: 0.16rem; }
+                #sub-root[data-mob-density="tight"] #sub-coupon-inp { padding: 0.28rem 0.5rem; font-size: 0.68rem; }
+                #sub-root[data-mob-density="tight"] #sub-coupon-apply { padding: 0.3rem 0.72rem; font-size: 0.67rem; }
+                #sub-root[data-mob-density="tight"] #sub-coupon-fb { margin-top: 0.16rem; font-size: 0.61rem; }
+                #sub-root[data-mob-density="tight"] #sub-coupon-fb.ok { padding: 0.22rem 0.46rem; }
+                #sub-root[data-mob-density="tight"] .sub-os-totals { padding: 0.34rem 0.66rem; gap: 0.16rem; }
+                #sub-root[data-mob-density="tight"] .sub-os-row { font-size: 0.68rem; }
+                #sub-root[data-mob-density="tight"] .sub-os-row.tot { font-size: 0.73rem; }
+                #sub-root[data-mob-density="tight"] .sub-os-row.tot .val { font-size: 0.98rem; }
+                #sub-root[data-mob-density="tight"] .sub-active-card-box { padding: 0.36rem 0.64rem; gap: 0.24rem; border-radius: 12px; }
+                #sub-root[data-mob-density="tight"] .sub-anim-check-emblem { width: 28px; height: 28px; border-radius: 8px; }
+                #sub-root[data-mob-density="tight"] .sub-anim-check-emblem svg { width: 14px; height: 14px; }
+                #sub-root[data-mob-density="tight"] .sub-ac-name { font-size: 0.78rem; }
+                #sub-root[data-mob-density="tight"] .sub-ac-exp { font-size: 0.6rem; }
+                #sub-root[data-mob-density="tight"] .sub-ac-meter { padding: 0.26rem 0.48rem; }
+                #sub-root[data-mob-density="tight"] .sub-ac-meter-row { font-size: 0.61rem; margin-bottom: 0.16rem; }
+                #sub-root[data-mob-density="tight"] .sub-ac-meter-row strong { font-size: 0.7rem; }
+                #sub-root[data-mob-density="tight"] #sub-pay-btn { padding: 0.46rem 0.85rem; font-size: 0.76rem; border-radius: 10px; }
+                #sub-root[data-mob-density="tight"] .sub-trust-line { font-size: 0.57rem; }
+                #sub-root[data-mob-density="tight"] #sub-mobile-history-btn.has-items { padding: 0.34rem 0.66rem; font-size: 0.67rem; }
+
+                #sub-mobile-history-btn .sub-mh-left {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.45rem;
+                }
+                #sub-mobile-history-btn .sub-mh-pill {
+                    font-size: 0.62rem;
+                    font-weight: 800;
+                    padding: 0.13rem 0.46rem;
+                    border-radius: 999px;
+                    background: var(--sub-pill-bg);
+                    border: 1px solid var(--sub-pill-border);
+                    color: var(--sub-pill-text);
+                }
+
+                .sub-history-backdrop.sub-mob-open {
+                    display: block;
+                    position: fixed;
+                    inset: 0;
+                    z-index: 80;
+                    background: rgba(4, 5, 9, 0.84);
+                    backdrop-filter: blur(10px);
+                    -webkit-backdrop-filter: blur(10px);
+                }
+                .sub-history-section {
+                    display: none !important;
+                }
+                .sub-history-section.sub-mob-open {
+                    display: flex !important;
+                    flex-direction: column;
+                    position: fixed;
+                    left: 0.7rem;
+                    right: 0.7rem;
+                    bottom: 0.7rem;
+                    top: 52px;
+                    max-width: 460px;
+                    width: auto;
+                    margin: 0 auto;
+                    z-index: 90;
+                    padding: 1rem 0.95rem !important;
+                    border-radius: 18px !important;
+                    overflow: hidden;
+                    animation: subFadeIn 0.25s ease both;
+                }
+                .sub-history-hdr {
+                    flex-shrink: 0;
+                    margin-bottom: 0.75rem;
+                    padding-bottom: 0.65rem;
+                    gap: 0.5rem;
+                }
+                .sub-history-title-wrap h3 { font-size: 0.95rem; }
+                .sub-history-title-wrap p { font-size: 0.7rem; }
+                .sub-history-hdr-right {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.45rem;
+                }
+                .sub-history-close {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 999px;
+                    border: 1px solid rgba(255, 255, 255, 0.14);
+                    background: rgba(255, 255, 255, 0.06);
+                    color: #f8fafc;
+                    font-size: 0.82rem;
+                    cursor: pointer;
+                }
+                .sub-ph-timeline {
+                    flex: 1;
+                    min-height: 0;
+                    overflow-y: auto;
+                    padding-left: 1.45rem;
+                    padding-right: 0.2rem;
+                    gap: 0.7rem;
+                }
+                .sub-ph-timeline::before { left: 7px; }
+                .sub-ph-node { left: -1.45rem; width: 16px; height: 16px; font-size: 0.56rem; top: 0.9rem; }
+                .sub-ph-item { padding: 0.78rem 0.85rem; border-radius: 12px; }
+                .sub-ph-row { flex-direction: column; align-items: flex-start; gap: 0.42rem; }
+                .sub-ph-plan { font-size: 0.84rem; }
+                .sub-ph-ref { word-break: break-all; max-width: 100%; font-size: 0.64rem; }
+                .sub-ph-right {
+                    width: 100%;
+                    text-align: left;
+                    align-items: center;
+                    justify-content: space-between;
+                    flex-direction: row;
+                    gap: 0.65rem;
+                    padding-top: 0.35rem;
+                    border-top: 1px solid rgba(255, 255, 255, 0.06);
+                }
+                .sub-ph-amt { font-size: 0.92rem; }
+                .sub-popup { padding: 1.55rem 1.25rem; }
+            }
+
+            /* ── In-Page Mini Premium Login Modal (For Guest Checkout) ── */
+            .sub-auth-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 9500;
+                background: rgba(4, 5, 9, 0.86);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+                animation: subFadeIn 0.22s ease both;
+            }
+            .sub-auth-backdrop.open { display: flex; }
+            .sub-auth-card {
+                position: relative;
+                width: 100%;
+                max-width: 396px;
+                background: var(--sub-card-bg);
+                border: 1px solid var(--sub-capsule-border);
+                border-radius: 22px;
+                padding: 1.5rem 1.45rem 1.35rem;
+                box-shadow: 0 36px 90px rgba(0, 0, 0, 0.82), 0 0 40px var(--sub-glow-1);
+                color: #f8fafc;
+            }
+            .sub-auth-card::before {
+                content: '';
+                position: absolute;
+                top: -1px;
+                left: 14%;
+                right: 14%;
+                height: 2px;
+                background: var(--sub-rim);
+            }
+            .sub-auth-close {
+                position: absolute;
+                top: 0.95rem;
+                right: 0.95rem;
+                width: 30px;
+                height: 30px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.04);
+                color: rgba(255, 255, 255, 0.72);
+                font-size: 0.82rem;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.2s ease;
+            }
+            .sub-auth-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+            .sub-auth-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                padding: 0.2rem 0.62rem;
+                border-radius: 999px;
+                background: var(--sub-pill-bg);
+                border: 1px solid var(--sub-pill-border);
+                color: var(--sub-pill-text);
+                font-size: 0.62rem;
+                font-weight: 800;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                margin-bottom: 0.65rem;
+            }
+            .sub-auth-title {
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: #ffffff;
+                margin: 0 0 0.25rem;
+            }
+            .sub-auth-sub {
+                font-size: 0.78rem;
+                color: rgba(255, 255, 255, 0.54);
+                margin: 0 0 1rem;
+                line-height: 1.4;
+            }
+            .sub-auth-google {
+                width: 100%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.6rem;
+                padding: 0.72rem 1rem;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: rgba(255, 255, 255, 0.06);
+                color: #ffffff;
+                font-size: 0.84rem;
+                font-weight: 700;
+                font-family: inherit;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .sub-auth-google:hover {
+                background: rgba(255, 255, 255, 0.11);
+                border-color: var(--sub-accent);
+            }
+            .sub-auth-google:disabled { opacity: 0.65; cursor: wait; }
+            .sub-auth-divider {
+                display: flex;
+                align-items: center;
+                gap: 0.65rem;
+                margin: 0.85rem 0;
+                font-size: 0.65rem;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                color: rgba(255, 255, 255, 0.36);
+                text-transform: uppercase;
+            }
+            .sub-auth-divider::before,
+            .sub-auth-divider::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: rgba(255, 255, 255, 0.09);
+            }
+            .sub-auth-tabs {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 4px;
+                padding: 3px;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                margin-bottom: 0.78rem;
+            }
+            .sub-auth-tab {
+                padding: 0.42rem 0.6rem;
+                border-radius: 7px;
+                border: 1px solid transparent;
+                background: transparent;
+                color: rgba(255, 255, 255, 0.54);
+                font-size: 0.75rem;
+                font-weight: 600;
+                font-family: inherit;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .sub-auth-tab.active {
+                background: var(--sub-pill-bg);
+                border-color: var(--sub-pill-border);
+                color: var(--sub-pill-text);
+                font-weight: 700;
+            }
+            .sub-auth-form {
+                display: flex;
+                flex-direction: column;
+                gap: 0.58rem;
+            }
+            .sub-auth-input {
+                width: 100%;
+                padding: 0.65rem 0.85rem;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.11);
+                color: #ffffff;
+                font-size: 0.82rem;
+                font-family: inherit;
+                outline: none;
+                transition: border-color 0.2s ease;
+            }
+            .sub-auth-input:focus { border-color: var(--sub-accent); }
+            .sub-auth-input::placeholder { color: rgba(255, 255, 255, 0.34); }
+            .sub-auth-row-meta {
+                display: flex;
+                justify-content: flex-end;
+                margin-top: -0.15rem;
+            }
+            .sub-auth-forgot {
+                background: none;
+                border: none;
+                padding: 0;
+                color: var(--sub-accent);
+                font-size: 0.72rem;
+                font-weight: 600;
+                cursor: pointer;
+                font-family: inherit;
+            }
+            .sub-auth-err {
+                display: none;
+                padding: 0.48rem 0.72rem;
+                border-radius: 9px;
+                background: rgba(248, 113, 113, 0.12);
+                border: 1px solid rgba(248, 113, 113, 0.35);
+                color: #fca5a5;
+                font-size: 0.74rem;
+                font-weight: 600;
+            }
+            .sub-auth-submit {
+                width: 100%;
+                padding: 0.78rem 1rem;
+                border-radius: 11px;
+                border: none;
+                background: var(--sub-cta-bg);
+                color: var(--sub-cta-text);
+                font-family: 'Poppins', sans-serif;
+                font-size: 0.86rem;
+                font-weight: 800;
+                cursor: pointer;
+                box-shadow: var(--sub-cta-glow);
+                margin-top: 0.15rem;
+            }
+            .sub-auth-submit:disabled { opacity: 0.65; cursor: wait; }
+            .sub-auth-footer {
+                margin-top: 0.85rem;
+                text-align: center;
+                font-size: 0.72rem;
+                color: rgba(255, 255, 255, 0.45);
+            }
+            .sub-auth-footer a {
+                color: var(--sub-accent);
+                text-decoration: none;
+                font-weight: 600;
             }
             </style>
 
             <div id="sub-root">
-                <div class="sub-container">
-                    
-                    <!-- Left: Features + Contact -->
-                    <div class="sub-left">
-                        <div class="sub-plan-switch">
-                            <button class="sub-plan-btn" id="sp-btn-codetantra" onclick="subPickPlan('codetantra')">CodeTantra Hub</button>
-                            <button class="sub-plan-btn active" id="sp-btn-pro" onclick="subPickPlan('pro')">Premium Scholar</button>
+                <header class="sub-topbar">
+                    <button type="button" class="sub-back-btn" onclick="window.subGoBack && window.subGoBack()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                        <span class="sub-back-long">Back to Dashboard</span>
+                        <span class="sub-back-short">Back</span>
+                    </button>
+                    <div class="sub-brand-center">SKiL MATRiX</div>
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <a href="contact?topic=payment" onclick="event.preventDefault(); window.location.href=(window.location.pathname.includes('/pages/') ? 'contact?topic=payment' : '/pages/contact?topic=payment');" class="sub-support-link">Support</a>
+                    </div>
+                </header>
+
+                <div class="sub-stage">
+                    <div class="sub-container">
+                        <!-- Left: Title + Active Status + Timeline Offer + Dual Plan Tiles + Included Features -->
+                        <div class="sub-left">
+                            <div class="sub-left-hdr">
+                                <h2>Select your <span class="sub-hdr-accent">membership</span></h2>
+                                <p>Instant activation &bull; Switch plans or billing anytime</p>
+                            </div>
+
+                            <div class="sub-active-banner" id="sub-active-banner">
+                                <span class="sub-active-banner-left">
+                                    <span class="sub-active-dot"></span>
+                                    <span id="sub-active-banner-text">Active Membership</span>
+                                </span>
+                                <span class="sub-active-banner-meta" id="sub-active-banner-meta">ACTIVE</span>
+                            </div>
+
+                            <div class="sub-timeline-bar" id="sub-timeline-banner">
+                                <span class="sub-timeline-left" id="sub-timeline-title"></span>
+                                <span class="sub-timeline-timer" id="sub-timeline-timer"></span>
+                            </div>
+
+                            <div class="sub-plan-tiles">
+                                <button type="button" class="sub-plan-tile" id="sub-tile-codetantra" onclick="subPickPlan('codetantra')">
+                                    <div class="sub-tile-top">
+                                        <span class="sub-tile-name">CodeTantra Hub</span>
+                                        <span class="sub-tile-badge" id="sub-badge-codetantra">LABS</span>
+                                    </div>
+                                    <div class="sub-tile-price-row">
+                                        <span class="sub-tile-strike" id="sub-tile-strike-codetantra" style="display:none;"></span>
+                                        <span class="sub-tile-price" id="sub-tile-price-codetantra">₹19</span>
+                                        <span class="sub-tile-period" id="sub-tile-period-codetantra">/ mo</span>
+                                    </div>
+                                    <div class="sub-tile-sub">All lab practicals + theory solutions</div>
+                                </button>
+
+                                <button type="button" class="sub-plan-tile active" id="sub-tile-pro" onclick="subPickPlan('pro')">
+                                    <div class="sub-tile-top">
+                                        <span class="sub-tile-name">Premium Scholar</span>
+                                        <span class="sub-tile-badge" id="sub-badge-pro">POPULAR</span>
+                                    </div>
+                                    <div class="sub-tile-price-row">
+                                        <span class="sub-tile-strike" id="sub-tile-strike-pro" style="display:none;"></span>
+                                        <span class="sub-tile-price" id="sub-tile-price-pro">₹49</span>
+                                        <span class="sub-tile-period" id="sub-tile-period-pro">/ mo</span>
+                                    </div>
+                                    <div class="sub-tile-sub">Unlimited AI + Company prep + 2x XP</div>
+                                </button>
+                            </div>
+
+                            <div class="sub-feats-box">
+                                <div class="sub-feats-hdr" id="sub-feats-hdr">INCLUDED IN PREMIUM SCHOLAR</div>
+                                <ul class="sub-feats-list" id="sub-feats-list"></ul>
+                            </div>
                         </div>
 
-                        <div class="sub-left-hdr">
-                            <h2 id="sub-left-title">Pricing & <span class="pro-grad">Plans</span></h2>
-                            <p id="sub-left-desc">Choose the perfect plan to unlock exclusive AI resources, priority features, and a seamless learning experience.</p>
-                        </div>
+                        <!-- Right: Order Summary Capsule -->
+                        <div class="sub-right-card">
+                            <div class="sub-os-head">
+                                <h3 class="sub-os-title">Order Summary</h3>
+                                <div class="sub-os-sub" id="sub-os-subtitle">Premium Scholar &bull; Complete Platform Access</div>
+                            </div>
 
-                        <div class="sub-feats-box">
-                            <div class="sub-feats-hdr">What's included in this plan</div>
-                            <ul class="sub-feats-list" id="sub-feats-list"></ul>
-                        </div>
+                            <div class="sub-dur-toggle">
+                                <button type="button" class="sub-dur-opt active" id="sub-dur-1mo" onclick="subSetDuration('1mo')">1 Month</button>
+                                <button type="button" class="sub-dur-opt" id="sub-dur-6mo" onclick="subSetDuration('6mo')">6 Months &middot; Save</button>
+                            </div>
 
-                        <!-- Contact Section (using same backend) -->
-                        <div class="sub-contact-section">
-                            <div class="sub-contact-hdr"><i class="fas fa-headset"></i> Talk to Our Team</div>
-                            <p class="sub-contact-desc">Have a question before upgrading? Our team responds within a few hours.</p>
-                            <a href="contact?topic=payment" onclick="event.preventDefault(); window.location.href=(window.location.pathname.includes('/pages/') ? 'contact?topic=payment' : 'pages/contact?topic=payment');" class="sub-cf-submit" style="display:block; text-align:center; text-decoration:none; margin-top:1.5rem;">Open Support Ticket &rarr;</a>
+                            <div class="sub-price-row" id="sub-price-row">
+                                <div class="sub-price-left">
+                                    <span class="sub-tile-strike" id="sub-price-strike" style="display:none;"></span>
+                                    <span class="sub-price-big" id="sub-price-val">₹49</span>
+                                    <span class="sub-price-period" id="sub-price-period">/ 1 mo</span>
+                                </div>
+                                <div class="sub-billed-note" id="sub-billed-note">Save 49% on 6 Months</div>
+                            </div>
+
+                            <div class="sub-active-card-box" id="sub-active-card-box">
+                                <div class="sub-ac-top">
+                                    <div class="sub-anim-check-emblem" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="9.5" opacity="0.35"></circle>
+                                            <path d="M8.5 12.5l2.4 2.4 4.8-5.2"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="sub-ac-info">
+                                        <div class="sub-ac-badge" id="sub-ac-badge">ACTIVE MEMBERSHIP</div>
+                                        <div class="sub-ac-name" id="sub-ac-name">Premium Scholar</div>
+                                        <div class="sub-ac-exp" id="sub-ac-exp">Valid until —</div>
+                                    </div>
+                                </div>
+                                <div class="sub-ac-meter">
+                                    <div class="sub-ac-meter-row">
+                                        <span>Time Remaining</span>
+                                        <strong id="sub-ac-days">30 Days</strong>
+                                    </div>
+                                    <div class="sub-validity-track">
+                                        <div class="sub-validity-fill" id="sub-ac-fill" style="width:100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-seasonal-box" id="sub-seasonal-box">
+                                <div class="sub-seasonal-hdr">Seasonal Offers</div>
+                                <div class="sub-seasonal-list" id="sub-seasonal-list"></div>
+                            </div>
+
+                            <div class="sub-coupon-box" id="sub-coupon-box">
+                                <div class="sub-coupon-row">
+                                    <input type="text" id="sub-coupon-inp" placeholder="Coupon code (optional)" maxlength="30" />
+                                    <button type="button" id="sub-coupon-apply" onclick="subApplyCoupon()">Apply</button>
+                                </div>
+                                <div id="sub-coupon-fb"></div>
+                            </div>
+
+                            <div class="sub-os-totals">
+                                <div class="sub-os-row disc" id="sub-os-disc-row" style="display:none;">
+                                    <span>Discount</span>
+                                    <span class="val" id="sub-os-disc">-</span>
+                                </div>
+                                <div class="sub-os-row tot" id="sub-os-total-row">
+                                    <span id="sub-os-total-label">Total payable</span>
+                                    <span class="val" id="sub-os-total">₹49</span>
+                                </div>
+                            </div>
+
+                            <button type="button" id="sub-pay-btn" onclick="subProceedToPay()">Pay ₹49 Securely &rarr;</button>
+
+                            <div class="sub-trust-line" id="sub-trust-line">Cancel anytime &bull; Secured by <strong>Razorpay</strong></div>
+
+                            <button type="button" id="sub-mobile-history-btn" onclick="window._subToggleMobileHistory(true)">
+                                <span class="sub-mh-left">
+                                    <span>Payment &amp; Membership History</span>
+                                </span>
+                                <span class="sub-mh-pill" id="sub-mobile-history-pill">View →</span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Right: Checkout Card -->
-                    <div class="sub-right-card">
-                        <div class="sub-card-tag" id="sub-card-tag">MOST POPULAR</div>
+                    <div class="sub-history-backdrop" id="sub-history-backdrop" onclick="window._subToggleMobileHistory(false)"></div>
 
-                        <div class="sub-card-title">
-                            <div class="sub-card-icon" id="sub-card-icon"><i class="fas fa-crown"></i></div>
-                            <div>
-                                <div class="sub-card-name" id="sub-card-name">Premium Scholar</div>
-                                <div class="sub-card-sub" id="sub-card-sub">For serious students</div>
+                    <!-- Payment History & Membership Timeline (Visible when Active or Transactions Exist) -->
+                    <section class="sub-history-section" id="sub-history-section">
+                        <div class="sub-history-hdr">
+                            <div class="sub-history-title-wrap">
+                                <h3>Payment &amp; Membership Timeline</h3>
+                                <p>Complete chronological record of your plan activations and Razorpay payments.</p>
+                            </div>
+                            <div class="sub-history-hdr-right">
+                                <span class="sub-history-count-pill" id="sub-history-count-pill">Active Ledger</span>
+                                <button type="button" class="sub-history-close" aria-label="Close Payment History" onclick="window._subToggleMobileHistory(false)">✕</button>
                             </div>
                         </div>
+                        <div class="sub-ph-timeline" id="sub-ph-timeline"></div>
+                    </section>
+                </div>
 
-                        <div class="sub-dur-toggle">
-                            <button class="sub-dur-opt active" id="sub-dur-1mo" onclick="subSetDuration('1mo')">1 Month</button>
-                            <button class="sub-dur-opt" id="sub-dur-6mo" onclick="subSetDuration('6mo')">6 Months <span class="sub-save-badge">SAVE!</span></button>
+                <!-- Mini In-Page Login Modal for Unauthenticated Checkout -->
+                <div class="sub-auth-backdrop" id="sub-auth-modal" onclick="if(event.target===this) window._subCloseAuthModal()">
+                    <div class="sub-auth-card" role="dialog" aria-modal="true" aria-labelledby="sub-auth-heading">
+                        <button type="button" class="sub-auth-close" aria-label="Close Login" onclick="window._subCloseAuthModal()">✕</button>
+                        <div class="sub-auth-pill">Quick Checkout Sign In</div>
+                        <h3 class="sub-auth-title" id="sub-auth-heading">Sign in to activate plan</h3>
+                        <p class="sub-auth-sub" id="sub-auth-subtext">Sign in cleanly here to unlock your membership and continue straight to payment.</p>
+
+                        <button type="button" class="sub-auth-google" id="sub-auth-google-btn" onclick="window._subAuthWithGoogle()">
+                            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                                <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 12.3s.6 3.3 1.6 5.3l3.7-2.8z"/>
+                                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.3 7.4 24 12 24z"/>
+                            </svg>
+                            <span>Continue with Google</span>
+                        </button>
+
+                        <div class="sub-auth-divider">or with email</div>
+
+                        <div class="sub-auth-tabs">
+                            <button type="button" class="sub-auth-tab active" id="sub-auth-tab-login" onclick="window._subSetAuthMode('login')">Sign In</button>
+                            <button type="button" class="sub-auth-tab" id="sub-auth-tab-signup" onclick="window._subSetAuthMode('signup')">Create Account</button>
                         </div>
 
-                        <div class="sub-price-area">
-                            <div class="sub-price-big">₹<span id="sub-price-val">49</span><span class="sub-price-period" id="sub-price-period">/1 month</span></div>
-                        </div>
-                        <div class="sub-billed-note" id="sub-billed-note"></div>
+                        <form class="sub-auth-form" onsubmit="event.preventDefault(); window._subAuthSubmit();">
+                            <input type="text" class="sub-auth-input" id="sub-auth-name" placeholder="Full Name" style="display:none;" autocomplete="name" />
+                            <input type="email" class="sub-auth-input" id="sub-auth-email" placeholder="Email address" required autocomplete="email" />
+                            <input type="password" class="sub-auth-input" id="sub-auth-pass" placeholder="Password (min 6 chars)" required autocomplete="current-password" />
+                            <div class="sub-auth-row-meta" id="sub-auth-forgot-row">
+                                <button type="button" class="sub-auth-forgot" onclick="window._subAuthForgot()">Forgot password?</button>
+                            </div>
+                            <div class="sub-auth-err" id="sub-auth-err"></div>
+                            <button type="submit" class="sub-auth-submit" id="sub-auth-submit-btn">Sign In &amp; Continue to Payment →</button>
+                        </form>
 
-                        <!-- Coupon -->
-                        <div class="sub-coupon-box" id="sub-coupon-box">
-                            <div class="sub-coupon-row">
-                                <div style="position:relative; flex:1;">
-                                    <input type="text" id="sub-coupon-inp" placeholder="Have a coupon code?" maxlength="30" style="width:100%;" />
-                                    <div style="position:absolute; left:6px; top:100%; margin-top:3px; font-size:0.68rem; color:rgba(255,255,255,0.3); letter-spacing:0.02em;">Optional</div>
-                                </div>
-                                <button id="sub-coupon-apply" onclick="subApplyCoupon()">Apply</button>
-                            </div>
-                            <div id="sub-coupon-fb"></div>
-                        </div>
-
-                        <!-- Order Summary -->
-                        <div class="sub-os-box">
-                            <div class="sub-os-row">
-                                <span>Plan</span>
-                                <span class="val" id="sub-os-plan">Premium Scholar</span>
-                            </div>
-                            <div class="sub-os-row">
-                                <span>Duration</span>
-                                <span class="val" id="sub-os-dur">1 Month</span>
-                            </div>
-                            <div class="sub-os-row disc" id="sub-os-disc-row" style="display:none">
-                                <span>Discount</span>
-                                <span class="val" id="sub-os-disc">-</span>
-                            </div>
-                            <div class="sub-os-row tot">
-                                <span>Total</span>
-                                <span class="val" id="sub-os-total">₹49</span>
-                            </div>
-                        </div>
-
-                        <button id="sub-pay-btn" onclick="subProceedToPay()"><i class="fas fa-bolt" style="margin-right: 6px;"></i> Get Premium Access</button>
-
-                        <div class="sub-trust">
-                            <span><i class="fas fa-shield-alt"></i> 256-bit Encryption</span>
-                            <span><i class="fas fa-lock"></i> Secure Checkout</span>
-                        </div>
-
-                        <!-- Razorpay Footer -->
-                        <div class="sub-rzp-footer">
-                            <div class="sub-rzp-line1">
-                                <span>Powered by</span>
-                                <span class="sub-rzp-bolt">
-                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
-                                        <path d="M10.88 18.2L12.03 2L19.25 2L19.25 5.63L14.44 5.63L13.97 18.2L10.88 18.2Z" fill="#3395FF"/>
-                                        <path d="M6.75 18.2L7.9 2L11 2L9.84 18.2L6.75 18.2Z" fill="#3395FF"/>
-                                    </svg>
-                                </span>
-                                <span class="sub-rzp-brand">Razorpay</span>
-                            </div>
-                            <div class="sub-rzp-line2">SECURE PAYMENTS &bull; CANCEL ANYTIME</div>
+                        <div class="sub-auth-footer">
+                            Need college setup? <a href="/pages/auth">Open Full Sign-In Portal ↗</a>
                         </div>
                     </div>
                 </div>
@@ -2937,114 +4742,281 @@ function renderTabContent(tabId) {
             //  SUBSCRIPTION LOGIC
             // ═══════════════════════════════════════════════════════
             const _apiUrlSub = _apiUrl;
+            const _subEsc = (str) => String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+            async function _getSubAuthHeaders(includeJson = false) {
+                const headers = includeJson ? { 'Content-Type': 'application/json' } : {};
+                try {
+                    const fbAuth = window.firebaseServices && window.firebaseServices.auth;
+                    if (fbAuth && typeof fbAuth.authStateReady === 'function') {
+                        await fbAuth.authStateReady();
+                    }
+                    const fbUser = fbAuth && fbAuth.currentUser;
+                    if (fbUser && typeof fbUser.getIdToken === 'function') {
+                        const tok = await fbUser.getIdToken();
+                        if (tok) headers['Authorization'] = `Bearer ${tok}`;
+                    }
+                } catch (e) {}
+                return headers;
+            }
+
+            async function _subFetchWithTimeout(url, options = {}, timeoutMs = 25000) {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+                try {
+                    return await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        throw new Error('Request timed out. Please check your connection and try again.');
+                    }
+                    throw err;
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
+            }
+
+            function _formatSubExpiry(expiryIso) {
+                if (!expiryIso) return { daysLeft: 0, daysLabel: '0 Days', expiryStr: '—', isLifetime: false };
+                const expDate = new Date(expiryIso);
+                if (isNaN(expDate.getTime())) return { daysLeft: 0, daysLabel: '0 Days', expiryStr: '—', isLifetime: false };
+                const diffDays = Math.max(0, Math.ceil((expDate.getTime() - Date.now()) / 86400000));
+                const isLifetime = diffDays > 3650 || expDate.getFullYear() >= 2090;
+                const daysLabel = isLifetime ? 'Unlimited' : `${diffDays} ${diffDays === 1 ? 'Day' : 'Days'}`;
+                const expiryStr = isLifetime ? 'Lifetime Access' : expDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                return { daysLeft: diffDays, daysLabel, expiryStr, isLifetime };
+            }
+
+            function _formatPlanOrderLabel(planId) {
+                if (!planId) return 'Membership Activation';
+                const id = String(planId).toLowerCase();
+                if (id === 'pro_1mo') return 'Premium Scholar · 1 Month';
+                if (id === 'pro_6mo') return 'Premium Scholar · 6 Months';
+                if (id === 'codetantra_1mo') return 'CodeTantra Hub · 1 Month';
+                if (id === 'codetantra_6mo') return 'CodeTantra Hub · 6 Months';
+                if (id === 'pro') return 'Premium Scholar';
+                if (id === 'codetantra') return 'CodeTantra Hub';
+                return String(planId).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            }
+
+            window._subToggleMobileHistory = function (open) {
+                const sec = document.getElementById('sub-history-section');
+                const bd = document.getElementById('sub-history-backdrop');
+                if (!sec) return;
+                const shouldOpen = typeof open === 'boolean' ? open : !sec.classList.contains('sub-mob-open');
+                sec.classList.toggle('sub-mob-open', shouldOpen);
+                if (bd) bd.classList.toggle('sub-mob-open', shouldOpen);
+            };
+
+            function _subFitMobileViewport() {
+                const root = document.getElementById('sub-root');
+                const stage = root && root.querySelector('.sub-stage');
+                const container = root && root.querySelector('.sub-container');
+                if (!root || !stage || !container) return;
+                if (window.innerWidth > 960) {
+                    root.removeAttribute('data-mob-density');
+                    return;
+                }
+                const checkFits = () => {
+                    const cs = getComputedStyle(stage);
+                    const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+                    const avail = stage.clientHeight - padV;
+                    if (avail <= 0) return true;
+                    const prevFlex = container.style.flex;
+                    const prevHeight = container.style.height;
+                    container.style.flex = '0 0 auto';
+                    container.style.height = 'auto';
+                    const needed = container.scrollHeight;
+                    container.style.flex = prevFlex;
+                    container.style.height = prevHeight;
+                    return needed <= avail - 2;
+                };
+                root.removeAttribute('data-mob-density');
+                if (checkFits()) return;
+                root.setAttribute('data-mob-density', 'compact');
+                if (checkFits()) return;
+                root.setAttribute('data-mob-density', 'tight');
+            }
+
+            function _renderPaymentTimeline(payments, activePlanObj) {
+                const sec = document.getElementById('sub-history-section');
+                const list = document.getElementById('sub-ph-timeline');
+                const pill = document.getElementById('sub-history-count-pill');
+                const mobBtn = document.getElementById('sub-mobile-history-btn');
+                const mobPill = document.getElementById('sub-mobile-history-pill');
+                const rootEl = document.getElementById('sub-root');
+                if (!sec || !list) return;
+
+                const isActive = !!(activePlanObj && activePlanObj.plan && activePlanObj.plan !== 'free');
+                const txs = Array.isArray(payments) ? payments : [];
+
+                if (!isActive && txs.length === 0) {
+                    sec.style.display = 'none';
+                    if (mobBtn) mobBtn.classList.remove('has-items');
+                    rootEl?.classList.remove('sub-has-history');
+                    document.body.classList.remove('sub-scroll-allowed');
+                    _subFitMobileViewport();
+                    return;
+                }
+
+                sec.style.display = 'block';
+                if (mobBtn) mobBtn.classList.add('has-items');
+                rootEl?.classList.add('sub-has-history');
+                document.body.classList.add('sub-scroll-allowed');
+
+                const badgeText = txs.length > 0
+                    ? `${txs.length} Transaction${txs.length > 1 ? 's' : ''}`
+                    : (isActive ? 'Membership Active' : 'History');
+                if (pill) pill.textContent = badgeText;
+                if (mobPill) mobPill.textContent = txs.length > 0 ? `${txs.length} · View →` : 'View →';
+
+                const nodes = [];
+                if (isActive) {
+                    const pKey = activePlanObj.plan === 'pro' ? 'pro' : 'codetantra';
+                    const pInfo = PLAN_DATA[pKey];
+                    const exp = _formatSubExpiry(activePlanObj.expiry);
+                    nodes.push(`
+                        <div class="sub-ph-item is-current">
+                            <span class="sub-ph-node">✦</span>
+                            <div class="sub-ph-row">
+                                <div class="sub-ph-main">
+                                    <div class="sub-ph-date">CURRENT MEMBERSHIP STATUS</div>
+                                    <div class="sub-ph-plan">${pInfo.name} — Active</div>
+                                    <div class="sub-ph-meta">
+                                        <span>${exp.isLifetime ? 'Admin / Lifetime Privilege' : `Valid until ${exp.expiryStr}`}</span>
+                                        <span class="sub-ph-ref">${exp.daysLabel} Remaining</span>
+                                    </div>
+                                </div>
+                                <div class="sub-ph-right">
+                                    <span class="sub-ph-amt" style="font-size:0.92rem;">Unlocked</span>
+                                    <span class="sub-ph-status">ACTIVE</span>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                }
+
+                txs.forEach(p => {
+                    const dt = new Date(p.created_at || Date.now());
+                    const dateStr = dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                    const timeStr = dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+                    const amt = (p.amount_paise !== null && p.amount_paise !== undefined)
+                        ? (Number(p.amount_paise) / 100).toFixed(2).replace(/\.00$/, '')
+                        : Number(p.amount_paid || 0).toFixed(2).replace(/\.00$/, '');
+                    const statusRaw = String(p.status || 'success').toUpperCase();
+                    const isFailed = statusRaw === 'FAILED';
+                    const payId = String(p.razorpay_payment_id || '');
+                    const orderId = String(p.razorpay_order_id || '');
+                    const isCouponFree = payId.startsWith('coupon_');
+                    const refLabel = isCouponFree
+                        ? `Coupon Applied: ${_subEsc(payId.replace('coupon_', ''))}`
+                        : (payId ? `Payment ID: ${_subEsc(payId)}` : (orderId ? `Order: ${_subEsc(orderId)}` : 'Verified Transaction'));
+                    const durationHint = String(p.plan_id || '').includes('6mo') ? '+180 Days Validity' : (String(p.plan_id || '').includes('1mo') ? '+30 Days Validity' : 'Plan Credit');
+
+                    nodes.push(`
+                        <div class="sub-ph-item ${isFailed ? 'is-failed' : ''}">
+                            <span class="sub-ph-node">${isFailed ? '!' : '✓'}</span>
+                            <div class="sub-ph-row">
+                                <div class="sub-ph-main">
+                                    <div class="sub-ph-date">${_subEsc(dateStr)} &bull; ${_subEsc(timeStr)}</div>
+                                    <div class="sub-ph-plan">${_subEsc(_formatPlanOrderLabel(p.plan_id))}</div>
+                                    <div class="sub-ph-meta">
+                                        <span class="sub-ph-ref">${refLabel}</span>
+                                        <span>${durationHint}</span>
+                                    </div>
+                                </div>
+                                <div class="sub-ph-right">
+                                    <span class="sub-ph-amt">₹${_subEsc(amt)}</span>
+                                    <span class="sub-ph-status ${isFailed ? 'failed' : ''}">${isFailed ? 'FAILED' : (Number(amt) === 0 ? 'ACTIVATED' : _subEsc(statusRaw))}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                });
+
+                if (txs.length === 0 && isActive) {
+                    nodes.push(`
+                        <div class="sub-ph-item">
+                            <span class="sub-ph-node">i</span>
+                            <div class="sub-ph-row">
+                                <div class="sub-ph-main">
+                                    <div class="sub-ph-date">ACCOUNT PROVISIONING</div>
+                                    <div class="sub-ph-plan">No Billing Charges Recorded</div>
+                                    <div class="sub-ph-meta">
+                                        <span>Unlocked via Admin Privilege or Direct Promo Activation.</span>
+                                    </div>
+                                </div>
+                                <div class="sub-ph-right">
+                                    <span class="sub-ph-status">VERIFIED</span>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                }
+
+                list.innerHTML = nodes.join('');
+                _subFitMobileViewport();
+            }
 
             const checkActiveSub = async () => {
                 try {
                     const raw = localStorage.getItem('auth_user_full');
                     const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
                     const u = fbUser || (raw ? (() => { try { return JSON.parse(raw); } catch(e) { return null; } })() : null);
-                    if (!u) return;
+                    if (!u || u.isGuest) return;
                     const uid = u.uid || u.id;
-                    
-                    const resPlan = await fetch(`${_apiUrlSub}/api/user-plan?uid=${uid}&_t=${Date.now()}`);
-                    let dataPlan = await resPlan.json();
-                    
+
+                    let dataPlan = { success: true, plan: 'free', expiry: null };
+                    try {
+                        const resPlan = await fetch(`${_apiUrlSub}/api/user-plan?uid=${uid}&_t=${Date.now()}`);
+                        if (resPlan.ok) {
+                            const parsed = await resPlan.json();
+                            if (parsed && parsed.plan) dataPlan = parsed;
+                        }
+                    } catch(e) { console.warn('Plan fetch fallback:', e); }
+
+                    // Guard against expired client timestamp
+                    if (dataPlan.expiry && new Date(dataPlan.expiry).getTime() <= Date.now()) {
+                        dataPlan = { success: true, plan: 'free', expiry: null };
+                    }
+
                     // Admin override for premium
                     const email = (u.email || '').toLowerCase();
                     const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
                     if (adminEmails.includes(email)) {
                         dataPlan = { success: true, plan: 'pro', expiry: '2099-12-31T23:59:59Z' };
                     }
-                    
+
+                    let payments = [];
+                    try {
+                        const payHeaders = await _getSubAuthHeaders(false);
+                        if (payHeaders['Authorization']) {
+                            const resPay = await _subFetchWithTimeout(`${_apiUrlSub}/api/user-payments?uid=${encodeURIComponent(uid)}&_t=${Date.now()}`, { headers: payHeaders }, 15000);
+                            if (resPay.ok) {
+                                const dataPay = await resPay.json();
+                                if (dataPay && dataPay.success && Array.isArray(dataPay.payments)) {
+                                    payments = dataPay.payments;
+                                }
+                            }
+                        }
+                    } catch(e) { console.warn('Failed to fetch payments', e); }
+
+                    if (_subRenderSeq !== window._subRenderSeq) return;
+
                     if (dataPlan.plan && dataPlan.plan !== 'free') {
                         window._activeUserPlan = dataPlan.plan;
                         window._activeUserExpiry = dataPlan.expiry;
-
-                        if (window._forceShowPlans) {
-                            if (typeof _subRefreshUI === 'function') _subRefreshUI();
-                            return;
+                        if (!_userPickedSubPlan) {
+                            _subPlan = dataPlan.plan === 'pro' ? 'pro' : 'codetantra';
                         }
-
-                        // Fetch Payments
-                        let paymentsHtml = '<p style="color:rgba(255,255,255,0.5);">No payment history found.</p>';
-                        try {
-                            const resPay = await fetch(`${_apiUrlSub}/api/user-payments?uid=${uid}&_t=${Date.now()}`);
-                            const dataPay = await resPay.json();
-                            if (dataPay.success && dataPay.payments && dataPay.payments.length > 0) {
-                                paymentsHtml = `
-                                <div style="overflow-x: auto; width: 100%;">
-                                    <table style="width:100%; border-collapse: collapse; margin-top:1rem; font-size:0.95rem; min-width: 500px;">
-                                        <thead>
-                                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);">
-                                                <th style="padding: 1rem; font-weight: 600; text-align: center;">Date</th>
-                                                <th style="padding: 1rem; font-weight: 600; text-align: center;">Plan</th>
-                                                <th style="padding: 1rem; font-weight: 600; text-align: center;">Amount</th>
-                                                <th style="padding: 1rem; font-weight: 600; text-align: center;">Status</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            ${dataPay.payments.map(p => `
-                                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
-                                                <td style="padding: 1rem; color: rgba(255,255,255,0.8); white-space: nowrap; text-align: center;">${new Date(p.created_at).toLocaleDateString()}</td>
-                                                <td style="padding: 1rem; color: #fff; font-weight: 500; white-space: nowrap; text-align: center;">${p.plan_id.replace('_', ' ').toUpperCase()}</td>
-                                                <td style="padding: 1rem; color: #10b981; font-weight: 700; white-space: nowrap; text-align: center;">₹${(p.amount_paise !== null && p.amount_paise !== undefined) ? (Number(p.amount_paise) / 100).toFixed(2).replace(/\.00$/, '') : Number(p.amount_paid || 0)}</td>
-                                                <td style="padding: 1rem; white-space: nowrap; text-align: center;"><span style="background: rgba(16,185,129,0.15); color: #10b981; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px;">${p.status.toUpperCase()}</span></td>
-                                            </tr>
-                                            `).join('')}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                `;
-                            }
-                        } catch(e) { console.warn("Failed to fetch payments", e); }
-
-                        const container = document.querySelector('.sub-container');
-                        if (container) {
-                            const isPro = dataPlan.plan === 'pro';
-                            const planName = isPro ? 'Premium Scholar' : 'Lab Solutions';
-                            const daysLeft = Math.ceil((new Date(dataPlan.expiry) - new Date()) / (1000 * 60 * 60 * 24));
-                            const expiryStr = new Date(dataPlan.expiry).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-                            
-                            container.style.display = 'block'; // Override the default grid layout to allow centering
-                            container.innerHTML = `
-                            <div style="width: 100%; display: flex; justify-content: center;">
-                                <div style="width: 100%; max-width: 900px; animation: popIn 0.5s ease;">
-                                    <!-- Active Plan Banner -->
-                                <div style="background: linear-gradient(135deg, rgba(16,185,129,0.05), rgba(16,185,129,0.01)); border: 1px solid rgba(16,185,129,0.3); border-radius: 28px; padding: 2.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem; position: relative; overflow: hidden; margin-bottom: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
-                                    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(16,185,129,0.15), transparent 70%); border-radius: 50%; pointer-events: none;"></div>
-                                    
-                                    <div>
-                                        <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16,185,129,0.15); color: #10b981; padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 1rem; text-transform: uppercase;">
-                                            <i class="fas fa-check-circle"></i> Active Subscription
-                                        </div>
-                                        <h2 style="font-size: 2.2rem; font-weight: 800; color: #fff; margin: 0 0 0.5rem 0; font-family: 'Poppins', sans-serif;">${planName}</h2>
-                                        <p style="color: rgba(255,255,255,0.5); font-size: 0.95rem; margin: 0;">You have unlocked premium features for this tier.</p>
-                                    </div>
-                                    
-                                    <div style="text-align: right;">
-                                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 0.2rem;">Time Remaining</div>
-                                        <div style="font-size: 2.5rem; font-weight: 800; color: #10b981; line-height: 1;">${Math.max(0, daysLeft)} <span style="font-size: 1rem; color: rgba(255,255,255,0.6);">Days</span></div>
-                                        <div style="font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 0.5rem;">Expires on ${expiryStr}</div>
-                                    </div>
-                                </div>
-
-                                <!-- Grid: History Only -->
-                                <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
-
-                                    <!-- Payment History -->
-                                    <div style="background: rgba(9,10,20,0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; padding: 2rem; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                                        <h3 style="color: #fff; font-size: 1.2rem; font-weight: 700; margin: 0 0 1rem 0; font-family: 'Poppins', sans-serif; display: flex; align-items: center; justify-content: center; gap: 0.7rem;"><i class="fas fa-receipt" style="color: #00f2ff;"></i> Payment History</h3>
-                                        ${paymentsHtml}
-                                    </div>
-                                    </div>
-                                </div>
-                            </div>
-                            `;
-                        }
+                    } else {
+                        window._activeUserPlan = null;
+                        window._activeUserExpiry = null;
                     }
-                } catch(e) { console.warn("Check sub error", e); }
+
+                    _renderPaymentTimeline(payments, dataPlan);
+                    _subRefreshUI();
+                } catch(e) { console.warn('Check sub error', e); }
             };
-            checkActiveSub();
 
             const SUB_P = {
                 codetantra: {
@@ -3058,294 +5030,677 @@ function renderTabContent(tabId) {
             };
             const PLAN_DATA = {
                 codetantra: {
-                    name: 'CodeTantra Hub', sub: 'Verified Lab Solutions', tag: 'ESSENTIAL',
-                    icon: '<i class="fas fa-laptop-code"></i>',
-                    titleHtml: 'CodeTantra <span class="ct-grad">Hub</span>',
-                    descHtml: 'Instant access to verified CodeTantra lab practical solutions, basic coding practice, and essential AI tools.',
+                    name: 'CodeTantra Hub',
+                    sub: 'Verified Lab Solutions',
+                    badge: 'ACTIVE',
                     theme: {
-                        accentColor: '#ca8a04',
-                        accentGrad: 'linear-gradient(135deg,#ca8a04,#a16207)',
-                        accentGlow: '0 4px 15px rgba(161,98,7,.2)',
-                        cardBorder: 'rgba(202,138,4,.3)',
-                        topLine: 'linear-gradient(90deg,transparent,rgba(202,138,4,.8),transparent)',
-                        durActiveBg: 'rgba(202,138,4,.15)',
-                        iconBg: 'rgba(202,138,4,.1)',
-                        iconColor: '#eab308',
+                        bg: '#060504',
+                        glow1: 'rgba(214, 184, 124, 0.14)',
+                        glow2: 'rgba(184, 147, 82, 0.06)',
+                        accent: '#ebd5a7',
+                        cardBg: '#120f0a',
+                        cardBorder: 'rgba(214, 184, 124, 0.68)',
+                        capsuleBg: '#0c0b08',
+                        capsuleBorder: 'rgba(214, 184, 124, 0.34)',
+                        rim: 'linear-gradient(90deg, transparent, #ebd5a7, transparent)',
+                        pillBg: 'rgba(214, 184, 124, 0.18)',
+                        pillBorder: 'rgba(214, 184, 124, 0.44)',
+                        pillText: '#f5e6c4',
+                        checkBg: 'rgba(214, 184, 124, 0.14)',
+                        checkBorder: 'rgba(214, 184, 124, 0.42)',
+                        checkColor: '#f5e6c4',
+                        ctaBg: 'linear-gradient(135deg, #f0dcb0, #c79f59)',
+                        ctaText: '#110d07',
+                        ctaGlow: '0 10px 30px rgba(214, 184, 124, 0.2)',
+                        rzpColor: '#d6b87c'
                     },
                     feats: [
-                        { text: 'All CodeTantra Lab Practical Solutions', ok: true },
-                        { text: 'Standard Coding Arena Practice', ok: true },
-                        { text: 'AI Doubt Solver (5 queries / day)', ok: true },
-                        { text: '3 AI Model Question Papers / mo', ok: true },
-                        { text: '5 AI Note Summaries / mo', ok: true },
-                        { text: 'Company-Wise Practice (Google, Amazon, Meta)', ok: false },
-                        { text: 'Verified Scholar Profile Badge', ok: false },
-                        { text: '100% Ad-Free Experience', ok: false }
+                        'All locked CodeTantra lab weeks & units',
+                        'Verified CodeTantra code & theory solutions',
+                        'AI Assistant on every page (15 queries / day)',
+                        'AI Coach & Doubt Solver (5 queries / day)',
+                        '3 AI Model Papers & 5 AI Summaries / mo',
+                        'Standard Coding Arena + CT Crown badge'
                     ]
                 },
                 pro: {
-                    name: 'Premium Scholar', sub: 'Complete Platform Access', tag: 'MOST POPULAR',
-                    icon: '<i class="fas fa-crown"></i>',
-                    titleHtml: 'Premium <span class="pro-grad">Scholar</span>',
-                    descHtml: 'Full access to CodeTantra practicals, company-wise interview practice (Google, Amazon, Meta, Microsoft), verified solutions, and unlimited 24/7 AI coaching.',
+                    name: 'Premium Scholar',
+                    sub: 'Complete Platform Access',
+                    badge: 'POPULAR',
                     theme: {
-                        accentColor: '#7c3aed',
-                        accentGrad: 'linear-gradient(135deg,#7c3aed,#5b21b6)',
-                        accentGlow: '0 4px 15px rgba(91,33,182,.2)',
-                        cardBorder: 'rgba(109,40,217,.3)',
-                        topLine: 'linear-gradient(90deg,transparent,rgba(109,40,217,.8),transparent)',
-                        durActiveBg: 'rgba(109,40,217,.2)',
-                        iconBg: 'rgba(109,40,217,.1)',
-                        iconColor: '#a78bfa',
+                        bg: '#040509',
+                        glow1: 'rgba(147, 197, 253, 0.11)',
+                        glow2: 'rgba(226, 232, 240, 0.05)',
+                        accent: '#bfdbfe',
+                        cardBg: '#0c101b',
+                        cardBorder: 'rgba(147, 197, 253, 0.58)',
+                        capsuleBg: '#0b0e16',
+                        capsuleBorder: 'rgba(147, 197, 253, 0.28)',
+                        rim: 'linear-gradient(90deg, transparent, #bfdbfe, transparent)',
+                        pillBg: 'rgba(147, 197, 253, 0.18)',
+                        pillBorder: 'rgba(147, 197, 253, 0.36)',
+                        pillText: '#e0f2fe',
+                        checkBg: 'rgba(147, 197, 253, 0.12)',
+                        checkBorder: 'rgba(147, 197, 253, 0.36)',
+                        checkColor: '#bfdbfe',
+                        ctaBg: 'linear-gradient(135deg, #f8fafc, #cbd5e1)',
+                        ctaText: '#040509',
+                        ctaGlow: '0 10px 30px rgba(147, 197, 253, 0.18)',
+                        rzpColor: '#93c5fd'
                     },
                     feats: [
-                        { text: 'Everything in CodeTantra Hub', ok: true },
-                        { text: 'Company-Wise Practice (Google, Amazon, Meta & 40+ Tech Giants)', ok: true },
-                        { text: 'Full Optimal Solutions & Step-by-Step Code', ok: true },
-                        { text: 'Unlimited 24/7 AI Coach & Doubt Solver', ok: true },
-                        { text: '30 AI Model Papers & Exam Predictors / mo', ok: true },
-                        { text: '30 AI Note Summaries & Cheat-Sheets / mo', ok: true },
-                        { text: 'Verified "Scholar" Badge on Leaderboard', ok: true },
-                        { text: '100% Ad-Free Distractionless Interface', ok: true }
+                        'Everything unlocked in CodeTantra Hub',
+                        'AI Assistant on every page (Unlimited)',
+                        '65+ Tech Company interview problem filters',
+                        'Full Hints, Complexity & Optimal Code Loader',
+                        'Unlimited AI Coach & 30 Model Papers / mo',
+                        '2x Coding Arena XP & PRO Crown badge'
                     ]
                 }
             };
 
-            let _subPlan = 'pro', _subDur = '1mo', _subCoupon = null, _subDisc = 0;
+            let _subPlan = window._subDefaultPlan || 'pro';
+            window._subDefaultPlan = null;
+            let _subDur = '1mo', _subCoupon = null, _subDisc = 0, _subAppliedCouponMeta = null;
+            let _subTimelineOffer = null, _subCouponsMap = {}, _subPricingLoaded = false;
 
-            // Load live prices via Supabase Realtime
+            function _applyPlanTheme(t) {
+                const root = document.documentElement;
+                root.style.setProperty('--sub-bg',             t.bg);
+                root.style.setProperty('--sub-glow-1',         t.glow1);
+                root.style.setProperty('--sub-glow-2',         t.glow2);
+                root.style.setProperty('--sub-accent',         t.accent);
+                root.style.setProperty('--sub-card-bg',        t.cardBg);
+                root.style.setProperty('--sub-card-border',    t.cardBorder);
+                root.style.setProperty('--sub-capsule-bg',     t.capsuleBg);
+                root.style.setProperty('--sub-capsule-border', t.capsuleBorder);
+                root.style.setProperty('--sub-rim',            t.rim);
+                root.style.setProperty('--sub-pill-bg',        t.pillBg);
+                root.style.setProperty('--sub-pill-border',    t.pillBorder);
+                root.style.setProperty('--sub-pill-text',      t.pillText);
+                root.style.setProperty('--sub-check-bg',       t.checkBg);
+                root.style.setProperty('--sub-check-border',   t.checkBorder);
+                root.style.setProperty('--sub-check-color',    t.checkColor);
+                root.style.setProperty('--sub-cta-bg',         t.ctaBg);
+                root.style.setProperty('--sub-cta-text',       t.ctaText);
+                root.style.setProperty('--sub-cta-glow',       t.ctaGlow);
+            }
+
+            function _getActiveTimelineOffer(planKey) {
+                const o = _subTimelineOffer;
+                if (!o || !o.enabled || !(Number(o.discountPercent) > 0)) return null;
+                const now = Date.now();
+                if (o.startAt && new Date(o.startAt).getTime() > now) return null;
+                if (o.endAt && new Date(o.endAt).getTime() <= now) return null;
+                if (planKey) {
+                    const target = o.targetPlan || 'all';
+                    if (target !== 'all' && target !== planKey) return null;
+                }
+                return o;
+            }
+
+            function _getSalePrice(planKey, dur) {
+                const base = SUB_P[planKey][dur].amount;
+                const offer = _getActiveTimelineOffer(planKey);
+                if (!offer) return { base, sale: base, hasOffer: false, offerPct: 0 };
+                const pct = Number(offer.discountPercent);
+                const sale = Math.max(1, Math.round(base * (1 - pct / 100)));
+                return { base, sale, hasOffer: sale < base, offerPct: pct };
+            }
+
+            function _syncTimelineBanner() {
+                const bar = document.getElementById('sub-timeline-banner');
+                const titleEl = document.getElementById('sub-timeline-title');
+                const timerEl = document.getElementById('sub-timeline-timer');
+                if (!bar) return;
+
+                if (window._subCountdownTimer) {
+                    clearInterval(window._subCountdownTimer);
+                    window._subCountdownTimer = null;
+                }
+                if (window._subStartTimer) {
+                    clearTimeout(window._subStartTimer);
+                    window._subStartTimer = null;
+                }
+
+                // If offer is enabled & scheduled for future startAt, wake up precisely at startAt
+                const rawOffer = _subTimelineOffer;
+                if (rawOffer && rawOffer.enabled && Number(rawOffer.discountPercent) > 0 && rawOffer.startAt) {
+                    const startDiff = new Date(rawOffer.startAt).getTime() - Date.now();
+                    if (!isNaN(startDiff) && startDiff > 0) {
+                        window._subStartTimer = setTimeout(() => {
+                            if (_subRenderSeq === window._subRenderSeq) _subRefreshUI();
+                        }, Math.min(startDiff + 100, 2147483647));
+                    }
+                }
+
+                const offer = _getActiveTimelineOffer();
+                if (!offer) {
+                    bar.style.display = 'none';
+                    return;
+                }
+
+                bar.style.display = 'flex';
+                const targetTag = offer.targetPlan === 'pro' ? 'Scholar' : (offer.targetPlan === 'codetantra' ? 'CodeTantra' : 'All Plans');
+                const safeOfferTitle = String(offer.title || 'Flash Offer').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+                if (titleEl) {
+                    titleEl.innerHTML = `<span class="sub-tl-pill">✦ ${Number(offer.discountPercent)}% OFF</span><span class="sub-tl-text">${safeOfferTitle} &middot; ${targetTag}</span>`;
+                }
+
+                const updateTimer = () => {
+                    if (!document.getElementById('sub-timeline-timer') || _subRenderSeq !== window._subRenderSeq) {
+                        if (window._subCountdownTimer) {
+                            clearInterval(window._subCountdownTimer);
+                            window._subCountdownTimer = null;
+                        }
+                        return;
+                    }
+                    if (!offer.endAt) {
+                        timerEl.textContent = 'LIMITED TIME';
+                        return;
+                    }
+                    const endMs = new Date(offer.endAt).getTime();
+                    if (isNaN(endMs)) {
+                        timerEl.textContent = 'LIMITED TIME';
+                        return;
+                    }
+                    const diff = endMs - Date.now();
+                    if (diff <= 0) {
+                        clearInterval(window._subCountdownTimer);
+                        window._subCountdownTimer = null;
+                        _subRefreshUI();
+                        return;
+                    }
+                    const d = Math.floor(diff / 86400000);
+                    const h = Math.floor((diff % 86400000) / 3600000);
+                    const m = Math.floor((diff % 3600000) / 60000);
+                    const s = Math.floor((diff % 60000) / 1000);
+                    const pad = n => String(n).padStart(2, '0');
+                    const isMob = window.innerWidth <= 960;
+                    const prefix = isMob ? 'Ends' : 'Ends in';
+                    timerEl.textContent = d > 0 ? `${prefix} ${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s` : `${prefix} ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+                };
+                updateTimer();
+                if (offer.endAt) {
+                    window._subCountdownTimer = setInterval(updateTimer, 1000);
+                }
+            }
+
+            function _renderSeasonalOffers() {
+                const box = document.getElementById('sub-seasonal-box');
+                const list = document.getElementById('sub-seasonal-list');
+                if (!box || !list) return;
+
+                if (window._subCouponExpTimer) {
+                    clearTimeout(window._subCouponExpTimer);
+                    window._subCouponExpTimer = null;
+                }
+
+                const now = Date.now();
+                let nextExpiryMs = Infinity;
+                const items = Object.entries(_subCouponsMap || {}).filter(([, val]) => {
+                    if (!val || typeof val !== 'object' || !val.isSeasonal) return false;
+                    if (val.maxUses && (val.uses || 0) >= val.maxUses) return false;
+                    if (val.expiresAt) {
+                        const expMs = new Date(val.expiresAt).getTime();
+                        if (isNaN(expMs) || expMs <= now) return false;
+                        if (expMs < nextExpiryMs) nextExpiryMs = expMs;
+                    }
+                    return Number(val.discount) > 0;
+                });
+
+                if (nextExpiryMs < Infinity && nextExpiryMs > now) {
+                    window._subCouponExpTimer = setTimeout(() => {
+                        if (_subRenderSeq === window._subRenderSeq) _subRefreshUI();
+                    }, Math.min((nextExpiryMs - now) + 100, 2147483647));
+                }
+
+                if (items.length === 0) {
+                    box.style.display = 'none';
+                    list.innerHTML = '';
+                    return;
+                }
+
+                box.style.display = 'block';
+                list.innerHTML = items.map(([code, val]) => {
+                    const isApplied = _subCoupon === code;
+                    const safeCode = _subEsc(code);
+                    const safeLabel = val.label ? ` · ${_subEsc(val.label)}` : '';
+                    return `<button type="button" class="sub-seasonal-chip ${isApplied ? 'applied' : ''}" data-code="${safeCode}" onclick="window._subUseSeasonalCoupon(this.dataset.code)">
+                        <span>${safeCode}</span>
+                        <span class="sub-sc-pct">${Number(val.discount)}% OFF${safeLabel}</span>
+                    </button>`;
+                }).join('');
+            }
+
+            window._subClearCouponState = function (refresh = true) {
+                _subCoupon = null;
+                _subDisc = 0;
+                _subAppliedCouponMeta = null;
+                const inp = document.getElementById('sub-coupon-inp');
+                const fb  = document.getElementById('sub-coupon-fb');
+                if (inp) { inp.value = ''; inp.classList.remove('is-applied'); }
+                if (fb) { fb.innerHTML = ''; fb.className = ''; }
+                if (refresh && typeof _subRefreshUI === 'function') _subRefreshUI();
+            };
+
+            window._subUseSeasonalCoupon = function (code) {
+                const inp = document.getElementById('sub-coupon-inp');
+                if (_subCoupon === code) {
+                    window._subClearCouponState(true);
+                    return;
+                }
+                if (inp) inp.value = code;
+                if (typeof window.subApplyCoupon === 'function') window.subApplyCoupon();
+            };
+
+            function _applyLoadedPricingConfig(plans, coupons) {
+                if (_subRenderSeq !== window._subRenderSeq) return;
+                if (plans && typeof plans === 'object') {
+                    if (plans.codetantra_1mo && plans.codetantra_1mo.amount !== undefined) SUB_P.codetantra['1mo'].amount = Math.round(Number(plans.codetantra_1mo.amount) / 100);
+                    if (plans.codetantra_6mo && plans.codetantra_6mo.amount !== undefined) SUB_P.codetantra['6mo'].amount = Math.round(Number(plans.codetantra_6mo.amount) / 100);
+                    if (plans.pro_1mo && plans.pro_1mo.amount !== undefined)        SUB_P.pro['1mo'].amount        = Math.round(Number(plans.pro_1mo.amount) / 100);
+                    if (plans.pro_6mo && plans.pro_6mo.amount !== undefined)        SUB_P.pro['6mo'].amount        = Math.round(Number(plans.pro_6mo.amount) / 100);
+                    _subTimelineOffer = plans._timelineOffer || null;
+                }
+                if (coupons && typeof coupons === 'object') {
+                    _subCouponsMap = coupons;
+                    _subPricingLoaded = true;
+                }
+                _subRefreshUI();
+            }
+
+            // Load live prices, timeline offers & seasonal coupons via Backend / Supabase Realtime
             const _loadPricingFromSupabase = async () => {
                 try {
-                    const { supabase } = window.supabase ? window : await import('./supabase-config.js');
-                    const { data, error } = await supabase.from('pricing_config').select('*').eq('id', 1).single();
-                    if (data && data.plans) {
-                        const p = data.plans;
-                        if (p.codetantra_1mo) SUB_P.codetantra['1mo'].amount = p.codetantra_1mo.amount/100;
-                        if (p.codetantra_6mo) SUB_P.codetantra['6mo'].amount = p.codetantra_6mo.amount/100;
-                        if (p.pro_1mo)        SUB_P.pro['1mo'].amount        = p.pro_1mo.amount/100;
-                        if (p.pro_6mo)        SUB_P.pro['6mo'].amount        = p.pro_6mo.amount/100;
-                        _subRefreshUI();
+                    let plans = null, coupons = null;
+                    try {
+                        const r = await fetch(`${_apiUrlSub}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+                        if (r.ok) {
+                            const d = await r.json();
+                            if (d && d.success && d.config) {
+                                plans = d.config.plans;
+                                coupons = d.config.coupons;
+                            }
+                        }
+                    } catch(e) {}
+
+                    if (!plans) {
+                        try {
+                            const { supabase } = window.supabase ? window : await import('./supabase-config.js');
+                            const { data } = await supabase.from('pricing_config').select('*').eq('id', 1).single();
+                            if (data) { plans = data.plans; coupons = data.coupons; }
+                        } catch(e) {}
                     }
-                } catch(e) { console.warn('Pricing realtime error:', e); }
+
+                    _applyLoadedPricingConfig(plans, coupons);
+                } catch(e) { console.warn('Pricing sync error:', e); }
             };
             _loadPricingFromSupabase();
-            
-            // Subscribe to pricing changes
+
+            // Subscribe to Supabase Realtime + same-tab/cross-tab Admin Panel save events
+            if (window._subSyncCleanup) {
+                try { window._subSyncCleanup(); } catch(e) {}
+            }
+            const _onLocalPricingUpdated = (ev) => {
+                if (_subRenderSeq !== window._subRenderSeq) return;
+                if (ev && ev.detail) _applyLoadedPricingConfig(ev.detail.plans, ev.detail.coupons);
+                else _loadPricingFromSupabase();
+            };
+            const _onStoragePricingSync = (ev) => {
+                if (ev && ev.key === 'skm_pricing_sync_ts' && _subRenderSeq === window._subRenderSeq) {
+                    _loadPricingFromSupabase();
+                }
+            };
+            const _onVisibilityPricingSync = () => {
+                if (!document.hidden && _subRenderSeq === window._subRenderSeq) {
+                    _loadPricingFromSupabase();
+                }
+            };
+            const _onResizeFitMobile = () => {
+                if (_subRenderSeq === window._subRenderSeq) _subFitMobileViewport();
+            };
+            window.addEventListener('pricing-config-updated', _onLocalPricingUpdated);
+            window.addEventListener('storage', _onStoragePricingSync);
+            document.addEventListener('visibilitychange', _onVisibilityPricingSync);
+            window.addEventListener('resize', _onResizeFitMobile);
+            window._subSyncCleanup = () => {
+                window.removeEventListener('pricing-config-updated', _onLocalPricingUpdated);
+                window.removeEventListener('storage', _onStoragePricingSync);
+                document.removeEventListener('visibilitychange', _onVisibilityPricingSync);
+                window.removeEventListener('resize', _onResizeFitMobile);
+            };
+
             (async () => {
                 try {
                     const { supabase } = window.supabase ? window : await import('./supabase-config.js');
-                    supabase.channel('pricing_config_changes')
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_config' }, payload => {
-                            _loadPricingFromSupabase();
+                    if (window._subPricingChannel) {
+                        try { supabase.removeChannel(window._subPricingChannel); } catch(e) {}
+                    }
+                    window._subPricingChannel = supabase.channel(`pricing_config_changes_${_subRenderSeq}`)
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_config' }, (payload) => {
+                            if (_subRenderSeq !== window._subRenderSeq) return;
+                            if (payload && payload.new) {
+                                _applyLoadedPricingConfig(payload.new.plans, payload.new.coupons);
+                            } else {
+                                _loadPricingFromSupabase();
+                            }
                         }).subscribe();
                 } catch(e){}
             })();
 
             function _subRefreshUI() {
+                if (_subRenderSeq !== window._subRenderSeq) return;
+                if (!document.getElementById('sub-root') || !document.getElementById('sub-pay-btn')) return;
                 const data = PLAN_DATA[_subPlan];
-                const t = data.theme;
-                const root = document.documentElement;
+                _applyPlanTheme(data.theme);
 
-                // Apply theme CSS variables
-                root.style.setProperty('--sub-accent-color',  t.accentColor);
-                root.style.setProperty('--sub-accent-grad',   t.accentGrad);
-                root.style.setProperty('--sub-accent-glow',   t.accentGlow);
-                root.style.setProperty('--sub-card-border',   t.cardBorder);
-                root.style.setProperty('--sub-top-line',      t.topLine);
-                root.style.setProperty('--sub-dur-active-bg', t.durActiveBg);
-                root.style.setProperty('--sub-icon-bg',       t.iconBg);
-                root.style.setProperty('--sub-icon-color',    t.iconColor);
+                document.querySelectorAll('.sub-dur-opt').forEach(b => b.classList.remove('active'));
+                document.getElementById(`sub-dur-${_subDur}`)?.classList.add('active');
 
-                // Update card title
-                document.getElementById('sub-card-tag').textContent  = data.tag;
-                document.getElementById('sub-card-name').textContent = data.name;
-                document.getElementById('sub-card-sub').textContent  = data.sub;
-                const iconEl = document.getElementById('sub-card-icon');
-                if (iconEl) iconEl.innerHTML = data.icon;
+                const activePlan = (window._activeUserPlan && window._activeUserPlan !== 'free') ? window._activeUserPlan : null;
+                const exp = _formatSubExpiry(window._activeUserExpiry);
 
-                // Update left heading per plan
-                const titleEl = document.getElementById('sub-left-title');
-                const descEl  = document.getElementById('sub-left-desc');
-                if (titleEl) titleEl.innerHTML = data.titleHtml;
-                if (descEl)  descEl.innerHTML = data.descHtml || data.desc;
+                // Top active membership status banner
+                const activeBanner = document.getElementById('sub-active-banner');
+                const activeBannerText = document.getElementById('sub-active-banner-text');
+                const activeBannerMeta = document.getElementById('sub-active-banner-meta');
+                if (activeBanner) {
+                    if (activePlan) {
+                        const ownedInfo = PLAN_DATA[activePlan === 'pro' ? 'pro' : 'codetantra'];
+                        activeBanner.style.display = 'flex';
+                        if (activeBannerText) activeBannerText.textContent = ownedInfo.name;
+                        if (activeBannerMeta) activeBannerMeta.textContent = exp.isLifetime ? 'ACTIVE · LIFETIME' : `Active · ${exp.daysLabel} Left · ${exp.expiryStr}`;
+                    } else {
+                        activeBanner.style.display = 'none';
+                    }
+                }
 
-                // Update contact section accent color
-                const cfhdr = document.querySelector('.sub-contact-hdr i');
-                if (cfhdr) cfhdr.style.color = t.accentColor;
-                const submitBtn = document.getElementById('sub-cf-submit-btn');
-                if (submitBtn) submitBtn.style.borderColor = `${t.accentColor}33`;
+                _syncTimelineBanner();
+                _renderSeasonalOffers();
 
-                // Render Features
+                // Sync active tile selection & live discounted prices for both plans
+                ['codetantra', 'pro'].forEach(key => {
+                    const tile = document.getElementById(`sub-tile-${key}`);
+                    if (tile) tile.classList.toggle('active', key === _subPlan);
+                    const pr = _getSalePrice(key, _subDur);
+                    const strikeEl = document.getElementById(`sub-tile-strike-${key}`);
+                    const priceEl = document.getElementById(`sub-tile-price-${key}`);
+                    const periodEl = document.getElementById(`sub-tile-period-${key}`);
+                    if (strikeEl) {
+                        strikeEl.style.display = pr.hasOffer ? 'inline' : 'none';
+                        strikeEl.textContent = pr.hasOffer ? `₹${pr.base}` : '';
+                    }
+                    if (priceEl) priceEl.textContent = `₹${pr.sale}`;
+                    if (periodEl) periodEl.textContent = _subDur === '1mo' ? '/ mo' : '/ 6 mo';
+                });
+
+                const badgeCt = document.getElementById('sub-badge-codetantra');
+                const badgePro = document.getElementById('sub-badge-pro');
+                const offerCt = _getActiveTimelineOffer('codetantra');
+                const offerPro = _getActiveTimelineOffer('pro');
+                if (badgeCt) {
+                    badgeCt.textContent = activePlan === 'pro'
+                        ? 'INCLUDED'
+                        : (activePlan === 'codetantra' ? 'ACTIVE' : (offerCt ? `-${offerCt.discountPercent}%` : (_subPlan === 'codetantra' ? 'SELECTED' : 'LABS')));
+                }
+                if (badgePro) {
+                    badgePro.textContent = activePlan === 'pro'
+                        ? 'ACTIVE'
+                        : (offerPro ? `-${offerPro.discountPercent}%` : (activePlan === 'codetantra' ? 'UPGRADE' : 'POPULAR'));
+                }
+
+                const featsHdr = document.getElementById('sub-feats-hdr');
+                if (featsHdr) featsHdr.textContent = `INCLUDED IN ${data.name.toUpperCase()}`;
+
                 const featList = document.getElementById('sub-feats-list');
-                if (featList) featList.innerHTML = data.feats.map((f, idx) => `
-                    <li class="${f.ok ? '' : 'dim'}">
-                        <div class="sub-feat-icon ${f.ok ? 'sub-feat-ok' : 'sub-feat-no'}">
-                            ${f.ok ? `<svg class="premium-svg-tick" style="animation-delay: ${idx * 0.08}s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>` : `<i class="fas fa-times"></i>`}
-                        </div>
-                        ${f.text}
-                    </li>
-                `).join('');
+                if (featList && featList.dataset.renderedPlan !== _subPlan) {
+                    featList.dataset.renderedPlan = _subPlan;
+                    featList.innerHTML = data.feats.map((text, idx) => `
+                        <li>
+                            <span class="sub-feat-icon" style="animation-delay: ${idx * 110}ms;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" style="animation-delay: ${idx * 110}ms;"></polyline></svg>
+                            </span>
+                            <span>${text}</span>
+                        </li>
+                    `).join('');
+                }
 
-                // Update Prices & Order Summary
-                const p = SUB_P[_subPlan][_subDur];
-                const base1mo = SUB_P[_subPlan]['1mo'].amount;
-                document.getElementById('sub-price-val').textContent = p.amount;
+                const osSub = document.getElementById('sub-os-subtitle');
+                if (osSub) osSub.textContent = `${data.name} • ${data.sub}`;
 
-                const note   = document.getElementById('sub-billed-note');
-                const period = document.getElementById('sub-price-period');
-                
+                // Update Prices & Savings safely
+                const prInfo = _getSalePrice(_subPlan, _subDur);
+                const pr1mo  = _getSalePrice(_subPlan, '1mo').sale;
+                const pr6mo  = _getSalePrice(_subPlan, '6mo').sale;
+                const totalNormal6 = pr1mo * 6;
+                const savePct6 = totalNormal6 > 0 ? Math.max(0, Math.round(((totalNormal6 - pr6mo) / totalNormal6) * 100)) : 0;
+
+                // Validate currently applied coupon against latest seasonal map or cached metadata
+                if (_subCoupon && _subPricingLoaded) {
+                    const cv = _subCouponsMap ? _subCouponsMap[_subCoupon] : undefined;
+                    if (cv !== undefined) {
+                        const isObj = typeof cv === 'object' && cv !== null;
+                        const expired = isObj && cv.expiresAt && new Date(cv.expiresAt).getTime() <= Date.now();
+                        const maxed = isObj && cv.maxUses && (cv.uses || 0) >= cv.maxUses;
+                        if (expired || maxed) window._subClearCouponState(false);
+                    } else if (_subAppliedCouponMeta && _subAppliedCouponMeta.expiresAt && new Date(_subAppliedCouponMeta.expiresAt).getTime() <= Date.now()) {
+                        window._subClearCouponState(false);
+                    } else if (!_subAppliedCouponMeta) {
+                        window._subClearCouponState(false);
+                    }
+                }
+
+                const priceStrikeEl = document.getElementById('sub-price-strike');
+                const priceValEl    = document.getElementById('sub-price-val');
+                const periodEl      = document.getElementById('sub-price-period');
+                const noteEl        = document.getElementById('sub-billed-note');
+
+                if (priceStrikeEl) {
+                    priceStrikeEl.style.display = prInfo.hasOffer ? 'inline' : 'none';
+                    priceStrikeEl.textContent = prInfo.hasOffer ? `₹${prInfo.base}` : '';
+                }
+                if (priceValEl) {
+                    priceValEl.style.fontSize = '';
+                    priceValEl.style.color = '';
+                    priceValEl.textContent = `₹${prInfo.sale}`;
+                }
+
                 if (_subDur === '6mo') {
-                    period.textContent = '/6 months';
-                    const totalNormal = base1mo * 6;
-                    const savedRs = totalNormal - p.amount;
-                    const savedPct = Math.round((savedRs / totalNormal) * 100);
-                    const perMo = (p.amount / 6).toFixed(2).replace(/\.00$/, '');
-                    
-                    note.style.display = 'block';
-                    note.innerHTML = `
-                        <span class="sub-price-strikethrough" style="display:inline-block; margin-right:10px; font-size:1rem; opacity:0.6;">₹${totalNormal}</span>
-                        <span style="background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(5,150,105,0.15)); color:#10b981; padding: 5px 12px; border-radius: 8px; font-weight:800; font-size:0.82rem; border: 1px solid rgba(16,185,129,0.25); letter-spacing:0.02em; display:inline-block; transform:translateY(-2px); box-shadow: 0 4px 12px rgba(16,185,129,0.1);">Save ${savedPct}% (₹${savedRs}) &nbsp;&bull;&nbsp; Just ₹${perMo}/mo</span>
-                    `;
-                } else {
-                    period.textContent = '/1 month';
-                    note.style.display = 'none';
-                    note.innerHTML = '';
-                }
-
-                document.getElementById('sub-os-plan').textContent = data.name;
-                document.getElementById('sub-os-dur').textContent  = _subDur === '1mo' ? '1 Month' : '6 Months';
-
-                let final = p.amount;
-                if (_subCoupon && _subDisc > 0) {
-                    const discAmt = Math.round(p.amount * _subDisc / 100);
-                    final = Math.max(0, p.amount - discAmt);
-                    document.getElementById('sub-os-disc-row').style.display = 'flex';
-                    document.getElementById('sub-os-disc').textContent = `-₹${discAmt} (${_subDisc}% off)`;
-                } else {
-                    document.getElementById('sub-os-disc-row').style.display = 'none';
-                }
-
-                document.getElementById('sub-os-total').textContent = `₹${final}`;
-                const btn = document.getElementById('sub-pay-btn');
-                btn.textContent = `⚡ Pay ₹${final} Securely`;
-
-                // --- LOCK/UNLOCK LOGIC BASED ON ACTIVE PLAN ---
-                const durOptions = document.querySelector('.sub-dur-toggle');
-                const couponBox = document.getElementById('sub-coupon-box');
-                const expiryText = document.getElementById('sub-billed-note');
-
-                if (window._activeUserPlan && window._activeUserPlan !== 'free') {
-                    const osTotalRow = document.getElementById('sub-os-total')?.parentElement;
-                    const osPlan = document.getElementById('sub-os-plan');
-                    const osDur = document.getElementById('sub-os-dur');
-                    
-                    // Logic 1: PRO Plan - Everything is locked
-                    if (window._activeUserPlan === 'pro') {
-                        btn.innerHTML = `<i class="fas fa-check-circle"></i> Premium Scholar Active`;
-                        btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
-                        btn.style.boxShadow = '0 6px 28px rgba(16,185,129,0.4)';
-                        btn.disabled = true;
-                        
-                        if (durOptions) durOptions.style.display = 'none';
-                        if (couponBox) couponBox.style.display = 'none';
-                        if (osTotalRow) osTotalRow.style.display = 'none';
-                        
-                        if (expiryText && window._activeUserExpiry) {
-                            const daysLeft = Math.ceil((new Date(window._activeUserExpiry) - new Date()) / (1000 * 60 * 60 * 24));
-                            if (osPlan) osPlan.innerHTML = `Premium Scholar <span style="background:#10b981;color:#000;padding:2px 8px;border-radius:12px;font-size:0.6rem;font-weight:800;margin-left:6px;vertical-align:middle;">ACTIVE</span>`;
-                            if (osDur) osDur.parentElement.innerHTML = `<span>Time Remaining</span><span class="val" style="color:#10b981;font-size:1.05rem;display:flex;align-items:center;gap:4px;">${Math.max(0, daysLeft)} Days <i class="fas fa-clock"></i></span>`;
-                            expiryText.innerHTML = `Your plan is active and will expire on ${new Date(window._activeUserExpiry).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`;
-                        }
-                    } 
-                    // Logic 2: CodeTantra Plan - Can upgrade to PRO
-                    else if (window._activeUserPlan === 'codetantra') {
-                        if (_subPlan === 'codetantra') {
-                            btn.innerHTML = `<i class="fas fa-check-circle"></i> Lab Solutions Active`;
-                            btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
-                            btn.style.boxShadow = '0 6px 28px rgba(16,185,129,0.4)';
-                            btn.disabled = true;
-                            
-                            if (durOptions) durOptions.style.display = 'none';
-                            if (couponBox) couponBox.style.display = 'none';
-                            if (osTotalRow) osTotalRow.style.display = 'none';
-                            
-                            if (expiryText && window._activeUserExpiry) {
-                                const daysLeft = Math.ceil((new Date(window._activeUserExpiry) - new Date()) / (1000 * 60 * 60 * 24));
-                                if (osPlan) osPlan.innerHTML = `Lab Solutions <span style="background:#10b981;color:#000;padding:2px 8px;border-radius:12px;font-size:0.6rem;font-weight:800;margin-left:6px;vertical-align:middle;">ACTIVE</span>`;
-                                if (osDur) osDur.parentElement.innerHTML = `<span>Time Remaining</span><span class="val" style="color:#10b981;font-size:1.05rem;display:flex;align-items:center;gap:4px;">${Math.max(0, daysLeft)} Days <i class="fas fa-clock"></i></span>`;
-                                expiryText.innerHTML = `Your plan is active and will expire on ${new Date(window._activeUserExpiry).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`;
-                            }
-                        } else if (_subPlan === 'pro') {
-                            // Upgrade available
-                            btn.disabled = false;
-                            btn.style.background = '';
-                            btn.style.boxShadow = '';
-                            if (durOptions) durOptions.style.display = 'flex';
-                            if (couponBox) couponBox.style.display = 'block';
-                            if (osTotalRow) osTotalRow.style.display = 'flex';
-                            if (expiryText) expiryText.innerHTML = `Upgrade to Premium Scholar (Billed ₹${p.amount} for ${_subDur === '1mo' ? '1 month' : '6 months'})`;
-                        }
+                    if (periodEl) periodEl.textContent = '/ 6 mo';
+                    const perMo = (prInfo.sale / 6).toFixed(0);
+                    if (noteEl) {
+                        noteEl.innerHTML = `<span class="sub-price-strike">₹${totalNormal6}</span>Save ${savePct6}% &bull; ₹${perMo}/mo`;
                     }
                 } else {
-                    btn.disabled = false;
-                    btn.style.background = '';
-                    btn.style.boxShadow = '';
-                    if (durOptions) durOptions.style.display = 'flex';
-                    if (couponBox) couponBox.style.display = 'block';
+                    if (periodEl) periodEl.textContent = '/ 1 mo';
+                    if (noteEl) {
+                        noteEl.textContent = prInfo.hasOffer ? `Timeline Offer (-${prInfo.offerPct}%)` : `Save ${savePct6}% on 6 Months`;
+                    }
                 }
+
+                let final = prInfo.sale;
+                const discRow = document.getElementById('sub-os-disc-row');
+                const discVal = document.getElementById('sub-os-disc');
+                const couponInp = document.getElementById('sub-coupon-inp');
+                const hasCoupon = !!(_subCoupon && _subDisc > 0);
+                if (couponInp) couponInp.classList.toggle('is-applied', hasCoupon);
+                if (hasCoupon) {
+                    const discAmt = Math.round(prInfo.sale * _subDisc / 100);
+                    final = Math.max(0, prInfo.sale - discAmt);
+                    if (discRow) {
+                        const lbl = discRow.querySelector('span:first-child');
+                        if (lbl) lbl.textContent = `Coupon Applied (${_subCoupon})`;
+                        discRow.style.display = 'flex';
+                    }
+                    if (discVal) discVal.textContent = `-₹${discAmt} (${_subDisc}% OFF)`;
+                } else if (discRow) {
+                    discRow.style.display = 'none';
+                }
+
+                const osTotal = document.getElementById('sub-os-total');
+                if (osTotal) osTotal.textContent = `₹${final}`;
+
+                const btn = document.getElementById('sub-pay-btn');
+                const priceRow = document.getElementById('sub-price-row');
+                const activeCardBox = document.getElementById('sub-active-card-box');
+                const durOptions = document.querySelector('.sub-dur-toggle');
+                const couponBox = document.getElementById('sub-coupon-box');
+                const seasonalBox = document.getElementById('sub-seasonal-box');
+                const totalRow = document.getElementById('sub-os-total-row');
+                const totalsWrap = document.querySelector('.sub-os-totals');
+                const totalLabel = document.getElementById('sub-os-total-label');
+                const trustLine = document.getElementById('sub-trust-line');
+
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('sub-btn-active-locked');
+                    btn.removeAttribute('aria-disabled');
+                    btn.style.background = '';
+                    btn.style.color = '';
+                    btn.style.boxShadow = '';
+                    btn.textContent = (activePlan === 'codetantra' && _subPlan === 'pro')
+                        ? `Upgrade for ₹${final} →`
+                        : `Pay ₹${final} Securely →`;
+                }
+                if (priceRow) priceRow.style.display = '';
+                if (activeCardBox) activeCardBox.style.display = 'none';
+                if (durOptions) durOptions.style.display = 'grid';
+                if (couponBox) couponBox.style.display = 'block';
+                if (totalsWrap) totalsWrap.style.display = 'flex';
+                if (totalRow) totalRow.style.display = 'flex';
+                if (totalLabel) totalLabel.textContent = 'Total payable';
+                if (trustLine) trustLine.innerHTML = 'Cancel anytime &bull; Secured by <strong>Razorpay</strong>';
+
+                // Active Plan State: keep page visible, render animated check box + lock CTA non-clickable
+                if (activePlan) {
+                    const isSameLocked = (activePlan === 'pro') || (activePlan === 'codetantra' && _subPlan === 'codetantra');
+                    if (isSameLocked) {
+                        if (osSub) osSub.textContent = `${data.name} • Active Membership`;
+                        if (priceRow) priceRow.style.display = 'none';
+                        if (discRow) discRow.style.display = 'none';
+                        if (totalRow) totalRow.style.display = 'none';
+                        if (totalsWrap) totalsWrap.style.display = 'none';
+                        if (durOptions) durOptions.style.display = 'none';
+                        if (couponBox) couponBox.style.display = 'none';
+                        if (seasonalBox) seasonalBox.style.display = 'none';
+
+                        if (activeCardBox) {
+                            activeCardBox.style.display = 'flex';
+                            const acBadge = document.getElementById('sub-ac-badge');
+                            const acName = document.getElementById('sub-ac-name');
+                            const acExp = document.getElementById('sub-ac-exp');
+                            const acDays = document.getElementById('sub-ac-days');
+                            const acFill = document.getElementById('sub-ac-fill');
+                            const isIncludedTier = (activePlan === 'pro' && _subPlan === 'codetantra');
+                            if (acBadge) acBadge.textContent = isIncludedTier ? 'INCLUDED IN SCHOLAR' : 'ACTIVE MEMBERSHIP';
+                            if (acName) acName.textContent = data.name;
+                            if (acExp) acExp.textContent = exp.isLifetime ? 'Lifetime Access Unlocked' : `Valid until ${exp.expiryStr}`;
+                            if (acDays) acDays.textContent = exp.daysLabel;
+                            if (acFill) {
+                                const baseDays = exp.daysLeft > 35 ? 180 : 30;
+                                const pct = exp.isLifetime ? 100 : Math.min(100, Math.max(8, Math.round((exp.daysLeft / baseDays) * 100)));
+                                acFill.style.width = `${pct}%`;
+                            }
+                        }
+
+                        if (btn) {
+                            const lockLabel = (activePlan === 'pro' && _subPlan === 'codetantra')
+                                ? 'Included in Premium Scholar'
+                                : `${data.name} Active`;
+                            btn.innerHTML = `<svg class="sub-btn-tick-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" opacity="0.45"></circle><path d="M8.2 12.4l2.5 2.5 5.1-5.4"></path></svg><span>${lockLabel}</span>`;
+                            btn.disabled = true;
+                            btn.classList.add('sub-btn-active-locked');
+                            btn.setAttribute('aria-disabled', 'true');
+                        }
+                        if (trustLine) {
+                            trustLine.textContent = activePlan === 'pro'
+                                ? 'All Premium Scholar perks unlocked on your account'
+                                : 'Need 65+ company filters, hints, optimal solutions & unlimited AI? Select Premium Scholar';
+                        }
+                    } else if (activePlan === 'codetantra' && _subPlan === 'pro') {
+                        if (noteEl) noteEl.textContent = 'Upgrade from CodeTantra Hub';
+                    }
+                }
+                _subFitMobileViewport();
             }
 
+            checkActiveSub();
+
             window.subPickPlan = function(plan) {
+                _userPickedSubPlan = true;
                 _subPlan = plan;
-                document.querySelectorAll('.sub-plan-btn').forEach(b => b.classList.remove('active'));
-                document.getElementById(`sp-btn-${plan}`).classList.add('active');
-                _subCoupon = null; _subDisc = 0;
-                const ci = document.getElementById('sub-coupon-inp'); if(ci) ci.value='';
-                const cf = document.getElementById('sub-coupon-fb'); if(cf){cf.textContent='';cf.className='';}
+                window._subClearCouponState(false);
                 _subRefreshUI();
             };
+            window.subSelectPlan = window.subPickPlan;
 
             window.subSetDuration = function(dur) {
                 _subDur = dur;
                 document.querySelectorAll('.sub-dur-opt').forEach(b => b.classList.remove('active'));
-                document.getElementById(`sub-dur-${dur}`).classList.add('active');
-                _subCoupon = null; _subDisc = 0;
-                const ci = document.getElementById('sub-coupon-inp'); if(ci) ci.value='';
-                const cf = document.getElementById('sub-coupon-fb'); if(cf){cf.textContent='';cf.className='';}
+                document.getElementById(`sub-dur-${dur}`)?.classList.add('active');
+                window._subClearCouponState(false);
                 _subRefreshUI();
             };
 
             window.subApplyCoupon = async function() {
                 const inp = document.getElementById('sub-coupon-inp');
                 const fb  = document.getElementById('sub-coupon-fb');
-                const code = inp.value.trim().toUpperCase();
-                if (!code) { fb.textContent='Enter a coupon code.'; fb.className='err'; return; }
-                const btn = document.getElementById('sub-coupon-apply'); btn.disabled=true; btn.textContent='...';
+                const code = inp ? inp.value.trim().toUpperCase() : '';
+                if (!code) { if (fb) { fb.textContent='Enter a coupon code.'; fb.className='err'; } _subFitMobileViewport(); return; }
+                const btn = document.getElementById('sub-coupon-apply');
+                if (btn) { btn.disabled = true; btn.textContent = '...'; }
                 try {
-                    const { supabase } = window.supabase ? window : await import('./supabase-config.js');
-                    const { data, error } = await supabase.from('pricing_config').select('coupons').eq('id', 1).single();
-                    if (data && data.coupons && data.coupons[code] !== undefined) {
-                        const couponVal = data.coupons[code];
-                        const isObject = typeof couponVal === 'object';
-                        
-                        if (isObject && couponVal.maxUses && (couponVal.uses || 0) >= couponVal.maxUses) {
-                            _subCoupon=null; _subDisc=0;
-                            fb.textContent='❌ Coupon usage limit reached.'; fb.className='err';
-                            _subRefreshUI();
-                        } else {
-                            _subDisc = isObject ? couponVal.discount : couponVal;
-                            _subCoupon = code;
-                            fb.textContent = `✅ "${code}" — ${_subDisc}% off applied!`; fb.className='ok';
-                            _subRefreshUI();
-                            _subFireConfetti();
+                    let applied = false;
+                    let errorMsg = null;
+
+                    try {
+                        const res = await _subFetchWithTimeout(`${_apiUrlSub}/api/validate-coupon`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ code })
+                        }, 12000);
+                        const d = await res.json().catch(() => ({}));
+                        if (res.ok && d && d.success && Number(d.discount) > 0) {
+                            _subDisc = Number(d.discount);
+                            _subCoupon = d.code || code;
+                            _subAppliedCouponMeta = { expiresAt: d.expiresAt || null };
+                            applied = true;
+                        } else if (res.status >= 400 && res.status < 500) {
+                            errorMsg = d.error || 'Invalid or expired coupon code.';
                         }
+                    } catch (e) {}
+
+                    if (!applied && !errorMsg && _subCouponsMap && _subCouponsMap[code] !== undefined) {
+                        const couponVal = _subCouponsMap[code];
+                        const isObject = typeof couponVal === 'object' && couponVal !== null;
+                        if (isObject && couponVal.expiresAt && new Date(couponVal.expiresAt).getTime() <= Date.now()) {
+                            errorMsg = 'This coupon has expired.';
+                        } else if (isObject && couponVal.maxUses && (couponVal.uses || 0) >= couponVal.maxUses) {
+                            errorMsg = 'Coupon usage limit reached.';
+                        } else {
+                            _subDisc = isObject ? Number(couponVal.discount) : Number(couponVal);
+                            _subCoupon = code;
+                            _subAppliedCouponMeta = { expiresAt: isObject ? (couponVal.expiresAt || null) : null };
+                            applied = true;
+                        }
+                    }
+
+                    if (applied) {
+                        if (fb) {
+                            fb.className = 'ok';
+                            fb.innerHTML = `<span class="sub-coupon-ok-left"><span class="sub-coupon-ok-badge">✓</span><span><span class="sub-coupon-ok-code">${_subEsc(_subCoupon)}</span> applied &bull; ${_subDisc}% OFF</span></span><button type="button" class="sub-coupon-remove-btn" onclick="window._subClearCouponState(true)">Remove</button>`;
+                        }
+                        _subRefreshUI();
+                        _subFireConfetti();
                     } else {
-                        _subCoupon=null; _subDisc=0;
-                        fb.textContent='❌ Invalid or expired coupon code.'; fb.className='err';
+                        _subCoupon = null; _subDisc = 0; _subAppliedCouponMeta = null;
+                        if (fb) { fb.textContent = '❌ ' + (errorMsg || 'Invalid or expired coupon code.'); fb.className = 'err'; }
                         _subRefreshUI();
                     }
-                } catch(e) { fb.textContent='Could not verify. Try again.'; fb.className='err'; }
-                btn.disabled=false; btn.textContent='Apply';
+                } catch(e) { if (fb) { fb.textContent='Could not verify. Try again.'; fb.className='err'; } }
+                if (btn) { btn.disabled = false; btn.textContent = 'Apply'; }
+                _subFitMobileViewport();
             };
 
             // ── Premium Confetti (Party Popper) — fires around coupon box ──
@@ -3404,51 +5759,278 @@ function renderTabContent(tabId) {
                 overlay.innerHTML = success ? `
                     <div class="sub-popup">
                         <span class="sub-popup-icon">🎉</span>
-                        <h3 style="background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Payment Successful!</h3>
-                        <p>Your <strong>${planLabel}</strong> is now active.<br>Enjoy all premium features instantly.</p>
-                        <button class="sub-popup-btn" onclick="location.reload()">Start Learning →</button>
+                        <h3 style="color:var(--sub-accent);">Membership Activated!</h3>
+                        <p>Your <strong>${_subEsc(planLabel)}</strong> is now active.<br>Your active pass and payment timeline are updated below.</p>
+                        <div style="display:flex;flex-direction:column;gap:0.6rem;align-items:center;">
+                            <button class="sub-popup-btn" style="width:100%;" onclick="this.closest('.sub-popup-overlay').remove(); document.getElementById('sub-history-section')?.scrollIntoView({behavior:'smooth', block:'start'});">View Active Pass &amp; Timeline →</button>
+                            <button type="button" style="background:transparent;border:none;color:rgba(255,255,255,0.6);font-size:0.8rem;font-weight:600;cursor:pointer;padding:0.25rem;" onclick="this.closest('.sub-popup-overlay').remove(); window.subGoBack && window.subGoBack();">Back to Dashboard</button>
+                        </div>
                     </div>
                 ` : `
                     <div class="sub-popup" style="border-color:rgba(248,113,113,.2);">
                         <span class="sub-popup-icon">⚠️</span>
                         <h3 style="color:#f87171;">Payment Failed</h3>
                         <p>Something went wrong with your payment. No charge was made. Please try again.</p>
-                        <button class="sub-popup-btn" style="background:linear-gradient(135deg,#f87171,#ef4444);" onclick="this.closest('.sub-popup-overlay').remove()">Try Again</button>
+                        <button class="sub-popup-btn" style="background:linear-gradient(135deg,#f87171,#ef4444);color:#fff;" onclick="this.closest('.sub-popup-overlay').remove()">Try Again</button>
                     </div>
                 `;
                 document.body.appendChild(overlay);
                 if (success) setTimeout(_triggerDualConfetti, 100);
             }
 
+            async function _onSubPurchaseSuccess(planKey, expiryIso, planName) {
+                window._activeUserPlan = planKey || _subPlan;
+                if (expiryIso) window._activeUserExpiry = expiryIso;
+                window._subClearCouponState(false);
+                try {
+                    const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
+                    if (cached && typeof cached === 'object') {
+                        cached.plan = window._activeUserPlan;
+                        if (window._activeUserExpiry) cached.planExpiry = window._activeUserExpiry;
+                        localStorage.setItem('auth_user_full', JSON.stringify(cached));
+                    }
+                } catch(e) {}
+                _subRefreshUI();
+                await checkActiveSub();
+                _subShowPopup(true, planName);
+            }
+
+            let _subAuthMode = 'login';
+            window._subPendingCheckoutAfterAuth = false;
+
+            window._subOpenAuthModal = function () {
+                const modal = document.getElementById('sub-auth-modal');
+                const subText = document.getElementById('sub-auth-subtext');
+                const err = document.getElementById('sub-auth-err');
+                if (err) { err.style.display = 'none'; err.textContent = ''; }
+                if (subText && _subPlan && PLAN_DATA[_subPlan]) {
+                    subText.textContent = `Sign in cleanly here to activate ${PLAN_DATA[_subPlan].name} and continue straight to payment.`;
+                }
+                if (modal) modal.classList.add('open');
+                setTimeout(() => document.getElementById('sub-auth-email')?.focus(), 120);
+            };
+
+            window._subCloseAuthModal = function () {
+                window._subPendingCheckoutAfterAuth = false;
+                document.getElementById('sub-auth-modal')?.classList.remove('open');
+            };
+
+            window._subSetAuthMode = function (mode) {
+                _subAuthMode = mode === 'signup' ? 'signup' : 'login';
+                const isSignup = _subAuthMode === 'signup';
+                document.getElementById('sub-auth-tab-login')?.classList.toggle('active', !isSignup);
+                document.getElementById('sub-auth-tab-signup')?.classList.toggle('active', isSignup);
+                const nameEl = document.getElementById('sub-auth-name');
+                const passEl = document.getElementById('sub-auth-pass');
+                const forgotRow = document.getElementById('sub-auth-forgot-row');
+                const submitBtn = document.getElementById('sub-auth-submit-btn');
+                const heading = document.getElementById('sub-auth-heading');
+                const err = document.getElementById('sub-auth-err');
+                if (nameEl) nameEl.style.display = isSignup ? 'block' : 'none';
+                if (passEl) passEl.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+                if (forgotRow) forgotRow.style.display = isSignup ? 'none' : 'flex';
+                if (heading) heading.textContent = isSignup ? 'Create account & pay' : 'Sign in to activate plan';
+                if (submitBtn) submitBtn.textContent = isSignup ? 'Create Account & Pay →' : 'Sign In & Continue to Payment →';
+                if (err) { err.style.display = 'none'; err.textContent = ''; }
+            };
+
+            function _subSetAuthErr(msg) {
+                const err = document.getElementById('sub-auth-err');
+                if (!err) return;
+                if (!msg) { err.style.display = 'none'; err.textContent = ''; return; }
+                err.textContent = msg;
+                err.style.display = 'block';
+            }
+
+            async function _subCompleteInlineAuth(fbUser, customName) {
+                if (!fbUser) return;
+                let existingProfile = {};
+                try {
+                    const { db, doc, getDoc, setDoc, serverTimestamp } = await import('./firebase-config.js?v=6.0');
+                    const snap = await getDoc(doc(db, 'users', fbUser.uid));
+                    if (snap && snap.exists()) {
+                        existingProfile = snap.data() || {};
+                    } else {
+                        const fallbackDoc = {
+                            uid: fbUser.uid,
+                            email: (fbUser.email || '').toLowerCase(),
+                            name: customName || fbUser.displayName || (fbUser.email || '').split('@')[0],
+                            role: 'user',
+                            photo: fbUser.photoURL || '',
+                            createdAt: serverTimestamp()
+                        };
+                        await setDoc(doc(db, 'users', fbUser.uid), fallbackDoc, { merge: true });
+                        existingProfile = fallbackDoc;
+                    }
+                } catch (e) {}
+
+                const userData = {
+                    id: fbUser.uid,
+                    uid: fbUser.uid,
+                    email: (fbUser.email || '').toLowerCase(),
+                    role: existingProfile.role || 'user',
+                    college: existingProfile.college || '',
+                    collegeId: existingProfile.collegeId || '',
+                    collegeName: existingProfile.collegeName || '',
+                    year: existingProfile.year || '',
+                    name: customName || existingProfile.name || fbUser.displayName || (fbUser.email || '').split('@')[0],
+                    photo: existingProfile.photo || fbUser.photoURL || ''
+                };
+
+                try {
+                    localStorage.removeItem('guest_session');
+                    localStorage.setItem('auth_user_full', JSON.stringify(userData));
+                } catch (e) {}
+
+                window.currentUser = userData;
+                window.authStatus = {
+                    ready: true,
+                    data: { user: { uid: userData.uid, email: userData.email, displayName: userData.name }, currentUser: userData }
+                };
+                try {
+                    window.dispatchEvent(new CustomEvent('auth-ready', { detail: window.authStatus.data }));
+                    if (typeof updateUserProfileUI === 'function') updateUserProfileUI();
+                } catch (e) {}
+
+                // Ensure Supabase users row exists cleanly
+                try {
+                    const { supabase } = window.supabase ? window : await import('./supabase-config.js');
+                    if (supabase) {
+                        await supabase.from('users').upsert({
+                            id: userData.uid,
+                            email: userData.email,
+                            name: userData.name,
+                            collegename: userData.collegeName || userData.college || '',
+                            avatar: userData.photo || ''
+                        }, { onConflict: 'id' });
+                    }
+                } catch (e) {}
+
+                const resumePay = !!window._subPendingCheckoutAfterAuth;
+                window._subPendingCheckoutAfterAuth = false;
+                document.getElementById('sub-auth-modal')?.classList.remove('open');
+
+                await checkActiveSub();
+
+                const alreadyOwned = (window._activeUserPlan === 'pro') || (window._activeUserPlan === 'codetantra' && _subPlan === 'codetantra');
+                if (resumePay && !alreadyOwned) {
+                    window.subProceedToPay();
+                }
+            }
+
+            window._subAuthWithGoogle = async function () {
+                const gBtn = document.getElementById('sub-auth-google-btn');
+                const orig = gBtn ? gBtn.innerHTML : '';
+                _subSetAuthErr('');
+                if (gBtn) { gBtn.disabled = true; gBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Signing in with Google...</span>'; }
+                try {
+                    const { auth, provider, signInWithPopup, setPersistence, browserLocalPersistence } = await import('./firebase-config.js?v=6.0');
+                    await setPersistence(auth, browserLocalPersistence);
+                    const res = await signInWithPopup(auth, provider);
+                    await _subCompleteInlineAuth(res.user);
+                } catch (err) {
+                    if (err && err.code !== 'auth/popup-closed-by-user') {
+                        _subSetAuthErr(err.message || 'Google sign-in failed. Try email or open full portal.');
+                    }
+                } finally {
+                    if (gBtn) { gBtn.disabled = false; gBtn.innerHTML = orig; }
+                }
+            };
+
+            window._subAuthSubmit = async function () {
+                const name = (document.getElementById('sub-auth-name')?.value || '').trim();
+                const email = (document.getElementById('sub-auth-email')?.value || '').trim();
+                const pass = document.getElementById('sub-auth-pass')?.value || '';
+                const sBtn = document.getElementById('sub-auth-submit-btn');
+                const orig = sBtn ? sBtn.textContent : '';
+                _subSetAuthErr('');
+                if (!email || pass.length < 6) {
+                    _subSetAuthErr('Please enter a valid email and a password of at least 6 characters.');
+                    return;
+                }
+                if (sBtn) { sBtn.disabled = true; sBtn.textContent = _subAuthMode === 'signup' ? 'Creating account...' : 'Signing in...'; }
+                try {
+                    const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence } = await import('./firebase-config.js?v=6.0');
+                    await setPersistence(auth, browserLocalPersistence);
+                    if (_subAuthMode === 'signup') {
+                        const res = await createUserWithEmailAndPassword(auth, email, pass);
+                        await _subCompleteInlineAuth(res.user, name || email.split('@')[0]);
+                    } else {
+                        const res = await signInWithEmailAndPassword(auth, email, pass);
+                        await _subCompleteInlineAuth(res.user);
+                    }
+                } catch (err) {
+                    const code = err?.code || '';
+                    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                        _subSetAuthErr('Invalid email or password. Try again or reset password.');
+                    } else if (code === 'auth/email-already-in-use') {
+                        _subSetAuthErr('Email already registered — switch to "Sign In" above.');
+                    } else {
+                        _subSetAuthErr(err?.message || 'Authentication failed.');
+                    }
+                } finally {
+                    if (sBtn) { sBtn.disabled = false; sBtn.textContent = orig; }
+                }
+            };
+
+            window._subAuthForgot = async function () {
+                const email = (document.getElementById('sub-auth-email')?.value || '').trim();
+                _subSetAuthErr('');
+                if (!email) {
+                    _subSetAuthErr('Enter your email address first, then click Forgot password.');
+                    return;
+                }
+                try {
+                    const { auth, sendPasswordResetEmail } = await import('./firebase-config.js?v=6.0');
+                    await sendPasswordResetEmail(auth, email);
+                    if (window.showToast) window.showToast(`Password reset email sent to ${email}`);
+                    else alert(`Password reset link sent to ${email}.`);
+                } catch (err) {
+                    _subSetAuthErr(err?.message || 'Could not send reset email.');
+                }
+            };
+
             window.subProceedToPay = async function() {
                 if (!_subPlan) return;
+                const btn = document.getElementById('sub-pay-btn');
+                if (!btn || btn.disabled || btn.classList.contains('sub-btn-active-locked')) return;
                 const raw = localStorage.getItem('auth_user_full');
                 const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
-                const u = fbUser || (raw ? (() => { try { return JSON.parse(raw); } catch(e) { return null; } })() : null);
-                if (!u) { alert('Please login to purchase.'); return; }
+                const cachedU = raw ? (() => { try { return JSON.parse(raw); } catch(e) { return null; } })() : null;
+                const u = fbUser || (cachedU && !cachedU.isGuest ? cachedU : null);
+                if (!u || u.isGuest) {
+                    window._subPendingCheckoutAfterAuth = true;
+                    window._subOpenAuthModal();
+                    return;
+                }
                 const uid = u.uid || u.id, email = u.email || '';
 
                 const p = SUB_P[_subPlan][_subDur];
                 const planName = PLAN_DATA[_subPlan].name;
-                const btn = document.getElementById('sub-pay-btn');
                 const originalText = btn.textContent;
                 btn.disabled = true;
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:.4rem;"></i> Processing...';
 
                 try {
-                    const res = await fetch(`${_apiUrlSub}/api/create-order`, {
-                        method:'POST', headers:{'Content-Type':'application/json'},
+                    const orderHeaders = await _getSubAuthHeaders(true);
+                    if (!orderHeaders['Authorization']) {
+                        throw new Error('Session expired. Please sign in again to continue.');
+                    }
+                    const res = await _subFetchWithTimeout(`${_apiUrlSub}/api/create-order`, {
+                        method:'POST', headers: orderHeaders,
                         body: JSON.stringify({ planId: p.planId, uid, couponCode: _subCoupon || null })
-                    });
+                    }, 25000);
                     const data = await res.json();
                     if (!data.success) throw new Error(data.error || 'Failed to create order');
                     
                     if (data.zeroAmount) {
                         // 100% discount applied and plan activated successfully on backend!
-                        _subShowPopup(true, planName);
-                        btn.innerHTML = originalText;
-                        btn.disabled = false;
+                        await _onSubPurchaseSuccess(data.plan, data.expiry, planName);
                         return;
+                    }
+
+                    if (typeof Razorpay === 'undefined') {
+                        throw new Error('Payment gateway is still loading or blocked. Please disable adblock/refresh and try again.');
                     }
 
                     const rzp = new Razorpay({
@@ -3460,8 +6042,9 @@ function renderTabContent(tabId) {
                         order_id: data.order.id,
                         handler: async function(r) {
                             try {
-                                const vr = await fetch(`${_apiUrlSub}/api/verify-payment`, {
-                                    method:'POST', headers:{'Content-Type':'application/json'},
+                                const verifyHeaders = await _getSubAuthHeaders(true);
+                                const vr = await _subFetchWithTimeout(`${_apiUrlSub}/api/verify-payment`, {
+                                    method:'POST', headers: verifyHeaders,
                                     body: JSON.stringify({
                                         razorpay_order_id: r.razorpay_order_id,
                                         razorpay_payment_id: r.razorpay_payment_id,
@@ -3469,17 +6052,23 @@ function renderTabContent(tabId) {
                                         planId: p.planId, uid,
                                         couponCode: _subCoupon || null
                                     })
-                                });
+                                }, 25000);
                                 const vd = await vr.json();
                                 if (vd.success) {
-                                    _subShowPopup(true, planName);
+                                    await _onSubPurchaseSuccess(vd.plan, vd.expiry, planName);
                                 } else {
+                                    btn.disabled = false;
+                                    btn.textContent = originalText;
                                     _subShowPopup(false);
                                 }
-                            } catch(err) { _subShowPopup(false); }
+                            } catch(err) {
+                                btn.disabled = false;
+                                btn.textContent = originalText;
+                                _subShowPopup(false);
+                            }
                         },
                         prefill: { email },
-                        theme: { color: '#7b61ff' },
+                        theme: { color: PLAN_DATA[_subPlan].theme.rzpColor || '#93c5fd' },
                         modal: {
                             ondismiss: function() {
                                 btn.disabled = false;
@@ -4523,7 +7112,7 @@ function renderAITools() {
             const u = fbUser || (raw ? (() => { try { return JSON.parse(raw); } catch(e) { return null; } })() : null);
             if (!u) return;
             const uid = u.uid || u.id;
-            const apiUrl = location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+            const apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? ((location.port === '5500' || location.port === '5501') ? 'http://localhost:3000' : location.origin) : 'https://skil-matrix-server.onrender.com';
             const res = await fetch(`${apiUrl}/api/user-plan?uid=${uid}&_t=${Date.now()}`);
             let data = await res.json();
             
@@ -10527,7 +13116,7 @@ window.handleAISummaryGeneration = async function (subject) {
         const currentUser = window.currentUser;
         const uid = currentUser?.uid || currentUser?.id;
         if (uid) {
-            const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+            const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3000' : window.location.origin) : 'https://skil-matrix-server.onrender.com';
             const usageRes = await fetch(`${apiUrl}/api/use-feature`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

@@ -747,8 +747,8 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
                             <i class="fas fa-arrow-up"></i>
                         </button>
                     </div>
-                    <div class="skil-ai-watermark">
-                        SKiL Assistant • Systematic Academic Mentor • Designed by Tanishq Agrawal
+                    <div class="skil-ai-watermark" id="skil-ai-watermark">
+                        SKiL Assistant • Ask anything on every page
                     </div>
                 </div>
             </div>
@@ -829,6 +829,8 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             if (isOpen) {
                 card.classList.add('open');
                 triggerBtn.classList.add('active');
+                _syncAssistantUserPlan().then(updateQuotaBadge);
+                updateQuotaBadge();
                 setTimeout(() => inputField.focus(), 300);
             } else {
                 card.classList.remove('open');
@@ -985,28 +987,105 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             return user;
         }
 
-        function isUserSubscriber() {
+        let _syncedAssistantPlan = null;
+
+        function _getAssistantApiUrl() {
+            const h = window.location.hostname;
+            if (h === 'localhost' || h === '127.0.0.1') {
+                return (window.location.port === '5500' || window.location.port === '5501')
+                    ? 'http://localhost:3000'
+                    : window.location.origin;
+            }
+            return 'https://skil-matrix-server.onrender.com';
+        }
+
+        function getAssistantPlanTier() {
             const user = getCurrentUser();
-            if (!user || user.isGuest) return false;
+            if (!user || user.isGuest) return 'free';
             const role = (user.role || '').toLowerCase();
-            return user.isPremium || user.isAdmin || role === 'scholar' || role === 'admin' || role === 'superadmin' || user.email === 'skilmatrix3@gmail.com';
+            const email = (user.email || '').toLowerCase();
+            const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+            if (adminEmails.includes(email) || user.isAdmin || role === 'admin' || role === 'superadmin') {
+                return 'pro';
+            }
+            const activePlan = (_syncedAssistantPlan || window._activeUserPlan || user.plan || user.plan_id || '').toLowerCase();
+            if (activePlan === 'pro' || user.isPremium || role === 'scholar') return 'pro';
+            if (activePlan === 'codetantra') return 'codetantra';
+            return 'free';
+        }
+
+        function getAiDailyLimit(tier) {
+            if (tier === 'pro') return Infinity;
+            if (tier === 'codetantra') return 15;
+            return 3;
+        }
+
+        function isUserSubscriber() {
+            return getAssistantPlanTier() !== 'free';
+        }
+
+        function _getUsageStorageKey() {
+            const user = getCurrentUser();
+            const uid = (user && !user.isGuest) ? (user.uid || user.id || 'member') : 'guest';
+            return `skm_ai_widget_usage_${uid}_${new Date().toISOString().slice(0, 10)}`;
         }
 
         function getAiDailyUsage() {
-            const todayKey = 'skm_ai_widget_usage_' + new Date().toISOString().slice(0, 10);
             try {
-                return parseInt(localStorage.getItem(todayKey) || '0', 10);
+                return parseInt(localStorage.getItem(_getUsageStorageKey()) || '0', 10);
             } catch (e) {
                 return 0;
             }
         }
 
         function incrementAiDailyUsage() {
-            const todayKey = 'skm_ai_widget_usage_' + new Date().toISOString().slice(0, 10);
             const current = getAiDailyUsage();
-            localStorage.setItem(todayKey, (current + 1).toString());
+            try {
+                localStorage.setItem(_getUsageStorageKey(), (current + 1).toString());
+            } catch (e) {}
+            updateQuotaBadge();
             return current + 1;
         }
+
+        function updateQuotaBadge() {
+            const wm = document.getElementById('skil-ai-watermark');
+            if (!wm) return;
+            const tier = getAssistantPlanTier();
+            const limit = getAiDailyLimit(tier);
+            if (limit === Infinity) {
+                wm.textContent = 'SKiL Assistant • Premium Scholar · Unlimited AI Queries';
+                return;
+            }
+            const used = getAiDailyUsage();
+            const left = Math.max(0, limit - used);
+            const label = tier === 'codetantra' ? 'CodeTantra Hub' : 'Free Plan';
+            wm.textContent = `SKiL Assistant • ${label} · ${left}/${limit} queries left today`;
+        }
+
+        async function _syncAssistantUserPlan() {
+            try {
+                const user = getCurrentUser();
+                if (!user || user.isGuest) {
+                    _syncedAssistantPlan = 'free';
+                    return 'free';
+                }
+                const uid = user.uid || user.id;
+                if (!uid) return getAssistantPlanTier();
+                const res = await fetch(`${_getAssistantApiUrl()}/api/user-plan?uid=${encodeURIComponent(uid)}&_t=${Date.now()}`, {
+                    signal: AbortSignal.timeout(4000)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.plan) {
+                        _syncedAssistantPlan = String(data.plan).toLowerCase();
+                        window._activeUserPlan = _syncedAssistantPlan;
+                    }
+                }
+            } catch (e) {}
+            return getAssistantPlanTier();
+        }
+
+        _syncAssistantUserPlan().then(updateQuotaBadge);
 
         // ==========================================================================
         // Live Supabase University Subject & Syllabus Synchronization
@@ -1525,18 +1604,20 @@ Check your current rank on the global leaderboard:
 
             // 12. Subscription / Go Premium
             if (lowerText.includes('premium') || lowerText.includes('subscription') || lowerText.includes('pricing') || lowerText.includes('upgrade') || lowerText.includes('scholar plan')) {
-                return `### 👑 SKiL MATRiX Premium Scholar
+                return `### 👑 SKiL MATRiX Membership Tiers
 
-#### 1. 🌟 Scholar Plan Perks:
-• **Unlimited 24/7 AI Coach & Doubt Solver**
-• **40+ Full Optimal Coding Solutions (Google, Amazon, Meta)**
-• **Unlimited AI Model Question Papers & Detailed Summaries**
-• **Verified "Scholar" Profile Badge**
-• **100% Ad-Free Academic Interface**
+#### 1. ⚡ CodeTantra Hub:
+• **All CodeTantra Lab Practicals & Theory Solutions**
+• **AI Assistant on Every Page (15 queries / day)** vs 3 Free
+• **AI Coach (5 / day), 3 Model Papers & 5 AI Summaries / month**
 
-#### 2. 🎓 Direct Access
-Upgrade your account:
-[👑 Go Premium / Upgrade](pages/dashboard.html?tab=subscription)`;
+#### 2. 🌟 Premium Scholar (Unlimited):
+• **Everything in CodeTantra Hub**
+• **Unlimited AI Assistant on Every Page & Unlimited AI Coach**
+• **65+ Company Prep Filters, Hints, Complexity & Optimal Solutions**
+• **30 AI Model Papers & 30 AI Summaries / month + 2x Coding XP**
+
+[👑 View Plans / Upgrade](pages/dashboard.html?tab=subscription)`;
             }
 
             // 13. Contact & Support
@@ -1632,7 +1713,7 @@ How can I assist your engineering studies today?
 
             if (geminiKeys.length === 0 && groqKeys.length === 0) {
                 try {
-                    const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+                    const apiUrl = _getAssistantApiUrl();
                     const res = await fetch(`${apiUrl}/api/get-ai-keys`, { signal: AbortSignal.timeout(3500) });
                     if (res.ok) {
                         const data = await res.json();
@@ -1804,6 +1885,28 @@ All system architectures, backend configurations, security tokens, and API crede
                 return;
             }
 
+            // 0.5 Daily Rate Limiting across every page (Free: 3/day, CodeTantra Hub: 15/day, Premium Scholar: Unlimited)
+            const isSmalltalkGreeting = (
+                lower === 'hi' || lower === 'hello' || lower === 'hey' || lower === 'ty' ||
+                lower === 'thank you' || lower === 'thanks' || lower === 'bye' || lower === 'goodbye' ||
+                lower.startsWith('good morning') || lower.startsWith('good evening') || lower.startsWith('good afternoon')
+            );
+            const activeTier = await _syncAssistantUserPlan();
+            const dailyLimit = getAiDailyLimit(activeTier);
+            const dailyUsage = getAiDailyUsage();
+
+            if (!isSmalltalkGreeting && dailyLimit !== Infinity && dailyUsage >= dailyLimit) {
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    appendLimitCardMessage(activeTier, dailyLimit);
+                }, 350);
+                return;
+            }
+
+            if (!isSmalltalkGreeting && dailyLimit !== Infinity) {
+                incrementAiDailyUsage();
+            }
+
             // 1. Direct Supabase University Syllabus Query
             if (lower.includes('syllabus') || lower.includes('curriculum') || lower.includes('unit breakdown') || lower.includes('units of') || lower.includes('units for') || lower.includes('course outline') || lower.startsWith('syllabus') || lower === 'syllabus' || lower.includes('college subjects') || lower.includes('all subjects')) {
                 try {
@@ -1838,22 +1941,7 @@ All system architectures, backend configurations, security tokens, and API crede
                 return;
             }
 
-            // 4. Live AI Query with Rate Limiting (3 free queries for free users)
-            const isSubscriber = isUserSubscriber();
-            const dailyUsage = getAiDailyUsage();
-
-            if (!isSubscriber && dailyUsage >= 3) {
-                setTimeout(() => {
-                    removeTypingIndicator();
-                    appendLimitCardMessage();
-                }, 400);
-                return;
-            }
-
-            if (!isSubscriber) {
-                incrementAiDailyUsage();
-            }
-
+            // 4. Live AI Query fallback
             try {
                 const aiReply = await fetchLiveAiAnswer(userText);
                 removeTypingIndicator();
@@ -1865,28 +1953,29 @@ All system architectures, backend configurations, security tokens, and API crede
         }
 
         // Dedicated Daily Limit Box with Instant Subscription Action
-        function appendLimitCardMessage() {
+        function appendLimitCardMessage(tier = 'free', limit = 3) {
             const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const msgDiv = document.createElement('div');
             msgDiv.className = 'skil-ai-msg bot';
             const subUrl = getLinkPath('pages/dashboard.html?tab=subscription');
+            const isCt = tier === 'codetantra';
 
             msgDiv.innerHTML = `
                 <div class="skil-ai-msg-bubble" style="padding: 2px; background: transparent; border: none; box-shadow: none;">
                     <div class="skil-ai-limit-card">
-                        <div class="skil-ai-limit-badge"><i class="fas fa-crown"></i> DAILY LIMIT REACHED (3/3 QUERIES)</div>
-                        <div class="skil-ai-limit-title">Upgrade to Scholar Plan for Unlimited AI</div>
+                        <div class="skil-ai-limit-badge"><i class="fas fa-crown"></i> DAILY LIMIT REACHED (${limit}/${limit} QUERIES)</div>
+                        <div class="skil-ai-limit-title">${isCt ? 'Upgrade to Premium Scholar for Unlimited AI' : 'Upgrade for Higher &amp; Unlimited AI Access'}</div>
                         <div class="skil-ai-limit-desc">
-                            You have used your <strong>3 free AI queries</strong> for today. Upgrade to unlock:
+                            You have used all <strong>${limit} ${isCt ? 'CodeTantra Hub' : 'free'} AI Assistant queries</strong> for today. Upgrade to unlock:
                             <div style="margin: 6px 0 4px; display: flex; flex-direction: column; gap: 4px; color: #E2E8F0; font-size: 0.72rem;">
-                                <div>✨ <strong>Unlimited 24/7 AI Coach</strong> &amp; Doubt Solver</div>
-                                <div>✨ <strong>40+ Full Coding Solutions</strong> (Google, Amazon, Meta)</div>
-                                <div>✨ <strong>Unlimited AI Model Question Papers</strong> &amp; Blueprints</div>
-                                <div>✨ <strong>Verified "Scholar" Profile Badge</strong> &amp; 100% Ad-Free UI</div>
+                                <div>✨ <strong>On-Page AI Assistant on Every Page</strong> (${isCt ? 'Unlimited with Scholar' : '15/day Hub · Unlimited Scholar'})</div>
+                                <div>✨ <strong>Unlimited 24/7 AI Coach</strong> &amp; 30 Model Papers / Summaries / mo</div>
+                                <div>✨ <strong>65+ Company Prep Filters</strong>, Hints, Complexity &amp; Optimal Code</div>
+                                <div>✨ <strong>2x Coding Arena XP</strong> &amp; Official PRO Crown Badge</div>
                             </div>
                         </div>
                         <a href="${subUrl}" class="skil-ai-limit-btn" style="text-decoration:none;">
-                            <i class="fas fa-crown"></i> <span>Unlock Unlimited Scholar Access</span>
+                            <i class="fas fa-crown"></i> <span>${isCt ? 'Upgrade to Premium Scholar' : 'View Plans &amp; Unlock AI'}</span>
                         </a>
                     </div>
                 </div>

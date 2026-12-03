@@ -42,6 +42,42 @@
     width: 100%;
 }
 
+/* Subscription Fullscreen Mode: Hide Sidebar, Top Bar & Floating Widget */
+body.subscription-fullscreen .sidebar,
+body.subscription-fullscreen .top-bar.glass-card,
+body.subscription-fullscreen #skil-ai-widget-container {
+    display: none !important;
+}
+
+body.subscription-fullscreen .dashboard-container {
+    padding: 0 !important;
+    gap: 0 !important;
+    background: #040509 !important;
+}
+
+body.subscription-fullscreen .dashboard-container::before {
+    display: none !important;
+}
+
+body.subscription-fullscreen .main-content {
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+body.subscription-fullscreen .content-area {
+    padding: 0 !important;
+    min-height: 100dvh;
+}
+
+@media (min-width: 961px) {
+    body.subscription-fullscreen .main-content {
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+}
+
 @media (max-width: 768px) {
     .dashboard-body {
         height: auto !important;
@@ -6592,4 +6628,35 @@
     background: linear-gradient(90deg, transparent, #7B61FF, #00F2FF, #7B61FF, transparent);
     animation: scan-animation 2.5s infinite linear;
     pointer-events: none;
+}
+
+/* Subscription Fullscreen Mobile Override (Desktop >960px unchanged) */
+@media (max-width: 960px) {
+    body.subscription-fullscreen {
+        height: auto !important;
+        min-height: 100dvh !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+    body.subscription-fullscreen .dashboard-container {
+        height: auto !important;
+        min-height: 100dvh !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        overflow: visible !important;
+        background: #040509 !important;
+    }
+    body.subscription-fullscreen .main-content {
+        height: auto !important;
+        min-height: 100dvh !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        overflow: visible !important;
+    }
+    body.subscription-fullscreen .content-area {
+        height: auto !important;
+        min-height: 100dvh !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
 }

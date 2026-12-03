@@ -839,18 +839,94 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                   <div class="ap-loader"><div class="ap-spin"></div><p>Loading pricing…</p></div>
                 </div>
               </div>
+
+              <!-- Timeline / Flash Sale Offer -->
+              <div class="ap-box">
+                <div class="ap-box-head">
+                  <div class="ap-box-title">
+                    <span style="width:8px;height:8px;border-radius:50%;background:#93c5fd;box-shadow:0 0 10px #93c5fd88;display:inline-block"></span>
+                    Timeline Discount Offer (Countdown Sale)
+                    <span id="tl-offer-status" style="font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);margin-left:6px;">OFF</span>
+                  </div>
+                  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button class="ap-ref-btn" style="border-color:rgba(248,113,113,0.3);color:#f87171;" onclick="window._apClearTimelineOffer()">✕ Clear</button>
+                    <button class="ap-ref-btn" onclick="window._apSaveTimelineOffer()">💾 Save Offer</button>
+                  </div>
+                </div>
+                <div style="padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:0.85rem;">
+                  <label style="display:inline-flex;align-items:center;gap:0.6rem;cursor:pointer;font-size:0.86rem;font-weight:600;color:#fff;width:fit-content;">
+                    <input type="checkbox" id="tl-offer-enabled" style="width:16px;height:16px;accent-color:#93c5fd;cursor:pointer;" />
+                    Enable Timeline Offer on Subscription Page (auto-discounts plan prices while active)
+                  </label>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;">
+                    <input type="text" id="tl-offer-title" placeholder="Offer Title (e.g. Exam Season Flash Sale)" maxlength="50" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;" />
+                    <input type="number" id="tl-offer-discount" placeholder="Discount % (1-90)" min="1" max="90" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;" />
+                    <select id="tl-offer-target" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;">
+                      <option value="all" style="background:#1a1a2e;">All Paid Plans</option>
+                      <option value="pro" style="background:#1a1a2e;">Premium Scholar Only</option>
+                      <option value="codetantra" style="background:#1a1a2e;">CodeTantra Hub Only</option>
+                    </select>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;align-items:end;">
+                    <div>
+                      <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-bottom:0.35rem;">Start Date &amp; Time (Optional — starts immediately if blank)</div>
+                      <input type="datetime-local" id="tl-offer-start" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.5rem .85rem;font-size:.83rem;outline:none;" />
+                    </div>
+                    <div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.35rem;gap:0.5rem;">
+                        <span style="font-size:0.72rem;color:rgba(255,255,255,0.45);">End Date &amp; Time</span>
+                        <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.72rem;color:#93c5fd;cursor:pointer;">
+                          <input type="checkbox" id="tl-offer-no-expiry" style="width:13px;height:13px;accent-color:#93c5fd;cursor:pointer;" onchange="document.getElementById('tl-offer-end').disabled=this.checked; if(this.checked) document.getElementById('tl-offer-end').value='';" />
+                          No End Date
+                        </label>
+                      </div>
+                      <input type="datetime-local" id="tl-offer-end" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.5rem .85rem;font-size:.83rem;outline:none;" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Seasonal & Custom Coupons -->
               <div class="ap-box">
                 <div class="ap-box-head">
                   <div class="ap-box-title">
                     <span style="width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b98188;display:inline-block"></span>
-                    Custom Coupons
+                    Seasonal Offers &amp; Custom Coupons
                   </div>
                 </div>
-                <div class="ca-form">
-                  <input type="text" id="cpn-code-input" placeholder="Coupon Code (e.g. SKILL50)" style="text-transform: uppercase;" />
-                  <input type="number" id="cpn-discount-input" placeholder="Discount % (e.g. 50)" min="1" max="100" />
-                  <input type="number" id="cpn-maxuses-input" placeholder="Max Uses (optional)" min="1" />
-                  <button class="apb apb-ok" onclick="window._apAddCoupon()">+ Add Coupon</button>
+                <div style="padding:1.25rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:0.85rem;">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.75rem;align-items:end;">
+                    <div>
+                      <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-bottom:0.35rem;">Coupon Code *</div>
+                      <input type="text" id="cpn-code-input" placeholder="e.g. DIWALI30" style="width:100%;text-transform:uppercase;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;" />
+                    </div>
+                    <div>
+                      <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-bottom:0.35rem;">Discount % *</div>
+                      <input type="number" id="cpn-discount-input" placeholder="1 - 100" min="1" max="100" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;" />
+                    </div>
+                    <div>
+                      <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-bottom:0.35rem;">Max Uses (Blank = Unlimited)</div>
+                      <input type="number" id="cpn-maxuses-input" placeholder="Unlimited" min="1" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;" />
+                    </div>
+                    <div>
+                      <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-bottom:0.35rem;">Seasonal Tag (Optional)</div>
+                      <input type="text" id="cpn-label-input" placeholder="e.g. Exam Offer" maxlength="28" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;" />
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.85rem;">
+                    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:1rem;">
+                      <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.82rem;color:#fff;font-weight:600;">
+                        <input type="checkbox" id="cpn-never-expires" checked style="width:15px;height:15px;accent-color:#10b981;cursor:pointer;" onchange="var el=document.getElementById('cpn-expiry-input'); el.disabled=this.checked; if(this.checked) el.value='';" />
+                        Non-Expirable (Never Expires)
+                      </label>
+                      <input type="datetime-local" id="cpn-expiry-input" disabled title="Uncheck Non-Expirable to set an expiry date" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.42rem .75rem;font-size:.8rem;outline:none;" />
+                      <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.82rem;color:rgba(255,255,255,0.82);">
+                        <input type="checkbox" id="cpn-seasonal-check" checked style="width:15px;height:15px;accent-color:#10b981;cursor:pointer;" />
+                        Show in <strong>Seasonal Offers</strong> on Subscription Page
+                      </label>
+                    </div>
+                    <button class="apb apb-ok" style="height:38px;padding:0 1.25rem;" onclick="window._apAddCoupon()">+ Add Coupon</button>
+                  </div>
                 </div>
                 <div class="ap-list" id="ap-coupons-list">
                   <div class="ap-loader"><div class="ap-spin"></div><p>Loading coupons…</p></div>
@@ -3043,13 +3119,75 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   // ── Dynamic Pricing Config ───────────────────────────────────────────────
   let localPricingConfig = { plans: {}, coupons: {} };
 
+  function _getPricingApiBase() {
+    const h = window.location.hostname;
+    if (h === 'localhost' || h === '127.0.0.1') {
+      return (window.location.port === '5500' || window.location.port === '5501')
+        ? 'http://localhost:3000'
+        : window.location.origin;
+    }
+    return 'https://skil-matrix-server.onrender.com';
+  }
+
+  async function _getAdminAuthHeaders(includeJson = false) {
+    const headers = includeJson ? { 'Content-Type': 'application/json' } : {};
+    try {
+      const fbAuth = window.firebaseServices && window.firebaseServices.auth;
+      if (fbAuth && typeof fbAuth.authStateReady === 'function') {
+        await fbAuth.authStateReady();
+      }
+      const fbUser = fbAuth && fbAuth.currentUser;
+      if (fbUser && typeof fbUser.getIdToken === 'function') {
+        const token = await fbUser.getIdToken();
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+      }
+    } catch (e) {}
+    return headers;
+  }
+
   window._apLoadPricing = async function () {
     try {
-      const sb = await getSB();
-      const { data, error } = await sb.from('pricing_config').select('*').eq('id', 1).single();
-      if (error) throw error;
-      if (data) {
-        localPricingConfig = { plans: data.plans || {}, coupons: data.coupons || {} };
+      let plans = null, coupons = null;
+      try {
+        const headers = await _getAdminAuthHeaders(false);
+        const res = await fetch(`${_getPricingApiBase()}/api/admin/pricing-config?_t=${Date.now()}`, {
+          cache: 'no-store',
+          headers
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d && d.success && d.config) {
+            plans = d.config.plans || {};
+            coupons = d.config.coupons || {};
+          }
+        }
+      } catch (e) {}
+
+      if (!plans) {
+        try {
+          const res = await fetch(`${_getPricingApiBase()}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const d = await res.json();
+            if (d && d.success && d.config) {
+              plans = d.config.plans || {};
+              coupons = d.config.coupons || {};
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!plans) {
+        const sb = await getSB();
+        const { data, error } = await sb.from('pricing_config').select('*').eq('id', 1).single();
+        if (error) throw error;
+        if (data) {
+          plans = data.plans || {};
+          coupons = data.coupons || {};
+        }
+      }
+
+      if (plans) {
+        localPricingConfig = { plans, coupons: coupons || {} };
         renderPricingConfig();
       } else {
         throw new Error("Could not load pricing");
@@ -3061,14 +3199,23 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
   };
 
+  function toLocalInputVal(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
   function renderPricingConfig() {
     const pList = document.getElementById('ap-pricing-list');
     const cList = document.getElementById('ap-coupons-list');
     if (!pList || !cList) return;
 
-    // Render Plans
+    // Render Plans (skip metadata keys like _timelineOffer)
     let pHTML = '';
-    for (const [planId, plan] of Object.entries(localPricingConfig.plans)) {
+    for (const [planId, plan] of Object.entries(localPricingConfig.plans || {})) {
+      if (planId.startsWith('_') || !plan || typeof plan !== 'object') continue;
       pHTML += `
             <div class="ap-item">
                 <div>
@@ -3084,24 +3231,93 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
     pList.innerHTML = pHTML;
 
+    // Populate Timeline Offer fields
+    const offer = (localPricingConfig.plans && localPricingConfig.plans._timelineOffer) || {};
+    const tlEn = document.getElementById('tl-offer-enabled');
+    const tlTitle = document.getElementById('tl-offer-title');
+    const tlDisc = document.getElementById('tl-offer-discount');
+    const tlTarget = document.getElementById('tl-offer-target');
+    const tlStart = document.getElementById('tl-offer-start');
+    const tlEnd = document.getElementById('tl-offer-end');
+    const tlNoExp = document.getElementById('tl-offer-no-expiry');
+    const tlStatus = document.getElementById('tl-offer-status');
+    if (tlEn) tlEn.checked = !!offer.enabled;
+    if (tlTitle) tlTitle.value = offer.title || '';
+    if (tlDisc) tlDisc.value = offer.discountPercent || '';
+    if (tlTarget) tlTarget.value = offer.targetPlan || 'all';
+    if (tlStart) tlStart.value = toLocalInputVal(offer.startAt);
+    if (tlNoExp && tlEnd) {
+      const noEnd = offer.enabled && !offer.endAt;
+      tlNoExp.checked = noEnd;
+      tlEnd.disabled = noEnd;
+      tlEnd.value = noEnd ? '' : toLocalInputVal(offer.endAt);
+    }
+    if (tlStatus) {
+      const now = Date.now();
+      const sMs = offer.startAt ? new Date(offer.startAt).getTime() : 0;
+      const eMs = offer.endAt ? new Date(offer.endAt).getTime() : Infinity;
+      if (!offer.enabled || !(Number(offer.discountPercent) > 0)) {
+        tlStatus.textContent = 'OFF';
+        tlStatus.style.background = 'rgba(255,255,255,0.06)';
+        tlStatus.style.color = 'rgba(255,255,255,0.5)';
+      } else if (sMs > now) {
+        tlStatus.textContent = 'SCHEDULED';
+        tlStatus.style.background = 'rgba(251,191,36,0.16)';
+        tlStatus.style.color = '#fbbf24';
+      } else if (eMs <= now) {
+        tlStatus.textContent = 'EXPIRED';
+        tlStatus.style.background = 'rgba(248,113,113,0.16)';
+        tlStatus.style.color = '#f87171';
+      } else {
+        tlStatus.textContent = `LIVE · ${offer.discountPercent}% OFF`;
+        tlStatus.style.background = 'rgba(16,185,129,0.18)';
+        tlStatus.style.color = '#34d399';
+      }
+    }
+
     let cHTML = '';
     const coupons = Object.entries(localPricingConfig.coupons || {});
     if (coupons.length === 0) {
       cHTML = `<div class="ap-empty" style="padding: 2rem;"><div class="ap-empty-ico" style="font-size: 2rem;">🎫</div><p>No custom coupons added yet.</p></div>`;
     } else {
+      const nowMs = Date.now();
       for (const [code, val] of coupons) {
-        const isObj = typeof val === 'object';
+        const isObj = typeof val === 'object' && val !== null;
         const discount = isObj ? val.discount : val;
-        const usesStr = isObj && val.maxUses ? ` <span style="color:#fbbf24; font-size:0.75rem; margin-left:8px;">(Uses: ${val.uses || 0}/${val.maxUses})</span>` : '';
+        const isSeasonal = isObj && !!val.isSeasonal;
+        const isExpired = isObj && val.expiresAt && new Date(val.expiresAt).getTime() <= nowMs;
+        const isMaxed = isObj && val.maxUses && (val.uses || 0) >= val.maxUses;
+        const hasExpiry = isObj && !!val.expiresAt;
+
+        const safeCode = escapeHtml(code);
+        const safeLabel = (isObj && val.label) ? escapeHtml(val.label) : '';
+        const labelStr = safeLabel ? ` <span style="background:rgba(147,197,253,0.14);color:#93c5fd;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;margin-left:6px;">${safeLabel}</span>` : '';
+        let statusBadge = '';
+        if (isExpired) {
+          statusBadge = `<span style="background:rgba(248,113,113,0.16);color:#f87171;border:1px solid rgba(248,113,113,0.3);padding:2px 7px;border-radius:6px;font-size:0.68rem;font-weight:800;margin-left:6px;">EXPIRED</span>`;
+        } else if (isMaxed) {
+          statusBadge = `<span style="background:rgba(251,191,36,0.16);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);padding:2px 7px;border-radius:6px;font-size:0.68rem;font-weight:800;margin-left:6px;">MAXED OUT</span>`;
+        } else if (isSeasonal) {
+          statusBadge = `<span style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:2px 7px;border-radius:6px;font-size:0.68rem;font-weight:800;margin-left:6px;">SEASONAL LIVE</span>`;
+        } else {
+          statusBadge = `<span style="background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.45);padding:2px 7px;border-radius:6px;font-size:0.68rem;font-weight:700;margin-left:6px;">PRIVATE</span>`;
+        }
+        const nonExpBadge = !hasExpiry
+          ? `<span style="background:rgba(214,184,124,0.14);color:#ebd5a7;border:1px solid rgba(214,184,124,0.3);padding:2px 7px;border-radius:6px;font-size:0.66rem;font-weight:700;margin-left:6px;">NON-EXPIRABLE</span>`
+          : '';
+        const usesStr = isObj && val.maxUses ? ` • Uses: ${val.uses || 0}/${val.maxUses}` : ' • Unlimited uses';
+        const expStr = hasExpiry ? ` • Expires: ${new Date(val.expiresAt).toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}` : '';
 
         cHTML += `
                 <div class="ap-item">
                     <div>
-                        <div class="ap-title" style="margin-bottom:0.25rem; font-family: monospace; letter-spacing: 1px; color: #10b981;">${code}</div>
-                        <div class="ap-meta">${discount}% Discount${usesStr}</div>
+                        <div class="ap-title" style="margin-bottom:0.25rem; font-family: monospace; letter-spacing: 1px; color: #10b981;">${safeCode}${statusBadge}${nonExpBadge}${labelStr}</div>
+                        <div class="ap-meta">${Number(discount)}% Discount${usesStr}${expStr}</div>
                     </div>
-                    <div>
-                        <button class="apb apb-no" style="padding:.35rem .7rem;font-size:.75rem" onclick="window._apRemoveCoupon('${code}')">🗑 Remove</button>
+                    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                        ${hasExpiry ? `<button class="apb" style="padding:.35rem .7rem;font-size:.75rem;background:rgba(214,184,124,0.14);border:1px solid rgba(214,184,124,0.32);color:#ebd5a7;" data-code="${safeCode}" onclick="window._apMakeCouponNonExpirable(this.dataset.code)">∞ Make Non-Expirable</button>` : ''}
+                        <button class="apb" style="padding:.35rem .7rem;font-size:.75rem;background:rgba(147,197,253,0.12);border:1px solid rgba(147,197,253,0.28);color:#bfdbfe;" data-code="${safeCode}" onclick="window._apToggleSeasonalCoupon(this.dataset.code)">${isSeasonal ? 'Hide Offer' : 'Show Seasonal'}</button>
+                        <button class="apb apb-no" style="padding:.35rem .7rem;font-size:.75rem" data-code="${safeCode}" onclick="window._apRemoveCoupon(this.dataset.code)">🗑 Remove</button>
                     </div>
                 </div>`;
       }
@@ -3110,73 +3326,196 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   }
 
   window._apSavePricing = async function () {
-    // Collect updated prices
-    for (const planId of Object.keys(localPricingConfig.plans)) {
+    // Collect updated prices safely (ignore metadata keys like _timelineOffer)
+    for (const planId of Object.keys(localPricingConfig.plans || {})) {
+      if (planId.startsWith('_')) continue;
       const el = document.getElementById(`price-input-${planId}`);
       if (el) {
-        localPricingConfig.plans[planId].amount = parseFloat(el.value) * 100; // convert back to paise
+        const val = parseFloat(el.value);
+        if (isNaN(val) || val < 0) {
+          alert(`Please enter a valid price for ${planId}.`);
+          return false;
+        }
+        localPricingConfig.plans[planId].amount = Math.round(val * 100); // convert back to paise safely
       }
     }
 
     try {
       const u = getCurrentUser();
-      const sb = await getSB();
-      const { error } = await sb.from('pricing_config').upsert({
-        id: 1,
-        plans: localPricingConfig.plans,
-        coupons: localPricingConfig.coupons
-      });
+      const uid = u ? (u.uid || u.id) : null;
+      let saved = false;
 
-      if (!error) {
-        if (window.showToast) window.showToast('✅ Pricing configuration saved!');
-        else alert('✅ Pricing configuration saved!');
-      } else {
-        throw new Error(error.message || 'Failed to save');
+      if (uid) {
+        try {
+          const headers = await _getAdminAuthHeaders(true);
+          const res = await fetch(`${_getPricingApiBase()}/api/admin/pricing-config`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              plans: localPricingConfig.plans,
+              coupons: localPricingConfig.coupons
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data && data.success) saved = true;
+        } catch (backendErr) {
+          console.warn('Backend pricing save fallback to Supabase:', backendErr);
+        }
       }
+
+      if (!saved) {
+        const sb = await getSB();
+        const { error } = await sb.from('pricing_config').upsert({
+          id: 1,
+          plans: localPricingConfig.plans,
+          coupons: localPricingConfig.coupons
+        });
+        if (error) throw new Error(error.message || 'Failed to save pricing configuration');
+      }
+
+      // Broadcast instant update across open tabs / dashboard modules
+      try {
+        localStorage.setItem('skm_pricing_sync_ts', String(Date.now()));
+        window.dispatchEvent(new CustomEvent('pricing-config-updated', { detail: localPricingConfig }));
+      } catch (e) {}
+
+      if (window.showToast) window.showToast('✅ Pricing configuration saved!');
+      else alert('✅ Pricing configuration saved!');
+      return true;
     } catch (e) {
       console.error("Save Pricing Error:", e);
       alert('❌ ' + e.message);
+      return false;
     }
   };
 
-  window._apAddCoupon = function () {
+  window._apSaveTimelineOffer = async function () {
+    const enabled = !!document.getElementById('tl-offer-enabled')?.checked;
+    const title = (document.getElementById('tl-offer-title')?.value || '').trim() || 'Limited Time Offer';
+    const discountPercent = parseFloat(document.getElementById('tl-offer-discount')?.value);
+    const targetPlan = document.getElementById('tl-offer-target')?.value || 'all';
+    const startVal = document.getElementById('tl-offer-start')?.value || '';
+    const noEnd = !!document.getElementById('tl-offer-no-expiry')?.checked;
+    const endVal = noEnd ? '' : (document.getElementById('tl-offer-end')?.value || '');
+
+    if (enabled && (isNaN(discountPercent) || discountPercent <= 0 || discountPercent > 90)) {
+      alert('Please enter a valid timeline offer discount between 1% and 90%.');
+      return;
+    }
+    if (startVal && endVal && new Date(endVal) <= new Date(startVal)) {
+      alert('End Date & Time must be after Start Date & Time.');
+      return;
+    }
+    if (enabled && endVal && new Date(endVal).getTime() <= Date.now()) {
+      alert('End Date & Time is already in the past. Please choose a future time or check "No End Date".');
+      return;
+    }
+
+    if (!localPricingConfig.plans) localPricingConfig.plans = {};
+    localPricingConfig.plans._timelineOffer = {
+      enabled,
+      title,
+      discountPercent: isNaN(discountPercent) ? 0 : discountPercent,
+      targetPlan,
+      startAt: startVal ? new Date(startVal).toISOString() : null,
+      endAt: endVal ? new Date(endVal).toISOString() : null
+    };
+
+    await window._apSavePricing();
+    renderPricingConfig();
+  };
+
+  window._apClearTimelineOffer = async function () {
+    if (localPricingConfig.plans && localPricingConfig.plans._timelineOffer) {
+      delete localPricingConfig.plans._timelineOffer;
+    }
+    await window._apSavePricing();
+    renderPricingConfig();
+  };
+
+  window._apAddCoupon = async function () {
     const codeInput = document.getElementById('cpn-code-input');
     const discountInput = document.getElementById('cpn-discount-input');
     const maxUsesInput = document.getElementById('cpn-maxuses-input');
+    const labelInput = document.getElementById('cpn-label-input');
+    const neverExpCheck = document.getElementById('cpn-never-expires');
+    const expiryInput = document.getElementById('cpn-expiry-input');
+    const seasonalCheck = document.getElementById('cpn-seasonal-check');
     if (!codeInput || !discountInput) return;
 
     const code = codeInput.value.trim().toUpperCase();
     const discount = parseFloat(discountInput.value);
     const maxUses = maxUsesInput ? parseInt(maxUsesInput.value) : NaN;
+    const label = labelInput ? labelInput.value.trim() : '';
+    const neverExpires = neverExpCheck ? !!neverExpCheck.checked : true;
+    const expiryVal = (!neverExpires && expiryInput) ? expiryInput.value : '';
+    const isSeasonal = seasonalCheck ? !!seasonalCheck.checked : false;
 
     if (!code || isNaN(discount) || discount <= 0 || discount > 100) {
       alert('Please enter a valid code and a discount between 1 and 100.');
       return;
     }
+    if (!neverExpires && !expiryVal) {
+      alert('Please pick an expiry date/time or keep "Non-Expirable" checked.');
+      return;
+    }
+    if (!neverExpires && expiryVal && new Date(expiryVal).getTime() <= Date.now()) {
+      alert('Coupon expiry date & time must be in the future, or keep "Non-Expirable" checked.');
+      return;
+    }
 
     if (!localPricingConfig.coupons) localPricingConfig.coupons = {};
 
-    if (!isNaN(maxUses) && maxUses > 0) {
-      localPricingConfig.coupons[code] = { discount, maxUses, uses: 0 };
-    } else {
-      localPricingConfig.coupons[code] = discount;
-    }
+    const obj = { discount, uses: 0, isSeasonal, expiresAt: null };
+    if (!isNaN(maxUses) && maxUses > 0) obj.maxUses = maxUses;
+    if (label) obj.label = label;
+    if (expiryVal) obj.expiresAt = new Date(expiryVal).toISOString();
+
+    localPricingConfig.coupons[code] = obj;
 
     codeInput.value = '';
     discountInput.value = '';
     if (maxUsesInput) maxUsesInput.value = '';
+    if (labelInput) labelInput.value = '';
+    if (expiryInput) {
+      expiryInput.value = '';
+      expiryInput.disabled = true;
+    }
+    if (neverExpCheck) neverExpCheck.checked = true;
 
-    // Auto save
-    window._apSavePricing();
+    await window._apSavePricing();
     renderPricingConfig();
   };
 
-  window._apRemoveCoupon = function (code) {
+  window._apMakeCouponNonExpirable = async function (code) {
+    if (!localPricingConfig.coupons || localPricingConfig.coupons[code] === undefined) return;
+    const cur = localPricingConfig.coupons[code];
+    if (typeof cur === 'object' && cur !== null) {
+      cur.expiresAt = null;
+    } else {
+      localPricingConfig.coupons[code] = { discount: Number(cur), uses: 0, isSeasonal: false, expiresAt: null };
+    }
+    await window._apSavePricing();
+    renderPricingConfig();
+  };
+
+  window._apToggleSeasonalCoupon = async function (code) {
+    if (!localPricingConfig.coupons || localPricingConfig.coupons[code] === undefined) return;
+    const cur = localPricingConfig.coupons[code];
+    if (typeof cur === 'object' && cur !== null) {
+      cur.isSeasonal = !cur.isSeasonal;
+    } else {
+      localPricingConfig.coupons[code] = { discount: Number(cur), uses: 0, isSeasonal: true };
+    }
+    await window._apSavePricing();
+    renderPricingConfig();
+  };
+
+  window._apRemoveCoupon = async function (code) {
     if (!confirm(`Are you sure you want to remove coupon ${code}?`)) return;
     if (localPricingConfig.coupons && localPricingConfig.coupons[code]) {
       delete localPricingConfig.coupons[code];
-      // Auto save
-      window._apSavePricing();
+      await window._apSavePricing();
       renderPricingConfig();
     }
   };
@@ -3187,9 +3526,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     if (!list) return;
     list.innerHTML = `<div class="ap-loader"><div class="ap-spin"></div><p>Loading subscriptions…</p></div>`;
     try {
-      const u = getCurrentUser();
-      const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-      const res = await fetch(`${apiUrl}/api/admin/subscriptions?uid=${u.uid || u.id}`);
+      const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3000' : window.location.origin) : 'https://skil-matrix-server.onrender.com';
+      const headers = await _getAdminAuthHeaders(false);
+      const res = await fetch(`${apiUrl}/api/admin/subscriptions`, { headers });
       const data = await res.json();
       if (!data.success) throw new Error(data.error);
       allSubs = data.users;
@@ -3253,11 +3592,11 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       return `
                 <tr style="border-bottom:1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.015)'" onmouseout="this.style.background='transparent'">
                     <td style="padding:0.9rem 1.25rem;">
-                        <div class="ap-title" id="ap-name-${r.uid}" style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:0.25rem">${r.name || 'Unknown User'}</div>
+                        <div class="ap-title" id="ap-name-${escapeHtml(r.uid)}" style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:0.25rem">${escapeHtml(r.name || 'Unknown User')}</div>
                         <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
-                            <span id="ap-email-${r.uid}">📧 ${r.email || 'N/A'}</span>
+                            <span id="ap-email-${escapeHtml(r.uid)}">📧 ${escapeHtml(r.email || 'N/A')}</span>
                             <span style="opacity:0.3;">|</span>
-                            <span style="font-family:monospace;font-size:0.7rem;opacity:0.75;">🔑 ${r.uid}</span>
+                            <span style="font-family:monospace;font-size:0.7rem;opacity:0.75;">🔑 ${escapeHtml(r.uid)}</span>
                         </div>
                     </td>
                     <td style="padding:0.9rem 1.25rem;">
@@ -3330,12 +3669,11 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
   async function _executeSubUpdate(payload) {
     try {
-      const u = getCurrentUser();
-      payload.adminUid = u.uid || u.id;
-      const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+      const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3000' : window.location.origin) : 'https://skil-matrix-server.onrender.com';
+      const headers = await _getAdminAuthHeaders(true);
       const res = await fetch(`${apiUrl}/api/admin/update-subscription`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       const data = await res.json();

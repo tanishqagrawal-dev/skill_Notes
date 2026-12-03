@@ -5235,6 +5235,15 @@ div[style*="background-color: rgb(7, 204, 137)"],
     line-height: 1.35;
 }
 
+.plan-features li.lp-feat-extra {
+    display: none;
+}
+
+.premium-pricing-card.is-expanded .plan-features li.lp-feat-extra {
+    display: flex;
+    animation: fadeInPlanFeature 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .plan-features-more {
     display: none;
 }
@@ -5279,10 +5288,30 @@ div[style*="background-color: rgb(7, 204, 137)"],
 }
 
 .btn-plan-toggle-more:hover {
-    background: rgba(99, 102, 241, 0.16);
-    border-color: rgba(99, 102, 241, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
     color: #f1f5f9;
     transform: translateY(-1px);
+}
+
+.lp-card-gold .btn-plan-toggle-more i {
+    color: #ebd5a7;
+}
+
+.lp-card-gold .btn-plan-toggle-more:hover {
+    background: rgba(214, 184, 124, 0.14);
+    border-color: rgba(214, 184, 124, 0.42);
+    color: #f5e6c4;
+}
+
+.lp-card-pro .btn-plan-toggle-more i {
+    color: #93c5fd;
+}
+
+.lp-card-pro .btn-plan-toggle-more:hover {
+    background: rgba(147, 197, 253, 0.14);
+    border-color: rgba(147, 197, 253, 0.42);
+    color: #e0f2fe;
 }
 
 .btn-plan-toggle-more i {
@@ -5384,22 +5413,44 @@ div[style*="background-color: rgb(7, 204, 137)"],
 
 .pricing-tab {
     background: transparent;
-    border: none;
-    color: #cbd5e1;
-    padding: 0.6rem 0.5rem;
-    border-radius: 100px;
-    font-size: 0.8rem;
+    border: 1px solid transparent;
+    color: rgba(255, 255, 255, 0.6);
+    padding: 0.52rem 0.45rem;
+    border-radius: 10px;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     flex: 1;
     text-align: center;
+    font-family: inherit;
+    white-space: nowrap;
 }
 
 .pricing-tab.active {
-    background: var(--primary);
-    color: #ffffff;
-    box-shadow: 0 4px 15px rgba(123, 97, 255, 0.4);
+    background: rgba(147, 197, 253, 0.16);
+    border-color: rgba(147, 197, 253, 0.38);
+    color: #e0f2fe;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.pricing-tab[data-plan="free"].active {
+    background: rgba(0, 242, 255, 0.12);
+    border-color: rgba(0, 242, 255, 0.36);
+    color: #cffafe;
+}
+
+.pricing-tab[data-plan="codetantra"].active {
+    background: rgba(214, 184, 124, 0.18);
+    border-color: rgba(214, 184, 124, 0.45);
+    color: #f5e6c4;
+}
+
+.pricing-tab[data-plan="scholar"].active {
+    background: rgba(147, 197, 253, 0.18);
+    border-color: rgba(147, 197, 253, 0.45);
+    color: #e0f2fe;
 }
 
 @keyframes fadeInTab {
@@ -5418,30 +5469,579 @@ div[style*="background-color: rgb(7, 204, 137)"],
     .mobile-pricing-tabs {
         display: flex !important;
         justify-content: center;
-        gap: 0.5rem;
-        margin-bottom: 2rem;
-        background: rgba(25, 30, 48, 0.65);
-        padding: 0.5rem;
-        border-radius: 100px;
-        border: 1px solid rgba(139, 92, 246, 0.3);
-        backdrop-filter: blur(10px);
+        gap: 4px;
+        margin-top: 0.75rem;
+        margin-bottom: 0.9rem;
+        background: rgba(255, 255, 255, 0.035);
+        padding: 4px;
+        border-radius: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
         width: 100%;
-        max-width: 500px;
+        max-width: 440px;
         margin-left: auto;
         margin-right: auto;
     }
 
     .pricing-grid {
         display: block !important;
+        margin-top: 0 !important;
+        max-width: 440px;
     }
 
     .pricing-grid .pricing-card-wrapper {
         display: none;
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
     }
 
     .pricing-grid .pricing-card-wrapper.active-mobile-plan {
         display: block;
-        animation: fadeInTab 0.3s ease-in-out;
+        opacity: 1 !important;
+        transform: none !important;
+        animation: fadeInTab 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+}
+
+/* ── Landing Page Subscription Area — Synced with Subscription Page Theme ── */
+.lp-sub-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(147, 197, 253, 0.1);
+    border: 1px solid rgba(147, 197, 253, 0.28);
+    color: #bfdbfe;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.85rem;
+}
+
+.lp-sub-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.95rem;
+    margin-top: 1.15rem;
+    margin-bottom: 0.4rem;
+}
+
+.lp-timeline-banner {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.52rem 0.95rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.06));
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.12), inset 0 1px 0 rgba(254, 243, 199, 0.16);
+    font-size: 0.78rem;
+    color: #fef3c7;
+}
+
+.lp-timeline-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+}
+
+.lp-tl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
+    color: #1a1002;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+    white-space: nowrap;
+}
+
+.lp-timeline-timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(18, 11, 2, 0.66);
+    border: 1px solid rgba(251, 191, 36, 0.34);
+    color: #fde68a;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.lp-dur-toggle {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(10px);
+}
+
+.lp-dur-opt {
+    padding: 0.52rem 1.25rem;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.lp-dur-opt:hover {
+    color: #f8fafc;
+}
+
+.lp-dur-opt.active {
+    background: rgba(147, 197, 253, 0.16);
+    border-color: rgba(147, 197, 253, 0.38);
+    color: #e0f2fe;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(147, 197, 253, 0.12);
+}
+
+.lp-dur-save {
+    color: #6ee7b7;
+    font-weight: 700;
+}
+
+/* Remove legacy purple rotating conic border when new themed card is used */
+.pricing-card-wrapper.featured.lp-featured-wrap::before {
+    display: none;
+}
+
+.premium-pricing-card.lp-card-free,
+.premium-pricing-card.lp-card-gold,
+.premium-pricing-card.lp-card-pro {
+    position: relative;
+    overflow: hidden;
+    padding: 1.55rem 1.45rem;
+    border-radius: 22px;
+}
+
+.premium-pricing-card.lp-card-free {
+    background: #090b11;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.premium-pricing-card.lp-card-free:hover {
+    background: #0d1018;
+    border-color: rgba(0, 242, 255, 0.3);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 242, 255, 0.08);
+}
+
+.premium-pricing-card.lp-card-gold {
+    background: #120f0a;
+    border: 1.5px solid rgba(214, 184, 124, 0.45);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 32px rgba(214, 184, 124, 0.08);
+}
+
+.premium-pricing-card.lp-card-gold::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 12%;
+    right: 12%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ebd5a7, transparent);
+}
+
+.premium-pricing-card.lp-card-gold:hover {
+    background: #17130c;
+    border-color: rgba(214, 184, 124, 0.72);
+    box-shadow: 0 26px 56px rgba(0, 0, 0, 0.68), 0 0 36px rgba(214, 184, 124, 0.15);
+}
+
+.premium-pricing-card.lp-card-pro {
+    background: #0c101b;
+    border: 1.5px solid rgba(147, 197, 253, 0.52);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(147, 197, 253, 0.12);
+}
+
+.premium-pricing-card.lp-card-pro::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #bfdbfe, transparent);
+}
+
+.premium-pricing-card.lp-card-pro:hover {
+    background: #101626;
+    border-color: rgba(147, 197, 253, 0.8);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 44px rgba(147, 197, 253, 0.2);
+}
+
+.premium-pricing-card.lp-card-active {
+    box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.35), 0 22px 54px rgba(16, 185, 129, 0.14);
+}
+
+.lp-plan-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+}
+
+.lp-plan-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.48);
+    text-transform: uppercase;
+}
+
+.lp-card-gold .lp-plan-eyebrow {
+    color: rgba(235, 213, 167, 0.75);
+}
+
+.lp-card-pro .lp-plan-eyebrow {
+    color: rgba(191, 219, 254, 0.78);
+}
+
+.lp-plan-badge {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.lp-badge-free {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.lp-badge-gold {
+    background: rgba(214, 184, 124, 0.16);
+    border: 1px solid rgba(214, 184, 124, 0.42);
+    color: #f5e6c4;
+}
+
+.lp-badge-pro {
+    background: rgba(147, 197, 253, 0.18);
+    border: 1px solid rgba(147, 197, 253, 0.42);
+    color: #e0f2fe;
+}
+
+.lp-plan-badge.lp-badge-offer {
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
+    border-color: rgba(251, 191, 36, 0.6);
+    color: #1a1002;
+}
+
+.lp-plan-badge.lp-badge-active {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(110, 231, 183, 0.48);
+    color: #6ee7b7;
+}
+
+.lp-title-gold {
+    color: #ebd5a7;
+}
+
+.lp-title-pro {
+    background: linear-gradient(125deg, #ffffff 10%, #bfdbfe 65%, #e0f2fe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.lp-price-box {
+    padding-bottom: 0.95rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    min-height: 76px;
+}
+
+.lp-price-row {
+    font-family: 'Poppins', var(--font-heading), sans-serif;
+    font-size: 2.35rem;
+    font-weight: 800;
+    line-height: 1.05;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.lp-price-strike {
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: line-through;
+    color: rgba(255, 255, 255, 0.36);
+}
+
+.lp-price-period {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.lp-price-sub {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 0.32rem;
+}
+
+.lp-card-gold .lp-price-sub {
+    color: #ebd5a7;
+}
+
+.lp-card-pro .lp-price-sub {
+    color: #bfdbfe;
+}
+
+.lp-expiry-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.42rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(110, 231, 183, 0.35);
+    color: #6ee7b7;
+    font-size: 0.69rem;
+    font-weight: 700;
+}
+
+.lp-check-gold {
+    color: #ebd5a7 !important;
+}
+
+.lp-check-pro {
+    color: #93c5fd !important;
+    filter: none !important;
+}
+
+.lp-cta-btn {
+    width: 100%;
+    padding: 0.85rem 1.15rem;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.lp-cta-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+.lp-cta-free {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+}
+
+.lp-cta-free:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.lp-cta-gold {
+    background: linear-gradient(135deg, #f0dcb0, #c79f59);
+    color: #110d07;
+    box-shadow: 0 10px 28px rgba(214, 184, 124, 0.22);
+}
+
+.lp-cta-pro {
+    background: linear-gradient(135deg, #f8fafc, #cbd5e1);
+    color: #040509;
+    box-shadow: 0 10px 28px rgba(147, 197, 253, 0.2);
+}
+
+.lp-cta-btn.lp-cta-active {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(110, 231, 183, 0.45);
+    color: #a7f3d0;
+    box-shadow: none;
+}
+
+.lp-cta-btn.lp-cta-included {
+    background: rgba(147, 197, 253, 0.14);
+    border-color: rgba(147, 197, 253, 0.36);
+    color: #e0f2fe;
+    box-shadow: none;
+}
+
+.lp-trust-line {
+    text-align: center;
+    margin-top: 1.6rem;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.lp-trust-line strong {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 700;
+}
+
+@media (max-width: 992px) {
+    #pricing.pricing {
+        padding: 3.5rem 1rem 4rem !important;
+    }
+
+    #pricing .section-header {
+        margin-bottom: 0.65rem;
+    }
+
+    #pricing .section-title {
+        font-size: 1.72rem;
+        margin-bottom: 0.45rem !important;
+        line-height: 1.18;
+    }
+
+    #pricing .section-subtitle {
+        font-size: 0.84rem;
+        margin-top: 0.25rem;
+        line-height: 1.4;
+    }
+
+    .lp-sub-eyebrow {
+        margin-bottom: 0.65rem;
+        font-size: 0.65rem;
+        padding: 0.26rem 0.72rem;
+    }
+
+    .lp-sub-controls {
+        width: 100%;
+        max-width: 440px;
+        margin: 1rem auto 0;
+        gap: 0.65rem;
+    }
+
+    .lp-dur-toggle {
+        width: 100%;
+        padding: 4px;
+        border-radius: 13px;
+    }
+
+    .lp-dur-opt {
+        padding: 0.5rem 0.65rem;
+        font-size: 0.78rem;
+    }
+
+    .lp-timeline-banner {
+        width: 100%;
+        justify-content: space-between;
+        border-radius: 13px;
+        padding: 0.48rem 0.75rem;
+        gap: 0.45rem;
+        font-size: 0.72rem;
+    }
+
+    .lp-timeline-left {
+        min-width: 0;
+        flex: 1;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .lp-timeline-left span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .lp-tl-pill {
+        font-size: 0.6rem;
+        padding: 0.14rem 0.45rem;
+    }
+
+    .lp-timeline-timer {
+        font-size: 0.65rem;
+        padding: 0.16rem 0.48rem;
+    }
+
+    .premium-pricing-card.lp-card-free,
+    .premium-pricing-card.lp-card-gold,
+    .premium-pricing-card.lp-card-pro {
+        padding: 1.3rem 1.15rem !important;
+        border-radius: 20px !important;
+    }
+
+    .premium-pricing-card.lp-card-free {
+        background: #090b11 !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .premium-pricing-card.lp-card-gold {
+        background: #120f0a !important;
+        border: 1.5px solid rgba(214, 184, 124, 0.5) !important;
+    }
+
+    .premium-pricing-card.lp-card-pro {
+        background: #0c101b !important;
+        border: 1.5px solid rgba(147, 197, 253, 0.55) !important;
+    }
+
+    .lp-price-box {
+        min-height: 0;
+        padding-bottom: 0.8rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .lp-price-row {
+        font-size: 2.05rem;
+    }
+
+    .lp-card-gold .btn-plan-toggle-more:hover {
+        background: rgba(214, 184, 124, 0.12);
+        border-color: rgba(214, 184, 124, 0.35);
+    }
+
+    .lp-card-pro .btn-plan-toggle-more:hover {
+        background: rgba(147, 197, 253, 0.12);
+        border-color: rgba(147, 197, 253, 0.35);
+    }
+
+    .lp-cta-btn {
+        padding: 0.82rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    .lp-trust-line {
+        max-width: 440px;
+        margin: 1rem auto 0;
+        font-size: 0.71rem;
+        line-height: 1.45;
     }
 }
 

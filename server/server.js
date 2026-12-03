@@ -279,36 +279,87 @@ loadPricingConfig();
 
 const getPlans = () => pricingConfig.plans;
 
+function isTimelineOfferActiveForPlan(planId) {
+    const offer = pricingConfig.plans && pricingConfig.plans._timelineOffer;
+    if (!offer || !offer.enabled || !(Number(offer.discountPercent) > 0)) return null;
+    const now = Date.now();
+    if (offer.startAt && new Date(offer.startAt).getTime() > now) return null;
+    if (offer.endAt && new Date(offer.endAt).getTime() <= now) return null;
+    const target = offer.targetPlan || 'all';
+    if (target === 'pro' && !planId.startsWith('pro')) return null;
+    if (target === 'codetantra' && !planId.startsWith('codetantra')) return null;
+    return offer;
+}
+
+function computePlanCheckoutAmount(plan, planId, couponCode) {
+    let rupees = Math.round(plan.amount / 100);
+    const activeOffer = isTimelineOfferActiveForPlan(planId);
+    if (activeOffer) {
+        rupees = Math.max(1, Math.round(rupees * (1 - Number(activeOffer.discountPercent) / 100)));
+    }
+    if (couponCode) {
+        const couponVal = pricingConfig.coupons ? pricingConfig.coupons[couponCode] : undefined;
+        if (couponVal === undefined) return { error: "Invalid coupon code" };
+        const isObject = typeof couponVal === 'object';
+        const discountPercent = isObject ? Number(couponVal.discount || 0) : Number(couponVal || 0);
+        if (isObject && couponVal.expiresAt && new Date(couponVal.expiresAt).getTime() <= Date.now()) {
+            return { error: "Coupon has expired" };
+        }
+        if (isObject && couponVal.maxUses && (couponVal.uses || 0) >= couponVal.maxUses) {
+            return { error: "Coupon usage limit reached" };
+        }
+        rupees = Math.max(0, rupees - Math.round(rupees * (discountPercent / 100)));
+    }
+    return { amountPaise: rupees * 100, amountRupees: rupees };
+}
+
+function getPublicPricingConfig() {
+    const rawCoupons = (pricingConfig && pricingConfig.coupons && typeof pricingConfig.coupons === 'object')
+        ? pricingConfig.coupons
+        : {};
+    const now = Date.now();
+    const publicSeasonalCoupons = {};
+    for (const [code, val] of Object.entries(rawCoupons)) {
+        if (!val || typeof val !== 'object' || !val.isSeasonal) continue;
+        if (val.expiresAt && new Date(val.expiresAt).getTime() <= now) continue;
+        if (val.maxUses && (val.uses || 0) >= val.maxUses) continue;
+        if (!(Number(val.discount) > 0)) continue;
+        publicSeasonalCoupons[code] = {
+            discount: Number(val.discount),
+            isSeasonal: true,
+            label: val.label || '',
+            expiresAt: val.expiresAt || null
+        };
+    }
+    return {
+        plans: pricingConfig.plans || {},
+        coupons: publicSeasonalCoupons
+    };
+}
+
 // --- PAYMENT ENDPOINTS ---
 
 // 1. Create Order
-app.post('/api/create-order', async (req, res) => {
+app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async (req, res) => {
     try {
-        const { planId, uid, couponCode } = req.body;
-        
-        if (!razorpay) {
-            return res.status(500).json({ error: "Razorpay keys not configured in server/.env" });
+        const { planId, couponCode } = req.body;
+        const bodyUid = req.body && req.body.uid;
+        if (bodyUid && bodyUid !== req.authUser.uid) {
+            return res.status(403).json({ error: "User mismatch" });
         }
+        const uid = req.authUser.uid;
 
         await loadPricingConfig();
         const plan = getPlans()[planId];
-        if (!plan) return res.status(400).json({ error: "Invalid plan selected" });
+        if (!plan || planId.startsWith('_')) return res.status(400).json({ error: "Invalid plan selected" });
         if (!uid) return res.status(400).json({ error: "User ID required" });
 
-        let finalAmount = plan.amount;
-        if (couponCode && pricingConfig.coupons[couponCode] !== undefined) {
-            const couponVal = pricingConfig.coupons[couponCode];
-            const isObject = typeof couponVal === 'object';
-            const discountPercent = isObject ? couponVal.discount : couponVal;
-
-            if (isObject && couponVal.maxUses && (couponVal.uses || 0) >= couponVal.maxUses) {
-                return res.status(400).json({ error: "Coupon usage limit reached" });
-            }
-
-            finalAmount = Math.max(0, finalAmount - (finalAmount * (discountPercent / 100)));
-        } else if (couponCode) {
-            return res.status(400).json({ error: "Invalid coupon code" });
+        const normalizedCoupon = couponCode ? String(couponCode).trim().toUpperCase() : null;
+        const pricingResult = computePlanCheckoutAmount(plan, planId, normalizedCoupon);
+        if (pricingResult.error) {
+            return res.status(400).json({ error: pricingResult.error });
         }
+        const finalAmount = pricingResult.amountPaise;
 
         if (finalAmount === 0) {
             // 100% OFF COUPON: Bypass Razorpay completely and activate the plan directly
@@ -320,7 +371,7 @@ app.post('/api/create-order', async (req, res) => {
             await supabase.from('payment_logs').insert([{
                 firebase_uid: uid,
                 razorpay_order_id: `free_order_${Date.now()}`,
-                razorpay_payment_id: `coupon_${couponCode}`,
+                razorpay_payment_id: `coupon_${normalizedCoupon}`,
                 plan_id: planId,
                 amount_paid: 0,
                 status: 'success'
@@ -340,12 +391,16 @@ app.post('/api/create-order', async (req, res) => {
             }
             
             // 3. Increment Coupon Uses (if object)
-            if (couponCode && typeof pricingConfig.coupons[couponCode] === 'object') {
-                pricingConfig.coupons[couponCode].uses = (pricingConfig.coupons[couponCode].uses || 0) + 1;
+            if (normalizedCoupon && typeof pricingConfig.coupons[normalizedCoupon] === 'object') {
+                pricingConfig.coupons[normalizedCoupon].uses = (pricingConfig.coupons[normalizedCoupon].uses || 0) + 1;
                 await supabase.from('pricing_config').upsert({ id: 1, plans: pricingConfig.plans, coupons: pricingConfig.coupons });
             }
             
-            return res.json({ success: true, zeroAmount: true, plan: basePlanId });
+            return res.json({ success: true, zeroAmount: true, plan: basePlanId, expiry: expiryDate.toISOString() });
+        }
+
+        if (!razorpay) {
+            return res.status(500).json({ error: "Razorpay keys not configured in server/.env" });
         }
 
         const options = {
@@ -363,9 +418,14 @@ app.post('/api/create-order', async (req, res) => {
 });
 
 // 2. Verify Payment & Upgrade Plan
-app.post('/api/verify-payment', async (req, res) => {
+app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, async (req, res) => {
     try {
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planId, uid, couponCode } = req.body;
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planId, couponCode } = req.body;
+        const bodyUid = req.body && req.body.uid;
+        if (bodyUid && bodyUid !== req.authUser.uid) {
+            return res.status(403).json({ error: "User mismatch" });
+        }
+        const uid = req.authUser.uid;
         
         if (!process.env.RAZORPAY_KEY_SECRET) {
             return res.status(500).json({ error: "Razorpay Secret not configured" });
@@ -384,7 +444,7 @@ app.post('/api/verify-payment', async (req, res) => {
 
         await loadPricingConfig();
         const plan = getPlans()[planId];
-        if (!plan) return res.status(400).json({ error: "Invalid plan" });
+        if (!plan || planId.startsWith('_')) return res.status(400).json({ error: "Invalid plan" });
 
         // Calculate new expiry date
         const expiryDate = new Date();
@@ -392,6 +452,9 @@ app.post('/api/verify-payment', async (req, res) => {
 
         // Normalize plan base ID (codetantra or pro)
         const basePlanId = planId.startsWith('codetantra') ? 'codetantra' : 'pro';
+        const normalizedCoupon = couponCode ? String(couponCode).trim().toUpperCase() : null;
+        const verifiedPricing = computePlanCheckoutAmount(plan, planId, normalizedCoupon);
+        const loggedRupees = verifiedPricing.error ? (plan.amount / 100) : verifiedPricing.amountRupees;
 
         // Update Supabase Database
         // 1. Log Payment
@@ -400,7 +463,7 @@ app.post('/api/verify-payment', async (req, res) => {
             razorpay_order_id,
             razorpay_payment_id,
             plan_id: planId,
-            amount_paid: plan.amount / 100,
+            amount_paid: loggedRupees,
             status: 'success'
         }]);
 
@@ -418,12 +481,12 @@ app.post('/api/verify-payment', async (req, res) => {
         }
 
         // 3. Increment Coupon Uses (if object)
-        if (couponCode && typeof pricingConfig.coupons[couponCode] === 'object') {
-            pricingConfig.coupons[couponCode].uses = (pricingConfig.coupons[couponCode].uses || 0) + 1;
+        if (normalizedCoupon && typeof pricingConfig.coupons[normalizedCoupon] === 'object') {
+            pricingConfig.coupons[normalizedCoupon].uses = (pricingConfig.coupons[normalizedCoupon].uses || 0) + 1;
             await supabase.from('pricing_config').upsert({ id: 1, plans: pricingConfig.plans, coupons: pricingConfig.coupons });
         }
 
-        res.json({ success: true, message: "Payment verified & plan upgraded", plan: basePlanId });
+        res.json({ success: true, message: "Payment verified & plan upgraded", plan: basePlanId, expiry: expiryDate.toISOString() });
     } catch (error) {
         console.error("Verify Payment Error:", error);
         res.status(500).json({ success: false, error: error.message });
@@ -532,11 +595,14 @@ app.get('/api/user-plan', async (req, res) => {
     }
 });
 
-// 5. Get User Payments
-app.get('/api/user-payments', async (req, res) => {
+// 5. Get User Payments (Authenticated owner only)
+app.get('/api/user-payments', requireAuthenticatedUser, async (req, res) => {
     try {
-        const uid = req.query.uid;
-        if (!uid) return res.status(400).json({ error: "User ID required" });
+        const reqUid = req.query.uid;
+        if (reqUid && reqUid !== req.authUser.uid) {
+            return res.status(403).json({ error: "Forbidden" });
+        }
+        const uid = req.authUser.uid;
 
         const { data, error } = await supabase
             .from('payment_logs')
@@ -553,10 +619,8 @@ app.get('/api/user-payments', async (req, res) => {
 });
 
 // --- ADMIN SUBSCRIPTIONS ENDPOINTS ---
-app.get('/api/admin/subscriptions', async (req, res) => {
+app.get('/api/admin/subscriptions', requireAdminOrSuperAdmin, async (req, res) => {
     try {
-        const { uid } = req.query;
-        if (!uid) return res.status(401).json({ error: "Unauthorized" });
 
         // Fetch all user plans
         const { data: plansData, error: plansError } = await supabase.from('user_plans').select('*');
@@ -726,10 +790,10 @@ app.get('/api/admin/subscriptions', async (req, res) => {
     }
 });
 
-app.post('/api/admin/update-subscription', async (req, res) => {
+app.post('/api/admin/update-subscription', requireAdminOrSuperAdmin, async (req, res) => {
     try {
-        const { adminUid, targetUid, action, planId, durationDays } = req.body;
-        if (!adminUid || !targetUid || !action) return res.status(400).json({ error: "Missing parameters" });
+        const { targetUid, action, planId, durationDays } = req.body;
+        if (!targetUid || !action) return res.status(400).json({ error: "Missing parameters" });
 
         if (action === 'cancel') {
             const { error } = await supabase.from('user_plans').update({
@@ -759,20 +823,63 @@ app.post('/api/admin/update-subscription', async (req, res) => {
 
 // --- PRICING & COUPONS ENDPOINTS ---
 app.get('/api/pricing-config', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    await loadPricingConfig();
+    res.json({ success: true, config: getPublicPricingConfig() });
+});
+
+app.post('/api/validate-coupon', academicRateLimit, async (req, res) => {
+    try {
+        const code = String((req.body && req.body.code) || '').trim().toUpperCase();
+        if (!code || code.length > 40) {
+            return res.status(400).json({ success: false, error: 'Enter a valid coupon code.' });
+        }
+        await loadPricingConfig();
+        const couponVal = pricingConfig.coupons ? pricingConfig.coupons[code] : undefined;
+        if (couponVal === undefined) {
+            return res.status(404).json({ success: false, error: 'Invalid or expired coupon code.' });
+        }
+        const isObj = typeof couponVal === 'object' && couponVal !== null;
+        if (isObj && couponVal.expiresAt && new Date(couponVal.expiresAt).getTime() <= Date.now()) {
+            return res.status(400).json({ success: false, error: 'This coupon has expired.' });
+        }
+        if (isObj && couponVal.maxUses && (couponVal.uses || 0) >= couponVal.maxUses) {
+            return res.status(400).json({ success: false, error: 'Coupon usage limit reached.' });
+        }
+        const discount = isObj ? Number(couponVal.discount || 0) : Number(couponVal || 0);
+        if (!(discount > 0)) {
+            return res.status(400).json({ success: false, error: 'Invalid coupon discount.' });
+        }
+        res.json({
+            success: true,
+            code,
+            discount,
+            label: isObj ? (couponVal.label || '') : '',
+            expiresAt: isObj ? (couponVal.expiresAt || null) : null
+        });
+    } catch (error) {
+        console.error('Validate Coupon Error:', error);
+        res.status(500).json({ success: false, error: 'Could not verify coupon.' });
+    }
+});
+
+app.get('/api/admin/pricing-config', requireAdminOrSuperAdmin, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
     await loadPricingConfig();
     res.json({ success: true, config: pricingConfig });
 });
 
-app.post('/api/admin/pricing-config', async (req, res) => {
+app.post('/api/admin/pricing-config', requireAdminOrSuperAdmin, async (req, res) => {
     try {
-        const { uid, plans, coupons } = req.body;
+        const { plans, coupons } = req.body;
 
-        // Basic verification (Assuming admin email check is done properly in real app, we check if they are super admin)
-        if (!uid) return res.status(401).json({ error: "Unauthorized" });
+        const cleanPlans = (plans && typeof plans === 'object') ? plans : pricingConfig.plans;
+        const cleanCoupons = (coupons && typeof coupons === 'object') ? coupons : {};
+        const { error } = await supabase.from('pricing_config').upsert({ id: 1, plans: cleanPlans, coupons: cleanCoupons });
+        if (error) throw error;
 
-        pricingConfig = { plans, coupons };
-        await supabase.from('pricing_config').upsert({ id: 1, plans, coupons });
-        res.json({ success: true, message: "Pricing configured successfully." });
+        pricingConfig = { plans: cleanPlans, coupons: cleanCoupons };
+        res.json({ success: true, message: "Pricing configured successfully.", config: pricingConfig });
     } catch (error) {
         console.error("Update Pricing Error:", error);
         res.status(500).json({ success: false, error: error.message });
@@ -1070,9 +1177,9 @@ app.get([
 // --- DYNAMIC SUBSCRIPTION SEO PROXY ---
 const serveSubscriptionSeo = (req, res) => {
     try {
-        const title = "Subscription Plans | SKiL MATRiX";
-        const description = "Unlock exclusive CodeTantra solutions, AI Model Papers & ad-free AI Coach.";
-        const image = "https://skilmatrix.site/assets/plan_subscription_compressed.jpg?v=3";
+        const title = "SKiL MATRiX Premium Membership";
+        const description = "Unlock Unlimited AI, 65+ Company Prep, Lab Solutions & 2x Arena XP.";
+        const image = "https://skilmatrix.site/assets/plan_subscription_compressed.jpg?v=4";
         const canonicalUrl = "https://skilmatrix.site/subscription";
 
         const userAgent = (req.headers['user-agent'] || '').toLowerCase();
@@ -1086,7 +1193,7 @@ const serveSubscriptionSeo = (req, res) => {
     <title>${title}</title>
     <meta name="description" content="${description}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:site_name" content="SKiL MATRiX">
     <meta property="og:url" content="${canonicalUrl}">
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
@@ -1121,7 +1228,7 @@ const serveSubscriptionSeo = (req, res) => {
     <!-- Dynamic Subscription Meta Tags -->
     <meta name="description" content="${description}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="SKiL MATRiX Notes">
+    <meta property="og:site_name" content="SKiL MATRiX">
     <meta property="og:url" content="${canonicalUrl}">
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
@@ -1544,6 +1651,9 @@ app.get([
     '/subscription', '/subscription.html',
     '/pages/subscription', '/pages/subscription.html'
 ], (req, res) => {
+    if (req.query.tab === 'subscription' || req.path.includes('subscription')) {
+        return serveSubscriptionSeo(req, res);
+    }
     res.sendFile(path.join(__dirname, '../pages/dashboard.html'));
 });
 
@@ -1655,7 +1765,7 @@ async function verifyFirebaseIdTokenSafe(idToken, { checkRevoked = false } = {})
         if (user.disabled === true) {
             throw new Error('User account is disabled');
         }
-        return { uid: user.localId, email: user.email || '', name: user.displayName || '' };
+        return { uid: user.localId, email: user.email || '', email_verified: Boolean(user.emailVerified), name: user.displayName || '' };
     }
 }
 
@@ -1689,6 +1799,78 @@ function getSuperAdminAllowlist() {
         return raw.split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
     }
     return DEFAULT_SUPER_ADMIN_EMAILS;
+}
+
+async function requireAuthenticatedUser(req, res, next) {
+    try {
+        const authHeader = req.headers.authorization || '';
+        if (!authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({ error: 'Missing Bearer authorization token.' });
+        }
+        const idToken = authHeader.slice(7).trim();
+        if (!idToken) {
+            return res.status(401).json({ error: 'Missing Bearer authorization token.' });
+        }
+        const decoded = await verifyFirebaseIdTokenSafe(idToken, { checkRevoked: false });
+        if (!decoded || !decoded.uid) {
+            return res.status(401).json({ error: 'Invalid authentication token.' });
+        }
+        req.authUser = { uid: decoded.uid, email: decoded.email || '' };
+        next();
+    } catch (err) {
+        return res.status(401).json({ error: 'Invalid or expired authorization token.' });
+    }
+}
+
+async function requireAdminOrSuperAdmin(req, res, next) {
+    try {
+        if (!supabase) {
+            return res.status(503).json({ error: 'Primary Supabase client is not configured.' });
+        }
+        const authHeader = req.headers.authorization || '';
+        if (!authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({ error: 'Missing Bearer authorization token.' });
+        }
+        const idToken = authHeader.slice(7).trim();
+        if (!idToken) {
+            return res.status(401).json({ error: 'Missing Bearer authorization token.' });
+        }
+        const decoded = await verifyFirebaseIdTokenSafe(idToken, { checkRevoked: firebaseAdminInitialized });
+        const uid = decoded.uid;
+        const verifiedEmail = (decoded.email_verified === true && typeof decoded.email === 'string')
+            ? decoded.email.trim().toLowerCase()
+            : '';
+        const hasTokenAdminRole = decoded.role === 'superadmin' || decoded.role === 'admin' || decoded.superadmin === true;
+        const isAllowlistedEmail = Boolean(verifiedEmail && getSuperAdminAllowlist().includes(verifiedEmail));
+
+        let userData = null;
+        let firestoreUnavailable = false;
+        try {
+            userData = await getUserDocRoleSafe(uid, idToken);
+        } catch (roleErr) {
+            const msg = String(roleErr && roleErr.message || '');
+            if (roleErr?.code === 5 || msg.includes('NOT_FOUND') || msg.includes('(404)')) {
+                firestoreUnavailable = true;
+            } else if (!isAllowlistedEmail && !hasTokenAdminRole) {
+                return res.status(503).json({ error: 'Authorization role verification unavailable.' });
+            }
+        }
+
+        const role = String(userData && userData.role || '').toLowerCase();
+        const isAuthorized = role === 'superadmin'
+            || role === 'admin'
+            || hasTokenAdminRole
+            || (isAllowlistedEmail && (firestoreUnavailable || !userData || role === 'admin' || role === 'superadmin'));
+
+        if (!isAuthorized) {
+            return res.status(403).json({ error: 'Forbidden: Admin role required.' });
+        }
+        req.adminUser = { uid, email: decoded.email || (userData && userData.email) || '' };
+        next();
+    } catch (err) {
+        console.error('requireAdminOrSuperAdmin error:', err.message);
+        return res.status(401).json({ error: 'Invalid, revoked, or expired authorization token.' });
+    }
 }
 
 async function requireSuperAdmin(req, res, next) {
