@@ -13403,7 +13403,7 @@ window.renderBookmarks = function () {
 
     if (BOOKMARKS_MAINTENANCE_MODE) {
         contentArea.innerHTML = `
-            <div class="tab-pane active fade-in bm-maint-stage">
+            <div class="tab-pane active bm-maint-stage">
                 <section id="bookmarks-maintenance-board" class="bm-maint-card" aria-label="Bookmarks Maintenance Notice">
                     <div class="bm-maint-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

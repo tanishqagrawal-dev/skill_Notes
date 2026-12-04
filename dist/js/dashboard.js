@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx8tkkd1-5t6t';
-import { RoutingSystem } from './routing.js?v=mx8tkkd1-5t6t';
-import { initGlobalAnalytics } from './analytics.js?v=mx8tkkd1-5t6t';
+import { globalNotes } from '../data/globalNotes.js?v=mx8uhwdz-ja6y';
+import { RoutingSystem } from './routing.js?v=mx8uhwdz-ja6y';
+import { initGlobalAnalytics } from './analytics.js?v=mx8uhwdz-ja6y';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1062,7 +1062,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx8tkkd1-5t6t';
+import { supabase } from './supabase-config.js?v=mx8uhwdz-ja6y';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -13403,7 +13403,7 @@ window.renderBookmarks = function () {
 
     if (BOOKMARKS_MAINTENANCE_MODE) {
         contentArea.innerHTML = `
-            <div class="tab-pane active fade-in bm-maint-stage">
+            <div class="tab-pane active bm-maint-stage">
                 <section id="bookmarks-maintenance-board" class="bm-maint-card" aria-label="Bookmarks Maintenance Notice">
                     <div class="bm-maint-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

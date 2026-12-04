@@ -7427,9 +7427,31 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 }
 
 @media (max-width: 768px) {
+    body.dashboard-body:has(.bm-maint-stage) {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .dashboard-container:has(.bm-maint-stage) {
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .dashboard-container:has(.bm-maint-stage) > .tab-content-hidden {
+        display: none !important;
+    }
+
     .main-content:has(.bm-maint-stage) {
         height: 100dvh !important;
-        padding-bottom: 0.75rem !important;
+        min-height: 0 !important;
+        padding: 0 1.25rem !important;
+        gap: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
         overflow: hidden !important;
     }
 
@@ -7448,7 +7470,7 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 
     .bm-maint-card {
         max-width: 100%;
-        padding: 1.4rem 1.15rem;
+        padding: 1.35rem 1.15rem;
         border-radius: 18px;
     }
 
