@@ -11,8 +11,8 @@
 
 .admin-input {
     width: 100%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border-glass);
+    background: #040405;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 0.8rem 1rem;
     border-radius: 8px;
     color: var(--text-main);
@@ -22,9 +22,9 @@
 }
 
 .admin-input:focus {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(123, 97, 255, 0.2);
+    background: #09090c;
+    border-color: rgba(255, 255, 255, 0.32);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
 }
 
 .admin-input::placeholder {
@@ -32,8 +32,8 @@
 }
 
 select.admin-input option {
-    background: #1a1a1a;
-    color: white;
+    background: #09090b;
+    color: #fafafa;
 }
 
 

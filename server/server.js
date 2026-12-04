@@ -368,14 +368,16 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
             const basePlanId = planId.startsWith('codetantra') ? 'codetantra' : 'pro';
             
             // 1. Log Payment (0 amount)
-            await supabase.from('payment_logs').insert([{
+            const freeOrderId = `free_order_${Date.now()}`;
+            const freePaymentId = `coupon_${normalizedCoupon}`;
+            const { data: insertedFreePay } = await supabase.from('payment_logs').insert([{
                 firebase_uid: uid,
-                razorpay_order_id: `free_order_${Date.now()}`,
-                razorpay_payment_id: `coupon_${normalizedCoupon}`,
+                razorpay_order_id: freeOrderId,
+                razorpay_payment_id: freePaymentId,
                 plan_id: planId,
                 amount_paid: 0,
                 status: 'success'
-            }]);
+            }]).select('*').maybeSingle();
 
             // 2. Upsert User Plan
             const { error: upsertError } = await supabase.from('user_plans').upsert({
@@ -396,7 +398,17 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
                 await supabase.from('pricing_config').upsert({ id: 1, plans: pricingConfig.plans, coupons: pricingConfig.coupons });
             }
             
-            return res.json({ success: true, zeroAmount: true, plan: basePlanId, expiry: expiryDate.toISOString() });
+            const freeInvoice = buildPaymentInvoiceMeta(insertedFreePay || {
+                firebase_uid: uid,
+                razorpay_order_id: freeOrderId,
+                razorpay_payment_id: freePaymentId,
+                plan_id: planId,
+                amount_paid: 0,
+                status: 'success',
+                created_at: new Date().toISOString()
+            }, req.authUser);
+
+            return res.json({ success: true, zeroAmount: true, plan: basePlanId, expiry: expiryDate.toISOString(), invoice: freeInvoice });
         }
 
         if (!razorpay) {
@@ -458,14 +470,14 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
 
         // Update Supabase Database
         // 1. Log Payment
-        await supabase.from('payment_logs').insert([{
+        const { data: insertedPay } = await supabase.from('payment_logs').insert([{
             firebase_uid: uid,
             razorpay_order_id,
             razorpay_payment_id,
             plan_id: planId,
             amount_paid: loggedRupees,
             status: 'success'
-        }]);
+        }]).select('*').maybeSingle();
 
         // 2. Upsert User Plan
         const { error: upsertError } = await supabase.from('user_plans').upsert({
@@ -486,7 +498,17 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
             await supabase.from('pricing_config').upsert({ id: 1, plans: pricingConfig.plans, coupons: pricingConfig.coupons });
         }
 
-        res.json({ success: true, message: "Payment verified & plan upgraded", plan: basePlanId, expiry: expiryDate.toISOString() });
+        const invoiceMeta = buildPaymentInvoiceMeta(insertedPay || {
+            firebase_uid: uid,
+            razorpay_order_id,
+            razorpay_payment_id,
+            plan_id: planId,
+            amount_paid: loggedRupees,
+            status: 'success',
+            created_at: new Date().toISOString()
+        }, req.authUser, await fetchRazorpayPaymentDetailsSafe(razorpay_payment_id));
+
+        res.json({ success: true, message: "Payment verified & plan upgraded", plan: basePlanId, expiry: expiryDate.toISOString(), invoice: invoiceMeta });
     } catch (error) {
         console.error("Verify Payment Error:", error);
         res.status(500).json({ success: false, error: error.message });
@@ -595,8 +617,143 @@ app.get('/api/user-plan', async (req, res) => {
     }
 });
 
+const RZP_PAYMENT_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const RZP_PAYMENT_CACHE_MAX = 500;
+const razorpayPaymentMetaCache = new Map();
+const razorpayPaymentFetchInFlight = new Map();
+
+function sanitizeRazorpayPaymentDetails(rzpPay) {
+    if (!rzpPay || typeof rzpPay !== 'object') return null;
+    const rawMethod = cleanText(String(rzpPay.method || ''), 24).toLowerCase();
+    const vpa = cleanText(String(rzpPay.vpa || ''), 80);
+    const bank = cleanText(String(rzpPay.bank || ''), 40);
+    const wallet = cleanText(String(rzpPay.wallet || ''), 40);
+    const cardNet = cleanText(String(rzpPay.card?.network || ''), 24);
+    const cardType = cleanText(String(rzpPay.card?.type || ''), 16);
+    const cardLast4 = cleanText(String(rzpPay.card?.last4 || ''), 8);
+
+    let methodLabel = 'Razorpay Online';
+    if (rawMethod === 'upi') {
+        methodLabel = vpa ? `UPI (${vpa})` : 'UPI';
+    } else if (rawMethod === 'card') {
+        const cardParts = [cardNet, cardType ? cardType.charAt(0).toUpperCase() + cardType.slice(1) : '', cardLast4 ? `•••• ${cardLast4}` : ''].filter(Boolean);
+        methodLabel = cardParts.length ? `Card (${cardParts.join(' · ')})` : 'Card';
+    } else if (rawMethod === 'netbanking') {
+        methodLabel = bank ? `NetBanking (${bank})` : 'NetBanking';
+    } else if (rawMethod === 'wallet') {
+        methodLabel = wallet ? `Wallet (${wallet})` : 'Wallet';
+    } else if (rawMethod) {
+        methodLabel = rawMethod.toUpperCase();
+    }
+
+    const acq = rzpPay.acquirer_data && typeof rzpPay.acquirer_data === 'object' ? rzpPay.acquirer_data : {};
+    const bankRef = cleanText(String(acq.upi_transaction_id || acq.rrn || acq.bank_transaction_id || acq.auth_code || ''), 64) || null;
+    const contact = cleanText(String(rzpPay.contact || ''), 24) || null;
+    const payerEmail = cleanText(String(rzpPay.email || ''), 120) || null;
+    const gatewayStatus = cleanText(String(rzpPay.status || ''), 24) || null;
+
+    return {
+        contact,
+        payerEmail,
+        method: rawMethod || 'online',
+        methodLabel,
+        bankRef,
+        gatewayStatus
+    };
+}
+
+async function fetchRazorpayPaymentDetailsSafe(paymentId) {
+    const payId = typeof paymentId === 'string' ? paymentId.trim() : '';
+    if (!razorpay || !/^pay_[A-Za-z0-9]{6,40}$/.test(payId)) return null;
+
+    const cached = razorpayPaymentMetaCache.get(payId);
+    if (cached && cached.expiresAt > Date.now()) {
+        return cached.value;
+    }
+    if (razorpayPaymentFetchInFlight.has(payId)) {
+        return razorpayPaymentFetchInFlight.get(payId);
+    }
+
+    const job = (async () => {
+        try {
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Razorpay fetch timeout')), 3500));
+            const rawPay = await Promise.race([razorpay.payments.fetch(payId), timeoutPromise]);
+            const sanitized = sanitizeRazorpayPaymentDetails(rawPay);
+            if (sanitized) {
+                if (razorpayPaymentMetaCache.size >= RZP_PAYMENT_CACHE_MAX) {
+                    const oldestKey = razorpayPaymentMetaCache.keys().next().value;
+                    if (oldestKey) razorpayPaymentMetaCache.delete(oldestKey);
+                }
+                razorpayPaymentMetaCache.set(payId, { value: sanitized, expiresAt: Date.now() + RZP_PAYMENT_CACHE_TTL_MS });
+            }
+            return sanitized;
+        } catch (err) {
+            return null;
+        } finally {
+            razorpayPaymentFetchInFlight.delete(payId);
+        }
+    })();
+
+    razorpayPaymentFetchInFlight.set(payId, job);
+    return job;
+}
+
+function buildPaymentInvoiceMeta(paymentRow = {}, authUser = {}, gatewayDetails = null) {
+    const dt = new Date(paymentRow.created_at || Date.now());
+    const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+    const yyyy = validDt.getFullYear();
+    const mm = String(validDt.getMonth() + 1).padStart(2, '0');
+    const dd = String(validDt.getDate()).padStart(2, '0');
+    const seed = `${paymentRow.id || ''}|${paymentRow.razorpay_payment_id || ''}|${paymentRow.razorpay_order_id || ''}|${paymentRow.firebase_uid || ''}|${validDt.toISOString()}`;
+    const shortHash = crypto.createHash('sha256').update(seed).digest('hex').slice(0, 6).toUpperCase();
+    const invoiceNumber = `INV-SM-${yyyy}${mm}${dd}-${shortHash}`;
+
+    const planId = String(paymentRow.plan_id || '').toLowerCase();
+    const planLabelMap = {
+        pro_1mo: 'Premium Scholar · 1 Month',
+        pro_6mo: 'Premium Scholar · 6 Months',
+        codetantra_1mo: 'CodeTantra Hub · 1 Month',
+        codetantra_6mo: 'CodeTantra Hub · 6 Months',
+        pro: 'Premium Scholar',
+        codetantra: 'CodeTantra Hub'
+    };
+    const planLabel = planLabelMap[planId] || (planId ? planId.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Membership Activation');
+    const validityDays = planId.includes('6mo') ? 180 : (planId.includes('1mo') ? 30 : 30);
+
+    const paidRupees = (paymentRow.amount_paise !== null && paymentRow.amount_paise !== undefined)
+        ? Number((Number(paymentRow.amount_paise) / 100).toFixed(2))
+        : Number(Number(paymentRow.amount_paid || 0).toFixed(2));
+    const planObj = (typeof getPlans === 'function') ? getPlans()[paymentRow.plan_id] : null;
+    const baseRupees = planObj && planObj.amount ? Number((Number(planObj.amount) / 100).toFixed(2)) : paidRupees;
+    const discountRupees = Math.max(0, Number((baseRupees - paidRupees).toFixed(2)));
+
+    const payId = String(paymentRow.razorpay_payment_id || '');
+    const isCoupon = payId.startsWith('coupon_');
+    return {
+        invoiceNumber,
+        issuedAt: validDt.toISOString(),
+        planId: paymentRow.plan_id || '',
+        planLabel,
+        validityDays,
+        baseAmountRupees: baseRupees,
+        discountRupees,
+        amountPaidRupees: paidRupees,
+        currency: 'INR',
+        status: String(paymentRow.status || 'success').toUpperCase(),
+        paymentMethod: isCoupon ? '100% Promo Coupon' : (gatewayDetails?.methodLabel || 'Razorpay Online'),
+        paymentChannel: isCoupon ? 'coupon' : (gatewayDetails?.method || 'online'),
+        bankRef: (!isCoupon && gatewayDetails?.bankRef) ? gatewayDetails.bankRef : null,
+        couponCode: isCoupon ? payId.replace(/^coupon_/, '') : null,
+        paymentId: payId || null,
+        orderId: paymentRow.razorpay_order_id || null,
+        customerName: authUser?.name || authUser?.displayName || null,
+        customerEmail: authUser?.email || gatewayDetails?.payerEmail || null,
+        customerPhone: cleanText(String(gatewayDetails?.contact || authUser?.phone || ''), 24) || null
+    };
+}
+
 // 5. Get User Payments (Authenticated owner only)
-app.get('/api/user-payments', requireAuthenticatedUser, async (req, res) => {
+app.get('/api/user-payments', academicRateLimit, requireAuthenticatedUser, async (req, res) => {
     try {
         const reqUid = req.query.uid;
         if (reqUid && reqUid !== req.authUser.uid) {
@@ -611,7 +768,30 @@ app.get('/api/user-payments', requireAuthenticatedUser, async (req, res) => {
             .order('created_at', { ascending: false });
 
         if (error) throw error;
-        res.json({ success: true, payments: data || [] });
+        await loadPricingConfig();
+
+        const rows = data || [];
+        const gatewayMap = new Map();
+        const payIdsToFetch = [...new Set(
+            rows.map(r => String(r.razorpay_payment_id || '').trim()).filter(id => /^pay_[A-Za-z0-9]{6,40}$/.test(id))
+        )].slice(0, 20);
+
+        for (let i = 0; i < payIdsToFetch.length; i += 5) {
+            const batch = payIdsToFetch.slice(i, i + 5);
+            const results = await Promise.all(batch.map(async id => [id, await fetchRazorpayPaymentDetailsSafe(id)]));
+            results.forEach(([id, details]) => {
+                if (details) gatewayMap.set(id, details);
+            });
+        }
+
+        const enriched = rows.map(row => {
+            const gw = gatewayMap.get(String(row.razorpay_payment_id || '').trim()) || null;
+            return {
+                ...row,
+                invoice: buildPaymentInvoiceMeta(row, req.authUser, gw)
+            };
+        });
+        res.json({ success: true, payments: enriched });
     } catch (error) {
         console.error("Get Payments Error:", error);
         res.status(500).json({ success: false, error: error.message });
@@ -619,7 +799,7 @@ app.get('/api/user-payments', requireAuthenticatedUser, async (req, res) => {
 });
 
 // --- ADMIN SUBSCRIPTIONS ENDPOINTS ---
-app.get('/api/admin/subscriptions', requireAdminOrSuperAdmin, async (req, res) => {
+app.get('/api/admin/subscriptions', academicRateLimit, requireAdminOrSuperAdmin, async (req, res) => {
     try {
 
         // Fetch all user plans
@@ -651,37 +831,46 @@ app.get('/api/admin/subscriptions', requireAdminOrSuperAdmin, async (req, res) =
             }
         }
 
-        // Fetch Firestore users details selectively
+        // Fetch Firestore users details selectively (chunked <= 100 per getAll batch)
         let firestoreUsers = [];
         if (firebaseAdminInitialized && uidsArray.length > 0) {
             try {
                 const db = getFirestore();
-                const userRefs = uidsArray.map(uid => db.collection('users').doc(uid));
-                if (userRefs.length > 0) {
-                    const docSnaps = await db.getAll(...userRefs);
-                    docSnaps.forEach(doc => {
-                        if (doc.exists) {
-                            const data = doc.data();
-                            firestoreUsers.push({
-                                uid: doc.id,
-                                name: data.name || data.displayName || '',
-                                email: data.email || ''
-                            });
-                        }
-                    });
+                for (let i = 0; i < uidsArray.length; i += 100) {
+                    const chunk = uidsArray.slice(i, i + 100);
+                    const userRefs = chunk.map(uid => db.collection('users').doc(uid));
+                    if (userRefs.length > 0) {
+                        const docSnaps = await db.getAll(...userRefs);
+                        docSnaps.forEach(doc => {
+                            if (doc.exists) {
+                                const data = doc.data();
+                                firestoreUsers.push({
+                                    uid: doc.id,
+                                    name: data.name || data.displayName || '',
+                                    email: data.email || '',
+                                    phone: data.phone || data.phoneNumber || ''
+                                });
+                            }
+                        });
+                    }
                 }
             } catch (firestoreErr) {
                 console.error("Firestore users fetch error (ignored):", firestoreErr);
             }
         }
 
-        // Fetch Firebase Auth details selectively
+        // Fetch Firebase Auth details selectively (chunked <= 100 per Firebase Admin limit)
         let firebaseUsers = [];
         if (firebaseAdminInitialized && uidsArray.length > 0) {
             try {
-                const identifiers = uidsArray.map(id => ({ uid: id }));
-                const firebaseResult = await getAuth().getUsers(identifiers);
-                firebaseUsers = firebaseResult.users || [];
+                for (let i = 0; i < uidsArray.length; i += 100) {
+                    const chunk = uidsArray.slice(i, i + 100);
+                    const identifiers = chunk.map(id => ({ uid: id }));
+                    const firebaseResult = await getAuth().getUsers(identifiers);
+                    if (Array.isArray(firebaseResult.users)) {
+                        firebaseUsers = firebaseUsers.concat(firebaseResult.users);
+                    }
+                }
             } catch (firebaseErr) {
                 console.error("Firebase getUsers Error (ignored):", firebaseErr);
             }
@@ -694,6 +883,7 @@ app.get('/api/admin/subscriptions', requireAdminOrSuperAdmin, async (req, res) =
             profilesMap[pr.id] = {
                 name: pr.name || '',
                 email: pr.email || '',
+                phone: '',
                 created: null,
                 lastSeen: null
             };
@@ -701,10 +891,11 @@ app.get('/api/admin/subscriptions', requireAdminOrSuperAdmin, async (req, res) =
 
         // 2. Merge Supabase users
         supabaseUsersData.forEach(usr => {
-            const existing = profilesMap[usr.id] || { name: '', email: '' };
+            const existing = profilesMap[usr.id] || { name: '', email: '', phone: '' };
             profilesMap[usr.id] = {
                 name: existing.name || usr.name || '',
                 email: existing.email || usr.email || '',
+                phone: existing.phone || '',
                 created: null,
                 lastSeen: null
             };
@@ -712,10 +903,11 @@ app.get('/api/admin/subscriptions', requireAdminOrSuperAdmin, async (req, res) =
 
         // 3. Merge Firestore users
         firestoreUsers.forEach(fu => {
-            const existing = profilesMap[fu.uid] || { name: '', email: '' };
+            const existing = profilesMap[fu.uid] || { name: '', email: '', phone: '' };
             profilesMap[fu.uid] = {
                 name: existing.name || fu.name || '',
                 email: existing.email || fu.email || '',
+                phone: existing.phone || fu.phone || '',
                 created: null,
                 lastSeen: null
             };
@@ -723,98 +915,388 @@ app.get('/api/admin/subscriptions', requireAdminOrSuperAdmin, async (req, res) =
 
         // 4. Merge Firebase Auth users
         firebaseUsers.forEach(fu => {
-            const existing = profilesMap[fu.uid] || { name: '', email: '' };
+            const existing = profilesMap[fu.uid] || { name: '', email: '', phone: '' };
             profilesMap[fu.uid] = {
                 name: existing.name || fu.displayName || 'Unknown User',
                 email: existing.email || fu.email || 'N/A',
+                phone: existing.phone || fu.phoneNumber || '',
                 created: fu.metadata?.creationTime || null,
                 lastSeen: fu.metadata?.lastSignInTime || null
             };
         });
 
-        // Flat map payments and plans into separate rows sorted by date (latest first)
-        const rows = [];
+        await loadPricingConfig();
 
-        // 1. Process payment logs
-        paymentsData.forEach(pay => {
-            const profile = profilesMap[pay.firebase_uid] || { name: 'Unknown User', email: 'N/A' };
-            const plan = plansData.find(p => p.firebase_uid === pay.firebase_uid) || { plan_id: 'free' };
-
-            rows.push({
-                id: `pay-${pay.id}`,
-                uid: pay.firebase_uid,
-                name: profile.name || 'Unknown User',
-                email: profile.email || 'N/A',
-                plan_id: pay.plan_id,
-                plan_expiry: plan.plan_expiry,
-                amount: (pay.amount_paise !== null && pay.amount_paise !== undefined)
-                    ? Number((pay.amount_paise / 100).toFixed(2))
-                    : pay.amount_paid,
-                amount_paise: pay.amount_paise ?? null,
-                currency: pay.currency || 'INR',
-                date: pay.created_at || pay.updated_at,
-                type: 'payment',
-                payment_id: pay.id,
-                active_plan_id: plan.plan_id
-            });
+        // Keep only recent valid paid Razorpay IDs for gateway enrichment
+        const rejectedStatuses = new Set(['failed', 'fail', 'cancelled', 'canceled', 'error', 'refunded', 'pending', 'created', 'attempted']);
+        const validPayments = (paymentsData || []).filter(pay => {
+            if (!pay || !pay.firebase_uid) return false;
+            const st = String(pay.status || 'success').trim().toLowerCase();
+            if (rejectedStatuses.has(st)) return false;
+            const pid = String(pay.plan_id || '').trim().toLowerCase();
+            if (!pid || pid === 'free') return false;
+            const rzpPayId = String(pay.razorpay_payment_id || '').trim();
+            const amt = (pay.amount_paise !== null && pay.amount_paise !== undefined)
+                ? Number((pay.amount_paise / 100).toFixed(2))
+                : Number(Number(pay.amount_paid || 0).toFixed(2));
+            // Exclude non-payment synthetic zero rows unless it's a verified coupon checkout
+            if (amt <= 0 && !rzpPayId.startsWith('coupon_')) return false;
+            return true;
         });
 
-        // 2. Process users who have plans but no payments
-        plansData.forEach(plan => {
-            const hasPayments = paymentsData.some(pay => pay.firebase_uid === plan.firebase_uid);
-            if (!hasPayments) {
-                const profile = profilesMap[plan.firebase_uid] || { name: 'Unknown User', email: 'N/A' };
-                rows.push({
-                    id: `plan-${plan.id}`,
-                    uid: plan.firebase_uid,
+        // Enrich recent valid paid transactions with cached Razorpay gateway details (non-blocking)
+        const gatewayMap = new Map();
+        const payIdsToFetch = [...new Set(
+            validPayments
+                .map(p => String(p.razorpay_payment_id || '').trim())
+                .filter(id => /^pay_[A-Za-z0-9]{6,40}$/.test(id))
+        )].slice(0, 25);
+
+        for (let i = 0; i < payIdsToFetch.length; i += 5) {
+            const batch = payIdsToFetch.slice(i, i + 5);
+            const results = await Promise.all(batch.map(async id => [id, await fetchRazorpayPaymentDetailsSafe(id)]));
+            results.forEach(([id, details]) => {
+                if (details) gatewayMap.set(id, details);
+            });
+        }
+
+        const planByUid = new Map();
+        (plansData || []).forEach(p => {
+            if (p && p.firebase_uid) planByUid.set(p.firebase_uid, p);
+        });
+
+        // Group strictly ONE entry per user (with full nested transactions list for dropdown)
+        const userMap = new Map();
+        const nowMs = Date.now();
+        let totalRevenueRupees = 0;
+        let paidPayments = 0;
+        let couponActivations = 0;
+
+        validPayments.forEach(pay => {
+            const uid = pay.firebase_uid;
+            const profile = profilesMap[uid] || { name: 'Unknown User', email: 'N/A', phone: '', created: null, lastSeen: null };
+            const plan = planByUid.get(uid) || { plan_id: 'free', plan_expiry: null };
+            const gw = gatewayMap.get(String(pay.razorpay_payment_id || '').trim()) || null;
+            const invoice = buildPaymentInvoiceMeta(pay, {
+                uid,
+                name: profile.name && profile.name !== 'Unknown User' ? profile.name : '',
+                email: profile.email && profile.email !== 'N/A' ? profile.email : '',
+                phone: profile.phone || ''
+            }, gw);
+
+            const amt = (pay.amount_paise !== null && pay.amount_paise !== undefined)
+                ? Number((pay.amount_paise / 100).toFixed(2))
+                : Number(Number(pay.amount_paid || 0).toFixed(2));
+            const statusUpper = String(pay.status || 'success').toUpperCase();
+            const isCoupon = String(pay.razorpay_payment_id || '').startsWith('coupon_');
+            const txType = isCoupon ? 'coupon' : 'payment';
+            const txDate = pay.created_at || pay.updated_at || new Date().toISOString();
+
+            totalRevenueRupees += amt;
+            if (amt > 0) paidPayments++;
+            if (isCoupon) couponActivations++;
+
+            const txObj = {
+                id: `pay-${pay.id}`,
+                payment_id: pay.id,
+                plan_id: pay.plan_id,
+                amount: amt,
+                amount_paise: pay.amount_paise ?? null,
+                currency: pay.currency || 'INR',
+                status: statusUpper,
+                type: txType,
+                date: txDate,
+                razorpay_payment_id: pay.razorpay_payment_id || null,
+                razorpay_order_id: pay.razorpay_order_id || null,
+                phone: invoice.customerPhone || profile.phone || null,
+                invoice
+            };
+
+            if (!userMap.has(uid)) {
+                userMap.set(uid, {
+                    id: `user-${uid}`,
+                    uid,
                     name: profile.name || 'Unknown User',
                     email: profile.email || 'N/A',
-                    plan_id: plan.plan_id,
-                    plan_expiry: plan.plan_expiry,
-                    amount: 0,
-                    date: plan.updated_at || plan.created_at || plan.plan_expiry || new Date().toISOString(),
-                    type: 'grant',
-                    payment_id: null,
-                    active_plan_id: plan.plan_id
+                    phone: txObj.phone || profile.phone || null,
+                    created: profile.created || null,
+                    lastSeen: profile.lastSeen || null,
+                    active_plan_id: plan.plan_id || 'free',
+                    plan_id: pay.plan_id,
+                    plan_expiry: plan.plan_expiry || null,
+                    amount: amt,
+                    total_paid: amt,
+                    payment_count: 1,
+                    currency: pay.currency || 'INR',
+                    status: statusUpper,
+                    date: txDate,
+                    type: txType,
+                    payment_id: pay.id,
+                    razorpay_payment_id: pay.razorpay_payment_id || null,
+                    razorpay_order_id: pay.razorpay_order_id || null,
+                    invoice,
+                    transactions: [txObj]
                 });
+            } else {
+                const entry = userMap.get(uid);
+                entry.transactions.push(txObj);
+                entry.total_paid = Number((entry.total_paid + amt).toFixed(2));
+                entry.payment_count += 1;
+                if (!entry.phone && txObj.phone) entry.phone = txObj.phone;
+                if (new Date(txDate) > new Date(entry.date)) {
+                    entry.plan_id = pay.plan_id;
+                    entry.amount = amt;
+                    entry.status = statusUpper;
+                    entry.date = txDate;
+                    entry.type = txType;
+                    entry.payment_id = pay.id;
+                    entry.razorpay_payment_id = pay.razorpay_payment_id || null;
+                    entry.razorpay_order_id = pay.razorpay_order_id || null;
+                    entry.invoice = invoice;
+                } else if (entry.type === 'coupon' && txType === 'payment') {
+                    // Keep payment type prominent if user has both paid and coupon transactions
+                    entry.type = 'payment';
+                }
             }
         });
 
-        // Sort latest first
+        // Include active non-free granted plans (never show cancelled/free/expired non-payment entries!)
+        let grantCount = 0;
+        (plansData || []).forEach(plan => {
+            if (!plan || !plan.firebase_uid) return;
+            const pid = String(plan.plan_id || 'free').trim().toLowerCase();
+            if (!pid || pid === 'free') return;
+            const expMs = plan.plan_expiry ? new Date(plan.plan_expiry).getTime() : null;
+            const isGrantActive = !expMs || expMs > nowMs;
+            if (!isGrantActive) return;
+            if (userMap.has(plan.firebase_uid)) return;
+
+            grantCount++;
+            const profile = profilesMap[plan.firebase_uid] || { name: 'Unknown User', email: 'N/A', phone: '', created: null, lastSeen: null };
+            const grantDate = plan.updated_at || plan.created_at || plan.plan_expiry || new Date().toISOString();
+            userMap.set(plan.firebase_uid, {
+                id: `user-${plan.firebase_uid}`,
+                uid: plan.firebase_uid,
+                name: profile.name || 'Unknown User',
+                email: profile.email || 'N/A',
+                phone: profile.phone || null,
+                created: profile.created || null,
+                lastSeen: profile.lastSeen || null,
+                active_plan_id: plan.plan_id,
+                plan_id: plan.plan_id,
+                plan_expiry: plan.plan_expiry || null,
+                amount: 0,
+                total_paid: 0,
+                payment_count: 0,
+                currency: 'INR',
+                status: 'ACTIVE',
+                date: grantDate,
+                type: 'grant',
+                payment_id: null,
+                razorpay_payment_id: null,
+                razorpay_order_id: null,
+                invoice: null,
+                transactions: []
+            });
+        });
+
+        const rows = Array.from(userMap.values()).map(u => {
+            u.transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            return u;
+        });
+
+        // Sort latest activity first
         rows.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-        res.json({ success: true, users: rows });
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        let activeSubscriptions = 0;
+        let proActive = 0;
+        let codetantraActive = 0;
+        let expiringSoon = 0;
+
+        (plansData || []).forEach(p => {
+            const pid = String(p.plan_id || 'free').toLowerCase();
+            if (pid === 'free') return;
+            const expMs = p.plan_expiry ? new Date(p.plan_expiry).getTime() : null;
+            const isActive = !expMs || expMs > nowMs;
+            if (!isActive) return;
+            activeSubscriptions++;
+            if (pid.startsWith('pro')) proActive++;
+            else if (pid.startsWith('codetantra')) codetantraActive++;
+            if (expMs && (expMs - nowMs) <= sevenDaysMs) expiringSoon++;
+        });
+
+        res.json({
+            success: true,
+            users: rows,
+            summary: {
+                totalRevenueRupees: Number(totalRevenueRupees.toFixed(2)),
+                totalPayments: validPayments.length,
+                paidPayments,
+                couponActivations,
+                grantCount,
+                activeSubscriptions,
+                proActive,
+                codetantraActive,
+                expiringSoon
+            }
+        });
     } catch (error) {
         console.error("Admin Subscriptions Error:", error);
         res.status(500).json({ success: false, error: error.message });
     }
 });
 
-app.post('/api/admin/update-subscription', requireAdminOrSuperAdmin, async (req, res) => {
+app.get('/api/admin/payment-details/:paymentId', academicRateLimit, requireAdminOrSuperAdmin, async (req, res) => {
     try {
-        const { targetUid, action, planId, durationDays } = req.body;
-        if (!targetUid || !action) return res.status(400).json({ error: "Missing parameters" });
+        const paymentId = String(req.params.paymentId || '').trim();
+        if (!/^pay_[A-Za-z0-9]{6,40}$/.test(paymentId)) {
+            return res.status(400).json({ success: false, error: 'Invalid Razorpay payment ID format.' });
+        }
+        const details = await fetchRazorpayPaymentDetailsSafe(paymentId);
+        if (!details) {
+            return res.status(404).json({ success: false, error: 'Gateway details unavailable for this payment ID.' });
+        }
+        res.json({ success: true, details });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+async function resolveTargetUidForAdminSub(identifier) {
+    const raw = String(identifier || '').trim();
+    if (!raw) return null;
+    if (!raw.includes('@')) return raw;
+
+    const emailLower = raw.toLowerCase();
+    if (firebaseAdminInitialized) {
+        try {
+            const userRecord = await getAuth().getUserByEmail(emailLower);
+            if (userRecord && userRecord.uid) return userRecord.uid;
+        } catch (_) {}
+    }
+    if (supabase) {
+        try {
+            const { data: uData } = await supabase.from('users').select('id').ilike('email', emailLower).limit(1).maybeSingle();
+            if (uData && uData.id) return uData.id;
+            const { data: pData } = await supabase.from('profiles').select('id').ilike('email', emailLower).limit(1).maybeSingle();
+            if (pData && pData.id) return pData.id;
+        } catch (_) {}
+    }
+    return null;
+}
+
+app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSuperAdmin, async (req, res) => {
+    try {
+        const { targetUid, targetEmail, action, planId, durationDays, expiryIso } = req.body || {};
+        const allowedActions = ['cancel', 'grant', 'extend', 'set_expiry'];
+        if (!allowedActions.includes(action)) {
+            return res.status(400).json({ error: "Invalid subscription action" });
+        }
+
+        const rawTarget = targetUid || targetEmail;
+        if (!rawTarget) return res.status(400).json({ error: "Target user UID or email is required" });
+
+        const resolvedUid = await resolveTargetUidForAdminSub(rawTarget);
+        if (!resolvedUid) {
+            return res.status(404).json({ error: `No registered user found matching "${cleanText(String(rawTarget), 80)}"` });
+        }
+
+        const normalizedPlan = planId ? String(planId).trim().toLowerCase() : '';
+        const allowedPlans = ['pro', 'codetantra'];
+        const nowIso = new Date().toISOString();
+
+        let nextPlanId = 'free';
+        let nextExpiryIso = nowIso;
 
         if (action === 'cancel') {
-            const { error } = await supabase.from('user_plans').update({
+            nextPlanId = 'free';
+            nextExpiryIso = nowIso;
+            const { error } = await supabase.from('user_plans').upsert({
+                firebase_uid: resolvedUid,
                 plan_id: 'free',
-                plan_expiry: new Date().toISOString()
-            }).eq('firebase_uid', targetUid);
+                plan_expiry: nowIso,
+                updated_at: nowIso
+            }, { onConflict: 'firebase_uid' });
             if (error) throw error;
         } else if (action === 'grant') {
-            if (!planId || !durationDays) return res.status(400).json({ error: "planId and durationDays required for grant" });
+            if (!allowedPlans.includes(normalizedPlan)) {
+                return res.status(400).json({ error: "planId must be 'pro' or 'codetantra'" });
+            }
+            const daysNum = parseInt(durationDays, 10);
+            if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 3650) {
+                return res.status(400).json({ error: "durationDays must be between 1 and 3650" });
+            }
             const expiryDate = new Date();
-            expiryDate.setDate(expiryDate.getDate() + parseInt(durationDays));
+            expiryDate.setDate(expiryDate.getDate() + daysNum);
+            nextPlanId = normalizedPlan;
+            nextExpiryIso = expiryDate.toISOString();
 
             const { error } = await supabase.from('user_plans').upsert({
-                firebase_uid: targetUid,
-                plan_id: planId,
-                plan_expiry: expiryDate.toISOString(),
-                updated_at: new Date().toISOString()
+                firebase_uid: resolvedUid,
+                plan_id: nextPlanId,
+                plan_expiry: nextExpiryIso,
+                updated_at: nowIso
+            }, { onConflict: 'firebase_uid' });
+            if (error) throw error;
+        } else if (action === 'extend') {
+            const daysNum = parseInt(durationDays, 10);
+            if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 3650) {
+                return res.status(400).json({ error: "durationDays must be between 1 and 3650" });
+            }
+            const { data: existingPlan } = await supabase
+                .from('user_plans')
+                .select('plan_id, plan_expiry')
+                .eq('firebase_uid', resolvedUid)
+                .maybeSingle();
+
+            const currentPlan = existingPlan && existingPlan.plan_id && existingPlan.plan_id !== 'free'
+                ? existingPlan.plan_id
+                : (allowedPlans.includes(normalizedPlan) ? normalizedPlan : null);
+            if (!currentPlan) {
+                return res.status(400).json({ error: "User has no active paid plan to extend — select a plan ('pro' or 'codetantra')." });
+            }
+            const baseMs = (existingPlan && existingPlan.plan_expiry && new Date(existingPlan.plan_expiry).getTime() > Date.now())
+                ? new Date(existingPlan.plan_expiry).getTime()
+                : Date.now();
+            const extendedDate = new Date(baseMs + daysNum * 24 * 60 * 60 * 1000);
+            nextPlanId = allowedPlans.includes(normalizedPlan) ? normalizedPlan : currentPlan;
+            nextExpiryIso = extendedDate.toISOString();
+
+            const { error } = await supabase.from('user_plans').upsert({
+                firebase_uid: resolvedUid,
+                plan_id: nextPlanId,
+                plan_expiry: nextExpiryIso,
+                updated_at: nowIso
+            }, { onConflict: 'firebase_uid' });
+            if (error) throw error;
+        } else if (action === 'set_expiry') {
+            if (!allowedPlans.includes(normalizedPlan)) {
+                return res.status(400).json({ error: "planId must be 'pro' or 'codetantra'" });
+            }
+            const parsedExp = new Date(expiryIso);
+            if (!expiryIso || isNaN(parsedExp.getTime())) {
+                return res.status(400).json({ error: "Valid expiryIso date is required" });
+            }
+            nextPlanId = normalizedPlan;
+            nextExpiryIso = parsedExp.toISOString();
+            const { error } = await supabase.from('user_plans').upsert({
+                firebase_uid: resolvedUid,
+                plan_id: nextPlanId,
+                plan_expiry: nextExpiryIso,
+                updated_at: nowIso
             }, { onConflict: 'firebase_uid' });
             if (error) throw error;
         }
-        res.json({ success: true, message: `Subscription ${action}ed successfully.` });
+
+        console.log(`[AdminSub] ${req.adminUser?.email || 'admin'} performed ${action} on ${resolvedUid} -> ${nextPlanId} until ${nextExpiryIso}`);
+        res.json({
+            success: true,
+            message: `Subscription ${action === 'set_expiry' ? 'updated' : action + 'ed'} successfully.`,
+            uid: resolvedUid,
+            plan_id: nextPlanId,
+            plan_expiry: nextExpiryIso
+        });
     } catch (error) {
         console.error("Admin Update Sub Error:", error);
         res.status(500).json({ success: false, error: error.message });
@@ -1909,7 +2391,12 @@ async function requireAuthenticatedUser(req, res, next) {
         if (!decoded || !decoded.uid) {
             return res.status(401).json({ error: 'Invalid authentication token.' });
         }
-        req.authUser = { uid: decoded.uid, email: decoded.email || '' };
+        req.authUser = {
+            uid: decoded.uid,
+            email: decoded.email || '',
+            name: decoded.name || '',
+            phone: decoded.phone_number || ''
+        };
         next();
     } catch (err) {
         return res.status(401).json({ error: 'Invalid or expired authorization token.' });

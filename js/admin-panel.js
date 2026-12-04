@@ -20,111 +20,111 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     s.id = 'ap-styles';
     s.textContent = `
         #ap-content, #ap-content * { box-sizing: border-box; }
-        .ap { padding: 2rem; min-height: 80vh; width: 100%; max-width: 100%; overflow-x: hidden; container-type: inline-size; container-name: ap; }
-        .ap-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:2.5rem; }
-        .ap-head h1 { margin:0; font-size:clamp(1.5rem,4vw,2.2rem); font-weight:800;
-            background:linear-gradient(135deg,#a78bfa,#60a5fa,#34d399);
+        .ap { padding: 2rem; min-height: 80vh; width: 100%; max-width: 100%; overflow-x: hidden; container-type: inline-size; container-name: ap; background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.025) 0%, #020203 55%, #000000 100%); color: #f4f4f5; }
+        .ap-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:2.2rem; }
+        .ap-head h1 { margin:0; font-size:clamp(1.5rem,4vw,2.2rem); font-weight:800; letter-spacing:-0.02em;
+            background:linear-gradient(135deg,#ffffff,#d4d4d8,#a1a1aa);
             -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-        .ap-head p { margin:.3rem 0 0; color:rgba(255,255,255,.4); font-size:.9rem; }
-        .ap-badge { display:inline-flex; align-items:center; gap:.4rem;
-            background:linear-gradient(135deg,rgba(167,139,250,.18),rgba(96,165,250,.18));
-            border:1px solid rgba(167,139,250,.4); color:#a78bfa;
-            font-size:.72rem; font-weight:700; padding:.35rem .85rem; border-radius:20px;
-            text-transform:uppercase; letter-spacing:.06em; }
-        .ap-badge .dot { width:7px;height:7px;border-radius:50%;background:#a78bfa;
-            box-shadow:0 0 8px #a78bfa; animation:ap-blink 2s infinite; }
+        .ap-head p { margin:.3rem 0 0; color:#71717a; font-size:.9rem; }
+        .ap-badge { display:inline-flex; align-items:center; gap:.45rem;
+            background:#09090b; border:1px solid rgba(255,255,255,.16); color:#f4f4f5;
+            font-size:.72rem; font-weight:700; padding:.38rem .9rem; border-radius:20px;
+            text-transform:uppercase; letter-spacing:.06em; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+        .ap-badge .dot { width:7px;height:7px;border-radius:50%;background:#10b981;
+            box-shadow:0 0 8px #10b981; animation:ap-blink 2s infinite; }
         @keyframes ap-blink { 0%,100%{opacity:1} 50%{opacity:.3} }
 
-        .ap-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2.5rem; }
-        .ap-stat { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07);
+        .ap-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:2.2rem; }
+        .ap-stat { background:#070709; border:1px solid rgba(255,255,255,.08);
             border-radius:16px; padding:1.4rem 1.5rem; position:relative; overflow:hidden;
-            transition:transform .2s,border-color .2s; }
-        .ap-stat:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.14); }
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 12px 32px rgba(0,0,0,.55);
+            transition:transform .2s,border-color .2s,background .2s; }
+        .ap-stat:hover { transform:translateY(-2px); background:#0b0b0e; border-color:rgba(255,255,255,.16); }
         .ap-stat::after { content:''; position:absolute; top:0;left:0;right:0; height:2px; border-radius:16px 16px 0 0; }
         .ap-stat.c1::after { background:linear-gradient(90deg,#a78bfa,#7c3aed); }
         .ap-stat.c2::after { background:linear-gradient(90deg,#34d399,#059669); }
-        .ap-stat.c3::after { background:linear-gradient(90deg,#60a5fa,#2563eb); }
+        .ap-stat.c3::after { background:linear-gradient(90deg,#e4e4e7,#71717a); }
         .ap-stat.c4::after { background:linear-gradient(90deg,#fb923c,#ea580c); }
         .ap-stat-ico { font-size:1.5rem; margin-bottom:.6rem; }
-        .ap-stat-n { font-size:2rem; font-weight:800; color:#fff; line-height:1; }
-        .ap-stat-lbl { font-size:.78rem; color:rgba(255,255,255,.4); margin-top:.25rem; }
+        .ap-stat-n { font-size:2rem; font-weight:800; color:#fafafa; line-height:1; }
+        .ap-stat-lbl { font-size:.78rem; color:#71717a; margin-top:.25rem; }
 
-        .ap-box { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); border-radius:18px; overflow:hidden; margin-bottom:1.5rem; }
+        .ap-box { background:#060608; border:1px solid rgba(255,255,255,.08); border-radius:18px; overflow:hidden; margin-bottom:1.5rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 18px 46px rgba(0,0,0,.65); }
         .ap-box-head { display:flex; align-items:center; justify-content:space-between;
-            padding:1.3rem 1.75rem; border-bottom:1px solid rgba(255,255,255,.06); }
+            padding:1.25rem 1.65rem; border-bottom:1px solid rgba(255,255,255,.07); background:#08080b; }
         .ap-box-title { display:flex; align-items:center; gap:.7rem; font-size:1rem;
-            font-weight:700; color:#fff; }
+            font-weight:700; color:#fafafa; }
         .ap-live-dot { width:8px;height:8px;border-radius:50%;background:#f59e0b;
             box-shadow:0 0 10px #f59e0b88; animation:ap-blink 2s infinite; }
-        .ap-ref-btn { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
-            color:rgba(255,255,255,.55); font-size:.78rem; padding:.45rem .9rem;
+        .ap-ref-btn { background:#0d0d11; border:1px solid rgba(255,255,255,.12);
+            color:#a1a1aa; font-size:.78rem; font-weight:600; padding:.45rem .9rem;
             border-radius:9px; cursor:pointer; transition:all .2s; }
-        .ap-ref-btn:hover { background:rgba(255,255,255,.12); color:#fff; }
+        .ap-ref-btn:hover { background:#16161c; border-color:rgba(255,255,255,.22); color:#fff; }
 
         .ap-list { padding:1.25rem 1.5rem; display:flex; flex-direction:column; gap:.85rem; }
-        .ap-item { background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.07);
+        .ap-item { background:#09090c; border:1px solid rgba(255,255,255,.07);
             border-radius:13px; padding:1.1rem 1.4rem;
             display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:center;
-            transition:all .25s; max-width:100%; }
+            transition:all .22s; max-width:100%; }
         .ap-item > * { min-width:0; }
-        .ap-item:hover { background:rgba(255,255,255,.05); border-color:rgba(167,139,250,.22); }
+        .ap-item:hover { background:#0e0e13; border-color:rgba(255,255,255,.16); }
         .ap-item.removing { opacity:0; transform:translateX(30px); pointer-events:none; }
 
         .ap-tags { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.55rem; }
         .ap-tag { font-size:.67rem; font-weight:700; padding:.2rem .55rem; border-radius:6px;
             text-transform:uppercase; letter-spacing:.04em; max-width:100%; word-break:break-word; }
-        .ap-tag.subject { background:rgba(167,139,250,.14); color:#a78bfa; border:1px solid rgba(167,139,250,.22); }
-        .ap-tag.college { background:rgba(96,165,250,.12); color:#60a5fa; border:1px solid rgba(96,165,250,.2); }
-        .ap-tag.branch  { background:rgba(52,211,153,.12); color:#34d399; border:1px solid rgba(52,211,153,.2); }
-        .ap-tag.sem     { background:rgba(251,146,60,.12); color:#fb923c; border:1px solid rgba(251,146,60,.2); }
+        .ap-tag.subject { background:rgba(167,139,250,.12); color:#c4b5fd; border:1px solid rgba(167,139,250,.22); }
+        .ap-tag.college { background:rgba(255,255,255,.06); color:#e4e4e7; border:1px solid rgba(255,255,255,.14); }
+        .ap-tag.branch  { background:rgba(52,211,153,.11); color:#34d399; border:1px solid rgba(52,211,153,.2); }
+        .ap-tag.sem     { background:rgba(251,146,60,.11); color:#fb923c; border:1px solid rgba(251,146,60,.2); }
 
-        .ap-title { font-size:.95rem; font-weight:700; color:#fff; white-space:nowrap;
+        .ap-title { font-size:.95rem; font-weight:700; color:#fafafa; white-space:nowrap;
             overflow:hidden; text-overflow:ellipsis; margin-bottom:.25rem; }
-        .ap-meta  { font-size:.75rem; color:rgba(255,255,255,.38); word-break:break-word; }
-        .ap-meta span { color:rgba(255,255,255,.6); }
-        .ap-time  { font-size:.7rem; color:rgba(255,255,255,.28); margin-top:.15rem; }
+        .ap-meta  { font-size:.75rem; color:#71717a; word-break:break-word; }
+        .ap-meta span { color:#a1a1aa; }
+        .ap-time  { font-size:.7rem; color:#52525b; margin-top:.15rem; }
 
         .ap-actions { display:flex; gap:.5rem; flex-wrap:wrap; max-width:100%; min-width:0; }
         .apb { display:inline-flex; align-items:center; gap:.35rem; padding:.5rem 1rem;
             border-radius:9px; font-size:.8rem; font-weight:700; cursor:pointer;
             border:none; transition:all .2s; white-space:nowrap; }
-        .apb-view { background:rgba(255,255,255,.07); color:rgba(255,255,255,.65);
-            border:1px solid rgba(255,255,255,.12); text-decoration:none; }
-        .apb-view:hover { background:rgba(255,255,255,.13); color:#fff; }
+        .apb-view { background:#111115; color:#d4d4d8;
+            border:1px solid rgba(255,255,255,.13); text-decoration:none; }
+        .apb-view:hover { background:#1a1a21; color:#fff; border-color:rgba(255,255,255,.24); }
         .apb-ok { background:linear-gradient(135deg,#10b981,#059669); color:#fff;
-            box-shadow:0 4px 14px rgba(16,185,129,.28); }
-        .apb-ok:hover { box-shadow:0 6px 20px rgba(16,185,129,.45); transform:translateY(-1px); }
+            box-shadow:0 4px 14px rgba(16,185,129,.22); }
+        .apb-ok:hover { box-shadow:0 6px 20px rgba(16,185,129,.38); transform:translateY(-1px); }
         .apb-no { background:rgba(239,68,68,.1); color:#f87171;
-            border:1px solid rgba(239,68,68,.22); }
-        .apb-no:hover { background:rgba(239,68,68,.2); transform:translateY(-1px); }
+            border:1px solid rgba(239,68,68,.24); }
+        .apb-no:hover { background:rgba(239,68,68,.18); transform:translateY(-1px); }
         .apb:disabled { opacity:.45; cursor:not-allowed; transform:none !important; }
 
         .ap-empty { text-align:center; padding:4rem 2rem; }
         .ap-empty-ico { font-size:3rem; margin-bottom:.75rem;
-            filter:drop-shadow(0 0 18px rgba(52,211,153,.4)); }
-        .ap-empty h3 { color:#fff; font-size:1.15rem; font-weight:700; margin:.5rem 0; }
-        .ap-empty p  { color:rgba(255,255,255,.38); font-size:.88rem; }
+            filter:drop-shadow(0 0 18px rgba(52,211,153,.3)); }
+        .ap-empty h3 { color:#fafafa; font-size:1.15rem; font-weight:700; margin:.5rem 0; }
+        .ap-empty p  { color:#71717a; font-size:.88rem; }
 
-        .ap-loader { text-align:center; padding:3.5rem 2rem; color:rgba(255,255,255,.38); }
-        .ap-spin { width:38px;height:38px;border:3px solid rgba(167,139,250,.2);
-            border-top-color:#a78bfa; border-radius:50%;
+        .ap-loader { text-align:center; padding:3.5rem 2rem; color:#71717a; }
+        .ap-spin { width:38px;height:38px;border:3px solid rgba(255,255,255,.12);
+            border-top-color:#e4e4e7; border-radius:50%;
             animation:ap-spin .75s linear infinite; margin:0 auto .9rem; }
         @keyframes ap-spin { to { transform:rotate(360deg); } }
         .ap-err { text-align:center; padding:3rem; color:#f87171; font-size:.9rem; }
 
         /* Top-level page toolbar */
-        .ap-page-toolbar { display:flex; gap:.5rem; margin-bottom:1.5rem; flex-wrap:wrap; 
-            background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
-            border-radius:14px; padding:.5rem; }
+        .ap-page-toolbar { display:flex; gap:.45rem; margin-bottom:1.5rem; flex-wrap:wrap; 
+            background:#060608; border:1px solid rgba(255,255,255,.08);
+            border-radius:14px; padding:.45rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
         .ap-page-tab { flex:1; min-width:130px; display:flex; align-items:center; justify-content:center;
-            gap:.45rem; padding:.65rem 1.1rem; border-radius:10px; font-size:.85rem; font-weight:700;
-            cursor:pointer; border:none; background:transparent; color:rgba(255,255,255,.4);
-            transition:all .22s; }
-        .ap-page-tab:hover { background:rgba(255,255,255,.06); color:rgba(255,255,255,.75); }
-        .ap-page-tab.active { background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(96,165,250,.15));
-            color:#fff; border:1px solid rgba(167,139,250,.35);
-            box-shadow:0 2px 12px rgba(167,139,250,.18); }
-        .ap-page-tab.active span { filter:drop-shadow(0 0 6px rgba(167,139,250,.8)); }
+            gap:.45rem; padding:.65rem 1.05rem; border-radius:10px; font-size:.84rem; font-weight:700;
+            cursor:pointer; border:1px solid transparent; background:transparent; color:#71717a;
+            transition:all .2s; }
+        .ap-page-tab:hover { background:#0d0d11; color:#e4e4e7; }
+        .ap-page-tab.active { background:linear-gradient(180deg,#18181f 0%,#0e0e13 100%);
+            color:#ffffff; border:1px solid rgba(255,255,255,.18);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 18px rgba(0,0,0,.6); }
+        .ap-page-tab.active span { filter:drop-shadow(0 0 6px rgba(255,255,255,.35)); }
         .ap-page { display:none; }
         .ap-page.active { display:block; }
 
@@ -136,85 +136,84 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
 
         /* Co-Admin Manager */
-        .ca-form { display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:.75rem; align-items:end; padding:1.25rem 1.5rem; border-bottom:1px solid rgba(255,255,255,.06); }
-        .ca-form input, .ca-form select { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
-            color:#fff; border-radius:9px; padding:.55rem 1rem; font-size:.85rem; outline:none; }
-        .ca-form input::placeholder { color:rgba(255,255,255,.3); }
-        .ca-form input:focus, .ca-form select:focus { border-color:#a78bfa; }
-        .ca-form select option { background:#1a1a2e; }
+        .ca-form { display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:.75rem; align-items:end; padding:1.25rem 1.5rem; border-bottom:1px solid rgba(255,255,255,.07); background:#07070a; }
+        .ca-form input, .ca-form select { background:#030304; border:1px solid rgba(255,255,255,.12);
+            color:#fafafa; border-radius:9px; padding:.55rem 1rem; font-size:.85rem; outline:none; }
+        .ca-form input::placeholder { color:#52525b; }
+        .ca-form input:focus, .ca-form select:focus { border-color:rgba(255,255,255,.35); }
+        .ca-form select option { background:#09090b; color:#fafafa; }
         .ca-form .apb-ok { height:38px; }
         .ca-row { display:grid; grid-template-columns:1fr 1.2fr auto; gap:.75rem; align-items:center;
-            background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.07); border-radius:11px;
+            background:#09090c; border:1px solid rgba(255,255,255,.07); border-radius:11px;
             padding:.85rem 1.2rem; transition:all .2s; }
-        .ca-row:hover { border-color:rgba(167,139,250,.25); }
-        .ca-email { font-size:.88rem; font-weight:600; color:#fff; }
-        .ca-college { font-size:.78rem; color:#60a5fa; background:rgba(96,165,250,.1); padding:.2rem .6rem; border-radius:6px; }
-        .ca-badge { font-size:.68rem; font-weight:700; background:rgba(167,139,250,.15); color:#a78bfa;
-            border:1px solid rgba(167,139,250,.3); padding:.2rem .55rem; border-radius:5px; text-transform:uppercase; }
-        .ca-notice { background:linear-gradient(135deg,rgba(167,139,250,.06),rgba(96,165,250,.04));
-            border:1px solid rgba(167,139,250,.15); border-radius:12px; padding:1rem 1.5rem;
-            font-size:.82rem; color:rgba(255,255,255,.5); margin-bottom:1.5rem; line-height:1.6; }
+        .ca-row:hover { border-color:rgba(255,255,255,.18); background:#0d0d12; }
+        .ca-email { font-size:.88rem; font-weight:600; color:#fafafa; }
+        .ca-college { font-size:.78rem; color:#d4d4d8; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); padding:.2rem .6rem; border-radius:6px; }
+        .ca-badge { font-size:.68rem; font-weight:700; background:rgba(255,255,255,.07); color:#e4e4e7;
+            border:1px solid rgba(255,255,255,.15); padding:.2rem .55rem; border-radius:5px; text-transform:uppercase; }
+        .ca-notice { background:#08080b; border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:1rem 1.5rem;
+            font-size:.82rem; color:#a1a1aa; margin-bottom:1.5rem; line-height:1.6; }
 
         /* Content Manager */
-        .cm-tabs { display:flex; gap:.5rem; padding:1rem 1.5rem 0; border-bottom:1px solid rgba(255,255,255,.06);
-            overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+        .cm-tabs { display:flex; gap:.5rem; padding:1rem 1.5rem 0; border-bottom:1px solid rgba(255,255,255,.07);
+            overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; scrollbar-width:none; background:#070709; }
         .cm-tabs::-webkit-scrollbar { display:none; }
         .cm-tab { padding:.5rem 1rem; border-radius:8px 8px 0 0; font-size:.8rem; font-weight:700;
-            cursor:pointer; border:none; background:transparent; color:rgba(255,255,255,.4); transition:all .2s;
+            cursor:pointer; border:none; background:transparent; color:#71717a; transition:all .2s;
             border-bottom:2px solid transparent; white-space:nowrap; flex-shrink:0; }
-        .cm-tab.active { color:#a78bfa; border-bottom-color:#a78bfa; background:rgba(167,139,250,.07); }
-        .cm-tab:hover:not(.active) { color:rgba(255,255,255,.7); }
+        .cm-tab.active { color:#ffffff; border-bottom-color:#a78bfa; background:#101015; }
+        .cm-tab:hover:not(.active) { color:#d4d4d8; }
         .cm-panel { padding:1.25rem 1.5rem; display:none; flex-direction:column; gap:.75rem; }
         .cm-panel.active { display:flex; }
         .cm-row { display:grid; grid-template-columns:1fr auto; gap:.75rem; align-items:center;
-            background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.07);
+            background:#09090c; border:1px solid rgba(255,255,255,.07);
             border-radius:11px; padding:.85rem 1.2rem; transition:all .2s; }
-        .cm-row:hover { border-color:rgba(167,139,250,.25); }
-        .cm-name { font-size:.9rem; font-weight:600; color:#fff; }
-        .cm-meta { font-size:.75rem; color:rgba(255,255,255,.4); margin-top:.15rem; }
+        .cm-row:hover { border-color:rgba(255,255,255,.18); background:#0d0d12; }
+        .cm-name { font-size:.9rem; font-weight:600; color:#fafafa; }
+        .cm-meta { font-size:.75rem; color:#71717a; margin-top:.15rem; }
         .cm-actions { display:flex; gap:.4rem; }
         .cm-filter { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:.5rem; }
         .cm-filter select, .cm-filter input:not([type="checkbox"]) { flex:1; min-width:120px;
-            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
-            color:#fff; border-radius:9px; padding:.45rem .8rem; font-size:.82rem; outline:none; }
+            background:#030304; border:1px solid rgba(255,255,255,.12);
+            color:#fafafa; border-radius:9px; padding:.45rem .8rem; font-size:.82rem; outline:none; }
         .cm-filter input[type="checkbox"] { width:16px; height:16px; accent-color:#a78bfa; cursor:pointer; flex:0 0 auto; min-width:0; padding:0; margin:0; }
-        .cm-filter select option { background:#1a1a2e; }
-        .cm-add-form { background:rgba(167,139,250,.04); border:1px solid rgba(167,139,250,.15);
+        .cm-filter select option { background:#09090b; color:#fafafa; }
+        .cm-add-form { background:#08080b; border:1px solid rgba(255,255,255,.09);
             border-radius:12px; padding:1.1rem 1.25rem; display:flex; flex-direction:column; gap:.65rem; }
         .cm-add-form input, .cm-add-form select, .cm-add-form textarea { 
-            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
-            color:#fff; border-radius:9px; padding:.5rem .9rem; font-size:.83rem; outline:none; width:100%; box-sizing:border-box; }
+            background:#030304; border:1px solid rgba(255,255,255,.12);
+            color:#fafafa; border-radius:9px; padding:.5rem .9rem; font-size:.83rem; outline:none; width:100%; box-sizing:border-box; }
         .cm-add-form textarea { min-height:80px; resize:vertical; font-family:inherit; }
-        .cm-add-form input::placeholder, .cm-add-form textarea::placeholder { color:rgba(255,255,255,.3); }
-        .cm-add-form input:focus, .cm-add-form select:focus, .cm-add-form textarea:focus { border-color:#a78bfa; }
-        .cm-add-form select option { background:#1a1a2e; }
+        .cm-add-form input::placeholder, .cm-add-form textarea::placeholder { color:#52525b; }
+        .cm-add-form input:focus, .cm-add-form select:focus, .cm-add-form textarea:focus { border-color:rgba(255,255,255,.35); }
+        .cm-add-form select option { background:#09090b; color:#fafafa; }
         .cm-row-grid { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
-        .cm-syllabus-area { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
-            border-radius:9px; padding:.75rem; color:rgba(255,255,255,.65); font-size:.82rem; line-height:1.6;
+        .cm-syllabus-area { background:#040406; border:1px solid rgba(255,255,255,.08);
+            border-radius:9px; padding:.75rem; color:#d4d4d8; font-size:.82rem; line-height:1.6;
             min-height:60px; white-space:pre-wrap; }
 
 
         /* Real-Time Analytics Styles */
         .ap-real-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
-        .ap-real-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 1.2rem; position: relative; }
-        .ap-real-card-val { font-size: 1.8rem; font-weight: 800; color: #fff; margin-top: 0.4rem; }
-        .ap-real-card-lbl { font-size: 0.75rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.05em; }
+        .ap-real-card { background: #08080b; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.2rem; position: relative; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04); }
+        .ap-real-card-val { font-size: 1.8rem; font-weight: 800; color: #fafafa; margin-top: 0.4rem; }
+        .ap-real-card-lbl { font-size: 0.75rem; color: #71717a; text-transform: uppercase; letter-spacing: 0.05em; }
         .ap-real-flex-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
         @media(max-width: 900px) { .ap-real-flex-sections { grid-template-columns: 1fr; } }
         .ap-progress-item { margin-bottom: 1rem; }
-        .ap-progress-lbl { display: flex; justify-content: space-between; font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-bottom: 0.35rem; }
-        .ap-progress-lbl span:nth-child(2) { color: #a78bfa; font-weight: bold; }
-        .ap-progress-track { background: rgba(255,255,255,0.05); height: 8px; border-radius: 4px; overflow: hidden; }
+        .ap-progress-lbl { display: flex; justify-content: space-between; font-size: 0.8rem; color: #d4d4d8; margin-bottom: 0.35rem; }
+        .ap-progress-lbl span:nth-child(2) { color: #c4b5fd; font-weight: bold; }
+        .ap-progress-track { background: #030304; border: 1px solid rgba(255,255,255,0.06); height: 8px; border-radius: 4px; overflow: hidden; }
         .ap-progress-fill { background: linear-gradient(90deg, #7c3aed, #a78bfa); height: 100%; border-radius: 4px; width: 0%; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
         .ap-progress-fill.c2 { background: linear-gradient(90deg, #059669, #34d399); }
-        .ap-progress-fill.c3 { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+        .ap-progress-fill.c3 { background: linear-gradient(90deg, #52525b, #e4e4e7); }
         .ap-progress-fill.c4 { background: linear-gradient(90deg, #ea580c, #fb923c); }
-        .ap-table-wrap { overflow-x: auto; background: rgba(0, 0, 0, 0.15); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 1.5rem; }
+        .ap-table-wrap { overflow-x: auto; background: #040406; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; margin-bottom: 1.5rem; }
         .ap-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
-        .ap-table th { padding: 0.9rem 1.2rem; background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.5); font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.08); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; }
-        .ap-table td { padding: 0.9rem 1.2rem; color: rgba(255,255,255,0.85); border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .ap-table th { padding: 0.9rem 1.2rem; background: #08080b; color: #71717a; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.08); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; }
+        .ap-table td { padding: 0.9rem 1.2rem; color: #e4e4e7; border-bottom: 1px solid rgba(255,255,255,0.05); }
         .ap-table tr:last-child td { border-bottom: none; }
-        .ap-table tr:hover td { background: rgba(255,255,255,0.015); }
+        .ap-table tr:hover td { background: #0b0b0f; }
 
         @container ap (max-width: 860px) {
             .ap-page-toolbar {
@@ -315,6 +314,126 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
             .cm-add-form { padding: .85rem !important; }
             .ap-real-grid { grid-template-columns: 1fr 1fr; gap: .75rem; }
             .ap-table th, .ap-table td { padding: .65rem .75rem; font-size: .78rem; }
+        }
+
+        /* Admin Subscriptions & Billing Console (Obsidian Black) */
+        .ap-sub-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; margin: 1rem 1.25rem .25rem; }
+        .ap-sub-kpi { background: #08080b; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .25rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+        .ap-sub-kpi-lbl { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #71717a; }
+        .ap-sub-kpi-val { font-size: 1.35rem; font-weight: 800; color: #fafafa; line-height: 1.2; }
+        .ap-sub-kpi-sub { font-size: .72rem; color: #71717a; }
+        .ap-sub-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+        .ap-sub-ctrl-input, .ap-sub-ctrl-sel { padding: .42rem .65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.13); background: #030304; color: #fafafa; font-size: .8rem; outline: none; }
+        .ap-sub-ctrl-sel option { background: #09090b; color: #fafafa; }
+        .ap-sub-ctrl-input:focus, .ap-sub-ctrl-sel:focus { border-color: rgba(255,255,255,.35); }
+        .ap-sub-btn-pri { padding: .44rem .82rem; border-radius: 8px; border: 1px solid rgba(167,139,250,.4); background: linear-gradient(135deg,#6d28d9,#4c1d95); color: #fff; font-size: .78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
+        .ap-sub-btn-pri:hover { filter: brightness(1.1); }
+        .ap-sub-btn-sec { padding: .42rem .72rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.13); background: #0d0d11; color: #e4e4e7; font-size: .78rem; font-weight: 600; cursor: pointer; }
+        .ap-sub-btn-sec:hover { background: #16161c; color: #fff; }
+        .ap-sub-act-row { display: inline-flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; align-items: center; }
+        .ap-sub-act { padding: .3rem .58rem; border-radius: 6px; font-size: .72rem; font-weight: 600; border: 1px solid rgba(255,255,255,.1); cursor: pointer; background: #111115; color: #e4e4e7; white-space: nowrap; }
+        .ap-sub-act:hover { background: #1a1a21; border-color: rgba(255,255,255,.22); }
+        .ap-sub-act.ok { background: rgba(16,185,129,.12); color: #34d399; border-color: rgba(16,185,129,.28); }
+        .ap-sub-act.pri { background: rgba(167,139,250,.12); color: #c4b5fd; border-color: rgba(167,139,250,.28); }
+        .ap-sub-act.warn { background: rgba(245,158,11,.12); color: #fbbf24; border-color: rgba(245,158,11,.28); }
+        .ap-sub-act.no { background: rgba(239,68,68,.12); color: #f87171; border-color: rgba(239,68,68,.28); }
+        .ap-sub-copy { border: 1px solid rgba(255,255,255,.08); background: #111115; color: #a1a1aa; border-radius: 4px; padding: 1px 5px; font-size: .66rem; cursor: pointer; margin-left: 4px; }
+        .ap-sub-copy:hover { background: #1d1d24; color: #fff; }
+        .ap-sub-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.86); backdrop-filter: blur(10px); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 1rem; }
+        .ap-sub-modal-bg.open { display: flex; }
+        .ap-sub-modal { width: 100%; max-width: 520px; background: #070709; border: 1px solid rgba(255,255,255,.15); border-radius: 16px; color: #f4f4f5; box-shadow: 0 28px 72px rgba(0,0,0,.85); overflow: hidden; max-height: 90vh; overflow-y: auto; }
+        .ap-sub-modal-hd { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,.08); background: #0b0b0e; }
+        .ap-sub-modal-hd h4 { margin: 0; font-size: 1rem; font-weight: 700; color: #fff; }
+        .ap-sub-modal-close { background: #141418; border: 1px solid rgba(255,255,255,.14); color: #d4d4d8; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+        .ap-sub-modal-bd { padding: 1.15rem 1.25rem; display: flex; flex-direction: column; gap: .85rem; }
+        .ap-sub-field label { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #71717a; margin-bottom: .32rem; }
+        .ap-sub-field input, .ap-sub-field select { width: 100%; box-sizing: border-box; padding: .55rem .75rem; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); background: #020203; color: #fafafa; font-size: .84rem; outline: none; }
+        .ap-sub-field select option { background: #09090b; color: #fafafa; }
+        .ap-sub-presets { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+        .ap-sub-preset { padding: .28rem .58rem; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); background: #111115; color: #e4e4e7; font-size: .72rem; font-weight: 600; cursor: pointer; }
+        .ap-sub-preset:hover { background: #1a1a22; border-color: rgba(167,139,250,.4); }
+        .ap-sub-kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+        .ap-sub-kv { background: #040406; border: 1px solid rgba(255,255,255,.08); border-radius: 9px; padding: .6rem .75rem; }
+        .ap-sub-kv span { display: block; font-size: .67rem; text-transform: uppercase; color: #71717a; margin-bottom: 2px; }
+        .ap-sub-kv strong { font-size: .8rem; color: #f4f4f5; word-break: break-all; }
+        .ap-sub-details-row { display: none; background: #030304; }
+        .ap-sub-details-row.open { display: table-row; }
+        .ap-sub-exp-box { padding: 1rem 1.15rem; border-bottom: 1px solid rgba(255,255,255,.1); border-left: 3px solid #a78bfa; display: flex; flex-direction: column; gap: .85rem; }
+        .ap-sub-profile-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+        .ap-sub-tx-wrap { overflow-x: auto; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: #050507; }
+        .ap-sub-tx-table { width: 100%; border-collapse: collapse; font-size: .76rem; }
+        .ap-sub-tx-table th { padding: .55rem .75rem; text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: #71717a; border-bottom: 1px solid rgba(255,255,255,.08); background: #09090c; }
+        .ap-sub-tx-table td { padding: .6rem .75rem; border-bottom: 1px solid rgba(255,255,255,.05); color: #e4e4e7; vertical-align: middle; }
+        .ap-sub-tx-table tr:last-child td { border-bottom: none; }
+        .ap-sub-chevron { display: inline-block; transition: transform .18s ease; margin-right: 3px; }
+        .ap-sub-chevron.open { transform: rotate(180deg); }
+        @media(max-width: 820px) {
+          .ap-sub-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: .85rem .85rem .15rem; }
+          .ap-sub-kv-grid, .ap-sub-profile-grid { grid-template-columns: 1fr 1fr; }
+          .ap-sub-controls { width: 100%; gap: .45rem; }
+          .ap-sub-ctrl-input { flex: 1 1 100% !important; min-width: 0 !important; width: 100%; }
+          .ap-sub-ctrl-sel { flex: 1 1 140px; min-width: 0; }
+          .ap-sub-btn-pri, .ap-sub-btn-sec { flex: 1 1 auto; justify-content: center; min-height: 36px; }
+          .ap-sub-table-wrap { border: none !important; background: transparent !important; overflow: visible !important; }
+          .ap-sub-table, .ap-sub-table tbody { display: block; width: 100%; }
+          .ap-sub-table thead { display: none; }
+          .ap-sub-main-row {
+            display: flex !important;
+            flex-direction: column;
+            gap: .55rem;
+            padding: .9rem;
+            margin-bottom: .7rem;
+            border: 1px solid rgba(255,255,255,.09) !important;
+            border-radius: 12px;
+            background: #07070a !important;
+          }
+          .ap-sub-main-row.has-open-details {
+            margin-bottom: 0;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            border-bottom-color: rgba(167,139,250,.28) !important;
+          }
+          .ap-sub-main-row td {
+            display: block !important;
+            width: 100% !important;
+            padding: 0 !important;
+            text-align: left !important;
+            white-space: normal !important;
+          }
+          .ap-sub-main-row td[data-label]::before {
+            content: attr(data-label);
+            display: block;
+            font-size: .64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #71717a;
+            margin-bottom: .18rem;
+          }
+          .ap-sub-act-row { width: 100%; justify-content: flex-start; padding-top: .35rem; border-top: 1px solid rgba(255,255,255,.06); }
+          .ap-sub-act { padding: .38rem .68rem; font-size: .74rem; }
+          .ap-sub-details-row.open {
+            display: block !important;
+            width: 100%;
+            margin-bottom: .75rem;
+            border: 1px solid rgba(167,139,250,.25);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+          }
+          .ap-sub-details-row td { display: block !important; width: 100% !important; }
+          .ap-sub-exp-box { padding: .85rem; }
+          .ap-sub-tx-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        }
+        @media(max-width: 560px) {
+          .ap-sub-kv-grid, .ap-sub-profile-grid { grid-template-columns: 1fr; }
+          .ap-sub-modal-bg { padding: .55rem; align-items: flex-end; }
+          .ap-sub-modal { border-radius: 18px; max-height: 92dvh; -webkit-overflow-scrolling: touch; }
+          .ap-sub-modal-bd { padding: 1rem; }
+          .ap-sub-modal-bd > div:last-child button { flex: 1 1 120px; min-height: 40px; justify-content: center; }
+        }
+        @media(max-width: 390px) {
+          .ap-sub-kpis { grid-template-columns: 1fr; }
         }
         `;
     document.head.appendChild(s);
@@ -862,9 +981,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                     <input type="text" id="tl-offer-title" placeholder="Offer Title (e.g. Exam Season Flash Sale)" maxlength="50" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;" />
                     <input type="number" id="tl-offer-discount" placeholder="Discount % (1-90)" min="1" max="90" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;" />
                     <select id="tl-offer-target" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;">
-                      <option value="all" style="background:#1a1a2e;">All Paid Plans</option>
-                      <option value="pro" style="background:#1a1a2e;">Premium Scholar Only</option>
-                      <option value="codetantra" style="background:#1a1a2e;">CodeTantra Hub Only</option>
+                      <option value="all" style="background:#09090b;">All Paid Plans</option>
+                      <option value="pro" style="background:#09090b;">Premium Scholar Only</option>
+                      <option value="codetantra" style="background:#09090b;">CodeTantra Hub Only</option>
                     </select>
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;align-items:end;">
@@ -932,23 +1051,175 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                   <div class="ap-loader"><div class="ap-spin"></div><p>Loading coupons…</p></div>
                 </div>
               </div>
+
+              <!-- Extend / Edit Coupon Limit Modal -->
+              <div class="ap-sub-modal-bg" id="ap-coupon-edit-modal" onclick="if(event.target===this) window._apCloseCouponEdit()">
+                <div class="ap-sub-modal" role="dialog" aria-modal="true">
+                  <div class="ap-sub-modal-hd">
+                    <h4 id="ap-cpn-e-title">Extend Coupon Limit</h4>
+                    <button type="button" class="ap-sub-modal-close" onclick="window._apCloseCouponEdit()">✕</button>
+                  </div>
+                  <div class="ap-sub-modal-bd">
+                    <input type="hidden" id="ap-cpn-e-code" />
+                    <div class="ap-sub-kv-grid">
+                      <div class="ap-sub-kv"><span>Coupon Code</span><strong id="ap-cpn-e-code-lbl" style="font-family:monospace;color:#34d399;">—</strong></div>
+                      <div class="ap-sub-kv"><span>Current Redemptions</span><strong id="ap-cpn-e-uses-lbl">0</strong></div>
+                    </div>
+
+                    <div class="ap-sub-kv-grid">
+                      <div class="ap-sub-field">
+                        <label for="ap-cpn-e-discount">Discount (%)</label>
+                        <input type="number" id="ap-cpn-e-discount" min="1" max="100" />
+                      </div>
+                      <div class="ap-sub-field">
+                        <label for="ap-cpn-e-label">Seasonal Tag (Optional)</label>
+                        <input type="text" id="ap-cpn-e-label" maxlength="28" placeholder="e.g. Exam Offer" />
+                      </div>
+                    </div>
+
+                    <div class="ap-sub-field">
+                      <label for="ap-cpn-e-maxuses">Max Uses Limit (Leave blank for Unlimited)</label>
+                      <input type="number" id="ap-cpn-e-maxuses" min="1" placeholder="Unlimited" />
+                      <div class="ap-sub-presets">
+                        <button type="button" class="ap-sub-preset" onclick="window._apBumpCouponUses(1)">+1 Use</button>
+                        <button type="button" class="ap-sub-preset" onclick="window._apBumpCouponUses(5)">+5 Uses</button>
+                        <button type="button" class="ap-sub-preset" onclick="window._apBumpCouponUses(10)">+10 Uses</button>
+                        <button type="button" class="ap-sub-preset" onclick="window._apBumpCouponUses(25)">+25 Uses</button>
+                        <button type="button" class="ap-sub-preset" onclick="window._apSetCouponUnlimited()">∞ Unlimited</button>
+                      </div>
+                      <label style="display:inline-flex;align-items:center;gap:0.45rem;margin-top:0.55rem;text-transform:none;letter-spacing:0;font-weight:600;color:#e4e4e7;cursor:pointer;">
+                        <input type="checkbox" id="ap-cpn-e-resetuses" style="width:15px;height:15px;accent-color:#10b981;" />
+                        Reset used count back to 0
+                      </label>
+                    </div>
+
+                    <div class="ap-sub-field">
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.35rem;">
+                        <label for="ap-cpn-e-expiry" style="margin:0;">Expiry Date &amp; Time Limit</label>
+                        <label style="display:inline-flex;align-items:center;gap:0.4rem;margin:0;text-transform:none;letter-spacing:0;font-weight:600;color:#ebd5a7;cursor:pointer;">
+                          <input type="checkbox" id="ap-cpn-e-noexp" style="width:14px;height:14px;accent-color:#ebd5a7;" onchange="var el=document.getElementById('ap-cpn-e-expiry'); el.disabled=this.checked; if(this.checked) el.value='';" />
+                          Non-Expirable
+                        </label>
+                      </div>
+                      <input type="datetime-local" id="ap-cpn-e-expiry" />
+                      <div class="ap-sub-presets">
+                        <button type="button" class="ap-sub-preset" onclick="window._apBumpCouponDays(1)">+1 Day</button>
+                        <button type="button" class="ap-sub-preset" onclick="window._apBumpCouponDays(7)">+7 Days</button>
+                        <button type="button" class="ap-sub-preset" onclick="window._apBumpCouponDays(30)">+30 Days</button>
+                      </div>
+                    </div>
+
+                    <div id="ap-cpn-e-fb" style="font-size:0.78rem;min-height:1rem;"></div>
+                    <div style="display:flex;justify-content:flex-end;gap:0.55rem;">
+                      <button type="button" class="ap-sub-btn-sec" onclick="window._apCloseCouponEdit()">Cancel</button>
+                      <button type="button" class="ap-sub-btn-pri" id="ap-cpn-e-save" onclick="window._apSaveCouponLimit()">Save Extended Limit</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             
             <!-- ── PAGE: SUBSCRIPTIONS & PAYMENTS (superadmin only) ── -->
             <div class="ap-page" id="appage-subscriptions">
               <div class="ap-box">
-                <div class="ap-box-head">
+                <div class="ap-box-head" style="flex-wrap:wrap;gap:0.85rem;">
                   <div class="ap-box-title">
                     <span style="width:8px;height:8px;border-radius:50%;background:#8b5cf6;box-shadow:0 0 10px #8b5cf688;display:inline-block"></span>
-                    User Subscriptions & Payments
+                    Subscriptions &amp; Billing Control
                   </div>
-                  <div class="ap-filter-group">
-                    <input type="text" id="ap-sub-search" placeholder="Search by Name, Email or UID..." style="padding:0.35rem 0.5rem;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;font-size:0.85rem;min-width:240px;" onkeyup="window._apSearchSubs(this.value)" />
-                    <button class="ap-ref-btn" onclick="window._apLoadSubscriptions()">↻ Refresh</button>
+                  <div class="ap-sub-controls">
+                    <input type="text" id="ap-sub-search" class="ap-sub-ctrl-input" placeholder="Search Name, Email, UID, Phone, Pay ID…" style="min-width:220px;" oninput="window._apFilterSubs()" />
+                    <select id="ap-sub-filter" class="ap-sub-ctrl-sel" onchange="window._apFilterSubs()">
+                      <option value="all">All Valid Users</option>
+                      <option value="paid">Paid Only (₹ &gt; 0)</option>
+                      <option value="active">Active Only</option>
+                      <option value="expiring">Expiring ≤ 7 Days</option>
+                      <option value="inactive">Inactive / Expired</option>
+                      <option value="coupon">100% Coupons</option>
+                      <option value="grant">Active Grants</option>
+                      <option value="pro">Pro Plan Tier</option>
+                      <option value="codetantra">CodeTantra Tier</option>
+                    </select>
+                    <button type="button" class="ap-sub-btn-pri" onclick="window._apOpenSubModal()">+ Grant / Manage</button>
+                    <button type="button" class="ap-sub-btn-sec" onclick="window._apExportSubsCsv()">⬇ Export CSV</button>
+                    <button type="button" class="ap-ref-btn" onclick="window._apLoadSubscriptions(true)">↻ Refresh</button>
                   </div>
                 </div>
+
+                <div class="ap-sub-kpis" id="ap-subs-kpis">
+                  <div class="ap-sub-kpi"><span class="ap-sub-kpi-lbl">Revenue</span><span class="ap-sub-kpi-val">—</span><span class="ap-sub-kpi-sub">Loading…</span></div>
+                  <div class="ap-sub-kpi"><span class="ap-sub-kpi-lbl">Active Members</span><span class="ap-sub-kpi-val">—</span><span class="ap-sub-kpi-sub">Loading…</span></div>
+                  <div class="ap-sub-kpi"><span class="ap-sub-kpi-lbl">Expiring ≤ 7d</span><span class="ap-sub-kpi-val">—</span><span class="ap-sub-kpi-sub">Loading…</span></div>
+                  <div class="ap-sub-kpi"><span class="ap-sub-kpi-lbl">Coupons &amp; Grants</span><span class="ap-sub-kpi-val">—</span><span class="ap-sub-kpi-sub">Loading…</span></div>
+                </div>
+
                 <div class="ap-list" id="ap-subs-list">
                   <div class="ap-loader"><div class="ap-spin"></div><p>Loading subscriptions…</p></div>
+                </div>
+              </div>
+
+              <!-- Admin Manage / Grant Modal -->
+              <div class="ap-sub-modal-bg" id="ap-sub-manage-modal" onclick="if(event.target===this) window._apCloseSubModal()">
+                <div class="ap-sub-modal" role="dialog" aria-modal="true">
+                  <div class="ap-sub-modal-hd">
+                    <h4 id="ap-sub-modal-title">Manage User Subscription</h4>
+                    <button type="button" class="ap-sub-modal-close" onclick="window._apCloseSubModal()">✕</button>
+                  </div>
+                  <div class="ap-sub-modal-bd">
+                    <div class="ap-sub-field">
+                      <label for="ap-sub-m-target">User Email or Firebase UID</label>
+                      <input type="text" id="ap-sub-m-target" placeholder="e.g. student@gmail.com or Firebase UID" />
+                    </div>
+                    <div class="ap-sub-kv-grid">
+                      <div class="ap-sub-field">
+                        <label for="ap-sub-m-action">Action</label>
+                        <select id="ap-sub-m-action" onchange="window._apOnSubModalActionChange()">
+                          <option value="grant">Grant New / Switch Plan</option>
+                          <option value="extend">Extend Current Validity (+Days)</option>
+                          <option value="set_expiry">Set Exact Expiry Date</option>
+                          <option value="cancel">Cancel / Revoke to Free</option>
+                        </select>
+                      </div>
+                      <div class="ap-sub-field" id="ap-sub-m-plan-wrap">
+                        <label for="ap-sub-m-plan">Membership Plan</label>
+                        <select id="ap-sub-m-plan">
+                          <option value="pro">Premium Scholar (pro)</option>
+                          <option value="codetantra">CodeTantra Hub (codetantra)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="ap-sub-field" id="ap-sub-m-days-wrap">
+                      <label for="ap-sub-m-days">Duration (Days)</label>
+                      <input type="number" id="ap-sub-m-days" min="1" max="3650" value="30" />
+                      <div class="ap-sub-presets">
+                        <button type="button" class="ap-sub-preset" onclick="document.getElementById('ap-sub-m-days').value=7">+7d</button>
+                        <button type="button" class="ap-sub-preset" onclick="document.getElementById('ap-sub-m-days').value=30">30d (1mo)</button>
+                        <button type="button" class="ap-sub-preset" onclick="document.getElementById('ap-sub-m-days').value=90">90d (3mo)</button>
+                        <button type="button" class="ap-sub-preset" onclick="document.getElementById('ap-sub-m-days').value=180">180d (6mo)</button>
+                        <button type="button" class="ap-sub-preset" onclick="document.getElementById('ap-sub-m-days').value=365">365d (1yr)</button>
+                      </div>
+                    </div>
+                    <div class="ap-sub-field" id="ap-sub-m-date-wrap" style="display:none;">
+                      <label for="ap-sub-m-date">Exact Expiry Date &amp; Time</label>
+                      <input type="datetime-local" id="ap-sub-m-date" />
+                    </div>
+                    <div id="ap-sub-m-fb" style="font-size:0.78rem;min-height:1.1rem;"></div>
+                    <div style="display:flex;justify-content:flex-end;gap:0.55rem;padding-top:0.25rem;">
+                      <button type="button" class="ap-sub-btn-sec" onclick="window._apCloseSubModal()">Cancel</button>
+                      <button type="button" class="ap-sub-btn-pri" id="ap-sub-m-submit" onclick="window._apSubmitSubModal()">Apply Changes</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Admin Receipt & Gateway Proof Modal -->
+              <div class="ap-sub-modal-bg" id="ap-sub-receipt-modal" onclick="if(event.target===this) window._apCloseReceiptModal()">
+                <div class="ap-sub-modal" style="max-width:600px;" role="dialog" aria-modal="true">
+                  <div class="ap-sub-modal-hd">
+                    <h4 id="ap-sub-r-title">Transaction &amp; Invoice Proof</h4>
+                    <button type="button" class="ap-sub-modal-close" onclick="window._apCloseReceiptModal()">✕</button>
+                  </div>
+                  <div class="ap-sub-modal-bd" id="ap-sub-r-body"></div>
                 </div>
               </div>
             </div>` : ''}
@@ -1120,7 +1391,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                   </div>
                   <button class="ap-ref-btn" onclick="window._apLoadRealAnalytics()" id="ap-real-refresh-btn">↻ Refresh Metrics</button>
                 </div>
-                <div id="ap-real-analytics-container" style="padding: 2rem; background: rgba(255,255,255,0.01);">
+                <div id="ap-real-analytics-container" style="padding: 2rem; background: #040406;">
                   <div class="ap-loader"><div class="ap-spin"></div><p>Fetching database metrics...</p></div>
                 </div>
               </div>
@@ -1143,6 +1414,10 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         }
         if (typeof window._apLoadRealAnalytics === 'function') {
           window._apLoadRealAnalytics();
+        }
+      } else if (name === 'subscriptions') {
+        if (typeof window._apLoadSubscriptions === 'function') {
+          window._apLoadSubscriptions();
         }
       }
     };
@@ -1171,7 +1446,8 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         loadAcademic(sb),
         loadNeuroSprint(sb),
         window._ttLoadExams(),
-        superAdmin ? window._apLoadPricing() : Promise.resolve()
+        superAdmin ? window._apLoadPricing() : Promise.resolve(),
+        superAdmin ? window._apLoadSubscriptions().catch(() => {}) : Promise.resolve()
       ]);
       if (!superAdmin && assignedBranch && window._ttUpdateSubjects) {
         setTimeout(() => window._ttUpdateSubjects(), 100);
@@ -2647,7 +2923,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     const superAdmin = window._apIsSuperAdmin;
 
     modal.innerHTML = `
-            <div class="glass-card ap-modal-card" style="background: #1a1a2e; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; position: relative;" onclick="event.stopPropagation()">
+            <div class="glass-card ap-modal-card" style="background: #070709; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; position: relative;" onclick="event.stopPropagation()">
                 <button onclick="document.getElementById('cm-edit-subject-modal').remove()" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">&times;</button>
                 
                 <h3 class="font-heading" style="margin-bottom: 1.5rem; color: #a78bfa;">✏️ Edit Subject</h3>
@@ -3315,6 +3591,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                         <div class="ap-meta">${Number(discount)}% Discount${usesStr}${expStr}</div>
                     </div>
                     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                        <button class="apb" style="padding:.35rem .7rem;font-size:.75rem;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.32);color:#34d399;" data-code="${safeCode}" onclick="window._apOpenCouponEdit(this.dataset.code)">📈 Extend Limit</button>
                         ${hasExpiry ? `<button class="apb" style="padding:.35rem .7rem;font-size:.75rem;background:rgba(214,184,124,0.14);border:1px solid rgba(214,184,124,0.32);color:#ebd5a7;" data-code="${safeCode}" onclick="window._apMakeCouponNonExpirable(this.dataset.code)">∞ Make Non-Expirable</button>` : ''}
                         <button class="apb" style="padding:.35rem .7rem;font-size:.75rem;background:rgba(147,197,253,0.12);border:1px solid rgba(147,197,253,0.28);color:#bfdbfe;" data-code="${safeCode}" onclick="window._apToggleSeasonalCoupon(this.dataset.code)">${isSeasonal ? 'Hide Offer' : 'Show Seasonal'}</button>
                         <button class="apb apb-no" style="padding:.35rem .7rem;font-size:.75rem" data-code="${safeCode}" onclick="window._apRemoveCoupon(this.dataset.code)">🗑 Remove</button>
@@ -3520,100 +3797,441 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
   };
 
-  let allSubs = [];
-  window._apLoadSubscriptions = async function () {
-    const list = document.getElementById('ap-subs-list');
-    if (!list) return;
-    list.innerHTML = `<div class="ap-loader"><div class="ap-spin"></div><p>Loading subscriptions…</p></div>`;
-    try {
-      const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3000' : window.location.origin) : 'https://skil-matrix-server.onrender.com';
-      const headers = await _getAdminAuthHeaders(false);
-      const res = await fetch(`${apiUrl}/api/admin/subscriptions`, { headers });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error);
-      allSubs = data.users;
-      window._apRenderSubs(allSubs);
-    } catch (e) {
-      list.innerHTML = `<div class="ap-err">⚠️ ${e.message}</div>`;
+  function _toLocalDatetimeInput(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  window._apOpenCouponEdit = function (code) {
+    const modal = document.getElementById('ap-coupon-edit-modal');
+    if (!modal || !localPricingConfig.coupons || localPricingConfig.coupons[code] === undefined) return;
+    const raw = localPricingConfig.coupons[code];
+    const isObj = typeof raw === 'object' && raw !== null;
+    const discount = isObj ? Number(raw.discount || 0) : Number(raw || 0);
+    const uses = isObj ? Number(raw.uses || 0) : 0;
+    const maxUses = (isObj && raw.maxUses) ? Number(raw.maxUses) : '';
+    const label = (isObj && raw.label) ? String(raw.label) : '';
+    const expiresAt = (isObj && raw.expiresAt) ? raw.expiresAt : null;
+
+    document.getElementById('ap-cpn-e-code').value = code;
+    document.getElementById('ap-cpn-e-title').textContent = `Extend Limit · ${code}`;
+    document.getElementById('ap-cpn-e-code-lbl').textContent = code;
+    document.getElementById('ap-cpn-e-uses-lbl').textContent = maxUses ? `${uses} / ${maxUses}` : `${uses} / Unlimited`;
+    document.getElementById('ap-cpn-e-discount').value = discount;
+    document.getElementById('ap-cpn-e-label').value = label;
+    document.getElementById('ap-cpn-e-maxuses').value = maxUses;
+    document.getElementById('ap-cpn-e-resetuses').checked = false;
+
+    const noExp = !expiresAt;
+    const noExpChk = document.getElementById('ap-cpn-e-noexp');
+    const expInp = document.getElementById('ap-cpn-e-expiry');
+    noExpChk.checked = noExp;
+    expInp.disabled = noExp;
+    expInp.value = noExp ? '' : _toLocalDatetimeInput(expiresAt);
+
+    const fb = document.getElementById('ap-cpn-e-fb');
+    if (fb) fb.textContent = '';
+    modal.classList.add('open');
+  };
+
+  window._apCloseCouponEdit = function () {
+    document.getElementById('ap-coupon-edit-modal')?.classList.remove('open');
+  };
+
+  window._apBumpCouponUses = function (delta) {
+    const inp = document.getElementById('ap-cpn-e-maxuses');
+    const code = document.getElementById('ap-cpn-e-code')?.value;
+    const curObj = (code && localPricingConfig.coupons) ? localPricingConfig.coupons[code] : null;
+    const usedNow = (curObj && typeof curObj === 'object') ? Number(curObj.uses || 0) : 0;
+    const currentMax = parseInt(inp?.value || '', 10);
+    const base = (!isNaN(currentMax) && currentMax > 0) ? Math.max(currentMax, usedNow) : usedNow;
+    if (inp) inp.value = base + Number(delta || 1);
+  };
+
+  window._apSetCouponUnlimited = function () {
+    const inp = document.getElementById('ap-cpn-e-maxuses');
+    if (inp) inp.value = '';
+  };
+
+  window._apBumpCouponDays = function (days) {
+    const noExpChk = document.getElementById('ap-cpn-e-noexp');
+    const expInp = document.getElementById('ap-cpn-e-expiry');
+    if (!expInp) return;
+    if (noExpChk) noExpChk.checked = false;
+    expInp.disabled = false;
+    const curMs = expInp.value ? new Date(expInp.value).getTime() : 0;
+    const baseMs = Math.max(Date.now(), isNaN(curMs) ? 0 : curMs);
+    const nextDate = new Date(baseMs + Number(days || 1) * 24 * 60 * 60 * 1000);
+    expInp.value = _toLocalDatetimeInput(nextDate.toISOString());
+  };
+
+  window._apSaveCouponLimit = async function () {
+    const code = document.getElementById('ap-cpn-e-code')?.value;
+    if (!code || !localPricingConfig.coupons || localPricingConfig.coupons[code] === undefined) return;
+    const discount = parseFloat(document.getElementById('ap-cpn-e-discount')?.value);
+    const label = (document.getElementById('ap-cpn-e-label')?.value || '').trim();
+    const maxUsesRaw = (document.getElementById('ap-cpn-e-maxuses')?.value || '').trim();
+    const maxUses = maxUsesRaw ? parseInt(maxUsesRaw, 10) : null;
+    const resetUses = !!document.getElementById('ap-cpn-e-resetuses')?.checked;
+    const noExp = !!document.getElementById('ap-cpn-e-noexp')?.checked;
+    const expVal = (!noExp ? document.getElementById('ap-cpn-e-expiry')?.value : '') || '';
+    const fb = document.getElementById('ap-cpn-e-fb');
+    const btn = document.getElementById('ap-cpn-e-save');
+
+    const showErr = (m) => { if (fb) { fb.style.color = '#f87171'; fb.textContent = m; } };
+    if (isNaN(discount) || discount <= 0 || discount > 100) return showErr('Discount must be between 1% and 100%.');
+    if (maxUses !== null && (isNaN(maxUses) || maxUses < 1)) return showErr('Max Uses must be at least 1, or leave blank for Unlimited.');
+    if (!noExp && !expVal) return showErr('Pick an expiry date/time or check Non-Expirable.');
+
+    const existing = localPricingConfig.coupons[code];
+    const isObj = typeof existing === 'object' && existing !== null;
+    const prevUses = isObj ? Number(existing.uses || 0) : 0;
+    const prevSeasonal = isObj ? !!existing.isSeasonal : false;
+
+    const updatedObj = {
+      discount,
+      uses: resetUses ? 0 : prevUses,
+      isSeasonal: prevSeasonal,
+      expiresAt: noExp ? null : new Date(expVal).toISOString()
+    };
+    if (maxUses !== null) updatedObj.maxUses = maxUses;
+    if (label) updatedObj.label = label;
+
+    localPricingConfig.coupons[code] = updatedObj;
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+    const ok = await window._apSavePricing();
+    if (btn) { btn.disabled = false; btn.textContent = 'Save Extended Limit'; }
+
+    if (ok) {
+      window._apCloseCouponEdit();
+      renderPricingConfig();
+    } else {
+      showErr('Failed to save coupon limit.');
     }
   };
 
-  window._apSearchSubs = function (q) {
-    if (!q) return window._apRenderSubs(allSubs);
-    q = q.toLowerCase();
-    const filtered = allSubs.filter(u =>
-      u.uid.toLowerCase().includes(q) ||
-      (u.name && u.name.toLowerCase().includes(q)) ||
-      (u.email && u.email.toLowerCase().includes(q)) ||
-      (u.plan_id && u.plan_id.toLowerCase().includes(q)) ||
-      (u.active_plan_id && u.active_plan_id.toLowerCase().includes(q))
-    );
-    window._apRenderSubs(filtered);
+  let allSubs = [];
+  let subSummaryCache = null;
+  let _apSubsLoadInFlight = null;
+  const _apExpandedSubUids = new Set();
+
+  function _getSubActiveState(r) {
+    const planId = String(r.active_plan_id || r.plan_id || 'free').toLowerCase();
+    const expMs = r.plan_expiry ? new Date(r.plan_expiry).getTime() : null;
+    const isActive = planId !== 'free' && (!expMs || expMs > Date.now());
+    const daysLeft = (isActive && expMs) ? Math.max(0, Math.ceil((expMs - Date.now()) / (24 * 60 * 60 * 1000))) : null;
+    const isExpiringSoon = Boolean(isActive && daysLeft !== null && daysLeft <= 7);
+    return { planId, expMs, isActive, daysLeft, isExpiringSoon };
+  }
+
+  function _renderSubKpis(summary, rows) {
+    const el = document.getElementById('ap-subs-kpis');
+    if (!el) return;
+    const s = summary || {};
+    const rev = Number(s.totalRevenueRupees ?? rows.reduce((acc, r) => acc + Number(r.total_paid ?? r.amount ?? 0), 0));
+    const revStr = rev.toFixed(2).replace(/\.00$/, '');
+    const activeCnt = s.activeSubscriptions ?? rows.filter(r => _getSubActiveState(r).isActive).length;
+    const expSoon = s.expiringSoon ?? 0;
+    const paidCnt = s.paidPayments ?? rows.reduce((acc, r) => acc + (Array.isArray(r.transactions) ? r.transactions.filter(t => Number(t.amount) > 0).length : (Number(r.amount) > 0 ? 1 : 0)), 0);
+    const coupCnt = s.couponActivations ?? rows.reduce((acc, r) => acc + (Array.isArray(r.transactions) ? r.transactions.filter(t => t.type === 'coupon').length : (r.type === 'coupon' ? 1 : 0)), 0);
+    const grantCnt = s.grantCount ?? rows.filter(r => r.type === 'grant' && r.active_plan_id !== 'free').length;
+
+    el.innerHTML = `
+      <div class="ap-sub-kpi">
+        <span class="ap-sub-kpi-lbl">Verified Revenue</span>
+        <span class="ap-sub-kpi-val" style="color:#34d399;">₹${escapeHtml(revStr)}</span>
+        <span class="ap-sub-kpi-sub">${paidCnt} paid transaction${paidCnt === 1 ? '' : 's'} · ${rows.length} user${rows.length === 1 ? '' : 's'}</span>
+      </div>
+      <div class="ap-sub-kpi">
+        <span class="ap-sub-kpi-lbl">Active Members</span>
+        <span class="ap-sub-kpi-val" style="color:#c4b5fd;">${activeCnt}</span>
+        <span class="ap-sub-kpi-sub">Pro: ${s.proActive ?? '—'} · CodeTantra: ${s.codetantraActive ?? '—'}</span>
+      </div>
+      <div class="ap-sub-kpi">
+        <span class="ap-sub-kpi-lbl">Expiring ≤ 7 Days</span>
+        <span class="ap-sub-kpi-val" style="color:${expSoon > 0 ? '#fbbf24' : '#e2e8f0'};">${expSoon}</span>
+        <span class="ap-sub-kpi-sub">${expSoon > 0 ? 'Needs renewal follow-up' : 'All memberships healthy'}</span>
+      </div>
+      <div class="ap-sub-kpi">
+        <span class="ap-sub-kpi-lbl">Coupons &amp; Grants</span>
+        <span class="ap-sub-kpi-val">${coupCnt + grantCnt}</span>
+        <span class="ap-sub-kpi-sub">100% Coupons: ${coupCnt} · Active Grants: ${grantCnt}</span>
+      </div>
+    `;
+  }
+
+  function _getFilteredSubs() {
+    const q = (document.getElementById('ap-sub-search')?.value || '').trim().toLowerCase();
+    const filter = document.getElementById('ap-sub-filter')?.value || 'all';
+    const base = Array.isArray(allSubs) ? allSubs : [];
+
+    return base.filter(r => {
+      const st = _getSubActiveState(r);
+      const txs = Array.isArray(r.transactions) ? r.transactions : [];
+      const hasPaidMoney = Number(r.total_paid ?? r.amount ?? 0) > 0 || txs.some(t => Number(t.amount) > 0);
+      const hasCoupon = r.type === 'coupon' || txs.some(t => t.type === 'coupon');
+
+      if (filter === 'active' && !st.isActive) return false;
+      if (filter === 'expiring' && !st.isExpiringSoon) return false;
+      if (filter === 'inactive' && st.isActive) return false;
+      if (filter === 'paid' && !hasPaidMoney) return false;
+      if (filter === 'coupon' && !hasCoupon) return false;
+      if (filter === 'grant' && r.type !== 'grant') return false;
+      if (filter === 'pro' && !String(r.active_plan_id || r.plan_id || '').toLowerCase().startsWith('pro')) return false;
+      if (filter === 'codetantra' && !String(r.active_plan_id || r.plan_id || '').toLowerCase().startsWith('codetantra')) return false;
+
+      if (!q) return true;
+      const txParts = txs.flatMap(t => [
+        t.plan_id, t.razorpay_payment_id, t.razorpay_order_id, t.phone,
+        t.invoice?.invoiceNumber, t.invoice?.paymentMethod, t.invoice?.bankRef
+      ]);
+      const haystack = [
+        r.uid, r.name, r.email, r.phone, r.plan_id, r.active_plan_id,
+        r.razorpay_payment_id, r.razorpay_order_id,
+        r.invoice?.invoiceNumber, r.invoice?.paymentMethod, r.invoice?.bankRef,
+        ...txParts
+      ].filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }
+
+  window._apToggleSubDetails = function (uid) {
+    if (!uid) return;
+    if (_apExpandedSubUids.has(uid)) _apExpandedSubUids.delete(uid);
+    else _apExpandedSubUids.add(uid);
+    const mainRow = document.getElementById(`ap-sub-main-${uid}`);
+    const detRow = document.getElementById(`ap-sub-exp-${uid}`);
+    const chev = document.getElementById(`ap-sub-chev-${uid}`);
+    const isOpen = _apExpandedSubUids.has(uid);
+    if (mainRow) mainRow.classList.toggle('has-open-details', isOpen);
+    if (detRow) detRow.classList.toggle('open', isOpen);
+    if (chev) chev.classList.toggle('open', isOpen);
+  };
+
+  window._apFilterSubs = function () {
+    window._apRenderSubs(_getFilteredSubs());
+  };
+
+  window._apSearchSubs = function () {
+    window._apFilterSubs();
+  };
+
+  window._apLoadSubscriptions = async function (force = false) {
+    const list = document.getElementById('ap-subs-list');
+    if (!list) return;
+    if (_apSubsLoadInFlight && !force) return _apSubsLoadInFlight;
+
+    if (force || allSubs.length === 0) {
+      list.innerHTML = `<div class="ap-loader"><div class="ap-spin"></div><p>Loading subscriptions…</p></div>`;
+    }
+
+    _apSubsLoadInFlight = (async () => {
+      try {
+        const apiUrl = _getPricingApiBase();
+        const headers = await _getAdminAuthHeaders(false);
+        if (!headers['Authorization']) {
+          throw new Error('Admin authentication token unavailable. Please refresh or sign in again.');
+        }
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 18000) : null;
+        let res;
+        try {
+          res = await fetch(`${apiUrl}/api/admin/subscriptions?_t=${Date.now()}`, {
+            headers,
+            cache: 'no-store',
+            signal: ctrl ? ctrl.signal : undefined
+          });
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `Server returned ${res.status}`);
+        }
+        allSubs = Array.isArray(data.users) ? data.users : [];
+        subSummaryCache = data.summary || null;
+        _renderSubKpis(subSummaryCache, allSubs);
+        window._apFilterSubs();
+      } catch (e) {
+        const msg = e?.name === 'AbortError'
+          ? 'Request timed out (backend may still be waking up). Click Refresh to retry.'
+          : (e.message || 'Failed to load subscriptions.');
+        list.innerHTML = `<div class="ap-err">⚠️ ${escapeHtml(msg)} <button type="button" class="ap-sub-btn-sec" style="margin-left:0.6rem;" onclick="window._apLoadSubscriptions(true)">↻ Retry</button></div>`;
+      } finally {
+        _apSubsLoadInFlight = null;
+      }
+    })();
+
+    return _apSubsLoadInFlight;
+  };
+
+  window._apCopySubUid = function (uid, btn) {
+    if (!uid || !navigator.clipboard) return;
+    navigator.clipboard.writeText(uid).then(() => {
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      }
+    }).catch(() => {});
   };
 
   window._apRenderSubs = function (rows) {
     const list = document.getElementById('ap-subs-list');
     if (!list) return;
-    if (rows.length === 0) {
-      list.innerHTML = `<div class="ap-empty">No subscriptions found</div>`;
+    if (!rows || rows.length === 0) {
+      list.innerHTML = `<div class="ap-empty">No matching subscriptions or payments found</div>`;
       return;
     }
 
     let html = `
-        <div style="overflow-x:auto; margin-top: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.01);">
-            <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.82rem; color: rgba(255,255,255,0.85);">
+        <div class="ap-sub-table-wrap" style="overflow-x:auto; margin-top: 0.75rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); background: #040406;">
+            <table class="ap-sub-table" style="width:100%; border-collapse:collapse; text-align:left; font-size:0.82rem; color: #e4e4e7;">
                 <thead>
-                    <tr style="border-bottom:1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color:rgba(255,255,255,0.5); font-weight:600;">
-                        <th style="padding:0.9rem 1.25rem;">User Details</th>
-                        <th style="padding:0.9rem 1.25rem;">Active Plan Status</th>
-                        <th style="padding:0.9rem 1.25rem;">Transaction</th>
-                        <th style="padding:0.9rem 1.25rem;">Date & Time</th>
-                        <th style="padding:0.9rem 1.25rem; text-align:right;">Actions</th>
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.08); background: #09090c; color:#71717a; font-weight:700; text-transform:uppercase; font-size:0.72rem; letter-spacing:0.04em;">
+                        <th style="padding:0.85rem 1rem;">User Details</th>
+                        <th style="padding:0.85rem 1rem;">Plan Status</th>
+                        <th style="padding:0.85rem 1rem;">Payment &amp; Gateway</th>
+                        <th style="padding:0.85rem 1rem;">Date &amp; Time</th>
+                        <th style="padding:0.85rem 1rem; text-align:right;">Controls</th>
                     </tr>
                 </thead>
                 <tbody>
         `;
 
-    html += rows.map(r => {
-      const isActive = r.active_plan_id !== 'free' && (!r.plan_expiry || new Date(r.plan_expiry) > new Date());
-      const statusBadge = isActive
-        ? `<span class="ap-tag" style="background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3);font-size:0.65rem;padding:2px 6px;border-radius:4px;font-weight:600;">ACTIVE</span>`
-        : `<span class="ap-tag" style="background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.1);font-size:0.65rem;padding:2px 6px;border-radius:4px;font-weight:600;">INACTIVE</span>`;
+    html += rows.map((r) => {
+      const st = _getSubActiveState(r);
+      const txs = Array.isArray(r.transactions) ? r.transactions : [];
+      const txCount = r.payment_count ?? txs.length;
+      const totalPaid = Number(r.total_paid ?? r.amount ?? 0);
+      const isExpanded = _apExpandedSubUids.has(r.uid);
 
-      const planDisplay = `<strong style="color:#a78bfa; font-weight:700;">${r.active_plan_id.toUpperCase()}</strong> ${statusBadge}`;
-      const expiryDisplay = r.plan_expiry && isActive
-        ? `<div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-top:0.25rem;">📅 ${new Date(r.plan_expiry).toLocaleDateString()} ${new Date(r.plan_expiry).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>`
-        : '';
+      const statusBadge = st.isExpiringSoon
+        ? `<span class="ap-tag" style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-size:0.65rem;padding:2px 6px;border-radius:4px;font-weight:700;">EXPIRING (${st.daysLeft}d)</span>`
+        : (st.isActive
+          ? `<span class="ap-tag" style="background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3);font-size:0.65rem;padding:2px 6px;border-radius:4px;font-weight:700;">ACTIVE${st.daysLeft !== null ? ` · ${st.daysLeft}d` : ''}</span>`
+          : `<span class="ap-tag" style="background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.45);border:1px solid rgba(255,255,255,0.12);font-size:0.65rem;padding:2px 6px;border-radius:4px;font-weight:700;">INACTIVE</span>`);
 
-      const transactionText = r.type === 'payment'
-        ? `<span style="color:#34d399;font-weight:700;font-size:0.9rem;">₹${r.amount}</span> <span style="font-size:0.75rem;opacity:0.75;">(Paid: ${r.plan_id.toUpperCase()})</span>`
-        : `<span style="color:rgba(255,255,255,0.35);font-size:0.75rem;">🎁 System Grant</span>`;
+      const planDisplay = `<strong style="color:#a78bfa; font-weight:700;">${escapeHtml(String(r.active_plan_id || 'free').toUpperCase())}</strong> ${statusBadge}`;
+      const expiryDisplay = r.plan_expiry && st.isActive
+        ? `<div style="font-size:0.71rem;color:rgba(255,255,255,0.48);margin-top:0.25rem;">Valid until ${escapeHtml(new Date(r.plan_expiry).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))}</div>`
+        : (r.plan_expiry && !st.isActive && r.active_plan_id !== 'free'
+          ? `<div style="font-size:0.71rem;color:rgba(248,113,113,0.75);margin-top:0.25rem;">Expired ${escapeHtml(new Date(r.plan_expiry).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))}</div>`
+          : '');
+
+      let transactionText = `<span style="color:rgba(255,255,255,0.5);font-size:0.76rem;">🎁 Active Admin Grant</span>`;
+      if (txCount > 0) {
+        const latestMethod = r.invoice?.paymentMethod || (r.type === 'coupon' ? '100% Promo Coupon' : 'Razorpay Online');
+        const totalLabel = totalPaid > 0
+          ? `<span style="color:#34d399;font-weight:800;font-size:0.92rem;">₹${escapeHtml(String(totalPaid))}</span>`
+          : `<span style="color:#93c5fd;font-weight:700;font-size:0.86rem;">₹0</span>`;
+        const txnCountBadge = `<span style="background:rgba(139,92,246,.16);color:#ddd6fe;border:1px solid rgba(139,92,246,.3);padding:1px 6px;border-radius:999px;font-size:0.68rem;font-weight:700;">${txCount} txn${txCount === 1 ? '' : 's'}</span>`;
+        transactionText = `
+          <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">${totalLabel} ${txnCountBadge}</div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.55);margin-top:3px;">Latest: ${escapeHtml(latestMethod)}${r.invoice?.invoiceNumber ? ` · <span style="font-family:monospace;color:#c4b5fd;">${escapeHtml(r.invoice.invoiceNumber)}</span>` : ''}</div>
+        `;
+      }
+
+      const safeUid = escapeHtml(r.uid || '');
+      const hasReceipt = txCount > 0 && (r.invoice || r.razorpay_payment_id);
+
+      const txHistoryHtml = txs.length > 0
+        ? `
+          <div class="ap-sub-tx-wrap">
+            <table class="ap-sub-tx-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Plan Tier</th>
+                  <th>Amount</th>
+                  <th>Payment Mode &amp; UTR</th>
+                  <th>Invoice / IDs</th>
+                  <th style="text-align:right;">Receipt</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${txs.map((t, txIdx) => {
+                  const inv = t.invoice || {};
+                  const tMethod = inv.paymentMethod || (t.type === 'coupon' ? '100% Promo Coupon' : 'Razorpay Online');
+                  return `
+                    <tr>
+                      <td style="white-space:nowrap;">${escapeHtml(new Date(t.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))} <span style="opacity:.6;">${escapeHtml(new Date(t.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }))}</span></td>
+                      <td><strong>${escapeHtml(inv.planLabel || String(t.plan_id || '').toUpperCase())}</strong></td>
+                      <td><strong style="color:${Number(t.amount) > 0 ? '#34d399' : '#93c5fd'};">₹${escapeHtml(String(t.amount ?? 0))}</strong></td>
+                      <td>
+                        <div>${escapeHtml(tMethod)}</div>
+                        ${inv.bankRef ? `<div style="font-family:monospace;font-size:0.68rem;color:rgba(255,255,255,0.55);">UTR: ${escapeHtml(inv.bankRef)}</div>` : ''}
+                      </td>
+                      <td style="font-family:monospace;font-size:0.7rem;">
+                        ${inv.invoiceNumber ? `<div style="color:#c4b5fd;">${escapeHtml(inv.invoiceNumber)}</div>` : ''}
+                        <div style="opacity:.65;">${escapeHtml(t.razorpay_payment_id || t.razorpay_order_id || '—')}</div>
+                      </td>
+                      <td style="text-align:right;">
+                        <button type="button" class="ap-sub-act pri" onclick="window._apViewAdminReceipt('${safeUid}', ${txIdx})">📄 Receipt</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `
+        : `<div style="font-size:0.76rem;color:rgba(255,255,255,0.5);padding:0.4rem 0.2rem;">Active subscription granted directly by Admin (no payment charge recorded).</div>`;
 
       return `
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.015)'" onmouseout="this.style.background='transparent'">
-                    <td style="padding:0.9rem 1.25rem;">
-                        <div class="ap-title" id="ap-name-${escapeHtml(r.uid)}" style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:0.25rem">${escapeHtml(r.name || 'Unknown User')}</div>
-                        <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
-                            <span id="ap-email-${escapeHtml(r.uid)}">📧 ${escapeHtml(r.email || 'N/A')}</span>
-                            <span style="opacity:0.3;">|</span>
-                            <span style="font-family:monospace;font-size:0.7rem;opacity:0.75;">🔑 ${escapeHtml(r.uid)}</span>
+                <tr class="ap-sub-main-row ${isExpanded ? 'has-open-details' : ''}" id="ap-sub-main-${safeUid}" style="border-bottom:1px solid rgba(255,255,255,0.06); background:#060608; transition: background 0.18s;" onmouseover="this.style.background='#0d0d12'" onmouseout="this.style.background='#060608'">
+                    <td style="padding:0.85rem 1rem;">
+                        <div class="ap-title" id="ap-name-${safeUid}" style="font-size:0.92rem;font-weight:700;color:#fff;margin-bottom:0.2rem">${escapeHtml(r.name || 'Unknown User')}</div>
+                        <div style="font-size:0.74rem;color:rgba(255,255,255,0.55);display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">
+                            <span id="ap-email-${safeUid}">📧 ${escapeHtml(r.email || 'N/A')}</span>
+                            ${r.phone ? `<span style="color:#6ee7b7;">📱 ${escapeHtml(r.phone)}</span>` : ''}
+                        </div>
+                        <div style="font-family:monospace;font-size:0.68rem;color:rgba(255,255,255,0.4);margin-top:3px;">
+                            ${safeUid.slice(0, 18)}${safeUid.length > 18 ? '…' : ''}
+                            <button type="button" class="ap-sub-copy" onclick="window._apCopySubUid('${safeUid}', this)">Copy UID</button>
                         </div>
                     </td>
-                    <td style="padding:0.9rem 1.25rem;">
+                    <td data-label="Plan Status" style="padding:0.85rem 1rem;">
                         <div>${planDisplay}</div>
                         ${expiryDisplay}
                     </td>
-                    <td style="padding:0.9rem 1.25rem;">
+                    <td data-label="Payment &amp; Gateway" style="padding:0.85rem 1rem;">
                         ${transactionText}
                     </td>
-                    <td style="padding:0.9rem 1.25rem; color:rgba(255,255,255,0.6); font-size:0.78rem;">
-                        🕒 ${new Date(r.date).toLocaleString()}
+                    <td data-label="Latest Activity" style="padding:0.85rem 1rem; color:rgba(255,255,255,0.6); font-size:0.76rem; white-space:nowrap;">
+                        ${escapeHtml(new Date(r.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))} <span style="opacity:0.65;">${escapeHtml(new Date(r.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }))}</span>
                     </td>
-                    <td style="padding:0.9rem 1.25rem; text-align:right;">
-                        ${isActive ? `
-                            <button class="apb apb-no" style="padding:0.35rem 0.7rem;font-size:0.72rem;border-radius:6px;font-weight:600;" onclick="window._apUpdateSub('${r.uid}','cancel')">Cancel</button>
-                        ` : '<span style="color:rgba(255,255,255,0.25);font-size:0.75rem;">—</span>'}
+                    <td style="padding:0.85rem 1rem; text-align:right;">
+                        <div class="ap-sub-act-row">
+                          <button type="button" class="ap-sub-act" onclick="window._apToggleSubDetails('${safeUid}')">
+                            <span id="ap-sub-chev-${safeUid}" class="ap-sub-chevron ${isExpanded ? 'open' : ''}">▾</span> Details
+                          </button>
+                          ${hasReceipt ? `<button type="button" class="ap-sub-act pri" onclick="window._apViewAdminReceipt('${safeUid}', 0)">📄 Receipt</button>` : ''}
+                          ${st.isActive ? `
+                            <button type="button" class="ap-sub-act ok" onclick="window._apQuickExtendSub('${safeUid}','${escapeHtml(st.planId)}',30)">+30d</button>
+                            <button type="button" class="ap-sub-act" onclick="window._apOpenSubModal('${safeUid}','extend','${escapeHtml(st.planId)}')">⚙ Manage</button>
+                            <button type="button" class="ap-sub-act no" onclick="window._apUpdateSub('${safeUid}','cancel')">Cancel</button>
+                          ` : `
+                            <button type="button" class="ap-sub-act ok" onclick="window._apOpenSubModal('${safeUid}','grant','pro')">+ Grant Plan</button>
+                          `}
+                        </div>
                     </td>
+                </tr>
+                <tr id="ap-sub-exp-${safeUid}" class="ap-sub-details-row ${isExpanded ? 'open' : ''}">
+                  <td colspan="5" style="padding:0;">
+                    <div class="ap-sub-exp-box">
+                      <div class="ap-sub-profile-grid">
+                        <div class="ap-sub-kv"><span>Full User &amp; UID</span><strong>${escapeHtml(r.name || 'Unknown')} (${safeUid})</strong></div>
+                        <div class="ap-sub-kv"><span>Email &amp; Mobile</span><strong>${escapeHtml(r.email || 'N/A')} ${r.phone ? `· ${escapeHtml(r.phone)}` : ''}</strong></div>
+                        <div class="ap-sub-kv"><span>Total Verified Spend</span><strong style="color:#34d399;">₹${escapeHtml(String(totalPaid))} (${txCount} txn${txCount === 1 ? '' : 's'})</strong></div>
+                        <div class="ap-sub-kv"><span>Account / Last Sign-In</span><strong>${r.lastSeen ? escapeHtml(new Date(r.lastSeen).toLocaleDateString('en-IN')) : '—'} ${r.created ? `(Joined ${escapeHtml(new Date(r.created).toLocaleDateString('en-IN'))})` : ''}</strong></div>
+                      </div>
+                      ${txHistoryHtml}
+                    </div>
+                  </td>
                 </tr>
             `;
     }).join('');
@@ -3638,13 +4256,11 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
             const email = data.email || '';
             if (name) {
               r.name = name;
-              const nameEls = document.querySelectorAll(`[id="ap-name-${r.uid}"]`);
-              nameEls.forEach(el => el.textContent = name);
+              document.querySelectorAll(`[id="ap-name-${CSS.escape(r.uid)}"]`).forEach(el => { el.textContent = name; });
             }
             if (email) {
               r.email = email;
-              const emailEls = document.querySelectorAll(`[id="ap-email-${r.uid}"]`);
-              emailEls.forEach(el => el.innerHTML = `📧 ${email}`);
+              document.querySelectorAll(`[id="ap-email-${CSS.escape(r.uid)}"]`).forEach(el => { el.textContent = `📧 ${email}`; });
             }
           }
         } catch (err) {
@@ -3654,37 +4270,213 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     });
   };
 
-  window._apUpdateSub = async function (uid, action) {
-    if (action === 'cancel') {
-      if (!confirm(`Are you sure you want to cancel the active plan for ${uid}?`)) return;
-      await _executeSubUpdate({ targetUid: uid, action: 'cancel' });
-    } else if (action === 'grant') {
-      const planId = prompt("Enter plan ID (e.g. 'pro' or 'codetantra'):", "pro");
-      if (!planId) return;
-      const days = prompt("Enter duration in days:", "30");
-      if (!days || isNaN(days)) return;
-      await _executeSubUpdate({ targetUid: uid, action: 'grant', planId, durationDays: days });
+  window._apOpenSubModal = function (uid = '', defaultAction = 'grant', defaultPlan = 'pro') {
+    const modal = document.getElementById('ap-sub-manage-modal');
+    if (!modal) return;
+    const targetInp = document.getElementById('ap-sub-m-target');
+    const actionSel = document.getElementById('ap-sub-m-action');
+    const planSel = document.getElementById('ap-sub-m-plan');
+    const daysInp = document.getElementById('ap-sub-m-days');
+    const fb = document.getElementById('ap-sub-m-fb');
+    const title = document.getElementById('ap-sub-modal-title');
+    if (fb) fb.textContent = '';
+
+    const normalizedPlan = String(defaultPlan || '').startsWith('codetantra') ? 'codetantra' : 'pro';
+    if (targetInp) targetInp.value = uid || '';
+    if (actionSel) actionSel.value = defaultAction || 'grant';
+    if (planSel) planSel.value = normalizedPlan;
+    if (daysInp) daysInp.value = 30;
+    if (title) title.textContent = uid ? 'Manage User Subscription' : 'Grant / Update Subscription';
+    window._apOnSubModalActionChange();
+    modal.classList.add('open');
+  };
+
+  window._apCloseSubModal = function () {
+    document.getElementById('ap-sub-manage-modal')?.classList.remove('open');
+  };
+
+  window._apOnSubModalActionChange = function () {
+    const action = document.getElementById('ap-sub-m-action')?.value || 'grant';
+    const planWrap = document.getElementById('ap-sub-m-plan-wrap');
+    const daysWrap = document.getElementById('ap-sub-m-days-wrap');
+    const dateWrap = document.getElementById('ap-sub-m-date-wrap');
+    if (planWrap) planWrap.style.display = action === 'cancel' ? 'none' : 'block';
+    if (daysWrap) daysWrap.style.display = (action === 'grant' || action === 'extend') ? 'block' : 'none';
+    if (dateWrap) dateWrap.style.display = action === 'set_expiry' ? 'block' : 'none';
+  };
+
+  window._apSubmitSubModal = async function () {
+    const target = (document.getElementById('ap-sub-m-target')?.value || '').trim();
+    const action = document.getElementById('ap-sub-m-action')?.value || 'grant';
+    const planId = document.getElementById('ap-sub-m-plan')?.value || 'pro';
+    const days = parseInt(document.getElementById('ap-sub-m-days')?.value || '30', 10);
+    const dateVal = document.getElementById('ap-sub-m-date')?.value || '';
+    const fb = document.getElementById('ap-sub-m-fb');
+    const btn = document.getElementById('ap-sub-m-submit');
+
+    const showErr = (m) => { if (fb) { fb.style.color = '#f87171'; fb.textContent = m; } };
+    if (!target) return showErr('Please enter a user Email or Firebase UID.');
+
+    const payload = { action };
+    if (target.includes('@')) payload.targetEmail = target;
+    else payload.targetUid = target;
+
+    if (action === 'grant' || action === 'extend') {
+      if (!Number.isFinite(days) || days < 1 || days > 3650) return showErr('Enter duration between 1 and 3650 days.');
+      payload.planId = planId;
+      payload.durationDays = days;
+    } else if (action === 'set_expiry') {
+      if (!dateVal) return showErr('Pick a valid expiry date and time.');
+      payload.planId = planId;
+      payload.expiryIso = new Date(dateVal).toISOString();
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+    if (fb) { fb.style.color = '#93c5fd'; fb.textContent = 'Updating subscription in database…'; }
+    const res = await _executeSubUpdate(payload, { silent: true });
+    if (btn) { btn.disabled = false; btn.textContent = 'Apply Changes'; }
+
+    if (res.success) {
+      window._apCloseSubModal();
+      window._apLoadSubscriptions(true);
+    } else {
+      showErr(res.error || 'Update failed.');
     }
   };
 
-  async function _executeSubUpdate(payload) {
+  window._apQuickExtendSub = async function (uid, planId, days) {
+    const normalizedPlan = String(planId || '').startsWith('codetantra') ? 'codetantra' : 'pro';
+    if (!confirm(`Extend ${normalizedPlan.toUpperCase()} by +${days} days for UID ${uid}?`)) return;
+    await _executeSubUpdate({ targetUid: uid, action: 'extend', planId: normalizedPlan, durationDays: days });
+  };
+
+  window._apViewAdminReceipt = async function (uid, txIndex = 0) {
+    const userRow = allSubs.find(r => r.uid === uid || r.id === uid);
+    const modal = document.getElementById('ap-sub-receipt-modal');
+    const body = document.getElementById('ap-sub-r-body');
+    const title = document.getElementById('ap-sub-r-title');
+    if (!userRow || !modal || !body) return;
+
+    const tx = (Array.isArray(userRow.transactions) && userRow.transactions[txIndex]) || userRow;
+    const inv = tx.invoice || userRow.invoice || {};
+    let phone = tx.phone || userRow.phone || inv.customerPhone || '—';
+    let method = inv.paymentMethod || (tx.type === 'coupon' ? '100% Promo Coupon' : 'Razorpay Online');
+    let bankRef = inv.bankRef || '—';
+
+    if (title) title.textContent = `Receipt · ${inv.invoiceNumber || tx.id || userRow.uid}`;
+    const renderBody = () => {
+      body.innerHTML = `
+        <div class="ap-sub-kv-grid">
+          <div class="ap-sub-kv"><span>Customer</span><strong>${escapeHtml(userRow.name || 'Unknown')} (${escapeHtml(userRow.email || 'N/A')})</strong></div>
+          <div class="ap-sub-kv"><span>Mobile Number</span><strong style="color:#6ee7b7;">${escapeHtml(phone)}</strong></div>
+          <div class="ap-sub-kv"><span>Invoice Number</span><strong style="font-family:monospace;color:#c4b5fd;">${escapeHtml(inv.invoiceNumber || '—')}</strong></div>
+          <div class="ap-sub-kv"><span>Payment Mode</span><strong>${escapeHtml(method)}</strong></div>
+          <div class="ap-sub-kv"><span>Payment ID</span><strong style="font-family:monospace;">${escapeHtml(tx.razorpay_payment_id || inv.paymentId || '—')}</strong></div>
+          <div class="ap-sub-kv"><span>Order Reference</span><strong style="font-family:monospace;">${escapeHtml(tx.razorpay_order_id || inv.orderId || '—')}</strong></div>
+          <div class="ap-sub-kv"><span>UTR / Bank Ref</span><strong style="font-family:monospace;">${escapeHtml(bankRef)}</strong></div>
+          <div class="ap-sub-kv"><span>Paid / Discount / Base</span><strong style="color:#34d399;">₹${escapeHtml(String(inv.amountPaidRupees ?? tx.amount ?? 0))} (Disc: ₹${escapeHtml(String(inv.discountRupees ?? 0))} / Base: ₹${escapeHtml(String(inv.baseAmountRupees ?? tx.amount ?? 0))})</strong></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:rgba(255,255,255,0.55);padding-top:0.2rem;">
+          <span>Issued: ${escapeHtml(new Date(tx.date || userRow.date).toLocaleString('en-IN'))}</span>
+          <span>Status: <strong style="color:#34d399;">${escapeHtml(String(tx.status || inv.status || 'SUCCESS').toUpperCase())}</strong></span>
+        </div>
+      `;
+    };
+    renderBody();
+    modal.classList.add('open');
+
+    // On-demand gateway enrichment if older pay_* row wasn't in initial batch
+    const payId = String(tx.razorpay_payment_id || inv.paymentId || '').trim();
+    if (/^pay_[A-Za-z0-9]{6,40}$/.test(payId) && (phone === '—' || bankRef === '—')) {
+      try {
+        const headers = await _getAdminAuthHeaders(false);
+        const res = await fetch(`${_getPricingApiBase()}/api/admin/payment-details/${encodeURIComponent(payId)}`, { headers });
+        const d = await res.json().catch(() => ({}));
+        if (d.success && d.details) {
+          if (d.details.contact) { phone = d.details.contact; tx.phone = phone; if (!userRow.phone) userRow.phone = phone; }
+          if (d.details.methodLabel) method = d.details.methodLabel;
+          if (d.details.bankRef) bankRef = d.details.bankRef;
+          renderBody();
+        }
+      } catch (_) {}
+    }
+  };
+
+  window._apCloseReceiptModal = function () {
+    document.getElementById('ap-sub-receipt-modal')?.classList.remove('open');
+  };
+
+  window._apExportSubsCsv = function () {
+    const rows = _getFilteredSubs();
+    if (!rows.length) {
+      alert('No subscription records to export.');
+      return;
+    }
+    const safeCell = (v) => {
+      let s = String(v ?? '').replace(/\r?\n/g, ' ');
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const headers = ['UID', 'Name', 'Email', 'Mobile', 'Active Plan', 'Expiry', 'Paid Plan', 'Amount INR', 'Type', 'Method', 'Invoice No', 'Payment ID', 'Order ID', 'UTR/Ref', 'Date'];
+    const lines = [headers.join(',')];
+    rows.forEach(r => {
+      const txs = Array.isArray(r.transactions) && r.transactions.length ? r.transactions : [r];
+      txs.forEach(t => {
+        lines.push([
+          r.uid, r.name, r.email, t.phone || r.phone || '',
+          r.active_plan_id, r.plan_expiry || '',
+          t.plan_id || r.plan_id, t.amount ?? 0, t.type || r.type,
+          t.invoice?.paymentMethod || '', t.invoice?.invoiceNumber || '',
+          t.razorpay_payment_id || '', t.razorpay_order_id || '',
+          t.invoice?.bankRef || '', t.date || r.date || ''
+        ].map(safeCell).join(','));
+      });
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SKiL-MATRiX-Subscriptions-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  window._apUpdateSub = async function (uid, action) {
+    if (action === 'cancel') {
+      if (!confirm(`Cancel active plan and revert ${uid} to FREE tier?`)) return;
+      await _executeSubUpdate({ targetUid: uid, action: 'cancel' });
+    } else {
+      window._apOpenSubModal(uid, action || 'grant', 'pro');
+    }
+  };
+
+  async function _executeSubUpdate(payload, opts = {}) {
     try {
-      const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3000' : window.location.origin) : 'https://skil-matrix-server.onrender.com';
+      const apiUrl = _getPricingApiBase();
       const headers = await _getAdminAuthHeaders(true);
       const res = await fetch(`${apiUrl}/api/admin/update-subscription`, {
         method: 'POST',
         headers,
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
-      if (data.success) {
-        alert("✅ Success: " + data.message);
-        window._apLoadSubscriptions(); // Refresh
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        if (!opts.silent) {
+          if (window.showToast) window.showToast('✅ ' + (data.message || 'Updated'));
+          else alert('✅ Success: ' + data.message);
+          window._apLoadSubscriptions(true);
+        }
+        return data;
       } else {
-        alert("❌ Failed: " + data.error);
+        const errMsg = data.error || `Request failed (${res.status})`;
+        if (!opts.silent) alert('❌ Failed: ' + errMsg);
+        return { success: false, error: errMsg };
       }
     } catch (e) {
-      alert("Error: " + e.message);
+      if (!opts.silent) alert('Error: ' + e.message);
+      return { success: false, error: e.message };
     }
   }
 

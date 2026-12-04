@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx7v8be0-5035';
-import { RoutingSystem } from './routing.js?v=mx7v8be0-5035';
-import { initGlobalAnalytics } from './analytics.js?v=mx7v8be0-5035';
+import { globalNotes } from '../data/globalNotes.js?v=mx8luv9w-snz7';
+import { RoutingSystem } from './routing.js?v=mx8luv9w-snz7';
+import { initGlobalAnalytics } from './analytics.js?v=mx8luv9w-snz7';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1051,7 +1051,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx7v8be0-5035';
+import { supabase } from './supabase-config.js?v=mx8luv9w-snz7';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -4017,6 +4017,245 @@ function renderTabContent(tabId) {
                 border-color: rgba(248, 113, 113, 0.35);
                 color: #fca5a5;
             }
+            .sub-ph-right-actions {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45rem;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+            .sub-ph-inv-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.32rem;
+                padding: 0.24rem 0.65rem;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid var(--sub-capsule-border);
+                color: var(--sub-accent);
+                font-family: 'Inter', sans-serif;
+                font-size: 0.68rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+            }
+            .sub-ph-inv-btn:hover {
+                transform: translateY(-1px);
+                background: var(--sub-pill-bg);
+                border-color: var(--sub-accent);
+            }
+
+            /* ── Auto Invoice Modal ── */
+            .sub-inv-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(2, 4, 10, 0.84);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+                z-index: 10020;
+            }
+            .sub-inv-backdrop.open { display: flex; }
+            .sub-inv-card {
+                width: 100%;
+                max-width: 600px;
+                max-height: 90vh;
+                overflow-y: auto;
+                background: #0b0e17;
+                border: 1px solid var(--sub-card-border);
+                border-radius: 22px;
+                padding: 1.5rem 1.65rem;
+                color: #f8fafc;
+                box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+                position: relative;
+                animation: subFadeIn 0.22s ease both;
+            }
+            .sub-inv-top {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1rem;
+                padding-bottom: 1rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .sub-inv-brand {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+            .sub-inv-brand-logo {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                flex-shrink: 0;
+            }
+            .sub-inv-brand-text {
+                display: flex;
+                flex-direction: column;
+                gap: 0.16rem;
+            }
+            .sub-inv-brand-title {
+                font-family: 'Poppins', sans-serif;
+                font-size: 1.15rem;
+                font-weight: 800;
+                letter-spacing: 0.03em;
+                color: #ffffff;
+            }
+            .sub-inv-brand-sub {
+                font-size: 0.72rem;
+                color: rgba(255, 255, 255, 0.54);
+            }
+            .sub-inv-badge-wrap {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .sub-inv-status-pill {
+                padding: 0.26rem 0.72rem;
+                border-radius: 999px;
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                background: rgba(52, 211, 153, 0.14);
+                border: 1px solid rgba(52, 211, 153, 0.35);
+                color: #6ee7b7;
+            }
+            .sub-inv-close {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: rgba(255, 255, 255, 0.05);
+                color: rgba(255, 255, 255, 0.75);
+                font-size: 0.9rem;
+                cursor: pointer;
+            }
+            .sub-inv-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.85rem 1.25rem;
+                margin: 1.05rem 0;
+                padding: 0.9rem 1rem;
+                border-radius: 14px;
+                background: rgba(255, 255, 255, 0.025);
+                border: 1px solid rgba(255, 255, 255, 0.07);
+            }
+            .sub-inv-kv label {
+                display: block;
+                font-size: 0.65rem;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: rgba(255, 255, 255, 0.45);
+                margin-bottom: 0.18rem;
+            }
+            .sub-inv-kv span {
+                display: block;
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: #f1f5f9;
+                word-break: break-word;
+            }
+            .sub-inv-kv span.mono {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.74rem;
+                color: var(--sub-accent);
+            }
+            .sub-inv-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 0.8rem 0 1rem;
+                font-size: 0.82rem;
+            }
+            .sub-inv-table th {
+                text-align: left;
+                font-size: 0.67rem;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: rgba(255, 255, 255, 0.48);
+                padding: 0.55rem 0.65rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            }
+            .sub-inv-table td {
+                padding: 0.68rem 0.65rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+                color: #e2e8f0;
+            }
+            .sub-inv-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+            .sub-inv-total-row td {
+                border-bottom: none;
+                padding-top: 0.85rem;
+                font-size: 0.98rem;
+                font-weight: 800;
+                color: var(--sub-accent);
+            }
+            .sub-inv-actions {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 0.65rem;
+                flex-wrap: wrap;
+                padding-top: 0.85rem;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .sub-inv-btn-sec {
+                padding: 0.58rem 1rem;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                color: #f8fafc;
+                font-size: 0.8rem;
+                font-weight: 600;
+                cursor: pointer;
+            }
+            .sub-inv-btn-pri {
+                padding: 0.6rem 1.15rem;
+                border-radius: 10px;
+                background: var(--sub-cta-bg);
+                border: none;
+                color: var(--sub-cta-text);
+                font-size: 0.8rem;
+                font-weight: 800;
+                cursor: pointer;
+                box-shadow: var(--sub-cta-glow);
+            }
+            @media (max-width: 640px) {
+                .sub-inv-backdrop { padding: 0.55rem; align-items: flex-end; z-index: 10050; }
+                .sub-inv-card {
+                    padding: 1.1rem 1rem 1.25rem;
+                    border-radius: 20px;
+                    max-height: 92dvh;
+                    -webkit-overflow-scrolling: touch;
+                    overscroll-behavior: contain;
+                }
+                .sub-inv-top { flex-wrap: wrap; gap: 0.6rem; padding-bottom: 0.8rem; }
+                .sub-inv-brand { gap: 0.6rem; min-width: 0; flex: 1 1 auto; }
+                .sub-inv-brand-logo { width: 38px; height: 38px; }
+                .sub-inv-brand-title { font-size: 0.98rem; line-height: 1.2; }
+                .sub-inv-brand-sub { font-size: 0.67rem; }
+                .sub-inv-badge-wrap { margin-left: auto; flex-shrink: 0; }
+                .sub-inv-close { width: 34px; height: 34px; font-size: 0.95rem; }
+                .sub-inv-grid { grid-template-columns: 1fr; gap: 0.7rem; padding: 0.8rem 0.85rem; margin: 0.85rem 0; }
+                .sub-inv-kv span { font-size: 0.78rem; }
+                .sub-inv-kv span.mono { font-size: 0.71rem; word-break: break-all; }
+                .sub-inv-table { font-size: 0.77rem; }
+                .sub-inv-table th, .sub-inv-table td { padding: 0.55rem 0.45rem; }
+                .sub-inv-table th.num, .sub-inv-table td.num { white-space: nowrap; }
+                .sub-inv-total-row td { font-size: 0.92rem; }
+                .sub-inv-actions { justify-content: stretch; gap: 0.55rem; }
+                .sub-inv-btn-sec, .sub-inv-btn-pri {
+                    flex: 1 1 130px;
+                    min-height: 42px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    text-align: center;
+                }
+            }
 
             /* Mobile-only Payment History trigger & modal controls (hidden on Desktop >960px) */
             #sub-mobile-history-btn,
@@ -4479,7 +4718,9 @@ function renderTabContent(tabId) {
                     border-top: 1px solid rgba(255, 255, 255, 0.06);
                 }
                 .sub-ph-amt { font-size: 0.92rem; }
-                .sub-popup { padding: 1.55rem 1.25rem; }
+                .sub-ph-right-actions { justify-content: flex-end; gap: 0.42rem; }
+                .sub-ph-inv-btn { padding: 0.34rem 0.72rem; font-size: 0.72rem; min-height: 30px; }
+                .sub-popup { padding: 1.45rem 1.15rem; width: min(94vw, 400px); }
             }
 
             /* ── In-Page Mini Premium Login Modal (For Guest Checkout) ── */
@@ -4914,6 +5155,13 @@ function renderTabContent(tabId) {
                         </div>
                     </div>
                 </div>
+
+                <!-- Auto-Generated Invoice Viewer Modal -->
+                <div class="sub-inv-backdrop" id="sub-invoice-modal" onclick="if(event.target===this) window._subCloseInvoice()">
+                    <div class="sub-inv-card" role="dialog" aria-modal="true" aria-labelledby="sub-inv-heading">
+                        <div id="sub-invoice-modal-body"></div>
+                    </div>
+                </div>
             </div>
             `;
 
@@ -5016,6 +5264,701 @@ function renderTabContent(tabId) {
                 root.setAttribute('data-mob-density', 'tight');
             }
 
+            function _buildClientInvoiceRecord(p = {}) {
+                if (p && p.invoice && p.invoice.invoiceNumber) {
+                    return { ...p, invoice: p.invoice };
+                }
+                const dt = new Date(p.created_at || Date.now());
+                const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+                const yyyy = validDt.getFullYear();
+                const mm = String(validDt.getMonth() + 1).padStart(2, '0');
+                const dd = String(validDt.getDate()).padStart(2, '0');
+                const seed = `${p.id || ''}|${p.razorpay_payment_id || ''}|${p.razorpay_order_id || ''}|${validDt.toISOString()}`;
+                let h = 2166136261;
+                for (let i = 0; i < seed.length; i++) {
+                    h ^= seed.charCodeAt(i);
+                    h = Math.imul(h, 16777619);
+                }
+                const shortCode = (h >>> 0).toString(16).toUpperCase().padStart(6, '0').slice(0, 6);
+                const invoiceNumber = `INV-SM-${yyyy}${mm}${dd}-${shortCode}`;
+                const paidRupees = (p.amount_paise !== null && p.amount_paise !== undefined)
+                    ? Number((Number(p.amount_paise) / 100).toFixed(2))
+                    : Number(Number(p.amount_paid || 0).toFixed(2));
+                const planIdStr = String(p.plan_id || '').toLowerCase();
+                const baseMeta = (typeof plans !== 'undefined' && plans && plans[p.plan_id] && plans[p.plan_id].amount)
+                    ? Number((Number(plans[p.plan_id].amount) / 100).toFixed(2))
+                    : paidRupees;
+                const discountRupees = Math.max(0, Number((baseMeta - paidRupees).toFixed(2)));
+                const payId = String(p.razorpay_payment_id || '');
+                const isCoupon = payId.startsWith('coupon_');
+                return {
+                    ...p,
+                    invoice: {
+                        invoiceNumber,
+                        issuedAt: validDt.toISOString(),
+                        planId: p.plan_id || '',
+                        planLabel: _formatPlanOrderLabel(p.plan_id),
+                        validityDays: planIdStr.includes('6mo') ? 180 : 30,
+                        baseAmountRupees: baseMeta,
+                        discountRupees,
+                        amountPaidRupees: paidRupees,
+                        currency: 'INR',
+                        status: String(p.status || 'success').toUpperCase(),
+                        paymentMethod: isCoupon ? '100% Promo Coupon' : 'Razorpay Online',
+                        paymentChannel: isCoupon ? 'coupon' : 'online',
+                        bankRef: null,
+                        couponCode: isCoupon ? payId.replace(/^coupon_/, '') : null,
+                        paymentId: payId || null,
+                        orderId: p.razorpay_order_id || null,
+                        customerPhone: null
+                    }
+                };
+            }
+
+            window._subCloseInvoice = function () {
+                document.getElementById('sub-invoice-modal')?.classList.remove('open');
+            };
+
+            function _getInvoiceRenderData(indexOrObj) {
+                const entry = (typeof indexOrObj === 'number')
+                    ? ((window._subPaymentCache || [])[indexOrObj] || null)
+                    : indexOrObj;
+                if (!entry) return null;
+                const normalized = _buildClientInvoiceRecord(entry);
+                const inv = normalized.invoice;
+                let cachedUser = {};
+                try { cachedUser = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {}; } catch (_) {}
+                const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
+                const customerName = inv.customerName || cachedUser.name || cachedUser.displayName || fbUser?.displayName || 'SKiL MATRiX Scholar';
+                const customerEmail = inv.customerEmail || cachedUser.email || fbUser?.email || '—';
+                const customerPhone = inv.customerPhone || cachedUser.phone || cachedUser.phoneNumber || fbUser?.phoneNumber || '';
+                const customerCollege = cachedUser.collegeName || cachedUser.college || 'Academic Member';
+                const customerUid = normalized.firebase_uid || cachedUser.uid || cachedUser.id || fbUser?.uid || '—';
+                const dt = new Date(inv.issuedAt || normalized.created_at || Date.now());
+                const dateStr = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                const timeStr = dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+                const fmtMoney = (v) => Number(v || 0).toFixed(2).replace(/\.00$/, '');
+                return {
+                    inv,
+                    dateStr,
+                    timeStr,
+                    customerName,
+                    customerEmail,
+                    customerPhone,
+                    customerCollege,
+                    customerUid,
+                    baseStr: fmtMoney(inv.baseAmountRupees),
+                    discountStr: fmtMoney(inv.discountRupees),
+                    paidStr: fmtMoney(inv.amountPaidRupees)
+                };
+            }
+
+            function _amountInWordsINR(num) {
+                const n = Math.round(Number(num) || 0);
+                if (n === 0) return 'Zero Rupees Only';
+                const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+                const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+                const twoDigits = (x) => x < 20 ? ones[x] : `${tens[Math.floor(x / 10)]}${x % 10 ? ' ' + ones[x % 10] : ''}`;
+                const parts = [];
+                const crores = Math.floor(n / 10000000);
+                const lakhs = Math.floor((n % 10000000) / 100000);
+                const thousands = Math.floor((n % 100000) / 1000);
+                const hundreds = Math.floor((n % 1000) / 100);
+                const rem = n % 100;
+                if (crores) parts.push(`${twoDigits(crores)} Crore`);
+                if (lakhs) parts.push(`${twoDigits(lakhs)} Lakh`);
+                if (thousands) parts.push(`${twoDigits(thousands)} Thousand`);
+                if (hundreds) parts.push(`${ones[hundreds]} Hundred`);
+                if (rem) parts.push(twoDigits(rem));
+                return `Rupees ${parts.join(' ')} Only`;
+            }
+
+            async function _getInvoiceLogoDataUrl() {
+                if (window._smInvoiceLogoDataUrl) return window._smInvoiceLogoDataUrl;
+                const candidates = ['/assets/logo_transparent.png', '/assets/logo.jpg'];
+                for (const src of candidates) {
+                    try {
+                        const res = await fetch(src);
+                        if (!res.ok) continue;
+                        const blob = await res.blob();
+                        const dataUrl = await new Promise((resolve, reject) => {
+                            const fr = new FileReader();
+                            fr.onload = () => resolve(fr.result);
+                            fr.onerror = reject;
+                            fr.readAsDataURL(blob);
+                        });
+                        if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image')) {
+                            window._smInvoiceLogoDataUrl = dataUrl;
+                            return dataUrl;
+                        }
+                    } catch (_) {}
+                }
+                return `${window.location.origin}/assets/logo_transparent.png`;
+            }
+
+            function _buildPrintableInvoiceHTML(data, logoSrc) {
+                const { inv, dateStr, timeStr, customerName, customerEmail, customerPhone, customerCollege, customerUid, baseStr, discountStr, paidStr } = data;
+                const resolvedLogo = logoSrc || window._smInvoiceLogoDataUrl || `${window.location.origin}/assets/logo_transparent.png`;
+                const isFree = Number(inv.amountPaidRupees) === 0;
+                const wordsStr = _amountInWordsINR(inv.amountPaidRupees);
+                return `
+                    <div id="sub-inv-print-sheet" style="font-family:Inter,Arial,Helvetica,sans-serif;color:#0f172a;background:#ffffff;width:710px;margin:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;box-sizing:border-box;">
+                        <div style="height:6px;background:linear-gradient(90deg,#0b1020 0%,#4f46e5 55%,#06b6d4 100%);"></div>
+                        <div style="padding:28px 32px 26px;">
+                            <!-- Header with Original Logo -->
+                            <table style="width:100%;border-collapse:collapse;border-bottom:2px solid #e2e8f0;margin-bottom:20px;">
+                                <tr>
+                                    <td style="vertical-align:middle;padding-bottom:18px;">
+                                        <div style="display:flex;align-items:center;gap:14px;">
+                                            <img src="${_subEsc(resolvedLogo)}" alt="SKiL MATRiX Logo" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;background:#090d16;" />
+                                            <div>
+                                                <div style="font-size:21px;font-weight:800;letter-spacing:0.4px;color:#0b1020;line-height:1.15;">SKiL MATRiX</div>
+                                                <div style="font-size:11.5px;font-weight:600;color:#4f46e5;margin-top:2px;">Intelligence Behind the Talent</div>
+                                                <div style="font-size:11px;color:#64748b;margin-top:3px;">skilmatrix.site &bull; skilmatrix3@gmail.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="vertical-align:top;text-align:right;padding-bottom:18px;">
+                                        <div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:#4f46e5;text-transform:uppercase;">Official Payment Receipt</div>
+                                        <div style="font-size:22px;font-weight:800;color:#0f172a;margin-top:2px;letter-spacing:0.3px;">INVOICE</div>
+                                        <div style="font-family:monospace;font-size:12.5px;font-weight:700;color:#334155;margin-top:4px;">${_subEsc(inv.invoiceNumber)}</div>
+                                        <div style="display:inline-block;margin-top:7px;padding:3px 11px;border-radius:999px;background:#dcfce7;border:1px solid #86efac;color:#166534;font-size:10.5px;font-weight:800;letter-spacing:0.6px;">${isFree ? 'ACTIVATED' : _subEsc(inv.status)}</div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Billing & Payment Summary Cards -->
+                            <table style="width:100%;border-collapse:separate;border-spacing:12px 0;margin:0 -12px 20px;">
+                                <tr>
+                                    <td style="width:50%;vertical-align:top;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:13px 15px;">
+                                        <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:#64748b;text-transform:uppercase;margin-bottom:7px;">Billed To</div>
+                                        <div style="font-size:14px;font-weight:700;color:#0f172a;">${_subEsc(customerName)}</div>
+                                        <div style="font-size:12px;color:#334155;margin-top:3px;">${_subEsc(customerEmail)}</div>
+                                        ${customerPhone ? `<div style="font-size:11.5px;color:#334155;margin-top:2px;"><strong>Mobile:</strong> ${_subEsc(customerPhone)}</div>` : ''}
+                                        <div style="font-size:11.5px;color:#475569;margin-top:2px;">${_subEsc(customerCollege)}</div>
+                                        <div style="font-family:monospace;font-size:10.5px;color:#64748b;margin-top:5px;">Account ID: ${_subEsc(customerUid)}</div>
+                                    </td>
+                                    <td style="width:50%;vertical-align:top;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:13px 15px;font-size:12px;color:#334155;">
+                                        <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:#64748b;text-transform:uppercase;margin-bottom:7px;">Invoice &amp; Payment Details</div>
+                                        <div style="margin-bottom:4px;"><strong>Issue Date:</strong> ${_subEsc(dateStr)} · ${_subEsc(timeStr)}</div>
+                                        <div style="margin-bottom:4px;"><strong>Payment Method:</strong> ${_subEsc(inv.paymentMethod)}</div>
+                                        ${inv.paymentId ? `<div style="margin-bottom:3px;font-family:monospace;font-size:11px;word-break:break-all;"><strong>Payment ID:</strong> ${_subEsc(inv.paymentId)}</div>` : ''}
+                                        ${inv.orderId ? `<div style="margin-bottom:3px;font-family:monospace;font-size:11px;word-break:break-all;"><strong>Order Ref:</strong> ${_subEsc(inv.orderId)}</div>` : ''}
+                                        ${inv.bankRef ? `<div style="font-family:monospace;font-size:11px;word-break:break-all;"><strong>UTR / Bank Ref:</strong> ${_subEsc(inv.bankRef)}</div>` : ''}
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Line Item Table -->
+                            <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:18px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+                                <thead>
+                                    <tr style="background:#0f172a;color:#ffffff;text-align:left;">
+                                        <th style="padding:10px 12px;font-size:11px;letter-spacing:0.5px;text-transform:uppercase;width:36px;">#</th>
+                                        <th style="padding:10px 12px;font-size:11px;letter-spacing:0.5px;text-transform:uppercase;">Plan &amp; Description</th>
+                                        <th style="padding:10px 12px;font-size:11px;letter-spacing:0.5px;text-transform:uppercase;">Access Period</th>
+                                        <th style="padding:10px 12px;font-size:11px;letter-spacing:0.5px;text-transform:uppercase;text-align:right;">Amount (INR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="padding:13px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">01</td>
+                                        <td style="padding:13px 12px;border-bottom:1px solid #e2e8f0;">
+                                            <div style="font-weight:700;color:#0f172a;">${_subEsc(inv.planLabel)}</div>
+                                            <div style="font-size:11px;color:#64748b;margin-top:2px;">Digital Membership Subscription · Instant Activation</div>
+                                        </td>
+                                        <td style="padding:13px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#334155;">+${_subEsc(inv.validityDays)} Days</td>
+                                        <td style="padding:13px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:600;">₹${_subEsc(baseStr)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:right;color:#475569;">Subtotal</td>
+                                        <td style="padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:600;">₹${_subEsc(baseStr)}</td>
+                                    </tr>
+                                    ${Number(inv.discountRupees) > 0 ? `
+                                    <tr>
+                                        <td colspan="3" style="padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:right;color:#15803d;font-weight:600;">Promo Discount ${inv.couponCode ? `(${_subEsc(inv.couponCode)})` : ''}</td>
+                                        <td style="padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:right;color:#15803d;font-weight:700;">-₹${_subEsc(discountStr)}</td>
+                                    </tr>` : ''}
+                                    <tr style="background:#f8fafc;">
+                                        <td colspan="3" style="padding:13px 12px;text-align:right;font-weight:800;font-size:14px;color:#0f172a;">Total Amount Paid</td>
+                                        <td style="padding:13px 12px;text-align:right;font-weight:800;font-size:16px;color:#4f46e5;">₹${_subEsc(paidStr)} INR</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Amount in Words -->
+                            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:9px 12px;font-size:11.5px;color:#334155;margin-bottom:22px;">
+                                <strong>Amount in Words:</strong> ${_subEsc(wordsStr)}
+                            </div>
+
+                            <!-- Stamp & Footer -->
+                            <table style="width:100%;border-collapse:collapse;border-top:1px dashed #cbd5e1;padding-top:14px;">
+                                <tr>
+                                    <td style="padding-top:14px;vertical-align:middle;font-size:11px;color:#64748b;line-height:1.5;">
+                                        <strong style="color:#0f172a;">Thank you for learning with SKiL MATRiX!</strong><br/>
+                                        This is an electronically verified payment invoice. No physical signature is required.
+                                    </td>
+                                    <td style="padding-top:14px;vertical-align:middle;text-align:right;">
+                                        <div style="display:inline-block;padding:6px 14px;border:1.5px solid #4f46e5;border-radius:8px;text-align:center;">
+                                            <div style="font-size:9.5px;font-weight:800;letter-spacing:1px;color:#4f46e5;">VERIFIED BY</div>
+                                            <div style="font-size:11px;font-weight:800;color:#0f172a;">SKiL MATRiX BILLING</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window._subPrintInvoice = async function (indexOrPending) {
+                const data = _getInvoiceRenderData(indexOrPending === 'latest' ? (window._subLastInvoice || (window._subPaymentCache && window._subPaymentCache[0])) : indexOrPending);
+                if (!data) return;
+                // Open window synchronously before await to prevent mobile Safari/Chrome popup blocking
+                const w = window.open('', '_blank', 'width=860,height=760');
+                const logoDataUrl = await _getInvoiceLogoDataUrl();
+                const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${_subEsc(data.inv.invoiceNumber)} | SKiL MATRiX Invoice</title><style>@page{size:A4;margin:10mm;}body{margin:0;padding:18px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}#sub-inv-print-sheet{max-width:710px;width:100% !important;}@media(max-width:600px){body{padding:8px;}}</style></head><body>${_buildPrintableInvoiceHTML(data, logoDataUrl)}<script>window.onload=function(){window.focus();window.print();};</script></body></html>`;
+                if (w && !w.closed) {
+                    w.document.open();
+                    w.document.write(htmlDoc);
+                    w.document.close();
+                } else {
+                    // Hidden iframe fallback so blocked popups on mobile still print only the clean invoice sheet
+                    let frame = document.getElementById('sub-inv-print-frame');
+                    if (frame) frame.remove();
+                    frame = document.createElement('iframe');
+                    frame.id = 'sub-inv-print-frame';
+                    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+                    document.body.appendChild(frame);
+                    const fDoc = frame.contentWindow || frame.contentDocument;
+                    const targetDoc = fDoc.document || fDoc;
+                    targetDoc.open();
+                    targetDoc.write(htmlDoc);
+                    targetDoc.close();
+                    setTimeout(() => {
+                        try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (_) { window.print(); }
+                    }, 300);
+                }
+            };
+
+            async function _renderVectorPdfInvoice(data, logoDataUrl) {
+                const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+                if (typeof JsPDFCtor !== 'function') return false;
+
+                const { inv, dateStr, timeStr, customerName, customerEmail, customerPhone, customerCollege, customerUid, baseStr, discountStr, paidStr } = data;
+                const isFree = Number(inv.amountPaidRupees) === 0;
+                const statusText = isFree ? 'ACTIVATED' : String(inv.status || 'PAID');
+                const wordsStr = _amountInWordsINR(inv.amountPaidRupees);
+                const moneyPdf = (s) => `Rs. ${s}`;
+                const cleanPdfAscii = (s) => String(s || '').replace(/[•]/g, '*').replace(/[·]/g, '-');
+
+                const doc = new JsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+                const pageW = 210;
+                const margin = 14;
+                const contentW = pageW - margin * 2; // 182mm
+
+                // White page & top brand accent bar
+                doc.setFillColor(255, 255, 255);
+                doc.rect(0, 0, pageW, 297, 'F');
+                doc.setFillColor(11, 16, 32);
+                doc.rect(0, 0, pageW * 0.55, 3.5, 'F');
+                doc.setFillColor(79, 70, 229);
+                doc.rect(pageW * 0.55, 0, pageW * 0.45, 3.5, 'F');
+
+                // Outer frame
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.35);
+                doc.roundedRect(margin, 10, contentW, 228, 3, 3, 'S');
+
+                // Original SKiL MATRiX Logo
+                let logoAdded = false;
+                if (logoDataUrl && typeof logoDataUrl === 'string' && logoDataUrl.startsWith('data:image')) {
+                    try {
+                        let pdfLogoData = logoDataUrl;
+                        let imgFmt = logoDataUrl.includes('image/jpeg') || logoDataUrl.includes('image/jpg') ? 'JPEG' : 'PNG';
+                        if (typeof document !== 'undefined' && typeof Image !== 'undefined') {
+                            try {
+                                const imgObj = new Image();
+                                await new Promise((res, rej) => {
+                                    imgObj.onload = res;
+                                    imgObj.onerror = rej;
+                                    imgObj.src = logoDataUrl;
+                                });
+                                const cvs = document.createElement('canvas');
+                                cvs.width = 240;
+                                cvs.height = 240;
+                                const ctx2d = cvs.getContext && cvs.getContext('2d');
+                                if (ctx2d) {
+                                    ctx2d.fillStyle = '#ffffff';
+                                    ctx2d.fillRect(0, 0, 240, 240);
+                                    ctx2d.beginPath();
+                                    ctx2d.arc(120, 120, 116, 0, Math.PI * 2);
+                                    ctx2d.closePath();
+                                    ctx2d.clip();
+                                    ctx2d.drawImage(imgObj, 0, 0, 240, 240);
+                                    pdfLogoData = cvs.toDataURL('image/png');
+                                    imgFmt = 'PNG';
+                                }
+                            } catch (_) {}
+                        }
+                        doc.addImage(pdfLogoData, imgFmt, margin + 6, 16, 18, 18);
+                        logoAdded = true;
+                    } catch (_) {}
+                }
+
+                const brandX = logoAdded ? (margin + 28) : (margin + 6);
+                doc.setTextColor(11, 16, 32);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.text('SKiL MATRiX', brandX, 22);
+                doc.setTextColor(79, 70, 229);
+                doc.setFontSize(8.5);
+                doc.text('Intelligence Behind the Talent', brandX, 27);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(100, 116, 139);
+                doc.setFontSize(8);
+                doc.text('skilmatrix.site  |  skilmatrix3@gmail.com', brandX, 32);
+
+                // Right header: Invoice meta + Status pill
+                const rightX = pageW - margin - 6;
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(79, 70, 229);
+                doc.setFontSize(7.5);
+                doc.text('OFFICIAL PAYMENT RECEIPT', rightX, 18, { align: 'right' });
+                doc.setTextColor(15, 23, 42);
+                doc.setFontSize(17);
+                doc.text('INVOICE', rightX, 25, { align: 'right' });
+                doc.setFont('courier', 'bold');
+                doc.setFontSize(9);
+                doc.setTextColor(51, 65, 85);
+                doc.text(String(inv.invoiceNumber || ''), rightX, 30.5, { align: 'right' });
+
+                // Status pill
+                const pillW = 24;
+                doc.setFillColor(220, 252, 231);
+                doc.setDrawColor(134, 239, 172);
+                doc.roundedRect(rightX - pillW, 33, pillW, 6, 3, 3, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.5);
+                doc.setTextColor(22, 101, 52);
+                doc.text(statusText, rightX - pillW / 2, 37.1, { align: 'center' });
+
+                // Divider below header
+                doc.setDrawColor(226, 232, 240);
+                doc.setLineWidth(0.5);
+                doc.line(margin + 6, 43, pageW - margin - 6, 43);
+
+                // Two info boxes: Billed To & Payment Details
+                const boxY = 48;
+                const boxH = 44;
+                const boxGap = 5;
+                const boxW = (contentW - 12 - boxGap) / 2;
+                const leftBoxX = margin + 6;
+                const rightBoxX = leftBoxX + boxW + boxGap;
+
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(226, 232, 240);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(leftBoxX, boxY, boxW, boxH, 2.5, 2.5, 'FD');
+                doc.roundedRect(rightBoxX, boxY, boxW, boxH, 2.5, 2.5, 'FD');
+
+                // Left Box: Billed To
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text('BILLED TO', leftBoxX + 4, boxY + 6);
+                doc.setFontSize(10.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text(doc.splitTextToSize(String(customerName || 'Scholar'), boxW - 8)[0] || 'Scholar', leftBoxX + 4, boxY + 12);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.2);
+                doc.setTextColor(51, 65, 85);
+                doc.text(doc.splitTextToSize(String(customerEmail || '-'), boxW - 8)[0] || '-', leftBoxX + 4, boxY + 17.5);
+                let leftNextY = boxY + 23;
+                if (customerPhone) {
+                    doc.setTextColor(30, 41, 59);
+                    doc.text(doc.splitTextToSize(`Mobile: ${String(customerPhone)}`, boxW - 8)[0], leftBoxX + 4, leftNextY);
+                    leftNextY += 5.5;
+                }
+                doc.setTextColor(71, 85, 105);
+                doc.text(doc.splitTextToSize(String(customerCollege || 'Academic Member'), boxW - 8)[0] || 'Academic Member', leftBoxX + 4, leftNextY);
+                doc.setFont('courier', 'normal');
+                doc.setFontSize(7.3);
+                doc.setTextColor(100, 116, 139);
+                doc.text(doc.splitTextToSize(`UID: ${String(customerUid || '-')}`, boxW - 8)[0] || '-', leftBoxX + 4, leftNextY + 5.5);
+
+                // Right Box: Payment Details
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text('INVOICE & PAYMENT DETAILS', rightBoxX + 4, boxY + 6);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.2);
+                doc.setTextColor(51, 65, 85);
+                doc.text(`Issued: ${dateStr}  ${timeStr}`, rightBoxX + 4, boxY + 12);
+                const pdfMethodLine = cleanPdfAscii(`Method: ${inv.paymentMethod || 'Online'}`);
+                doc.text(doc.splitTextToSize(pdfMethodLine, boxW - 8)[0], rightBoxX + 4, boxY + 17.5);
+                doc.setFont('courier', 'normal');
+                doc.setFontSize(7.3);
+                let rightNextY = boxY + 23.2;
+                if (inv.paymentId) {
+                    doc.text(doc.splitTextToSize(`Pay ID: ${inv.paymentId}`, boxW - 8)[0], rightBoxX + 4, rightNextY);
+                    rightNextY += 5.3;
+                }
+                if (inv.orderId) {
+                    doc.text(doc.splitTextToSize(`Order: ${inv.orderId}`, boxW - 8)[0], rightBoxX + 4, rightNextY);
+                    rightNextY += 5.3;
+                }
+                if (inv.bankRef) {
+                    doc.text(doc.splitTextToSize(`UTR/Ref: ${inv.bankRef}`, boxW - 8)[0], rightBoxX + 4, rightNextY);
+                }
+
+                // Itemized Table
+                const tblX = margin + 6;
+                const tblW = contentW - 12; // 170mm
+                let curY = 98;
+
+                // Table header
+                doc.setFillColor(15, 23, 42);
+                doc.rect(tblX, curY, tblW, 9, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8);
+                doc.setTextColor(255, 255, 255);
+                doc.text('#', tblX + 4, curY + 5.8);
+                doc.text('PLAN & DESCRIPTION', tblX + 14, curY + 5.8);
+                doc.text('ACCESS PERIOD', tblX + 106, curY + 5.8);
+                doc.text('AMOUNT (INR)', tblX + tblW - 4, curY + 5.8, { align: 'right' });
+                curY += 9;
+
+                // Item row
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(226, 232, 240);
+                doc.rect(tblX, curY, tblW, 16, 'FD');
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text('01', tblX + 4, curY + 7);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text(String(inv.planLabel || 'Membership'), tblX + 14, curY + 6.8);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.8);
+                doc.setTextColor(100, 116, 139);
+                doc.text('Digital Membership Subscription - Instant Activation', tblX + 14, curY + 11.8);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.setTextColor(51, 65, 85);
+                doc.text(`+${inv.validityDays || 30} Days`, tblX + 106, curY + 7.5);
+                doc.text(moneyPdf(baseStr), tblX + tblW - 4, curY + 7.5, { align: 'right' });
+                curY += 16;
+
+                // Subtotal row
+                doc.setDrawColor(226, 232, 240);
+                doc.rect(tblX, curY, tblW, 9.5, 'S');
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.5);
+                doc.setTextColor(71, 85, 105);
+                doc.text('Subtotal', tblX + tblW - 42, curY + 6.2, { align: 'right' });
+                doc.setFont('helvetica', 'bold');
+                doc.text(moneyPdf(baseStr), tblX + tblW - 4, curY + 6.2, { align: 'right' });
+                curY += 9.5;
+
+                // Discount row if > 0
+                if (Number(inv.discountRupees) > 0) {
+                    doc.rect(tblX, curY, tblW, 9.5, 'S');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(21, 128, 61);
+                    const discLabel = `Promo Discount${inv.couponCode ? ` (${inv.couponCode})` : ''}`;
+                    doc.text(discLabel, tblX + tblW - 42, curY + 6.2, { align: 'right' });
+                    doc.text(`-${moneyPdf(discountStr)}`, tblX + tblW - 4, curY + 6.2, { align: 'right' });
+                    curY += 9.5;
+                }
+
+                // Total Paid row
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(203, 213, 225);
+                doc.rect(tblX, curY, tblW, 12, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text('Total Amount Paid', tblX + tblW - 42, curY + 7.7, { align: 'right' });
+                doc.setTextColor(79, 70, 229);
+                doc.setFontSize(11.5);
+                doc.text(`INR ${paidStr}`, tblX + tblW - 4, curY + 7.7, { align: 'right' });
+                curY += 18;
+
+                // Amount in Words bar
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(226, 232, 240);
+                doc.roundedRect(tblX, curY, tblW, 10, 2, 2, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.2);
+                doc.setTextColor(51, 65, 85);
+                doc.text(`Amount in Words: ${wordsStr}`, tblX + 4, curY + 6.3);
+                curY += 20;
+
+                // Bottom Verification Stamp & Footer
+                doc.setDrawColor(203, 213, 225);
+                doc.line(tblX, curY, tblX + tblW, curY);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.setTextColor(15, 23, 42);
+                doc.text('Thank you for learning with SKiL MATRiX!', tblX, curY + 8);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(100, 116, 139);
+                doc.text('This is an electronically verified payment invoice. No physical signature is required.', tblX, curY + 13.5);
+
+                const stampW = 46;
+                const stampX = tblX + tblW - stampW;
+                doc.setDrawColor(79, 70, 229);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(stampX, curY + 4, stampW, 13, 2, 2, 'S');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7);
+                doc.setTextColor(79, 70, 229);
+                doc.text('VERIFIED BY', stampX + stampW / 2, curY + 8.8, { align: 'center' });
+                doc.setFontSize(8);
+                doc.setTextColor(15, 23, 42);
+                doc.text('SKiL MATRiX BILLING', stampX + stampW / 2, curY + 13.8, { align: 'center' });
+
+                doc.save(`SKiL-MATRiX-Invoice-${inv.invoiceNumber}.pdf`);
+                return true;
+            }
+
+            window._subDownloadInvoicePdf = async function (indexOrPending) {
+                const data = _getInvoiceRenderData(indexOrPending === 'latest' ? (window._subLastInvoice || (window._subPaymentCache && window._subPaymentCache[0])) : indexOrPending);
+                if (!data) return;
+                const dlBtn = document.getElementById('sub-inv-dl-btn');
+                const origHtml = dlBtn ? dlBtn.innerHTML : '';
+                if (dlBtn) {
+                    dlBtn.disabled = true;
+                    dlBtn.innerHTML = 'Generating PDF...';
+                }
+                try {
+                    const [logoDataUrl] = await Promise.all([
+                        _getInvoiceLogoDataUrl(),
+                        typeof window.loadHtml2Pdf === 'function' ? window.loadHtml2Pdf() : Promise.resolve()
+                    ]);
+
+                    // Primary: Exact vector A4 jsPDF generator (zero html2canvas viewport/offset cropping!)
+                    const vectorSaved = await _renderVectorPdfInvoice(data, logoDataUrl);
+                    if (vectorSaved) return;
+
+                    // Secondary: html2pdf from standalone HTML string (never attached inside body.subscription-fullscreen)
+                    if (typeof window.html2pdf === 'function') {
+                        const htmlPayload = _buildPrintableInvoiceHTML(data, logoDataUrl);
+                        await window.html2pdf().set({
+                            margin: [8, 8, 8, 8],
+                            filename: `SKiL-MATRiX-Invoice-${data.inv.invoiceNumber}.pdf`,
+                            image: { type: 'jpeg', quality: 0.98 },
+                            html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true, x: 0, y: 0, scrollX: 0, scrollY: 0, width: 710, windowWidth: 710 },
+                            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                        }).from(htmlPayload, 'string').save();
+                    } else {
+                        await window._subPrintInvoice(indexOrPending);
+                    }
+                } catch (err) {
+                    console.warn('Invoice PDF fallback to print:', err);
+                    await window._subPrintInvoice(indexOrPending);
+                } finally {
+                    if (dlBtn) {
+                        dlBtn.disabled = false;
+                        dlBtn.innerHTML = origHtml || '⬇ Download PDF';
+                    }
+                }
+            };
+
+            window._subOpenInvoice = function (indexOrLatest) {
+                const target = indexOrLatest === 'latest'
+                    ? (window._subLastInvoice || (window._subPaymentCache && window._subPaymentCache[0]))
+                    : indexOrLatest;
+                const data = _getInvoiceRenderData(target);
+                const modal = document.getElementById('sub-invoice-modal');
+                const body = document.getElementById('sub-invoice-modal-body');
+                if (!data || !modal || !body) return;
+                window._subActiveInvoiceIndex = indexOrLatest;
+                const { inv, dateStr, timeStr, customerName, customerEmail, customerPhone, customerCollege, customerUid, baseStr, discountStr, paidStr } = data;
+                const argLiteral = typeof indexOrLatest === 'number' ? String(indexOrLatest) : "'latest'";
+
+                body.innerHTML = `
+                    <div class="sub-inv-top">
+                        <div class="sub-inv-brand">
+                            <img src="/assets/logo_transparent.png" onerror="this.src='/assets/logo.jpg'" alt="SKiL MATRiX" class="sub-inv-brand-logo" />
+                            <div class="sub-inv-brand-text">
+                                <div class="sub-inv-brand-title">SKiL MATRiX <span style="color:var(--sub-accent);font-weight:600;font-size:0.82rem;">BILLING</span></div>
+                                <div class="sub-inv-brand-sub">Official Payment Invoice · skilmatrix.site</div>
+                            </div>
+                        </div>
+                        <div class="sub-inv-badge-wrap">
+                            <span class="sub-inv-status-pill">${inv.amountPaidRupees === 0 ? 'ACTIVATED' : _subEsc(inv.status)}</span>
+                            <button type="button" class="sub-inv-close" aria-label="Close Invoice" onclick="window._subCloseInvoice()">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="sub-inv-grid">
+                        <div class="sub-inv-kv">
+                            <label>Invoice Number</label>
+                            <span class="mono" id="sub-inv-heading">${_subEsc(inv.invoiceNumber)}</span>
+                        </div>
+                        <div class="sub-inv-kv">
+                            <label>Issued Date &amp; Time</label>
+                            <span>${_subEsc(dateStr)} · ${_subEsc(timeStr)}</span>
+                        </div>
+                        <div class="sub-inv-kv">
+                            <label>Billed To</label>
+                            <span>${_subEsc(customerName)} (${_subEsc(customerEmail)})${customerPhone ? `<br/><em style="opacity:.88;font-style:normal;font-size:0.86em;">Mobile: ${_subEsc(customerPhone)}</em>` : ''}</span>
+                        </div>
+                        <div class="sub-inv-kv">
+                            <label>Account / Institution</label>
+                            <span>${_subEsc(customerCollege)} · <em style="opacity:.75;font-style:normal;">${_subEsc(String(customerUid).slice(0, 14))}</em></span>
+                        </div>
+                        <div class="sub-inv-kv">
+                            <label>Payment Method</label>
+                            <span>${_subEsc(inv.paymentMethod)}</span>
+                        </div>
+                        <div class="sub-inv-kv">
+                            <label>Transaction Reference</label>
+                            <span class="mono">${_subEsc(inv.paymentId || inv.orderId || 'Verified')}${inv.bankRef ? `<br/><em style="opacity:.82;font-style:normal;font-size:0.86em;">UTR/Ref: ${_subEsc(inv.bankRef)}</em>` : ''}</span>
+                        </div>
+                    </div>
+
+                    <table class="sub-inv-table">
+                        <thead>
+                            <tr>
+                                <th>Plan / Item</th>
+                                <th>Validity</th>
+                                <th class="num">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>${_subEsc(inv.planLabel)}</strong></td>
+                                <td>+${_subEsc(inv.validityDays)} Days</td>
+                                <td class="num">₹${_subEsc(baseStr)}</td>
+                            </tr>
+                            ${Number(inv.discountRupees) > 0 ? `
+                            <tr>
+                                <td colspan="2" style="color:#6ee7b7;">Coupon Discount ${inv.couponCode ? `(${_subEsc(inv.couponCode)})` : ''}</td>
+                                <td class="num" style="color:#6ee7b7;">-₹${_subEsc(discountStr)}</td>
+                            </tr>` : ''}
+                            <tr class="sub-inv-total-row">
+                                <td colspan="2">Total Paid</td>
+                                <td class="num">₹${_subEsc(paidStr)} INR</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="sub-inv-actions">
+                        <button type="button" class="sub-inv-btn-sec" onclick="window._subPrintInvoice(${argLiteral})">🖨 Print</button>
+                        <button type="button" class="sub-inv-btn-pri" id="sub-inv-dl-btn" onclick="window._subDownloadInvoicePdf(${argLiteral})">⬇ Download PDF</button>
+                    </div>
+                `;
+                modal.classList.add('open');
+            };
+
             function _renderPaymentTimeline(payments, activePlanObj) {
                 const sec = document.getElementById('sub-history-section');
                 const list = document.getElementById('sub-ph-timeline');
@@ -5026,7 +5969,12 @@ function renderTabContent(tabId) {
                 if (!sec || !list) return;
 
                 const isActive = !!(activePlanObj && activePlanObj.plan && activePlanObj.plan !== 'free');
-                const txs = Array.isArray(payments) ? payments : [];
+                const rawTxs = Array.isArray(payments) ? payments : [];
+                const txs = rawTxs.map(p => _buildClientInvoiceRecord(p));
+                window._subPaymentCache = txs;
+                if (txs.length > 0 && String(txs[0].status || 'success').toUpperCase() !== 'FAILED') {
+                    window._subLastInvoice = txs[0];
+                }
 
                 if (!isActive && txs.length === 0) {
                     sec.style.display = 'none';
@@ -5074,7 +6022,8 @@ function renderTabContent(tabId) {
                     `);
                 }
 
-                txs.forEach(p => {
+                txs.forEach((p, idx) => {
+                    const invNo = p.invoice?.invoiceNumber || '';
                     const dt = new Date(p.created_at || Date.now());
                     const dateStr = dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
                     const timeStr = dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
@@ -5089,6 +6038,9 @@ function renderTabContent(tabId) {
                     const refLabel = isCouponFree
                         ? `Coupon Applied: ${_subEsc(payId.replace('coupon_', ''))}`
                         : (payId ? `Payment ID: ${_subEsc(payId)}` : (orderId ? `Order: ${_subEsc(orderId)}` : 'Verified Transaction'));
+                    const gwMethodHint = (!isCouponFree && p.invoice?.paymentMethod && p.invoice.paymentMethod !== 'Razorpay Online')
+                        ? _subEsc(p.invoice.paymentMethod)
+                        : '';
                     const durationHint = String(p.plan_id || '').includes('6mo') ? '+180 Days Validity' : (String(p.plan_id || '').includes('1mo') ? '+30 Days Validity' : 'Plan Credit');
 
                     nodes.push(`
@@ -5100,12 +6052,17 @@ function renderTabContent(tabId) {
                                     <div class="sub-ph-plan">${_subEsc(_formatPlanOrderLabel(p.plan_id))}</div>
                                     <div class="sub-ph-meta">
                                         <span class="sub-ph-ref">${refLabel}</span>
+                                        ${gwMethodHint ? `<span>${gwMethodHint}</span>` : ''}
+                                        ${!isFailed && invNo ? `<span class="sub-ph-ref" style="color:var(--sub-accent);">${_subEsc(invNo)}</span>` : ''}
                                         <span>${durationHint}</span>
                                     </div>
                                 </div>
                                 <div class="sub-ph-right">
                                     <span class="sub-ph-amt">₹${_subEsc(amt)}</span>
-                                    <span class="sub-ph-status ${isFailed ? 'failed' : ''}">${isFailed ? 'FAILED' : (Number(amt) === 0 ? 'ACTIVATED' : _subEsc(statusRaw))}</span>
+                                    <div class="sub-ph-right-actions">
+                                        ${!isFailed ? `<button type="button" class="sub-ph-inv-btn" onclick="window._subOpenInvoice(${idx})" title="View or download auto-generated invoice">📄 Invoice</button>` : ''}
+                                        <span class="sub-ph-status ${isFailed ? 'failed' : ''}">${isFailed ? 'FAILED' : (Number(amt) === 0 ? 'ACTIVATED' : _subEsc(statusRaw))}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -5933,15 +6890,17 @@ function renderTabContent(tabId) {
 
             // ── Premium Popup ──
             function _subShowPopup(success, planLabel) {
+                const hasLatestInv = !!(window._subLastInvoice || (window._subPaymentCache && window._subPaymentCache[0]));
                 const overlay = document.createElement('div');
                 overlay.className = 'sub-popup-overlay';
                 overlay.innerHTML = success ? `
                     <div class="sub-popup">
                         <span class="sub-popup-icon">🎉</span>
                         <h3 style="color:var(--sub-accent);">Membership Activated!</h3>
-                        <p>Your <strong>${_subEsc(planLabel)}</strong> is now active.<br>Your active pass and payment timeline are updated below.</p>
+                        <p>Your <strong>${_subEsc(planLabel)}</strong> is now active.<br>Your active pass, invoice &amp; payment timeline are ready below.</p>
                         <div style="display:flex;flex-direction:column;gap:0.6rem;align-items:center;">
-                            <button class="sub-popup-btn" style="width:100%;" onclick="this.closest('.sub-popup-overlay').remove(); document.getElementById('sub-history-section')?.scrollIntoView({behavior:'smooth', block:'start'});">View Active Pass &amp; Timeline →</button>
+                            ${hasLatestInv ? `<button class="sub-popup-btn" style="width:100%;" onclick="this.closest('.sub-popup-overlay').remove(); window._subOpenInvoice && window._subOpenInvoice('latest');">📄 View / Download Invoice</button>` : ''}
+                            <button class="${hasLatestInv ? 'sub-inv-btn-sec' : 'sub-popup-btn'}" style="width:100%;" onclick="this.closest('.sub-popup-overlay').remove(); document.getElementById('sub-history-section')?.scrollIntoView({behavior:'smooth', block:'start'});">View Active Pass &amp; Timeline →</button>
                             <button type="button" style="background:transparent;border:none;color:rgba(255,255,255,0.6);font-size:0.8rem;font-weight:600;cursor:pointer;padding:0.25rem;" onclick="this.closest('.sub-popup-overlay').remove(); window.subGoBack && window.subGoBack();">Back to Dashboard</button>
                         </div>
                     </div>
@@ -5957,9 +6916,20 @@ function renderTabContent(tabId) {
                 if (success) setTimeout(_triggerDualConfetti, 100);
             }
 
-            async function _onSubPurchaseSuccess(planKey, expiryIso, planName) {
+            async function _onSubPurchaseSuccess(planKey, expiryIso, planName, invoiceMeta) {
                 window._activeUserPlan = planKey || _subPlan;
                 if (expiryIso) window._activeUserExpiry = expiryIso;
+                if (invoiceMeta) {
+                    window._subLastInvoice = {
+                        created_at: invoiceMeta.issuedAt || new Date().toISOString(),
+                        plan_id: invoiceMeta.planId,
+                        amount_paid: invoiceMeta.amountPaidRupees,
+                        razorpay_payment_id: invoiceMeta.paymentId,
+                        razorpay_order_id: invoiceMeta.orderId,
+                        status: invoiceMeta.status || 'success',
+                        invoice: invoiceMeta
+                    };
+                }
                 window._subClearCouponState(false);
                 try {
                     const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
@@ -6234,6 +7204,7 @@ function renderTabContent(tabId) {
                     return;
                 }
                 const uid = u.uid || u.id, email = u.email || '';
+                const userPhone = u.phoneNumber || u.phone || cachedU?.phone || cachedU?.phoneNumber || '';
 
                 const p = SUB_P[_subPlan][_subDur];
                 const planName = PLAN_DATA[_subPlan].name;
@@ -6255,7 +7226,7 @@ function renderTabContent(tabId) {
                     
                     if (data.zeroAmount) {
                         // 100% discount applied and plan activated successfully on backend!
-                        await _onSubPurchaseSuccess(data.plan, data.expiry, planName);
+                        await _onSubPurchaseSuccess(data.plan, data.expiry, planName, data.invoice);
                         return;
                     }
 
@@ -6285,7 +7256,7 @@ function renderTabContent(tabId) {
                                 }, 25000);
                                 const vd = await vr.json();
                                 if (vd.success) {
-                                    await _onSubPurchaseSuccess(vd.plan, vd.expiry, planName);
+                                    await _onSubPurchaseSuccess(vd.plan, vd.expiry, planName, vd.invoice);
                                 } else {
                                     btn.disabled = false;
                                     btn.textContent = originalText;
@@ -6297,7 +7268,11 @@ function renderTabContent(tabId) {
                                 _subShowPopup(false);
                             }
                         },
-                        prefill: { email },
+                        prefill: {
+                            name: u.displayName || u.name || cachedU?.name || '',
+                            email,
+                            ...(userPhone ? { contact: userPhone } : {})
+                        },
                         theme: { color: PLAN_DATA[_subPlan].theme.rzpColor || '#93c5fd' },
                         modal: {
                             ondismiss: function() {
