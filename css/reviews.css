@@ -541,25 +541,38 @@
     border-color: rgba(99, 102, 241, 0.4);
 }
 
-/* Horizontal Track Container with Edge Fade Masks */
+/* Horizontal Track Container — Edge fade active only when overflowing */
 .reviews-horizontal-track-container {
     position: relative;
     overflow: hidden;
     width: 100%;
     border-radius: 12px;
-    mask-image: linear-gradient(to right, transparent 0%, black 24px, black calc(100% - 24px), transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 24px, black calc(100% - 24px), transparent 100%);
+    mask-image: none;
+    -webkit-mask-image: none;
+}
+
+.reviews-horizontal-track-container.is-scrollable {
+    mask-image: linear-gradient(to right, transparent 0%, black 18px, black calc(100% - 18px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 18px, black calc(100% - 18px), transparent 100%);
 }
 
 .reviews-horizontal-track {
     display: flex;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: 0.85rem;
     overflow-x: auto;
     scroll-behavior: auto;
-    padding: 0.25rem 0.2rem 0.7rem 0.2rem;
+    padding: 0.35rem 0.25rem 0.75rem 0.25rem;
     -webkit-overflow-scrolling: touch;
-    user-select: none;
     scrollbar-width: none;
+}
+
+.reviews-horizontal-track.is-centered {
+    justify-content: center;
+}
+
+.reviews-horizontal-track-container.is-scrollable .reviews-horizontal-track {
+    padding: 0.35rem 1.15rem 0.75rem 1.15rem;
 }
 
 .reviews-horizontal-track::-webkit-scrollbar {
@@ -568,28 +581,38 @@
 
 /* Review Card (Horizontal Slider Card - Deep Obsidian & Indigo) */
 .review-card-h-v2 {
-    flex: 0 0 280px;
-    width: 280px;
-    min-width: 280px;
-    max-width: 280px;
-    min-height: 162px;
-    background: var(--rv-card-bg);
-    border: 1px solid var(--rv-card-border);
-    border-radius: 12px;
-    padding: 0.85rem;
+    flex: 0 0 320px;
+    width: 320px;
+    min-width: 320px;
+    max-width: 320px;
+    min-height: 172px;
+    background: linear-gradient(165deg, #0b101d 0%, #060912 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 14px;
+    padding: 1rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
     position: relative;
     box-sizing: border-box;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.review-card-h-v2:hover {
+.review-card-h-v2:hover,
+.review-card-h-v2.is-expanded {
     border-color: var(--rv-card-border-active);
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), 0 0 20px rgba(99, 102, 241, 0.12);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 22px rgba(99, 102, 241, 0.14);
+}
+
+@media (max-width: 640px) {
+    .review-card-h-v2 {
+        flex: 0 0 min(320px, calc(100vw - 44px));
+        width: min(320px, calc(100vw - 44px));
+        min-width: min(290px, calc(100vw - 44px));
+        max-width: calc(100vw - 44px);
+        padding: 0.95rem;
+    }
 }
 
 .review-card-h-v2.newly-submitted {
@@ -708,32 +731,36 @@
 }
 
 .rc-text-v2.expanded {
-    display: block;
-    max-height: 160px;
-    overflow-y: auto;
-    padding-right: 4px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(99, 102, 241, 0.4) transparent;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    -webkit-box-orient: initial !important;
+    max-height: none !important;
+    overflow: visible !important;
 }
 
 .rc-see-more-btn {
-    background: none;
-    border: none;
-    color: #818cf8;
-    font-size: 0.65rem;
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(99, 102, 241, 0.28);
+    border-radius: 999px;
+    color: #a5b4fc;
+    font-size: 0.68rem;
     font-weight: 600;
     cursor: pointer;
-    padding: 3px 0 0 0;
+    padding: 3px 10px;
+    margin-top: 7px;
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    transition: color 0.15s ease;
+    gap: 4px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     user-select: none;
+    touch-action: manipulation;
 }
 
 .rc-see-more-btn:hover {
-    color: #a5b4fc;
-    text-decoration: underline;
+    background: rgba(99, 102, 241, 0.22);
+    border-color: rgba(129, 140, 248, 0.5);
+    color: #ffffff;
 }
 
 /* Card Footer */

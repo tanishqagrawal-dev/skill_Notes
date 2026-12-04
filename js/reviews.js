@@ -14,6 +14,7 @@ class SKiLReviewsEngine {
         this.likedReviewIds = new Set(JSON.parse(localStorage.getItem('skm_liked_reviews') || '[]'));
         this.myReviewKeys = new Set(JSON.parse(localStorage.getItem('skm_my_review_keys') || '[]'));
         this.deletedSignatures = new Set(JSON.parse(localStorage.getItem('skm_deleted_signatures') || '[]'));
+        this.expandedReviewKeys = new Set();
         this.animFrameId = null;
         this.isUserInteracting = false;
         this.scrollPos = 0;
@@ -526,26 +527,28 @@ class SKiLReviewsEngine {
         if (btnLeft && track) {
             btnLeft.addEventListener('click', () => {
                 this.pauseAutoScrollBriefly(3000);
-                track.scrollBy({ left: -290, behavior: 'smooth' });
-                setTimeout(() => { if (track) this.scrollPos = track.scrollLeft; }, 350);
+                track.scrollBy({ left: -332, behavior: 'smooth' });
+                setTimeout(() => { if (track) this.scrollPos = track.scrollLeft; }, 380);
             });
         }
 
         if (btnRight && track) {
             btnRight.addEventListener('click', () => {
                 this.pauseAutoScrollBriefly(3000);
-                track.scrollBy({ left: 290, behavior: 'smooth' });
-                setTimeout(() => { if (track) this.scrollPos = track.scrollLeft; }, 350);
+                track.scrollBy({ left: 332, behavior: 'smooth' });
+                setTimeout(() => { if (track) this.scrollPos = track.scrollLeft; }, 380);
             });
         }
 
-        const handleEnter = () => {
+        const handleEnter = (e) => {
+            if (e && e.pointerType === 'touch') return;
             clearTimeout(this._pauseTimer);
             this.isUserInteracting = true;
             if (track) this.scrollPos = track.scrollLeft;
         };
 
-        const handleLeave = () => {
+        const handleLeave = (e) => {
+            if (e && e.pointerType === 'touch') return;
             clearTimeout(this._pauseTimer);
             this._pauseTimer = setTimeout(() => {
                 if (track) this.scrollPos = track.scrollLeft;
@@ -556,12 +559,14 @@ class SKiLReviewsEngine {
         if (trackContainer) {
             trackContainer.addEventListener('mouseenter', handleEnter);
             trackContainer.addEventListener('mouseleave', handleLeave);
-            trackContainer.addEventListener('pointerenter', handleEnter);
-            trackContainer.addEventListener('pointerleave', handleLeave);
-            
-            trackContainer.addEventListener('touchstart', handleEnter, { passive: true });
+
+            trackContainer.addEventListener('touchstart', () => {
+                clearTimeout(this._pauseTimer);
+                this.isUserInteracting = true;
+                if (track) this.scrollPos = track.scrollLeft;
+            }, { passive: true });
             trackContainer.addEventListener('touchend', () => {
-                this.pauseAutoScrollBriefly(1500);
+                this.pauseAutoScrollBriefly(1800);
             }, { passive: true });
             trackContainer.addEventListener('touchcancel', () => {
                 this.pauseAutoScrollBriefly(1000);
@@ -569,15 +574,14 @@ class SKiLReviewsEngine {
         }
 
         if (track) {
-            track.addEventListener('mouseenter', handleEnter);
-            track.addEventListener('mouseleave', handleLeave);
-            
             track.addEventListener('scroll', () => {
                 if (this.isUserInteracting) {
                     this.scrollPos = track.scrollLeft;
                 }
             }, { passive: true });
         }
+
+        window.addEventListener('resize', () => this.updateCarouselState());
     }
 
     startInfiniteLoop() {
@@ -589,16 +593,22 @@ class SKiLReviewsEngine {
         if (!track) return;
 
         const loopTicker = () => {
-            if (track && track.children.length > 1 && !this.isUserInteracting) {
+            if (
+                track &&
+                track.children.length > 1 &&
+                !this.isUserInteracting &&
+                this.expandedReviewKeys.size === 0
+            ) {
                 const maxScroll = track.scrollWidth - track.clientWidth;
-                if (maxScroll > 10) {
-                    if (track.scrollLeft >= maxScroll - 2) {
-                        track.scrollTo({ left: 0, behavior: 'smooth' });
+                if (maxScroll > 12) {
+                    if (this.scrollPos >= maxScroll - 1) {
                         this.scrollPos = 0;
+                        track.scrollTo({ left: 0, behavior: 'smooth' });
                         this.pauseAutoScrollBriefly(2500);
                     } else {
-                        this.scrollPos = track.scrollLeft + 0.6;
-                        track.scrollLeft = this.scrollPos;
+                        // Keep fractional float accumulator so low-step increments never round back to 0
+                        this.scrollPos = (Number.isFinite(this.scrollPos) ? this.scrollPos : track.scrollLeft) + 0.55;
+                        track.scrollLeft = Math.round(this.scrollPos);
                     }
                 }
             }
@@ -1473,6 +1483,7 @@ class SKiLReviewsEngine {
 
     toggleExpand(btn) {
         if (!btn) return;
+        const card = btn.closest('.review-card-h-v2');
         const textWrapper = btn.closest('.rc-text-wrapper');
         if (!textWrapper) return;
         const p = textWrapper.querySelector('.rc-text-v2');
@@ -1480,6 +1491,14 @@ class SKiLReviewsEngine {
 
         const isExpanded = p.classList.toggle('expanded');
         p.classList.toggle('is-clamped', !isExpanded);
+        if (card) {
+            card.classList.toggle('is-expanded', isExpanded);
+            const key = card.getAttribute('data-review-key');
+            if (key) {
+                if (isExpanded) this.expandedReviewKeys.add(key);
+                else this.expandedReviewKeys.delete(key);
+            }
+        }
 
         const span = btn.querySelector('span');
         const icon = btn.querySelector('i');
@@ -1487,8 +1506,42 @@ class SKiLReviewsEngine {
         if (icon) {
             icon.className = isExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
         }
+        btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
 
-        this.pauseAutoScrollBriefly(4000);
+        if (isExpanded) {
+            clearTimeout(this._pauseTimer);
+            this.isUserInteracting = true;
+        } else if (this.expandedReviewKeys.size === 0) {
+            this.pauseAutoScrollBriefly(1800);
+        }
+    }
+
+    updateCarouselState() {
+        const trackContainer = document.getElementById('reviews-track-container');
+        const track = document.getElementById('reviews-grid-container');
+        const btnLeft = document.getElementById('btn-carousel-left');
+        const btnRight = document.getElementById('btn-carousel-right');
+
+        if (track && trackContainer) {
+            const canScroll = track.scrollWidth > track.clientWidth + 6;
+            trackContainer.classList.toggle('is-scrollable', canScroll);
+            track.classList.toggle('is-centered', !canScroll);
+            if (btnLeft) btnLeft.style.display = canScroll ? 'flex' : 'none';
+            if (btnRight) btnRight.style.display = canScroll ? 'flex' : 'none';
+        }
+
+        // Only show "See More" when text actually overflows 3 clamped lines (or is already expanded)
+        document.querySelectorAll('.review-card-h-v2').forEach(card => {
+            const p = card.querySelector('.rc-text-v2');
+            const btn = card.querySelector('.rc-see-more-btn');
+            if (!p || !btn) return;
+            if (p.classList.contains('expanded')) {
+                btn.style.display = 'inline-flex';
+                return;
+            }
+            const needsToggle = p.scrollHeight > p.clientHeight + 2;
+            btn.style.display = needsToggle ? 'inline-flex' : 'none';
+        });
     }
 
     renderStats() {
@@ -1527,19 +1580,22 @@ class SKiLReviewsEngine {
 
     renderCardHTML(review) {
         const sig = this.getReviewSignature(review);
+        const cardKey = String(review.id || sig);
+        const isExpanded = this.expandedReviewKeys.has(cardKey);
         const isLiked = this.likedReviewIds.has(String(review.id)) || (sig && this.likedReviewIds.has(sig));
         const timeAgo = this.formatRelativeTime(review.createdAt || review.created_at);
         const safeName = this.escapeHTML(review.name || 'Verified Student');
         const safeBranch = this.escapeHTML(review.branch || 'Engineering Student');
-        const safeReview = this.escapeHTML(review.review || '');
+        const rawReview = String(review.review || '').trim();
+        const safeReview = this.escapeHTML(rawReview);
         const initial = (safeName || 'S').charAt(0).toUpperCase();
         const ratingNum = parseFloat(review.rating) || 5.0;
-        const isLong = safeReview.length > 110;
+        const hasToggleCandidate = rawReview.length > 85 || /[\r\n]/.test(rawReview) || isExpanded;
         const isOwner = this.isMyReview(review);
         const displayLikes = typeof review.likes === 'number' ? review.likes : (parseInt(review.likes, 10) || 0);
 
         return `
-            <div class="review-card-h-v2 ${review.isNew ? 'newly-submitted' : ''}">
+            <div class="review-card-h-v2 ${review.isNew ? 'newly-submitted' : ''} ${isExpanded ? 'is-expanded' : ''}" data-review-key="${this.escapeHTML(cardKey)}">
                 <div>
                     <div class="rc-header-v2">
                         <div class="rc-author-v2">
@@ -1567,12 +1623,12 @@ class SKiLReviewsEngine {
                     </div>
 
                     <div class="rc-text-wrapper">
-                        <p class="rc-text-v2 ${isLong ? 'is-clamped' : ''}">
+                        <p class="rc-text-v2 ${hasToggleCandidate ? (isExpanded ? 'expanded' : 'is-clamped') : ''}">
                             "${safeReview}"
                         </p>
-                        ${isLong ? `
-                            <button type="button" class="rc-see-more-btn" onclick="window.skilReviews.toggleExpand(this)">
-                                <span>See More</span> <i class="fas fa-chevron-down"></i>
+                        ${hasToggleCandidate ? `
+                            <button type="button" class="rc-see-more-btn" aria-expanded="${isExpanded ? 'true' : 'false'}" onclick="window.skilReviews && window.skilReviews.toggleExpand(this)">
+                                <span>${isExpanded ? 'See Less' : 'See More'}</span> <i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
                             </button>
                         ` : ''}
                     </div>
@@ -1613,11 +1669,13 @@ class SKiLReviewsEngine {
                     <p style="color:#94a3b8; font-size:0.75rem; margin:0;">Be the first student to rate SKiL MATRiX in the composer box above!</p>
                 </div>
             `;
+            this.updateCarouselState();
             return;
         }
 
-        // Render each card uniquely (no duplicate batches)
+        // Render each card uniquely while preserving any user-expanded review cards
         grid.innerHTML = this.reviews.map(r => this.renderCardHTML(r)).join('');
+        requestAnimationFrame(() => this.updateCarouselState());
     }
 
     renderStarsHTML(rating) {
