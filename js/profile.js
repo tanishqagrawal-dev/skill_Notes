@@ -11,6 +11,8 @@ class ProfileManager {
         this.isInitialized = false;
         this.parallaxInitialized = false;
         this._isSaving = false; // Guard flag to block re-renders during save
+        this._badgeFilter = 'all';
+        this._inspectedBadgeId = null;
         window.addEventListener('user-plan-updated', (ev) => {
             const detail = (ev && ev.detail) || {};
             const nextPlan = detail.plan || 'free';
@@ -19,6 +21,42 @@ class ProfileManager {
             this.updateProfileNavBadge();
         });
         this.init();
+    }
+
+    _esc(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    _getResolvedPlanInfo() {
+        const planData = this._userPlanData || null;
+        const planId = planData?.plan_id || 'free';
+        const expiry = planData?.plan_expiry ? new Date(planData.plan_expiry) : null;
+        const isExpired = !!(expiry && !isNaN(expiry.getTime()) && expiry < new Date());
+        const isActive = planId !== 'free' && !isExpired;
+        return { planId: isActive ? planId : 'free', rawPlanId: planId, expiry, isExpired, isActive };
+    }
+
+    _renderMetaChipsHtml(u) {
+        const items = [];
+        if (u?.college) items.push(`<span class="pf-meta-chip"><i class="fas fa-university"></i>${this._esc(u.college)}</span>`);
+        if (u?.program || u?.year) {
+            const yrLabel = u?.year ? `Year ${this._esc(u.year)}` : '';
+            const txt = [u?.program ? this._esc(u.program) : '', yrLabel].filter(Boolean).join(' • ');
+            if (txt) items.push(`<span class="pf-meta-chip"><i class="fas fa-graduation-cap"></i>${txt}</span>`);
+        }
+        if (u?.branch || u?.semester) {
+            const txt = [u?.branch ? this._esc(u.branch) : '', u?.semester ? this._esc(u.semester) : ''].filter(Boolean).join(' • ');
+            if (txt) items.push(`<span class="pf-meta-chip"><i class="fas fa-code-branch"></i>${txt}</span>`);
+        }
+        if (!items.length) {
+            items.push(`<span class="pf-meta-chip"><i class="fas fa-sparkles"></i>Complete academic details to verify dossier</span>`);
+        }
+        return items.join('');
     }
 
     render() {
@@ -33,225 +71,299 @@ class ProfileManager {
         // If data is still loading
         if (!this.userData) {
             return `
-                <div class="profile-loader-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 200px); gap: 1.5rem;">
+                <div class="profile-loader-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 200px); gap: 1.25rem;">
                     <div class="loader-pro"></div>
-                    <p style="color: var(--accent-blue); font-weight: 500; font-family: 'JetBrains Mono', monospace; letter-spacing: 2px;">SYNCING MATRiX DATA...</p>
+                    <p style="color: #e5c17b; font-weight: 600; font-family: 'JetBrains Mono', monospace; letter-spacing: 2px; font-size: 0.8rem;">SYNCING SCHOLAR DOSSIER...</p>
                 </div>
             `;
         }
 
+        const u = this.userData;
+        const planInfo = this._getResolvedPlanInfo();
+        const tierPillClass = planInfo.planId === 'pro' ? 'tier-pro' : (planInfo.planId === 'codetantra' ? 'tier-ct' : 'tier-free');
+        const tierPillLabel = planInfo.planId === 'pro' ? '✦ Scholar PRO' : (planInfo.planId === 'codetantra' ? '⚡ CodeTantra' : 'Free Tier');
+        const xp = Number(u.xp || 0);
+        const level = Math.floor(xp / 100) + 1;
+        const rankLabel = level > 10 ? 'Elite Scholar' : (level > 5 ? 'Pro Scholar' : 'Scholar Rank');
+        const focusMins = Number(u.focusminutes || 0);
+        const uploadsCount = Number(u.uploads || u.stats?.notesUploaded || 0);
+        const savedCount = window.savedNoteIds ? window.savedNoteIds.size : Number(u.stats?.saved || 0);
+
         return `
             <div class="profile-wrapper fade-in" id="profile-wrapper-root">
-                <!-- Header Card -->
-                <div class="profile-header-card" data-tilt>
-                    <div class="completion-container">
-                        <div style="position: relative; width: fit-content; height: fit-content; display: flex; align-items: center; justify-content: center;">
-                            <svg class="ring-svg" width="80" height="80" viewBox="0 0 100 100">
-                                <circle class="ring-bg" cx="50" cy="50" r="45"></circle>
-                                <circle class="ring-progress" id="completion-progress" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
-                                <defs>
-                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#00d2ff" />
-                                        <stop offset="100%" stop-color="#9d50bb" />
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                            <span id="completion-text" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight:800; font-size:1.05rem; pointer-events: none;">0%</span>
-                        </div>
-                        <span style="font-size:0.6rem; color:var(--text-secondary); margin-top:0.4rem; font-weight: 600; letter-spacing: 1px;">COMPLETION</span>
-                    </div>
-
-                    <div class="profile-avatar-container" id="avatar-click-zone" onclick="window.profileManager.onAvatarClick()" style="cursor: default; position: relative;">
-                        <input type="file" id="profile-photo-upload" accept="image/*" style="display: none;" onchange="window.profileManager.handlePhotoUpload(event)">
-                        <div class="avatar-glow"></div>
-                        <div id="avatar-fallback" class="avatar-fallback" style="${this.userData?.photo ? 'display:none' : 'display:flex'}">
-                            ${this.userData?.name?.charAt(0) || 'S'}
-                        </div>
-                        <img src="${this.userData?.photo || ''}" class="avatar-main" id="profile-avatar-img" 
-                             style="${this.userData?.photo ? 'display:block' : 'display:none'}"
-                             onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex'">
-                        <div style="position: absolute; bottom: 0; right: 0; background: var(--primary); padding: 5px; border-radius: 50%; width: 25px; height: 25px; display: flex; align-items: center; justify-content: center; border: 2px solid #050505;">
-                            <i class="fas fa-camera" style="font-size: 10px; color: white;"></i>
-                        </div>
-                    </div>
-
-                    <div class="profile-info">
-                        <div class="greeting-row">
-                            <div class="greeting-text" id="dynamic-greeting">${this.getGreeting()}</div>
-                        </div>
-                        <h1 class="user-name" id="profile-name">${(this.userData?.name || 'Scholar').toUpperCase()}</h1>
-                        <p class="user-email" id="profile-email">${this.userData?.email || 'Student ID'}</p>
-                        <div class="profile-header-btns" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
-                            <button class="btn btn-primary btn-sm" id="edit-profile-btn" onclick="window.profileManager.enterEditMode()" style="padding: 0.4rem 1rem; font-weight: 600;">
-                                <i class="fas fa-edit"></i> Edit Profile
-                            </button>
-                            <button class="btn btn-primary btn-sm" id="save-profile-btn" onclick="window.profileManager.saveData()" style="padding: 0.4rem 1rem; font-weight: 600; display:none; background: linear-gradient(135deg, #00ff88, #00d2ff); color: #000;">
-                                <i class="fas fa-save"></i> Save Changes
-                            </button>
-                            <button class="btn btn-ghost btn-sm" id="cancel-edit-btn" onclick="window.profileManager.cancelEditMode()" style="padding: 0.4rem 1rem; display:none;">
-                                <i class="fas fa-times"></i> Cancel
-                            </button>
-                            <button class="btn btn-ghost btn-sm" onclick="handleLogout()" style="padding: 0.4rem 1rem;">
-                                <i class="fas fa-sign-out-alt"></i> Logout
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="profile-grid">
-                    <!-- ══════ SUBSCRIPTION STATUS ══════ -->
-                    ${this.renderSubscriptionCard()}
-
-                    <!-- Contact Info -->
-                    <div class="glass-card">
-                        <div class="section-title"><i class="fas fa-id-card"></i> Personal & Contact Info</div>
-                        <div class="form-row">
-                            <div class="input-group" style="flex: 1;">
-                                <label class="input-label">Full Name</label>
-                                <input type="text" id="name-input" class="cyber-input" placeholder="Your Name" value="${this.userData?.name || ''}">
-                            </div>
-                        </div>
-                        <div class="form-row contact-row">
-                            <div class="input-group country-group">
-                                <label class="input-label">Country Code</label>
-                                <select id="country-code" class="cyber-input cyber-select">
-                                    <option value="" disabled selected>Code</option>
-                                    <option value="+91">🇮🇳 +91 (India)</option>
-                                    <option value="+1">🇺🇸 +1 (USA)</option>
-                                    <option value="+44">🇬🇧 +44 (UK)</option>
-                                    <option value="+61">🇦🇺 +61 (Australia)</option>
-                                    <option value="+1">🇨🇦 +1 (Canada)</option>
-                                    <option value="+971">🇦🇪 +971 (UAE)</option>
-                                    <option value="+86">🇨🇳 +86 (China)</option>
-                                    <option value="+49">🇩🇪 +49 (Germany)</option>
-                                    <option value="+33">🇫🇷 +33 (France)</option>
-                                    <option value="+81">🇯🇵 +81 (Japan)</option>
-                                    <option value="+7">🇷🇺 +7 (Russia)</option>
-                                    <option value="+65">🇸🇬 +65 (Singapore)</option>
-                                    <option value="+27">🇿🇦 +27 (South Africa)</option>
-                                    <option value="+82">🇰🇷 +82 (South Korea)</option>
-                                    <option value="+55">🇧🇷 +55 (Brazil)</option>
-                                    <option value="+52">🇲🇽 +52 (Mexico)</option>
-                                    <option value="+34">🇪🇸 +34 (Spain)</option>
-                                    <option value="+39">🇮🇹 +39 (Italy)</option>
-                                    <option value="+92">🇵🇰 +92 (Pakistan)</option>
-                                    <option value="+880">🇧🇩 +880 (Bangladesh)</option>
-                                </select>
-                            </div>
-                            <div class="input-group">
-                                <label class="input-label">Phone Number</label>
-                                <input type="text" id="phone-input" class="cyber-input" placeholder="Enter number" oninput="window.profileManager.handleAutoSave()">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="input-group">
-                                <label class="input-label">Gender</label>
-                                <select id="gender-select" class="cyber-input cyber-select">
-                                    <option value="" disabled selected>Select Gender</option>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Academic Info -->
-                    <div class="glass-card">
-                        <div class="section-title"><i class="fas fa-graduation-cap"></i> Academic Info</div>
-                        <div class="form-row">
-                            <div class="input-group">
-                                <label class="input-label">Institution</label>
-                                <input type="text" id="college-input" class="cyber-input" placeholder="College Name" oninput="window.profileManager.handleAutoSave()">
-                            </div>
-                        </div>
-                        <div class="form-row academic-details">
-                            <div class="input-group">
-                                <label class="input-label">Program</label>
-                                <select id="program-select" class="cyber-input cyber-select">
-                                    <option value="" disabled selected>Program</option>
-                                    <option value="B.Tech">B.Tech</option>
-                                    <option value="BCA">BCA</option>
-                                    <option value="MCA">MCA</option>
-                                    <option value="MBA">MBA</option>
-                                </select>
-                            </div>
-                            <div class="input-group">
-                                <label class="input-label">Year of Study</label>
-                                <select id="year-select" class="cyber-input cyber-select">
-                                    <option value="" disabled selected>Year</option>
-                                    <option value="1">1st Year</option>
-                                    <option value="2">2nd Year</option>
-                                    <option value="3">3rd Year</option>
-                                    <option value="4">4th Year</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-row academic-details">
-                            <div class="input-group">
-                                <label class="input-label">Branch/Degree</label>
-                                <input type="text" id="branch-input" class="cyber-input" placeholder="e.g. CSE" oninput="window.profileManager.handleAutoSave()">
-                            </div>
-                            <div class="input-group">
-                                <label class="input-label">Semester</label>
-                                <select id="semester-select" class="cyber-input cyber-select">
-                                    <option value="" disabled selected>Semester</option>
-                                    <option value="Sem 1">Sem 1</option>
-                                    <option value="Sem 2">Sem 2</option>
-                                    <option value="Sem 3">Sem 3</option>
-                                    <option value="Sem 4">Sem 4</option>
-                                    <option value="Sem 5">Sem 5</option>
-                                    <option value="Sem 6">Sem 6</option>
-                                    <option value="Sem 7">Sem 7</option>
-                                    <option value="Sem 8">Sem 8</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Skill Matrix -->
-                    <div class="glass-card skill-matrix-container">
-                        <div class="section-title"><i class="fas fa-brain"></i> Skill Matrix</div>
-                        <div class="skills-layout">
-                            <div class="radar-wrapper">
-                                <canvas id="skills-radar"></canvas>
-                            </div>
-                            <div class="skills-manager">
-                                <div class="skill-tags" id="skill-tags-container">
-                                    <!-- Dynamic -->
+                <div class="pf-shell">
+                    <!-- ══════ BAND 1: EXECUTIVE HERO DOSSIER ══════ -->
+                    <div class="profile-header-card">
+                        <div class="pf-hero-main">
+                            <div class="pf-avatar-col">
+                                <div class="profile-avatar-container profile-photo-container" id="avatar-click-zone" onclick="window.profileManager.onAvatarClick()" style="cursor: default;">
+                                    <input type="file" id="profile-photo-upload" accept="image/*" style="display: none;" onchange="window.profileManager.handlePhotoUpload(event)">
+                                    <div id="avatar-fallback" class="avatar-fallback" style="${u.photo ? 'display:none' : 'display:flex'}">
+                                        ${this._esc((u.name || 'S').charAt(0).toUpperCase())}
+                                    </div>
+                                    <img src="${this._esc(u.photo || '')}" class="avatar-main" id="profile-avatar-img"
+                                         style="${u.photo ? 'display:block' : 'display:none'}"
+                                         onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex'">
+                                    <div class="pf-avatar-cam" title="Change Profile Photo">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
                                 </div>
-                                <div class="skill-input-row">
-                                    <div class="input-group">
-                                        <label class="input-label">Add Skill</label>
-                                        <div class="skills-entry">
-                                            <input type="text" id="skill-input" class="cyber-input" placeholder="Add a skill (e.g. Python, AI)">
-                                            <button class="btn btn-ghost" onclick="window.profileManager.addSkill()">Add</button>
+                                <span class="pf-tier-pill ${tierPillClass}" id="pf-hero-tier-pill">${tierPillLabel}</span>
+                            </div>
+
+                            <div class="profile-info">
+                                <div class="greeting-row">
+                                    <div class="greeting-text" id="dynamic-greeting">${this.getGreeting()}</div>
+                                    <span class="pf-edit-state-chip" id="pf-edit-state-chip"><i class="fas fa-shield-alt"></i> View Mode</span>
+                                </div>
+                                <h1 class="user-name" id="profile-name">${this._esc(u.name || 'Scholar')}</h1>
+                                <p class="user-email" id="profile-email">${this._esc(u.email || 'Student ID')}</p>
+                                <div class="pf-meta-chips" id="pf-meta-chips">
+                                    ${this._renderMetaChipsHtml(u)}
+                                </div>
+                            </div>
+
+                            <div class="profile-header-btns">
+                                <button type="button" class="pf-btn pf-btn-primary" id="edit-profile-btn" onclick="window.profileManager.enterEditMode()">
+                                    <i class="fas fa-pen"></i> Edit Profile
+                                </button>
+                                <button type="button" class="pf-btn pf-btn-save" id="save-profile-btn" onclick="window.profileManager.saveData()" style="display:none;">
+                                    <i class="fas fa-check"></i> Save Changes
+                                </button>
+                                <button type="button" class="pf-btn pf-btn-ghost" id="cancel-edit-btn" onclick="window.profileManager.cancelEditMode()" style="display:none;">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                                <button type="button" class="pf-btn pf-btn-logout" onclick="handleLogout()">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </button>
+                            </div>
+
+                            <div class="completion-container">
+                                <div class="pf-ring-wrap">
+                                    <svg class="ring-svg" width="78" height="78" viewBox="0 0 100 100">
+                                        <defs>
+                                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#e5c17b" />
+                                                <stop offset="100%" stop-color="#f8fafc" />
+                                            </linearGradient>
+                                        </defs>
+                                        <circle class="ring-bg" cx="50" cy="50" r="45"></circle>
+                                        <circle class="ring-progress" id="completion-progress" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                                    </svg>
+                                    <span id="completion-text">0%</span>
+                                </div>
+                                <span class="pf-completion-lbl">Completion</span>
+                            </div>
+                        </div>
+
+                        <div class="pf-kpi-ribbon">
+                            <div class="pf-kpi-cell">
+                                <div class="pf-kpi-top"><span>Scholar XP</span><i class="fas fa-bolt"></i></div>
+                                <div class="pf-kpi-val" id="stat-xp">${xp.toLocaleString('en-IN')} XP</div>
+                                <div class="pf-kpi-sub"><span id="stat-level">LVL ${level}</span> &bull; <span id="stat-rank">${rankLabel}</span></div>
+                            </div>
+                            <div class="pf-kpi-cell">
+                                <div class="pf-kpi-top"><span>Uploads</span><i class="fas fa-cloud-upload-alt"></i></div>
+                                <div class="pf-kpi-val" id="stat-uploads">${uploadsCount}</div>
+                                <div class="pf-kpi-sub">Approved &amp; Pending Notes</div>
+                            </div>
+                            <div class="pf-kpi-cell">
+                                <div class="pf-kpi-top"><span>Note Views</span><i class="fas fa-eye"></i></div>
+                                <div class="pf-kpi-val" id="stat-downloads">${Number(u.stats?.downloads || 0)}</div>
+                                <div class="pf-kpi-sub">Total Peer Reach</div>
+                            </div>
+                            <div class="pf-kpi-cell">
+                                <div class="pf-kpi-top"><span>Saved</span><i class="fas fa-bookmark"></i></div>
+                                <div class="pf-kpi-val" id="stat-saved">${savedCount}</div>
+                                <div class="pf-kpi-sub">${focusMins}m Deep Focus Logged</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Edit Mode Sticky/Inline Banner -->
+                    <div class="pf-edit-banner">
+                        <div class="pf-edit-banner-txt">
+                            <i class="fas fa-pen-nib" style="color: var(--pf-gold);"></i>
+                            <span>Editing mode active — update fields or tap your avatar to upload a new photo.</span>
+                        </div>
+                        <div class="pf-edit-banner-actions">
+                            <button type="button" class="pf-btn pf-btn-save" onclick="window.profileManager.saveData()">
+                                <i class="fas fa-check"></i> Save
+                            </button>
+                            <button type="button" class="pf-btn pf-btn-ghost" onclick="window.profileManager.cancelEditMode()">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ══════ MAIN PROFILE GRID ══════ -->
+                    <div class="profile-grid">
+                        <!-- Subscription Status -->
+                        ${this.renderSubscriptionCard()}
+
+                        <!-- Personal & Contact Info -->
+                        <div class="glass-card pf-card">
+                            <div class="pf-card-head">
+                                <div class="section-title">
+                                    <span class="pf-section-icon"><i class="fas fa-id-card"></i></span>
+                                    <span>Personal &amp; Contact</span>
+                                </div>
+                                <span class="pf-lock-badge">Identity</span>
+                            </div>
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label class="input-label">Full Name</label>
+                                    <input type="text" id="name-input" class="cyber-input" placeholder="Your Name" value="${this._esc(u.name || '')}">
+                                </div>
+                            </div>
+                            <div class="form-row contact-row">
+                                <div class="input-group country-group">
+                                    <label class="input-label">Code</label>
+                                    <select id="country-code" class="cyber-input cyber-select">
+                                        <option value="" disabled selected>Code</option>
+                                        <option value="+91">🇮🇳 +91</option>
+                                        <option value="+1">🇺🇸 +1 (US)</option>
+                                        <option value="+44">🇬🇧 +44</option>
+                                        <option value="+61">🇦🇺 +61</option>
+                                        <option value="+1">🇨🇦 +1 (CA)</option>
+                                        <option value="+971">🇦🇪 +971</option>
+                                        <option value="+86">🇨🇳 +86</option>
+                                        <option value="+49">🇩🇪 +49</option>
+                                        <option value="+33">🇫🇷 +33</option>
+                                        <option value="+81">🇯🇵 +81</option>
+                                        <option value="+7">🇷🇺 +7</option>
+                                        <option value="+65">🇸🇬 +65</option>
+                                        <option value="+27">🇿🇦 +27</option>
+                                        <option value="+82">🇰🇷 +82</option>
+                                        <option value="+55">🇧🇷 +55</option>
+                                        <option value="+52">🇲🇽 +52</option>
+                                        <option value="+34">🇪🇸 +34</option>
+                                        <option value="+39">🇮🇹 +39</option>
+                                        <option value="+92">🇵🇰 +92</option>
+                                        <option value="+880">🇧🇩 +880</option>
+                                    </select>
+                                </div>
+                                <div class="input-group phone-group">
+                                    <label class="input-label">Phone Number</label>
+                                    <input type="text" id="phone-input" class="cyber-input" placeholder="Enter number">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label class="input-label">Gender</label>
+                                    <select id="gender-select" class="cyber-input cyber-select">
+                                        <option value="" disabled selected>Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Academic Info -->
+                        <div class="glass-card pf-card">
+                            <div class="pf-card-head">
+                                <div class="section-title">
+                                    <span class="pf-section-icon"><i class="fas fa-graduation-cap"></i></span>
+                                    <span>Academic Credentials</span>
+                                </div>
+                                <span class="pf-lock-badge">Institution</span>
+                            </div>
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label class="input-label">Institution</label>
+                                    <input type="text" id="college-input" class="cyber-input" placeholder="College Name">
+                                </div>
+                            </div>
+                            <div class="form-row academic-details">
+                                <div class="input-group">
+                                    <label class="input-label">Program</label>
+                                    <select id="program-select" class="cyber-input cyber-select">
+                                        <option value="" disabled selected>Program</option>
+                                        <option value="B.Tech">B.Tech</option>
+                                        <option value="BCA">BCA</option>
+                                        <option value="MCA">MCA</option>
+                                        <option value="MBA">MBA</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">Year of Study</label>
+                                    <select id="year-select" class="cyber-input cyber-select">
+                                        <option value="" disabled selected>Year</option>
+                                        <option value="1">1st Year</option>
+                                        <option value="2">2nd Year</option>
+                                        <option value="3">3rd Year</option>
+                                        <option value="4">4th Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row academic-details">
+                                <div class="input-group">
+                                    <label class="input-label">Branch / Degree</label>
+                                    <input type="text" id="branch-input" class="cyber-input" placeholder="e.g. CSE">
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">Semester</label>
+                                    <select id="semester-select" class="cyber-input cyber-select">
+                                        <option value="" disabled selected>Semester</option>
+                                        <option value="Sem 1">Sem 1</option>
+                                        <option value="Sem 2">Sem 2</option>
+                                        <option value="Sem 3">Sem 3</option>
+                                        <option value="Sem 4">Sem 4</option>
+                                        <option value="Sem 5">Sem 5</option>
+                                        <option value="Sem 6">Sem 6</option>
+                                        <option value="Sem 7">Sem 7</option>
+                                        <option value="Sem 8">Sem 8</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Skill Matrix -->
+                        <div class="glass-card pf-card skill-matrix-container">
+                            <div class="pf-card-head">
+                                <div class="section-title">
+                                    <span class="pf-section-icon"><i class="fas fa-brain"></i></span>
+                                    <span>Skill Matrix &amp; Radar</span>
+                                </div>
+                                <span class="pf-lock-badge">${(u.skills || []).length} Skills Mapped</span>
+                            </div>
+                            <div class="skills-layout">
+                                <div class="radar-wrapper">
+                                    <canvas id="skills-radar"></canvas>
+                                </div>
+                                <div class="skills-manager">
+                                    <div class="skill-tags" id="skill-tags-container">
+                                        <!-- Dynamic -->
+                                    </div>
+                                    <div class="skill-input-row">
+                                        <div class="input-group">
+                                            <label class="input-label">Add Skill</label>
+                                            <div class="skills-entry">
+                                                <input type="text" id="skill-input" class="cyber-input" placeholder="e.g. Python, System Design">
+                                                <button type="button" class="pf-btn pf-btn-primary" onclick="window.profileManager.addSkill()">Add</button>
+                                            </div>
                                         </div>
+                                        <div class="input-group skill-level-group">
+                                            <label class="input-label">Level: <span id="skill-level-label" style="color: var(--pf-gold);">Intermediate</span></label>
+                                            <input type="range" id="skill-level" min="1" max="5" value="3">
+                                        </div>
+                                        <button type="button" class="pf-btn pf-btn-primary btn-add-skill-mobile" onclick="window.profileManager.addSkill()">
+                                            <i class="fas fa-plus"></i> Add Skill
+                                        </button>
                                     </div>
-                                    <div class="input-group skill-level-group">
-                                        <label class="input-label">Level: <span id="skill-level-label">Intermediate</span></label>
-                                        <input type="range" id="skill-level" min="1" max="5" value="3" style="width:100%;">
-                                    </div>
-                                    <button class="btn btn-primary btn-add-skill-mobile" onclick="window.profileManager.addSkill()">
-                                        <i class="fas fa-plus"></i>
-                                    </button>
+                                    <p class="pf-skill-hint"><i class="fas fa-sparkles"></i> Map at least 5 technical skills in Edit Mode for an accurate proficiency radar.</p>
                                 </div>
-                                <p style="font-size:0.7rem; color:var(--text-secondary); margin-top:1rem;">AI Pro Tip: Add at least 5 skills for a better radar chart visualization.</p>
                             </div>
                         </div>
+
+                        <!-- Referral Hub -->
+                        ${this.renderReferralCard()}
+
+                        <!-- Badges Showcase -->
+                        ${this.renderBadgesCard()}
                     </div>
-
-                    <!-- ══════ REFERRAL CARD ══════ -->
-                    ${this.renderReferralCard()}
-
-                    <!-- ══════ BADGES SHOWCASE ══════ -->
-                    ${this.renderBadgesCard()}
-
-
-
-
-                </div>
                 </div>
 
                 <!-- Save Toast -->
@@ -266,11 +378,11 @@ class ProfileManager {
     //  SUBSCRIPTION STATUS CARD
     // ────────────────────────────────────────────────────
     renderSubscriptionCard() {
-        const planData = this._userPlanData || null;
-        const planId = planData?.plan_id || 'free';
-        const expiry = planData?.plan_expiry ? new Date(planData.plan_expiry) : null;
-        const isExpired = expiry && expiry < new Date();
-        const isActive = planId !== 'free' && !isExpired;
+        const info = this._getResolvedPlanInfo();
+        const planId = info.rawPlanId;
+        const expiry = info.expiry;
+        const isExpired = info.isExpired;
+        const isActive = info.isActive;
 
         const planNames = {
             'pro': 'Scholar PRO',
@@ -282,66 +394,73 @@ class ProfileManager {
         const planIcon = planIcons[planId] || 'fa-crown';
 
         const formatDate = (d) => {
-            if (!d) return '—';
+            if (!d || isNaN(d.getTime())) return '—';
+            if (d.getFullYear() >= 2090) return 'Lifetime Access';
             return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
         };
 
+        const openSubTab = "window.switchTab ? window.switchTab('subscription') : (window.location.search='?tab=subscription')";
+
         if (isActive) {
             const now = new Date();
-            const daysLeft = Math.ceil((expiry - now) / (1000 * 60 * 60 * 24));
-            const totalDays = planId === 'pro' ? 180 : 60; // estimated max for progress
-            const progressPct = Math.max(0, Math.min(100, Math.round((daysLeft / totalDays) * 100)));
-            const urgentColor = daysLeft <= 7 ? '#ff6b6b' : daysLeft <= 30 ? '#ffa502' : '#00ff88';
+            const isLifetime = expiry && expiry.getFullYear() >= 2090;
+            const daysLeft = expiry ? Math.max(0, Math.ceil((expiry - now) / (1000 * 60 * 60 * 24))) : 0;
+            const totalDays = daysLeft > 35 ? 180 : 30;
+            const progressPct = isLifetime ? 100 : Math.max(8, Math.min(100, Math.round((daysLeft / totalDays) * 100)));
 
             return `
-            <div class="glass-card sub-card-active" style="grid-column: span 2; background: linear-gradient(135deg, rgba(0,255,136,0.06), rgba(123,97,255,0.1)); border: 1px solid rgba(0,255,136,0.3); position: relative; overflow: hidden;">
-                <div style="position: absolute; top: -40px; right: -40px; width: 150px; height: 150px; background: radial-gradient(circle, rgba(0,255,136,0.1), transparent 70%); border-radius: 50%; pointer-events:none;"></div>
-                <div class="sub-card-inner" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
-                    <div class="sub-card-left" style="display: flex; align-items: center; gap: 18px;">
-                        <div class="sub-card-icon-container" style="width: 58px; height: 58px; background: linear-gradient(135deg, #00ff88, #00d2ff); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,255,136,0.35); flex-shrink: 0;">
-                            <i class="fas ${planIcon}" style="font-size: 1.5rem; color: #000;"></i>
+            <div class="glass-card pf-sub-card sub-card-active is-active-sub">
+                <div class="sub-card-inner">
+                    <div class="sub-card-left">
+                        <div class="pf-sub-icon">
+                            <i class="fas ${planIcon}"></i>
                         </div>
-                        <div class="sub-card-info">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-                                <span class="sub-badge" style="font-size: 0.65rem; font-weight: 800; letter-spacing: 1.5px; color: #000; background: linear-gradient(135deg, #00ff88, #00d2ff); padding: 3px 10px; border-radius: 20px; text-transform: uppercase;">✦ ACTIVE SUBSCRIPTION</span>
+                        <div class="sub-card-info" style="min-width:0; flex:1;">
+                            <div class="pf-sub-badge-row">
+                                <span class="pf-sub-pill"><i class="fas fa-check-circle"></i> Active Membership</span>
+                                <span class="pf-sub-days-pill">${isLifetime ? 'LIFETIME' : `${daysLeft}d left`}</span>
                             </div>
-                            <h3 class="sub-title" style="font-size: 1.35rem; font-weight: 800; color: #fff; margin: 0 0 4px 0; font-family: 'Poppins', sans-serif;">${planName}</h3>
-                            <p class="sub-expiry" style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
-                                Expires <strong style="color: #fff;">${formatDate(expiry)}</strong>
-                            </p>
+                            <h3 class="sub-title">${this._esc(planName)}</h3>
+                            <p class="sub-expiry">Valid until <strong style="color:#ffffff;">${formatDate(expiry)}</strong> &bull; Plan ID: <span style="font-family:'JetBrains Mono',monospace;color:var(--pf-gold);">${this._esc(planId.toUpperCase())}</span></p>
+                            <div class="pf-sub-progress"><div class="pf-sub-progress-fill" style="width:${progressPct}%;"></div></div>
                         </div>
                     </div>
-                    <div class="sub-card-actions" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
-                        ${planId === 'codetantra' ? `<button class="btn btn-primary btn-sm sub-card-btn" onclick="window.handlePayment && window.handlePayment('pro_1mo')" style="padding: 0.5rem 1.2rem; font-weight: 600;"><i class="fas fa-arrow-up"></i> Upgrade to PRO</button>` : ''}
-                        <span class="sub-plan-name" style="font-size: 0.75rem; color: var(--text-secondary);">Plan: <strong style="color: #fff;">${planId.toUpperCase()}</strong></span>
-                    </div>
-                </div>
-            </div>`;
-        } else {
-            // Free / Expired
-            return `
-            <div class="glass-card subscription-card sub-card-free" style="grid-column: 1 / -1; background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border: 1px solid rgba(255,255,255,0.08); position: relative; overflow: hidden;">
-                <div class="sub-card-inner" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-                    <div class="sub-card-left" style="display: flex; align-items: center; gap: 16px;">
-                        <div class="sub-card-icon-container" style="width: 56px; height: 56px; background: rgba(255,255,255,0.06); border-radius: 14px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;">
-                            <i class="fas fa-layer-group" style="font-size: 1.4rem; color: var(--text-secondary);"></i>
-                        </div>
-                        <div class="sub-card-info">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                                <span class="sub-badge" style="font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; color: var(--text-secondary); text-transform: uppercase;">SUBSCRIPTION</span>
-                            </div>
-                            <h3 class="sub-title" style="font-size: 1.3rem; font-weight: 700; color: var(--text-dim); margin: 0; font-family: 'Poppins', sans-serif;">Free Tier</h3>
-                            <p class="sub-expiry" style="color: var(--text-secondary); font-size: 0.85rem; margin: 4px 0 0 0;">${isExpired ? `<span style="color:#ff6b6b;">Your ${planName} plan expired on ${formatDate(expiry)}.</span>` : 'Unlock premium features with Scholar PRO.'}</p>
-                        </div>
-                    </div>
-                    <div class="sub-card-actions" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
-                        <button class="btn btn-primary btn-sm sub-card-btn" onclick="window.handlePayment && window.handlePayment('pro_1mo')" style="padding: 0.5rem 1.2rem; font-weight: 600; background: linear-gradient(135deg, #7b61ff, #9d50bb); border: none;">
-                            <i class="fas fa-bolt"></i> Upgrade Now
+                    <div class="sub-card-actions">
+                        ${planId === 'codetantra' ? `<button type="button" class="pf-btn pf-btn-primary sub-card-btn" onclick="window.handlePayment ? window.handlePayment('pro_1mo') : (${openSubTab})"><i class="fas fa-arrow-up"></i> Upgrade to PRO</button>` : ''}
+                        <button type="button" class="pf-btn pf-btn-ghost sub-card-btn" onclick="${openSubTab}">
+                            <i class="fas fa-file-invoice"></i> Manage &amp; Invoices
                         </button>
                     </div>
                 </div>
             </div>`;
         }
+
+        return `
+        <div class="glass-card pf-sub-card subscription-card sub-card-free is-free-sub">
+            <div class="sub-card-inner">
+                <div class="sub-card-left">
+                    <div class="pf-sub-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <div class="sub-card-info" style="min-width:0; flex:1;">
+                        <div class="pf-sub-badge-row">
+                            <span class="pf-sub-pill">Subscription</span>
+                            ${isExpired ? `<span class="pf-sub-days-pill" style="color:#fca5a5;border-color:rgba(248,113,113,0.35);background:rgba(248,113,113,0.1);">EXPIRED</span>` : ''}
+                        </div>
+                        <h3 class="sub-title">Free Tier</h3>
+                        <p class="sub-expiry">${isExpired ? `<span style="color:#fca5a5;">Your ${this._esc(planName)} plan expired on ${formatDate(expiry)}.</span>` : 'Unlock unlimited AI Coach, Coding Arena Pro, and CodeTantra lab solutions.'}</p>
+                    </div>
+                </div>
+                <div class="sub-card-actions">
+                    <button type="button" class="pf-btn pf-btn-primary sub-card-btn" onclick="window.handlePayment ? window.handlePayment('pro_1mo') : (${openSubTab})">
+                        <i class="fas fa-crown"></i> Upgrade to PRO
+                    </button>
+                    <button type="button" class="pf-btn pf-btn-ghost sub-card-btn" onclick="${openSubTab}">
+                        <i class="fas fa-receipt"></i> View Plans &amp; Invoices
+                    </button>
+                </div>
+            </div>
+        </div>`;
     }
 
 
@@ -540,53 +659,51 @@ class ProfileManager {
         const mailLink = `mailto:?subject=${encodeURIComponent('Join me on SKiL MATRiX!')}&body=${encodeURIComponent('Hey! 👋\n\nI\'ve been using SKiL MATRiX for my studies and it\'s amazing! Sign up using my referral link and we both earn bonus XP:\n\n' + link + '\n\nSee you inside! 🚀')}`;
 
         return `
-        <div class="referral-card" style="grid-column: span 2;">
+        <div class="referral-card pf-span-2">
             <div class="referral-card-glow"></div>
             <div class="referral-card-inner">
                 <div class="referral-header">
-                    <div class="referral-icon-wrap">
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                            <circle cx="16" cy="16" r="15" stroke="url(#rg1)" stroke-width="1.5"/>
-                            <path d="M10 16 L16 10 L22 16" stroke="#00d2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M16 10 L16 24" stroke="#00d2ff" stroke-width="2" stroke-linecap="round"/>
-                            <circle cx="10" cy="22" r="3" fill="#9d50bb"/>
-                            <circle cx="22" cy="22" r="3" fill="#00d2ff"/>
-                            <defs><linearGradient id="rg1" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#00d2ff"/><stop offset="100%" stop-color="#9d50bb"/></linearGradient></defs>
-                        </svg>
+                    <div class="pf-ref-title-group">
+                        <div class="referral-icon-wrap">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <div>
+                            <div class="section-title" style="margin-bottom:0.15rem">Referral Lounge</div>
+                            <p style="color:var(--pf-muted);font-size:0.78rem;margin:0">Invite peers &amp; earn <strong style="color:var(--pf-gold);">+50 XP</strong> per verified referral</p>
+                        </div>
                     </div>
-                    <div>
-                        <div class="section-title" style="margin-bottom:0.2rem"><i class="fas fa-link"></i> Your Referral Hub</div>
-                        <p style="color:var(--text-secondary);font-size:0.8rem;margin:0">Invite friends &amp; earn +50 XP per successful referral</p>
-                    </div>
+                    <span class="pf-lock-badge">+50 XP / Invite</span>
                 </div>
 
                 <div class="referral-stats-row">
                     <div class="ref-stat-pill">
-                        <span class="ref-stat-num" style="color:#00d2ff">${count}</span>
+                        <span class="ref-stat-num" style="color:var(--pf-platinum)">${count}</span>
                         <span class="ref-stat-lbl">Friends Referred</span>
                     </div>
                     <div class="ref-stat-pill">
-                        <span class="ref-stat-num" style="color:#9d50bb">+${pts}</span>
+                        <span class="ref-stat-num" style="color:var(--pf-emerald)">+${pts}</span>
                         <span class="ref-stat-lbl">Referral XP</span>
                     </div>
                     <div class="ref-stat-pill">
-                        <span class="ref-stat-num" style="color:#ffd700">${Math.floor(pts / 50) * 50}</span>
-                        <span class="ref-stat-lbl">Total Earned</span>
+                        <span class="ref-stat-num" style="color:var(--pf-gold)">${count < 1 ? `${count}/1` : (count < 5 ? `${count}/5` : (count < 10 ? `${count}/10` : 'MAX ✓'))}</span>
+                        <span class="ref-stat-lbl">${count < 1 ? 'Connector Goal' : (count < 5 ? 'Recruiter Goal' : (count < 10 ? 'Ambassador Goal' : 'Ambassador Tier'))}</span>
                     </div>
                 </div>
 
-                <div class="referral-code-section">
-                    <div class="referral-code-label">YOUR UNIQUE CODE</div>
-                    <div class="referral-code-display" id="ref-code-display">${code}</div>
-                </div>
+                <div class="pf-ref-console">
+                    <div class="referral-code-section">
+                        <div class="referral-code-label">YOUR INVITE CODE</div>
+                        <div class="referral-code-display" id="ref-code-display">${this._esc(code)}</div>
+                    </div>
 
-                <div class="referral-link-section">
-                    <div class="referral-code-label">SHARE LINK</div>
-                    <div class="referral-link-row">
-                        <input type="text" class="referral-link-input" id="ref-link-input" value="${link}" readonly onclick="this.select()">
-                        <button class="ref-copy-btn" id="ref-copy-btn" onclick="window.profileManager.copyReferralCode()" title="Copy link">
-                            <i class="fas fa-copy"></i>
-                        </button>
+                    <div class="referral-link-section">
+                        <div class="referral-code-label">DIRECT INVITE LINK</div>
+                        <div class="referral-link-row">
+                            <input type="text" class="referral-link-input" id="ref-link-input" value="${this._esc(link)}" readonly onclick="this.select()">
+                            <button type="button" class="ref-copy-btn" id="ref-copy-btn" onclick="window.profileManager.copyReferralCode()" title="Copy link">
+                                <i class="fas fa-copy"></i> <span>Copy</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -606,7 +723,7 @@ class ProfileManager {
                     <a href="${mailLink}" class="ref-share-btn ref-mail" title="Share via Email">
                         <i class="fas fa-envelope"></i> Email
                     </a>
-                    <button class="ref-share-btn ref-native" onclick="window.profileManager.nativeShare()" id="ref-native-share" style="display:none" title="More options">
+                    <button type="button" class="ref-share-btn ref-native" onclick="window.profileManager.nativeShare()" id="ref-native-share" style="display:none" title="More options">
                         <i class="fas fa-share-alt"></i> More
                     </button>
                 </div>
@@ -618,20 +735,23 @@ class ProfileManager {
         const input = document.getElementById('ref-link-input');
         const btn = document.getElementById('ref-copy-btn');
         if (!input) return;
-        navigator.clipboard.writeText(input.value).then(() => {
+        const copyFallback = () => {
             if (btn) {
-                btn.innerHTML = '<i class="fas fa-check"></i>';
-                btn.style.background = '#00ff88';
-                btn.style.color = '#000';
+                btn.innerHTML = '<i class="fas fa-check"></i> <span>Copied</span>';
+                btn.style.background = '#34d399';
+                btn.style.color = '#05070a';
+                btn.style.borderColor = '#34d399';
                 setTimeout(() => {
-                    btn.innerHTML = '<i class="fas fa-copy"></i>';
+                    btn.innerHTML = '<i class="fas fa-copy"></i> <span>Copy</span>';
                     btn.style.background = '';
                     btn.style.color = '';
+                    btn.style.borderColor = '';
                 }, 2000);
             }
             this.showSavedIndicator('Link copied! ✓');
-        }).catch(() => {
-            if (input) { input.select(); document.execCommand('copy'); }
+        };
+        navigator.clipboard.writeText(input.value).then(copyFallback).catch(() => {
+            if (input) { input.select(); document.execCommand('copy'); copyFallback(); }
         });
     }
 
@@ -847,7 +967,8 @@ class ProfileManager {
                     const userEmail = (u?.email || u?.user_metadata?.email || '').toLowerCase();
                     const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
                     const isAdmin = u?.role?.toLowerCase() === 'admin' || u?.role?.toLowerCase() === 'co-admin' || adminEmails.includes(userEmail);
-                    return (u?.coding_level || 0) > 365 || isAdmin;
+                    const solvedCount = Array.isArray(u?.ca_solved_problems) ? u.ca_solved_problems.length : 0;
+                    return (u?.current_coding_level || u?.coding_level || 0) >= 365 || solvedCount >= 365 || (u?.max_coding_streak || u?.coding_streak || 0) >= 365 || isAdmin;
                 },
                 svg: `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs><linearGradient id="bg_365" x1="0" y1="0" x2="56" y2="56"><stop offset="0%" stop-color="#1a1200"/><stop offset="100%" stop-color="#2a2000"/></linearGradient><linearGradient id="g_365" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
@@ -938,52 +1059,97 @@ class ProfileManager {
     // ────────────────────────────────────────────────────
     //  RENDER BADGES CARD
     // ────────────────────────────────────────────────────
+    filterBadges(tier) {
+        this._badgeFilter = tier || 'all';
+        document.querySelectorAll('.pf-badge-filter').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.tier === this._badgeFilter);
+        });
+        document.querySelectorAll('.badges-tier-section').forEach((sec) => {
+            const show = this._badgeFilter === 'all' || sec.dataset.tier === this._badgeFilter;
+            sec.style.display = show ? 'block' : 'none';
+        });
+    }
+
+    inspectBadge(badgeId) {
+        const box = document.getElementById('pf-badge-inspector');
+        const def = this.getBadgeDefinitions().find((b) => b.id === badgeId);
+        if (!box || !def) return;
+        const earnedIds = this.computeEarnedBadges();
+        const storedBadges = this.userData?.badges || [];
+        const isEarned = earnedIds.includes(badgeId) || storedBadges.includes(badgeId);
+        box.innerHTML = `
+            <div style="min-width:0;">
+                <strong style="color:var(--pf-gold);font-size:0.84rem;">${this._esc(def.name)}</strong>
+                <span style="color:#cbd5e1;font-size:0.78rem;display:block;margin-top:0.15rem;">${this._esc(def.desc)}</span>
+            </div>
+            <span class="pf-sub-pill" style="flex-shrink:0;${isEarned ? 'background:rgba(52,211,153,0.16);border-color:rgba(52,211,153,0.45);color:#6ee7b7;' : 'background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.14);color:var(--pf-muted);'}">
+                ${isEarned ? '✓ Unlocked' : '🔒 Locked'}
+            </span>
+        `;
+        box.classList.add('visible');
+    }
+
     renderBadgesCard() {
         const definitions = this.getBadgeDefinitions();
         const earnedIds = this.computeEarnedBadges();
         const storedBadges = this.userData?.badges || [];
-        // Merge earned with previously stored (badges never removed)
         const allEarned = new Set([...earnedIds, ...storedBadges]);
 
-        // Save any newly earned
         if (earnedIds.length > storedBadges.length) {
             setTimeout(() => this.saveEarnedBadges([...allEarned]), 500);
         }
 
         const tierColors = {
-            basic: { border: '#00d2ff', glow: 'rgba(0,210,255,0.35)', label: 'BASIC', labelColor: '#00d2ff' },
-            premium: { border: '#c084fc', glow: 'rgba(192,132,252,0.35)', label: 'PREMIUM', labelColor: '#c084fc' },
-            advanced: { border: '#fbbf24', glow: 'rgba(251,191,36,0.4)', label: 'ADVANCED', labelColor: '#fbbf24' }
+            basic: { border: '#38bdf8', glow: 'rgba(56,189,248,0.22)', label: 'BASIC', labelColor: '#7dd3fc' },
+            premium: { border: '#c084fc', glow: 'rgba(192,132,252,0.24)', label: 'PREMIUM', labelColor: '#d8b4fe' },
+            advanced: { border: '#e5c17b', glow: 'rgba(229,193,123,0.28)', label: 'ADVANCED', labelColor: '#f3d598' }
         };
 
+        const activeFilter = this._badgeFilter || 'all';
         const tiersOrder = ['basic', 'premium', 'advanced'];
-        let html = `<div class="badges-card" style="grid-column: span 2;"><div class="section-title"><i class="fas fa-certificate"></i> Achievement Badges <span style="font-size:0.75rem;color:var(--text-secondary);font-weight:400;margin-left:0.5rem">${allEarned.size}/${definitions.length} earned</span></div>`;
+
+        let html = `
+        <div class="badges-card pf-span-2">
+            <div class="pf-badges-top">
+                <div class="section-title">
+                    <span class="pf-section-icon"><i class="fas fa-award"></i></span>
+                    <span>Achievement Vault</span>
+                </div>
+                <div class="pf-badges-summary">
+                    <span class="pf-badges-count-pill">${allEarned.size} / ${definitions.length} Unlocked</span>
+                </div>
+            </div>
+            <div class="pf-badges-filter-row">
+                <button type="button" class="pf-badge-filter ${activeFilter === 'all' ? 'active' : ''}" data-tier="all" onclick="window.profileManager.filterBadges('all')">All (${definitions.length})</button>
+                <button type="button" class="pf-badge-filter ${activeFilter === 'basic' ? 'active' : ''}" data-tier="basic" onclick="window.profileManager.filterBadges('basic')">◆ Basic</button>
+                <button type="button" class="pf-badge-filter ${activeFilter === 'premium' ? 'active' : ''}" data-tier="premium" onclick="window.profileManager.filterBadges('premium')">◈ Premium</button>
+                <button type="button" class="pf-badge-filter ${activeFilter === 'advanced' ? 'active' : ''}" data-tier="advanced" onclick="window.profileManager.filterBadges('advanced')">✦ Advanced</button>
+            </div>
+            <div id="pf-badge-inspector" class="pf-badge-inspector"></div>`;
 
         for (const tier of tiersOrder) {
             const tc = tierColors[tier];
             const tierBadges = definitions
                 .filter(b => b.tier === tier)
-                .sort((a, b) => {
-                    const aEarned = allEarned.has(a.id) ? 0 : 1;
-                    const bEarned = allEarned.has(b.id) ? 0 : 1;
-                    return aEarned - bEarned;
-                });
-            html += `<div class="badges-tier-section">`;
+                .sort((a, b) => (allEarned.has(a.id) ? 0 : 1) - (allEarned.has(b.id) ? 0 : 1));
+            const tierEarned = tierBadges.filter(b => allEarned.has(b.id)).length;
+            const visibleStyle = (activeFilter === 'all' || activeFilter === tier) ? '' : 'display:none;';
+            html += `<div class="badges-tier-section" data-tier="${tier}" style="${visibleStyle}">`;
             html += `<div class="badges-tier-label" style="color:${tc.labelColor}">`;
             const tierIcon = tier === 'basic' ? '◆' : tier === 'premium' ? '◈' : '✦';
-            html += `<span>${tierIcon}</span> ${tc.label} TIER</div>`;
+            html += `<span>${tierIcon}</span> ${tc.label} TIER <span style="opacity:0.65;font-weight:600;">(${tierEarned}/${tierBadges.length})</span></div>`;
             html += `<div class="badges-grid">`;
             for (const badge of tierBadges) {
                 const earned = allEarned.has(badge.id);
                 const cls = earned ? 'badge-tile earned' : 'badge-tile locked';
-                const glowStyle = earned ? `box-shadow: 0 0 20px ${tc.glow}, 0 4px 16px rgba(0,0,0,0.5); border-color: ${tc.border};` : '';
-                html += `<div class="${cls}" style="${glowStyle}" title="${badge.name}: ${badge.desc}">`;
+                const glowStyle = earned ? `box-shadow: 0 8px 24px ${tc.glow}; border-color: ${tc.border};` : '';
+                html += `<div class="${cls}" style="${glowStyle}" onclick="window.profileManager.inspectBadge('${badge.id}')" title="${this._esc(badge.name)}: ${this._esc(badge.desc)}">`;
                 html += `<div class="badge-svg-wrap">${badge.svg}</div>`;
                 if (!earned) html += `<div class="badge-lock-overlay"><i class="fas fa-lock"></i></div>`;
-                html += `<div class="badge-name">${badge.name}</div>`;
+                html += `<div class="badge-name">${this._esc(badge.name)}</div>`;
                 html += `<div class="badge-tier-pill" style="color:${tc.labelColor};border-color:${tc.border}">${tc.label}</div>`;
                 if (earned) html += `<div class="badge-earned-check" style="background:${tc.border}"><i class="fas fa-check"></i></div>`;
-                html += `<div class="badge-tooltip"><strong>${badge.name}</strong><span>${badge.desc}</span></div>`;
+                html += `<div class="badge-tooltip"><strong>${this._esc(badge.name)}</strong><span>${this._esc(badge.desc)}</span></div>`;
                 html += `</div>`;
             }
             html += `</div></div>`;
@@ -1052,25 +1218,7 @@ class ProfileManager {
         });
     }
 
-    renderAuthGuard() {
-        return `
-            <div class="auth-guard-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 200px); text-align: center; padding: 2rem;">
-                <div class="lock-icon" style="font-size: 4rem; color: var(--accent-blue); margin-bottom: 2rem; filter: drop-shadow(0 0 15px var(--accent-blue));">
-                    <i class="fas fa-user-shield"></i>
-                </div>
-                <h1 class="gradient-text" style="font-size: 2.5rem; margin-bottom: 1rem;">SECURE MATRiX AREA</h1>
-                <p style="color: var(--text-dim); max-width: 400px; margin-bottom: 2.5rem; line-height: 1.6;">Access to student profiles is restricted to authenticated scholars. Please synchronize your identity to continue.</p>
-                <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
-                    <button class="btn btn-primary" onclick="window.authModule?.showLogin?.() || location.reload()">
-                        <i class="fas fa-sign-in-alt"></i> Access Matrix
-                    </button>
-                    <button class="btn btn-ghost" onclick="profileManager.loadGuestProfile()">
-                        <i class="fas fa-user-secret"></i> Continue as Guest
-                    </button>
-                </div>
-            </div>
-        `;
-    }
+    // Removed duplicate legacy renderAuthGuard (unified below)
 
     getCacheKey() {
         const uid = this.getCurrentUid();
@@ -1169,60 +1317,84 @@ class ProfileManager {
             return;
         }
 
-        // PRIMARY: Load from Supabase profiles table
+        // PRIMARY: Load from Supabase profiles + users tables in parallel
         try {
             const { supabase } = await import('./supabase-config.js?v=1.0');
-            const { data, error } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', uid)
-                .single();
+            const [profRes, userRes] = await Promise.all([
+                supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
+                supabase.from('users').select('xp, uploads, focusminutes, coding_xp, coding_streak, current_coding_level, ca_solved_problems, role, collegename, name, avatar').eq('id', uid).maybeSingle()
+            ]);
+            const data = profRes?.data || null;
+            const uRow = userRes?.data || {};
+            const error = profRes?.error;
 
             if (!error && data) {
                 // Auto-generate referral code if missing
                 let refCode = data.referral_code || '';
                 if (!refCode && data.email) {
                     refCode = this.generateReferralCode(data.email);
-                    // Save it back
                     try {
-                        const { supabase: sb2 } = await import('./supabase-config.js?v=1.0');
-                        await sb2.from('profiles').update({ referral_code: refCode }).eq('id', data.id);
+                        await supabase.from('profiles').update({ referral_code: refCode }).eq('id', data.id);
                     } catch (e) { }
                 }
-                // Map Supabase column names to userData fields (profile photo first, Google photoURL fallback)
                 const fbAuthUser = window.firebaseServices?.auth?.currentUser;
                 const googlePhoto = fbAuthUser?.photoURL || fbAuthUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || window.currentUser?.photoURL || '';
                 const profilePhoto = (data.avatar && String(data.avatar).trim())
                     ? String(data.avatar).trim()
-                    : ((window.currentUser?.photo && String(window.currentUser.photo).trim()) || (this.userData?.photo && String(this.userData.photo).trim()) || googlePhoto || '');
+                    : ((uRow.avatar && String(uRow.avatar).trim()) || (window.currentUser?.photo && String(window.currentUser.photo).trim()) || (this.userData?.photo && String(this.userData.photo).trim()) || googlePhoto || '');
+
+                let solvedArr = [];
+                try {
+                    solvedArr = Array.isArray(uRow.ca_solved_problems)
+                        ? uRow.ca_solved_problems
+                        : (typeof uRow.ca_solved_problems === 'string' ? JSON.parse(uRow.ca_solved_problems || '[]') : []);
+                } catch (_) { solvedArr = []; }
+
+                const mergedUploads = Math.max(Number(data.uploads || 0), Number(uRow.uploads || 0));
+                const mergedCodingXp = Number(uRow.coding_xp || 0);
+                const mergedFocus = Math.max(Number(data.focusminutes || 0), Number(uRow.focusminutes || 0));
+                const refCount = Number(data.referral_count || 0);
+                const trueXp = Math.max(
+                    Number(uRow.xp || 0),
+                    Number(data.xp || 0),
+                    (mergedUploads * 50) + (refCount * 50) + mergedCodingXp
+                );
+                const codingLevel = Number(uRow.current_coding_level || 0);
+
                 const profileData = {
                     uid: data.id,
-                    name: data.name || '',
+                    name: data.name || uRow.name || '',
                     email: data.email || '',
+                    role: uRow.role || data.role || '',
                     photo: profilePhoto,
                     phone: data.phone || '',
                     countryCode: data.country_code || '',
                     gender: data.gender || '',
-                    college: data.college || '',
+                    college: data.college || uRow.collegename || '',
                     program: data.program || '',
                     year: data.year || '',
                     branch: data.branch || '',
                     semester: data.semester || '',
-                    skills: data.skills || [],
-                    xp: data.xp || 0,
-                    uploads: data.uploads || 0,
-                    focusminutes: data.focusminutes || 0,
+                    skills: Array.isArray(data.skills) ? data.skills : [],
+                    xp: trueXp,
+                    uploads: mergedUploads,
+                    focusminutes: mergedFocus,
+                    coding_xp: mergedCodingXp,
+                    coding_streak: Number(uRow.coding_streak || 0),
+                    max_coding_streak: Number(uRow.coding_streak || 0),
+                    current_coding_level: codingLevel,
+                    coding_level: Math.max(codingLevel, solvedArr.length),
+                    ca_solved_problems: solvedArr,
                     referral_code: refCode,
-                    referral_count: data.referral_count || 0,
-                    referral_points: data.referral_points || 0,
-                    badges: data.badges || [],
-                    stats: { notesUploaded: data.uploads || 0, downloads: 0, saved: 0 }
+                    referral_count: refCount,
+                    referral_points: Number(data.referral_points || 0),
+                    badges: Array.isArray(data.badges) ? data.badges : [],
+                    stats: { notesUploaded: mergedUploads, downloads: 0, saved: window.savedNoteIds ? window.savedNoteIds.size : 0 }
                 };
 
                 this.userData = profileData;
                 localStorage.setItem(`profile_cache_${uid}`, JSON.stringify(profileData));
 
-                // Sync avatar to sidebar immediately after loading
                 if (profileData.photo) this.updateSidebarAvatar(profileData.photo);
 
                 this.updateActiveTabUI();
@@ -1307,7 +1479,7 @@ class ProfileManager {
 
             const wrapperEl = document.getElementById('sidebar-avatar-wrapper');
             const avEl = document.getElementById('instant-avatar');
-            const profileImgContainer = document.querySelector('.profile-photo-container');
+            const profileImgContainer = document.querySelector('.profile-avatar-container, .profile-photo-container');
 
             if (isRank1) {
                 // --- Sidebar Crown (via new wrapper structure) ---
@@ -1417,8 +1589,18 @@ class ProfileManager {
             if (fallback) fallback.style.display = 'none';
         } else if (fallback) {
             fallback.style.display = 'flex';
-            fallback.innerText = (data.name || 'S').charAt(0);
+            fallback.innerText = (data.name || 'S').charAt(0).toUpperCase();
             if (avatarImg) avatarImg.style.display = 'none';
+        }
+
+        const chipsEl = document.getElementById('pf-meta-chips');
+        if (chipsEl) chipsEl.innerHTML = this._renderMetaChipsHtml(data);
+
+        const tierPillEl = document.getElementById('pf-hero-tier-pill');
+        if (tierPillEl) {
+            const pInfo = this._getResolvedPlanInfo();
+            tierPillEl.className = `pf-tier-pill ${pInfo.planId === 'pro' ? 'tier-pro' : (pInfo.planId === 'codetantra' ? 'tier-ct' : 'tier-free')}`;
+            tierPillEl.textContent = pInfo.planId === 'pro' ? '✦ Scholar PRO' : (pInfo.planId === 'codetantra' ? '⚡ CodeTantra' : 'Free Tier');
         }
 
         // Form Fields
@@ -1435,6 +1617,12 @@ class ProfileManager {
         // Skills
         this.renderSkills();
         this.updateRadarChart();
+
+        // Show native share button when browser supports Web Share API
+        const nativeShareBtn = document.getElementById('ref-native-share');
+        if (nativeShareBtn && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+            nativeShareBtn.style.display = 'inline-flex';
+        }
 
         // Completion
         this.updateCompletionRing();
@@ -1560,39 +1748,77 @@ class ProfileManager {
     }
 
     async loadActivityStats() {
-        if (!this.userData || !window.firebaseServices) return;
-        const { db, collection, query, where, getDocs } = window.firebaseServices;
+        if (!this.userData) return;
+
+        let uploadsCount = Number(this.userData.uploads || 0);
+        let noteViews = 0;
+        let savedCount = window.savedNoteIds ? window.savedNoteIds.size : Number(this.userData.stats?.saved || 0);
 
         try {
-            const q = query(collection(db, 'notes'), where('uploadedBy', '==', this.userData.uid));
-            const snapshot = await getDocs(q);
-            let uploads = 0;
-            let downloads = 0;
-            snapshot.forEach(doc => {
-                uploads++;
-                downloads += (doc.data().downloads || 0);
-            });
+            const email = this.userData.email;
+            if (email) {
+                const { supabase } = await import('./supabase-config.js?v=1.0');
+                const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                    ? ''
+                    : 'https://skil-matrix-server.onrender.com';
+                let clients = [supabase];
+                try {
+                    const cfgRes = await fetch(`${apiBase}/api/storage-config`);
+                    if (cfgRes.ok) {
+                        const configs = await cfgRes.json();
+                        if (configs.databases && configs.databases.length > 0 && window.supabase && typeof window.supabase.createClient === 'function') {
+                            clients = configs.databases.map(d => window.supabase.createClient(d.url, d.key));
+                        }
+                    }
+                } catch (_) {}
 
-            const uploadEl = document.getElementById('stat-uploads');
-            const downloadEl = document.getElementById('stat-downloads');
-            const savedEl = document.getElementById('stat-saved');
-
-            if (uploadEl) uploadEl.innerText = uploads;
-            if (downloadEl) downloadEl.innerText = downloads;
-            if (savedEl) savedEl.innerText = window.savedNoteIds ? window.savedNoteIds.size : (this.userData.stats?.saved || 0);
-
-            // Calculate rank dynamically based on xp
-            const xp = this.userData.xp || 0;
-            const level = Math.floor(xp / 100) + 1;
-            const levelEl = document.getElementById('stat-level');
-            const rankEl = document.getElementById('stat-rank');
-
-            if (levelEl) levelEl.innerText = `LVL ${level}`;
-            if (rankEl) rankEl.innerText = level > 10 ? 'Elite Scholar' : (level > 5 ? 'Pro Scholar' : 'Scholar Rank');
-
+                const queries = [];
+                clients.forEach(c => {
+                    queries.push(c.from('approved_notes').select('id, views').eq('uploader_email', email));
+                    queries.push(c.from('pending_notes').select('id').eq('uploader_email', email));
+                });
+                const results = await Promise.allSettled(queries);
+                let foundUploads = 0;
+                for (let i = 0; i < results.length; i += 2) {
+                    const appData = results[i]?.status === 'fulfilled' ? (results[i].value?.data || []) : [];
+                    const pendData = results[i + 1]?.status === 'fulfilled' ? (results[i + 1].value?.data || []) : [];
+                    foundUploads += appData.length + pendData.length;
+                    appData.forEach(n => { noteViews += Number(n.views || 0); });
+                }
+                uploadsCount = Math.max(uploadsCount, foundUploads);
+            }
         } catch (e) {
-            console.error("Error loading stats:", e);
+            console.warn('Supabase activity stats fallback:', e);
         }
+
+        try {
+            if ((!window.savedNoteIds || window.savedNoteIds.size === 0) && window.firebaseServices && this.userData.uid) {
+                const { db, collection, query, where, getDocs } = window.firebaseServices;
+                const savedRef = collection(db, 'privateDrive', this.userData.uid, 'files');
+                const snap = await getDocs(query(savedRef, where('type', '==', 'saved')));
+                savedCount = snap.size;
+            }
+        } catch (_) {}
+
+        this.userData.uploads = uploadsCount;
+        this.userData.stats = { notesUploaded: uploadsCount, downloads: noteViews, saved: savedCount };
+
+        const uploadEl = document.getElementById('stat-uploads');
+        const downloadEl = document.getElementById('stat-downloads');
+        const savedEl = document.getElementById('stat-saved');
+        const xpEl = document.getElementById('stat-xp');
+        const levelEl = document.getElementById('stat-level');
+        const rankEl = document.getElementById('stat-rank');
+
+        if (uploadEl) uploadEl.innerText = uploadsCount;
+        if (downloadEl) downloadEl.innerText = noteViews;
+        if (savedEl) savedEl.innerText = savedCount;
+
+        const xp = Number(this.userData.xp || 0);
+        const level = Math.floor(xp / 100) + 1;
+        if (xpEl) xpEl.innerText = `${xp.toLocaleString('en-IN')} XP`;
+        if (levelEl) levelEl.innerText = `LVL ${level}`;
+        if (rankEl) rankEl.innerText = level > 10 ? 'Elite Scholar' : (level > 5 ? 'Pro Scholar' : 'Scholar Rank');
     }
 
     setFieldValue(id, value) {
@@ -1612,11 +1838,17 @@ class ProfileManager {
         const container = document.getElementById('skill-tags-container');
         if (!container) return;
 
-        container.innerHTML = this.userData.skills.map((s, idx) => `
+        const skills = this.userData?.skills || [];
+        if (!skills.length) {
+            container.innerHTML = `<div class="pf-skill-empty">No skills mapped yet. Click <strong>Edit Profile</strong> to add your technical stack.</div>`;
+            return;
+        }
+
+        container.innerHTML = skills.map((s, idx) => `
             <div class="skill-tag" data-idx="${idx}">
-                <span>${s.name}</span>
-                <span style="font-size: 0.7rem; opacity: 0.7;">Lvl ${s.level}</span>
-                <i class="fas fa-times" onclick="window.profileManager.removeSkill(${idx})"></i>
+                <span>${this._esc(s.name)}</span>
+                <span class="pf-skill-lvl-pill">Lvl ${Number(s.level) || 1}</span>
+                <i class="fas fa-times" onclick="window.profileManager.removeSkill(${idx})" title="Remove skill"></i>
             </div>
         `).join('');
     }
@@ -1670,14 +1902,14 @@ class ProfileManager {
                 datasets: [{
                     label: 'Skill Level',
                     data: chartValues,
-                    backgroundColor: 'rgba(0, 210, 255, 0.2)',
-                    borderColor: '#00d2ff',
-                    pointBackgroundColor: '#00d2ff',
-                    pointBorderColor: '#fff',
-                    pointHoverBackgroundColor: '#fff',
-                    pointHoverBorderColor: '#00d2ff',
-                    borderWidth: 3,
-                    tension: 0.2
+                    backgroundColor: 'rgba(229, 193, 123, 0.16)',
+                    borderColor: '#e5c17b',
+                    pointBackgroundColor: '#e5c17b',
+                    pointBorderColor: '#0b0d12',
+                    pointHoverBackgroundColor: '#ffffff',
+                    pointHoverBorderColor: '#e5c17b',
+                    borderWidth: 2.5,
+                    tension: 0.22
                 }]
             },
             options: {
@@ -1688,14 +1920,14 @@ class ProfileManager {
                         min: 0,
                         max: 5,
                         ticks: { display: false, stepSize: 1 },
-                        grid: { color: 'rgba(255,255,255,0.1)' },
-                        angleLines: { color: 'rgba(255,255,255,0.1)' },
+                        grid: { color: 'rgba(255,255,255,0.09)' },
+                        angleLines: { color: 'rgba(255,255,255,0.09)' },
                         pointLabels: {
-                            color: 'rgba(255,255,255,0.8)',
+                            color: '#cbd5e1',
                             font: {
-                                size: 12,
+                                size: 11,
                                 family: 'Inter, sans-serif',
-                                weight: 'bold'
+                                weight: '600'
                             }
                         }
                     }
@@ -1703,10 +1935,10 @@ class ProfileManager {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: 'rgba(10, 15, 20, 0.95)',
-                        titleColor: '#00d2ff',
-                        bodyColor: '#fff',
-                        borderColor: 'rgba(0, 210, 255, 0.5)',
+                        backgroundColor: 'rgba(11, 13, 18, 0.96)',
+                        titleColor: '#e5c17b',
+                        bodyColor: '#f8fafc',
+                        borderColor: 'rgba(229, 193, 123, 0.45)',
                         borderWidth: 1
                     }
                 }
@@ -1717,6 +1949,8 @@ class ProfileManager {
     enterEditMode() {
         const wrapper = document.getElementById('profile-wrapper-root');
         if (wrapper) wrapper.classList.add('mode-editing');
+        const chip = document.getElementById('pf-edit-state-chip');
+        if (chip) chip.innerHTML = '<i class="fas fa-pen"></i> Edit Mode';
         const editBtn = document.getElementById('edit-profile-btn');
         const saveBtn = document.getElementById('save-profile-btn');
         const cancelBtn = document.getElementById('cancel-edit-btn');
@@ -1742,6 +1976,8 @@ class ProfileManager {
     _exitEditModeUI() {
         const wrapper = document.getElementById('profile-wrapper-root');
         if (wrapper) wrapper.classList.remove('mode-editing');
+        const chip = document.getElementById('pf-edit-state-chip');
+        if (chip) chip.innerHTML = '<i class="fas fa-shield-alt"></i> View Mode';
         const editBtn = document.getElementById('edit-profile-btn');
         const saveBtn = document.getElementById('save-profile-btn');
         const cancelBtn = document.getElementById('cancel-edit-btn');
@@ -1856,14 +2092,43 @@ class ProfileManager {
                 }
             } catch (e) { console.warn('Firestore error:', e); }
 
-            // Update local cache
+            // Update local profile + auth cache + sidebar display name
             localStorage.setItem(`profile_cache_${uid}`, JSON.stringify(this.userData));
+            try {
+                const authCache = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {};
+                authCache.name = this.userData.name || authCache.name;
+                authCache.college = this.userData.college || authCache.college;
+                authCache.branch = this.userData.branch || authCache.branch;
+                authCache.year = this.userData.year || authCache.year;
+                authCache.semester = this.userData.semester || authCache.semester;
+                if (photo) {
+                    authCache.photo = photo;
+                    authCache.photoURL = photo;
+                }
+                localStorage.setItem('auth_user_full', JSON.stringify(authCache));
+                if (window.currentUser && typeof window.currentUser === 'object') {
+                    Object.assign(window.currentUser, {
+                        name: this.userData.name,
+                        college: this.userData.college,
+                        branch: this.userData.branch,
+                        year: this.userData.year,
+                        semester: this.userData.semester
+                    });
+                }
+                const sidebarNameEl = document.getElementById('instant-name');
+                if (sidebarNameEl && this.userData.name) sidebarNameEl.innerText = this.userData.name;
+            } catch (_) {}
             // Persist photo in auth cache so sidebar reflects it
             if (photo) this.updateSidebarAvatar(photo);
 
             this.showSavedIndicator('Saved ✓');
             this._editSnapshot = null;
             this._exitEditModeUI();
+
+            const nameEl = document.getElementById('profile-name');
+            if (nameEl) nameEl.innerText = this.userData.name || 'Scholar';
+            const chipsEl = document.getElementById('pf-meta-chips');
+            if (chipsEl) chipsEl.innerHTML = this._renderMetaChipsHtml(this.userData);
 
             // Re-render avatar
             const avatarImg = document.getElementById('profile-avatar-img');
@@ -1888,7 +2153,7 @@ class ProfileManager {
         const el = document.getElementById('saved-indicator');
         if (el) {
             el.innerHTML = `<i class="fas ${mode === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${text}`;
-            el.style.background = mode === 'success' ? '#00ff88' : '#ff4757';
+            el.style.background = mode === 'success' ? '#34d399' : '#f87171';
             el.classList.add('active');
             if (text.includes('✓')) {
                 setTimeout(() => el.classList.remove('active'), 2000);
@@ -1897,9 +2162,21 @@ class ProfileManager {
     }
 
     updateCompletionRing() {
-        const fields = ['phone', 'gender', 'college', 'program', 'year', 'branch', 'semester'];
-        let filled = fields.filter(f => this.userData[f]).length;
-        if (this.userData.skills.length > 0) filled++;
+        const fieldMap = {
+            phone: 'phone-input',
+            gender: 'gender-select',
+            college: 'college-input',
+            program: 'program-select',
+            year: 'year-select',
+            branch: 'branch-input',
+            semester: 'semester-select'
+        };
+        const fields = Object.keys(fieldMap);
+        let filled = fields.filter(f => {
+            const domVal = document.getElementById(fieldMap[f])?.value;
+            return Boolean(domVal || this.userData?.[f]);
+        }).length;
+        if ((this.userData?.skills || []).length > 0) filled++;
 
         const percentage = Math.round((filled / (fields.length + 1)) * 100);
         const ring = document.getElementById('completion-progress');
@@ -1917,64 +2194,12 @@ class ProfileManager {
     }
 
     initParallax() {
-        if (this.parallaxInitialized) return;
-
-        const cards = document.querySelectorAll('.glass-card, .profile-header-card');
-        document.addEventListener('mousemove', (e) => {
-            // Only update if profile wrapper is in view to save CPU
-            if (!document.querySelector('.profile-wrapper')) return;
-
-            const x = (window.innerWidth / 2 - e.pageX) / 80; // Subtle movement
-            const y = (window.innerHeight / 2 - e.pageY) / 80;
-
-            const activeCards = document.querySelectorAll('.glass-card, .profile-header-card');
-            activeCards.forEach(card => {
-                card.style.transform = `translateX(${x}px) translateY(${y}px)`;
-            });
-        });
-
-        // Vanilla Tilt Integration
-        this.initTilt();
         this.parallaxInitialized = true;
     }
 
-    initTilt() {
-        if (window.VanillaTilt) {
-            VanillaTilt.init(document.querySelectorAll("[data-tilt]"), {
-                max: 5,
-                speed: 400,
-                glare: true,
-                "max-glare": 0.2,
-            });
-        }
-    }
+    initTilt() {}
 
-    createParticles() {
-        if (document.querySelector('.particle')) return; // Already exists
-
-        const wrapper = document.querySelector('.profile-wrapper');
-        const particleCount = 20;
-        for (let i = 0; i < particleCount; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            Object.assign(particle.style, {
-                position: 'fixed',
-                background: Math.random() > 0.5 ? 'var(--accent-blue)' : 'var(--accent-purple)',
-                width: Math.random() * 4 + 'px',
-                height: Math.random() * 4 + 'px',
-                borderRadius: '50%',
-                top: Math.random() * 100 + 'vh',
-                left: Math.random() * 100 + 'vw',
-                opacity: Math.random() * 0.5,
-                pointerEvents: 'none',
-                zIndex: -1,
-                filter: 'blur(1px)'
-            });
-            document.body.appendChild(particle);
-
-            this.animateParticle(particle);
-        }
-    }
+    createParticles() {}
 
     animateParticle(p) {
         const duration = Math.random() * 20000 + 10000;
