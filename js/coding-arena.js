@@ -333,11 +333,22 @@ window.caRedirectToSubscription = function() {
 };
 
 window.checkCaIsPremium = function() {
-    if (window._activeUserPlan === 'pro') return true;
+    const now = Date.now();
+    const isExp = (exp) => Boolean(exp && Number.isFinite(new Date(exp).getTime()) && new Date(exp).getTime() <= now);
+    if (window._activeUserPlan === 'pro') {
+        if (!isExp(window._activeUserExpiry)) return true;
+        window._activeUserPlan = 'free';
+        window._activeUserExpiry = null;
+    }
     try {
         const u = JSON.parse(localStorage.getItem('auth_user_full'));
-        if (u && (u.plan === 'pro' || u.role === 'pro' || u.role === 'admin')) {
+        if (u && u.role === 'admin') {
+            return true;
+        }
+        if (u && (u.plan === 'pro' || u.role === 'pro')) {
+            if (isExp(u.planExpiry)) return false;
             window._activeUserPlan = 'pro'; // Sync back
+            window._activeUserExpiry = u.planExpiry || null;
             return true;
         }
     } catch(e) {}

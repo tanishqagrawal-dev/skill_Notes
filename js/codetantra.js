@@ -14,30 +14,62 @@ export async function renderApp() {
     const root = document.getElementById('ct-app-root');
     if (!root) return;
 
-    // Fetch user plan
-    if (window.auth && window.auth.currentUser) {
+    const _isCtExpiryPast = (exp) => {
+        if (!exp) return false;
+        const ms = new Date(exp).getTime();
+        return Number.isFinite(ms) && ms <= Date.now();
+    };
+
+    // Seed immediately from cached active plan only if not already expired
+    if (window._activeUserPlan && !_isCtExpiryPast(window._activeUserExpiry)) {
+        AppState.userPlan = window._activeUserPlan;
+    } else if (_isCtExpiryPast(window._activeUserExpiry)) {
+        window._activeUserPlan = 'free';
+        window._activeUserExpiry = null;
+        AppState.userPlan = 'free';
+    }
+
+    // Fetch live user plan (checking window.auth, firebaseServices.auth, or cached session)
+    let resolvedUser = (window.auth && window.auth.currentUser) || (window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser) || null;
+    if (!resolvedUser) {
         try {
-            const uid = window.auth.currentUser.uid;
-            const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-            const res = await fetch(`${apiUrl}/api/user-plan?uid=${uid}`);
+            const cached = JSON.parse(localStorage.getItem('auth_user_full') || 'null');
+            if (cached && !cached.isGuest && (cached.uid || cached.id)) resolvedUser = cached;
+        } catch (_) {}
+    }
+
+    if (resolvedUser && !resolvedUser.isGuest) {
+        try {
+            const uid = resolvedUser.uid || resolvedUser.id;
+            const h = window.location.hostname;
+            const apiUrl = (h === 'localhost' || h === '127.0.0.1') ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3000' : window.location.origin) : 'https://skil-matrix-server.onrender.com';
+            const res = await fetch(`${apiUrl}/api/user-plan?uid=${encodeURIComponent(uid)}&_t=${Date.now()}`, { cache: 'no-store' });
             let data = await res.json();
 
             // Admin override for premium CodeTantra Hub
             try {
                 const u = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
-                const email = (u.email || '').toLowerCase();
+                const email = (resolvedUser.email || u.email || '').toLowerCase();
                 const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
                 if (adminEmails.includes(email)) {
                     data = { success: true, plan: 'pro', expiry: '2099-12-31T23:59:59Z' };
                 }
             } catch (e) { }
-            if (data.success) {
-                AppState.userPlan = data.plan; // 'free', 'codetantra', or 'pro'
+            if (data.success && data.plan) {
+                const resolvedPlan = _isCtExpiryPast(data.expiry) ? 'free' : data.plan;
+                const resolvedExp = resolvedPlan === 'free' ? null : (data.expiry || null);
+                AppState.userPlan = resolvedPlan; // 'free', 'codetantra', or 'pro'
+                if (typeof window._syncGlobalUserPlanState === 'function') {
+                    window._syncGlobalUserPlanState(resolvedPlan, resolvedExp, { skipProfileFetch: true });
+                } else {
+                    window._activeUserPlan = resolvedPlan === 'free' ? null : resolvedPlan;
+                    window._activeUserExpiry = resolvedExp;
+                }
             } else {
-                AppState.userPlan = 'free';
+                AppState.userPlan = (!_isCtExpiryPast(window._activeUserExpiry) && AppState.userPlan) ? AppState.userPlan : 'free';
             }
         } catch (e) {
-            AppState.userPlan = 'free';
+            AppState.userPlan = (!_isCtExpiryPast(window._activeUserExpiry) && AppState.userPlan) ? AppState.userPlan : 'free';
         }
     } else {
         AppState.userPlan = 'free';
@@ -54,6 +86,18 @@ export async function renderApp() {
     }
 }
 window.renderCodeTantraApp = renderApp;
+if (!window._ctPlanListenerAttached) {
+    window._ctPlanListenerAttached = true;
+    window.addEventListener('user-plan-updated', (ev) => {
+        const nextPlan = (ev && ev.detail && ev.detail.plan) || 'free';
+        AppState.userPlan = nextPlan;
+        const root = document.getElementById('ct-app-root');
+        if (root) {
+            if (AppState.currentSubjectId) renderSubjectPage(root, AppState.currentSubjectId);
+            else if (AppState.college && AppState.branch && AppState.semester) renderSubjectHub(root);
+        }
+    });
+}
 
 // Global hook for dashboard tab
 window.showCodeTantraSubject = function (subjectId) {
@@ -1133,17 +1177,39 @@ window.showCodeTantraUpgradeModal = function () {
     const PENDING_VERIFY_KEY = 'ct_pending_verify';
     let isVerifyingPayment = false;
 
-    const showSuccessView = () => {
+    const showSuccessView = (verifiedPlan = 'codetantra', verifiedExpiry = null) => {
         isCheckoutInProgress = false;
         isVerifyingPayment = false;
         try { sessionStorage.removeItem(PENDING_VERIFY_KEY); } catch (_) {}
         clearCheckoutError();
+        const activeTier = verifiedPlan || 'codetantra';
+        AppState.userPlan = activeTier;
+        if (typeof window._syncGlobalUserPlanState === 'function') {
+            window._syncGlobalUserPlanState(activeTier, verifiedExpiry);
+        } else {
+            window._activeUserPlan = activeTier;
+            if (verifiedExpiry) window._activeUserExpiry = verifiedExpiry;
+            try {
+                const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
+                if (cached && typeof cached === 'object') {
+                    cached.plan = activeTier;
+                    if (verifiedExpiry) cached.planExpiry = verifiedExpiry;
+                    localStorage.setItem('auth_user_full', JSON.stringify(cached));
+                }
+            } catch (_) {}
+            try {
+                window.dispatchEvent(new CustomEvent('user-plan-updated', { detail: { plan: activeTier, expiry: verifiedExpiry } }));
+            } catch (_) {}
+        }
         document.getElementById('ct-up-checkout-view').style.display = 'none';
         document.getElementById('ct-up-plan-view').style.display = 'none';
         document.getElementById('ct-up-success-view').style.display = 'flex';
         document.getElementById('ct-close-btn').style.display = 'none'; // hide close button
         fireSuccessConfetti();
-        document.getElementById('ct-success-continue-btn').onclick = () => window.location.reload();
+        document.getElementById('ct-success-continue-btn').onclick = () => {
+            overlay.remove();
+            renderApp();
+        };
     };
 
     const verifyPaymentWithTimeout = async (payload, timeoutMs = 20000) => {
@@ -1163,7 +1229,7 @@ window.showCodeTantraUpgradeModal = function () {
             });
             const vd = await parseJsonSafe(vr);
             if (vr.ok && vd.success) {
-                showSuccessView();
+                showSuccessView(vd.plan || 'codetantra', vd.expiry || null);
                 return;
             }
             if (vr.status === 400 || vr.status === 403 || vr.status === 409) {
@@ -1233,7 +1299,7 @@ window.showCodeTantraUpgradeModal = function () {
             }
 
             if (data.freeActivated || data.zeroAmount) {
-                showSuccessView();
+                showSuccessView(data.plan || 'codetantra', data.expiry || null);
                 return;
             }
 

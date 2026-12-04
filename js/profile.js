@@ -11,6 +11,13 @@ class ProfileManager {
         this.isInitialized = false;
         this.parallaxInitialized = false;
         this._isSaving = false; // Guard flag to block re-renders during save
+        window.addEventListener('user-plan-updated', (ev) => {
+            const detail = (ev && ev.detail) || {};
+            const nextPlan = detail.plan || 'free';
+            this._userPlanData = { plan_id: nextPlan, plan_expiry: detail.expiry || null };
+            this.updateActiveTabUI();
+            this.updateProfileNavBadge();
+        });
         this.init();
     }
 
@@ -339,31 +346,44 @@ class ProfileManager {
 
 
     // ────────────────────────────────────────────────────
-    //  FETCH USER PLAN FROM SUPABASE
+    //  FETCH USER PLAN (Backend API first + Supabase fallback)
     // ────────────────────────────────────────────────────
     async fetchUserPlan(uid) {
         if (!uid || uid === 'guest') return;
+        let resolvedPlan = null;
         try {
-            const { supabase } = await import('./supabase-config.js?v=1.0');
-            const { data, error } = await supabase
-                .from('user_plans')
-                .select('*')
-                .eq('firebase_uid', uid)
-                .single();
-
-            if (!error && data) {
-                // Check expiry
-                if (data.plan_expiry && new Date(data.plan_expiry) < new Date()) {
-                    data.plan_id = 'free';
+            const h = window.location.hostname;
+            const apiUrl = (h === 'localhost' || h === '127.0.0.1') ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3000' : window.location.origin) : 'https://skil-matrix-server.onrender.com';
+            const res = await fetch(`${apiUrl}/api/user-plan?uid=${encodeURIComponent(uid)}&_t=${Date.now()}`, { cache: 'no-store' });
+            if (res.ok) {
+                const json = await res.json();
+                if (json && json.success && json.plan) {
+                    resolvedPlan = { plan_id: json.plan, plan_expiry: json.expiry || null };
                 }
-                this._userPlanData = data;
-            } else {
-                this._userPlanData = { plan_id: 'free' };
             }
-        } catch (err) {
-            console.warn('Could not fetch user plan:', err);
-            this._userPlanData = { plan_id: 'free' };
+        } catch (_) {}
+
+        if (!resolvedPlan) {
+            try {
+                const { supabase } = await import('./supabase-config.js?v=1.0');
+                const { data, error } = await supabase
+                    .from('user_plans')
+                    .select('*')
+                    .eq('firebase_uid', uid)
+                    .single();
+
+                if (!error && data) {
+                    if (data.plan_expiry && new Date(data.plan_expiry) < new Date()) {
+                        data.plan_id = 'free';
+                    }
+                    resolvedPlan = data;
+                }
+            } catch (err) {
+                console.warn('Could not fetch user plan:', err);
+            }
         }
+
+        this._userPlanData = resolvedPlan || { plan_id: window._activeUserPlan || 'free', plan_expiry: window._activeUserExpiry || null };
         // Re-render the subscription card if visible
         this.updateActiveTabUI();
         // Update the sidebar nav Profile badge

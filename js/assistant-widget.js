@@ -1012,6 +1012,12 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             return 'https://skil-matrix-server.onrender.com';
         }
 
+        function _isPlanExpired(exp) {
+            if (!exp) return false;
+            const ms = new Date(exp).getTime();
+            return Number.isFinite(ms) && ms <= Date.now();
+        }
+
         function getAssistantPlanTier() {
             const user = getCurrentUser();
             if (!user || user.isGuest) return 'free';
@@ -1021,7 +1027,23 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             if (adminEmails.includes(email) || user.isAdmin || role === 'admin' || role === 'superadmin') {
                 return 'pro';
             }
-            const activePlan = (_syncedAssistantPlan || window._activeUserPlan || user.plan || user.plan_id || '').toLowerCase();
+            if (_syncedAssistantPlan === 'free') return 'free';
+            if (_syncedAssistantPlan) {
+                if (_isPlanExpired(window._activeUserExpiry)) return 'free';
+                if (_syncedAssistantPlan === 'pro') return 'pro';
+                if (_syncedAssistantPlan === 'codetantra') return 'codetantra';
+                return 'free';
+            }
+            let cachedUser = user;
+            if (!cachedUser.plan && !cachedUser.planExpiry) {
+                try {
+                    cachedUser = JSON.parse(localStorage.getItem('auth_user_full') || 'null') || user;
+                } catch (_) {}
+            }
+            const knownExpiry = window._activeUserExpiry || cachedUser.planExpiry || user.planExpiry;
+            if (_isPlanExpired(knownExpiry)) return 'free';
+            const activePlan = (window._activeUserPlan || cachedUser.plan || user.plan || user.plan_id || '').toLowerCase();
+            if (activePlan === 'free') return 'free';
             if (activePlan === 'pro' || user.isPremium || role === 'scholar') return 'pro';
             if (activePlan === 'codetantra') return 'codetantra';
             return 'free';
@@ -1090,8 +1112,21 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.plan) {
-                        _syncedAssistantPlan = String(data.plan).toLowerCase();
-                        window._activeUserPlan = _syncedAssistantPlan;
+                        const rawPlan = String(data.plan).toLowerCase();
+                        const resolvedPlan = _isPlanExpired(data.expiry) ? 'free' : rawPlan;
+                        const resolvedExp = resolvedPlan === 'free' ? null : (data.expiry || null);
+                        _syncedAssistantPlan = resolvedPlan;
+                        window._activeUserPlan = resolvedPlan === 'free' ? null : resolvedPlan;
+                        window._activeUserExpiry = resolvedExp;
+                        try {
+                            const cached = JSON.parse(localStorage.getItem('auth_user_full') || 'null');
+                            if (cached && typeof cached === 'object') {
+                                cached.plan = resolvedPlan;
+                                cached.planExpiry = resolvedExp;
+                                if (resolvedPlan === 'free') cached.isPremium = false;
+                                localStorage.setItem('auth_user_full', JSON.stringify(cached));
+                            }
+                        } catch (_) {}
                     }
                 }
             } catch (e) {}
@@ -1099,6 +1134,15 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
         }
 
         _syncAssistantUserPlan().then(updateQuotaBadge);
+        window.addEventListener('user-plan-updated', (ev) => {
+            const nextPlan = (ev && ev.detail && ev.detail.plan) ? String(ev.detail.plan).toLowerCase() : null;
+            if (nextPlan) {
+                _syncedAssistantPlan = nextPlan;
+                updateQuotaBadge();
+            } else {
+                _syncAssistantUserPlan().then(updateQuotaBadge);
+            }
+        });
 
         // ==========================================================================
         // Live Supabase University Subject & Syllabus Synchronization

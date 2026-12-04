@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx8luv9w-snz7';
-import { RoutingSystem } from './routing.js?v=mx8luv9w-snz7';
-import { initGlobalAnalytics } from './analytics.js?v=mx8luv9w-snz7';
+import { globalNotes } from '../data/globalNotes.js?v=mx8mzm9b-g2uz';
+import { RoutingSystem } from './routing.js?v=mx8mzm9b-g2uz';
+import { initGlobalAnalytics } from './analytics.js?v=mx8mzm9b-g2uz';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -596,8 +596,14 @@ function handleAuthReady(data) {
             try {
                 const cached = JSON.parse(localStorage.getItem('auth_user_full'));
                 if (cached && cached.plan) {
-                    window._activeUserPlan = cached.plan;
-                    window._activeUserExpiry = cached.planExpiry;
+                    const expMs = cached.planExpiry ? new Date(cached.planExpiry).getTime() : NaN;
+                    if (Number.isFinite(expMs) && expMs <= Date.now()) {
+                        window._activeUserPlan = 'free';
+                        window._activeUserExpiry = null;
+                    } else {
+                        window._activeUserPlan = cached.plan;
+                        window._activeUserExpiry = cached.planExpiry || null;
+                    }
                 }
             } catch(e) {}
 
@@ -606,18 +612,20 @@ function handleAuthReady(data) {
                 .then(data => {
                     if (data.success && data.plan) {
                         const previousPlan = window._activeUserPlan;
-                        window._activeUserPlan = data.plan;
-                        window._activeUserExpiry = data.expiry;
-
-                        // Persist to local storage cached user object
-                        try {
-                            const cached = JSON.parse(localStorage.getItem('auth_user_full'));
-                            if (cached) {
-                                cached.plan = data.plan;
-                                cached.planExpiry = data.expiry;
-                                localStorage.setItem('auth_user_full', JSON.stringify(cached));
-                            }
-                        } catch(e) {}
+                        if (typeof window._syncGlobalUserPlanState === 'function') {
+                            window._syncGlobalUserPlanState(data.plan, data.expiry, { skipProfileFetch: true });
+                        } else {
+                            window._activeUserPlan = data.plan;
+                            window._activeUserExpiry = data.expiry;
+                            try {
+                                const cached = JSON.parse(localStorage.getItem('auth_user_full'));
+                                if (cached) {
+                                    cached.plan = data.plan;
+                                    cached.planExpiry = data.expiry;
+                                    localStorage.setItem('auth_user_full', JSON.stringify(cached));
+                                }
+                            } catch(e) {}
+                        }
 
                         // If plan upgraded/changed or is premium, and Coding Arena is active, refresh the view
                         if (previousPlan !== data.plan) {
@@ -1051,7 +1059,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx8luv9w-snz7';
+import { supabase } from './supabase-config.js?v=mx8mzm9b-g2uz';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -6139,14 +6147,22 @@ function renderTabContent(tabId) {
                     if (_subRenderSeq !== window._subRenderSeq) return;
 
                     if (dataPlan.plan && dataPlan.plan !== 'free') {
-                        window._activeUserPlan = dataPlan.plan;
-                        window._activeUserExpiry = dataPlan.expiry;
                         if (!_userPickedSubPlan) {
                             _subPlan = dataPlan.plan === 'pro' ? 'pro' : 'codetantra';
                         }
+                        if (typeof window._syncGlobalUserPlanState === 'function') {
+                            window._syncGlobalUserPlanState(dataPlan.plan, dataPlan.expiry);
+                        } else {
+                            window._activeUserPlan = dataPlan.plan;
+                            window._activeUserExpiry = dataPlan.expiry;
+                        }
                     } else {
-                        window._activeUserPlan = null;
-                        window._activeUserExpiry = null;
+                        if (typeof window._syncGlobalUserPlanState === 'function') {
+                            window._syncGlobalUserPlanState('free', null);
+                        } else {
+                            window._activeUserPlan = null;
+                            window._activeUserExpiry = null;
+                        }
                     }
 
                     _renderPaymentTimeline(payments, dataPlan);
@@ -6534,7 +6550,7 @@ function renderTabContent(tabId) {
                 document.querySelectorAll('.sub-dur-opt').forEach(b => b.classList.remove('active'));
                 document.getElementById(`sub-dur-${_subDur}`)?.classList.add('active');
 
-                const activePlan = (window._activeUserPlan && window._activeUserPlan !== 'free') ? window._activeUserPlan : null;
+                const activePlan = (window._activeUserPlan && window._activeUserPlan !== 'free' && (!window._activeUserExpiry || new Date(window._activeUserExpiry).getTime() > Date.now())) ? window._activeUserPlan : null;
                 const exp = _formatSubExpiry(window._activeUserExpiry);
 
                 // Top active membership status banner
@@ -6917,8 +6933,7 @@ function renderTabContent(tabId) {
             }
 
             async function _onSubPurchaseSuccess(planKey, expiryIso, planName, invoiceMeta) {
-                window._activeUserPlan = planKey || _subPlan;
-                if (expiryIso) window._activeUserExpiry = expiryIso;
+                const resolvedPlan = planKey || _subPlan || 'pro';
                 if (invoiceMeta) {
                     window._subLastInvoice = {
                         created_at: invoiceMeta.issuedAt || new Date().toISOString(),
@@ -6931,14 +6946,12 @@ function renderTabContent(tabId) {
                     };
                 }
                 window._subClearCouponState(false);
-                try {
-                    const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
-                    if (cached && typeof cached === 'object') {
-                        cached.plan = window._activeUserPlan;
-                        if (window._activeUserExpiry) cached.planExpiry = window._activeUserExpiry;
-                        localStorage.setItem('auth_user_full', JSON.stringify(cached));
-                    }
-                } catch(e) {}
+                if (typeof window._syncGlobalUserPlanState === 'function') {
+                    window._syncGlobalUserPlanState(resolvedPlan, expiryIso || null);
+                } else {
+                    window._activeUserPlan = resolvedPlan;
+                    if (expiryIso) window._activeUserExpiry = expiryIso;
+                }
                 _subRefreshUI();
                 await checkActiveSub();
                 _subShowPopup(true, planName);
@@ -8331,11 +8344,15 @@ function renderAITools() {
                     data = { success: true, plan: 'pro', expiry: '2099-12-31T23:59:59Z' };
                 }
             } catch(e) {}
-            if (!data.plan || data.plan === 'free') {
+            const isPlanExpiredNow = !!(data.expiry && Number.isFinite(new Date(data.expiry).getTime()) && new Date(data.expiry).getTime() <= Date.now());
+            const resolvedAiPlan = (!data.plan || data.plan === 'free' || isPlanExpiredNow) ? 'free' : data.plan;
+            if (typeof window._syncGlobalUserPlanState === 'function') {
+                window._syncGlobalUserPlanState(resolvedAiPlan, resolvedAiPlan === 'free' ? null : (data.expiry || null), { skipProfileFetch: true });
+            } else if (resolvedAiPlan === 'free') {
                 if (localStorage.getItem('is_premium_' + uid) === 'true') {
                     if (window.revertToFreeAI) window.revertToFreeAI();
                 }
-            } else if (data.plan === 'pro' || data.plan.includes('pro')) {
+            } else if (resolvedAiPlan === 'pro' || resolvedAiPlan.includes('pro')) {
                 if (localStorage.getItem('is_premium_' + uid) !== 'true') {
                     if (window.unlockPremiumAI) window.unlockPremiumAI();
                 }
@@ -8345,7 +8362,15 @@ function renderAITools() {
 
     const rawUser = localStorage.getItem('auth_user_full');
     let aiUid = 'guest';
-    if (rawUser) { try { const u = JSON.parse(rawUser); aiUid = u.uid || u.id || 'guest'; } catch(e) {} }
+    let cachedAiObj = null;
+    if (rawUser) { try { cachedAiObj = JSON.parse(rawUser); aiUid = cachedAiObj.uid || cachedAiObj.id || 'guest'; } catch(e) {} }
+    const knownAiExpiry = window._activeUserExpiry || (cachedAiObj && cachedAiObj.planExpiry) || null;
+    const isAiExpiryPast = !!(knownAiExpiry && Number.isFinite(new Date(knownAiExpiry).getTime()) && new Date(knownAiExpiry).getTime() <= Date.now());
+    if (isAiExpiryPast) {
+        window._activeUserPlan = 'free';
+        window._activeUserExpiry = null;
+        try { localStorage.setItem('is_premium_' + aiUid, 'false'); } catch(_) {}
+    }
 
     let todayDate = new Date().toDateString();
     let storedDate = localStorage.getItem('ai_usage_date_' + aiUid);
@@ -8355,7 +8380,7 @@ function renderAITools() {
     }
 
     let aiUsage = parseInt(localStorage.getItem('ai_usage_count_' + aiUid) || '0');
-    let isPremium = localStorage.getItem('is_premium_' + aiUid) === 'true';
+    let isPremium = !isAiExpiryPast && ((window._activeUserPlan === 'pro') || (localStorage.getItem('is_premium_' + aiUid) === 'true'));
     const MAX_FREE_USAGE = 5;
     const isLocked = !isPremium && aiUsage >= MAX_FREE_USAGE;
 
@@ -8937,6 +8962,44 @@ function renderAITools() {
     `;
 }
 
+window._syncGlobalUserPlanState = function(planKey, expiryIso, opts = {}) {
+    const normalized = String(planKey || 'free').toLowerCase();
+    const isPaid = normalized && normalized !== 'free';
+    window._activeUserPlan = isPaid ? normalized : null;
+    window._activeUserExpiry = isPaid ? (expiryIso || null) : null;
+
+    let uid = 'guest';
+    try {
+        const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
+        const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {};
+        uid = (fbUser && fbUser.uid) || cached.uid || cached.id || 'guest';
+        if (cached && typeof cached === 'object' && Object.keys(cached).length > 0) {
+            cached.plan = normalized;
+            cached.planExpiry = expiryIso || null;
+            localStorage.setItem('auth_user_full', JSON.stringify(cached));
+        }
+    } catch (e) {}
+
+    if (uid && uid !== 'guest') {
+        if (normalized === 'pro') {
+            if (typeof window.unlockPremiumAI === 'function') window.unlockPremiumAI();
+            else try { localStorage.setItem('is_premium_' + uid, 'true'); } catch (_) {}
+        } else {
+            if (typeof window.revertToFreeAI === 'function') window.revertToFreeAI();
+            else try { localStorage.setItem('is_premium_' + uid, 'false'); } catch (_) {}
+        }
+        if (!opts.skipProfileFetch && window.profileManager && typeof window.profileManager.fetchUserPlan === 'function') {
+            window.profileManager.fetchUserPlan(uid).catch(() => {});
+        }
+    }
+
+    try {
+        window.dispatchEvent(new CustomEvent('user-plan-updated', {
+            detail: { plan: normalized, expiry: expiryIso || null, uid }
+        }));
+    } catch (_) {}
+};
+
 window.unlockPremiumAI = function() {
     const rawUser = localStorage.getItem('auth_user_full');
     let aiUid = 'guest';
@@ -9097,7 +9160,17 @@ window.handleAIChatSubmit = async function(e) {
         localStorage.setItem('ai_usage_count_' + aiUid, '0');
     }
 
-    let isPremium = localStorage.getItem('is_premium_' + aiUid) === 'true';
+    let cachedSubObj = null;
+    if (rawUser) { try { cachedSubObj = JSON.parse(rawUser); } catch(_) {} }
+    const knownSubExpiry = window._activeUserExpiry || (cachedSubObj && cachedSubObj.planExpiry) || null;
+    const isSubExpiryPast = !!(knownSubExpiry && Number.isFinite(new Date(knownSubExpiry).getTime()) && new Date(knownSubExpiry).getTime() <= Date.now());
+    if (isSubExpiryPast) {
+        window._activeUserPlan = 'free';
+        window._activeUserExpiry = null;
+        try { localStorage.setItem('is_premium_' + aiUid, 'false'); } catch(_) {}
+    }
+
+    let isPremium = !isSubExpiryPast && ((window._activeUserPlan === 'pro') || (localStorage.getItem('is_premium_' + aiUid) === 'true'));
     let aiUsage = parseInt(localStorage.getItem('ai_usage_count_' + aiUid) || '0');
     const MAX_FREE_USAGE = 5;
     

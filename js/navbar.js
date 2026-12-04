@@ -270,6 +270,52 @@ function updateNavbarAuthButton(basePath) {
                 mobileProfileContainer.innerHTML = dropdownHtml;
             }
 
+            const _applyNavbarPlanState = (planId, expiryRaw) => {
+                document.querySelectorAll('.sm-nav-plan-badge').forEach(el => el.remove());
+                const expiry = expiryRaw ? new Date(expiryRaw) : null;
+                const isActive = planId && planId !== 'free' && (!expiry || expiry > new Date());
+                const badgeStyle = 'position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); font-size: 0.55rem; font-weight: 800; letter-spacing: 0.5px; color: #2d3748; background: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%); padding: 2px 6px; border-radius: 6px; text-transform: uppercase; box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); z-index: 10; display: inline-flex; align-items: center;';
+                const ring = document.getElementById('profile-ring');
+                if (isActive) {
+                    const labelText = planId === 'pro' ? 'PRO' : String(planId).toUpperCase();
+                    const dHeader = profileMenu.querySelector('.dropdown-profile-header');
+                    if (dHeader) {
+                        dHeader.classList.add('premium-dropdown-header');
+                        const badge = document.createElement('span');
+                        badge.className = 'sm-nav-plan-badge';
+                        badge.innerHTML = `<i class="fa-solid fa-crown" style="margin-right: 3px; font-size: 0.55rem;"></i>${labelText}`;
+                        badge.style.cssText = badgeStyle;
+                        dHeader.appendChild(badge);
+                    }
+                    if (mobileProfileContainer) {
+                        const mHeader = mobileProfileContainer.querySelector('.dropdown-profile-header');
+                        if (mHeader) {
+                            mHeader.classList.add('premium-dropdown-header');
+                            const badge2 = document.createElement('span');
+                            badge2.className = 'sm-nav-plan-badge';
+                            badge2.innerHTML = `<i class="fa-solid fa-crown" style="margin-right: 3px; font-size: 0.55rem;"></i>${labelText}`;
+                            badge2.style.cssText = badgeStyle;
+                            mHeader.appendChild(badge2);
+                        }
+                    }
+                    if (ring) {
+                        ring.style.background = 'linear-gradient(135deg, #FFD700 0%, #F59E0B 100%)';
+                        ring.style.boxShadow = '0 0 10px rgba(255, 215, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.2)';
+                    }
+                } else if (ring) {
+                    ring.style.background = '';
+                    ring.style.boxShadow = '';
+                }
+            };
+
+            if (!window._smNavbarPlanListener) {
+                window._smNavbarPlanListener = true;
+                window.addEventListener('user-plan-updated', (ev) => {
+                    const d = (ev && ev.detail) || {};
+                    _applyNavbarPlanState(d.plan || 'free', d.expiry || null);
+                });
+            }
+
             // Async check for active plan to add PRO badge
             try {
                 let uid = null;
@@ -284,37 +330,7 @@ function updateNavbarAuthButton(basePath) {
                     import('./supabase-config.js?v=1.0').then(({ supabase }) => {
                         supabase.from('user_plans').select('*').eq('firebase_uid', uid).single().then(({ data, error }) => {
                             if (!error && data) {
-                                const expiry = data.plan_expiry ? new Date(data.plan_expiry) : null;
-                                const isActive = data.plan_id !== 'free' && (!expiry || expiry > new Date());
-                                if (isActive) {
-                                    // Update desktop dropdown
-                                    const dHeader = profileMenu.querySelector('.dropdown-profile-header');
-                                    if (dHeader) {
-                                        dHeader.classList.add('premium-dropdown-header');
-                                        const badge = document.createElement('span');
-                                        badge.innerHTML = `<i class="fa-solid fa-crown" style="margin-right: 3px; font-size: 0.55rem;"></i>${data.plan_id === 'pro' ? 'PRO' : data.plan_id.toUpperCase()}`;
-                                        badge.style.cssText = 'position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); font-size: 0.55rem; font-weight: 800; letter-spacing: 0.5px; color: #2d3748; background: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%); padding: 2px 6px; border-radius: 6px; text-transform: uppercase; box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); z-index: 10; display: inline-flex; align-items: center;';
-                                        dHeader.appendChild(badge);
-                                    }
-                                    // Update mobile dropdown
-                                    if (mobileProfileContainer) {
-                                        const mHeader = mobileProfileContainer.querySelector('.dropdown-profile-header');
-                                        if (mHeader) {
-                                            mHeader.classList.add('premium-dropdown-header');
-                                            const badge2 = document.createElement('span');
-                                            badge2.innerHTML = `<i class="fa-solid fa-crown" style="margin-right: 3px; font-size: 0.55rem;"></i>${data.plan_id === 'pro' ? 'PRO' : data.plan_id.toUpperCase()}`;
-                                            badge2.style.cssText = 'position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); font-size: 0.55rem; font-weight: 800; letter-spacing: 0.5px; color: #2d3748; background: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%); padding: 2px 6px; border-radius: 6px; text-transform: uppercase; box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); z-index: 10; display: inline-flex; align-items: center;';
-                                            mHeader.appendChild(badge2);
-                                        }
-                                    }
-                                    
-                                    // Update navbar avatar ring to premium gold
-                                    const ring = document.getElementById('profile-ring');
-                                    if (ring) {
-                                        ring.style.background = 'linear-gradient(135deg, #FFD700 0%, #F59E0B 100%)';
-                                        ring.style.boxShadow = '0 0 10px rgba(255, 215, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.2)';
-                                    }
-                                }
+                                _applyNavbarPlanState(data.plan_id, data.plan_expiry);
                             }
                         }).catch(()=>{});
                     }).catch(()=>{});

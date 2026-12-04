@@ -363,8 +363,9 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
 
         if (finalAmount === 0) {
             // 100% OFF COUPON: Bypass Razorpay completely and activate the plan directly
+            const durDays = Number(plan.durationDays) || (planId.includes('6mo') ? 180 : 30);
             const expiryDate = new Date();
-            expiryDate.setDate(expiryDate.getDate() + plan.durationDays);
+            expiryDate.setDate(expiryDate.getDate() + durDays);
             const basePlanId = planId.startsWith('codetantra') ? 'codetantra' : 'pro';
             
             // 1. Log Payment (0 amount)
@@ -459,8 +460,9 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
         if (!plan || planId.startsWith('_')) return res.status(400).json({ error: "Invalid plan" });
 
         // Calculate new expiry date
+        const durDays = Number(plan.durationDays) || (planId.includes('6mo') ? 180 : 30);
         const expiryDate = new Date();
-        expiryDate.setDate(expiryDate.getDate() + plan.durationDays);
+        expiryDate.setDate(expiryDate.getDate() + durDays);
 
         // Normalize plan base ID (codetantra or pro)
         const basePlanId = planId.startsWith('codetantra') ? 'codetantra' : 'pro';
@@ -585,7 +587,7 @@ app.post('/api/use-feature', async (req, res) => {
         if (data) {
             await supabase.from('user_plans').update(updates).eq('firebase_uid', uid);
         } else {
-            await supabase.from('user_plans').insert([{ firebase_uid: uid, ...updates }]);
+            await supabase.from('user_plans').insert([{ firebase_uid: uid, plan_id: plan.plan_id || 'free', ...updates }]);
         }
 
         res.json({ success: true });

@@ -157,6 +157,28 @@ window.handlePayment = async function(planId) {
             throw new Error(data.error || "Failed to create order");
         }
 
+        const _completePlanActivationUI = (activatedPlan, activatedExpiry) => {
+            try {
+                const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {};
+                if (cached && typeof cached === 'object') {
+                    cached.plan = activatedPlan;
+                    if (activatedExpiry) cached.planExpiry = activatedExpiry;
+                    localStorage.setItem('auth_user_full', JSON.stringify(cached));
+                }
+                if (uid) localStorage.setItem('is_premium_' + uid, activatedPlan === 'pro' ? 'true' : 'false');
+            } catch (_) {}
+            if (typeof window._syncGlobalUserPlanState === 'function') {
+                window._syncGlobalUserPlanState(activatedPlan, activatedExpiry || null);
+            }
+        };
+
+        if (data.zeroAmount) {
+            _completePlanActivationUI(data.plan || (planId.startsWith('codetantra') ? 'codetantra' : 'pro'), data.expiry || null);
+            alert(`✅ Activated! Welcome to ${PLAN_LABELS[planId] || data.plan} plan.`);
+            window.location.reload();
+            return;
+        }
+
         const discountNote = couponCode ? ` (Coupon: ${couponCode})` : '';
 
         // GA4: Track Checkout Start
@@ -206,6 +228,7 @@ window.handlePayment = async function(planId) {
                     const verifyData = await verifyRes.json();
                     
                     if (verifyData.success) {
+                        _completePlanActivationUI(verifyData.plan || (planId.startsWith('codetantra') ? 'codetantra' : 'pro'), verifyData.expiry || null);
                         // GA4: Track Successful Purchase
                         if (typeof gtag === 'function') {
                             gtag('event', 'purchase', {
