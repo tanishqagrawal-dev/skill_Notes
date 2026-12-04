@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx8oxai9-ovkh';
-import { RoutingSystem } from './routing.js?v=mx8oxai9-ovkh';
-import { initGlobalAnalytics } from './analytics.js?v=mx8oxai9-ovkh';
+import { globalNotes } from '../data/globalNotes.js?v=mx8paojh-sxmv';
+import { RoutingSystem } from './routing.js?v=mx8paojh-sxmv';
+import { initGlobalAnalytics } from './analytics.js?v=mx8paojh-sxmv';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1059,7 +1059,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx8oxai9-ovkh';
+import { supabase } from './supabase-config.js?v=mx8paojh-sxmv';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -1621,6 +1621,11 @@ window.openUploadModal = async function () {
         return;
     }
 
+    if (window._dashUploadCloseTimer) {
+        clearTimeout(window._dashUploadCloseTimer);
+        window._dashUploadCloseTimer = null;
+    }
+
     let modal = document.getElementById('dashboard-upload-modal');
     if (!modal) {
         modal = document.createElement('div');
@@ -1864,57 +1869,92 @@ window.openUploadModal = async function () {
         }, false);
     }
 
-    // Reset form
-    document.getElementById('dash-upload-form')?.reset();
-    document.getElementById('upload-status-area').style.display = 'none';
+    const _getUploadSelKey = () => `skm_last_upload_selection_${currentUser?.id || currentUser?.uid || 'user'}`;
 
-    // Pre-populate selections from last upload if available
+    window._saveUploadSelectionDraft = function () {
+        const college = document.getElementById('college')?.value || '';
+        const collegeNewName = college === 'new_college' ? (document.getElementById('college-new-name')?.value?.trim() || '') : '';
+        const stream = document.getElementById('stream')?.value || '';
+        const branch = document.getElementById('branch')?.value || '';
+        const semester = document.getElementById('semester')?.value || '';
+        const subject = document.getElementById('subject')?.value || '';
+        const noteType = document.getElementById('note-type')?.value || 'notes';
+        if (!college && !stream && !branch && !semester && !subject) return;
+        const payload = { college, collegeNewName, stream, branch, semester, subject, noteType };
+        window.lastUploadSelection = payload;
+        try { localStorage.setItem(_getUploadSelKey(), JSON.stringify(payload)); } catch (_) {}
+    };
+
+    // Reset form & file UI cleanly
+    document.getElementById('dash-upload-form')?.reset();
+    const _statusArea = document.getElementById('upload-status-area');
+    if (_statusArea) _statusArea.style.display = 'none';
+    const _progBar = document.getElementById('upload-progress');
+    if (_progBar) _progBar.style.width = '0%';
+    const _dzLabel = document.getElementById('drop-zone-label');
+    const _faCard = document.getElementById('file-attached-card');
+    if (_dzLabel) _dzLabel.style.display = 'block';
+    if (_faCard) _faCard.style.display = 'none';
+    const _ncWrap = document.getElementById('college-new-wrapper');
+    if (_ncWrap) _ncWrap.style.display = 'none';
+
+    // Wire live draft persistence on selection changes (idempotent)
+    const _formEl = document.getElementById('dash-upload-form');
+    if (_formEl && !_formEl.dataset.draftWired) {
+        _formEl.dataset.draftWired = '1';
+        ['college', 'stream', 'branch', 'semester', 'subject', 'note-type'].forEach(id => {
+            document.getElementById(id)?.addEventListener('change', () => window._saveUploadSelectionDraft());
+        });
+        document.getElementById('college-new-name')?.addEventListener('input', () => window._saveUploadSelectionDraft());
+    }
+
+    // Load last selection from memory or localStorage
+    if (!window.lastUploadSelection) {
+        try {
+            const rawSaved = localStorage.getItem(_getUploadSelKey());
+            if (rawSaved) window.lastUploadSelection = JSON.parse(rawSaved);
+        } catch (_) {}
+    }
+
+    // Pre-populate selections from last upload if available (College -> Streams -> Branch -> Semester -> Subjects)
+    let pendingSubjectsPromise = null;
     if (window.lastUploadSelection) {
         const lastSel = window.lastUploadSelection;
         if (lastSel.college) {
             const collegeSel = document.getElementById('college');
             if (collegeSel) {
                 collegeSel.value = lastSel.college;
-                if (lastSel.college === 'new_college' && lastSel.collegeNewName) {
+                if (lastSel.college === 'new_college') {
                     const nc = document.getElementById('college-new-wrapper');
                     if (nc) nc.style.display = 'block';
                     const ncn = document.getElementById('college-new-name');
-                    if (ncn) ncn.value = lastSel.collegeNewName;
+                    if (ncn && lastSel.collegeNewName) ncn.value = lastSel.collegeNewName;
                 }
             }
-        }
-        if (lastSel.stream) {
-            const streamSel = document.getElementById('stream');
-            if (streamSel) streamSel.value = lastSel.stream;
-        }
-        if (lastSel.branch) {
-            const branchSel = document.getElementById('branch');
-            if (branchSel) branchSel.value = lastSel.branch;
         }
         if (lastSel.semester) {
             const semSel = document.getElementById('semester');
             if (semSel) semSel.value = lastSel.semester;
         }
-        if (lastSel.branch && lastSel.semester) {
-            // Populate subject options dynamically
-            await window.updateUploadSubjects();
-            if (lastSel.subject) {
-                const subSel = document.getElementById('subject');
-                if (subSel) subSel.value = lastSel.subject;
-            }
-        }
         if (lastSel.noteType) {
             const typeSel = document.getElementById('note-type');
             if (typeSel) typeSel.value = lastSel.noteType;
         }
+        if (lastSel.college && typeof window.updateUploadStreams === 'function') {
+            pendingSubjectsPromise = window.updateUploadStreams(lastSel.stream, lastSel.branch, lastSel.subject);
+        }
     }
 
-    // Show
+    // Show immediately so slow subject fetches never freeze/hang the modal
     requestAnimationFrame(() => {
         modal.style.opacity = '1';
         modal.style.pointerEvents = 'all';
     });
     document.body.style.overflow = 'hidden';
+
+    if (pendingSubjectsPromise && typeof pendingSubjectsPromise.then === 'function') {
+        await pendingSubjectsPromise;
+    }
 };
 
 window.showToast = window.showToast || function (msg, type = 'success') {
@@ -1925,11 +1965,15 @@ window.showToast = window.showToast || function (msg, type = 'success') {
 window.closeDashboardUploadModal = function () {
     const modal = document.getElementById('dashboard-upload-modal');
     if (modal) {
+        if (window._dashUploadCloseTimer) clearTimeout(window._dashUploadCloseTimer);
         modal.style.transition = 'opacity 0.3s ease';
         modal.style.opacity = '0';
         modal.style.pointerEvents = 'none';
         document.body.style.overflow = 'auto';
-        setTimeout(() => { if (modal.parentNode) modal.parentNode.removeChild(modal); }, 350);
+        window._dashUploadCloseTimer = setTimeout(() => {
+            window._dashUploadCloseTimer = null;
+            if (modal.parentNode) modal.parentNode.removeChild(modal);
+        }, 350);
     }
 };
 
@@ -2003,7 +2047,7 @@ async function handleDashboardNoteSubmit(e) {
     const isAdmin = ['admin', 'superadmin', 'super-admin', 'coadmin', 'college-admin'].includes(currentUser.role?.toLowerCase()) ||
         currentUser.email === 'skilmatrix3@gmail.com';
     console.log("👤 Current User Role/Email for Upload:", currentUser.role, currentUser.email, "isAdmin:", isAdmin);
-    // Save selections for next upload
+    // Save selections for next upload (memory + localStorage)
     window.lastUploadSelection = {
         college: collegeId,
         collegeNewName: collegeId === 'new_college' ? document.getElementById('college-new-name')?.value?.trim() : '',
@@ -2013,6 +2057,9 @@ async function handleDashboardNoteSubmit(e) {
         subject: subject,
         noteType: noteType
     };
+    try {
+        localStorage.setItem(`skm_last_upload_selection_${currentUser?.id || currentUser?.uid || 'user'}`, JSON.stringify(window.lastUploadSelection));
+    } catch (_) {}
 
     const metadata = {
         title: title,
@@ -2045,7 +2092,7 @@ async function handleDashboardNoteSubmit(e) {
         // Step 1: Show success toast
         if (window.showToast) window.showToast("✅ Note uploaded successfully! Pending review.");
         statusText.innerText = "✅ Uploaded! Redirecting...";
-        const pBar = document.querySelector('.dash-progress-fill');
+        const pBar = document.getElementById('upload-progress') || document.querySelector('.dash-progress-fill');
         if (pBar) pBar.style.width = '100%';
 
         // Step 2: Immediately close modal + navigate to My Uploads (no delay needed)
@@ -2079,19 +2126,27 @@ async function handleDashboardNoteSubmit(e) {
     }
 }
 
-window.updateUploadSubjects = async function () {
-    const branch = document.getElementById('branch').value;
-    const semester = document.getElementById('semester').value;
-    const college = document.getElementById('college').value;
+window.updateUploadSubjects = async function (preferredSubject) {
+    const branch = document.getElementById('branch')?.value || '';
+    const semester = document.getElementById('semester')?.value || '';
+    const college = document.getElementById('college')?.value || '';
     const subjectSelect = document.getElementById('subject');
 
-    if (!branch || !semester || !subjectSelect) return;
+    if (!subjectSelect) return;
 
+    const targetSubject = preferredSubject !== undefined ? preferredSubject : subjectSelect.value;
+
+    if (!branch || !semester) {
+        subjectSelect.innerHTML = `<option value="">Select subject</option>`;
+        return;
+    }
+
+    const seq = (window._uploadSubjectFetchSeq = (window._uploadSubjectFetchSeq || 0) + 1);
     subjectSelect.innerHTML = `<option value="">Loading...</option>`;
 
     const key = `${branch}-${semester}`;
-    const gdSubjects = (college === 'medicaps' || (college && college.includes('medicaps'))) 
-        ? (GlobalData.subjects[key] || []) 
+    const gdSubjects = (college === 'medicaps' || (college && college.includes('medicaps')))
+        ? (GlobalData.subjects[key] || [])
         : [];
 
     let customSubjects = [];
@@ -2102,34 +2157,46 @@ window.updateUploadSubjects = async function () {
             sb = module.supabase;
             window.supabase = sb;
         }
-        
-        // Fetch subjects added by admin for this specific college/branch/sem
-        if (college && college !== 'new_college') {
-            const { data } = await sb.from('college_subjects')
+
+        // Fetch subjects added by admin for this specific college/branch/sem with timeout guard so UI never hangs
+        if (sb && college && college !== 'new_college') {
+            const queryPromise = sb.from('college_subjects')
                 .select('id, subject_name, subject_code')
                 .eq('college_id', college)
                 .eq('branch_id', branch)
                 .eq('semester', semester);
-                
-            if (data) customSubjects = data;
+            const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve({ data: null, timedOut: true }), 5000));
+            const res = await Promise.race([queryPromise, timeoutPromise]);
+            if (res && Array.isArray(res.data)) customSubjects = res.data;
         }
-    } catch(e) { 
-        console.error('Error fetching custom subjects for upload:', e); 
+    } catch (e) {
+        console.error('Error fetching custom subjects for upload:', e);
     }
+
+    // Abort if a newer branch/semester change superseded this fetch
+    if (seq !== window._uploadSubjectFetchSeq) return;
+    // Also verify branch/semester still match DOM
+    const liveBranch = document.getElementById('branch')?.value || '';
+    const liveSem = document.getElementById('semester')?.value || '';
+    if (liveBranch !== branch || liveSem !== semester) return;
 
     const combined = [...gdSubjects];
     customSubjects.forEach(cs => {
-        if (!combined.find(s => s.name.toLowerCase() === cs.subject_name.toLowerCase())) {
-            combined.push({ 
-                id: cs.id, 
-                name: cs.subject_name 
+        if (!combined.find(s => String(s.name || '').toLowerCase() === String(cs.subject_name || '').toLowerCase())) {
+            combined.push({
+                id: cs.id,
+                name: cs.subject_name
             });
         }
     });
 
     subjectSelect.innerHTML = `<option value="">Select subject</option>` +
-        combined.map(s => `<option value="${s.id || s.name}">${s.name}</option>`).join('') +
+        combined.map(s => `<option value="${GlobalData.escapeHtml(s.id || s.name)}">${GlobalData.escapeHtml(s.name)}</option>`).join('') +
         `<option value="other">Other</option>`;
+
+    if (targetSubject && Array.from(subjectSelect.options).some(o => o.value === targetSubject)) {
+        subjectSelect.value = targetSubject;
+    }
 };
 
 // --- TAB LOGIC ---
@@ -10302,29 +10369,75 @@ window.updateUpBranches = function () {
         branches.map(b => `<option value="${GlobalData.escapeHtml(b.id)}">${GlobalData.escapeHtml(b.name)}</option>`).join('');
 };
 
-window.updateUploadStreams = function () {
-    const collegeId = document.getElementById('college')?.value;
+window.updateUploadStreams = function (preferredStream, preferredBranch, preferredSubject) {
+    const collegeId = document.getElementById('college')?.value || '';
     const streamSelect = document.getElementById('stream');
     if (!streamSelect) return;
+
+    const targetStream = preferredStream !== undefined ? preferredStream : streamSelect.value;
     const streams = GlobalData.getStreamsForCollege(collegeId);
     streamSelect.innerHTML = `<option value="">Select stream</option>` +
         streams.map(s => `<option value="${GlobalData.escapeHtml(s.id)}">${GlobalData.escapeHtml(s.name)}</option>`).join('');
-    window.updateUploadBranches();
+
+    if (targetStream && Array.from(streamSelect.options).some(o => o.value === targetStream)) {
+        streamSelect.value = targetStream;
+    } else if (preferredStream === undefined && window.lastUploadSelection?.college === collegeId && window.lastUploadSelection?.stream) {
+        const savedStream = window.lastUploadSelection.stream;
+        if (Array.from(streamSelect.options).some(o => o.value === savedStream)) {
+            streamSelect.value = savedStream;
+        }
+    }
+
+    const effectiveBranchPref = preferredBranch !== undefined
+        ? preferredBranch
+        : (streamSelect.value && window.lastUploadSelection?.college === collegeId && window.lastUploadSelection?.stream === streamSelect.value
+            ? window.lastUploadSelection.branch
+            : undefined);
+
+    return window.updateUploadBranches(effectiveBranchPref, preferredSubject);
 };
 
-window.updateUploadBranches = function () {
-    const collegeId = document.getElementById('college')?.value;
-    const stream = document.getElementById('stream')?.value;
+window.updateUploadBranches = function (preferredBranch, preferredSubject) {
+    const collegeId = document.getElementById('college')?.value || '';
+    const stream = document.getElementById('stream')?.value || '';
     const branchSelect = document.getElementById('branch');
     if (!branchSelect) return;
+
+    const targetBranch = preferredBranch !== undefined ? preferredBranch : branchSelect.value;
     const branches = GlobalData.getBranchesForContext(collegeId, stream);
     branchSelect.innerHTML = `<option value="">Select branch</option>` +
         branches.map(b => `<option value="${GlobalData.escapeHtml(b.id)}">${GlobalData.escapeHtml(b.name)}</option>`).join('');
-    if (typeof window.updateUploadSubjects === 'function') window.updateUploadSubjects();
+
+    if (targetBranch && Array.from(branchSelect.options).some(o => o.value === targetBranch)) {
+        branchSelect.value = targetBranch;
+    } else if (preferredBranch === undefined && window.lastUploadSelection?.college === collegeId && window.lastUploadSelection?.stream === stream && window.lastUploadSelection?.branch) {
+        const savedBranch = window.lastUploadSelection.branch;
+        if (Array.from(branchSelect.options).some(o => o.value === savedBranch)) {
+            branchSelect.value = savedBranch;
+        }
+    }
+
+    const effectiveSubjectPref = preferredSubject !== undefined
+        ? preferredSubject
+        : (branchSelect.value && window.lastUploadSelection?.branch === branchSelect.value
+            ? window.lastUploadSelection.subject
+            : undefined);
+
+    if (typeof window.updateUploadSubjects === 'function') {
+        return window.updateUploadSubjects(effectiveSubjectPref);
+    }
 };
 
 window.addEventListener('academicDataUpdated', () => {
-    if (document.getElementById('stream')) window.updateUploadStreams();
+    const modal = document.getElementById('dashboard-upload-modal');
+    if (modal && document.getElementById('stream')) {
+        const saved = window.lastUploadSelection || {};
+        const curCollege = document.getElementById('college')?.value || '';
+        const prefStream = document.getElementById('stream')?.value || (curCollege === saved.college ? saved.stream : undefined);
+        const prefBranch = document.getElementById('branch')?.value || (curCollege === saved.college ? saved.branch : undefined);
+        const prefSub = document.getElementById('subject')?.value || (curCollege === saved.college ? saved.subject : undefined);
+        window.updateUploadStreams(prefStream, prefBranch, prefSub);
+    }
     if (document.getElementById('up-stream')) window.updateUpStreams();
 });
 
