@@ -516,6 +516,10 @@ class ProfileManager {
         const isExpired = expiry && expiry < new Date();
         const isActive = planId !== 'free' && !isExpired;
 
+        if (typeof window.updateSidebarSubscriptionBranding === 'function') {
+            window.updateSidebarSubscriptionBranding(isActive ? planId : 'free', planData?.plan_expiry);
+        }
+
         // 1. Remove from nav item if it exists
         const profileNavItem = document.querySelector('.nav-item[data-tab="profile"]');
         if (profileNavItem) {
@@ -543,20 +547,24 @@ class ProfileManager {
 
             const badge = document.createElement('span');
             badge.className = 'sub-badge';
-            badge.innerHTML = `<i class="fa-solid fa-crown" style="margin-right: 3px; font-size: 0.55rem;"></i>${label}`;
+            badge.innerHTML = `<i class="fa-solid fa-crown" style="margin-right: 3px; font-size: 0.5rem;"></i>${label}`;
             badge.style.cssText = `
-                font-size: 0.55rem;
+                font-size: 0.52rem;
                 font-weight: 800;
-                letter-spacing: 0.5px;
-                color: #2d3748;
-                background: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%);
-                padding: 2px 6px;
-                border-radius: 6px;
+                letter-spacing: 0.55px;
+                color: #1f2937;
+                background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+                padding: 2px 8px;
+                border-radius: 999px;
                 text-transform: uppercase;
-                box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+                border: 1.5px solid #06070a;
+                box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
                 animation: pulsePremiumBadge 2s ease-in-out infinite;
                 display: inline-flex;
                 align-items: center;
+                justify-content: center;
+                line-height: 1.1;
+                white-space: nowrap;
                 flex-shrink: 0;
                 position: absolute;
                 top: 0;
@@ -595,12 +603,10 @@ class ProfileManager {
                 roleEl.style.overflow = '';
             }
 
-            // Append directly to the user-profile-mini flex container
+            // Place the PRO pill centered squarely on the top border of the profile box
             if (profileMini) {
-                // Ensure the container allows absolute positioning relative to it
                 profileMini.style.position = 'relative';
-                // Remove hidden overflow if it blocks the badge
-                profileMini.style.overflow = 'visible'; 
+                profileMini.style.overflow = 'visible';
                 profileMini.classList.add('premium-profile-box');
                 profileMini.appendChild(badge);
             } else {
