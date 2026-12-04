@@ -13210,19 +13210,65 @@ window.updateMobilePodium = function(statType, el) {
     
     // Sort data by statType
     const sortedData = [...window.currentLeaderboardData].sort((a, b) => (b[statType] || 0) - (a[statType] || 0));
-    
 
-    
-    // Also regenerate the list HTML to sort and show the correct column
+    let mobileHeaderLabel = 'Total XP';
+    let podiumMetricSuffix = 'XP';
+    let podiumMetricPrefix = 'Total ';
+    if (statType === 'uploads') { mobileHeaderLabel = 'Uploads'; podiumMetricSuffix = 'Uploads'; podiumMetricPrefix = ''; }
+    if (statType === 'referral_count') { mobileHeaderLabel = 'Referrals'; podiumMetricSuffix = 'Referrals'; podiumMetricPrefix = ''; }
+    if (statType === 'coding_xp') { mobileHeaderLabel = 'Coding XP'; podiumMetricSuffix = 'XP'; podiumMetricPrefix = 'Coding '; }
+
+    // Update mobile podium top 3 to reflect active metric
+    const podiumContainerEl = document.getElementById('podium-container');
+    if (podiumContainerEl) {
+        const spotlightData = sortedData.slice(0, 3);
+        const visualSpotlight = [];
+        if (spotlightData[1]) visualSpotlight.push({ ...spotlightData[1], rank: 2 });
+        if (spotlightData[0]) visualSpotlight.push({ ...spotlightData[0], rank: 1 });
+        if (spotlightData[2]) visualSpotlight.push({ ...spotlightData[2], rank: 3 });
+
+        let podiumHtml = '<div class="lb-spotlight-3d">';
+        visualSpotlight.forEach(item => {
+            const val = item[statType] || 0;
+            const avatar = item.logo || item.avatar || '';
+            const crown = item.rank === 1 ? '<div class="spotlight-crown-3d">👑</div>' : '';
+            let resolvedAvatar = avatar;
+            if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
+            const avatarHtml = window.buildLbAvatarHtml ? window.buildLbAvatarHtml(item, 'fallback-avatar') : (resolvedAvatar
+                ? `<img src="${resolvedAvatar}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><span class="fallback-avatar" style="display:none;">${item.name ? item.name[0].toUpperCase() : '?'}</span>`
+                : `<span class="fallback-avatar">${item.name ? item.name[0].toUpperCase() : '?'}</span>`);
+            podiumHtml += `
+                <div class="podium-wrapper rank-${item.rank}">
+                    <div class="podium-avatar-container">
+                        ${crown}
+                        <div class="podium-avatar">${avatarHtml}</div>
+                        <div class="podium-name">${item.name || "Anonymous"}</div>
+                    </div>
+                    <div class="podium-block">
+                        <div class="podium-top"></div>
+                        <div class="podium-front">
+                            <div class="podium-trophy"><i class="fas fa-trophy"></i></div>
+                            <div class="podium-score">${podiumMetricPrefix}<span class="count-up" data-value="${val}">${val.toLocaleString()}</span> ${podiumMetricSuffix}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        podiumHtml += '</div>';
+        podiumContainerEl.innerHTML = podiumHtml;
+    }
+
+    // Regenerate the list HTML to sort and show the selected column
     const listData = sortedData.slice(0, 10);
     let listHtml = '';
-    
-    let mobileHeaderLabel = 'Total XP';
-    if (statType === 'uploads') mobileHeaderLabel = 'Uploads';
-    if (statType === 'referral_count') mobileHeaderLabel = 'Referrals';
-    if (statType === 'coding_xp') mobileHeaderLabel = 'Coding XP';
 
-    if (listData.length > 0) {
+    const currU = window.currentUser;
+    const currUid = currU ? (currU.id || currU.uid) : null;
+    const myIndex = currUid ? sortedData.findIndex(x => x.id === currUid || x.uid === currUid) : -1;
+    const myItem = myIndex !== -1 ? sortedData[myIndex] : null;
+    const myRank = myIndex !== -1 ? (myIndex + 1) : '-';
+
+    if (listData.length > 0 || (myIndex >= 10 && myItem)) {
         listHtml += `
             <div class="mentions-table-container">
                 <div class="mentions-table-header">
@@ -13238,9 +13284,6 @@ window.updateMobilePodium = function(statType, el) {
                 </div>
                 <div class="mentions-table-body">
         `;
-        
-        const currU = window.currentUser;
-        const currUid = currU ? (currU.id || currU.uid) : null;
 
         listData.forEach((item, index) => {
             const rank = index + 1;
@@ -13261,7 +13304,7 @@ window.updateMobilePodium = function(statType, el) {
 
             const isMe = currUid && (item.id === currUid || item.uid === currUid);
             const highlightStyle = isMe ? 'border: 1px solid rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.15);' : '';
-            const youBadge = isMe ? '<span style="font-size:0.7rem; background:#fbbf24; color:#000; padding:2px 6px; border-radius:10px; margin-left:8px; font-weight:bold;">YOU</span>' : '';
+            const youBadge = isMe ? '<span style="font-size:0.65rem; background:#fbbf24; color:#000; padding:1.5px 6px; border-radius:10px; font-weight:bold; flex-shrink:0;">YOU</span>' : '';
             
             const collegeHtml = college ? `<div style="font-size: 0.7rem; color: #a1a1aa; margin-top: 2px;">${college}</div>` : '';
 
@@ -13294,7 +13337,50 @@ window.updateMobilePodium = function(statType, el) {
             `;
         });
         
-        listHtml += `</div></div>`;
+        listHtml += `</div>`;
+
+        if (myIndex >= 10 && myItem) {
+            const scoreVal = myItem.xp || 0;
+            const activeVal = myItem[statType] || 0;
+            const uploads = myItem.uploads || 0;
+            const referrals = myItem.referral_count || 0;
+            const codingXp = myItem.coding_xp || 0;
+            const college = myItem.college || '';
+            const avatar = myItem.logo || myItem.avatar;
+            let resolvedAvatar = avatar;
+            if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
+            const avatarHtml = window.buildLbAvatarHtml ? window.buildLbAvatarHtml(myItem) : (resolvedAvatar
+                ? `<img src="${resolvedAvatar}" alt="${myItem.name}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span style="display:none;">${myItem.name ? myItem.name[0].toUpperCase() : '?'}</span>`
+                : `<span>${myItem.name ? myItem.name[0].toUpperCase() : '?'}</span>`);
+            const collegeHtml = college ? `<div style="font-size: 0.7rem; color: #a1a1aa; margin-top: 2px;">${college}</div>` : '';
+
+            listHtml += `
+                <div class="mentions-table-body" style="margin-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                    <div class="mention-table-row" style="border: 1px solid rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.15);">
+                        <div class="col-rank">
+                            <i class="fas fa-user" style="color: #fbbf24; font-size: 0.9rem; margin-right: 6px;"></i>
+                            ${myRank}
+                        </div>
+                        <div class="col-user">
+                            <div class="mention-avatar">${avatarHtml}</div>
+                            <div>
+                                <div>${myItem.name || "You"} <span style="font-size:0.65rem; background:#fbbf24; color:#000; padding:1.5px 6px; border-radius:10px; font-weight:bold; flex-shrink:0;">YOU</span></div>
+                                ${collegeHtml}
+                            </div>
+                        </div>
+                        <div class="col-score">
+                            <span class="desktop-only-header">${scoreVal.toLocaleString()}</span>
+                            <span class="mobile-only-header">${activeVal.toLocaleString()}</span>
+                        </div>
+                        <div class="col-stat">${uploads.toLocaleString()}</div>
+                        <div class="col-stat">${referrals.toLocaleString()}</div>
+                        <div class="col-stat">${codingXp.toLocaleString()}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        listHtml += `</div>`;
     }
 
     const listContainer = document.getElementById('leaderboard-list-wrapper');
