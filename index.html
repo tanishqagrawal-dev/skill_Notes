@@ -721,7 +721,7 @@
             <div class="ai-node-card ai-color-blue node-top pos-1" id="ai-node-1" data-color="blue">
                 <div class="ai-node-icon"><i data-lucide="book-open"></i></div>
                 <div class="ai-node-info">
-                    <h4>Notes Hub</h4>
+                    <h4 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Notes Hub <span class="sm-maint-tag sm-maint-tag-compact" style="margin-left:0;"><span class="sm-maint-dot" aria-hidden="true"></span>Maint.</span></h4>
                     <p>Curated engineering notes for every subject</p>
                     <span class="ai-node-badge">5000+ Notes</span>
                 </div>
@@ -739,7 +739,7 @@
             <div class="ai-node-card ai-color-orange node-top pos-3" id="ai-node-3" data-color="orange">
                 <div class="ai-node-icon"><i data-lucide="bookmark"></i></div>
                 <div class="ai-node-info">
-                    <h4>Bookmarks</h4>
+                    <h4 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Bookmarks <span class="sm-maint-tag sm-maint-tag-compact" style="margin-left:0;"><span class="sm-maint-dot" aria-hidden="true"></span>Maint.</span></h4>
                     <p>Save & organize your important resources</p>
                     <span class="ai-node-badge">Quick Access</span>
                 </div>
@@ -836,11 +836,15 @@
     <!-- Trending Notes Showcase Section -->
     <section id="trending-notes" class="trending-notes container" style="margin-top: 4.5rem; margin-bottom: 4.5rem;">
         <div class="section-header" style="text-align: center; margin-bottom: 2rem;" data-aos="fade-up">
+            <div style="margin-bottom: 0.75rem;">
+                <span class="sm-maint-tag"><span class="sm-maint-dot" aria-hidden="true"></span>Under Maintenance</span>
+            </div>
             <h2 class="section-title">Trending <span class="gradient-text">Study Resources</span></h2>
             <p class="section-subtitle" style="color: #94a3b8; font-size: 1rem; margin-top: 0.45rem; max-width: 600px; margin-left: auto; margin-right: auto;">
                 Explore the top 15 most viewed lecture notes and study guides, updated in real-time.
             </p>
         </div>
+        <div data-sm-maintenance-banner data-sm-badge="Notes Hub & Database • Under Maintenance" data-sm-section></div>
         <div id="trending-notes-grid" class="trending-notes-grid" data-aos="fade-up" data-aos-delay="100">
             <!-- Loading Indicator -->
             <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #64748b;">
@@ -1943,6 +1947,7 @@
     <!-- Marked.js for AI Chat Markdown parsing -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <!-- AI Assistant Voiceflow Widget -->
+    <script src="js/maintenance.js?v=1.0" defer></script>
     <script src="js/assistant-widget.js?v=4.0" defer></script>
 
     <!-- Reviews Deep Link & Auto-Scroll Engine -->

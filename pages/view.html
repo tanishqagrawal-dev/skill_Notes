@@ -557,6 +557,9 @@
                 <h1 class="note-title" id="ui-title">Loading...</h1>
                 <div class="note-meta" id="ui-meta">SKiL MATRiX Notes</div>
             </div>
+            <span id="sm-view-maint-tag" style="display:inline-flex;align-items:center;gap:6px;padding:0.22rem 0.6rem;border-radius:999px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.38);color:#fcd34d;font-size:0.66rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;">
+                <span style="width:6px;height:6px;border-radius:50%;background:#fbbf24;"></span>Under Maintenance
+            </span>
         </div>
         <div class="header-right" style="display: flex; align-items: center;">
             <div id="page-indicator">
@@ -585,6 +588,28 @@
             </a>
         </div>
     </header>
+
+    <div id="sm-view-maint-overlay" style="position:fixed;inset:60px 0 0 0;z-index:950;background:rgba(5,7,14,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:1.25rem;" role="dialog" aria-modal="true" aria-label="Maintenance Notice">
+        <section style="position:relative;max-width:580px;width:100%;background:linear-gradient(155deg,rgba(20,24,38,0.96),rgba(11,14,24,0.98));border:1px solid rgba(251,191,36,0.45);border-radius:22px;padding:2rem 1.75rem;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.7),0 0 40px rgba(251,191,36,0.08);">
+            <div style="margin-bottom:1rem;">
+                <span style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.34rem 0.85rem;border-radius:999px;background:rgba(245,158,11,0.18);border:1.5px solid rgba(251,191,36,0.72);color:#fef08a;font-size:0.76rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">
+                    <span style="width:7px;height:7px;border-radius:50%;background:#fbbf24;"></span>Under Maintenance
+                </span>
+            </div>
+            <h2 style="margin:0 0 0.8rem;font-size:clamp(1.2rem,2.5vw,1.5rem);font-weight:800;color:#fff;">Temporary Maintenance — High Traffic Notice</h2>
+            <p style="margin:0 auto 0.7rem;max-width:500px;color:#cbd5e1;font-size:0.92rem;line-height:1.6;">We apologize for the inconvenience. Due to heavy traffic on our website and storage servers (1,000+ concurrent users), our Notes Hub and database-powered services are temporarily experiencing downtime and are currently under maintenance.</p>
+            <p style="margin:0 auto 1.35rem;max-width:500px;color:#94a3b8;font-size:0.9rem;line-height:1.6;">In the meantime, you can access all study notes directly via our Google Drive mirror below:</p>
+            <div style="display:flex;justify-content:center;">
+                <a href="https://drive.google.com/drive/folders/10hCn9athRUfw5PaUQppJeoQvTaIKRIp4" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0.82rem 1.6rem;border-radius:12px;background:linear-gradient(135deg,#2563eb,#0ea5e9);border:1px solid rgba(147,197,253,0.5);color:#fff;text-decoration:none;font-weight:700;font-size:0.9rem;box-shadow:0 10px 24px rgba(37,99,235,0.35);">Access Notes on Google Drive ↗</a>
+            </div>
+        </section>
+    </div>
+    <script>
+        if (Date.now() >= new Date('2026-12-19T00:00:00+05:30').getTime()) {
+            document.getElementById('sm-view-maint-tag')?.remove();
+            document.getElementById('sm-view-maint-overlay')?.remove();
+        }
+    </script>
 
     <div class="viewer-content">
         <div class="status-overlay" id="loader">
