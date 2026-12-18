@@ -5492,7 +5492,7 @@ function renderTabContent(tabId) {
                                             <div>
                                                 <div style="font-size:21px;font-weight:800;letter-spacing:0.4px;color:#0b1020;line-height:1.15;">SKiL MATRiX</div>
                                                 <div style="font-size:11.5px;font-weight:600;color:#4f46e5;margin-top:2px;">Intelligence Behind the Talent</div>
-                                                <div style="font-size:11px;color:#64748b;margin-top:3px;">skilmatrix.site &bull; skilmatrix3@gmail.com</div>
+                                                <div style="font-size:11px;color:#64748b;margin-top:3px;">skilmatrix.site &bull; support@skilmatrix.site</div>
                                             </div>
                                         </div>
                                     </td>
@@ -5694,7 +5694,7 @@ function renderTabContent(tabId) {
                 doc.setFont('helvetica', 'normal');
                 doc.setTextColor(100, 116, 139);
                 doc.setFontSize(8);
-                doc.text('skilmatrix.site  |  skilmatrix3@gmail.com', brandX, 32);
+                doc.text('skilmatrix.site  |  support@skilmatrix.site', brandX, 32);
 
                 // Right header: Invoice meta + Status pill
                 const rightX = pageW - margin - 6;
