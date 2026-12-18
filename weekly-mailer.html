@@ -19,8 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weekly Mail System | SKiL MATRiX</title>
     
-    <!-- EmailJS CDN -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <!-- Email handled via Resend Backend API (/api/email/weekly-report) -->
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -249,15 +248,9 @@
     </div>
 
     <script type="text/javascript">
-        const EMAIL_CONFIG = {
-            PUBLIC_KEY: "TFlGH0NvNrebJlGuw",
-            SERVICE_ID: "service_m8e5uq7",
-            TEMPLATE_ID: "template_h8nzrqd"
-        };
-
-        (function(){
-            emailjs.init(EMAIL_CONFIG.PUBLIC_KEY);
-        })();
+        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? ''
+            : 'https://skil-matrix-server.onrender.com';
 
         function isSameWeek(date1, date2) {
             const getMon = d => {
@@ -386,26 +379,28 @@
             // Triggering
             updateStatus('step-send', 'Sending Attendance Packet...', '<div class="loader"></div>');
 
-            emailjs.send(
-                EMAIL_CONFIG.SERVICE_ID,
-                EMAIL_CONFIG.TEMPLATE_ID,
-                {
-                    user_name: user.name,
+            fetch(`${API_BASE}/api/email/weekly-report`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: user.name,
                     email: user.email,
-                    user_email: user.email,
                     attendance: user.totalAttendance,
                     attended: user.attended,
                     missed: user.missed,
                     target: user.target,
-                    subjects: generateSubjectsHTML(subjects),
-                    ai_suggestion: subjects.filter(s => s.attendance < 50).length > 0 ? "Focus on weak subjects immediately." : "Great job!"
-                },
-                EMAIL_CONFIG.PUBLIC_KEY
-            ).then(() => {
+                    subjectsHtml: generateSubjectsHTML(subjects),
+                    aiSuggestion: subjects.filter(s => s.attendance < 50).length > 0 ? "Focus on weak subjects immediately." : "Great job!"
+                })
+            }).then(async (res) => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || `HTTP ${res.status}`);
+                }
                 updateStatus('step-send', 'Weekly Packet Sent Successfully');
                 localStorage.setItem(lastSentKey, new Date().toISOString());
             }).catch(err => {
-                updateStatus('step-send', 'Error: ' + (err.text || 'API Failure'), '❌');
+                updateStatus('step-send', 'Error: ' + (err.message || 'API Failure'), '❌');
             });
         }
 

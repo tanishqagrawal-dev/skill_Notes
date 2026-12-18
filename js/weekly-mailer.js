@@ -1,15 +1,6 @@
-const EMAIL_CONFIG = {
-  PUBLIC_KEY: "TFlGH0NvNrebJlGuw",
-  SERVICE_ID: "service_m8e5uq7",
-  TEMPLATE_ID: "template_h8nzrqd"
-};
-
-// Initialize EmailJS immediately (Reliability pattern from welcome.html)
-(function () {
-  if (typeof emailjs !== "undefined") {
-    emailjs.init(EMAIL_CONFIG.PUBLIC_KEY);
-  }
-})();
+const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? ''
+  : 'https://skil-matrix-server.onrender.com';
 
 // --- Utilities ---
 function isSameWeek(date1, date2) {
@@ -139,43 +130,37 @@ export function sendWeeklyMailIfEligible() {
     return;
   }
 
-  // --- TRIGGERING PACKET (Style: Welcome HTML) ---
+  // --- TRIGGERING PACKET (Resend Backend API) ---
   console.log(`📨 Attempting to send Weekly Attendance Packet to ${userEmail}...`);
-
-  if (typeof emailjs === "undefined") {
-    console.error("❌ EmailJS library missing. Critical failure.");
-    return;
-  }
 
   const subjectsHTML = generateSubjectsHTML(subjects);
   const aiSuggestion = generateAISuggestion(subjects);
 
-  const templateParams = {
-    user_name: user.name,
-    email: user.email,
-    user_email: user.email,
-    attendance: user.totalAttendance,
-    attended: user.attended,
-    missed: user.missed,
-    target: user.target,
-    subjects: subjectsHTML,
-    ai_suggestion: aiSuggestion
-  };
-
-  emailjs.send(
-    EMAIL_CONFIG.SERVICE_ID,
-    EMAIL_CONFIG.TEMPLATE_ID,
-    templateParams,
-    EMAIL_CONFIG.PUBLIC_KEY
-  ).then(
-    function(response) {
-      console.log("✅ Weekly Packet Sent Successfully:", response.status, response.text);
-      localStorage.setItem(lastSentKey, new Date().toISOString());
-    },
-    function(error) {
-      console.error("❌ Weekly Packet Error:", error);
+  fetch(`${API_BASE}/api/email/weekly-report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: user.name,
+      email: user.email,
+      attendance: user.totalAttendance,
+      attended: user.attended,
+      missed: user.missed,
+      target: user.target,
+      subjectsHtml: subjectsHTML,
+      aiSuggestion: aiSuggestion
+    })
+  })
+  .then(async (res) => {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || `HTTP ${res.status}`);
     }
-  );
+    console.log("✅ Weekly Packet Sent Successfully via Resend:", data);
+    localStorage.setItem(lastSentKey, new Date().toISOString());
+  })
+  .catch((error) => {
+    console.error("❌ Weekly Packet Error:", error);
+  });
 }
 
 // Make it globally accessible so AttendancePro can trigger it on save

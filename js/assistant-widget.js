@@ -1682,7 +1682,7 @@ Check your current rank on the global leaderboard:
                 return `### 💬 Contact Support & Engineering Team
 
 Need help with study notes, your account, or feature suggestions? Our engineering team is here to assist you:
-• **Email**: skilmatrix3@gmail.com
+• **Email**: support@skilmatrix.site
 • **Response Time**: Within 24 hours
 
 [💬 Contact Support Page](pages/contact.html)`;

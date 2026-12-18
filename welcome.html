@@ -19,13 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Join SKiL MATRiX | Intelligence Behind the Talent</title>
     
-    <!-- EmailJS CDN -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script type="text/javascript">
-        (function(){
-            emailjs.init("OAr7OI7eqgchcs-QV");
-        })();
-    </script>
+    <!-- Email handled via Resend Backend API (/api/email/welcome) -->
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -408,38 +402,48 @@
             submitBtn.disabled = true;
             submitBtn.style.opacity = '0.7';
 
-            // EmailJS Send
-            emailjs.send(
-                "service_u74i9ii", 
-                "template_jm0zdru", 
-                formData,
-                "OAr7OI7eqgchcs-QV" // Passing Public Key directly for reliability
-            ).then(
-                function(response) {
-                    console.log("✅ EmailJS Success:", response.status, response.text);
-                    statusDiv.innerHTML = `<span class="status-success">✅ ${isFirstTime ? 'Welcome Email Sent!' : 'Welcome Back Packet Sent!'}</span>`;
-                    
-                    // Update flags and timestamps (scoped per user email)
-                    localStorage.setItem(lastSentKey, Date.now().toString());
-                    if (isFirstTime) {
-                        localStorage.setItem(`has_received_welcome_${userEmail.replace(/[^a-zA-Z0-9]/g, '_')}`, 'true');
-                    }
-                    
-                    setTimeout(() => {
-                        window.location.href = "pages/dashboard.html";
-                    }, 2000);
-                }, 
-                function(error) {
-                    console.error('❌ EmailJS Error:', error);
-                    statusDiv.innerHTML = `<span class="status-error">❌ Error: ${error.text || 'Check console'}</span>`;
-                    
-                    // Fallback redirect so user isn't stuck
-                    setTimeout(() => {
-                        console.log("🔄 Redirecting to dashboard despite mail failure...");
-                        window.location.href = "pages/dashboard.html";
-                    }, 4000);
+            // Resend Backend Send
+            const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? ''
+                : 'https://skil-matrix-server.onrender.com';
+
+            fetch(`${API_BASE}/api/email/welcome`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: formData.user_name || 'Scholar',
+                    email: formData.email,
+                    isFirstTime
+                })
+            })
+            .then(async (res) => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || `HTTP ${res.status}`);
                 }
-            );
+                console.log("✅ Welcome Email Sent via Resend:", data);
+                statusDiv.innerHTML = `<span class="status-success">✅ ${isFirstTime ? 'Welcome Email Sent!' : 'Welcome Back Packet Sent!'}</span>`;
+
+                // Update flags and timestamps (scoped per user email)
+                localStorage.setItem(lastSentKey, Date.now().toString());
+                if (isFirstTime) {
+                    localStorage.setItem(`has_received_welcome_${userEmail.replace(/[^a-zA-Z0-9]/g, '_')}`, 'true');
+                }
+
+                setTimeout(() => {
+                    window.location.href = "pages/dashboard.html";
+                }, 2000);
+            })
+            .catch((error) => {
+                console.error('❌ Welcome Email Error:', error);
+                statusDiv.innerHTML = `<span class="status-error">❌ Error: ${error.message || 'Check console'}</span>`;
+
+                // Fallback redirect so user isn't stuck
+                setTimeout(() => {
+                    console.log("🔄 Redirecting to dashboard despite mail failure...");
+                    window.location.href = "pages/dashboard.html";
+                }, 4000);
+            });
         }
 
         joinForm.onsubmit = function(e) {

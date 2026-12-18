@@ -15,16 +15,7 @@
         gtag('js', new Date());
         gtag('config', 'G-KSCJTPP875');
     </script>
-    <!-- EmailJS SDK v4 (Ultra-fast CDN) -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script type="text/javascript">
-        (function () {
-            if (typeof emailjs !== 'undefined') {
-                emailjs.init("kTn88ys9w-TtLEine");
-                console.log("🚀 EmailJS Initialized");
-            }
-        })();
-    </script>
+    <!-- Email handled via Resend Backend API (/api/email/contact) -->
 
     <link rel="shortcut icon" href="../assets/logo_transparent.png?v=7.0" type="image/png">
     <title>Contact & Feedback Hub | SKiL MATRiX Notes</title>
@@ -54,7 +45,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <script type="module" src="../js/firebase-config.js?v=6.0"></script>
-    <script src="../js/email-config.js?v=6.0"></script>
     <link rel="stylesheet" href="../css/main.css?v=6.0">
     <link rel="stylesheet" href="../css/assistant-widget.css?v=1.0">
 
@@ -811,10 +801,10 @@
                 <span>Join Student Community</span>
             </a>
 
-            <a href="mailto:skilmatrix3@gmail.com" class="app-channel-box email-box" onclick="copyEmail(event)">
+            <a href="mailto:support@skilmatrix.site" class="app-channel-box email-box" onclick="copyEmail(event)">
                 <i class="fa-regular fa-envelope"></i>
                 <span class="app-channel-title">Direct Email</span>
-                <span>skilmatrix3@gmail.com</span>
+                <span>support@skilmatrix.site</span>
             </a>
 
             <div class="app-channel-box status-box">
@@ -985,10 +975,10 @@
         // Copy Direct Email
         function copyEmail(e) {
             e.preventDefault();
-            navigator.clipboard.writeText('skilmatrix3@gmail.com').then(() => {
-                showToast('Email copied: skilmatrix3@gmail.com');
+            navigator.clipboard.writeText('support@skilmatrix.site').then(() => {
+                showToast('Email copied: support@skilmatrix.site');
             }).catch(() => {
-                window.location.href = 'mailto:skilmatrix3@gmail.com';
+                window.location.href = 'mailto:support@skilmatrix.site';
             });
         }
 
@@ -1050,7 +1040,7 @@
         });
     </script>
 
-    <!-- Form Submit Handler (Firebase + EmailJS) -->
+    <!-- Form Submit Handler (Firebase + Resend) -->
     <script>
         let isSubmitting = false;
 
@@ -1127,16 +1117,32 @@
                     return false;
                 })();
 
-                // 2. Parallel Task: EmailJS Dispatch (1 Single Email)
+                // 2. Parallel Task: Resend Backend Dispatch
                 const emailAdminPromise = (async () => {
                     try {
-                        if (typeof emailjs !== 'undefined') {
-                            const res = await emailjs.send("service_c8wlwme", "template_zbrstt5", params);
-                            console.log("✅ Email Sent:", res.status);
+                        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                            ? ''
+                            : 'https://skil-matrix-server.onrender.com';
+                        const res = await fetch(`${API_BASE}/api/email/contact`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                name,
+                                email,
+                                subject,
+                                message: fullMessage,
+                                ticketID,
+                                college: college || 'N/A'
+                            })
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            console.log("✅ Resend Email Sent:", data);
                             return true;
                         }
+                        console.warn("⚠️ Email API Note:", data.error || res.status);
                     } catch (emailErr) {
-                        console.warn("⚠️ EmailJS Note:", emailErr);
+                        console.warn("⚠️ Email Dispatch Note:", emailErr);
                     }
                     return false;
                 })();

@@ -10,6 +10,13 @@ const crypto = require('crypto');
 const Razorpay = require('razorpay');
 const { createClient } = require('@supabase/supabase-js');
 const { getSupabaseClients, getStorageProvidersWithHealth, generateR2UploadUrl } = require('./storage-config');
+const {
+    isValidEmail,
+    checkEmailRateLimit,
+    sendContactEmails,
+    sendWelcomeEmail,
+    sendWeeklyReportEmail
+} = require('./email-service');
 
 // Initialize Dynamic Supabase Admin Clients
 const supabaseClients = getSupabaseClients();
@@ -143,6 +150,81 @@ app.post('/api/get-r2-upload-url', async (req, res) => {
     } catch (e) {
         console.error("R2 Upload URL Generation Error:", e);
         res.status(500).json({ success: false, error: e.message });
+    }
+});
+
+// --- RESEND EMAIL ENDPOINTS (Replaces client-side EmailJS) ---
+app.post('/api/email/contact', async (req, res) => {
+    try {
+        if (!checkEmailRateLimit(req.ip, 10, 15 * 60 * 1000)) {
+            return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
+        }
+        const { name, email, subject, message, ticketID, college } = req.body || {};
+        if (!name || !isValidEmail(email) || !subject || !message) {
+            return res.status(400).json({ success: false, error: 'Valid name, email, subject, and message are required.' });
+        }
+        const result = await sendContactEmails({
+            name: String(name).slice(0, 120),
+            email: email.trim(),
+            subject: String(subject).slice(0, 150),
+            message: String(message).slice(0, 4000),
+            ticketID: String(ticketID || `SKM-${Math.floor(1000 + Math.random() * 9000)}`).slice(0, 32),
+            college: college ? String(college).slice(0, 120) : ''
+        });
+        res.json({ success: true, ...result });
+    } catch (e) {
+        console.error('Contact email error:', e);
+        const status = /not configured/i.test(e.message) ? 503 : 500;
+        res.status(status).json({ success: false, error: e.message });
+    }
+});
+
+app.post('/api/email/welcome', async (req, res) => {
+    try {
+        if (!checkEmailRateLimit(req.ip, 10, 15 * 60 * 1000)) {
+            return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
+        }
+        const { name, email, isFirstTime } = req.body || {};
+        if (!isValidEmail(email)) {
+            return res.status(400).json({ success: false, error: 'Valid email is required.' });
+        }
+        const data = await sendWelcomeEmail({
+            name: name ? String(name).slice(0, 120) : 'Scholar',
+            email: email.trim(),
+            isFirstTime: isFirstTime !== false
+        });
+        res.json({ success: true, id: data?.id || null });
+    } catch (e) {
+        console.error('Welcome email error:', e);
+        const status = /not configured/i.test(e.message) ? 503 : 500;
+        res.status(status).json({ success: false, error: e.message });
+    }
+});
+
+app.post('/api/email/weekly-report', async (req, res) => {
+    try {
+        if (!checkEmailRateLimit(req.ip, 10, 15 * 60 * 1000)) {
+            return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
+        }
+        const { name, email, attendance, attended, missed, target, subjectsHtml, aiSuggestion } = req.body || {};
+        if (!isValidEmail(email)) {
+            return res.status(400).json({ success: false, error: 'Valid email is required.' });
+        }
+        const data = await sendWeeklyReportEmail({
+            name: name ? String(name).slice(0, 120) : 'Scholar',
+            email: email.trim(),
+            attendance,
+            attended,
+            missed,
+            target,
+            subjectsHtml: typeof subjectsHtml === 'string' ? subjectsHtml.slice(0, 12000) : '',
+            aiSuggestion: aiSuggestion ? String(aiSuggestion).slice(0, 500) : ''
+        });
+        res.json({ success: true, id: data?.id || null });
+    } catch (e) {
+        console.error('Weekly report email error:', e);
+        const status = /not configured/i.test(e.message) ? 503 : 500;
+        res.status(status).json({ success: false, error: e.message });
     }
 });
 
