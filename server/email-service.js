@@ -221,7 +221,7 @@ async function sendContactEmails({ name, email, subject, message, ticketID, coll
     // 2. Luxury Confirmation Pass to Student
     const userHtml = wrapLuxuryLayout({
         badge: 'PRIORITY SUPPORT',
-        title: `We've Got Your Back, ${name}.`,
+        title: `We've Got Your Back, ${name}`,
         subtitle: `Your request has been logged with our engineering & academic support team.`,
         preheader: `Ticket #${ticketID} confirmed — we will respond within 24 hours.`,
         bodyHtml: `
@@ -330,8 +330,8 @@ async function sendWelcomeEmail({ name, email, isFirstTime = true }) {
 
     const safeName = escapeHtml(name || 'Scholar');
     const title = isFirstTime
-        ? `Welcome to SKiL MATRiX, ${name || 'Scholar'}.`
-        : `Welcome Back, ${name || 'Scholar'}.`;
+        ? `Welcome to SKiL MATRiX, ${name || 'Scholar'}`
+        : `Welcome Back, ${name || 'Scholar'}`;
     const subtitle = isFirstTime
         ? 'Intelligence Behind the Talent — your academic workspace is ready.'
         : 'Your notes, attendance tracker, and AI study tools are synced.';
