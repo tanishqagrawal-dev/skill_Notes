@@ -242,6 +242,10 @@ export async function initAuth() {
                         userData.photo = supabasePhoto;
                     }
                 } catch(e) {}
+                // Determine from Firebase Auth metadata whether this is a brand-new signup or returning user
+                const _cTime = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
+                const _lTime = user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
+                userData.isNewUser = (_cTime && _lTime) ? Math.abs(_lTime - _cTime) < 60000 : false;
                 window.currentUser = userData;
                 localStorage.setItem('auth_user_full', JSON.stringify(userData));
                 // Sync basic profile and local XP to Supabase automatically on login
@@ -629,6 +633,8 @@ function initAuthForms() {
                 const user = result.user;
                 
                 // Save profile instantly to avoid delays
+                const _gCreation = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
+                const _gLastSignIn = user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
                 const userData = {
                     id: user.uid,
                     email: user.email.toLowerCase(),
@@ -637,8 +643,13 @@ function initAuthForms() {
                     collegeId: "",
                     collegeName: "",
                     name: user.displayName || user.email.split('@')[0],
-                    photo: user.photoURL
+                    photo: user.photoURL,
+                    isNewUser: (_gCreation && _gLastSignIn) ? Math.abs(_gLastSignIn - _gCreation) < 60000 : false
                 };
+                // Determine from Firebase Auth metadata whether this is a brand-new signup or returning user
+                const _cTime = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
+                const _lTime = user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
+                userData.isNewUser = (_cTime && _lTime) ? Math.abs(_lTime - _cTime) < 60000 : false;
                 window.currentUser = userData;
                 localStorage.setItem('auth_user_full', JSON.stringify(userData));
                 

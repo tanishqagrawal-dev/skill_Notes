@@ -381,19 +381,24 @@
             
             console.log("📨 Attempting to send packet:", formData);
             
-            // --- STRICT ONE-TIME ONLY LOGIC (scoped per user email) ---
+            // --- 30-DAY COOLDOWN (Prevents spamming Welcome Back on repeated logins within a month) ---
             const userEmail = formData ? formData.email : 'unknown';
-            const lastSentKey = `last_mail_sent_${userEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
-            const lastSentTime = localStorage.getItem(lastSentKey);
-            // Scope has_received_welcome per user email so different users on same device work
-            const hasReceivedLocal = localStorage.getItem(`has_received_welcome_${userEmail.replace(/[^a-zA-Z0-9]/g, '_')}`);
+            const safeEmailKey = userEmail.replace(/[^a-zA-Z0-9]/g, '_');
+            const lastSentKey = `last_mail_sent_${safeEmailKey}`;
+            const sessionSentKey = `session_mail_sent_${safeEmailKey}`;
+            const lastSentTime = parseInt(localStorage.getItem(lastSentKey) || '0', 10);
+            const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days (1 month)
 
-            if (lastSentTime || hasReceivedLocal) {
-                console.log("🛡️ One-Time Protection: Welcome email already sent to this user. Skipping.");
+            if (!isFirstTime && (sessionStorage.getItem(sessionSentKey) || (lastSentTime && (Date.now() - lastSentTime) < COOLDOWN_MS))) {
+                console.log("🛡️ 30-Day Cooldown Active: Welcome Back email already sent this month. Redirecting...");
                 statusDiv.innerHTML = `<span class="status-success">✅ Session Verified! Redirecting...</span>`;
                 setTimeout(() => {
                     window.location.href = "pages/dashboard.html";
-                }, 1500);
+                }, 1200);
+                return;
+            }
+            if (isFirstTime && sessionStorage.getItem(sessionSentKey)) {
+                setTimeout(() => { window.location.href = "pages/dashboard.html"; }, 1200);
                 return;
             }
 
@@ -424,11 +429,9 @@
                 console.log("✅ Welcome Email Sent via Resend:", data);
                 statusDiv.innerHTML = `<span class="status-success">✅ ${isFirstTime ? 'Welcome Email Sent!' : 'Welcome Back Packet Sent!'}</span>`;
 
-                // Update flags and timestamps (scoped per user email)
+                // Update cooldown flags (scoped per user email)
                 localStorage.setItem(lastSentKey, Date.now().toString());
-                if (isFirstTime) {
-                    localStorage.setItem(`has_received_welcome_${userEmail.replace(/[^a-zA-Z0-9]/g, '_')}`, 'true');
-                }
+                sessionStorage.setItem(sessionSentKey, 'true');
 
                 setTimeout(() => {
                     window.location.href = "pages/dashboard.html";
@@ -455,39 +458,43 @@
             triggerSend(data, true);
         };
 
-        // --- INTELLIGENT ROUTING LOGIC ---
+        // --- INTELLIGENT ROUTING LOGIC (Firebase Auth isNewUser) ---
         window.addEventListener('DOMContentLoaded', () => {
             const raw = localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session');
-            const hasReceived = localStorage.getItem('has_received_welcome');
 
             if (raw) {
                 try {
                     const user = JSON.parse(raw);
                     if (user.name && user.email) {
                         joinForm.style.display = 'none';
-                        
-                        if (!hasReceived) {
-                            // CASE 1: NEW USER (First time login)
+                        const isNewFirebaseUser = user.isNewUser === true;
+
+                        if (isNewFirebaseUser) {
+                            // CASE 1: BRAND NEW USER IN FIREBASE (First-time signup)
                             taglineEl.innerText = "The Future Starts Here.";
                             titleEl.innerHTML = `Welcome to <span style="color:var(--primary)">SKiL MATRiX</span>`;
-                            document.querySelector('.hint').innerText = `Sending your welcome kit to ${user.email || 'your email'}...`;
-                            
+                            document.querySelector('.hint').innerText = `Sending your welcome kit to ${user.email}...`;
+
                             setTimeout(() => {
                                 triggerSend({
                                     user_name: user.name || "Scholar",
                                     email: user.email || "",
                                     subject_prefix: "Welcome"
                                 }, true);
-                            }, 1200);
+                            }, 1000);
                         } else {
-                            // CASE 2: OLD USER (Returning)
+                            // CASE 2: EXISTING FIREBASE USER (Welcome Back)
                             taglineEl.innerText = "Good to see you again!";
                             titleEl.innerHTML = `Welcome back, <span style="color:var(--secondary)">${(user.name || "Scholar").split(' ')[0]}</span>`;
-                            document.querySelector('.hint').innerText = "Loading dashboard...";
-                            
+                            document.querySelector('.hint').innerText = `Sending your welcome back email to ${user.email}...`;
+
                             setTimeout(() => {
-                                window.location.href = "pages/dashboard.html";
-                            }, 1200);
+                                triggerSend({
+                                    user_name: user.name || "Scholar",
+                                    email: user.email || "",
+                                    subject_prefix: "Welcome Back"
+                                }, false);
+                            }, 1000);
                         }
                     }
                 } catch (e) { console.warn("Identity check failed:", e); }
