@@ -5,6 +5,15 @@ const EMAIL_FROM_TEAM = process.env.EMAIL_FROM_TEAM || 'Team SKiL MATRiX <team@s
 const EMAIL_FROM_NOREPLY = process.env.EMAIL_FROM_NOREPLY || 'SKiL MATRiX <noreply@skilmatrix.site>';
 const EMAIL_SUPPORT_INBOX = process.env.EMAIL_SUPPORT_INBOX || 'support@skilmatrix.site';
 
+// Resend Dashboard Template IDs / Aliases (set in .env / Render to use Resend Dashboard Templates)
+const RESEND_TEMPLATE_CONTACT_ADMIN = (process.env.RESEND_TEMPLATE_CONTACT_ADMIN || '').trim();
+const RESEND_TEMPLATE_CONTACT_USER = (process.env.RESEND_TEMPLATE_CONTACT_USER || '').trim();
+const RESEND_TEMPLATE_WELCOME = (process.env.RESEND_TEMPLATE_WELCOME || '').trim();
+const RESEND_TEMPLATE_WEEKLY = (process.env.RESEND_TEMPLATE_WEEKLY || '').trim();
+
+const BRAND_LOGO_URL = 'https://skilmatrix.site/assets/logo_transparent.png';
+const SITE_URL = 'https://skilmatrix.site';
+
 let resendClient = null;
 function getResendClient() {
     const apiKey = (process.env.RESEND_API_KEY || '').trim();
@@ -47,27 +56,112 @@ function checkEmailRateLimit(ip, maxRequests = 10, windowMs = 15 * 60 * 1000) {
     return true;
 }
 
-function wrapEmailLayout(title, bodyHtml) {
-    return `
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
-<body style="margin:0;padding:0;background:#030508;font-family:'Segoe UI',Arial,sans-serif;color:#e2e8f0;">
-  <div style="max-width:600px;margin:24px auto;background:#0b0e17;border:1px solid rgba(255,255,255,0.1);border-radius:16px;overflow:hidden;">
-    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%);padding:24px 28px;border-bottom:1px solid rgba(255,255,255,0.08);">
-      <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#38bdf8;font-weight:700;">SKiL MATRiX Notes</div>
-      <h1 style="margin:6px 0 0;font-size:20px;color:#ffffff;">${escapeHtml(title)}</h1>
-    </div>
-    <div style="padding:28px;line-height:1.6;font-size:14px;color:#cbd5e1;">
-      ${bodyHtml}
-    </div>
-    <div style="padding:18px 28px;background:#06080e;border-top:1px solid rgba(255,255,255,0.06);font-size:12px;color:#64748b;text-align:center;">
-      SKiL MATRiX Notes • <a href="https://skilmatrix.site" style="color:#38bdf8;text-decoration:none;">skilmatrix.site</a> •
-      <a href="mailto:support@skilmatrix.site" style="color:#38bdf8;text-decoration:none;">support@skilmatrix.site</a>
-    </div>
-  </div>
+/**
+ * Luxury dark-obsidian email shell (table-based for Gmail, Apple Mail & Outlook compatibility).
+ */
+function wrapLuxuryLayout({ badge, title, subtitle, preheader, bodyHtml }) {
+    const safeBadge = escapeHtml(badge || 'SKiL MATRiX');
+    const safeTitle = escapeHtml(title || 'SKiL MATRiX Notes');
+    const safeSubtitle = subtitle ? `<p style="margin:8px 0 0;font-size:14px;color:#94A3B8;line-height:1.5;">${escapeHtml(subtitle)}</p>` : '';
+    const safePreheader = escapeHtml(preheader || title || '');
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>${safeTitle}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#000000;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;color:#E4E4E7;-webkit-font-smoothing:antialiased;">
+  <!-- Hidden Preheader -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${safePreheader}</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#000000;padding:36px 14px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#08080C;border:1px solid #1E1E26;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.85);">
+
+          <!-- Top Luxury Gradient Accent -->
+          <tr>
+            <td style="height:3px;background:linear-gradient(90deg,#7B61FF 0%,#00F2FF 55%,#FF2D95 100%);font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+
+          <!-- Brand Header -->
+          <tr>
+            <td style="padding:30px 32px 24px;background-color:#0A0A0F;border-bottom:1px solid #1A1A22;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td valign="middle">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="padding-right:12px;" valign="middle">
+                          <img src="${BRAND_LOGO_URL}" alt="SKiL MATRiX" width="34" height="34" style="display:block;border-radius:8px;border:1px solid #334155;">
+                        </td>
+                        <td valign="middle">
+                          <div style="font-size:16px;font-weight:800;letter-spacing:1.4px;color:#FFFFFF;">SKiL <span style="color:#00F2FF;">MATRiX</span></div>
+                          <div style="font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#64748B;margin-top:2px;">Intelligence Behind The Talent</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" valign="middle">
+                    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:#131C31;border:1px solid #2A3A5E;color:#00F2FF;font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;">
+                      ${safeBadge}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+
+              <h1 style="margin:24px 0 0;font-size:24px;font-weight:700;line-height:1.3;color:#FFFFFF;letter-spacing:-0.3px;">
+                ${safeTitle}
+              </h1>
+              ${safeSubtitle}
+            </td>
+          </tr>
+
+          <!-- Main Body -->
+          <tr>
+            <td style="padding:30px 32px;font-size:15px;line-height:1.65;color:#CBD5E1;">
+              ${bodyHtml}
+            </td>
+          </tr>
+
+          <!-- Luxury Footer -->
+          <tr>
+            <td style="padding:22px 32px;background-color:#070A12;border-top:1px solid #1E293B;text-align:center;">
+              <div style="margin-bottom:10px;font-size:12px;font-weight:600;color:#94A3B8;">
+                <a href="${SITE_URL}/dashboard" style="color:#CBD5E1;text-decoration:none;margin:0 8px;">Dashboard</a>
+                <span style="color:#334155;">•</span>
+                <a href="${SITE_URL}/notes" style="color:#CBD5E1;text-decoration:none;margin:0 8px;">Notes Hub</a>
+                <span style="color:#334155;">•</span>
+                <a href="${SITE_URL}/pages/contact" style="color:#00F2FF;text-decoration:none;margin:0 8px;">Support</a>
+              </div>
+              <div style="font-size:11px;color:#64748B;line-height:1.6;">
+                Crafted with precision for engineering students • <a href="${SITE_URL}" style="color:#7B61FF;text-decoration:none;">skilmatrix.site</a><br>
+                Need assistance? Reach us at <a href="mailto:support@skilmatrix.site" style="color:#94A3B8;text-decoration:none;">support@skilmatrix.site</a>
+              </div>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
-</html>`.trim();
+</html>`;
+}
+
+function renderButton(label, href) {
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px auto 8px;">
+      <tr>
+        <td align="center" style="border-radius:12px;background:linear-gradient(135deg,#7B61FF 0%,#00D4FF 100%);">
+          <a href="${href}" style="display:inline-block;padding:14px 30px;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none;letter-spacing:0.3px;">
+            ${escapeHtml(label)}
+          </a>
+        </td>
+      </tr>
+    </table>`;
 }
 
 async function sendContactEmails({ name, email, subject, message, ticketID, college }) {
@@ -78,43 +172,146 @@ async function sendContactEmails({ name, email, subject, message, ticketID, coll
     const safeEmail = escapeHtml(email);
     const safeSubject = escapeHtml(subject);
     const safeTicket = escapeHtml(ticketID);
-    const safeCollege = escapeHtml(college || 'N/A');
+    const safeCollege = escapeHtml(college || 'Not Specified');
     const safeMessage = escapeHtml(message).replace(/\n/g, '<br>');
 
-    const supportHtml = wrapEmailLayout(`New Support Ticket #${ticketID}`, `
-      <p><strong>From:</strong> ${safeName} (${safeEmail})</p>
-      <p><strong>Category:</strong> ${safeSubject}</p>
-      <p><strong>College/Sem:</strong> ${safeCollege}</p>
-      <div style="margin:16px 0;padding:16px;background:#111827;border-left:3px solid #38bdf8;border-radius:8px;color:#f8fafc;">
-        ${safeMessage}
-      </div>
-      <p style="font-size:12px;color:#94a3b8;">Hit <strong>Reply</strong> in your inbox to respond directly to ${safeEmail}.</p>
-    `);
+    // 1. Executive Ticket Email to Support Inbox
+    const supportHtml = wrapLuxuryLayout({
+        badge: 'SUPPORT TICKET',
+        title: `New Inquiry: ${subject}`,
+        subtitle: `Submitted via SKiL MATRiX Support Hub • Ticket #${ticketID}`,
+        preheader: `[#${ticketID}] ${name}: ${subject}`,
+        bodyHtml: `
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#111827;border:1px solid #1E293B;border-radius:14px;margin-bottom:20px;">
+            <tr>
+              <td style="padding:16px 20px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="padding:4px 0;font-size:12px;color:#64748B;width:120px;">STUDENT</td>
+                    <td style="padding:4px 0;font-size:14px;color:#FFFFFF;font-weight:600;">${safeName}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 0;font-size:12px;color:#64748B;">EMAIL</td>
+                    <td style="padding:4px 0;font-size:14px;color:#00F2FF;">${safeEmail}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 0;font-size:12px;color:#64748B;">COLLEGE / SEM</td>
+                    <td style="padding:4px 0;font-size:14px;color:#CBD5E1;">${safeCollege}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 0;font-size:12px;color:#64748B;">TICKET ID</td>
+                    <td style="padding:4px 0;font-size:14px;color:#7B61FF;font-family:monospace;font-weight:700;">#${safeTicket}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
 
-    const userHtml = wrapEmailLayout(`Ticket #${ticketID} Received`, `
-      <p>Hi ${safeName},</p>
-      <p>We received your message regarding <strong>${safeSubject}</strong>. Our team will get back to you within 24 hours.</p>
-      <div style="margin:16px 0;padding:14px;background:#111827;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
-        <div style="font-size:12px;color:#94a3b8;">Ticket ID</div>
-        <div style="font-size:16px;font-weight:700;color:#38bdf8;">#${safeTicket}</div>
-      </div>
-      <p>Thanks for being part of SKiL MATRiX Notes!</p>
-    `);
+          <div style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#64748B;margin-bottom:8px;">Message Details</div>
+          <div style="padding:18px 20px;background-color:#070A12;border:1px solid #1E293B;border-left:3px solid #00F2FF;border-radius:10px;color:#F8FAFC;font-size:14px;line-height:1.7;">
+            ${safeMessage}
+          </div>
 
-    const [adminRes, userRes] = await Promise.allSettled([
-        resend.emails.send({
+          <p style="margin:20px 0 0;font-size:12px;color:#94A3B8;">
+            💡 <strong>Tip:</strong> Simply hit <strong>Reply</strong> in Gmail to respond directly to ${safeEmail}.
+          </p>
+        `
+    });
+
+    // 2. Luxury Confirmation Pass to Student
+    const userHtml = wrapLuxuryLayout({
+        badge: 'PRIORITY SUPPORT',
+        title: `We've Got Your Back, ${name}.`,
+        subtitle: `Your request has been logged with our engineering & academic support team.`,
+        preheader: `Ticket #${ticketID} confirmed — we will respond within 24 hours.`,
+        bodyHtml: `
+          <p style="margin:0 0 18px;">Hi <strong style="color:#FFFFFF;">${safeName}</strong>,</p>
+          <p style="margin:0 0 22px;">
+            Thank you for reaching out regarding <strong style="color:#FFFFFF;">${safeSubject}</strong>. Our team has received your ticket and will respond directly to this email within <strong style="color:#00F2FF;">24 hours</strong>.
+          </p>
+
+          <!-- Luxury Ticket Pass Card -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:linear-gradient(135deg,#111827 0%,#131A2E 100%);border:1px solid #2A3A5E;border-radius:14px;margin-bottom:22px;">
+            <tr>
+              <td style="padding:20px 22px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td>
+                      <div style="font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#64748B;">Reference Ticket</div>
+                      <div style="font-size:22px;font-weight:800;color:#00F2FF;font-family:monospace;margin-top:4px;">#${safeTicket}</div>
+                    </td>
+                    <td align="right" valign="middle">
+                      <span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:#0F2922;border:1px solid #10B981;color:#34D399;font-size:11px;font-weight:700;">
+                        ● RECEIVED
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin:0;font-size:13px;color:#94A3B8;">
+            In the meantime, feel free to explore verified notes, PYQs, and study tools on your dashboard.
+          </p>
+
+          ${renderButton('Explore Notes Vault →', `${SITE_URL}/notes`)}
+        `
+    });
+
+    const adminPayload = RESEND_TEMPLATE_CONTACT_ADMIN
+        ? {
             from: EMAIL_FROM_SUPPORT,
             to: [EMAIL_SUPPORT_INBOX],
             replyTo: email.trim(),
-            subject: `[${ticketID}] ${subject} — ${name}`,
+            subject: `[#${ticketID}] ${subject} — ${name}`,
+            template: {
+                id: RESEND_TEMPLATE_CONTACT_ADMIN,
+                variables: {
+                    NAME: safeName,
+                    STUDENT_EMAIL: safeEmail,
+                    SUBJECT: safeSubject,
+                    COLLEGE: safeCollege,
+                    TICKET_ID: safeTicket,
+                    MESSAGE: safeMessage
+                }
+            }
+        }
+        : {
+            from: EMAIL_FROM_SUPPORT,
+            to: [EMAIL_SUPPORT_INBOX],
+            replyTo: email.trim(),
+            subject: `[#${ticketID}] ${subject} — ${name}`,
             html: supportHtml
-        }),
-        resend.emails.send({
+        };
+
+    const userPayload = RESEND_TEMPLATE_CONTACT_USER
+        ? {
             from: EMAIL_FROM_SUPPORT,
             to: [email.trim()],
-            subject: `We received your request [#${ticketID}] | SKiL MATRiX`,
+            subject: `Ticket #${ticketID} Confirmed | SKiL MATRiX Support`,
+            template: {
+                id: RESEND_TEMPLATE_CONTACT_USER,
+                variables: {
+                    NAME: safeName,
+                    STUDENT_EMAIL: safeEmail,
+                    SUBJECT: safeSubject,
+                    COLLEGE: safeCollege,
+                    TICKET_ID: safeTicket,
+                    MESSAGE: safeMessage
+                }
+            }
+        }
+        : {
+            from: EMAIL_FROM_SUPPORT,
+            to: [email.trim()],
+            subject: `Ticket #${ticketID} Confirmed | SKiL MATRiX Support`,
             html: userHtml
-        })
+        };
+
+    const [adminRes, userRes] = await Promise.allSettled([
+        resend.emails.send(adminPayload),
+        resend.emails.send(userPayload)
     ]);
 
     if (adminRes.status === 'rejected' && userRes.status === 'rejected') {
@@ -132,29 +329,90 @@ async function sendWelcomeEmail({ name, email, isFirstTime = true }) {
     if (!resend) throw new Error('RESEND_API_KEY is not configured on the server.');
 
     const safeName = escapeHtml(name || 'Scholar');
-    const title = isFirstTime ? 'Welcome to SKiL MATRiX Notes!' : 'Welcome Back to SKiL MATRiX!';
-    const intro = isFirstTime
-        ? 'Your account is ready. Access verified engineering notes, PYQs, Attendance Pro, CGPA Analyzer, and AI study tools—all in one place.'
-        : 'Great to see you back! Your dashboard, saved notes, and study tools are synced and ready.';
+    const title = isFirstTime
+        ? `Welcome to SKiL MATRiX, ${name || 'Scholar'}.`
+        : `Welcome Back, ${name || 'Scholar'}.`;
+    const subtitle = isFirstTime
+        ? 'Intelligence Behind the Talent — your academic workspace is ready.'
+        : 'Your notes, attendance tracker, and AI study tools are synced.';
 
-    const html = wrapEmailLayout(title, `
-      <p>Hi ${safeName},</p>
-      <p>${intro}</p>
-      <div style="margin:22px 0;text-align:center;">
-        <a href="https://skilmatrix.site/pages/dashboard.html" style="display:inline-block;padding:12px 24px;background:#38bdf8;color:#030508;font-weight:700;text-decoration:none;border-radius:10px;">
-          Open Your Dashboard
-        </a>
-      </div>
-      <p style="font-size:13px;color:#94a3b8;">Need help? Just reply to <a href="mailto:support@skilmatrix.site" style="color:#38bdf8;">support@skilmatrix.site</a>.</p>
-    `);
+    const html = wrapLuxuryLayout({
+        badge: isFirstTime ? 'VIP ACCESS' : 'WELCOME BACK',
+        title,
+        subtitle,
+        preheader: isFirstTime
+            ? 'Your SKiL MATRiX account is ready — explore verified notes, PYQs & AI tools.'
+            : 'Welcome back to SKiL MATRiX Notes — jump straight back into your dashboard.',
+        bodyHtml: `
+          <p style="margin:0 0 18px;">Hi <strong style="color:#FFFFFF;">${safeName}</strong>,</p>
+          <p style="margin:0 0 22px;">
+            ${isFirstTime
+                ? 'Welcome to <strong style="color:#FFFFFF;">SKiL MATRiX Notes</strong> — built to give engineering students an unfair academic advantage without the clutter.'
+                : 'Great to see you again! Everything in your workspace is synced and waiting for you.'}
+          </p>
 
-    const { data, error } = await resend.emails.send({
-        from: EMAIL_FROM_TEAM,
-        to: [email.trim()],
-        replyTo: EMAIL_SUPPORT_INBOX,
-        subject: isFirstTime ? 'Welcome to SKiL MATRiX Notes 🚀' : 'Welcome Back to SKiL MATRiX 👋',
-        html
+          <!-- 3 Luxury Feature Cards -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:10px;">
+            <tr>
+              <td style="padding:14px 18px;background-color:#111827;border:1px solid #1E293B;border-radius:12px;">
+                <div style="font-size:13px;font-weight:700;color:#00F2FF;">⚡ Verified Unit-Wise Notes & PYQs</div>
+                <div style="font-size:13px;color:#94A3B8;margin-top:3px;">Curated, exam-ready PDFs and previous year papers organized by branch and semester.</div>
+              </td>
+            </tr>
+            <tr><td style="height:10px;font-size:0;">&nbsp;</td></tr>
+            <tr>
+              <td style="padding:14px 18px;background-color:#111827;border:1px solid #1E293B;border-radius:12px;">
+                <div style="font-size:13px;font-weight:700;color:#7B61FF;">📊 Attendance Pro & CGPA Analyzer</div>
+                <div style="font-size:13px;color:#94A3B8;margin-top:3px;">Smart bunk-margin calculator, target alerts, and weekly intelligence briefs.</div>
+              </td>
+            </tr>
+            <tr><td style="height:10px;font-size:0;">&nbsp;</td></tr>
+            <tr>
+              <td style="padding:14px 18px;background-color:#111827;border:1px solid #1E293B;border-radius:12px;">
+                <div style="font-size:13px;font-weight:700;color:#FF2D95;">🧠 AI Study Coach & Coding Arena</div>
+                <div style="font-size:13px;color:#94A3B8;margin-top:3px;">Instant concept breakdowns, practice problems, and productivity timers.</div>
+              </td>
+            </tr>
+          </table>
+
+          ${renderButton('Launch Your Dashboard →', `${SITE_URL}/pages/dashboard.html`)}
+        `
     });
+
+    const welcomePayload = RESEND_TEMPLATE_WELCOME
+        ? {
+            from: EMAIL_FROM_TEAM,
+            to: [email.trim()],
+            bcc: [EMAIL_SUPPORT_INBOX],
+            replyTo: EMAIL_SUPPORT_INBOX,
+            subject: isFirstTime
+                ? `Welcome to SKiL MATRiX, ${name || 'Scholar'}`
+                : `Welcome Back to SKiL MATRiX`,
+            template: {
+                id: RESEND_TEMPLATE_WELCOME,
+                variables: {
+                    NAME: safeName,
+                    HEADLINE: escapeHtml(title),
+                    SUBTITLE: escapeHtml(subtitle),
+                    BADGE_TEXT: isFirstTime ? 'MEMBER ACCESS' : 'WELCOME BACK',
+                    INTRO_TEXT: isFirstTime
+                        ? 'You have joined a focused academic workspace built to help you study faster, track attendance effortlessly, and stay ahead every semester.'
+                        : 'Great to see you again. Your saved notes, attendance insights, and AI study tools are ready whenever you are.'
+                }
+            }
+        }
+        : {
+            from: EMAIL_FROM_TEAM,
+            to: [email.trim()],
+            bcc: [EMAIL_SUPPORT_INBOX],
+            replyTo: EMAIL_SUPPORT_INBOX,
+            subject: isFirstTime
+                ? `Welcome to SKiL MATRiX, ${name || 'Scholar'} ⚡`
+                : `Welcome Back to SKiL MATRiX 👋`,
+            html
+        };
+
+    const { data, error } = await resend.emails.send(welcomePayload);
 
     if (error) throw new Error(error.message || 'Resend failed to send welcome email');
     return data;
@@ -165,39 +423,106 @@ async function sendWeeklyReportEmail({ name, email, attendance, attended, missed
     if (!resend) throw new Error('RESEND_API_KEY is not configured on the server.');
 
     const safeName = escapeHtml(name || 'Scholar');
+    const numericAtt = parseFloat(attendance) || 0;
+    const numericTarget = parseFloat(target) || 75;
+    const isOnTrack = numericAtt >= numericTarget;
+    const statusColor = isOnTrack ? '#34D399' : '#FB7185';
+    const statusText = isOnTrack ? 'ON TRACK' : 'NEEDS ATTENTION';
+
     const safeAttendance = escapeHtml(attendance ?? '0');
     const safeAttended = escapeHtml(attended ?? 0);
     const safeMissed = escapeHtml(missed ?? 0);
     const safeTarget = escapeHtml(target ?? 75);
-    const safeSuggestion = escapeHtml(aiSuggestion || 'Keep maintaining your consistency.');
+    const safeSuggestion = escapeHtml(aiSuggestion || 'Maintain your consistency across all core subjects.');
 
-    const html = wrapEmailLayout('Your Weekly Attendance Report', `
-      <p>Hi ${safeName},</p>
-      <p>Here is your weekly Attendance Pro summary:</p>
-      <div style="display:flex;gap:12px;margin:16px 0;padding:16px;background:#111827;border-radius:12px;border:1px solid rgba(255,255,255,0.08);">
-        <div><strong style="font-size:22px;color:#38bdf8;">${safeAttendance}%</strong><br><span style="font-size:12px;color:#94a3b8;">Overall (Target: ${safeTarget}%)</span></div>
-        <div style="margin-left:auto;text-align:right;font-size:13px;">
-          ✅ Attended: <strong>${safeAttended}</strong><br>
-          ❌ Missed: <strong>${safeMissed}</strong>
-        </div>
-      </div>
-      <div style="margin:16px 0;">${subjectsHtml || ''}</div>
-      <div style="margin:16px 0;padding:12px 14px;background:#0f172a;border-left:3px solid #4af6c3;border-radius:8px;font-size:13px;">
-        <strong>AI Insight:</strong> ${safeSuggestion}
-      </div>
-      <div style="margin-top:20px;text-align:center;">
-        <a href="https://skilmatrix.site/pages/dashboard.html" style="display:inline-block;padding:10px 20px;background:#38bdf8;color:#030508;font-weight:700;text-decoration:none;border-radius:8px;">
-          View Attendance Pro
-        </a>
-      </div>
-    `);
+    const html = wrapLuxuryLayout({
+        badge: 'WEEKLY BRIEF',
+        title: `Attendance Intelligence: ${safeAttendance}%`,
+        subtitle: `Personalized weekly summary for ${name || 'Scholar'}`,
+        preheader: `Your overall attendance is ${safeAttendance}% (Target: ${safeTarget}%).`,
+        bodyHtml: `
+          <p style="margin:0 0 18px;">Hi <strong style="color:#FFFFFF;">${safeName}</strong>,</p>
 
-    const { data, error } = await resend.emails.send({
-        from: EMAIL_FROM_NOREPLY,
-        to: [email.trim()],
-        subject: `Weekly Attendance Report: ${safeAttendance}% | SKiL MATRiX`,
-        html
+          <!-- Executive KPI Banner -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:linear-gradient(135deg,#111827 0%,#171D34 100%);border:1px solid #2A3A5E;border-radius:16px;margin-bottom:22px;">
+            <tr>
+              <td style="padding:22px 24px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td valign="middle">
+                      <div style="font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#64748B;">Overall Attendance</div>
+                      <div style="font-size:34px;font-weight:800;color:#00F2FF;line-height:1.15;margin-top:4px;">${safeAttendance}%</div>
+                      <div style="font-size:12px;color:${statusColor};font-weight:700;margin-top:6px;">● ${statusText} (Target: ${safeTarget}%)</div>
+                    </td>
+                    <td align="right" valign="middle">
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td style="padding:6px 12px;background-color:#0F2922;border:1px solid #10B981;border-radius:8px;font-size:12px;color:#34D399;font-weight:600;text-align:right;">
+                            ✓ Attended: <strong>${safeAttended}</strong>
+                          </td>
+                        </tr>
+                        <tr><td style="height:8px;font-size:0;">&nbsp;</td></tr>
+                        <tr>
+                          <td style="padding:6px 12px;background-color:#2A121B;border:1px solid #F43F5E;border-radius:8px;font-size:12px;color:#FB7185;font-weight:600;text-align:right;">
+                            ✕ Missed: <strong>${safeMissed}</strong>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Subject Breakdown -->
+          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#64748B;margin-bottom:10px;">Subject Breakdown</div>
+          <div style="margin-bottom:20px;">
+            ${subjectsHtml || '<div style="color:#64748B;font-size:13px;">No subject data recorded this week.</div>'}
+          </div>
+
+          <!-- AI Strategist Callout -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0D1526;border:1px solid #1E293B;border-left:3px solid #7B61FF;border-radius:10px;">
+            <tr>
+              <td style="padding:14px 18px;">
+                <div style="font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:#7B61FF;font-weight:700;margin-bottom:4px;">🧠 AI Strategist Insight</div>
+                <div style="font-size:13px;color:#E2E8F0;line-height:1.5;">${safeSuggestion}</div>
+              </td>
+            </tr>
+          </table>
+
+          ${renderButton('Open Attendance Pro →', `${SITE_URL}/pages/dashboard.html`)}
+        `
     });
+
+    const weeklyPayload = RESEND_TEMPLATE_WEEKLY
+        ? {
+            from: EMAIL_FROM_NOREPLY,
+            to: [email.trim()],
+            subject: `Weekly Attendance Brief: ${safeAttendance}% | SKiL MATRiX`,
+            template: {
+                id: RESEND_TEMPLATE_WEEKLY,
+                variables: {
+                    NAME: safeName,
+                    ATTENDANCE: safeAttendance,
+                    TARGET: safeTarget,
+                    ATTENDED: safeAttended,
+                    MISSED: safeMissed,
+                    STATUS_TEXT: statusText,
+                    STATUS_COLOR: statusColor,
+                    SUBJECTS_HTML: subjectsHtml || '<div style="color:#64748B;font-size:13px;">No subject data recorded this week.</div>',
+                    AI_SUGGESTION: safeSuggestion
+                }
+            }
+        }
+        : {
+            from: EMAIL_FROM_NOREPLY,
+            to: [email.trim()],
+            subject: `Weekly Attendance Brief: ${safeAttendance}% | SKiL MATRiX`,
+            html
+        };
+
+    const { data, error } = await resend.emails.send(weeklyPayload);
 
     if (error) throw new Error(error.message || 'Resend failed to send weekly report');
     return data;

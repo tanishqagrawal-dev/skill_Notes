@@ -16,27 +16,27 @@ function isSameWeek(date1, date2) {
 }
 
 function generateSubjectsHTML(subjects) {
-  let html = "";
-  subjects.forEach(sub => {
-    let color = "#ffffff";
-    let bg = "#16263f";
+  let rows = "";
+  subjects.forEach((sub, idx) => {
+    let color = "#34D399";
     if (sub.attendance < 50) {
-      color = "#ff6b6b";
-      bg = "#2a1b2b";
+      color = "#FB7185";
     } else if (sub.attendance < 75) {
-      color = "#ffd166";
-      bg = "#2a261b";
-    } else {
-      color = "#4af6c3";
-      bg = "#1b2a23";
+      color = "#E5C158";
     }
-    html += `
-      <div style="margin-bottom:8px; padding:10px; border-radius:10px; background:${bg}; color:${color}; font-size:13px;">
-        📘 ${sub.name} — <b>${sub.attendance}%</b>
-      </div>
+    const borderStyle = idx < subjects.length - 1 ? "border-bottom:1px solid #14141C;" : "";
+    rows += `
+      <tr>
+        <td style="padding:9px 0;${borderStyle}font-size:13px;color:#E4E4E7;word-break:break-word;" valign="middle">
+          <span style="color:${color};font-weight:700;margin-right:8px;">●</span>${sub.name}
+        </td>
+        <td align="right" style="padding:9px 0 9px 12px;${borderStyle}font-size:13px;font-weight:700;color:${color};white-space:nowrap;font-family:monospace;" valign="middle">
+          ${sub.attendance}%
+        </td>
+      </tr>
     `;
   });
-  return html;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>`;
 }
 
 function generateAISuggestion(subjects) {

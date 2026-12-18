@@ -174,8 +174,11 @@ app.post('/api/email/contact', async (req, res) => {
         res.json({ success: true, ...result });
     } catch (e) {
         console.error('Contact email error:', e);
-        const status = /not configured/i.test(e.message) ? 503 : 500;
-        res.status(status).json({ success: false, error: e.message });
+        const isConfigMissing = /not configured/i.test(e.message);
+        res.status(isConfigMissing ? 503 : 500).json({
+            success: false,
+            error: isConfigMissing ? 'Email service is not configured yet.' : 'Failed to send email. Please try again later.'
+        });
     }
 });
 
@@ -196,8 +199,11 @@ app.post('/api/email/welcome', async (req, res) => {
         res.json({ success: true, id: data?.id || null });
     } catch (e) {
         console.error('Welcome email error:', e);
-        const status = /not configured/i.test(e.message) ? 503 : 500;
-        res.status(status).json({ success: false, error: e.message });
+        const isConfigMissing = /not configured/i.test(e.message);
+        res.status(isConfigMissing ? 503 : 500).json({
+            success: false,
+            error: isConfigMissing ? 'Email service is not configured yet.' : 'Failed to send welcome email.'
+        });
     }
 });
 
@@ -223,8 +229,11 @@ app.post('/api/email/weekly-report', async (req, res) => {
         res.json({ success: true, id: data?.id || null });
     } catch (e) {
         console.error('Weekly report email error:', e);
-        const status = /not configured/i.test(e.message) ? 503 : 500;
-        res.status(status).json({ success: false, error: e.message });
+        const isConfigMissing = /not configured/i.test(e.message);
+        res.status(isConfigMissing ? 503 : 500).json({
+            success: false,
+            error: isConfigMissing ? 'Email service is not configured yet.' : 'Failed to send weekly report.'
+        });
     }
 });
 
