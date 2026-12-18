@@ -10,6 +10,7 @@ const RESEND_TEMPLATE_CONTACT_ADMIN = (process.env.RESEND_TEMPLATE_CONTACT_ADMIN
 const RESEND_TEMPLATE_CONTACT_USER = (process.env.RESEND_TEMPLATE_CONTACT_USER || '').trim();
 const RESEND_TEMPLATE_WELCOME = (process.env.RESEND_TEMPLATE_WELCOME || '').trim();
 const RESEND_TEMPLATE_WEEKLY = (process.env.RESEND_TEMPLATE_WEEKLY || '').trim();
+const RESEND_SEGMENT_ID = (process.env.RESEND_SEGMENT_ID || '').trim();
 
 const BRAND_LOGO_URL = 'https://skilmatrix.site/assets/logo_transparent.png';
 const SITE_URL = 'https://skilmatrix.site';
@@ -311,7 +312,8 @@ async function sendContactEmails({ name, email, subject, message, ticketID, coll
 
     const [adminRes, userRes] = await Promise.allSettled([
         resend.emails.send(adminPayload),
-        resend.emails.send(userPayload)
+        resend.emails.send(userPayload),
+        syncContactToAudience({ email, name, college, source: 'contact_form' })
     ]);
 
     if (adminRes.status === 'rejected' && userRes.status === 'rejected') {
@@ -324,7 +326,48 @@ async function sendContactEmails({ name, email, subject, message, ticketID, coll
     };
 }
 
-async function sendWelcomeEmail({ name, email, isFirstTime = true }) {
+async function syncContactToAudience({ email, name, college, branch, plan, source }) {
+    const resend = getResendClient();
+    if (!resend || !isValidEmail(email)) return null;
+
+    const cleanName = String(name || '').trim();
+    const nameParts = cleanName ? cleanName.split(/\s+/) : [];
+    const firstName = nameParts[0] || undefined;
+    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : undefined;
+
+    const payload = {
+        email: email.trim().toLowerCase(),
+        firstName,
+        lastName,
+        unsubscribed: false
+    };
+    if (RESEND_SEGMENT_ID) {
+        payload.segments = [{ id: RESEND_SEGMENT_ID }];
+    }
+
+    const properties = {};
+    if (college && college !== 'N/A' && college !== 'Not Specified') properties.college = String(college).slice(0, 100);
+    if (branch) properties.branch = String(branch).slice(0, 60);
+    if (plan) properties.plan = String(plan).slice(0, 30);
+    if (source) properties.source = String(source).slice(0, 40);
+
+    try {
+        const res = await resend.contacts.create(
+            Object.keys(properties).length > 0 ? { ...payload, properties } : payload
+        );
+        // If custom properties aren't defined in Resend Dashboard yet, retry with basic fields so contact is still saved
+        if (res?.error && Object.keys(properties).length > 0) {
+            const retryRes = await resend.contacts.create(payload);
+            return retryRes?.data || null;
+        }
+        return res?.data || null;
+    } catch (err) {
+        console.warn('Resend Audience sync skipped:', err?.message || err);
+        return null;
+    }
+}
+
+async function sendWelcomeEmail({ name, email, isFirstTime = true, college = '', branch = '', plan = '' }) {
     const resend = getResendClient();
     if (!resend) throw new Error('RESEND_API_KEY is not configured on the server.');
 
@@ -413,6 +456,9 @@ async function sendWelcomeEmail({ name, email, isFirstTime = true }) {
         };
 
     const { data, error } = await resend.emails.send(welcomePayload);
+
+    // Non-blocking sync to Resend Audience so Broadcasts & Automations stay up to date
+    syncContactToAudience({ email, name, college, branch, plan, source: isFirstTime ? 'signup' : 'login' }).catch(() => {});
 
     if (error) throw new Error(error.message || 'Resend failed to send welcome email');
     return data;
@@ -531,6 +577,7 @@ async function sendWeeklyReportEmail({ name, email, attendance, attended, missed
 module.exports = {
     isValidEmail,
     checkEmailRateLimit,
+    syncContactToAudience,
     sendContactEmails,
     sendWelcomeEmail,
     sendWeeklyReportEmail

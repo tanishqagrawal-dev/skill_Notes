@@ -13,6 +13,7 @@ const { getSupabaseClients, getStorageProvidersWithHealth, generateR2UploadUrl }
 const {
     isValidEmail,
     checkEmailRateLimit,
+    syncContactToAudience,
     sendContactEmails,
     sendWelcomeEmail,
     sendWeeklyReportEmail
@@ -187,14 +188,17 @@ app.post('/api/email/welcome', async (req, res) => {
         if (!checkEmailRateLimit(req.ip, 10, 15 * 60 * 1000)) {
             return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
         }
-        const { name, email, isFirstTime } = req.body || {};
+        const { name, email, isFirstTime, college, branch, plan } = req.body || {};
         if (!isValidEmail(email)) {
             return res.status(400).json({ success: false, error: 'Valid email is required.' });
         }
         const data = await sendWelcomeEmail({
             name: name ? String(name).slice(0, 120) : 'Scholar',
             email: email.trim(),
-            isFirstTime: isFirstTime !== false
+            isFirstTime: isFirstTime !== false,
+            college: college ? String(college).slice(0, 120) : '',
+            branch: branch ? String(branch).slice(0, 60) : '',
+            plan: plan ? String(plan).slice(0, 30) : ''
         });
         res.json({ success: true, id: data?.id || null });
     } catch (e) {
@@ -234,6 +238,23 @@ app.post('/api/email/weekly-report', async (req, res) => {
             success: false,
             error: isConfigMissing ? 'Email service is not configured yet.' : 'Failed to send weekly report.'
         });
+    }
+});
+
+app.post('/api/email/audience/sync', async (req, res) => {
+    try {
+        if (!checkEmailRateLimit(req.ip, 20, 15 * 60 * 1000)) {
+            return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
+        }
+        const { email, name, college, branch, plan, source } = req.body || {};
+        if (!isValidEmail(email)) {
+            return res.status(400).json({ success: false, error: 'Valid email is required.' });
+        }
+        const contact = await syncContactToAudience({ email, name, college, branch, plan, source: source || 'app_sync' });
+        res.json({ success: true, synced: Boolean(contact), id: contact?.id || null });
+    } catch (e) {
+        console.error('Audience sync error:', e);
+        res.status(500).json({ success: false, error: 'Failed to sync contact.' });
     }
 });
 

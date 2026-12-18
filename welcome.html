@@ -418,7 +418,9 @@
                 body: JSON.stringify({
                     name: formData.user_name || 'Scholar',
                     email: formData.email,
-                    isFirstTime
+                    isFirstTime,
+                    college: formData.college || '',
+                    branch: formData.branch || ''
                 })
             })
             .then(async (res) => {
@@ -479,6 +481,8 @@
                                 triggerSend({
                                     user_name: user.name || "Scholar",
                                     email: user.email || "",
+                                    college: user.collegeName || user.college || "",
+                                    branch: user.branch || "",
                                     subject_prefix: "Welcome"
                                 }, true);
                             }, 1000);
@@ -492,6 +496,8 @@
                                 triggerSend({
                                     user_name: user.name || "Scholar",
                                     email: user.email || "",
+                                    college: user.collegeName || user.college || "",
+                                    branch: user.branch || "",
                                     subject_prefix: "Welcome Back"
                                 }, false);
                             }, 1000);

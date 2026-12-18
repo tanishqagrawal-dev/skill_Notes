@@ -833,24 +833,6 @@
 
     </section>
 
-    <!-- Trending Notes Showcase Section -->
-    <section id="trending-notes" class="trending-notes container" style="margin-top: 4.5rem; margin-bottom: 4.5rem;">
-        <div class="section-header" style="text-align: center; margin-bottom: 2rem;" data-aos="fade-up">
-            <h2 class="section-title">Trending <span class="gradient-text">Study Resources</span></h2>
-            <p class="section-subtitle" style="color: #94a3b8; font-size: 1rem; margin-top: 0.45rem; max-width: 600px; margin-left: auto; margin-right: auto;">
-                Explore the top 15 most viewed lecture notes and study guides, updated in real-time.
-            </p>
-        </div>
-        <div id="trending-notes-grid" class="trending-notes-grid" data-aos="fade-up" data-aos-delay="100">
-            <!-- Loading Indicator -->
-            <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #64748b;">
-                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #6366f1; margin-bottom: 0.85rem;"></i>
-                <p style="font-size: 0.92rem;">Retrieving top 15 trending resources...</p>
-            </div>
-        </div>
-        <div id="see-more-container" style="display: none;"></div>
-    </section>
-
     <!-- How It Works Section -->
     <section id="how-it-works" class="how-it-works container">
         <h2 class="section-title" data-aos="fade-up">How <span class="gradient-text">It Works</span></h2>
@@ -1537,98 +1519,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Trending Notes Showcase Script -->
-    <script type="module">
-        import { supabase } from './js/supabase-config.js?v=6.0';
-
-        function getFileExtension(url) {
-            if (!url) return 'pdf';
-            const parts = url.split(/[#?]/)[0].split('.');
-            return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : 'pdf';
-        }
-
-        function escHTML(val) {
-            return String(val ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        }
-
-        function getFileTypeMeta(ext) {
-            if (ext === 'PDF') return { cls: 'tn-type-pdf', icon: 'fa-solid fa-file-pdf', label: 'PDF' };
-            if (ext === 'PPT' || ext === 'PPTX') return { cls: 'tn-type-ppt', icon: 'fa-solid fa-file-powerpoint', label: 'PPT' };
-            if (ext === 'DOC' || ext === 'DOCX') return { cls: 'tn-type-word', icon: 'fa-solid fa-file-word', label: 'WORD' };
-            return { cls: 'tn-type-doc', icon: 'fa-solid fa-file-lines', label: ext || 'DOC' };
-        }
-
-        function renderTrendingNoteCards(notes) {
-            const grid = document.getElementById('trending-notes-grid');
-            if (!grid) return;
-            const top15 = Array.isArray(notes) ? notes.slice(0, 15) : [];
-            if (top15.length === 0) {
-                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:#64748b;">No documents found in database.</div>`;
-                return;
-            }
-            grid.innerHTML = top15.map((note, index) => {
-                const rank = index + 1;
-                let rankClass = 'rank-regular';
-                let rankText = `#${rank}`;
-                if (rank === 1) { rankClass = 'rank-gold'; rankText = '🏆 #1'; }
-                else if (rank === 2) { rankClass = 'rank-silver'; rankText = '🥈 #2'; }
-                else if (rank === 3) { rankClass = 'rank-bronze'; rankText = '🥉 #3'; }
-
-                const rawCollege = note.college || 'General';
-                const college = rawCollege.toLowerCase() === 'medicaps' ? 'Medicaps University' : rawCollege;
-                const branch = note.branch ? note.branch.toUpperCase() : 'ALL';
-                const fileExt = getFileExtension(note.file_url).toUpperCase();
-                const typeMeta = getFileTypeMeta(fileExt);
-                const viewLink = `pages/view.html?id=${encodeURIComponent(note.id)}`;
-                const viewsCount = Number(note.views || 0).toLocaleString('en-IN');
-
-                return `
-                <a class="premium-note-card ${typeMeta.cls} ${rank <= 3 ? `is-rank-${rank}` : ''}" href="${viewLink}" target="_blank" rel="noopener" onmousemove="this.style.setProperty('--x', event.offsetX + 'px'); this.style.setProperty('--y', event.offsetY + 'px')">
-                    <div class="tn-card-top">
-                        <span class="tn-type-chip">
-                            <span class="tn-icon-box"><i class="${typeMeta.icon}"></i></span>
-                            <span class="tn-ext-label">${escHTML(typeMeta.label)}</span>
-                        </span>
-                        <span class="premium-rank-badge ${rankClass}">${rankText}</span>
-                    </div>
-                    <div class="tn-card-body">
-                        <h3 class="tn-card-title" title="${escHTML(note.title)}">${escHTML(note.title)}</h3>
-                        <p class="tn-card-subject" title="${escHTML(note.subject || 'Core Subject')}">${escHTML(note.subject || 'Core Subject')}</p>
-                        <div class="tn-meta-row">
-                            <span class="tn-tag-branch">${escHTML(branch)}</span>
-                            <span class="tn-tag-college" title="${escHTML(college)}">${escHTML(college)}</span>
-                        </div>
-                    </div>
-                    <div class="tn-card-footer">
-                        <span class="tn-views"><i class="far fa-eye"></i> ${viewsCount} <span class="tn-views-word">views</span></span>
-                        <span class="tn-open-pill">View <i class="fas fa-arrow-right"></i></span>
-                    </div>
-                </a>`;
-            }).join('');
-        }
-        window.__renderTrendingNoteCards = renderTrendingNoteCards;
-
-        async function initLiveTrendingNotes() {
-            const grid = document.getElementById('trending-notes-grid');
-            if (!grid) return;
-
-            try {
-                const { data: notes, error } = await supabase
-                    .from('approved_notes')
-                    .select('id, title, subject, college, branch, type, views, file_url, uploader_name')
-                    .order('views', { ascending: false })
-                    .limit(15);
-
-                if (error) throw error;
-                renderTrendingNoteCards(notes);
-            } catch (e) {
-                console.error('Trending notes fetch error:', e);
-                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:#ef4444; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.15); border-radius: 12px;">Failed to load trending notes. Please try refreshing.</div>`;
-            }
-        }
-        document.addEventListener('DOMContentLoaded', initLiveTrendingNotes);
-    </script>
 
     <script type="module" src="js/firebase-config.js?v=6.0"></script>
     <script type="module" src="js/supabase-config.js?v=6.0"></script>
