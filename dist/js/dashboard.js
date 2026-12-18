@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxcwro80-mux6';
-import { RoutingSystem } from './routing.js?v=mxcwro80-mux6';
-import { initGlobalAnalytics } from './analytics.js?v=mxcwro80-mux6';
+import { globalNotes } from '../data/globalNotes.js?v=mx8w8pm8-13mb';
+import { RoutingSystem } from './routing.js?v=mx8w8pm8-13mb';
+import { initGlobalAnalytics } from './analytics.js?v=mx8w8pm8-13mb';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1062,7 +1062,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxcwro80-mux6';
+import { supabase } from './supabase-config.js?v=mx8w8pm8-13mb';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -7387,20 +7387,6 @@ function renderTabContent(tabId) {
         } else {
             contentArea.innerHTML = `<div class="tab-pane active"><h1 class="font-heading">${tabId}</h1><p>Module coming soon...</p></div>`;
         }
-
-        // Inject centralized maintenance overlay on database-backed tabs
-        if (window.SM_MAINTENANCE && window.SM_MAINTENANCE.enabled && typeof window.injectMaintenanceBanner === 'function') {
-            const maintTargets = new Set(['notes', 'coding-arena', 'codetantra', 'focusflow', 'admin-panel', 'leaderboard', 'profile', 'my-uploads']);
-            if (maintTargets.has(tabId)) {
-                const applyMaintBanner = () => {
-                    if (window._currentDashboardTab !== tabId) return;
-                    window.injectMaintenanceBanner(contentArea, { compact: true });
-                };
-                applyMaintBanner();
-                setTimeout(applyMaintBanner, 300);
-                setTimeout(applyMaintBanner, 1200);
-            }
-        }
     } catch (err) {
         console.error("Tab Render Error:", err);
         if (tabId !== 'overview') {
@@ -10534,7 +10520,6 @@ function renderNotesHub() {
                         `).join('')}
                     </div>
                     <div id="explorer-title-container" style="text-align: center;">
-                        ${window.SM_MAINTENANCE && window.SM_MAINTENANCE.enabled ? `<div style="margin-bottom: 0.65rem;">${window.getMaintenanceTagHtml('Under Maintenance')}</div>` : ''}
                         <h1 class="font-heading" id="explorer-main-title">Select your <span class="gradient-text">Institution</span></h1>
                         <p id="explorer-sub-title" style="color: var(--text-dim); margin-top: 0.5rem;">Choose your college to start browsing localized content.</p>
                     </div>
@@ -13525,13 +13510,9 @@ window.renderBookmarks = function () {
                     </p>
 
                     <div class="bm-maint-actions">
-                        ${window.SM_MAINTENANCE && window.SM_MAINTENANCE.enabled ? `
-                        <a href="${window.SM_MAINTENANCE.driveUrl}" target="_blank" rel="noopener noreferrer" class="bm-maint-btn bm-maint-btn-primary" style="text-decoration: none;">
-                            Access Notes on Google Drive
-                        </a>` : `
                         <button type="button" class="bm-maint-btn bm-maint-btn-primary" onclick="renderTabContent('notes')">
                             Browse Notes Hub
-                        </button>`}
+                        </button>
                         <button type="button" class="bm-maint-btn bm-maint-btn-secondary" onclick="renderTabContent('overview')">
                             Back to Dashboard
                         </button>

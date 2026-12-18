@@ -38,10 +38,6 @@ function renderNavbar() {
         return basePath + page;
     };
 
-    const isMaintActive = window.SM_MAINTENANCE ? window.SM_MAINTENANCE.enabled : (Date.now() < new Date('2026-12-19T00:00:00+05:30').getTime());
-    const maintPill = isMaintActive ? '<span class="sm-maint-tag sm-maint-tag-compact" style="margin-left:0;"><span class="sm-maint-dot" aria-hidden="true"></span>Maint.</span>' : '';
-    const maintPillAuto = isMaintActive ? '<span class="sm-maint-tag sm-maint-tag-compact" style="margin-left:auto;"><span class="sm-maint-dot" aria-hidden="true"></span>Maint.</span>' : '';
-
     container.innerHTML = `
         <nav class="glass-nav">
             <div class="container nav-content">
@@ -64,7 +60,7 @@ function renderNavbar() {
                     </div>
                     <div class="nav-menu-items">
                         <a href="${getLinkPath('pages/dashboard')}" class="${currentPage === 'dashboard' && window.location.search === '' && window.location.hash === '' ? 'active' : ''}">Dashboard</a>
-                        <a href="${getLinkPath('pages/dashboard')}#/notes" class="${currentPage === 'dashboard' && window.location.hash.includes('notes') ? 'active' : ''}" style="display:inline-flex;align-items:center;gap:6px;">Notes Hub ${maintPill}</a>
+                        <a href="${getLinkPath('pages/dashboard')}#/notes" class="${currentPage === 'dashboard' && window.location.hash.includes('notes') ? 'active' : ''}">Notes Hub</a>
                         <div class="nav-dropdown" id="tools-dropdown-container">
                             <a href="javascript:void(0)" class="dropdown-toggle" id="tools-dropdown-toggle">Tools <span class="dropdown-arrow">▼</span></a>
                             <div class="dropdown-menu">
@@ -76,7 +72,7 @@ function renderNavbar() {
                                 </a>
                                 <a href="${getLinkPath('pages/dashboard')}?tab=codetantra" class="dropdown-item">
                                     <div class="dropdown-text">
-                                        <div class="dropdown-title" style="display:flex;align-items:center;gap:6px;">CodeTantra ${maintPillAuto}</div>
+                                        <div class="dropdown-title">CodeTantra</div>
                                         <div class="dropdown-desc">Access lab solutions and programming tools</div>
                                     </div>
                                 </a>
@@ -88,7 +84,7 @@ function renderNavbar() {
                                 </a>
                                 <a href="${getLinkPath('pages/dashboard')}?tab=focusflow" class="dropdown-item">
                                     <div class="dropdown-text">
-                                        <div class="dropdown-title" style="display:flex;align-items:center;gap:6px;">NeuroSprint Pro ${maintPillAuto}</div>
+                                        <div class="dropdown-title">NeuroSprint Pro</div>
                                         <div class="dropdown-desc">Deep work focus timer with ambient beats</div>
                                     </div>
                                 </a>
@@ -100,7 +96,7 @@ function renderNavbar() {
                                 </a>
                                 <a href="/coding-arena" class="dropdown-item">
                                     <div class="dropdown-text">
-                                        <div class="dropdown-title" style="display:flex;align-items:center;gap:6px;">Coding Arena ${maintPillAuto}</div>
+                                        <div class="dropdown-title">Coding Arena</div>
                                         <div class="dropdown-desc">Interactive programming practice & coding challenges</div>
                                     </div>
                                 </a>
@@ -118,7 +114,7 @@ function renderNavbar() {
                                 </a>
                             </div>
                         </div>
-                        <a href="${getLinkPath('pages/dashboard')}?tab=leaderboard" class="${currentPage === 'dashboard' && window.location.search.includes('tab=leaderboard') ? 'active' : ''}" style="display:inline-flex;align-items:center;gap:6px;">Leaderboard ${maintPill}</a>
+                        <a href="${getLinkPath('pages/dashboard')}?tab=leaderboard" class="${currentPage === 'dashboard' && window.location.search.includes('tab=leaderboard') ? 'active' : ''}">Leaderboard</a>
                         <a href="https://chat.whatsapp.com/JRfWjBhzkALJHPgeMAnNvT" target="_blank" rel="noopener noreferrer">Community</a>
                     </div>
                 </div>
