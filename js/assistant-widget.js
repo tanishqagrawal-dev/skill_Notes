@@ -1088,13 +1088,13 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             const tier = getAssistantPlanTier();
             const limit = getAiDailyLimit(tier);
             if (limit === Infinity) {
-                wm.textContent = 'SKiL Assistant • Premium Scholar · Unlimited AI Queries';
+                wm.innerHTML = 'SKiL Assistant &bull; Premium Scholar &bull; Designed &amp; Developed by <span style="color:#d4d4d8;font-weight:600;">Tanishq Agrawal</span>';
                 return;
             }
             const used = getAiDailyUsage();
             const left = Math.max(0, limit - used);
             const label = tier === 'codetantra' ? 'CodeTantra Hub' : 'Free Plan';
-            wm.textContent = `SKiL Assistant • ${label} · ${left}/${limit} queries left today`;
+            wm.innerHTML = `SKiL Assistant &bull; ${label} (${left}/${limit}) &bull; Designed &amp; Developed by <span style="color:#d4d4d8;font-weight:600;">Tanishq Agrawal</span>`;
         }
 
         async function _syncAssistantUserPlan() {

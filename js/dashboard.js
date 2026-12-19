@@ -598,7 +598,9 @@ function handleAuthReady(data) {
         // 1.5. Dynamic Plan & Cache Sync
         if (currentUser && !currentUser.isGuest) {
             const uid = currentUser.uid || currentUser.id;
-            const apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? ((location.port === '5500' || location.port === '5501') ? 'http://localhost:3000' : location.origin) : 'https://skil-matrix-server.onrender.com';
+            const apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+                ? ((location.port === '5500' || location.port === '5501' || location.port === '3005') ? 'https://skil-matrix-server.onrender.com' : location.origin)
+                : 'https://skil-matrix-server.onrender.com';
             
             // Try loading cached plan from localStorage immediately to prevent layout lock flashes
             try {
@@ -618,7 +620,7 @@ function handleAuthReady(data) {
                 }
             } catch(e) {}
 
-            fetch(`${apiUrl}/api/user-plan?uid=${uid}&_t=${Date.now()}`)
+            fetch(`${apiUrl}/api/user-plan?uid=${encodeURIComponent(uid)}&_t=${Date.now()}`, { signal: AbortSignal.timeout(4000) })
                 .then(res => res.json())
                 .then(data => {
                     if (data.success && data.plan) {

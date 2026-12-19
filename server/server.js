@@ -264,7 +264,7 @@ const AI_FALLBACK_MODELS = [
     process.env.AI_FALLBACK_MODEL || 'openai/gpt-oss-120b',
     process.env.AI_SECONDARY_FALLBACK_MODEL || 'openai/gpt-oss-20b'
 ];
-const SKILMATRIX_IDENTITY_RULE = 'PLATFORM IDENTITY RULE: SKiL MATRiX was Designed and Developed by Tanishq Agrawal. If asked who developed, built, created, or owns SKiL MATRiX or this AI assistant, always answer clearly that SKiL MATRiX was designed and developed by Tanishq Agrawal.';
+const SKILMATRIX_IDENTITY_RULE = 'PLATFORM IDENTITY RULE: You are SKiL Assistant / SKiL Coach Pro on SKiL MATRiX, Designed and Developed by Tanishq Agrawal. NEVER say you were developed by Google, OpenAI, or Groq. If asked who developed, built, created, or owns SKiL MATRiX or this AI assistant, always answer that it was designed and developed by Tanishq Agrawal.';
 
 // Security: Never expose AI keys or model names to client browsers
 app.get('/api/get-ai-keys', (req, res) => {
@@ -365,6 +365,12 @@ app.post('/api/ai/chat', academicRateLimit, async (req, res) => {
         const hasHistory = Array.isArray(messages) && messages.length > 0;
         if (!userText && !hasHistory) {
             return res.status(400).json({ success: false, error: 'Message is required.' });
+        }
+        if (/^\s*(who\s+(developed|created|built|made|owns|designed)\s+(you|this|skil\s*matrix|the\s*ai|ai)|who\s+is\s+(your\s+)?(developer|creator|founder|owner)|kisne\s+banaya)/i.test(userText)) {
+            return res.json({
+                success: true,
+                reply: 'I am **SKiL Assistant**, designed and developed by **Tanishq Agrawal** for **SKiL MATRiX**.'
+            });
         }
         const combinedSystem = [SKILMATRIX_IDENTITY_RULE, String(systemInstruction || '').slice(0, 4000)]
             .filter(Boolean)
@@ -824,11 +830,22 @@ app.post('/api/use-feature', async (req, res) => {
     }
 });
 
-// 4. Get User Plan
+// 4. Get User Plan (Fast 60s in-memory cache -> instant reflection, zero DB lag on refresh)
+const USER_PLAN_CACHE_TTL_MS = 60 * 1000;
+const userPlanMemoryCache = new Map();
+
 app.get('/api/user-plan', async (req, res) => {
     try {
         const uid = req.query.uid;
         if (!uid) return res.status(400).json({ error: "User ID required" });
+
+        const cached = userPlanMemoryCache.get(uid);
+        if (cached && (Date.now() - cached.ts < USER_PLAN_CACHE_TTL_MS)) {
+            if (cached.expiry && new Date(cached.expiry) < new Date()) {
+                return res.json({ success: true, plan: 'free', expiry: null, cached: true });
+            }
+            return res.json({ success: true, plan: cached.plan, expiry: cached.expiry, cached: true });
+        }
 
         const { data, error } = await supabase.from('user_plans').select('*').eq('firebase_uid', uid).single();
 
@@ -839,10 +856,14 @@ app.get('/api/user-plan', async (req, res) => {
             plan.plan_id = 'free';
         }
 
-        res.json({ success: true, plan: plan.plan_id, expiry: plan.plan_expiry || null });
+        const resolvedPlan = plan.plan_id || 'free';
+        const resolvedExpiry = resolvedPlan === 'free' ? null : (plan.plan_expiry || null);
+        userPlanMemoryCache.set(uid, { plan: resolvedPlan, expiry: resolvedExpiry, ts: Date.now() });
+
+        res.json({ success: true, plan: resolvedPlan, expiry: resolvedExpiry });
     } catch (error) {
         console.error("Get Plan Error:", error);
-        res.status(500).json({ success: false, error: error.message });
+        res.status(500).json({ success: false, error: 'Unable to fetch plan status.' });
     }
 });
 

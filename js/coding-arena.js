@@ -367,12 +367,25 @@ window.checkCaIsPremium = function() {
         window._activeUserPlan = 'free';
         window._activeUserExpiry = null;
     }
+    const cu = window.currentUser;
+    if (cu) {
+        const cuRole = String(cu.role || '').toLowerCase();
+        const cuEmail = String(cu.email || '').toLowerCase();
+        if (cuRole === 'admin' || cuRole === 'superadmin' || cuEmail === 'skilmatrix3@gmail.com' || cuEmail === 'tanishqagrawal1103@gmail.com') {
+            return true;
+        }
+        if ((cu.plan === 'pro' || cu.isPremium) && !isExp(cu.planExpiry)) {
+            window._activeUserPlan = 'pro';
+            window._activeUserExpiry = cu.planExpiry || null;
+            return true;
+        }
+    }
     try {
         const u = JSON.parse(localStorage.getItem('auth_user_full'));
         if (u && u.role === 'admin') {
             return true;
         }
-        if (u && (u.plan === 'pro' || u.role === 'pro')) {
+        if (u && (u.plan === 'pro' || u.role === 'pro' || u.isPremium)) {
             if (isExp(u.planExpiry)) return false;
             window._activeUserPlan = 'pro'; // Sync back
             window._activeUserExpiry = u.planExpiry || null;
