@@ -2663,18 +2663,18 @@ export async function renderCodingArena() {
                             ${(() => {
                                 const isPremium = window.checkCaIsPremium();
                                 return `
-                                <div style="background: ${isPremium ? 'rgba(99,102,241,0.08)' : 'rgba(251,191,36,0.08)'}; border: 1px solid ${isPremium ? 'rgba(99,102,241,0.25)' : 'rgba(251,191,36,0.3)'}; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px;">
+                                <div style="background: linear-gradient(145deg, rgba(24, 24, 27, 0.9), rgba(9, 9, 11, 0.96)); border: 1px solid ${isPremium ? 'rgba(255,255,255,0.1)' : 'rgba(251,191,36,0.28)'}; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);">
                                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                                         <div>
-                                            <div style="font-size: 13px; font-weight: 700; color: ${isPremium ? '#a5b4fc' : '#fde047'}; margin-bottom: 4px;"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:6px;"></i>Load Optimal Solution</div>
-                                            <div style="font-size: 12px; color: #64748b;">Loads the fully working, optimized solution into your editor</div>
+                                            <div style="font-size: 13px; font-weight: 700; color: #f4f4f5; margin-bottom: 4px; display: flex; align-items: center; gap: 7px;"><i class="fa-solid fa-wand-magic-sparkles" style="color: #fbbf24; font-size: 12px;"></i><span>Load Optimal Solution</span></div>
+                                            <div style="font-size: 12px; color: #71717a;">Loads the verified, optimal solution into your editor</div>
                                         </div>
-                                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                            <button id="ca-restore-draft-btn" onclick="window.restoreDraftBeforeSolution()" style="display:none; background:rgba(255,255,255,0.08); color:#e2e8f0; border:1px solid rgba(255,255,255,0.14); padding:9px 14px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer;">
-                                                <i class="fa-solid fa-rotate-left"></i> Restore My Code
+                                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                            <button id="ca-restore-draft-btn" onclick="window.restoreDraftBeforeSolution()" style="display:none; align-items:center; gap:7px; background:rgba(255,255,255,0.05); color:#d4d4d8; border:1px solid rgba(255,255,255,0.12); padding:9px 14px; border-radius:9px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.18s ease;" onmouseover="this.style.background='rgba(255,255,255,0.1)';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,0.05)';this.style.color='#d4d4d8'">
+                                                <i class="fa-solid fa-rotate-left" style="font-size:11px;"></i><span>Restore My Code</span>
                                             </button>
-                                            <button id="ca-load-solution-btn" onclick="window.loadSolutionTemplate()" style="background: ${isPremium ? 'linear-gradient(135deg, #4f46e5, #7c3aed)' : 'linear-gradient(135deg, #fbbf24, #f59e0b)'}; color: ${isPremium ? '#fff' : '#000'}; border: none; padding: 10px 22px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px ${isPremium ? 'rgba(79,70,229,0.35)' : 'rgba(251,191,36,0.3)'}; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
-                                                ${isPremium ? '<i class="fa-solid fa-code"></i> Load in Editor' : '<i class="fa-solid fa-gem"></i> Unlock with Scholar'}
+                                            <button id="ca-load-solution-btn" onclick="window.loadSolutionTemplate()" style="background: ${isPremium ? 'linear-gradient(180deg, #fafafa 0%, #e4e4e7 100%)' : 'linear-gradient(135deg, rgba(245,158,11,0.18), rgba(245,158,11,0.08))'}; color: ${isPremium ? '#09090b' : '#fde68a'}; border: 1px solid ${isPremium ? 'rgba(255,255,255,0.6)' : 'rgba(251,191,36,0.42)'}; padding: 9px 18px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: ${isPremium ? '0 4px 16px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.8)' : '0 4px 16px rgba(245,158,11,0.14)'}; transition: all 0.18s ease; letter-spacing: -0.01em;" onmouseover="this.style.transform='translateY(-1px)';this.style.filter='brightness(1.04)'" onmouseout="this.style.transform='translateY(0)';this.style.filter='none'">
+                                                ${isPremium ? '<i class="fa-solid fa-code" style="font-size:11px;"></i><span>Load in Editor</span>' : '<i class="fa-solid fa-gem" style="font-size:11px;color:#fbbf24;"></i><span>Unlock with Scholar</span>'}
                                             </button>
                                         </div>
                                     </div>
@@ -4003,7 +4003,12 @@ window.loadSolutionTemplate = async function() {
         if (!solCode) {
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading Solution...';
+                btn.style.cursor = 'wait';
+                btn.style.background = 'linear-gradient(135deg, rgba(245,158,11,0.16), rgba(24,24,27,0.95))';
+                btn.style.color = '#fde68a';
+                btn.style.borderColor = 'rgba(251,191,36,0.4)';
+                btn.style.boxShadow = '0 4px 18px rgba(245,158,11,0.14)';
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="font-size:12px;color:#fbbf24;"></i><span>Generating...</span>';
             }
             const starterCode = window.getCaStarterCode ? window.getCaStarterCode(problem, lang) : '';
             const res = await caCloudFetch('/api/arena/solution', {
@@ -4039,7 +4044,12 @@ window.loadSolutionTemplate = async function() {
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-code"></i> Load in Editor';
+            btn.style.cursor = 'pointer';
+            btn.style.background = 'linear-gradient(180deg, #fafafa 0%, #e4e4e7 100%)';
+            btn.style.color = '#09090b';
+            btn.style.borderColor = 'rgba(255,255,255,0.6)';
+            btn.style.boxShadow = '0 4px 16px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.8)';
+            btn.innerHTML = '<i class="fa-solid fa-code" style="font-size:11px;"></i><span>Load in Editor</span>';
         }
     }
 };
