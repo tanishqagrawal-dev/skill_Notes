@@ -2943,8 +2943,142 @@ function inferCaJavaType(valStr, forReturn = false) {
     return 'int';
 }
 
+function extractCaDesignSpec(problem) {
+    if (!problem || !problem.testCases || !problem.testCases[0]) return null;
+    const tc0 = problem.testCases[0];
+    const sampleIn = (tc0.i !== undefined ? tc0.i : (tc0.input || '')).trim();
+    if (!sampleIn.startsWith('["') && !sampleIn.startsWith("['")) return null;
+    const parsed = parseTestCaseInput(sampleIn);
+    if (!Array.isArray(parsed[0]) || parsed[0].length === 0 || typeof parsed[0][0] !== 'string') return null;
+
+    const cmds = parsed[0];
+    const args = Array.isArray(parsed[1]) ? parsed[1] : [];
+    let outs = [];
+    try {
+        const sampleOut = (tc0.o !== undefined ? tc0.o : (tc0.output || '[]')).trim();
+        outs = JSON.parse(sampleOut.replace(/'/g, '"'));
+        if (!Array.isArray(outs)) outs = [];
+    } catch (_) { outs = []; }
+
+    const className = cmds[0].replace(/[^a-zA-Z0-9_]/g, '') || 'Solution';
+    function inferKind(v, forReturn = false) {
+        if (v === null || v === undefined) return forReturn ? 'void' : 'int';
+        if (typeof v === 'boolean') return 'bool';
+        if (typeof v === 'number') return Number.isInteger(v) ? 'int' : 'double';
+        if (typeof v === 'string') return 'string';
+        if (Array.isArray(v)) {
+            if (v.length === 0) return 'int[]';
+            if (Array.isArray(v[0])) {
+                const inner = v.find(r => Array.isArray(r) && r.length > 0);
+                return (inner && typeof inner[0] === 'string') ? 'string[][]' : 'int[][]';
+            }
+            return typeof v[0] === 'string' ? 'string[]' : 'int[]';
+        }
+        return 'string';
+    }
+    function cppT(k, isParam = false) {
+        const ref = isParam ? '&' : '';
+        if (k === 'void') return 'void';
+        if (k === 'bool') return 'bool';
+        if (k === 'double') return 'double';
+        if (k === 'string') return 'string';
+        if (k === 'int[]') return 'vector<int>' + ref;
+        if (k === 'string[]') return 'vector<string>' + ref;
+        if (k === 'int[][]') return 'vector<vector<int>>' + ref;
+        if (k === 'string[][]') return 'vector<vector<string>>' + ref;
+        return 'int';
+    }
+    function javaT(k) {
+        if (k === 'void') return 'void';
+        if (k === 'bool') return 'boolean';
+        if (k === 'double') return 'double';
+        if (k === 'string') return 'String';
+        if (k === 'int[]') return 'int[]';
+        if (k === 'string[]') return 'String[]';
+        if (k === 'int[][]') return 'int[][]';
+        if (k === 'string[][]') return 'String[][]';
+        return 'int';
+    }
+    function defaultCpp(k) {
+        if (k === 'void') return '';
+        if (k === 'bool') return 'false';
+        if (k === 'double') return '0.0';
+        if (k === 'string') return '""';
+        if (k.endsWith('[]')) return '{}';
+        return '0';
+    }
+    function defaultJava(k) {
+        if (k === 'void') return '';
+        if (k === 'bool') return 'false';
+        if (k === 'double') return '0.0';
+        if (k === 'string') return '""';
+        if (k.endsWith('[]')) return 'null';
+        return '0';
+    }
+
+    const ctorArgs = Array.isArray(args[0]) ? args[0] : [];
+    const ctorParams = ctorArgs.map((v, idx) => ({ name: `param${idx + 1}`, kind: inferKind(v, false) }));
+
+    const methodMap = new Map();
+    for (let i = 1; i < cmds.length; i++) {
+        const mName = String(cmds[i]).replace(/[^a-zA-Z0-9_]/g, '');
+        if (!mName || mName === className) continue;
+        const callArgs = Array.isArray(args[i]) ? args[i] : [];
+        const retVal = outs[i];
+        const retKind = inferKind(retVal, true);
+        if (!methodMap.has(mName)) {
+            methodMap.set(mName, {
+                name: mName,
+                params: callArgs.map((v, idx) => ({ name: `param${idx + 1}`, kind: inferKind(v, false) })),
+                retKind
+            });
+        } else {
+            const existing = methodMap.get(mName);
+            if (existing.retKind === 'void' && retKind !== 'void') existing.retKind = retKind;
+            if (existing.params.length === 0 && callArgs.length > 0) {
+                existing.params = callArgs.map((v, idx) => ({ name: `param${idx + 1}`, kind: inferKind(v, false) }));
+            }
+        }
+    }
+
+    return { className, ctorParams, methods: [...methodMap.values()], cppT, javaT, defaultCpp, defaultJava };
+}
+
 window.getCaStarterCode = function(problem, lang) {
     if (!problem) return "// Write your algorithmic logic here...\n\n";
+
+    const designSpec = extractCaDesignSpec(problem);
+    if (designSpec && ['python', 'python3', 'cpp', 'c++', 'java'].includes((lang || '').toLowerCase())) {
+        const { className, ctorParams, methods, cppT, javaT, defaultCpp, defaultJava } = designSpec;
+        if (lang === 'python' || lang === 'python3') {
+            const cArgs = ['self', ...ctorParams.map(p => p.name)].join(', ');
+            const mBlocks = methods.map(m => {
+                const pArgs = ['self', ...m.params.map(p => p.name)].join(', ');
+                return `    def ${m.name}(${pArgs}):\n        pass`;
+            }).join('\n\n');
+            return `class ${className}:\n    def __init__(${cArgs}):\n        pass\n\n${mBlocks}`;
+        }
+        if (lang === 'cpp' || lang === 'c++') {
+            const cArgs = ctorParams.map(p => `${cppT(p.kind, true)} ${p.name}`).join(', ');
+            const mBlocks = methods.map(m => {
+                const pArgs = m.params.map(p => `${cppT(p.kind, true)} ${p.name}`).join(', ');
+                const ret = cppT(m.retKind, false);
+                const retLine = m.retKind === 'void' ? '' : `\n        return ${defaultCpp(m.retKind)};`;
+                return `    ${ret} ${m.name}(${pArgs}) {${retLine}\n    }`;
+            }).join('\n\n');
+            return `class ${className} {\npublic:\n    ${className}(${cArgs}) {\n        \n    }\n\n${mBlocks}\n};`;
+        }
+        if (lang === 'java') {
+            const cArgs = ctorParams.map(p => `${javaT(p.kind)} ${p.name}`).join(', ');
+            const mBlocks = methods.map(m => {
+                const pArgs = m.params.map(p => `${javaT(p.kind)} ${p.name}`).join(', ');
+                const ret = javaT(m.retKind);
+                const retLine = m.retKind === 'void' ? '' : `\n        return ${defaultJava(m.retKind)};`;
+                return `    public ${ret} ${m.name}(${pArgs}) {${retLine}\n    }`;
+            }).join('\n\n');
+            return `class ${className} {\n    public ${className}(${cArgs}) {\n        \n    }\n\n${mBlocks}\n}`;
+        }
+    }
     
     const { camelName, snakeName } = getCaMethodNames(problem);
     const sampleInput = (problem.testCases && problem.testCases[0]) ? (problem.testCases[0].i || problem.testCases[0].input || "") : "";
@@ -4685,8 +4819,150 @@ window.executeWithPaiza = async function(code, lang, stdin) {
     if (problem) {
         const { camelName, snakeName } = getCaMethodNames(problem);
         const sampleOut = (problem.testCases && problem.testCases[0]) ? (problem.testCases[0].o || problem.testCases[0].output || "") : "";
+        const designSpec = extractCaDesignSpec(problem);
+        const hasDesignClass = !!(designSpec && new RegExp(`\\bclass\\s+${designSpec.className}\\b`).test(execCode));
 
-        if (lang === 'javascript') {
+        if (hasDesignClass && (lang === 'python' || lang === 'python3')) {
+            execCode = `import sys, json\n` +
+                       `from typing import List, Optional, Dict, Set, Tuple, Any\n` +
+                       `__lines = [l for l in sys.stdin.read().strip().split('\\n') if l.strip()]\n` +
+                       `__cmds = json.loads(__lines[0])\n` +
+                       `__args_list = json.loads(__lines[1]) if len(__lines) > 1 else [[] for _ in __cmds]\n` +
+                       execCode + `\n` +
+                       `__obj = ${designSpec.className}(*(__args_list[0] if __args_list else []))\n` +
+                       `__out = [None]\n` +
+                       `for __c, __a in zip(__cmds[1:], __args_list[1:]):\n` +
+                       `    __out.append(getattr(__obj, __c)(*__a))\n` +
+                       `print(json.dumps(__out))`;
+        } else if (hasDesignClass && lang === 'java') {
+            const userImports = [];
+            execCode = execCode.replace(/import\s+[a-zA-Z0-9_.*]+;\s*/gm, (imp) => {
+                const t = imp.trim();
+                if (t !== 'import java.io.*;' && t !== 'import java.util.*;') userImports.push(t);
+                return '';
+            });
+            execCode = execCode.replace(/\bpublic\s+(class|interface|enum|record)\s+/g, '$1 ').trim();
+
+            function javaParseArg(kind, expr) {
+                if (kind === 'bool') return `toBool(${expr})`;
+                if (kind === 'double') return `toDouble(${expr})`;
+                if (kind === 'string') return `cleanStr(${expr})`;
+                if (kind === 'int[]') return `toIntArr(${expr})`;
+                if (kind === 'string[]') return `toStrArr(${expr})`;
+                if (kind === 'int[][]') return `toIntArr2D(${expr})`;
+                if (kind === 'string[][]') return `toStrArr2D(${expr})`;
+                return `toInt(${expr})`;
+            }
+            function javaFormatRet(kind, varName) {
+                if (kind === 'bool') return `(${varName} ? "true" : "false")`;
+                if (kind === 'string') return `(${varName} == null ? "null" : "\\"" + ${varName} + "\\"")`;
+                if (kind === 'int[]') return `fmtIntArr(${varName})`;
+                if (kind === 'string[]') return `fmtStrArr(${varName})`;
+                if (kind === 'int[][]') return `fmtIntArr2D(${varName})`;
+                return `String.valueOf(${varName})`;
+            }
+
+            const ctorArgsCode = designSpec.ctorParams.map((p, idx) => javaParseArg(p.kind, `__cArgs[${idx}]`)).join(', ');
+            const methodCases = designSpec.methods.map(m => {
+                const mArgs = m.params.map((p, idx) => javaParseArg(p.kind, `__mArgs[${idx}]`)).join(', ');
+                if (m.retKind === 'void') {
+                    return `            else if (__cmd.equals("${m.name}")) { __obj.${m.name}(${mArgs}); __sb.append("null"); }`;
+                }
+                const jRet = designSpec.javaT(m.retKind);
+                return `            else if (__cmd.equals("${m.name}")) { ${jRet} __r = __obj.${m.name}(${mArgs}); __sb.append(${javaFormatRet(m.retKind, '__r')}); }`;
+            }).join('\n');
+
+            const extraImports = userImports.length > 0 ? [...new Set(userImports)].join('\n') + '\n' : '';
+            execCode = `import java.io.*;\nimport java.util.*;\n${extraImports}\n` +
+                `public class Main {\n` +
+                `    public static String cleanStr(String s) { s=s.trim(); if(s.length()>=2&&s.charAt(0)==(char)34&&s.charAt(s.length()-1)==(char)34) s=s.substring(1,s.length()-1); if(s.length()>=2&&s.charAt(0)==(char)39&&s.charAt(s.length()-1)==(char)39) s=s.substring(1,s.length()-1); return s; }\n` +
+                `    public static int toInt(String s) { try { return Integer.parseInt(s.trim()); } catch(Exception e) { return 0; } }\n` +
+                `    public static double toDouble(String s) { try { return Double.parseDouble(s.trim()); } catch(Exception e) { return 0.0; } }\n` +
+                `    public static boolean toBool(String s) { return s.trim().equalsIgnoreCase("true"); }\n` +
+                `    public static int[] toIntArr(String s) { int ob=s.indexOf('['),cb=s.lastIndexOf(']'); if(ob<0||cb<=ob) return new int[0]; String inner=s.substring(ob+1,cb).trim(); if(inner.isEmpty()) return new int[0]; String[] p=inner.split(","); int[] r=new int[p.length]; for(int i=0;i<p.length;i++) r[i]=toInt(p[i]); return r; }\n` +
+                `    public static String[] toStrArr(String s) { int ob=s.indexOf('['),cb=s.lastIndexOf(']'); if(ob<0||cb<=ob) return new String[0]; String inner=s.substring(ob+1,cb).trim(); if(inner.isEmpty()) return new String[0]; String[] p=splitTop(inner); for(int i=0;i<p.length;i++) p[i]=cleanStr(p[i]); return p; }\n` +
+                `    public static int[][] toIntArr2D(String s) { List<int[]> list=new ArrayList<>(); int d=0,st=-1; for(int i=0;i<s.length();i++){char c=s.charAt(i);if(c=='['){d++;if(d==2)st=i;}else if(c==']'){d--;if(d==1&&st!=-1){list.add(toIntArr(s.substring(st,i+1)));st=-1;}}} return list.toArray(new int[0][]); }\n` +
+                `    public static String[][] toStrArr2D(String s) { List<String[]> list=new ArrayList<>(); int d=0,st=-1; for(int i=0;i<s.length();i++){char c=s.charAt(i);if(c=='['){d++;if(d==2)st=i;}else if(c==']'){d--;if(d==1&&st!=-1){list.add(toStrArr(s.substring(st,i+1)));st=-1;}}} return list.toArray(new String[0][]); }\n` +
+                `    public static String[] splitTop(String inner) { List<String> res=new ArrayList<>(); int d=0,st=0; boolean inQ=false; for(int i=0;i<inner.length();i++){char c=inner.charAt(i); if(c==(char)34&&(i==0||inner.charAt(i-1)!='\\\\'))inQ=!inQ; if(!inQ){if(c=='['||c=='{')d++; else if(c==']'||c=='}')d--; else if(c==','&&d==0){res.add(inner.substring(st,i).trim());st=i+1;}}} String last=inner.substring(st).trim(); if(!last.isEmpty())res.add(last); return res.toArray(new String[0]); }\n` +
+                `    public static String[] splitArrItems(String s) { int ob=s.indexOf('['),cb=s.lastIndexOf(']'); if(ob<0||cb<=ob) return new String[0]; String inner=s.substring(ob+1,cb).trim(); if(inner.isEmpty()) return new String[0]; return splitTop(inner); }\n` +
+                `    public static String fmtIntArr(int[] a) { if(a==null)return "null"; StringBuilder b=new StringBuilder("["); for(int i=0;i<a.length;i++){if(i>0)b.append(",");b.append(a[i]);} return b.append("]").toString(); }\n` +
+                `    public static String fmtStrArr(String[] a) { if(a==null)return "null"; StringBuilder b=new StringBuilder("["); for(int i=0;i<a.length;i++){if(i>0)b.append(",");b.append("\\""+a[i]+"\\"");} return b.append("]").toString(); }\n` +
+                `    public static String fmtIntArr2D(int[][] a) { if(a==null)return "null"; StringBuilder b=new StringBuilder("["); for(int i=0;i<a.length;i++){if(i>0)b.append(",");b.append(fmtIntArr(a[i]));} return b.append("]").toString(); }\n` +
+                `    public static void main(String[] args) throws IOException {\n` +
+                `        Scanner __sc = new Scanner(System.in);\n` +
+                `        String __l1 = __sc.hasNextLine() ? __sc.nextLine() : "[]";\n` +
+                `        String __l2 = __sc.hasNextLine() ? __sc.nextLine() : "[]";\n` +
+                `        String[] __cmds = toStrArr(__l1);\n` +
+                `        String[] __argGroups = splitArrItems(__l2);\n` +
+                `        String[] __cArgs = __argGroups.length > 0 ? splitArrItems(__argGroups[0]) : new String[0];\n` +
+                `        ${designSpec.className} __obj = new ${designSpec.className}(${ctorArgsCode});\n` +
+                `        StringBuilder __sb = new StringBuilder("[null");\n` +
+                `        for (int __k = 1; __k < __cmds.length; __k++) {\n` +
+                `            String __cmd = __cmds[__k];\n` +
+                `            String[] __mArgs = __k < __argGroups.length ? splitArrItems(__argGroups[__k]) : new String[0];\n` +
+                `            __sb.append(",");\n` +
+                `            if (false) {}\n${methodCases}\n            else { __sb.append("null"); }\n` +
+                `        }\n` +
+                `        System.out.println(__sb.append("]").toString());\n` +
+                `    }\n` +
+                `}\n` + execCode;
+        } else if (hasDesignClass && (lang === 'cpp' || lang === 'c++')) {
+            execCode = execCode.replace(/^\s*#include\s+[<"][^>"]+[>"]\s*$/gm, '').replace(/^\s*using\s+namespace\s+std\s*;\s*$/gm, '').trim();
+            function cppParseArg(kind, expr) {
+                if (kind === 'bool') return `(${expr} == "true")`;
+                if (kind === 'double') return `stod(${expr})`;
+                if (kind === 'string') return `cleanStr(${expr})`;
+                if (kind === 'int[]') return `toIntVec(${expr})`;
+                if (kind === 'string[]') return `toStrVec(${expr})`;
+                if (kind === 'int[][]') return `toIntVec2D(${expr})`;
+                if (kind === 'string[][]') return `toStrVec2D(${expr})`;
+                return `stoi(${expr})`;
+            }
+            function cppPrintRet(kind, varName) {
+                if (kind === 'bool') return `cout << (${varName} ? "true" : "false");`;
+                if (kind === 'double') return `cout << fixed << setprecision(5) << ${varName};`;
+                if (kind === 'string') return `cout << "\\"" << ${varName} << "\\"";`;
+                if (kind === 'int[]') return `cout << "["; for(size_t __i=0;__i<${varName}.size();__i++) cout<<(__i>0?",":"")<<${varName}[__i]; cout<<"]";`;
+                if (kind === 'string[]') return `cout << "["; for(size_t __i=0;__i<${varName}.size();__i++) cout<<(__i>0?",":"")<<"\\""<<${varName}[__i]<<"\\""; cout<<"]";`;
+                if (kind === 'int[][]') return `cout << "["; for(size_t __i=0;__i<${varName}.size();__i++){cout<<(__i>0?",":"")<<"[";for(size_t __j=0;__j<${varName}[__i].size();__j++)cout<<(__j>0?",":"")<<${varName}[__i][__j];cout<<"]";} cout<<"]";`;
+                return `cout << ${varName};`;
+            }
+            const ctorVars = designSpec.ctorParams.map((p, idx) => `    auto __ca${idx} = ${cppParseArg(p.kind, `__cArgs[${idx}]`)};`).join('\n');
+            const ctorArgsCode = designSpec.ctorParams.map((_, idx) => `__ca${idx}`).join(', ');
+            const methodCases = designSpec.methods.map(m => {
+                const mVars = m.params.map((p, idx) => `auto __ma${idx} = ${cppParseArg(p.kind, `__mArgs[${idx}]`)};`).join(' ');
+                const mArgs = m.params.map((_, idx) => `__ma${idx}`).join(', ');
+                if (m.retKind === 'void') {
+                    return `        else if (__cmd == "${m.name}") { ${mVars} __obj->${m.name}(${mArgs}); cout << "null"; }`;
+                }
+                return `        else if (__cmd == "${m.name}") { ${mVars} auto __r = __obj->${m.name}(${mArgs}); ${cppPrintRet(m.retKind, '__r')} }`;
+            }).join('\n');
+
+            execCode = `#include <bits/stdc++.h>\nusing namespace std;\n` +
+                `string cleanStr(string s){ size_t f=s.find_first_not_of(" \\t"); if(f==string::npos)return ""; s=s.substr(f); f=s.find_last_not_of(" \\t"); s=s.substr(0,f+1); if(s.size()>=2&&(s.front()==(char)34||s.front()==(char)39))s=s.substr(1,s.size()-2); return s; }\n` +
+                `vector<string> splitTop(const string& inner){ vector<string> res; int d=0,st=0; bool inQ=false; for(int i=0;i<(int)inner.size();i++){ char c=inner[i]; if(c==(char)34&&(i==0||inner[i-1]!='\\\\'))inQ=!inQ; if(!inQ){ if(c=='['||c=='{')d++; else if(c==']'||c=='}')d--; else if(c==','&&d==0){ res.push_back(inner.substr(st,i-st)); st=i+1; } } } string last=inner.substr(st); if(last.find_first_not_of(" \\t")!=string::npos) res.push_back(last); return res; }\n` +
+                `vector<string> splitArrItems(const string& s){ size_t ob=s.find('['),eb=s.rfind(']'); if(ob==string::npos||eb==string::npos||eb<=ob+1) return {}; return splitTop(s.substr(ob+1,eb-ob-1)); }\n` +
+                `vector<int> toIntVec(const string& s){ vector<int> r; for(auto& t:splitArrItems(s)){ try{r.push_back(stoi(cleanStr(t)));}catch(...){r.push_back(0);} } return r; }\n` +
+                `vector<string> toStrVec(const string& s){ vector<string> r; for(auto& t:splitArrItems(s)) r.push_back(cleanStr(t)); return r; }\n` +
+                `vector<vector<int>> toIntVec2D(const string& s){ vector<vector<int>> r; for(auto& t:splitArrItems(s)) r.push_back(toIntVec(t)); return r; }\n` +
+                `vector<vector<string>> toStrVec2D(const string& s){ vector<vector<string>> r; for(auto& t:splitArrItems(s)) r.push_back(toStrVec(t)); return r; }\n` +
+                execCode + `\n` +
+                `int main() {\n` +
+                `    string __l1, __l2; getline(cin, __l1); getline(cin, __l2);\n` +
+                `    vector<string> __cmds = toStrVec(__l1);\n` +
+                `    vector<string> __argGroups = splitArrItems(__l2);\n` +
+                `    vector<string> __cArgs = __argGroups.empty() ? vector<string>{} : splitArrItems(__argGroups[0]);\n` +
+                `${ctorVars ? ctorVars + '\n' : ''}` +
+                `    ${designSpec.className}* __obj = new ${designSpec.className}(${ctorArgsCode});\n` +
+                `    cout << "[null";\n` +
+                `    for (size_t __k = 1; __k < __cmds.size(); __k++) {\n` +
+                `        string __cmd = __cmds[__k];\n` +
+                `        vector<string> __mArgs = __k < __argGroups.size() ? splitArrItems(__argGroups[__k]) : vector<string>{};\n` +
+                `        cout << ",";\n` +
+                `        if (false) {}\n${methodCases}\n        else { cout << "null"; }\n` +
+                `    }\n` +
+                `    cout << "]\\n";\n    return 0;\n}\n`;
+        } else if (lang === 'javascript') {
             execCode = `const fs = require('fs');
 const lines = fs.readFileSync(0, 'utf-8').trim().split('\\n');
 function __safeParse(s) { s = s.trim(); try { return JSON.parse(s); } catch(e) { if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1,-1); return s; } }
@@ -4820,7 +5096,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
             if (!execCode.includes('public class Main')) {
                 // Hoist any user import statements to the top of Main.java and strip 'public' from non-Main top-level types
                 const userImports = [];
-                execCode = execCode.replace(/^\s*import\s+[^;]+;\s*$/gm, (imp) => {
+                execCode = execCode.replace(/import\s+[a-zA-Z0-9_.*]+;\s*/gm, (imp) => {
                     const trimmedImp = imp.trim();
                     if (trimmedImp !== 'import java.io.*;' && trimmedImp !== 'import java.util.*;') {
                         userImports.push(trimmedImp);

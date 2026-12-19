@@ -9169,7 +9169,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "[\"AuthenticationManager\", \"",
+                "i": "[\"AuthenticationManager\", \"renew\", \"generate\", \"countUnexpiredTokens\", \"generate\", \"renew\", \"renew\", \"countUnexpiredTokens\"]\n[[5], [\"aaa\", 1], [\"aaa\", 2], [6], [\"bbb\", 7], [\"aaa\", 8], [\"bbb\", 10], [15]]",
                 "o": "[null, null, null, 1, null, null, null, 0]"
             }
         ],

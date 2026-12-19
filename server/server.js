@@ -375,6 +375,9 @@ ${starterCode}
         } catch (_) {
             code = String(rawJson || '').replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
         }
+        if (!code.includes('\n') && code.includes('\\n')) {
+            code = code.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\t/g, '    ');
+        }
         if (!code || code.length < 15) {
             throw new Error('Generated solution was empty');
         }
