@@ -836,10 +836,21 @@ export default {
               if (v !== null && typeof v === 'object') return JSON.stringify(v);
               return v;
             });
-            const verb = (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) ? 'INSERT OR REPLACE' : 'INSERT';
-            await env.DB.prepare(`${verb} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`)
-              .bind(...vals)
-              .run();
+            const verb = (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) ? 'INSERT' : 'INSERT';
+            const pkCol = table === 'users' ? 'uid' : 'id';
+            if (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) {
+              const updateKeys = keys.filter((k) => k !== pkCol);
+              const conflictSql = updateKeys.length
+                ? `ON CONFLICT(${pkCol}) DO UPDATE SET ${updateKeys.map((k) => `${k} = excluded.${k}`).join(', ')}`
+                : `ON CONFLICT(${pkCol}) DO NOTHING`;
+              await env.DB.prepare(`${verb} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')}) ${conflictSql}`)
+                .bind(...vals)
+                .run();
+            } else {
+              await env.DB.prepare(`${verb} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`)
+                .bind(...vals)
+                .run();
+            }
           }
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1');
           if (env.MAIN_CACHE && table === 'users' && rows[0]?.uid) await env.MAIN_CACHE.delete(`user_plan:${rows[0].uid}`);
