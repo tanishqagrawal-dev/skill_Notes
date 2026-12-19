@@ -239,7 +239,7 @@ export default {
                     return jsonResponse({ success: false, error: 'Invalid problemId or language' }, 400, reqOrigin);
                 }
 
-                const cacheKey = `sol:v1:${problemId}:${lang}`;
+                const cacheKey = `sol:v2:${problemId}:${lang}`;
                 if (env.ARENA_CACHE) {
                     const cachedCode = await env.ARENA_CACHE.get(cacheKey);
                     if (cachedCode) {
@@ -256,6 +256,8 @@ export default {
                         description: String(body.description || '').slice(0, 3000),
                         constraints: body.constraints || [],
                         optimalComplexity: body.optimalComplexity || null,
+                        hints: Array.isArray(body.hints) ? body.hints.slice(0, 3) : [],
+                        testCases: Array.isArray(body.testCases) ? body.testCases.slice(0, 3) : [],
                         lang,
                         starterCode: String(body.starterCode || '').slice(0, 2000)
                     })

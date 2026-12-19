@@ -4014,6 +4014,8 @@ window.loadSolutionTemplate = async function() {
                     description: problem.description || '',
                     constraints: problem.constraints || [],
                     optimalComplexity: problem.optimalComplexity || null,
+                    hints: Array.isArray(problem.hints) ? problem.hints.slice(0, 3) : [],
+                    testCases: (problem.testCases || []).slice(0, 3).map(tc => ({ i: tc.i || tc.input || '', o: tc.o || tc.output || '' })),
                     lang,
                     starterCode
                 })

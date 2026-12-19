@@ -336,29 +336,45 @@ async function generateAIContent(prompt, isJson = false) {
 // --- CODING ARENA: GENUINE OPTIMAL SOLUTION GENERATOR (uses existing Gemini/Groq keys) ---
 app.post('/api/arena/generate-solution', async (req, res) => {
     try {
-        const { title, description, constraints, optimalComplexity, lang, starterCode } = req.body || {};
+        const { title, description, constraints, hints, optimalComplexity, testCases, lang, starterCode } = req.body || {};
         if (!title || !lang || !starterCode) {
             return res.status(400).json({ success: false, error: 'Missing required fields (title, lang, starterCode)' });
         }
         const plainDesc = String(description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1800);
+        const hintText = Array.isArray(hints) && hints.length > 0
+            ? `\nHints:\n${hints.map((h, i) => `- ${String(h).replace(/<[^>]+>/g, ' ').trim()}`).join('\n')}\n`
+            : '';
+        const tcText = Array.isArray(testCases) && testCases.length > 0
+            ? testCases.map((tc, idx) => `Example ${idx + 1}: Input: ${tc.i || tc.input || ''} | Expected Output: ${tc.o || tc.output || ''}`).join('\n')
+            : '';
         const prompt = `You are a senior competitive programmer. Write a 100% genuine, optimal, bug-free ${lang} solution for the algorithmic problem below.
 
 Problem Title: ${title}
 Target Complexity: Time ${optimalComplexity?.time || 'Optimal'}, Space ${optimalComplexity?.space || 'Optimal'}
 Constraints: ${Array.isArray(constraints) ? constraints.join('; ') : (constraints || '')}
 Description: ${plainDesc}
-
+${hintText}${tcText ? `\nSample Test Cases (VERIFY your logic produces these exact outputs!):\n${tcText}\n` : ''}
 CRITICAL RULES:
 1. Keep the EXACT function name, parameter types, and return type shown in this starter template:
 \`\`\`${lang}
 ${starterCode}
 \`\`\`
 2. Use a real, optimal algorithm (NO hardcoded test-case checks, NO fake if-statements).
-3. Do NOT include main() or driver/test-printing code.
-4. Return ONLY raw ${lang} code with NO markdown fences (\`\`\`) and NO extra explanation.`;
+3. Carefully trace EVERY sample test case above (Example 1, Example 2, etc.) and verify boundary/impossible cases (e.g. if the problem requires moving every step and you cannot wait at the start cell without an adjacent valid move, check that explicitly; also check parity/wait-time, off-by-one, modulo, and empty inputs). If your logic fails any sample test case, fix it before outputting.
+4. Do NOT include main() or driver/test-printing code.
+5. Return ONLY a valid JSON object with two keys:
+   - "trace": briefly trace Example 1 and Example 2 step-by-step to prove your code returns the exact expected outputs.
+   - "code": the complete, raw ${lang} code (no markdown fences).`;
 
-        let code = await generateAIContent(prompt);
-        code = String(code || '').replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
+        const rawJson = await generateAIContent(prompt, true);
+        let code = '';
+        try {
+            const cleaned = String(rawJson || '').replace(/^```json\s*\r?\n?/i, '').replace(/\r?\n?```\s*$/, '').trim();
+            const parsed = JSON.parse(cleaned);
+            code = String(parsed.code || '').replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
+        } catch (_) {
+            code = String(rawJson || '').replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
+        }
         if (!code || code.length < 15) {
             throw new Error('Generated solution was empty');
         }
