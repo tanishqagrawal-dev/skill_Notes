@@ -69,8 +69,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Supabase Client -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Cloudflare DB Client -->
 
     <!-- PDF.js Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
@@ -607,13 +606,12 @@
     </div>
 
     <script type="module">
-        import { supabase } from '/js/supabase-config.js?v=6.0';
+        import { dbClient as sb } from '/js/db-client.js?v=1.0';
         import { globalNotes } from '/data/globalNotes.js?v=6.0';
+        const CF_API_BASE = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
 
         // Configure PDF.js worker
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js';
-
-        const sb = supabase;
 
         // Mobile performance optimization variables
         const isMobile = (window.innerWidth < 768) || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -693,42 +691,18 @@
                         file_url: staticNote.url || staticNote.fileUrl || staticNote.driveLink
                     };
                 } else {
-                    // 2. Fetch directly from primary Supabase first for instant load
+                    // 2. Fetch safe note metadata from Cloudflare Worker (never exposes R2/Supabase URLs)
                     try {
-                        const { data, error } = await sb.from('approved_notes').select('*').eq('id', noteId).single();
-                        if (!error && data) {
-                            noteData = data;
-                            noteData.views = (noteData.views || 0) + 1; // optimistically update local UI
-                            window._currentNoteClient = sb;
+                        const metaRes = await fetch(`${CF_API_BASE}/api/notes/${encodeURIComponent(noteId)}`);
+                        if (metaRes.ok) {
+                            const metaJson = await metaRes.json();
+                            if (metaJson && metaJson.note) {
+                                noteData = metaJson.note;
+                                noteData.subject = noteData.subject_name || noteData.subject;
+                            }
                         }
                     } catch (e) {
-                        console.warn("Primary DB lookup failed:", e);
-                    }
-
-                    // 3. Fallback to federated databases if not found in primary
-                    if (!noteData) {
-                        try {
-                            const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-                                ? ''
-                                : 'https://skil-matrix-server.onrender.com';
-                            const configRes = await fetch(`${API_BASE}/api/storage-config`);
-                            const configData = await configRes.json();
-
-                            const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-
-                            for (const db of configData.databases) {
-                                const client = createClient(db.url, db.anonKey);
-                                const { data, error } = await client.from('approved_notes').select('*').eq('id', noteId).single();
-                                if (!error && data) {
-                                    noteData = data;
-                                    noteData.views = (noteData.views || 0) + 1;
-                                    window._currentNoteClient = client;
-                                    break;
-                                }
-                            }
-                        } catch (e) {
-                            console.error("Federated DB search failed:", e);
-                        }
+                        console.warn("Cloudflare note lookup failed:", e);
                     }
                 }
 
@@ -744,11 +718,12 @@
                 document.getElementById('ui-meta').innerText = `Uploaded by ${noteData.uploader_name || 'Verified'}`;
 
                 const btnDownload = document.getElementById('btn-download');
-                if (noteData.allow_download !== false) {
+                const securePdfUrl = staticNote ? noteData.file_url : `${CF_API_BASE}/api/notes/${encodeURIComponent(noteId)}/pdf`;
+                if (noteData.allow_download !== false && noteData.allow_download !== 0) {
                     btnDownload.style.display = 'inline-flex';
                     btnDownload.onclick = function (e) {
                         e.preventDefault();
-                        window.forceDownload(noteData.file_url, `${noteData.title}.pdf`);
+                        window.forceDownload(securePdfUrl, `${noteData.title}.pdf`);
                     };
                 } else {
                     btnDownload.style.display = 'none';
@@ -787,8 +762,8 @@
                     });
                 }
 
-                // Load viewer content
-                let finalUrl = noteData.file_url;
+                // Load viewer content via private server-side stream (zero raw storage URLs in DevTools)
+                let finalUrl = securePdfUrl;
                 window._currentNoteFileUrl = finalUrl;
                 if (finalUrl.includes('drive.google.com') || finalUrl.includes('docs.google.com') || finalUrl.includes('drive.usercontent.google.com')) {
                     showDriveLink(finalUrl);
@@ -802,11 +777,6 @@
                 } else {
                     renderPDF(finalUrl);
                 }
-
-                // Track View (Increment every time as requested)
-                try {
-                    await (window._currentNoteClient || sb).rpc('increment_note_view', { p_note_id: noteId });
-                } catch (e) { console.error('View tracking failed', e); }
 
             } catch (err) {
                 console.error(err);

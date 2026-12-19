@@ -265,8 +265,25 @@ function updateLeaderboardUI(type, timeframe) {
     else if (type === 'coders') orderField = 'coding_xp';
     else if (type === 'college') orderField = 'uploads'; // We will aggregate and sort by uploads
 
-    import('./supabase-config.js?v=1.0').then(async ({ supabase }) => {
+    import('./db-client.js?v=1.0').then(async ({ dbClient: supabase }) => {
         const fetchAndRender = async () => {
+            if (type === 'coders') {
+                try {
+                    const arenaRes = await fetch('https://arena-api.skilmatrix.site/api/arena/leaderboard');
+                    if (arenaRes.ok) {
+                        const arenaJson = await arenaRes.json();
+                        const top = (arenaJson.leaderboard || []).slice(0, 50).map(u => ({
+                            id: u.user_id,
+                            name: u.name || 'Scholar',
+                            avatar: u.avatar || null,
+                            collegename: u.college || 'Student',
+                            coding_xp: u.xp || 0,
+                            coding_streak: u.streak || 0
+                        }));
+                        return renderList(top);
+                    }
+                } catch (e) { console.warn('Arena leaderboard fetch failed:', e); }
+            }
             if (type === 'college') {
                 const { data, error } = await supabase.from('users').select('collegename, uploads, xp');
                 if (!error && data) {

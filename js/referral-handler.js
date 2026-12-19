@@ -25,20 +25,22 @@
 (function () {
     'use strict';
 
-    const SUPABASE_URL      = 'https://begbdglouistmaughmot.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJlZ2JkZ2xvdWlzdG1hdWdobW90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyODMxMDEsImV4cCI6MjA5NDg1OTEwMX0.sKOHb6jifGH4P8ZFrc5tkPPkButNtfx1mJj9o-zC-rs';
     const REFERRAL_XP       = 50;
     const WELCOME_XP        = 20;
     const PENDING_REF_KEY   = 'skilmatrix_pending_ref';
 
     // ─────────────────────────────────────────────
-    //  Supabase client (lazy, singleton)
+    //  Cloudflare DB client (lazy, singleton)
     // ─────────────────────────────────────────────
     function getSB() {
         if (window._refSB) return Promise.resolve(window._refSB);
-        return import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
-            .then(({ createClient }) => {
-                window._refSB = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        if (window.skilDb) {
+            window._refSB = window.skilDb;
+            return Promise.resolve(window._refSB);
+        }
+        return import('./db-client.js?v=1.0')
+            .then(({ dbClient }) => {
+                window._refSB = dbClient;
                 return window._refSB;
             });
     }

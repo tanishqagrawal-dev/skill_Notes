@@ -1087,28 +1087,7 @@ async function initNotesSync() {
     isNotesSyncInit = true;
     console.log("📡 Initializing Notes Hub Synchronization (Federated Supabase)...");
 
-    const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-        ? ''
-        : 'https://skil-matrix-server.onrender.com';
-    let federatedClients = [supabase]; // default
-    try {
-        const configResponse = await fetch(`${apiBase}/api/storage-config`);
-        if (configResponse.ok) {
-            const configs = await configResponse.json();
-            if (configs.databases && configs.databases.length > 0) {
-                const healthyDbs = configs.databases.filter(dbConfig =>
-                    dbConfig && dbConfig.url && dbConfig.anonKey && dbConfig.healthy !== false
-                );
-                if (healthyDbs.length > 0) {
-                    federatedClients = healthyDbs.map(dbConfig =>
-                        window.supabase.createClient(dbConfig.url, dbConfig.anonKey)
-                    );
-                }
-            }
-        }
-    } catch(e) {
-        console.error("Failed to fetch storage configs for dashboard:", e);
-    }
+    let federatedClients = [supabase]; // Cloudflare D1 via dbClient
 
     const fetchApprovedNotes = async () => {
         try {
@@ -11355,21 +11334,7 @@ window.renderMyUploads = function () {
         try {
             const userEmail = currentUser.email;
 
-            const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-                ? ''
-                : 'https://skil-matrix-server.onrender.com';
             let clients = [supabase];
-            try {
-                const configResponse = await fetch(`${apiBase}/api/storage-config`);
-                if (configResponse.ok) {
-                    const configs = await configResponse.json();
-                    if (configs.databases && configs.databases.length > 0) {
-                        clients = configs.databases.map(dbConfig => 
-                            window.supabase.createClient(dbConfig.url, dbConfig.key)
-                        );
-                    }
-                }
-            } catch(e) { console.error("Failed to fetch storage configs:", e); }
 
             const promises = [];
             clients.forEach(client => {

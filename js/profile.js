@@ -1763,20 +1763,8 @@ class ProfileManager {
         try {
             const email = this.userData.email;
             if (email) {
-                const { supabase } = await import('./supabase-config.js?v=1.0');
-                const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-                    ? ''
-                    : 'https://skil-matrix-server.onrender.com';
+                const { dbClient: supabase } = await import('./db-client.js?v=1.0');
                 let clients = [supabase];
-                try {
-                    const cfgRes = await fetch(`${apiBase}/api/storage-config`);
-                    if (cfgRes.ok) {
-                        const configs = await cfgRes.json();
-                        if (configs.databases && configs.databases.length > 0 && window.supabase && typeof window.supabase.createClient === 'function') {
-                            clients = configs.databases.map(d => window.supabase.createClient(d.url, d.key));
-                        }
-                    }
-                } catch (_) {}
 
                 const queries = [];
                 clients.forEach(c => {

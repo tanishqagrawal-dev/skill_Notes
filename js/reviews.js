@@ -1,11 +1,8 @@
 /**
  * SKiL MATRiX - Real Student Reviews & Ratings Engine
  * Deep Obsidian & Indigo Theme • Unique Cards (Strict Deduplication) • Seamless Auth & Verified Reviews
- * Dual Real-Time Sync with Supabase and Firebase Firestore.
+ * Dual Real-Time Sync with Cloudflare D1 and Firebase Firestore.
  */
-
-const SUPABASE_URL = 'https://begbdglouistmaughmot.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJlZ2JkZ2xvdWlzdG1hdWdobW90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyODMxMDEsImV4cCI6MjA5NDg1OTEwMX0.sKOHb6jifGH4P8ZFrc5tkPPkButNtfx1mJj9o-zC-rs';
 
 class SKiLReviewsEngine {
     constructor() {
@@ -648,97 +645,54 @@ class SKiLReviewsEngine {
 
     async fetchSupabaseReviewsREST() {
         try {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/student_reviews?select=*&order=created_at.desc&limit=50`, {
-                headers: {
-                    'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-                }
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data)) {
-                    return data;
-                }
-            }
+            const db = await this.getSupabaseClient();
+            if (!db) return null;
+            const { data, error } = await db
+                .from('student_reviews')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(50);
+            if (!error && Array.isArray(data)) return data;
         } catch (e) {
-            console.warn('Supabase REST fetch note:', e);
+            console.warn('Cloudflare reviews fetch note:', e);
         }
         return null;
     }
 
     async updateSupabaseLikesREST(reviewId, supabaseId, reviewText, newCount) {
-        const headers = {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
-        };
-        const payload = JSON.stringify({ likes: newCount });
-
-        // 1. If we have a valid Supabase UUID / numeric ID
+        const db = await this.getSupabaseClient();
+        if (!db) return;
         const targetId = supabaseId || (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(reviewId)) || /^\d+$/.test(String(reviewId)) ? String(reviewId) : null);
         if (targetId) {
-            try {
-                await fetch(`${SUPABASE_URL}/rest/v1/student_reviews?id=eq.${targetId}`, {
-                    method: 'PATCH',
-                    headers,
-                    body: payload
-                });
-            } catch (e) {}
+            try { await db.from('student_reviews').update({ likes: newCount }).eq('id', targetId); } catch (e) {}
         }
-
-        // 2. Also update by exact review text as a fail-safe
         if (reviewText && reviewText.trim()) {
-            try {
-                await fetch(`${SUPABASE_URL}/rest/v1/student_reviews?review=eq.${encodeURIComponent(reviewText.trim())}`, {
-                    method: 'PATCH',
-                    headers,
-                    body: payload
-                });
-            } catch (e) {}
+            try { await db.from('student_reviews').update({ likes: newCount }).eq('review', reviewText.trim()); } catch (e) {}
         }
     }
 
     async deleteSupabaseReviewREST(reviewId, supabaseId, reviewText) {
-        const headers = {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        };
-
+        const db = await this.getSupabaseClient();
+        if (!db) return;
         const targetId = supabaseId || (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(reviewId)) || /^\d+$/.test(String(reviewId)) ? String(reviewId) : null);
         if (targetId) {
-            try {
-                await fetch(`${SUPABASE_URL}/rest/v1/student_reviews?id=eq.${targetId}`, {
-                    method: 'DELETE',
-                    headers
-                });
-            } catch (e) {}
+            try { await db.from('student_reviews').delete().eq('id', targetId); } catch (e) {}
         }
-
         if (reviewText && reviewText.trim()) {
-            try {
-                await fetch(`${SUPABASE_URL}/rest/v1/student_reviews?review=eq.${encodeURIComponent(reviewText.trim())}`, {
-                    method: 'DELETE',
-                    headers
-                });
-            } catch (e) {}
+            try { await db.from('student_reviews').delete().eq('review', reviewText.trim()); } catch (e) {}
         }
     }
 
     async getSupabaseClient() {
+        if (window.skilDb && typeof window.skilDb.from === 'function') return window.skilDb;
         if (window.supabase && typeof window.supabase.from === 'function') return window.supabase;
-        
-        if (window.supabase && typeof window.supabase.createClient === 'function') {
-            window.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            return window.supabase;
-        }
-
         try {
-            const m = await import('./supabase-config.js').catch(() => null) 
-                   || await import('../js/supabase-config.js').catch(() => null);
-            if (m && m.supabase) {
-                window.supabase = m.supabase;
-                return m.supabase;
+            const m = await import('./db-client.js?v=1.0').catch(() => null)
+                   || await import('../js/db-client.js?v=1.0').catch(() => null);
+            if (m && m.dbClient) {
+                window.skilDb = m.dbClient;
+                window.supabase = m.dbClient;
+                return m.dbClient;
             }
         } catch (e) {}
         return null;
@@ -1227,17 +1181,13 @@ class SKiLReviewsEngine {
     }
 
     async syncReviewToDatabases(reviewData) {
-        // 1. Supabase Insert via Direct REST API (with 4s timeout protection)
+        // 1. Cloudflare D1 Insert via dbClient
         try {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/student_reviews`, {
-                method: 'POST',
-                headers: {
-                    'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                    'Content-Type': 'application/json',
-                    'Prefer': 'return=representation'
-                },
-                body: JSON.stringify({
+            const db = await this.getSupabaseClient();
+            if (db) {
+                const newId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+                const { data: sbData, error } = await db.from('student_reviews').insert([{
+                    id: newId,
                     name: reviewData.name,
                     photo: reviewData.photo,
                     email: reviewData.email,
@@ -1245,18 +1195,13 @@ class SKiLReviewsEngine {
                     rating: reviewData.rating,
                     review: reviewData.review,
                     likes: reviewData.likes || 0,
-                    verified: reviewData.verified,
-                    created_at: reviewData.createdAt
-                })
-            });
-
-            if (res.ok) {
-                const sbData = await res.json();
-                if (Array.isArray(sbData) && sbData[0]?.id) {
-                    const cloudId = String(sbData[0].id);
-                    reviewData.supabaseId = cloudId;
-                    reviewData.id = cloudId;
-                    this.myReviewKeys.add(cloudId);
+                    verified: reviewData.verified ? 1 : 0,
+                    created_at: reviewData.createdAt || new Date().toISOString()
+                }]);
+                if (!error) {
+                    reviewData.supabaseId = newId;
+                    reviewData.id = newId;
+                    this.myReviewKeys.add(newId);
                     localStorage.setItem('skm_my_review_keys', JSON.stringify(Array.from(this.myReviewKeys)));
                     localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
                     this.renderReviews();

@@ -1219,7 +1219,7 @@
 
     <!-- Trending Notes Showcase Script -->
     <script type="module">
-        import { supabase } from './js/supabase-config.js?v=6.0';
+        import { dbClient as supabase } from './js/db-client.js?v=1.0';
 
         function getFileExtension(url) {
             if (!url) return 'pdf';
@@ -1362,7 +1362,7 @@
     </script>
 
     <script type="module" src="js/firebase-config.js?v=6.0"></script>
-    <script type="module" src="js/supabase-config.js?v=6.0"></script>
+    <script type="module" src="js/db-client.js?v=1.0"></script>
     <script type="module">
         import { initRealtimeStats } from './js/stats.js?v=6.0';
         initRealtimeStats();
@@ -1371,7 +1371,7 @@
     <script src="js/lockOverlay.js?v=6.0" defer></script>
     <script src="js/founders.js?v=6.0" defer></script>
     <script src="js/footer.js?v=6.0" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Cloudflare DB Client Loaded via Module -->
     <script src="js/reviews.js?v=6.0" defer></script>
     <script src="js/main.js?v=6.0" defer></script>
     <script>

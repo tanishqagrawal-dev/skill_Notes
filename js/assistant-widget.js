@@ -1158,22 +1158,14 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             isFetchingSupabase = true;
 
             try {
-                let sb = window.supabase;
+                let sb = window.skilDb || window.supabase;
                 if (!sb) {
                     try {
-                        const module = await import('./supabase-config.js?v=2.0');
-                        sb = module.supabase;
+                        const module = await import('./db-client.js?v=1.0');
+                        sb = module.dbClient;
+                        window.skilDb = sb;
                         window.supabase = sb;
                     } catch (e) {}
-                }
-
-                if (!sb) {
-                    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-                    sb = createClient(
-                        'https://begbdglouistmaughmot.supabase.co',
-                        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJlZ2JkZ2xvdWlzdG1hdWdobW90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyODMxMDEsImV4cCI6MjA5NDg1OTEwMX0.sKOHb6jifGH4P8ZFrc5tkPPkButNtfx1mJj9o-zC-rs'
-                    );
-                    window.supabase = sb;
                 }
 
                 if (sb) {

@@ -1,0 +1,898 @@
+/**
+ * SKiL MATRiX Main Platform — Cloudflare Worker (D1 + KV + R2 + Firebase JWT Auth)
+ * Phase 2: Replaces Supabase REST/RPC/Storage with zero URL/key leaks.
+ */
+
+const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let cachedJwks = null;
+let cachedJwksAt = 0;
+
+const ALLOWED_ORIGINS = [
+  'https://skilmatrix.site',
+  'https://www.skilmatrix.site',
+  'https://skil-matrix-server.onrender.com',
+  'http://localhost:3000',
+  'http://localhost:3005',
+  'http://localhost:5000',
+  'http://localhost:5500',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:3005',
+  'http://127.0.0.1:5500'
+];
+
+const SUPER_ADMIN_EMAILS = new Set([
+  'tanishqagrawal1103@gmail.com',
+  'skilmatrix3@gmail.com',
+  'atanishq100@gmail.com'
+]);
+
+const PUBLIC_READ_TABLES = new Set([
+  'colleges',
+  'academic_streams',
+  'academic_branches',
+  'college_subjects',
+  'exam_timetable',
+  'global_stream_templates',
+  'global_branch_templates',
+  'pricing_config',
+  'student_reviews',
+  'dashboard_stats',
+  'approved_notes',
+  'notes'
+]);
+
+const ADMIN_WRITE_TABLES = new Set([
+  'colleges',
+  'academic_streams',
+  'academic_branches',
+  'college_subjects',
+  'exam_timetable',
+  'global_stream_templates',
+  'global_branch_templates',
+  'pricing_config',
+  'co_admins',
+  'dashboard_stats'
+]);
+
+// Safe column whitelists (prevents SQL injection on dynamic queries)
+const TABLE_COLUMNS = {
+  users: new Set([
+    'uid', 'email', 'full_name', 'avatar_key', 'avatar_url', 'college_id', 'college_name',
+    'stream_id', 'stream_name', 'branch_id', 'branch_name', 'semester', 'xp', 'streak',
+    'uploads', 'focusminutes', 'referral_count', 'referral_points', 'coding_xp', 'coding_streak',
+    'referral_code', 'role', 'plan_id', 'plan_status', 'plan_expiry', 'ai_coach_count',
+    'ai_coach_last_reset', 'model_papers_count', 'model_papers_last_reset', 'created_at', 'updated_at'
+  ]),
+  notes: new Set([
+    'id', 'status', 'title', 'type', 'description', 'subject_id', 'subject_name', 'college_id',
+    'stream_id', 'stream_key', 'branch_id', 'semester', 'unit', 'uploader_uid',
+    'uploader_name', 'uploader_email', 'r2_key', 'legacy_file_url', 'file_size',
+    'allow_download', 'views', 'downloads', 'likes', 'created_at', 'updated_at'
+  ]),
+  payment_logs: new Set([
+    'id', 'firebase_uid', 'user_name', 'user_email', 'razorpay_order_id',
+    'razorpay_payment_id', 'plan_id', 'amount_paid', 'status', 'created_at'
+  ]),
+  pricing_config: new Set(['id', 'plans', 'coupons']),
+  co_admins: new Set([
+    'id', 'email', 'college_id', 'college_name', 'branch_id', 'branch_name',
+    'academic_branch_id', 'academic_stream_id', 'assigned_by', 'created_at'
+  ]),
+  referral_visits: new Set(['id', 'referral_code', 'referrer_uid', 'visitor_id', 'visitor_email', 'converted', 'created_at']),
+  colleges: new Set(['id', 'name', 'logo', 'status', 'is_active', 'sort_order', 'version', 'created_at', 'updated_at']),
+  academic_streams: new Set(['id', 'college_id', 'stream_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
+  academic_branches: new Set(['id', 'stream_id', 'college_id', 'branch_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
+  college_subjects: new Set([
+    'id', 'college_id', 'stream_key', 'branch_id', 'semester', 'subject_name',
+    'subject_code', 'description', 'syllabus', 'created_by', 'icon',
+    'academic_stream_id', 'academic_branch_id', 'credits', 'created_at'
+  ]),
+  exam_timetable: new Set(['id', 'college', 'branch', 'semester', 'subject', 'exam_date', 'created_at']),
+  global_stream_templates: new Set(['id', 'stream_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
+  global_branch_templates: new Set(['id', 'stream_template_id', 'branch_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
+  student_reviews: new Set(['id', 'name', 'photo', 'email', 'branch', 'rating', 'review', 'likes', 'verified', 'created_at']),
+  dashboard_stats: new Set(['id', 'students', 'views', 'downloads', 'resources', 'updated_at'])
+};
+
+function corsHeaders(requestOrigin = '', extra = {}) {
+  const allowed =
+    ALLOWED_ORIGINS.includes(requestOrigin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin)
+      ? requestOrigin
+      : 'https://skilmatrix.site';
+  return {
+    'Access-Control-Allow-Origin': allowed,
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Internal-Secret',
+    'Vary': 'Origin',
+    ...extra
+  };
+}
+
+function jsonResponse(data, status = 200, requestOrigin = '') {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: corsHeaders(requestOrigin, { 'Content-Type': 'application/json' })
+  });
+}
+
+function base64UrlToUint8Array(str) {
+  const pad = '='.repeat((4 - (str.length % 4)) % 4);
+  const b64 = (str + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function getFirebaseJwks() {
+  if (cachedJwks && Date.now() - cachedJwksAt < 3600 * 1000) return cachedJwks;
+  const res = await fetch(FIREBASE_JWKS_URL);
+  if (!res.ok) throw new Error('Failed to fetch Firebase JWKS');
+  const data = await res.json();
+  cachedJwks = data.keys || [];
+  cachedJwksAt = Date.now();
+  return cachedJwks;
+}
+
+async function verifyFirebaseToken(authHeader, projectId) {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    throw new Error('Missing Authorization Bearer token');
+  }
+  const token = authHeader.slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 3) throw new Error('Invalid JWT format');
+
+  const header = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[0])));
+  const payload = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[1])));
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!payload.exp || payload.exp < nowSec) throw new Error('Token expired');
+  if (projectId && payload.aud !== projectId) throw new Error('Invalid token audience');
+  if (!payload.sub || payload.firebase?.sign_in_provider === 'anonymous') {
+    throw new Error('Guest users not allowed');
+  }
+
+  const keys = await getFirebaseJwks();
+  const jwk = keys.find((k) => k.kid === header.kid);
+  if (!jwk) throw new Error('Signing key not found');
+
+  const cryptoKey = await crypto.subtle.importKey(
+    'jwk',
+    jwk,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['verify']
+  );
+  const sigBytes = base64UrlToUint8Array(parts[2]);
+  const dataBytes = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+  const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, sigBytes, dataBytes);
+  if (!valid) throw new Error('Invalid JWT signature');
+
+  return {
+    uid: payload.sub,
+    email: (payload.email || '').toLowerCase(),
+    name: payload.name || (payload.email ? payload.email.split('@')[0] : 'Scholar'),
+    avatar: payload.picture || ''
+  };
+}
+
+function isInternalCall(request, env) {
+  const secret = (request.headers.get('X-Internal-Secret') || '').trim();
+  const expected = (env.CF_INTERNAL_SECRET || '').trim();
+  return Boolean(expected && secret && secret === expected);
+}
+
+async function isAdminUser(env, user) {
+  if (!user) return false;
+  if (SUPER_ADMIN_EMAILS.has(user.email)) return true;
+  const co = await env.DB.prepare('SELECT id FROM co_admins WHERE LOWER(email) = ? LIMIT 1')
+    .bind(user.email)
+    .first();
+  if (co) return true;
+  const dbUser = await env.DB.prepare('SELECT role FROM users WHERE uid = ? LIMIT 1')
+    .bind(user.uid)
+    .first();
+  return dbUser?.role === 'admin' || dbUser?.role === 'co_admin';
+}
+
+function resolveTableAlias(rawTable) {
+  if (rawTable === 'profiles' || rawTable === 'user_plans') return { table: 'users', forcedFilters: [] };
+  if (rawTable === 'approved_notes') return { table: 'notes', forcedFilters: [{ col: 'status', op: 'eq', val: 'approved' }] };
+  if (rawTable === 'pending_notes') return { table: 'notes', forcedFilters: [{ col: 'status', op: 'eq', val: 'pending' }] };
+  return { table: rawTable, forcedFilters: [] };
+}
+
+function mapColumnAlias(table, col) {
+  if (table === 'users') {
+    if (col === 'id' || col === 'firebase_uid') return 'uid';
+    if (col === 'name' || col === 'display_name') return 'full_name';
+    if (col === 'collegename') return 'college_name';
+    if (col === 'college') return 'college_id';
+    if (col === 'branch') return 'branch_id';
+    if (col === 'avatar' || col === 'photo_url') return 'avatar_url';
+  }
+  if (table === 'notes') {
+    if (col === 'college') return 'college_id';
+    if (col === 'branch') return 'branch_id';
+    if (col === 'subject' || col === 'subjectName') return 'subject_name';
+    if (col === 'subjectId') return 'subject_id';
+    if (col === 'user_id') return 'uploader_uid';
+    if (col === 'file_url' || col === 'url' || col === 'pdf_url') return 'legacy_file_url';
+    if (col === 'storage_key') return 'r2_key';
+  }
+  return col;
+}
+
+function mapRowAliasesForWrite(table, row) {
+  if (!row || typeof row !== 'object') return row;
+  const out = {};
+  for (const [k, v] of Object.entries(row)) {
+    const mapped = mapColumnAlias(table, k);
+    if (out[mapped] === undefined) out[mapped] = v;
+  }
+  return out;
+}
+
+function safeJsonParse(val, fallback = {}) {
+  if (val && typeof val === 'object') return val;
+  if (typeof val !== 'string' || !val.trim()) return fallback;
+  try {
+    return JSON.parse(val);
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeRowForClient(table, row, internal = false) {
+  if (!row || typeof row !== 'object') return row;
+  if (table === 'notes') {
+    const out = internal ? { ...row } : sanitizeNoteRow(row);
+    out.allow_download = out.allow_download !== 0 && out.allow_download !== false;
+    return out;
+  }
+  if (table === 'users') {
+    return enrichUserRow(row);
+  }
+  if (table === 'pricing_config') {
+    return {
+      ...row,
+      plans: safeJsonParse(row.plans, {}),
+      coupons: safeJsonParse(row.coupons, {})
+    };
+  }
+  if (
+    table === 'academic_streams' ||
+    table === 'academic_branches' ||
+    table === 'global_stream_templates' ||
+    table === 'global_branch_templates'
+  ) {
+    return { ...row, is_active: row.is_active !== 0 && row.is_active !== false };
+  }
+  if (table === 'student_reviews') {
+    return { ...row, verified: row.verified !== 0 && row.verified !== false };
+  }
+  if (table === 'referral_visits') {
+    return { ...row, converted: row.converted !== 0 && row.converted !== false };
+  }
+  return row;
+}
+
+function enrichUserRow(row) {
+  if (!row || typeof row !== 'object') return row;
+  return {
+    ...row,
+    id: row.uid,
+    firebase_uid: row.uid,
+    name: row.full_name || 'Scholar',
+    collegename: row.college_name || row.college_id || 'Student',
+    avatar: row.avatar_url || null
+  };
+}
+
+function sanitizeNoteRow(row) {
+  if (!row || typeof row !== 'object') return row;
+  const copy = { ...row };
+  delete copy.r2_key;
+  delete copy.legacy_file_url;
+  const proxyPdfUrl = copy.id ? `https://api.skilmatrix.site/api/notes/${encodeURIComponent(copy.id)}/pdf` : '';
+  return {
+    ...copy,
+    subject: copy.subject_name || '',
+    subjectName: copy.subject_name || '',
+    subjectId: copy.subject_id || '',
+    college: copy.college_id || '',
+    branch: copy.branch_id || '',
+    user_id: copy.uploader_uid || '',
+    file_url: proxyPdfUrl,
+    url: proxyPdfUrl
+  };
+}
+
+function parseOrExpr(table, allowedCols, orExpr) {
+  if (!orExpr || typeof orExpr !== 'string') return { sql: '', params: [] };
+  const parts = orExpr.split(',').map((s) => s.trim()).filter(Boolean);
+  const subClauses = [];
+  const params = [];
+  for (const part of parts) {
+    const m = part.match(/^([a-zA-Z0-9_]+)\.(eq|neq|ilike|like|gt|gte|lt|lte)\.(.*)$/);
+    if (!m) continue;
+    const col = mapColumnAlias(table, m[1]);
+    if (!allowedCols.has(col)) continue;
+    const op = m[2];
+    let val = m[3].trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (op === 'eq') subClauses.push(`${col} = ?`), params.push(val);
+    else if (op === 'neq') subClauses.push(`${col} != ?`), params.push(val);
+    else if (op === 'ilike' || op === 'like') subClauses.push(`LOWER(${col}) LIKE LOWER(?)`), params.push(val);
+    else if (op === 'gt') subClauses.push(`${col} > ?`), params.push(val);
+    else if (op === 'gte') subClauses.push(`${col} >= ?`), params.push(val);
+    else if (op === 'lt') subClauses.push(`${col} < ?`), params.push(val);
+    else if (op === 'lte') subClauses.push(`${col} <= ?`), params.push(val);
+  }
+  return {
+    sql: subClauses.length ? `(${subClauses.join(' OR ')})` : '',
+    params
+  };
+}
+
+function buildWhere(table, allowedCols, filters = [], orExpr = null) {
+  const clauses = [];
+  const params = [];
+  for (const f of filters) {
+    const col = mapColumnAlias(table, f.col);
+    if (!allowedCols.has(col)) continue;
+    const op = (f.op || 'eq').toLowerCase();
+    if (op === 'eq') {
+      if (f.val === null) clauses.push(`${col} IS NULL`);
+      else {
+        clauses.push(`${col} = ?`);
+        params.push(f.val);
+      }
+    } else if (op === 'is_null') {
+      clauses.push(`${col} IS NULL`);
+    } else if (op === 'not_null') {
+      clauses.push(`${col} IS NOT NULL`);
+    } else if (op === 'neq') {
+      clauses.push(`${col} != ?`);
+      params.push(f.val);
+    } else if (op === 'in' && Array.isArray(f.val) && f.val.length) {
+      clauses.push(`${col} IN (${f.val.map(() => '?').join(', ')})`);
+      params.push(...f.val);
+    } else if (op === 'ilike' || op === 'like') {
+      clauses.push(`LOWER(${col}) LIKE LOWER(?)`);
+      params.push(f.val);
+    } else if (op === 'gt') {
+      clauses.push(`${col} > ?`);
+      params.push(f.val);
+    } else if (op === 'gte') {
+      clauses.push(`${col} >= ?`);
+      params.push(f.val);
+    } else if (op === 'lt') {
+      clauses.push(`${col} < ?`);
+      params.push(f.val);
+    } else if (op === 'lte') {
+      clauses.push(`${col} <= ?`);
+      params.push(f.val);
+    }
+  }
+  if (orExpr) {
+    const orParsed = parseOrExpr(table, allowedCols, orExpr);
+    if (orParsed.sql) {
+      clauses.push(orParsed.sql);
+      params.push(...orParsed.params);
+    }
+  }
+  return {
+    sql: clauses.length ? `WHERE ${clauses.join(' AND ')}` : '',
+    params
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    const reqOrigin = request.headers.get('Origin') || '';
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: corsHeaders(reqOrigin) });
+    }
+
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    try {
+      // 0. Health Check
+      if (request.method === 'GET' && path === '/api/health') {
+        return jsonResponse({ ok: true, service: 'skilmatrix-main-api', ts: Date.now() }, 200, reqOrigin);
+      }
+
+      // 1. Retire /api/storage-config (Zero Supabase URLs/Keys)
+      if (path === '/api/storage-config') {
+        return jsonResponse({ error: 'Retired endpoint' }, 410, reqOrigin);
+      }
+
+      // 2. Private PDF Stream (Zero R2 / Supabase URLs exposed in DevTools!)
+      const pdfMatch = path.match(/^\/api\/notes\/([^/]+)\/pdf$/);
+      if (request.method === 'GET' && pdfMatch) {
+        const noteId = decodeURIComponent(pdfMatch[1]);
+        const note = await env.DB.prepare(
+          'SELECT id, status, title, r2_key, legacy_file_url FROM notes WHERE id = ? LIMIT 1'
+        )
+          .bind(noteId)
+          .first();
+
+        if (!note) return jsonResponse({ error: 'Resource not found' }, 404, reqOrigin);
+
+        // Private R2 stream first
+        if (note.r2_key && env.NOTES_BUCKET) {
+          const obj = await env.NOTES_BUCKET.get(note.r2_key);
+          if (!obj) return jsonResponse({ error: 'PDF object not found' }, 404, reqOrigin);
+          const safeTitle = String(note.title || 'document').replace(/[^a-zA-Z0-9._ -]/g, '_');
+          return new Response(obj.body, {
+            status: 200,
+            headers: corsHeaders(reqOrigin, {
+              'Content-Type': 'application/pdf',
+              'Content-Disposition': `inline; filename="${safeTitle}.pdf"`,
+              'Cache-Control': 'private, no-store',
+              'X-Content-Type-Options': 'nosniff'
+            })
+          });
+        }
+
+        // Server-side proxy fallback for legacy_file_url (still hides raw URL from browser!)
+        if (note.legacy_file_url) {
+          const upstream = await fetch(note.legacy_file_url);
+          if (!upstream.ok) return jsonResponse({ error: 'Unable to load document' }, 502, reqOrigin);
+          const safeTitle = String(note.title || 'document').replace(/[^a-zA-Z0-9._ -]/g, '_');
+          return new Response(upstream.body, {
+            status: 200,
+            headers: corsHeaders(reqOrigin, {
+              'Content-Type': upstream.headers.get('Content-Type') || 'application/pdf',
+              'Content-Disposition': `inline; filename="${safeTitle}.pdf"`,
+              'Cache-Control': 'private, no-store',
+              'X-Content-Type-Options': 'nosniff'
+            })
+          });
+        }
+
+        return jsonResponse({ error: 'PDF source unavailable' }, 404, reqOrigin);
+      }
+
+      // 3. Safe Note Metadata (Never returns r2_key or legacy_file_url)
+      const noteMetaMatch = path.match(/^\/api\/notes\/([^/]+)$/);
+      if (request.method === 'GET' && noteMetaMatch) {
+        const noteId = decodeURIComponent(noteMetaMatch[1]);
+        const note = await env.DB.prepare(
+          `SELECT id, status, title, description, subject_id, subject_name, college_id, stream_id, stream_key,
+                  branch_id, semester, unit, uploader_name, allow_download, views, downloads, likes, created_at
+           FROM notes WHERE id = ? LIMIT 1`
+        )
+          .bind(noteId)
+          .first();
+        if (!note) return jsonResponse({ error: 'Note not found' }, 404, reqOrigin);
+        // Increment views asynchronously
+        env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(noteId).run().catch(() => {});
+        return jsonResponse({ success: true, note: { ...note, views: (note.views || 0) + 1 } }, 200, reqOrigin);
+      }
+
+      // 4. Fast KV-Cached Pricing Config
+      if (request.method === 'GET' && path === '/api/pricing-config') {
+        if (env.MAIN_CACHE) {
+          const cached = await env.MAIN_CACHE.get('pricing_config_v1', 'json');
+          if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
+        }
+        const row = await env.DB.prepare('SELECT id, plans, coupons FROM pricing_config WHERE id = 1 LIMIT 1').first();
+        const payload = {
+          plans: row?.plans ? JSON.parse(row.plans) : {},
+          coupons: row?.coupons ? JSON.parse(row.coupons) : {}
+        };
+        payload.config = { plans: payload.plans, coupons: payload.coupons };
+        if (env.MAIN_CACHE) {
+          await env.MAIN_CACHE.put('pricing_config_v1', JSON.stringify(payload), { expirationTtl: 120 });
+        }
+        return jsonResponse({ success: true, cached: false, ...payload }, 200, reqOrigin);
+      }
+
+      // 5. Fast KV-Cached User Plan (Instant Paid UI Hydration)
+      if (request.method === 'GET' && path === '/api/user-plan') {
+        const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+        const cacheKey = `user_plan:${user.uid}`;
+        if (env.MAIN_CACHE) {
+          const cached = await env.MAIN_CACHE.get(cacheKey, 'json');
+          if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
+        }
+        const row = await env.DB.prepare(
+          'SELECT uid, plan_id, plan_status, plan_expiry, ai_coach_count, model_papers_count FROM users WHERE uid = ? LIMIT 1'
+        )
+          .bind(user.uid)
+          .first();
+
+        let planId = row?.plan_id || 'free';
+        if (row?.plan_expiry && new Date(row.plan_expiry).getTime() < Date.now()) {
+          planId = 'free';
+        }
+        const payload = {
+          plan_id: planId,
+          plan_status: row?.plan_status || 'active',
+          plan_expiry: row?.plan_expiry || null,
+          ai_coach_count: row?.ai_coach_count || 0,
+          model_papers_count: row?.model_papers_count || 0
+        };
+        if (env.MAIN_CACHE) {
+          await env.MAIN_CACHE.put(cacheKey, JSON.stringify(payload), { expirationTtl: 60 });
+        }
+        return jsonResponse({ success: true, cached: false, ...payload }, 200, reqOrigin);
+      }
+
+      // 6. RPC Replacements
+      const rpcMatch = path.match(/^\/api\/db\/rpc\/([^/]+)$/);
+      if (request.method === 'POST' && rpcMatch) {
+        const rpcName = rpcMatch[1];
+        const internal = isInternalCall(request, env);
+        const body = await request.json().catch(() => ({}));
+
+        // Public note engagement RPCs (allowed for signed-in or guest readers)
+        if (rpcName === 'increment_note_view') {
+          const nid = body.p_note_id || body.note_id || body.id;
+          if (nid) {
+            await env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(nid).run();
+          }
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'vote_note') {
+          const nid = body.p_note_id || body.note_id || body.id;
+          const voteVal = Number(body.p_vote_type ?? 0);
+          if (nid && voteVal !== 0) {
+            const delta = voteVal > 0 ? 1 : -1;
+            await env.DB.prepare('UPDATE notes SET likes = MAX(0, COALESCE(likes, 0) + ?) WHERE id = ?')
+              .bind(delta, nid)
+              .run();
+          }
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        const user = internal ? null : await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+
+        if (rpcName === 'increment_user_stats') {
+          const targetUid = internal ? (body.uid || body.user_id) : user.uid;
+          const xpDelta = Number(body.xp_delta ?? body.xp ?? 0) || 0;
+          const streakVal = body.streak !== undefined ? Number(body.streak) : null;
+          await env.DB.prepare(
+            `UPDATE users
+             SET xp = COALESCE(xp, 0) + ?,
+                 streak = COALESCE(?, streak),
+                 updated_at = datetime('now')
+             WHERE uid = ?`
+          )
+            .bind(xpDelta, streakVal, targetUid)
+            .run();
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (!internal && !(await isAdminUser(env, user))) {
+          return jsonResponse({ error: 'Admin access required' }, 403, reqOrigin);
+        }
+
+        if (rpcName === 'academic_create_stream_with_audit') {
+          const id = body.p_id || body.id || crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO academic_streams (id, college_id, stream_key, name, icon, sort_order, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
+          )
+            .bind(id, body.p_college_id || body.college_id, body.p_stream_key || body.stream_key, body.p_name || body.name, body.p_icon || body.icon || '🎓', Number(body.p_sort_order ?? body.sort_order ?? 0), (body.p_is_active ?? body.is_active) === false ? 0 : 1)
+            .run();
+          return jsonResponse({ success: true, id }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_update_stream_with_audit') {
+          const activeFlag = body.p_is_active ?? body.is_active;
+          await env.DB.prepare(
+            `UPDATE academic_streams
+             SET name = COALESCE(?, name), icon = COALESCE(?, icon),
+                 sort_order = COALESCE(?, sort_order), is_active = COALESCE(?, is_active),
+                 version = version + 1, updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, activeFlag === undefined ? null : (activeFlag ? 1 : 0), body.p_id || body.id)
+            .run();
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_create_branch_with_audit') {
+          const id = body.p_id || body.id || crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO academic_branches (id, stream_id, college_id, branch_key, name, icon, sort_order, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`
+          )
+            .bind(id, body.p_stream_id || body.stream_id || null, body.p_college_id || body.college_id, body.p_branch_key || body.branch_key, body.p_name || body.name, body.p_icon || body.icon || '💻', Number(body.p_sort_order ?? body.sort_order ?? 0), (body.p_is_active ?? body.is_active) === false ? 0 : 1)
+            .run();
+          return jsonResponse({ success: true, id }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_update_branch_with_audit') {
+          const activeFlag = body.p_is_active ?? body.is_active;
+          await env.DB.prepare(
+            `UPDATE academic_branches
+             SET name = COALESCE(?, name), icon = COALESCE(?, icon),
+                 sort_order = COALESCE(?, sort_order), is_active = COALESCE(?, is_active),
+                 version = version + 1, updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, activeFlag === undefined ? null : (activeFlag ? 1 : 0), body.p_id || body.id)
+            .run();
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'copy_global_templates_to_college') {
+          const collegeId = body.p_college_id || body.college_id;
+          if (!collegeId) return jsonResponse({ error: 'college_id required' }, 400, reqOrigin);
+          const { results: gStreams } = await env.DB.prepare('SELECT * FROM global_stream_templates WHERE is_active = 1').all();
+          const { results: gBranches } = await env.DB.prepare('SELECT * FROM global_branch_templates WHERE is_active = 1').all();
+          const streamIdMap = new Map();
+          for (const gs of (gStreams || [])) {
+            const existing = await env.DB.prepare('SELECT id FROM academic_streams WHERE college_id = ? AND stream_key = ?').bind(collegeId, gs.stream_key).first();
+            const sid = existing?.id || crypto.randomUUID();
+            streamIdMap.set(gs.id, sid);
+            if (!existing) {
+              await env.DB.prepare(
+                `INSERT INTO academic_streams (id, college_id, stream_key, name, icon, sort_order, is_active, version)
+                 VALUES (?, ?, ?, ?, ?, ?, 1, 1)`
+              ).bind(sid, collegeId, gs.stream_key, gs.name, gs.icon || '🎓', gs.sort_order || 0).run();
+            }
+          }
+          for (const gb of (gBranches || [])) {
+            const targetStreamId = streamIdMap.get(gb.stream_template_id);
+            if (!targetStreamId) continue;
+            await env.DB.prepare(
+              `INSERT OR IGNORE INTO academic_branches (id, stream_id, college_id, branch_key, name, icon, sort_order, is_active, version)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1)`
+            ).bind(crypto.randomUUID(), targetStreamId, collegeId, gb.branch_key, gb.name, gb.icon || '💻', gb.sort_order || 0).run();
+          }
+          return jsonResponse({ success: true, copied: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_upsert_college_with_audit') {
+          await env.DB.prepare(
+            `INSERT INTO colleges (id, name, logo, status, version, created_at, updated_at)
+             VALUES (?, ?, ?, ?, 1, datetime('now'), datetime('now'))
+             ON CONFLICT(id) DO UPDATE SET
+               name = excluded.name,
+               logo = COALESCE(excluded.logo, colleges.logo),
+               status = COALESCE(excluded.status, colleges.status),
+               version = colleges.version + 1,
+               updated_at = datetime('now')`
+          )
+            .bind(body.p_id || body.id, body.p_name || body.name, body.p_logo ?? body.logo ?? null, body.p_status || body.status || 'active')
+            .run();
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_create_global_stream_template_with_audit') {
+          const id = body.p_id || body.id || crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO global_stream_templates (id, stream_key, name, icon, sort_order, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, 1)`
+          )
+            .bind(id, body.p_stream_key || body.stream_key, body.p_name || body.name, body.p_icon || body.icon || '🎓', Number(body.p_sort_order ?? body.sort_order ?? 0), body.p_is_active === false ? 0 : 1)
+            .run();
+          return jsonResponse({ success: true, id }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_update_global_stream_template_with_audit') {
+          await env.DB.prepare(
+            `UPDATE global_stream_templates
+             SET name = COALESCE(?, name), icon = COALESCE(?, icon),
+                 sort_order = COALESCE(?, sort_order), is_active = COALESCE(?, is_active),
+                 version = version + 1, updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, body.p_is_active === undefined ? null : (body.p_is_active ? 1 : 0), body.p_id || body.id)
+            .run();
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_create_global_branch_template_with_audit') {
+          const id = body.p_id || body.id || crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO global_branch_templates (id, stream_template_id, branch_key, name, icon, sort_order, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
+          )
+            .bind(id, body.p_stream_template_id || body.stream_template_id || null, body.p_branch_key || body.branch_key, body.p_name || body.name, body.p_icon || body.icon || '💻', Number(body.p_sort_order ?? body.sort_order ?? 0), body.p_is_active === false ? 0 : 1)
+            .run();
+          return jsonResponse({ success: true, id }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_update_global_branch_template_with_audit') {
+          await env.DB.prepare(
+            `UPDATE global_branch_templates
+             SET name = COALESCE(?, name), icon = COALESCE(?, icon),
+                 sort_order = COALESCE(?, sort_order), is_active = COALESCE(?, is_active),
+                 version = version + 1, updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, body.p_is_active === undefined ? null : (body.p_is_active ? 1 : 0), body.p_id || body.id)
+            .run();
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        return jsonResponse({ error: `Unknown RPC: ${rpcName}` }, 404, reqOrigin);
+      }
+
+      // 7. Generic Compatibility Query Route (Used by js/db-client.js & server.js)
+      if (request.method === 'POST' && path === '/api/db/query') {
+        const body = await request.json();
+        const {
+          table: rawTable,
+          action = 'select',
+          columns = '*',
+          filters = [],
+          orExpr = null,
+          order = null,
+          limit = null,
+          offset = null,
+          data = null,
+          single = false,
+          countOnly = false
+        } = body;
+
+        const { table, forcedFilters } = resolveTableAlias(rawTable);
+        const allowedCols = TABLE_COLUMNS[table];
+        if (!allowedCols) return jsonResponse({ error: 'Invalid table' }, 400, reqOrigin);
+
+        const internal = isInternalCall(request, env);
+        let user = null;
+        if (!internal && request.headers.get('Authorization')) {
+          user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+        }
+
+        // Auth checks
+        if (action === 'select') {
+          if (!internal && !PUBLIC_READ_TABLES.has(rawTable) && !PUBLIC_READ_TABLES.has(table)) {
+            if (!user) return jsonResponse({ error: 'Authentication required' }, 401, reqOrigin);
+          }
+        } else {
+          if (!internal && !user) return jsonResponse({ error: 'Authentication required' }, 401, reqOrigin);
+          if (!internal && ADMIN_WRITE_TABLES.has(table)) {
+            const admin = await isAdminUser(env, user);
+            if (!admin) return jsonResponse({ error: 'Admin permission required' }, 403, reqOrigin);
+          }
+        }
+
+        const allFilters = [...forcedFilters, ...(Array.isArray(filters) ? filters : [])];
+
+        if (action === 'select') {
+          const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
+          if (countOnly) {
+            const cStmt = env.DB.prepare(`SELECT COUNT(*) AS cnt FROM ${table} ${whereSql}`);
+            const cRow = params.length ? await cStmt.bind(...params).first() : await cStmt.first();
+            return jsonResponse({ data: [], count: cRow?.cnt || 0, error: null }, 200, reqOrigin);
+          }
+
+          let selectCols = '*';
+          if (columns && columns !== '*') {
+            const picked = String(columns)
+              .split(',')
+              .map((c) => mapColumnAlias(table, c.trim()))
+              .filter((c) => allowedCols.has(c));
+            if (table === 'notes' && picked.length && !picked.includes('id')) picked.unshift('id');
+            if (table === 'users' && picked.length && !picked.includes('uid')) picked.unshift('uid');
+            if (picked.length) selectCols = [...new Set(picked)].join(', ');
+          }
+          // Public leaderboard safety: never expose emails/plan tokens on unauthenticated users select
+          if (!internal && table === 'users' && !user) {
+            selectCols = 'uid, full_name, avatar_url, college_id, college_name, branch_id, xp, streak, uploads, focusminutes, referral_count, referral_points, coding_xp, coding_streak';
+          }
+
+          let orderSql = '';
+          if (order && order.col) {
+            const orderCol = mapColumnAlias(table, order.col);
+            if (allowedCols.has(orderCol)) {
+              orderSql = `ORDER BY ${orderCol} ${order.ascending === false ? 'DESC' : 'ASC'}`;
+            }
+          }
+          const limitSql = limit ? `LIMIT ${Math.min(1000, Math.max(1, Number(limit)))}` : '';
+          const offsetSql = offset ? `OFFSET ${Math.max(0, Number(offset))}` : '';
+          const stmt = env.DB.prepare(`SELECT ${selectCols} FROM ${table} ${whereSql} ${orderSql} ${limitSql} ${offsetSql}`);
+          const { results } = params.length ? await stmt.bind(...params).all() : await stmt.all();
+
+          const cleanResults = (results || []).map((r) => normalizeRowForClient(table, r, internal));
+          return jsonResponse({ data: single ? (cleanResults[0] || null) : cleanResults, count: cleanResults.length, error: null }, 200, reqOrigin);
+        }
+
+        if (action === 'insert' || action === 'upsert') {
+          const rows = Array.isArray(data) ? data : [data];
+          for (const rawRow of rows) {
+            if (!rawRow || typeof rawRow !== 'object') continue;
+            const row = mapRowAliasesForWrite(table, rawRow);
+            if (!internal && table === 'users' && !(await isAdminUser(env, user))) {
+              row.uid = user.uid;
+              delete row.plan_id;
+              delete row.plan_status;
+              delete row.plan_expiry;
+              delete row.role;
+            }
+            if (table === 'notes') {
+              if (rawTable === 'approved_notes') row.status = 'approved';
+              else if (rawTable === 'pending_notes') {
+                row.status = 'pending';
+                if (!internal && user) row.uploader_uid = user.uid;
+              }
+            }
+            if (table === 'payment_logs' && row.firebase_uid && (!row.user_name || !row.user_email)) {
+              const uRow = await env.DB.prepare('SELECT full_name, email FROM users WHERE uid = ? LIMIT 1')
+                .bind(row.firebase_uid)
+                .first();
+              if (uRow) {
+                row.user_name = row.user_name || uRow.full_name || null;
+                row.user_email = row.user_email || uRow.email || null;
+              }
+            }
+            const keys = Object.keys(row).filter((k) => allowedCols.has(k));
+            if (!keys.length) continue;
+            const vals = keys.map((k) => {
+              const v = row[k];
+              if (typeof v === 'boolean') return v ? 1 : 0;
+              if (v !== null && typeof v === 'object') return JSON.stringify(v);
+              return v;
+            });
+            const verb = (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) ? 'INSERT OR REPLACE' : 'INSERT';
+            await env.DB.prepare(`${verb} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`)
+              .bind(...vals)
+              .run();
+          }
+          if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1');
+          if (env.MAIN_CACHE && table === 'users' && rows[0]?.uid) await env.MAIN_CACHE.delete(`user_plan:${rows[0].uid}`);
+          return jsonResponse({ data: rows, error: null }, 200, reqOrigin);
+        }
+
+        if (action === 'update') {
+          if (!data || typeof data !== 'object') return jsonResponse({ error: 'Missing update data' }, 400, reqOrigin);
+          const mappedData = mapRowAliasesForWrite(table, data);
+          if (!internal && table === 'users' && !(await isAdminUser(env, user))) {
+            allFilters.push({ col: 'uid', op: 'eq', val: user.uid });
+            delete mappedData.plan_id;
+            delete mappedData.plan_status;
+            delete mappedData.plan_expiry;
+            delete mappedData.role;
+          }
+          const keys = Object.keys(mappedData).filter((k) => allowedCols.has(k));
+          if (!keys.length) return jsonResponse({ error: 'No valid columns to update' }, 400, reqOrigin);
+          const setVals = keys.map((k) => {
+            const v = mappedData[k];
+            if (typeof v === 'boolean') return v ? 1 : 0;
+            if (v !== null && typeof v === 'object') return JSON.stringify(v);
+            return v;
+          });
+          const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
+          if (!whereSql) return jsonResponse({ error: 'Update requires a filter' }, 400, reqOrigin);
+          await env.DB.prepare(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(', ')} ${whereSql}`)
+            .bind(...setVals, ...params)
+            .run();
+          if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1');
+          return jsonResponse({ data: [mappedData], error: null }, 200, reqOrigin);
+        }
+
+        if (action === 'delete') {
+          if (!internal && !(await isAdminUser(env, user))) {
+            if (table === 'notes') {
+              allFilters.push({ col: 'uploader_uid', op: 'eq', val: user.uid });
+            } else {
+              return jsonResponse({ error: 'Admin permission required' }, 403, reqOrigin);
+            }
+          }
+          const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
+          if (!whereSql) return jsonResponse({ error: 'Delete requires a filter' }, 400, reqOrigin);
+          await env.DB.prepare(`DELETE FROM ${table} ${whereSql}`).bind(...params).run();
+          return jsonResponse({ data: [], error: null }, 200, reqOrigin);
+        }
+      }
+
+      return jsonResponse({ error: 'Not Found' }, 404, reqOrigin);
+    } catch (err) {
+      const msg = err?.message || 'Internal Error';
+      const status = /token|auth|guest|expired|bearer/i.test(msg) ? 401 : 500;
+      return jsonResponse({ error: msg }, status, reqOrigin);
+    }
+  }
+};

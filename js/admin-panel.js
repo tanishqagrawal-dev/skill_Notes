@@ -7,8 +7,6 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
  */
 
 (function () {
-  const SUPABASE_URL = 'https://begbdglouistmaughmot.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJlZ2JkZ2xvdWlzdG1hdWdobW90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyODMxMDEsImV4cCI6MjA5NDg1OTEwMX0.sKOHb6jifGH4P8ZFrc5tkPPkButNtfx1mJj9o-zC-rs';
   const SUPER_ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
   const AP_API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? ''
@@ -439,41 +437,22 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     document.head.appendChild(s);
   }
 
-  // ── Get or lazy-init Supabase ────────────────────────────────────────────
+  // ── Get or lazy-init Cloudflare DB Client ────────────────────────────────
   function getSB() {
     if (window._apSB) return Promise.resolve(window._apSB);
-    return import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({ createClient }) => {
-      window._apSB = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    if (window.skilDb) {
+      window._apSB = window.skilDb;
+      return Promise.resolve(window._apSB);
+    }
+    return import('./db-client.js?v=1.0').then(({ dbClient }) => {
+      window._apSB = dbClient;
       return window._apSB;
     });
   }
 
   async function getAllSBs() {
     if (window._apAllSBs) return window._apAllSBs;
-
-    let clients = [await getSB()]; // default primary
-
-    try {
-      // Fetch dynamic storage configuration (federated)
-      const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-        ? ''
-        : 'https://skil-matrix-server.onrender.com';
-      const res = await fetch(`${API_BASE}/api/storage-config`);
-      if (res.ok) {
-        const configs = await res.json();
-        if (configs.databases && configs.databases.length > 0) {
-          // Only load createClient if not already loaded, but getSB does it.
-          // Wait for import since we might need it.
-          const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-          clients = configs.databases.map(dbConfig =>
-            createClient(dbConfig.url, dbConfig.key)
-          );
-        }
-      }
-    } catch (e) {
-      console.error("Failed to fetch storage configs for admin panel:", e);
-    }
-
+    const clients = [await getSB()];
     window._apAllSBs = clients;
     return clients;
   }

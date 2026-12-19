@@ -8,8 +8,9 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 const Razorpay = require('razorpay');
-const { createClient } = require('@supabase/supabase-js');
-const { getSupabaseClients, getStorageProvidersWithHealth, generateR2UploadUrl } = require('./storage-config');
+const { createCloudflareDbClient } = require('./cf-db');
+const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+const { generateR2UploadUrl } = require('./storage-config');
 const {
     isValidEmail,
     checkEmailRateLimit,
@@ -19,13 +20,9 @@ const {
     sendWeeklyReportEmail
 } = require('./email-service');
 
-// Initialize Dynamic Supabase Admin Clients
-const supabaseClients = getSupabaseClients();
-let supabase;
-if (supabaseClients.length > 0) {
-    // Keep the primary instance as 'supabase' for backward compatibility with payment routes
-    supabase = supabaseClients[0].client;
-}
+// Initialize Cloudflare D1 Worker DB Client (replaces Supabase completely)
+const supabase = createCloudflareDbClient();
+const supabaseClients = [{ id: 'cloudflare_d1', client: supabase }];
 
 // Initialize Razorpay
 let razorpay;
@@ -89,26 +86,9 @@ app.get('/ping', (req, res) => {
     res.status(200).json({ status: "alive", timestamp: new Date().toISOString() });
 });
 
-// --- STORAGE CONFIG ENDPOINT ---
-app.get('/api/storage-config', async (req, res) => {
-    try {
-        // Return sanitized config (no secret keys!) with cached non-blocking provider health
-        const dbs = await getStorageProvidersWithHealth({ clients: supabaseClients });
-        const r2Configured = process.env.R2_ACCOUNT_ID ? true : false;
-        res.json({ success: true, databases: dbs, r2Enabled: r2Configured });
-    } catch (err) {
-        console.error('Storage config error:', err.message);
-        const dbs = supabaseClients.map(c => ({
-            id: c.id,
-            url: c.url,
-            anonKey: c.anonKey,
-            healthy: false,
-            status: 'unknown',
-            lastError: err.message
-        }));
-        const r2Configured = process.env.R2_ACCOUNT_ID ? true : false;
-        res.status(503).json({ success: false, error: 'Storage health check unavailable', databases: dbs, r2Enabled: r2Configured });
-    }
+// --- RETIRED STORAGE CONFIG ENDPOINT (Zero Supabase URLs/Keys Exposed) ---
+app.get('/api/storage-config', (req, res) => {
+    res.status(410).json({ error: 'This endpoint has been retired.' });
 });
 
 // --- CLOUDFLARE R2 UPLOAD ENDPOINT ---
@@ -3155,13 +3135,23 @@ app.post('/api/academic/college-logo', academicRateLimit, requireSuperAdmin, asy
         }
 
         const storagePath = `logos/${collegeId}_${Date.now()}.${ext}`;
-        const { error: upErr } = await supabase.storage
-            .from('notes')
-            .upload(storagePath, buf, { contentType, upsert: true });
-        if (upErr) throw upErr;
-
-        const { data: pub } = supabase.storage.from('notes').getPublicUrl(storagePath);
-        return res.json({ success: true, url: pub && pub.publicUrl ? pub.publicUrl : '' });
+        const r2Client = new S3Client({
+            region: 'auto',
+            endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+            credentials: {
+                accessKeyId: process.env.R2_ACCESS_KEY_ID,
+                secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
+            }
+        });
+        await r2Client.send(new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: storagePath,
+            Body: buf,
+            ContentType: contentType
+        }));
+        const publicBase = (process.env.R2_PUBLIC_URL || '').replace(/\/+$/, '');
+        const publicUrl = publicBase ? `${publicBase}/${storagePath}` : `https://api.skilmatrix.site/api/assets/${storagePath}`;
+        return res.json({ success: true, url: publicUrl });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

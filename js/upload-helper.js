@@ -14,25 +14,13 @@ async function getStorageConfig(forceRefresh = false) {
         : 'https://skil-matrix-server.onrender.com';
 
     try {
-        const res = await fetch(`${API_BASE}/api/storage-config`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        storageConfig = await res.json();
+        const { dbClient } = await import('./db-client.js?v=1.0');
+        storageConfig = { success: true, r2Enabled: true, databases: [] };
         storageConfigLoadedAt = Date.now();
-        
-        // Initialize healthy, validly configured Supabase clients in priority order
-        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-        supabaseClients = (storageConfig.databases || [])
-            .filter(db => db && db.url && db.anonKey && db.healthy !== false)
-            .map(db => ({
-                id: db.id,
-                url: db.url,
-                healthy: db.healthy !== false,
-                client: createClient(db.url, db.anonKey)
-            }));
-        
+        supabaseClients = [{ id: 'cloudflare_d1', healthy: true, client: dbClient }];
         return storageConfig;
     } catch (e) {
-        console.error("Failed to load storage config:", e);
+        console.error("Failed to load Cloudflare DB client:", e);
         throw e;
     }
 }
