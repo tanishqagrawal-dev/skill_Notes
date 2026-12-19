@@ -2977,15 +2977,85 @@ window.getCaStarterCode = function(problem, lang) {
     return `// Problem: ${problem.title}\n// Write your solution here in ${lang}...\n`;
 };
 
+function caGetCodeMirrorMode(lang) {
+    switch ((lang || '').toLowerCase()) {
+        case 'c': return 'text/x-csrc';
+        case 'cpp':
+        case 'c++': return 'text/x-c++src';
+        case 'java': return 'text/x-java';
+        case 'python':
+        case 'python3': return 'python';
+        case 'javascript': return 'javascript';
+        default: return 'text/plain';
+    }
+}
+
+function caGetDraftKey(problemId, lang) {
+    const l = (lang || 'cpp').toLowerCase();
+    const norm = l === 'c++' ? 'cpp' : (l === 'python3' ? 'python' : l);
+    return `ca_draft_${problemId}_${norm}`;
+}
+
+function caLoadDraft(problemId, lang) {
+    if (!problemId) return null;
+    try {
+        const val = localStorage.getItem(caGetDraftKey(problemId, lang));
+        return (val && val.trim().length > 0) ? val : null;
+    } catch (_) { return null; }
+}
+
+function caClearDraft(problemId, lang) {
+    if (!problemId) return;
+    try {
+        const key = caGetDraftKey(problemId, lang);
+        localStorage.removeItem(key);
+        const lru = JSON.parse(localStorage.getItem('ca_draft_lru') || '[]').filter(k => k !== key);
+        localStorage.setItem('ca_draft_lru', JSON.stringify(lru));
+    } catch (_) {}
+}
+
+let _caDraftSaveTimer = null;
+function caSaveDraftDebounced(problem, lang, code) {
+    if (!problem || !problem.id) return;
+    if (_caDraftSaveTimer) clearTimeout(_caDraftSaveTimer);
+    _caDraftSaveTimer = setTimeout(() => {
+        try {
+            const starter = window.getCaStarterCode ? window.getCaStarterCode(problem, lang) : '';
+            const key = caGetDraftKey(problem.id, lang);
+            if (!code || code === starter) {
+                caClearDraft(problem.id, lang);
+                return;
+            }
+            localStorage.setItem(key, code);
+            let lru = JSON.parse(localStorage.getItem('ca_draft_lru') || '[]').filter(k => k !== key);
+            lru.push(key);
+            while (lru.length > 100) {
+                const oldest = lru.shift();
+                if (oldest) localStorage.removeItem(oldest);
+            }
+            localStorage.setItem('ca_draft_lru', JSON.stringify(lru));
+        } catch (_) {}
+    }, 500);
+}
+
 function initEditor() {
     const ta = document.getElementById('ca-editor');
     if (!ta) return;
+    const sel = document.getElementById('ca-lang');
+    const lang = sel ? sel.value : 'cpp';
+    const problem = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
+    const initialCode = problem
+        ? (caLoadDraft(problem.id, lang) || (window.getCaStarterCode ? window.getCaStarterCode(problem, lang) : ''))
+        : '';
+
     if (typeof CodeMirror === 'undefined') {
-        const sel = document.getElementById('ca-lang');
-        const lang = sel ? sel.value : 'cpp';
-        const problem = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
         ta.style.cssText = 'width:100%;height:100%;background:#0a0b10;color:#d4d4d4;border:none;outline:none;padding:14px;font-family:monospace;font-size:14px;resize:none;';
-        if (problem && window.getCaStarterCode) ta.value = window.getCaStarterCode(problem, lang);
+        ta.value = initialCode;
+        ta.addEventListener('input', () => {
+            const activeLang = document.getElementById('ca-lang')?.value || lang;
+            const activeProb = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
+            caSaveDraftDebounced(activeProb, activeLang, ta.value);
+        });
         editorInstance = {
             getValue: () => ta.value,
             setValue: (v) => { ta.value = v || ''; },
@@ -3005,25 +3075,42 @@ function initEditor() {
     }
     
     editorInstance = CodeMirror.fromTextArea(ta, {
-        mode: "text/x-csrc",
+        mode: caGetCodeMirrorMode(lang),
         theme: "dracula",
         lineNumbers: true,
         indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
         matchBrackets: true,
         autoCloseBrackets: true,
-        placeholder: "// Write your logic here..."
+        placeholder: "// Write your logic here...",
+        extraKeys: {
+            'Ctrl-Enter': () => { if (window.runUserCode) window.runUserCode(false); },
+            'Cmd-Enter': () => { if (window.runUserCode) window.runUserCode(false); },
+            'Ctrl-Shift-Enter': () => { if (window.runUserCode) window.runUserCode(true); },
+            'Cmd-Shift-Enter': () => { if (window.runUserCode) window.runUserCode(true); },
+            'Tab': (cm) => {
+                if (cm.somethingSelected()) cm.execCommand('indentMore');
+                else cm.replaceSelection('    ', 'end');
+            },
+            'Shift-Tab': 'indentLess'
+        }
     });
     
     editorInstance.setSize("100%", "100%");
-    
-    const sel = document.getElementById('ca-lang');
-    const lang = sel ? sel.value : 'cpp';
-    const problem = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
-    if (problem && window.getCaStarterCode) {
-        editorInstance.setValue(window.getCaStarterCode(problem, lang));
-    } else {
-        editorInstance.setValue("");
+    const savedFontSize = localStorage.getItem('ca_editor_font_size');
+    if (savedFontSize) {
+        editorInstance.getWrapperElement().style.fontSize = savedFontSize;
+        const sizeSel = document.getElementById('ca-fontsize');
+        if (sizeSel) sizeSel.value = savedFontSize;
     }
+
+    editorInstance.setValue(initialCode);
+    editorInstance.on('change', () => {
+        const activeLang = document.getElementById('ca-lang')?.value || lang;
+        const activeProb = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
+        caSaveDraftDebounced(activeProb, activeLang, editorInstance.getValue());
+    });
 }
 
 window.startSpecificProblem = async function(index, isContest, contestQi) {
@@ -3060,8 +3147,9 @@ window.resetUserCode = function() {
         const sel = document.getElementById('ca-lang');
         const lang = sel ? sel.value : 'cpp';
         const problem = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
-        if (problem && window.getCaStarterCode) {
-            editorInstance.setValue(window.getCaStarterCode(problem, lang));
+        if (problem) {
+            caClearDraft(problem.id, lang);
+            if (window.getCaStarterCode) editorInstance.setValue(window.getCaStarterCode(problem, lang));
         } else {
             editorInstance.setValue("");
         }
@@ -4273,7 +4361,10 @@ window.changeEditorConfig = function() {
     const container = document.querySelector('.coding-arena-container');
     
     if (sizeSel) {
-        editorInstance.getWrapperElement().style.fontSize = sizeSel.value;
+        localStorage.setItem('ca_editor_font_size', sizeSel.value);
+        if (typeof editorInstance.getWrapperElement === 'function') {
+            editorInstance.getWrapperElement().style.fontSize = sizeSel.value;
+        }
         editorInstance.refresh();
     }
     if (themeSel) {
@@ -4359,23 +4450,17 @@ window.selectLang = function(el) {
 
 window.changeCodingLanguage = function() {
     const sel = document.getElementById('ca-lang');
-    let mode = 'text/plain';
-    switch (sel.value) {
-        case 'c': mode = 'text/x-csrc'; break;
-        case 'cpp': mode = 'text/x-c++src'; break;
-        case 'csharp': mode = 'text/x-csharp'; break;
-        case 'java': mode = 'text/x-java'; break;
-        case 'javascript': mode = 'javascript'; break;
-        case 'python': mode = 'python'; break;
-        case 'rust': mode = 'rust'; break;
-        case 'go': mode = 'go'; break;
-        case 'swift': mode = 'swift'; break;
-    }
+    const lang = sel ? sel.value : 'cpp';
     if (editorInstance) {
-        editorInstance.setOption("mode", mode);
+        editorInstance.setOption("mode", caGetCodeMirrorMode(lang));
         const problem = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
-        if (problem && window.getCaStarterCode) {
-            editorInstance.setValue(window.getCaStarterCode(problem, sel.value));
+        if (problem) {
+            const savedDraft = caLoadDraft(problem.id, lang);
+            if (savedDraft) {
+                editorInstance.setValue(savedDraft);
+            } else if (window.getCaStarterCode) {
+                editorInstance.setValue(window.getCaStarterCode(problem, lang));
+            }
         }
     }
 }
