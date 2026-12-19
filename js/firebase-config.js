@@ -18,7 +18,8 @@ import {
     EmailAuthProvider,
     linkWithCredential,
     GithubAuthProvider,
-    updateProfile
+    updateProfile,
+    sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
     getFirestore,
@@ -175,6 +176,7 @@ export {
     EmailAuthProvider,
     linkWithCredential,
     updateProfile,
+    sendEmailVerification,
     doc,
     getDoc,
     setDoc,

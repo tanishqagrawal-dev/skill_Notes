@@ -41,6 +41,7 @@
         });
     </script>
     <link rel="canonical" href="https://skilmatrix.site/auth.html">
+    <link rel="prefetch" href="../welcome.html">
 
     <!-- Structured Data for AdSense & SEO -->
     <script type="application/ld+json">
@@ -178,7 +179,7 @@
                     <label>Full Name</label>
                     <div class="input-wrapper">
                         <span class="input-icon">👤</span>
-                        <input type="text" id="signup-name" placeholder="John Doe" required>
+                        <input type="text" id="signup-name" placeholder="Tanishq Agrawal" required minlength="2" maxlength="60">
                     </div>
                 </div>
 
@@ -194,7 +195,7 @@
                     <label>Password</label>
                     <div class="input-wrapper">
                         <span class="input-icon">🔒</span>
-                        <input type="password" id="signup-password" placeholder="••••••••" required autocomplete="new-password">
+                        <input type="password" id="signup-password" placeholder="••••••••" required minlength="6" autocomplete="new-password">
                     </div>
                 </div>
 
@@ -211,7 +212,7 @@
     </div>
 
     <!-- Scripts -->
-    <!-- Scripts -->
+    <script src="../js/supabase-config.js?v=1.0"></script>
     <script type="module">
         import { initAuth } from '../js/auth.js?v=6.0';
         // Initialize Auth Listeners (Forms, Google Btn)

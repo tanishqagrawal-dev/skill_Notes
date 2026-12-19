@@ -1386,7 +1386,9 @@ class ProfileManager {
 
                 const profileData = {
                     uid: data.id,
-                    name: data.name || uRow.name || '',
+                    name: (typeof window.formatProperName === 'function')
+                        ? window.formatProperName(data.name || uRow.name || '', data.email || '')
+                        : (data.name || uRow.name || ''),
                     email: data.email || '',
                     role: uRow.role || data.role || '',
                     photo: profilePhoto,

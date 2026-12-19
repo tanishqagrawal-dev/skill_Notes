@@ -22,8 +22,107 @@ import {
     EmailAuthProvider,
     linkWithCredential,
     githubProvider,
-    updateProfile
+    updateProfile,
+    sendEmailVerification
 } from './firebase-config.js?v=6.0';
+
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+    'mailinator.com', 'tempmail.com', 'temp-mail.org', '10minutemail.com', '10minutemail.net',
+    'guerrillamail.com', 'guerrillamail.net', 'guerrillamail.org', 'sharklasers.com',
+    'yopmail.com', 'yopmail.fr', 'trashmail.com', 'trashmail.net', 'throwawaymail.com',
+    'fakeinbox.com', 'getnada.com', 'mohmal.com', 'dispostable.com', 'maildrop.cc',
+    'mintemail.com', 'emailondeck.com', 'burnermail.io', 'mailnesia.com', 'spamgourmet.com',
+    'mytemp.email', 'tempr.email', 'discard.email', 'tmpmail.org', 'tmpmail.net',
+    'dropmail.me', 'harakirimail.com', 'inboxbear.com', 'jetable.org', 'meltmail.com',
+    'spambog.com', 'tempinbox.com', 'wegwerfmail.de', 'mailcatch.com', 'tempmailo.com'
+]);
+
+export function formatProperName(raw, email = '') {
+    let s = typeof raw === 'string' ? raw.trim() : '';
+    if (!s && email && typeof email === 'string' && email.includes('@')) {
+        s = email.split('@')[0].trim();
+    }
+    if (!s) return 'Scholar';
+    // If it looks like a handle (no spaces, has dots/underscores/hyphens/trailing digits), clean it up
+    if (!s.includes(' ')) {
+        s = s.replace(/[._-]+/g, ' ').replace(/\d+$/g, '').trim();
+    }
+    s = s.replace(/\s+/g, ' ').trim();
+    if (!s) return 'Scholar';
+    return s
+        .split(' ')
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ');
+}
+if (typeof window !== 'undefined') window.formatProperName = formatProperName;
+
+function validateAuthEmail(email) {
+    const clean = (email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean) || clean.includes('..')) {
+        return { ok: false, error: 'Please enter a valid email address.' };
+    }
+    const domain = clean.split('@')[1];
+    if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
+        return { ok: false, error: 'Temporary or disposable email addresses are not allowed. Please use a genuine email.' };
+    }
+    return { ok: true, email: clean };
+}
+
+function validateSignupName(name) {
+    const clean = (name || '').trim();
+    if (clean.length < 2 || !/[a-zA-Z]{2,}/.test(clean)) {
+        return { ok: false, error: 'Please enter your real full name (e.g., Tanishq Agrawal).' };
+    }
+    return { ok: true, name: formatProperName(clean) };
+}
+
+function showAuthBanner(msg, isSuccess = false, extraHtml = '') {
+    const err = document.getElementById('auth-error-msg');
+    if (err) {
+        err.innerHTML = msg + (extraHtml ? `<div style="margin-top:8px;">${extraHtml}</div>` : '');
+        err.style.display = 'block';
+        if (isSuccess) {
+            err.style.color = '#4ade80';
+            err.style.background = 'rgba(74,222,128,0.1)';
+            err.style.borderColor = 'rgba(74,222,128,0.3)';
+        } else {
+            err.style.color = '#f87171';
+            err.style.background = 'rgba(248,113,113,0.1)';
+            err.style.borderColor = 'rgba(248,113,113,0.3)';
+        }
+    } else {
+        alert(msg);
+    }
+}
+
+function resetAuthButtons() {
+    document.querySelectorAll('.btn-login').forEach(b => {
+        if (b.closest('#signup-form')) {
+            b.innerHTML = 'CREATE ACCOUNT';
+        } else {
+            b.innerHTML = 'Sign In <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+        }
+        b.disabled = false;
+    });
+    const gBtn = document.getElementById('google-login');
+    if (gBtn && gBtn.dataset.origHtml) {
+        gBtn.innerHTML = gBtn.dataset.origHtml;
+        gBtn.style.cssText = gBtn.dataset.origStyle || '';
+    }
+    const ghBtn = document.getElementById('github-login');
+    if (ghBtn && ghBtn.dataset.origHtml) {
+        ghBtn.innerHTML = ghBtn.dataset.origHtml;
+        ghBtn.style.cssText = ghBtn.dataset.origStyle || '';
+    }
+}
+
+function clearAuthCaches() {
+    try {
+        localStorage.removeItem('auth_user_full');
+        localStorage.removeItem('auth_user');
+    } catch (_) {}
+}
 
 function isGenericCaName(n, email) {
     if (!n || typeof n !== 'string') return true;
@@ -38,12 +137,12 @@ function isGenericCaName(n, email) {
 
 function pickBestUserName(email, ...candidates) {
     for (const c of candidates) {
-        if (typeof c === 'string' && c.trim() && !isGenericCaName(c, email)) return c.trim();
+        if (typeof c === 'string' && c.trim() && !isGenericCaName(c, email)) return formatProperName(c, email);
     }
     for (const c of candidates) {
-        if (typeof c === 'string' && c.trim()) return c.trim();
+        if (typeof c === 'string' && c.trim()) return formatProperName(c, email);
     }
-    return (email && typeof email === 'string' && email.includes('@')) ? email.split('@')[0] : 'Scholar';
+    return formatProperName('', email);
 }
 
 console.log("🚀 Auth Script Loaded (Lazy Mode)");
@@ -97,12 +196,12 @@ export async function initAuth() {
     // Persistence
     setPersistence(auth, browserLocalPersistence).catch(e => console.warn("Persistence Error:", e));
 
-    const isAuthPage = path.endsWith('auth') || path.endsWith('auth') || path.endsWith('login') || path.endsWith('login');
+    const isAuthPage = /(?:^|\/)(?:auth|login)(?:\.html)?$/i.test(path);
 
     // Handle Redirect Result
     getRedirectResult(auth).catch((error) => {
         console.error("Redirect Sign-in Error:", error);
-        if (isAuthPage) alert("Login Failed: " + error.message);
+        if (isAuthPage) showAuthBanner("Login Failed: " + error.message);
     });
 
     // --- REDIRECTION & ACCESS CONTROL ENGINE ---
@@ -114,12 +213,11 @@ export async function initAuth() {
         }
 
         const isInPagesDir = path.includes('/pages/');
-        const prefix = isInPagesDir ? '' : 'pages/';
 
         console.log(`🛡️ Nav Check: Role=[${currentRole}] Path=[${path}]`);
 
         // 1. Landing/Auth Page Redirects
-        if (isAuthPage || path === '/' || path.endsWith('index') || path.endsWith('index')) {
+        if (isAuthPage || path === '/' || /(?:^|\/)index(?:\.html)?$/i.test(path)) {
             console.log("🚀 Initial Redirect Logic:", currentRole);
             window.location.href = (isInPagesDir ? '../' : '') + 'welcome.html';
             return true;
@@ -139,21 +237,43 @@ export async function initAuth() {
 
         if (user) {
             console.log("🔐 Auth Active:", user.email, "UID:", user.uid);
+            const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+            const authEmailLower = (user.email || '').toLowerCase();
+            // Start Cloudflare co_admins check in parallel immediately (with 1.2s cap) for non-super-admins
+            const coAdminPromise = (!adminEmails.includes(authEmailLower) && authEmailLower)
+                ? Promise.race([
+                    (async () => {
+                        try {
+                            let sb = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
+                            if (!sb) {
+                                const mod = await import('./db-client.js?v=1.0');
+                                sb = mod?.dbClient || window.supabase || null;
+                            }
+                            if (!sb) return { checked: false, row: null };
+                            const { data: caRow, error: caErr } = await sb.from('co_admins').select('*').eq('email', authEmailLower).maybeSingle();
+                            return { checked: !caErr, row: caRow || null };
+                        } catch (_) {
+                            return { checked: false, row: null };
+                        }
+                    })(),
+                    new Promise(resolve => setTimeout(() => resolve({ checked: false, row: null }), 1200))
+                ])
+                : Promise.resolve({ checked: true, row: null });
 
-            userUnsubscribe = onSnapshot(doc(db, "users", user.uid), async (docSnap) => {
+            const processUserSnapshot = async (docSnap) => {
                 let userData;
 
-                if (docSnap.exists()) {
+                if (docSnap && docSnap.exists()) {
                     userData = { id: user.uid, ...docSnap.data() };
                     const resolvedName = pickBestUserName(user.email, userData.name, user.displayName);
                     if (resolvedName && resolvedName !== userData.name) {
                         userData.name = resolvedName;
-                        try { await updateDoc(doc(db, "users", user.uid), { name: resolvedName }); } catch (_) {}
+                        updateDoc(doc(db, "users", user.uid), { name: resolvedName }).catch(() => {});
                     }
                     const fbGooglePhoto = user.photoURL || user.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
                     if ((!userData.photo || !String(userData.photo).trim()) && fbGooglePhoto) {
                         userData.photo = fbGooglePhoto;
-                        try { await updateDoc(doc(db, "users", user.uid), { photo: fbGooglePhoto }); } catch (_) {}
+                        updateDoc(doc(db, "users", user.uid), { photo: fbGooglePhoto }).catch(() => {});
                     }
                     // Custom avatars are preserved; Google photoURL is used only when no profile photo exists
 
@@ -184,17 +304,58 @@ export async function initAuth() {
                     });
                 }
                 userData.displayName = userData.name;
-                // Email-based admin check
-                const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
-                const currentRole = userData.role;
-                if (adminEmails.includes(userData.email?.toLowerCase())) {
+                // Email-based Super Admin & Cloudflare Co-Admin verification (already fetched in parallel)
+                const userEmailLower = (userData.email || user.email || '').toLowerCase();
+                if (adminEmails.includes(userEmailLower)) {
                     userData.role = 'admin';
-                    console.log("🛡️ Admin access granted based on email");
-                } else if (currentRole === 'admin' || currentRole === 'co-admin' || currentRole === 'superadmin' || currentRole === 'super-admin') {
-                    userData.role = currentRole; // Keep database-assigned admin role
-                    console.log(`🛡️ Persisted database admin role: ${currentRole}`);
+                    console.log("🛡️ Super Admin access verified");
                 } else {
-                    userData.role = 'user';
+                    const { checked: coAdminCheckCompleted, row: caRow } = await coAdminPromise;
+                    if (caRow && String(caRow.email || '').trim().toLowerCase() === userEmailLower) {
+                        userData.role = 'co-admin';
+                        userData.coAdminCollegeId = caRow.college_id || '';
+                        userData.coAdminCollegeName = caRow.college_name || '';
+                        userData.coAdminBranchId = caRow.branch_id || '';
+                        userData.coAdminBranchName = caRow.branch_name || '';
+                    } else {
+                        const prevRole = String(userData.role || '').toLowerCase();
+                        userData.role = 'user';
+                        if (coAdminCheckCompleted && ['admin', 'co-admin', 'coadmin', 'superadmin', 'super-admin'].includes(prevRole)) {
+                            updateDoc(doc(db, "users", user.uid), { role: 'user' }).catch(() => {});
+                        }
+                    }
+                }
+
+                // Email verification gate for new Email/Password accounts (created on/after 2026-12-19)
+                const isPasswordOnly = user.providerData?.some(p => p.providerId === 'password')
+                    && !user.providerData?.some(p => p.providerId === 'google.com' || p.providerId === 'github.com');
+                const createdMs = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
+                const enforceEmailVerifySince = Date.parse('2026-12-19T00:00:00Z');
+                if (!window.isSigningUp && isPasswordOnly && !user.emailVerified && createdMs >= enforceEmailVerifySince) {
+                    const unverifiedUser = user;
+                    clearAuthCaches();
+                    window.currentUser = null;
+                    showAuthBanner(
+                        'Please verify your email address before signing in. Check your inbox (and spam folder) for the verification link.',
+                        false,
+                        `<button type="button" id="resend-verify-btn" style="background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.45);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600;">Resend Verification Email</button>`
+                    );
+                    setTimeout(() => {
+                        const resendBtn = document.getElementById('resend-verify-btn');
+                        if (resendBtn) {
+                            resendBtn.onclick = async () => {
+                                try {
+                                    await sendEmailVerification(unverifiedUser);
+                                    showAuthBanner('✅ Verification email sent again! Please check your inbox.', true);
+                                } catch (reErr) {
+                                    showAuthBanner('Could not resend right now: ' + reErr.message);
+                                }
+                            };
+                        }
+                    }, 0);
+                    await signOut(auth);
+                    resetAuthButtons();
+                    return;
                 }
 
                 // 🛡️ Strict Role-Based Access Control (RBAC)
@@ -204,30 +365,20 @@ export async function initAuth() {
 
                     if (isTryingAdmin && !isAdmin) {
                         console.warn("🚫 Access Denied: User attempted to login via Admin portal.");
+                        clearAuthCaches();
+                        window.currentUser = null;
                         await signOut(auth);
-                        const err = document.getElementById('auth-error-msg');
-                        if (err) {
-                            err.innerText = "Access Denied: You do not have Admin privileges.";
-                            err.style.display = 'block';
-                            document.querySelectorAll('.btn-login').forEach(b => {
-                                b.innerHTML = 'Sign In <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-                            });
-                        }
-                        alert("Access Denied: You do not have Admin privileges.");
+                        resetAuthButtons();
+                        showAuthBanner("Access Denied: You do not have Admin or Co-Admin privileges.");
                         return; // Halt execution
                     }
                     if (!isTryingAdmin && isAdmin) {
                         console.warn("🚫 Access Denied: Admin attempted to login via Student portal.");
+                        clearAuthCaches();
+                        window.currentUser = null;
                         await signOut(auth);
-                        const err = document.getElementById('auth-error-msg');
-                        if (err) {
-                            err.innerText = "Security: Admins must log in through the Admin portal.";
-                            err.style.display = 'block';
-                            document.querySelectorAll('.btn-login').forEach(b => {
-                                b.innerHTML = 'Sign In <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-                            });
-                        }
-                        alert("Security: Admins must log in through the Admin portal. Please select the Admin tab.");
+                        resetAuthButtons();
+                        showAuthBanner("Security: Admins must log in through the Admin portal. Please select the Admin tab above.");
                         return; // Halt execution
                     }
                 }
@@ -320,6 +471,7 @@ export async function initAuth() {
                                 id: userData.id,
                                 email: userData.email,
                                 name: finalName,
+                                role: userData.role || 'user',
                                 collegename: finalCollege,
                                 coding_xp: finalXp,
                                 current_coding_level: finalLevel,
@@ -361,11 +513,16 @@ export async function initAuth() {
                     window.processReferralOnLogin(userData.email, user.uid, pendingRefCode, isNewUser);
                 }
 
-                // Refresh sidebar avatar with the saved photo
+                // Refresh sidebar avatar, name & role badge immediately
                 const instantAvatar = document.getElementById('instant-avatar');
                 if (instantAvatar && userData.photo && !userData.photo.startsWith('blob:')) {
                     instantAvatar.innerHTML = `<img src="${userData.photo}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${(userData.name || 'U').charAt(0)}'">`;
                 }
+                const instantRoleEl = document.getElementById('instant-role');
+                if (instantRoleEl) instantRoleEl.innerText = (userData.role || 'USER').toUpperCase();
+                const instantNameEl = document.getElementById('instant-name');
+                if (instantNameEl && userData.name) instantNameEl.innerText = userData.name;
+                if (typeof window.hydrateUserProfile === 'function') window.hydrateUserProfile();
 
                 // Dispatch event for other scripts
                 dispatchAuthReady({ user, currentUser: userData });
@@ -380,9 +537,24 @@ export async function initAuth() {
                     window._pendingInteractions = [];
                     queue.forEach(action => action());
                 }
-            }, (err) => {
-                console.error("User Snapshot Error:", err);
-            });
+            };
+
+            if (isAuthPage) {
+                try {
+                    const snap = await Promise.race([
+                        getDoc(doc(db, "users", user.uid)),
+                        new Promise(resolve => setTimeout(() => resolve(null), 1500))
+                    ]);
+                    await processUserSnapshot(snap);
+                } catch (err) {
+                    console.error("Auth Profile Fetch Error:", err);
+                    await processUserSnapshot(null);
+                }
+            } else {
+                userUnsubscribe = onSnapshot(doc(db, "users", user.uid), processUserSnapshot, (err) => {
+                    console.error("User Snapshot Error:", err);
+                });
+            }
 
         } else {
             console.log("🔓 No Session. Guest check...");
@@ -430,16 +602,28 @@ function initAuthForms() {
     if (loginForm) {
         loginForm.onsubmit = async (e) => {
             e.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
+            const rawEmail = document.getElementById('login-email').value.trim();
             const pass = document.getElementById('login-password').value;
+            const emailCheck = validateAuthEmail(rawEmail);
+            if (!emailCheck.ok) {
+                showAuthBanner(emailCheck.error);
+                return;
+            }
+            const email = emailCheck.email;
             const submitBtn = loginForm.querySelector('.btn-login');
             const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
-            if (submitBtn) submitBtn.innerHTML = 'Signing in...';
+            if (submitBtn) {
+                submitBtn.innerHTML = 'Signing in...';
+                submitBtn.disabled = true;
+            }
             try {
                 await signInWithEmailAndPassword(auth, email, pass);
                 if (typeof gtag === 'function') gtag('event', 'login', { method: 'Email' });
             } catch (err) {
-                if (submitBtn) submitBtn.innerHTML = originalBtnHtml;
+                if (submitBtn) {
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                }
 
                 // Handle the case where user signed up with Google but tries email/password
                 if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
@@ -463,15 +647,15 @@ function initAuthForms() {
                     } catch (linkErr) {
                         // If linking fails (wrong pass after Google), show a clear message
                         if (linkErr.code === 'auth/weak-password') {
-                            alert('Password must be at least 6 characters.');
+                            showAuthBanner('Password must be at least 6 characters.');
                         } else {
-                            alert('Incorrect password. Try again, or use the Google button to sign in.');
+                            showAuthBanner('Incorrect password. Try again, or use the Google button to sign in.');
                         }
                         return;
                     }
-                    alert('Incorrect email or password. Please try again.');
+                    showAuthBanner('Incorrect email or password. Please try again.');
                 } else {
-                    alert('Login Failed: ' + err.message);
+                    showAuthBanner('Login Failed: ' + err.message);
                 }
             }
         };
@@ -481,19 +665,44 @@ function initAuthForms() {
     if (signupForm) {
         signupForm.onsubmit = async (e) => {
             e.preventDefault();
-            const name = document.getElementById('signup-name')?.value?.trim();
-            const email = document.getElementById('signup-email').value.trim();
+            const rawName = document.getElementById('signup-name')?.value?.trim();
+            const rawEmail = document.getElementById('signup-email').value.trim();
             const pass = document.getElementById('signup-password').value;
+
+            const nameCheck = validateSignupName(rawName);
+            if (!nameCheck.ok) {
+                showAuthBanner(nameCheck.error);
+                return;
+            }
+            const emailCheck = validateAuthEmail(rawEmail);
+            if (!emailCheck.ok) {
+                showAuthBanner(emailCheck.error);
+                return;
+            }
+            if (!pass || pass.length < 6) {
+                showAuthBanner('Password must be at least 6 characters long.');
+                return;
+            }
+
+            const email = emailCheck.email;
+            const fullName = nameCheck.name;
             const submitBtn = signupForm.querySelector('.btn-login');
             const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
-            if (submitBtn) submitBtn.innerHTML = 'Creating Account...';
+            if (submitBtn) {
+                submitBtn.innerHTML = 'Creating Account...';
+                submitBtn.disabled = true;
+            }
             try {
                 window.isSigningUp = true; // Set flag
                 const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-                const fullName = name || email.split('@')[0];
                 try {
-                    if (name) await updateProfile(userCredential.user, { displayName: name });
+                    await updateProfile(userCredential.user, { displayName: fullName });
                 } catch (_) {}
+                try {
+                    await sendEmailVerification(userCredential.user);
+                } catch (verifyErr) {
+                    console.warn("Verification email send warning:", verifyErr);
+                }
                 try {
                     await setDoc(doc(db, "users", userCredential.user.uid), {
                         id: userCredential.user.uid,
@@ -550,25 +759,22 @@ function initAuthForms() {
                     if (loginCard && signupCard) {
                         signupCard.classList.add('hidden');
                         loginCard.classList.remove('hidden');
-                        // Show success in login error box
-                        const loginErr = document.getElementById('auth-error-msg');
-                        if (loginErr) {
-                            loginErr.innerText = '✅ Account created! Enter your password to log in.';
-                            loginErr.style.display = 'block';
-                            loginErr.style.color = '#4ade80';
-                            loginErr.style.background = 'rgba(74,222,128,0.1)';
-                            loginErr.style.borderColor = 'rgba(74,222,128,0.3)';
-                        }
+                        showAuthBanner('✅ Account created! We sent a verification link to your email — verify it, then log in.', true);
                     }
-                    if (submitBtn) submitBtn.innerHTML = originalBtnHtml;
+                    if (submitBtn) {
+                        submitBtn.innerHTML = originalBtnHtml;
+                        submitBtn.disabled = false;
+                    }
                 }, 1500);
 
             } catch (err) {
                 window.isSigningUp = false; // Reset flag on error
-                if (submitBtn) submitBtn.innerHTML = originalBtnHtml;
+                if (submitBtn) {
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                }
                 if (err.code === 'auth/email-already-in-use') {
-                    // Account already exists — switch to login
-                    alert('An account already exists with this email. Please log in.');
+                    showAuthBanner('An account already exists with this email. Please log in.');
                     const loginCard = document.getElementById('login-card');
                     const signupCard = document.getElementById('signup-card');
                     const loginEmailInput = document.getElementById('login-email');
@@ -578,9 +784,9 @@ function initAuthForms() {
                     }
                     if (loginEmailInput) loginEmailInput.value = email;
                 } else if (err.code === 'auth/weak-password') {
-                    alert('Password must be at least 6 characters.');
+                    showAuthBanner('Password must be at least 6 characters.');
                 } else {
-                    alert('Signup Failed: ' + err.message);
+                    showAuthBanner('Signup Failed: ' + err.message);
                 }
             }
         };
@@ -615,9 +821,11 @@ function initAuthForms() {
             }
         };
 
+        googleBtn.dataset.origHtml = googleBtn.innerHTML;
+        googleBtn.dataset.origStyle = googleBtn.style.cssText;
         googleBtn.onclick = async () => {
-            const originalHtml = googleBtn.innerHTML;
-            const originalStyle = googleBtn.style.cssText;
+            const originalHtml = googleBtn.dataset.origHtml;
+            const originalStyle = googleBtn.dataset.origStyle;
             try {
                 console.log("🖱️ Google Button Clicked");
                 googleBtn.innerHTML = `
@@ -628,43 +836,18 @@ function initAuthForms() {
                 `;
                 googleBtn.style.border = "1px solid rgba(251,191,36,0.5)";
                 googleBtn.style.boxShadow = "0 0 20px rgba(251,191,36,0.2)";
-                
-                const result = await signInWithPopup(auth, provider);
-                const user = result.user;
-                
-                // Save profile instantly to avoid delays
-                const _gCreation = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
-                const _gLastSignIn = user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
-                const userData = {
-                    id: user.uid,
-                    email: user.email.toLowerCase(),
-                    role: "user",
-                    college: "",
-                    collegeId: "",
-                    collegeName: "",
-                    name: user.displayName || user.email.split('@')[0],
-                    photo: user.photoURL,
-                    isNewUser: (_gCreation && _gLastSignIn) ? Math.abs(_gLastSignIn - _gCreation) < 60000 : false
-                };
-                // Determine from Firebase Auth metadata whether this is a brand-new signup or returning user
-                const _cTime = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
-                const _lTime = user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
-                userData.isNewUser = (_cTime && _lTime) ? Math.abs(_lTime - _cTime) < 60000 : false;
-                window.currentUser = userData;
-                localStorage.setItem('auth_user_full', JSON.stringify(userData));
-                
+
+                await signInWithPopup(auth, provider);
                 if (typeof gtag === 'function') {
                     gtag('event', 'login', { method: 'Google' });
                 }
-
-                const isInPagesDir = path.includes('/pages/');
-                window.location.href = (isInPagesDir ? '../' : '') + 'welcome.html';
+                // Role check (Super Admin / Co-Admin / Student), D1 sync, and redirect are handled cleanly by onAuthStateChanged
             } catch (err) {
                 console.error("❌ Google Login Error:", err);
                 googleBtn.innerHTML = originalHtml;
                 googleBtn.style.cssText = originalStyle;
                 if (err.code !== 'auth/popup-closed-by-user') {
-                    alert("Google Login Failed: " + err.message);
+                    showAuthBanner("Google Login Failed: " + err.message);
                 }
             }
         };
@@ -672,6 +855,8 @@ function initAuthForms() {
 
     const githubBtn = document.getElementById('github-login');
     if (githubBtn) {
+        githubBtn.dataset.origHtml = githubBtn.innerHTML;
+        githubBtn.dataset.origStyle = githubBtn.style.cssText;
         githubBtn.onclick = async () => {
             const originalHtml = githubBtn.innerHTML;
             const originalStyle = githubBtn.style.cssText;

@@ -1318,10 +1318,18 @@ export async function renderCodingArena() {
                     if (!s.includes(' ') && (/[._\d]/.test(s) || l === s)) return true;
                     return false;
                 };
+                const toProperCaName = (raw, em) => {
+                    if (typeof window.formatProperName === 'function') return window.formatProperName(raw, em);
+                    let s = typeof raw === 'string' ? raw.trim() : '';
+                    if (!s && em && typeof em === 'string' && em.includes('@')) s = em.split('@')[0].trim();
+                    if (!s) return 'Scholar';
+                    if (!s.includes(' ')) s = s.replace(/[._-]+/g, ' ').replace(/\d+$/g, '').trim();
+                    return s.replace(/\s+/g, ' ').split(' ').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') || 'Scholar';
+                };
                 const pickCoderDisplayName = (em, ...cands) => {
-                    for (const c of cands) { if (typeof c === 'string' && c.trim() && !isHandleOrWeakName(c, em)) return c.trim(); }
-                    for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
-                    return (em && em.includes('@')) ? em.split('@')[0] : 'Scholar';
+                    for (const c of cands) { if (typeof c === 'string' && c.trim() && !isHandleOrWeakName(c, em)) return toProperCaName(c, em); }
+                    for (const c of cands) { if (typeof c === 'string' && c.trim()) return toProperCaName(c, em); }
+                    return toProperCaName('', em);
                 };
                 try {
                     const lbRes = await caCloudFetch('/api/arena/leaderboard', { method: 'GET', requireAuth: false });

@@ -342,7 +342,9 @@ function updateLeaderboardUI(type, timeframe) {
                     // Adapt to leaderboard format
                     const adapted = data.map(p => ({
                         id: p.id,
-                        name: p.name || p.email?.split('@')[0] || 'Scholar',
+                        name: (typeof window.formatProperName === 'function')
+                            ? window.formatProperName(p.name || '', p.email || '')
+                            : (p.name || p.email?.split('@')[0] || 'Scholar'),
                         avatar: p.avatar || null,
                         collegename: p.college || 'Scholar',
                         referral_count: p.referral_count || 0,

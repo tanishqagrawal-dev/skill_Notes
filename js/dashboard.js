@@ -12857,10 +12857,18 @@ function updateLeaderboardUI() {
                 if (em && typeof em === 'string' && t === em.split('@')[0].trim().toLowerCase()) return true;
                 return false;
             };
+            const toProperName = (raw, em) => {
+                if (typeof window.formatProperName === 'function') return window.formatProperName(raw, em);
+                let s = typeof raw === 'string' ? raw.trim() : '';
+                if (!s && em && typeof em === 'string' && em.includes('@')) s = em.split('@')[0].trim();
+                if (!s) return 'Scholar';
+                if (!s.includes(' ')) s = s.replace(/[._-]+/g, ' ').replace(/\d+$/g, '').trim();
+                return s.replace(/\s+/g, ' ').split(' ').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') || 'Scholar';
+            };
             const pickLbName = (em, ...cands) => {
-                for (const c of cands) { if (typeof c === 'string' && c.trim() && !isWeakLbName(c, em)) return c.trim(); }
-                for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
-                return (em && typeof em === 'string' && em.includes('@')) ? em.split('@')[0] : 'Anonymous User';
+                for (const c of cands) { if (typeof c === 'string' && c.trim() && !isWeakLbName(c, em)) return toProperName(c, em); }
+                for (const c of cands) { if (typeof c === 'string' && c.trim()) return toProperName(c, em); }
+                return toProperName('', em);
             };
 
             // Merge data (custom/profile photo first, fallback to Google photoURL)
