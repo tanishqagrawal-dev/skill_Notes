@@ -9,15 +9,23 @@ async function caCloudFetch(path, options = {}) {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     if (options.requireAuth !== false) {
         try {
-            const { auth } = await import('./firebase-config.js?v=6.0');
-            if (auth.currentUser) {
-                const token = await auth.currentUser.getIdToken();
+            let fbUser = window.firebaseServices?.auth?.currentUser || null;
+            if (!fbUser) {
+                const { auth } = await import('./firebase-config.js?v=6.0');
+                fbUser = auth?.currentUser || null;
+            }
+            if (fbUser) {
+                const token = await fbUser.getIdToken();
                 if (token) headers['Authorization'] = `Bearer ${token}`;
             }
         } catch (_) {}
     }
     const res = await fetch(`${base}${path}`, { ...options, headers });
-    if (!res.ok) throw new Error(`Cloudflare Arena API ${res.status}`);
+    if (!res.ok) {
+        throw new Error(res.status === 401
+            ? 'Please sign in with your account to continue.'
+            : 'Service is temporarily unavailable. Please try again shortly.');
+    }
     return await res.json();
 }
 
@@ -1131,6 +1139,32 @@ export async function renderCodingArena() {
                 solvedArr = Array.from(new Set([...solvedArr, ...cloudSolved]));
                 localStorage.setItem('ca_solved_problems_' + myId, JSON.stringify(solvedArr));
             }
+        }
+        // One-time migration of pre-shuffle solved array positions -> exact new question positions
+        const migKey = 'ca_solved_migrated_v2_' + myId;
+        if (localStorage.getItem(migKey) !== '1') {
+            if (solvedArr.length > 0 && codingProblems.length > 0) {
+                const perm = Array.from({ length: codingProblems.length }, (_, k) => k);
+                const rng = caMulberry32(20261219);
+                for (let k = perm.length - 1; k > 0; k--) {
+                    const j = Math.floor(rng() * (k + 1));
+                    [perm[k], perm[j]] = [perm[j], perm[k]];
+                }
+                const oldToNew = {};
+                for (let ni = 0; ni < perm.length; ni++) oldToNew[perm[ni]] = ni;
+                solvedArr = Array.from(new Set(
+                    solvedArr.map(oi => (oldToNew[oi] !== undefined ? oldToNew[oi] : oi))
+                        .filter(ni => Number.isInteger(ni) && ni >= 0 && ni < codingProblems.length)
+                ));
+                localStorage.setItem('ca_solved_problems_' + myId, JSON.stringify(solvedArr));
+                if (myId !== 'me') {
+                    caCloudFetch('/api/arena/sync-state', {
+                        method: 'POST',
+                        body: JSON.stringify({ solved_ids: solvedArr })
+                    }).catch(() => {});
+                }
+            }
+            localStorage.setItem(migKey, '1');
         }
         if (userStats && userStats.ca_bookmarks) {
             const cloudBookmarks = typeof userStats.ca_bookmarks === 'string' ? JSON.parse(userStats.ca_bookmarks) : userStats.ca_bookmarks;
@@ -2635,9 +2669,14 @@ export async function renderCodingArena() {
                                             <div style="font-size: 13px; font-weight: 700; color: ${isPremium ? '#a5b4fc' : '#fde047'}; margin-bottom: 4px;"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:6px;"></i>Load Optimal Solution</div>
                                             <div style="font-size: 12px; color: #64748b;">Loads the fully working, optimized solution into your editor</div>
                                         </div>
-                                        <button onclick="window.loadSolutionTemplate()" style="background: ${isPremium ? 'linear-gradient(135deg, #4f46e5, #7c3aed)' : 'linear-gradient(135deg, #fbbf24, #f59e0b)'}; color: ${isPremium ? '#fff' : '#000'}; border: none; padding: 10px 22px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px ${isPremium ? 'rgba(79,70,229,0.35)' : 'rgba(251,191,36,0.3)'}; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
-                                            ${isPremium ? '<i class="fa-solid fa-code"></i> Load in Editor' : '<i class="fa-solid fa-gem"></i> Unlock with Scholar'}
-                                        </button>
+                                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                            <button id="ca-restore-draft-btn" onclick="window.restoreDraftBeforeSolution()" style="display:none; background:rgba(255,255,255,0.08); color:#e2e8f0; border:1px solid rgba(255,255,255,0.14); padding:9px 14px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer;">
+                                                <i class="fa-solid fa-rotate-left"></i> Restore My Code
+                                            </button>
+                                            <button id="ca-load-solution-btn" onclick="window.loadSolutionTemplate()" style="background: ${isPremium ? 'linear-gradient(135deg, #4f46e5, #7c3aed)' : 'linear-gradient(135deg, #fbbf24, #f59e0b)'}; color: ${isPremium ? '#fff' : '#000'}; border: none; padding: 10px 22px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px ${isPremium ? 'rgba(79,70,229,0.35)' : 'rgba(251,191,36,0.3)'}; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                                                ${isPremium ? '<i class="fa-solid fa-code"></i> Load in Editor' : '<i class="fa-solid fa-gem"></i> Unlock with Scholar'}
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>`;
                             })()}
@@ -3370,8 +3409,9 @@ window.getCaOptimalSolution = function(problem, lang) {
     if (PREDEFINED[cleanTitle] && PREDEFINED[cleanTitle][lang]) {
         return PREDEFINED[cleanTitle][lang];
     }
-    
-    // 2. Dynamic Generator
+
+    // No fake hardcoded test-case branches; genuine solutions are fetched & cached via Cloudflare Worker
+    return null;
     let words = (problem.title || "solution").replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/);
     if (words.length > 0 && /^\d/.test(words[0])) {
         words.unshift("solve");
@@ -3932,7 +3972,14 @@ window.getCaOptimalSolution = function(problem, lang) {
     return `// Solution loading not supported for ${lang}\n`;
 }
 
-window.loadSolutionTemplate = function() {
+window.restoreDraftBeforeSolution = function() {
+    if (!editorInstance || typeof window._caLastDraftBeforeSolution !== 'string') return;
+    editorInstance.setValue(window._caLastDraftBeforeSolution);
+    const restoreBtn = document.getElementById('ca-restore-draft-btn');
+    if (restoreBtn) restoreBtn.style.display = 'none';
+};
+
+window.loadSolutionTemplate = async function() {
     if (!window.checkCaIsPremium()) {
         alert("Loading optimal solutions is a Premium Scholar feature. Please upgrade to unlock!");
         window.caRedirectToSubscription();
@@ -3942,15 +3989,58 @@ window.loadSolutionTemplate = function() {
     const sel = document.getElementById('ca-lang');
     const lang = sel ? sel.value : 'cpp';
     const problem = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
-    if (problem && window.getCaOptimalSolution) {
-        editorInstance.setValue(window.getCaOptimalSolution(problem, lang));
-        const consoleOut = document.getElementById('ca-console');
+    if (!problem) return;
+
+    const btn = document.getElementById('ca-load-solution-btn');
+    const restoreBtn = document.getElementById('ca-restore-draft-btn');
+    const consoleOut = document.getElementById('ca-console');
+
+    try {
+        window._caLastDraftBeforeSolution = editorInstance.getValue();
+        let solCode = window.getCaOptimalSolution ? window.getCaOptimalSolution(problem, lang) : null;
+        let cachedFlag = true;
+
+        if (!solCode) {
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading Solution...';
+            }
+            const starterCode = window.getCaStarterCode ? window.getCaStarterCode(problem, lang) : '';
+            const res = await caCloudFetch('/api/arena/solution', {
+                method: 'POST',
+                body: JSON.stringify({
+                    problemId: problem.id || (window.caActiveProblemIndex + 1),
+                    title: problem.title,
+                    description: problem.description || '',
+                    constraints: problem.constraints || [],
+                    optimalComplexity: problem.optimalComplexity || null,
+                    lang,
+                    starterCode
+                })
+            });
+            solCode = res?.code || '';
+            cachedFlag = !!res?.cached;
+        }
+
+        if (!solCode) throw new Error('Could not load optimal solution.');
+        editorInstance.setValue(solCode);
+        if (restoreBtn) restoreBtn.style.display = 'inline-flex';
         if (consoleOut && window.switchConsoleTab) {
             window.switchConsoleTab('console');
-            consoleOut.innerHTML = `<span style='color:#2ed573; font-weight: 600;'><i class="fa-solid fa-circle-check"></i> Loaded Optimal Solution for ${problem.title} (${lang.toUpperCase()}) in editor!</span><br><span style='color:#8c8c8c; font-size:12px; margin-top:4px; display:inline-block;'>You can now click 'Run Code' or 'Submit' to test the solution on the compiler.</span>`;
+            consoleOut.innerHTML = `<span style='color:#2ed573; font-weight: 600;'><i class="fa-solid fa-circle-check"></i> Loaded Genuine Optimal Solution for ${problem.title} (${lang.toUpperCase()}) in editor!</span><br><span style='color:#8c8c8c; font-size:12px; margin-top:4px; display:inline-block;'>${cachedFlag ? 'Served from instant edge cache.' : 'Generated & cached permanently.'} Click 'Run Code' or 'Submit' to test it on the compiler.</span>`;
+        }
+    } catch (err) {
+        if (consoleOut && window.switchConsoleTab) {
+            window.switchConsoleTab('console');
+            consoleOut.innerHTML = `<span style='color:#f87171; font-weight: 600;'><i class="fa-solid fa-triangle-exclamation"></i> Unable to load optimal solution right now. Please try again in a moment.</span>`;
+        }
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-code"></i> Load in Editor';
         }
     }
-}
+};
 
 window.formatUserCode = function() {
     if (editorInstance) {
@@ -4446,7 +4536,7 @@ window.executeWithPiston = async function(code, lang, stdin) {
                 stdin: stdin || ''
             })
         });
-        if (!res.ok) throw new Error(`Piston API error: ${res.status}`);
+        if (!res.ok) throw new Error('Execution service is temporarily unavailable.');
         const data = await res.json();
         const run = data.run || {};
         const compile = data.compile || {};
@@ -4929,7 +5019,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
         });
     } catch (netErr) {
         if (apiUrl.includes('localhost:3000')) {
-            console.warn('[Coding Arena] localhost:3000 unreachable, falling back to Render compiler...');
+            console.warn('[Coding Arena] Switching to primary cloud compiler...');
             apiUrl = 'https://skil-matrix-server.onrender.com';
             try {
                 createRes = await fetch(`${apiUrl}/api/compile`, {
@@ -4951,7 +5041,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
     
     if (!createRes.ok) {
         // Paiza returned an HTTP error — fall back to Piston with the wrapped execCode
-        console.warn('[Coding Arena] Paiza HTTP error, falling back to Piston...');
+        console.warn('[Coding Arena] Switching to backup execution runner...');
         return await window.executeWithPiston(execCode, lang, cleanStdin);
     }
     const createData = await createRes.json();
@@ -4959,7 +5049,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
     
     // No id = language not supported by Paiza — fall back to Piston with wrapped execCode
     if (!createData.id) {
-        console.warn('[Coding Arena] Paiza returned no id, falling back to Piston...');
+        console.warn('[Coding Arena] Switching to backup execution runner...');
         return await window.executeWithPiston(execCode, lang, cleanStdin);
     }
     
@@ -5120,7 +5210,7 @@ window.runUserCode = async function(isSubmit) {
             }
 
         } catch (e) {
-            consoleLog += `<div style="color: #ff4757; margin-top: 10px;">Network error reaching compiler: ${e.message}</div>`;
+            consoleLog += `<div style="color: #ff4757; margin-top: 10px;">Unable to reach the code execution service right now. Please try again in a moment.</div>`;
             passedAll = false;
             break;
         }
@@ -5213,8 +5303,12 @@ window.runUserCode = async function(isSubmit) {
             if (window.CA_CLOUDFLARE_API) {
                 (async () => {
                     try {
-                        const { auth } = await import('./firebase-config.js?v=6.0');
-                        const idToken = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+                        let fbUser = window.firebaseServices?.auth?.currentUser || null;
+                        if (!fbUser) {
+                            const { auth } = await import('./firebase-config.js?v=6.0');
+                            fbUser = auth?.currentUser || null;
+                        }
+                        const idToken = fbUser ? await fbUser.getIdToken() : null;
                         if (!idToken) return;
                         await fetch(`${window.CA_CLOUDFLARE_API.replace(/\/$/, '')}/api/arena/submit`, {
                             method: 'POST',

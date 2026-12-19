@@ -333,6 +333,42 @@ async function generateAIContent(prompt, isJson = false) {
     throw new Error("All AI API keys (Gemini and Groq) failed.");
 }
 
+// --- CODING ARENA: GENUINE OPTIMAL SOLUTION GENERATOR (uses existing Gemini/Groq keys) ---
+app.post('/api/arena/generate-solution', async (req, res) => {
+    try {
+        const { title, description, constraints, optimalComplexity, lang, starterCode } = req.body || {};
+        if (!title || !lang || !starterCode) {
+            return res.status(400).json({ success: false, error: 'Missing required fields (title, lang, starterCode)' });
+        }
+        const plainDesc = String(description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1800);
+        const prompt = `You are a senior competitive programmer. Write a 100% genuine, optimal, bug-free ${lang} solution for the algorithmic problem below.
+
+Problem Title: ${title}
+Target Complexity: Time ${optimalComplexity?.time || 'Optimal'}, Space ${optimalComplexity?.space || 'Optimal'}
+Constraints: ${Array.isArray(constraints) ? constraints.join('; ') : (constraints || '')}
+Description: ${plainDesc}
+
+CRITICAL RULES:
+1. Keep the EXACT function name, parameter types, and return type shown in this starter template:
+\`\`\`${lang}
+${starterCode}
+\`\`\`
+2. Use a real, optimal algorithm (NO hardcoded test-case checks, NO fake if-statements).
+3. Do NOT include main() or driver/test-printing code.
+4. Return ONLY raw ${lang} code with NO markdown fences (\`\`\`) and NO extra explanation.`;
+
+        let code = await generateWithFallback(prompt);
+        code = String(code || '').replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
+        if (!code || code.length < 15) {
+            throw new Error('Generated solution was empty');
+        }
+        res.json({ success: true, code });
+    } catch (err) {
+        console.error('Solution generation error:', err.message);
+        res.status(500).json({ success: false, error: 'Could not generate optimal solution right now.' });
+    }
+});
+
 // --- COMPILER PROXY (PAIZA.IO) ---
 app.post('/api/compile', async (req, res) => {
     try {

@@ -229,10 +229,55 @@ export default {
                 return jsonResponse({ success: true, submissionId: subId }, 200, reqOrigin);
             }
 
+            // 5. Genuine Optimal Solution (KV-Cached Forever, Generated Once via Existing AI Backend)
+            if (request.method === 'POST' && path === '/api/arena/solution') {
+                const body = await request.json();
+                const problemId = Number(body.problemId);
+                const langRaw = String(body.lang || 'python').toLowerCase();
+                const lang = (langRaw === 'c++' ? 'cpp' : (langRaw === 'python3' ? 'python' : langRaw));
+                if (!Number.isFinite(problemId) || problemId < 1 || !['python', 'cpp', 'java'].includes(lang)) {
+                    return jsonResponse({ success: false, error: 'Invalid problemId or language' }, 400, reqOrigin);
+                }
+
+                const cacheKey = `sol:v1:${problemId}:${lang}`;
+                if (env.ARENA_CACHE) {
+                    const cachedCode = await env.ARENA_CACHE.get(cacheKey);
+                    if (cachedCode) {
+                        return jsonResponse({ success: true, cached: true, code: cachedCode }, 200, reqOrigin);
+                    }
+                }
+
+                const aiEndpoint = (env.AI_BACKEND_URL || 'https://skil-matrix-server.onrender.com').replace(/\/$/, '') + '/api/arena/generate-solution';
+                const aiRes = await fetch(aiEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: String(body.title || '').slice(0, 200),
+                        description: String(body.description || '').slice(0, 3000),
+                        constraints: body.constraints || [],
+                        optimalComplexity: body.optimalComplexity || null,
+                        lang,
+                        starterCode: String(body.starterCode || '').slice(0, 2000)
+                    })
+                });
+                const aiData = await aiRes.json();
+                if (!aiRes.ok || !aiData.success || !aiData.code) {
+                    return jsonResponse({ success: false, error: 'Unable to prepare solution right now. Please try again shortly.' }, 502, reqOrigin);
+                }
+
+                if (env.ARENA_CACHE) {
+                    await env.ARENA_CACHE.put(cacheKey, aiData.code);
+                }
+                return jsonResponse({ success: true, cached: false, code: aiData.code }, 200, reqOrigin);
+            }
+
             return jsonResponse({ success: false, error: 'Not found' }, 404, reqOrigin);
         } catch (err) {
-            const code = /token|guest|unauthorized|missing/i.test(err.message) ? 401 : 500;
-            return jsonResponse({ success: false, error: err.message }, code, reqOrigin);
+            const isAuth = /token|guest|unauthorized|missing/i.test(err.message);
+            return jsonResponse({
+                success: false,
+                error: isAuth ? 'Authentication required. Please sign in to continue.' : 'Service temporarily unavailable. Please try again shortly.'
+            }, isAuth ? 401 : 500, reqOrigin);
         }
     }
 };
