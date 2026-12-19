@@ -507,7 +507,7 @@ export default {
 
       // 1.5 Private/Asset R2 Upload & Serving (Avatars, Logos, Notes)
       if (request.method === 'POST' && path === '/api/storage/upload') {
-        const rl = await checkRateLimit(request, env, 'upload', 20);
+        const rl = await checkRateLimit(request, env, 'upload', 30);
         if (!rl.allowed) return jsonResponse({ error: 'Too many uploads. Please wait a minute.' }, 429, reqOrigin);
         const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
         if (!env.NOTES_BUCKET) return jsonResponse({ error: 'R2 bucket not bound' }, 500, reqOrigin);
@@ -541,7 +541,7 @@ export default {
       // 2. Private PDF Stream (Phase A: 15-min Signed HMAC Token + Origin Guard, Zero R2/Supabase URLs)
       const pdfMatch = path.match(/^\/api\/notes\/([^/]+)\/pdf$/);
       if (request.method === 'GET' && pdfMatch) {
-        const rl = await checkRateLimit(request, env, 'pdf', 60);
+        const rl = await checkRateLimit(request, env, 'pdf', 120);
         if (!rl.allowed) return jsonResponse({ error: 'Too many PDF requests. Please wait a minute.' }, 429, reqOrigin);
         const noteId = decodeURIComponent(pdfMatch[1]);
         const token = url.searchParams.get('t') || '';
@@ -871,7 +871,7 @@ export default {
 
       // 7. Generic Compatibility Query Route (Used by js/db-client.js & server.js)
       if (request.method === 'POST' && path === '/api/db/query') {
-        const rl = await checkRateLimit(request, env, 'query', 180);
+        const rl = await checkRateLimit(request, env, 'query', 300);
         if (!rl.allowed) return jsonResponse({ error: 'Too many requests. Please slow down a moment.' }, 429, reqOrigin);
         const body = await request.json();
         const {

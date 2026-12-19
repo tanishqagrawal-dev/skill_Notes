@@ -360,7 +360,7 @@ function updateLeaderboardUI(type, timeframe) {
                 if (!error && data) {
                     if (orderField === 'xp') {
                         data.forEach(u => {
-                            u.xp = ((u.uploads || 0) * 50) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
+                            u.xp = ((u.uploads || 0) * 20) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
                         });
                     }
                     const sortedData = data.sort((a, b) => (b[orderField] || 0) - (a[orderField] || 0)).slice(0, 20);

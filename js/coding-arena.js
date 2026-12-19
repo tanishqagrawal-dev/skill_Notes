@@ -672,6 +672,19 @@ function caInitMonthlyContestState(myId, userStats) {
     return stateObj;
 }
 
+function syncCodingStatsToMainDb(xp, streak, level) {
+    try {
+        const uid = window.currentUser?.id;
+        if (!uid || !window.supabaseClient) return;
+        const payload = {};
+        if (typeof xp === 'number' && Number.isFinite(xp)) payload.coding_xp = xp;
+        if (typeof streak === 'number' && Number.isFinite(streak)) payload.coding_streak = streak;
+        if (typeof level === 'number' && Number.isFinite(level)) payload.current_coding_level = level;
+        if (Object.keys(payload).length === 0) return;
+        window.supabaseClient.from('users').update(payload).eq('id', uid).then(() => {}).catch(() => {});
+    } catch (_) {}
+}
+
 // Award XP without changing level or streak (used for contest XP)
 window.awardCodingXP = async function(amount, reason) {
     try {
@@ -681,15 +694,20 @@ window.awardCodingXP = async function(amount, reason) {
             finalAmount = amount * 2;
             finalReason = `${reason} (2x Premium Scholar Multiplier)`;
         }
+        const currentKnownXp = Number(window.currentUser?.coding_xp || 0);
         const cloudRes = await caCloudFetch('/api/arena/sync-state', {
             method: 'POST',
-            body: JSON.stringify({ addXp: finalAmount })
+            body: JSON.stringify({ addXp: finalAmount, minXp: currentKnownXp })
         }).catch(() => null);
         if (window.currentUser) {
             const newXp = (cloudRes && typeof cloudRes.xp === 'number')
-                ? cloudRes.xp
-                : ((window.currentUser.coding_xp || 0) + finalAmount);
+                ? Math.max(cloudRes.xp, currentKnownXp + finalAmount)
+                : (currentKnownXp + finalAmount);
             window.currentUser.coding_xp = newXp;
+            if (window._caUserStatsCache?.userStats) {
+                window._caUserStatsCache.userStats.coding_xp = newXp;
+            }
+            syncCodingStatsToMainDb(newXp);
             try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
         }
         window._caLastUserFetchAt = 0;
@@ -1122,9 +1140,21 @@ export async function renderCodingArena() {
                 window.currentUser.college = bestCollege;
                 window.currentUser.collegeName = bestCollege;
             }
-            window.currentUser.current_coding_level = currentLevel;
-            window.currentUser.coding_xp = Math.max(xp, Number(window.currentUser.coding_xp ?? 0));
+            const prevLocalXp = Number(window.currentUser.coding_xp ?? 0);
+            const mergedXp = Math.max(xp, prevLocalXp);
+            const mergedLevel = Math.max(currentLevel, Number(window.currentUser.current_coding_level ?? 1));
+            window.currentUser.current_coding_level = mergedLevel;
+            window.currentUser.coding_xp = mergedXp;
             window.currentUser.coding_streak = streak;
+            if (userStats) userStats.coding_xp = mergedXp;
+            if (mergedXp > xp && myUid) {
+                caCloudFetch('/api/arena/sync-state', {
+                    method: 'POST',
+                    body: JSON.stringify({ xp: mergedXp, current_level: mergedLevel })
+                }).catch(() => {});
+            } else if (xp > prevLocalXp) {
+                syncCodingStatsToMainDb(mergedXp, streak, mergedLevel);
+            }
             try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
             if (typeof window.updateUserProfileUI === 'function') window.updateUserProfileUI();
         }
@@ -1297,15 +1327,20 @@ export async function renderCodingArena() {
                     const lbRes = await caCloudFetch('/api/arena/leaderboard', { method: 'GET', requireAuth: false });
                     const topCoders = lbRes?.leaderboard || [];
                     if (topCoders.length > 0) {
-                        lbData = topCoders.map(u => ({
-                            id: u.user_id,
-                            name: pickCoderDisplayName('', u.name),
-                            avatar: u.avatar || '',
-                            college: u.college || '',
-                            solved: parseSolvedCount(u.solved_ids, u.current_level),
-                            streak: u.streak || 0,
-                            xp: Number(u.xp) || 0
-                        }));
+                        lbData = topCoders.map(u => {
+                            const rawSolved = parseSolvedCount(u.solved_ids, u.current_level);
+                            const xpNum = Number(u.xp) || 0;
+                            const resolvedSolved = rawSolved > 0 ? rawSolved : (xpNum > 0 ? Math.max(1, Math.floor(xpNum / 25)) : 0);
+                            return {
+                                id: u.user_id,
+                                name: pickCoderDisplayName('', u.name),
+                                avatar: u.avatar || '',
+                                college: u.college || '',
+                                solved: resolvedSolved,
+                                streak: u.streak || 0,
+                                xp: xpNum
+                            };
+                        });
                     }
                 } catch (err) {
                     console.warn('Could not fetch leaderboard from Cloudflare:', err);
@@ -5944,8 +5979,13 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
                 newStreak += 1;
             }
             newMax = Math.max(newStreak, Number(userStats?.max_streak || 0));
-            newXP = Number(userStats ? userStats.xp : (window.currentUser.coding_xp || 0)) + awardedXp;
-            newLevel = Math.max(Number(userStats?.current_level || window.currentUser.current_coding_level || 1), (window.caSolvedProblems ? window.caSolvedProblems.length : 0) + 1);
+            const baseXP = Math.max(Number(userStats?.xp || 0), Number(window.currentUser?.coding_xp || 0));
+            newXP = baseXP + awardedXp;
+            newLevel = Math.max(
+                Number(userStats?.current_level || 1),
+                Number(window.currentUser?.current_coding_level || 1),
+                (window.caSolvedProblems ? window.caSolvedProblems.length : 0) + 1
+            );
 
             const myName = window.currentUser?.name || window.currentUser?.displayName || window.currentUser?.user_metadata?.full_name || window.currentUser?.email?.split('@')[0] || 'Scholar';
             const myCollege = window.currentUser?.user_metadata?.college || window.currentUser?.collegeName || window.currentUser?.college || '';
@@ -5964,12 +6004,18 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
                     solved_ids: window.caSolvedProblems || []
                 })
             }).catch(() => {});
+            syncCodingStatsToMainDb(newXP, newStreak, newLevel);
             // Update global state locally so UI stays in sync
             if (window.currentUser) {
                 window.currentUser.current_coding_level = newLevel;
                 window.currentUser.coding_xp = newXP;
                 window.currentUser.coding_streak = newStreak;
                 try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
+            }
+            if (window._caUserStatsCache?.userStats) {
+                window._caUserStatsCache.userStats.coding_xp = newXP;
+                window._caUserStatsCache.userStats.coding_streak = newStreak;
+                window._caUserStatsCache.userStats.current_coding_level = newLevel;
             }
             window._caLastUserFetchAt = 0;
             if (window.fetchCaLeaderboard) window.fetchCaLeaderboard(true);

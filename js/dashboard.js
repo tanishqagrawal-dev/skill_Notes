@@ -9746,12 +9746,11 @@ async function fetchAndPopulateLiveStats() {
                 const referralCount = dbProfile.referral_count || 0;
                 const focusMinutes = dbUser.focusminutes || 0;
 
-                // Ensure overall XP matches leaderboard calculation perfectly (includes referrals)
-                const trueXp = Math.max(
-                    dbUser.xp || 0,
-                    dbProfile.xp || 0,
-                    (uploads * 50) + (referralCount * 50) + codingXp
-                );
+                // Ensure overall XP matches leaderboard calculation perfectly (20 per upload, 50 per referral, + coding XP)
+                const trueXp = (uploads * 20) + (referralCount * 50) + codingXp;
+                if (Number(dbUser.xp || 0) !== trueXp) {
+                    sb.from('users').update({ xp: trueXp }).eq('id', myId).then(() => {}).catch(() => {});
+                }
 
                 // Update global currentUser context
                 window.currentUser.xp = trueXp;
@@ -12425,7 +12424,7 @@ window.uploadNote = async function (formData) {
         // Award points and update stats if the user is not an admin
         if (currentUser.role !== 'admin' && currentUser.role !== 'superadmin' && !currentUser.isGuest) {
             try {
-                const incXp = increment ? increment(50) : (window.firebaseServices.increment ? window.firebaseServices.increment(50) : null);
+                const incXp = increment ? increment(20) : (window.firebaseServices.increment ? window.firebaseServices.increment(20) : null);
                 const incUploads = increment ? increment(1) : (window.firebaseServices.increment ? window.firebaseServices.increment(1) : null);
                 
                 if (incXp && incUploads) {
@@ -12434,7 +12433,7 @@ window.uploadNote = async function (formData) {
                         xp: incXp,
                         uploads: incUploads
                     });
-                    console.log("🌟 Awarded 50 XP for uploading!");
+                    console.log("🌟 Awarded 20 XP for uploading!");
                 }
             } catch (xpErr) {
                 console.error("XP Award Error:", xpErr);
@@ -12929,9 +12928,9 @@ function updateLeaderboardUI() {
                 }
             }
 
-            // Recalculate true XP from components (50 per upload, 50 per referral, + coding XP)
+            // Recalculate true XP from components (20 per upload, 50 per referral, + coding XP)
             mergedUsers.forEach(u => {
-                u.xp = ((u.uploads || 0) * 50) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
+                u.xp = ((u.uploads || 0) * 20) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
             });
 
             // Sort ALL data by calculated XP for unified leaderboard to find true global rank

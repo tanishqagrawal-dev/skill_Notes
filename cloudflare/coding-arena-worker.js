@@ -171,11 +171,15 @@ export default {
                     ? (body.contest_state ? JSON.stringify(body.contest_state) : '')
                     : (existing?.contest_state || '');
 
-                let xp = existing?.xp || 0;
-                if (typeof body.xp === 'number') xp = Math.max(0, body.xp);
-                else if (typeof body.addXp === 'number') xp = Math.max(0, xp + body.addXp);
+                const baseExistingXp = Math.max(existing?.xp || 0, typeof body.minXp === 'number' ? Math.max(0, body.minXp) : 0);
+                let xp = baseExistingXp;
+                if (typeof body.xp === 'number') xp = Math.max(baseExistingXp, body.xp);
+                else if (typeof body.addXp === 'number') xp = Math.max(0, baseExistingXp + body.addXp);
 
-                const currentLevel = typeof body.current_level === 'number' ? body.current_level : (existing?.current_level || 1);
+                const currentLevel = Math.max(
+                    existing?.current_level || 1,
+                    typeof body.current_level === 'number' ? body.current_level : 1
+                );
                 const streak = typeof body.streak === 'number' ? body.streak : (existing?.streak || 0);
                 const maxStreak = typeof body.max_streak === 'number' ? Math.max(body.max_streak, existing?.max_streak || 0) : (existing?.max_streak || 0);
                 const lastCodingDate = body.last_coding_date !== undefined ? String(body.last_coding_date) : (existing?.last_coding_date || '');
@@ -191,8 +195,8 @@ export default {
                        solved_ids = excluded.solved_ids,
                        bookmarks = excluded.bookmarks,
                        contest_state = excluded.contest_state,
-                       xp = excluded.xp,
-                       current_level = excluded.current_level,
+                       xp = MAX(arena_progress.xp, excluded.xp),
+                       current_level = MAX(arena_progress.current_level, excluded.current_level),
                        streak = excluded.streak,
                        max_streak = excluded.max_streak,
                        last_coding_date = excluded.last_coding_date,

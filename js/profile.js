@@ -1378,11 +1378,10 @@ class ProfileManager {
                 const mergedCodingXp = Number(uRow.coding_xp || 0);
                 const mergedFocus = Math.max(Number(data.focusminutes || 0), Number(uRow.focusminutes || 0));
                 const refCount = Number(data.referral_count || 0);
-                const trueXp = Math.max(
-                    Number(uRow.xp || 0),
-                    Number(data.xp || 0),
-                    (mergedUploads * 50) + (refCount * 50) + mergedCodingXp
-                );
+                const trueXp = (mergedUploads * 20) + (refCount * 50) + mergedCodingXp;
+                if (Number(uRow.xp || 0) !== trueXp && data.id) {
+                    supabase.from('users').update({ xp: trueXp }).eq('id', data.id).then(() => {}).catch(() => {});
+                }
                 const codingLevel = Number(uRow.current_coding_level || 0);
 
                 const profileData = {

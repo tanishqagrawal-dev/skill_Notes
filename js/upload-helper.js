@@ -335,14 +335,14 @@ async function awardXP(supabase, uploaderEmail, metadata, currentUser) {
                 name: metadata.uploader_name || currentUser.name || uploaderEmail.split('@')[0],
                 avatar: currentUser.photo || currentUser.avatar || null,
                 collegename: metadata.college || currentUser.collegeName || 'Unknown',
-                xp: 50,
+                xp: 20,
                 uploads: 1,
                 focusminutes: 0
             }]);
         } else {
             const { error: rpcError } = await supabase.rpc('increment_user_stats', {
                 target_email: uploaderEmail,
-                xp_amount: 50,
+                xp_amount: 20,
                 uploads_amount: 1
             });
             if (rpcError) console.error("RPC Error (XP):", rpcError);
