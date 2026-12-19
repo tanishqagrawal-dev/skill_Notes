@@ -102,9 +102,60 @@ function corsHeaders(requestOrigin = '', extra = {}) {
     'Access-Control-Allow-Origin': allowed,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Internal-Secret',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Vary': 'Origin',
     ...extra
   };
+}
+
+async function getPdfHmacKey(secretStr) {
+  const raw = new TextEncoder().encode(String(secretStr || 'skm-pdf-guard-v1'));
+  return crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+async function signPdfToken(noteId, secretStr, ttlSeconds = 900) {
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const payload = `${noteId}:${exp}`;
+  const key = await getPdfHmacKey(secretStr);
+  const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  const sigHex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${exp}.${sigHex}`;
+}
+
+async function verifyPdfToken(noteId, token, secretStr) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return false;
+  const [expStr, sigHex] = token.split('.');
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
+  if (!sigHex || sigHex.length !== 64 || !/^[0-9a-f]+$/i.test(sigHex)) return false;
+  const payload = `${noteId}:${exp}`;
+  const key = await getPdfHmacKey(secretStr);
+  const sigBytes = new Uint8Array(sigHex.match(/.{2}/g).map((h) => parseInt(h, 16)));
+  return crypto.subtle.verify('HMAC', key, sigBytes, new TextEncoder().encode(payload));
+}
+
+function isAllowedViewerOrigin(request) {
+  const origin = request.headers.get('Origin') || '';
+  const referer = request.headers.get('Referer') || '';
+  const check = (val) => {
+    if (!val) return false;
+    try {
+      const u = new URL(val);
+      return (
+        u.hostname === 'skilmatrix.site' ||
+        u.hostname === 'www.skilmatrix.site' ||
+        u.hostname === 'localhost' ||
+        u.hostname === '127.0.0.1'
+      );
+    } catch {
+      return false;
+    }
+  };
+  if (origin) return check(origin);
+  if (referer) return check(referer);
+  return false;
 }
 
 function jsonResponse(data, status = 200, requestOrigin = '') {
@@ -445,10 +496,20 @@ export default {
         });
       }
 
-      // 2. Private PDF Stream (Zero R2 / Supabase URLs exposed in DevTools!)
+      // 2. Private PDF Stream (Phase A: 15-min Signed HMAC Token + Origin Guard, Zero R2/Supabase URLs)
       const pdfMatch = path.match(/^\/api\/notes\/([^/]+)\/pdf$/);
       if (request.method === 'GET' && pdfMatch) {
         const noteId = decodeURIComponent(pdfMatch[1]);
+        const token = url.searchParams.get('t') || '';
+        const pdfSecret = (env.PDF_SIGNING_SECRET || env.CF_INTERNAL_SECRET || 'skm-pdf-guard-v1').trim();
+        const hasValidToken = await verifyPdfToken(noteId, token, pdfSecret);
+        if (!hasValidToken && !isInternalCall(request, env)) {
+          return jsonResponse({ error: 'Valid viewer token required or expired. Please refresh viewer.' }, 403, reqOrigin);
+        }
+        if ((request.headers.get('Origin') || request.headers.get('Referer')) && !isAllowedViewerOrigin(request) && !isInternalCall(request, env)) {
+          return jsonResponse({ error: 'Hotlinking not permitted' }, 403, reqOrigin);
+        }
+
         const note = await env.DB.prepare(
           'SELECT id, status, title, r2_key, legacy_file_url FROM notes WHERE id = ? LIMIT 1'
         )
@@ -492,7 +553,7 @@ export default {
         return jsonResponse({ error: 'PDF source unavailable' }, 404, reqOrigin);
       }
 
-      // 3. Safe Note Metadata (Never returns r2_key or legacy_file_url)
+      // 3. Safe Note Metadata + 15-min Signed PDF Token (Never returns r2_key or legacy_file_url)
       const noteMetaMatch = path.match(/^\/api\/notes\/([^/]+)$/);
       if (request.method === 'GET' && noteMetaMatch) {
         const noteId = decodeURIComponent(noteMetaMatch[1]);
@@ -506,7 +567,9 @@ export default {
         if (!note) return jsonResponse({ error: 'Note not found' }, 404, reqOrigin);
         // Increment views asynchronously
         env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(noteId).run().catch(() => {});
-        return jsonResponse({ success: true, note: { ...note, views: (note.views || 0) + 1 } }, 200, reqOrigin);
+        const pdfSecret = (env.PDF_SIGNING_SECRET || env.CF_INTERNAL_SECRET || 'skm-pdf-guard-v1').trim();
+        const pdfToken = await signPdfToken(noteId, pdfSecret, 900);
+        return jsonResponse({ success: true, note: { ...note, allow_download: note.allow_download !== 0, views: (note.views || 0) + 1, pdfToken } }, 200, reqOrigin);
       }
 
       // 4. Fast KV-Cached Pricing Config

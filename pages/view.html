@@ -718,7 +718,8 @@
                 document.getElementById('ui-meta').innerText = `Uploaded by ${noteData.uploader_name || 'Verified'}`;
 
                 const btnDownload = document.getElementById('btn-download');
-                const securePdfUrl = staticNote ? noteData.file_url : `${CF_API_BASE}/api/notes/${encodeURIComponent(noteId)}/pdf`;
+                const tokenQuery = noteData.pdfToken ? `?t=${encodeURIComponent(noteData.pdfToken)}` : '';
+                const securePdfUrl = staticNote ? noteData.file_url : `${CF_API_BASE}/api/notes/${encodeURIComponent(noteId)}/pdf${tokenQuery}`;
                 if (noteData.allow_download !== false && noteData.allow_download !== 0) {
                     btnDownload.style.display = 'inline-flex';
                     btnDownload.onclick = function (e) {
