@@ -1,8 +1,5 @@
-// AI Client Service (Talks to Firebase Cloud Functions and Gemini API)
+// AI Client Service (100% Server-Only AI — zero keys or models on client)
 
-// --- FREE AI COACH CONFIGURATION ---
-window.GEMINI_API_KEY = "INJECT_GEMINI_API_KEY" && !"INJECT_GEMINI_API_KEY".includes("INJECT_") ? "INJECT_GEMINI_API_KEY".split("").reverse().join("") : "INJECT_GEMINI_API_KEY";
-window.GROQ_API_KEY = "INJECT_GROQ_API_KEY" && !"INJECT_GROQ_API_KEY".includes("INJECT_") ? "INJECT_GROQ_API_KEY".split("").reverse().join("") : "INJECT_GROQ_API_KEY";
 window.aiConversationHistory = []; // Stores the chat context
 
 window.aiClient = {
@@ -87,153 +84,52 @@ window.aiClient = {
                 }
             }
 
-            // Populate window.GEMINI_KEYS and window.GROQ_KEYS dynamically from the backend
-            if (!window.GEMINI_KEYS || !window.GROQ_KEYS || (window.GEMINI_KEYS.length === 0 && window.GROQ_KEYS.length === 0)) {
-                const candidateBases = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-                    ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
-                    : ['https://skil-matrix-server.onrender.com'];
-                for (const base of candidateBases) {
-                    try {
-                        const envRes = await fetch(`${base}/api/get-ai-keys`, { signal: AbortSignal.timeout(15000) });
-                        if (envRes.ok) {
-                            const keysData = await envRes.json();
-                            if (keysData.gemini && keysData.gemini.length > 0) {
-                                window.GEMINI_KEYS = keysData.gemini;
-                            }
-                            if (keysData.groq && keysData.groq.length > 0) {
-                                window.GROQ_KEYS = keysData.groq;
-                            }
-                            if ((window.GEMINI_KEYS && window.GEMINI_KEYS.length) || (window.GROQ_KEYS && window.GROQ_KEYS.length)) {
-                                break;
-                            }
-                        }
-                    } catch (e) {
-                        console.warn("Could not fetch AI keys from:", base);
-                    }
+            // Route AI Coach strictly through server-only dual-model endpoint (zero keys/models on client)
+            const candidateBases = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+                : ['https://skil-matrix-server.onrender.com'];
+
+            let safeMessages = [];
+            for (const msg of window.aiConversationHistory.slice(-8)) {
+                const r = msg.role === "user" ? "user" : "assistant";
+                if (safeMessages.length === 0) {
+                    if (r === "user") safeMessages.push({ role: "user", content: msg.text });
+                } else if (safeMessages[safeMessages.length - 1].role !== r) {
+                    safeMessages.push({ role: r, content: msg.text });
                 }
             }
-
-            // Build Unified Key Pools (Merging Server Keys + Local Injected Keys)
-            const groqPool = [];
-            if (window.GROQ_KEYS && Array.isArray(window.GROQ_KEYS)) groqPool.push(...window.GROQ_KEYS);
-            if (window.GROQ_API_KEY && !window.GROQ_API_KEY.includes("INJECT") && !groqPool.includes(window.GROQ_API_KEY)) {
-                groqPool.push(window.GROQ_API_KEY);
+            if (safeMessages.length === 0 || safeMessages[safeMessages.length - 1].role !== "user") {
+                safeMessages.push({ role: "user", content: question });
             }
 
-            const geminiPool = [];
-            if (window.GEMINI_KEYS && Array.isArray(window.GEMINI_KEYS)) geminiPool.push(...window.GEMINI_KEYS);
-            if (window.GEMINI_API_KEY && !window.GEMINI_API_KEY.includes("INJECT") && !geminiPool.includes(window.GEMINI_API_KEY)) {
-                geminiPool.push(window.GEMINI_API_KEY);
-            }
+            const systemPrompt = "You are SKiL Coach Pro, an expert engineering mentor. Always give structured, well-formatted answers using markdown. Use **bold** for key terms and headings. Use bullet points or numbered lists to explain concepts point-by-point. Answer ONLY the current question — do NOT add code, programs, or implementations unless the user explicitly asks for code. Use a table ONLY for comparisons (e.g. 'difference between X and Y'). Avoid unnecessary filler. For math, use LaTeX wrapped in $ or $$.";
 
-            if (groqPool.length === 0 && geminiPool.length === 0) {
-                throw new Error("No AI credentials available.");
-            } else {
-                let success = false;
-
-                // 1. Try Groq API First (High-Speed LLM: openai/gpt-oss-120b)
-                if (groqPool.length > 0) {
-                    let safeGroq = [];
-                    for (const msg of window.aiConversationHistory.slice(-8)) {
-                        const r = msg.role === "user" ? "user" : "assistant";
-                        if (safeGroq.length === 0) {
-                            if (r === "user") safeGroq.push({ role: "user", content: msg.text });
-                        } else {
-                            const lastRole = safeGroq[safeGroq.length - 1].role;
-                            if (lastRole !== r) {
-                                safeGroq.push({ role: r, content: msg.text });
-                            }
-                        }
-                    }
-                    if (safeGroq.length === 0 || safeGroq[safeGroq.length - 1].role !== "user") {
-                        safeGroq.push({ role: "user", content: question });
-                    }
-                    safeGroq.unshift({ role: "system", content: "You are SKiL Coach Pro, an expert engineering mentor. Always give structured, well-formatted answers using markdown. Use **bold** for key terms and headings. Use bullet points or numbered lists to explain concepts point-by-point. Answer ONLY the current question — do NOT add code, programs, or implementations unless the user explicitly asks for code. Use a table ONLY for comparisons (e.g. 'difference between X and Y'). Avoid unnecessary filler. For math, use LaTeX wrapped in $ or $$." });
-
-                    for (let i = 0; i < groqPool.length; i++) {
-                        const key = groqPool[i];
-                        if (!key || key.includes("INJECT")) continue;
-                        for (const groqModel of ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]) {
-                            try {
-                                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                                    method: "POST",
-                                    headers: {
-                                        "Authorization": `Bearer ${key}`,
-                                        "Content-Type": "application/json"
-                                    },
-                                    body: JSON.stringify({
-                                        model: groqModel,
-                                        messages: safeGroq
-                                    }),
-                                    signal: AbortSignal.timeout(15000)
-                                });
-
-                                if (!response.ok) throw new Error(`Groq API Error: ${response.status}`);
-                                const data = await response.json();
-                                aiReply = data.choices[0]?.message?.content || aiReply;
-                                success = true;
-                                break;
-                            } catch (keyError) {
-                                console.warn(`⚠️ Groq API Failed (Key index: ${i}, model: ${groqModel}):`, keyError.message);
-                            }
-                        }
-                        if (success) break;
-                    }
-                }
-
-                // 2. Fallback to Gemini 2.5 Flash API
-                if (!success && geminiPool.length > 0) {
-                    const systemInstruction = {
-                        parts: [{ text: "You are SKiL Coach Pro, an expert engineering mentor. Always give structured, well-formatted answers using markdown. Use **bold** for key terms and headings. Use bullet points or numbered lists to explain concepts point-by-point. Answer ONLY the current question — do NOT add code, programs, or implementations unless the user explicitly asks for code. Use a table ONLY for comparisons (e.g. 'difference between X and Y'). Avoid unnecessary filler. For math, use LaTeX wrapped in $ or $$." }]
-                    };
-
-                    let safeContents = [];
-                    for (const msg of window.aiConversationHistory.slice(-8)) {
-                        const r = msg.role === "user" ? "user" : "model";
-                        if (safeContents.length === 0) {
-                            if (r === "user") safeContents.push({ role: "user", parts: [{ text: msg.text }] });
-                        } else {
-                            const lastRole = safeContents[safeContents.length - 1].role;
-                            if (lastRole !== r) {
-                                safeContents.push({ role: r, parts: [{ text: msg.text }] });
-                            }
-                        }
-                    }
-                    if (safeContents.length === 0 || safeContents[safeContents.length - 1].role !== "user") {
-                        safeContents.push({ role: "user", parts: [{ text: question }] });
-                    }
-
-                    const payload = {
-                        system_instruction: systemInstruction,
-                        contents: safeContents
-                    };
-
-                    for (let i = 0; i < geminiPool.length; i++) {
-                        const key = geminiPool[i];
-                        if (!key || key.includes("INJECT")) continue;
-                        try {
-                            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify(payload)
-                            });
-
-                            const data = await response.json();
-                            if (!response.ok) throw new Error(data.error?.message || "Gemini Error");
-                            
-                            aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text || aiReply;
+            let success = false;
+            for (const base of candidateBases) {
+                try {
+                    const res = await fetch(`${base}/api/ai/chat`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            message: question,
+                            messages: safeMessages,
+                            systemInstruction: systemPrompt
+                        }),
+                        signal: AbortSignal.timeout(25000)
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.success && data.reply) {
+                            aiReply = data.reply;
                             success = true;
-                            break; // Success! Break the retry loop
-                        } catch (keyError) {
-                            console.warn(`⚠️ Gemini API Failed (Key index: ${i}):`, keyError.message);
+                            break;
                         }
                     }
-                }
-                
-                if (!success) {
-                    // Fallback to free if all keys fail
-                    throw new Error("Traffic limit reached.");
-                }
+                } catch (_) {}
+            }
+
+            if (!success) {
+                throw new Error("AI service is temporarily busy. Please try again shortly.");
             }
 
             // Save AI response to history

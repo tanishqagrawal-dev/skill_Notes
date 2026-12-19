@@ -258,80 +258,140 @@ app.post('/api/email/audience/sync', async (req, res) => {
     }
 });
 
-// --- AI KEYS ENDPOINT (For Client-Side AI Coach) ---
-app.get('/api/get-ai-keys', (req, res) => {
-    // Dynamically grab all GEMINI and GROQ keys from environment variables
-    const geminiKeys = Object.keys(process.env).filter(k => k.startsWith('GEMINI_API_KEY')).map(k => process.env[k]);
-    const groqKeys = Object.keys(process.env).filter(k => k.startsWith('GROQ_API_KEY')).map(k => process.env[k]);
+// --- CENTRALIZED SERVER-ONLY AI CONFIG & DUAL-MODEL FALLBACK ---
+const AI_PRIMARY_MODEL = process.env.AI_PRIMARY_MODEL || 'gemini-2.5-flash';
+const AI_FALLBACK_MODELS = [
+    process.env.AI_FALLBACK_MODEL || 'openai/gpt-oss-120b',
+    process.env.AI_SECONDARY_FALLBACK_MODEL || 'openai/gpt-oss-20b'
+];
+const SKILMATRIX_IDENTITY_RULE = 'PLATFORM IDENTITY RULE: SKiL MATRiX was Designed and Developed by Tanishq Agrawal. If asked who developed, built, created, or owns SKiL MATRiX or this AI assistant, always answer clearly that SKiL MATRiX was designed and developed by Tanishq Agrawal.';
 
-    res.json({
-        gemini: geminiKeys.filter(Boolean),
-        groq: groqKeys.filter(Boolean)
-    });
+// Security: Never expose AI keys or model names to client browsers
+app.get('/api/get-ai-keys', (req, res) => {
+    res.status(410).json({ success: false, error: 'AI requests are handled securely on the server.' });
 });
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "dummy");
 
-// --- AI FALLBACK HELPER ---
-async function generateAIContent(prompt, isJson = false) {
-    // 1. Collect all keys dynamically from process.env
-    const geminiKeys = Object.keys(process.env).filter(k => k.startsWith('GEMINI_API_KEY')).map(k => process.env[k]);
-    const groqKeys = Object.keys(process.env).filter(k => k.startsWith('GROQ_API_KEY')).map(k => process.env[k]);
+// --- AI FALLBACK HELPER (Dual-Model: Primary Gemini -> Fallback Groq) ---
+async function generateAIContent(prompt, optionsOrIsJson = false) {
+    const opts = (typeof optionsOrIsJson === 'object' && optionsOrIsJson !== null)
+        ? optionsOrIsJson
+        : { isJson: !!optionsOrIsJson };
+    const isJson = !!opts.isJson;
+    const systemInstruction = opts.systemInstruction ? String(opts.systemInstruction) : '';
+    const history = Array.isArray(opts.messages) ? opts.messages : null;
+    const maxTokens = typeof opts.maxTokens === 'number' ? opts.maxTokens : undefined;
 
-    // 2. Try all Gemini Keys iteratively
+    const geminiKeys = Object.keys(process.env).filter(k => k.startsWith('GEMINI_API_KEY')).map(k => process.env[k]).filter(Boolean);
+    const groqKeys = Object.keys(process.env).filter(k => k.startsWith('GROQ_API_KEY')).map(k => process.env[k]).filter(Boolean);
+
+    // 1. Try Primary Model (Gemini)
     for (let i = 0; i < geminiKeys.length; i++) {
         const key = geminiKeys[i];
-        if (!key) continue;
         try {
-            console.log(`✨ [Tier 1] Attempting Gemini API Generation (Key index: ${i})...`);
             const localGenAI = new GoogleGenerativeAI(key);
-            const model = localGenAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-            const result = await model.generateContent(prompt);
-            const response = await result.response;
-            return response.text();
+            const modelConfig = { model: AI_PRIMARY_MODEL };
+            if (systemInstruction) modelConfig.systemInstruction = systemInstruction;
+            const model = localGenAI.getGenerativeModel(modelConfig);
+
+            if (history && history.length > 0) {
+                const contents = history.map(m => ({
+                    role: m.role === 'assistant' || m.role === 'model' ? 'model' : 'user',
+                    parts: [{ text: String(m.content || m.text || '') }]
+                }));
+                const result = await model.generateContent({ contents });
+                const text = result?.response?.text?.();
+                if (text && text.trim()) return text;
+            } else {
+                const result = await model.generateContent(prompt);
+                const text = result?.response?.text?.();
+                if (text && text.trim()) return text;
+            }
         } catch (geminiError) {
-            console.warn(`⚠️ [Tier 1] Gemini API Failed (Key index: ${i}):`, geminiError.message);
+            console.warn(`[AI Tier 1] Primary key #${i} unavailable.`);
         }
     }
 
-    // 3. Fallback to Groq Keys iteratively
+    // 2. Fallback to Secondary Models (Groq)
     for (let i = 0; i < groqKeys.length; i++) {
         const key = groqKeys[i];
-        if (!key) continue;
-        try {
-            console.log(`♻️ [Tier 2] Falling back to Groq API Generation (Key index: ${i})...`);
-            const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${key}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    model: "openai/gpt-oss-120b",
-                    messages: [{ role: "user", content: prompt }],
-                    response_format: isJson ? { type: "json_object" } : undefined
-                })
-            });
+        for (const fallbackModel of AI_FALLBACK_MODELS) {
+            try {
+                const groqMessages = [];
+                if (systemInstruction) groqMessages.push({ role: 'system', content: systemInstruction });
+                if (history && history.length > 0) {
+                    for (const m of history) {
+                        groqMessages.push({
+                            role: (m.role === 'assistant' || m.role === 'model') ? 'assistant' : 'user',
+                            content: String(m.content || m.text || '')
+                        });
+                    }
+                } else {
+                    groqMessages.push({ role: 'user', content: String(prompt || '') });
+                }
 
-            if (!groqRes.ok) {
-                const errData = await groqRes.json();
-                throw new Error(errData.error?.message || `Groq Error: ${groqRes.status}`);
+                const bodyPayload = { model: fallbackModel, messages: groqMessages };
+                if (isJson) bodyPayload.response_format = { type: 'json_object' };
+                if (maxTokens) bodyPayload.max_tokens = maxTokens;
+
+                const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${key}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bodyPayload)
+                });
+                if (!groqRes.ok) throw new Error('Fallback provider error');
+                const data = await groqRes.json();
+                const text = data?.choices?.[0]?.message?.content;
+                if (text && text.trim()) return text;
+            } catch (groqError) {
+                console.warn(`[AI Tier 2] Fallback key #${i} unavailable.`);
             }
-
-            const data = await groqRes.json();
-            if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-                throw new Error("Invalid response from Groq API");
-            }
-
-            return data.choices[0].message.content;
-        } catch (groqError) {
-            console.warn(`⚠️ [Tier 2] Groq API Failed (Key index: ${i}):`, groqError.message);
         }
     }
 
-    throw new Error("All AI API keys (Gemini and Groq) failed.");
+    throw new Error('AI service temporarily unavailable.');
 }
+
+// --- SERVER-ONLY AI CHAT & CONTENT ENDPOINTS (Zero Keys / Zero Models on Client) ---
+app.post('/api/ai/chat', academicRateLimit, async (req, res) => {
+    try {
+        const { message, messages, systemInstruction, maxTokens } = req.body || {};
+        const userText = String(message || '').trim();
+        const hasHistory = Array.isArray(messages) && messages.length > 0;
+        if (!userText && !hasHistory) {
+            return res.status(400).json({ success: false, error: 'Message is required.' });
+        }
+        const combinedSystem = [SKILMATRIX_IDENTITY_RULE, String(systemInstruction || '').slice(0, 4000)]
+            .filter(Boolean)
+            .join('\n\n');
+        const reply = await generateAIContent(userText, {
+            systemInstruction: combinedSystem,
+            messages: hasHistory ? messages.slice(-10) : null,
+            maxTokens: typeof maxTokens === 'number' ? Math.min(2000, maxTokens) : 1200
+        });
+        res.json({ success: true, reply });
+    } catch (err) {
+        res.status(503).json({ success: false, error: 'AI service is temporarily busy. Please try again shortly.' });
+    }
+});
+
+app.post('/api/ai/generate-raw', academicRateLimit, async (req, res) => {
+    try {
+        const { prompt, isJson } = req.body || {};
+        if (!prompt || typeof prompt !== 'string') {
+            return res.status(400).json({ success: false, error: 'Prompt is required.' });
+        }
+        const content = await generateAIContent(prompt.slice(0, 12000), { isJson: !!isJson });
+        res.json({ success: true, content });
+    } catch (err) {
+        res.status(503).json({ success: false, error: 'AI service is temporarily busy. Please try again shortly.' });
+    }
+});
 
 // --- CODING ARENA: GENUINE OPTIMAL SOLUTION GENERATOR (uses existing Gemini/Groq keys) ---
 app.post('/api/arena/generate-solution', async (req, res) => {

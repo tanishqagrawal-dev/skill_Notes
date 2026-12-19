@@ -334,85 +334,30 @@ window.AIGenerator = {
 
         let responseContent = null;
 
-        // Injected frontend keys
-        let geminiKey = "INJECT_GEMINI_API_KEY" && !"INJECT_GEMINI_API_KEY".includes("INJECT_") ? "INJECT_GEMINI_API_KEY".split("").reverse().join("") : "";
-        let groqKey = "INJECT_GROQ_API_KEY" && !"INJECT_GROQ_API_KEY".includes("INJECT_") ? "INJECT_GROQ_API_KEY".split("").reverse().join("") : "";
-        
-        // Fetch server keys if needed
-        const backendUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-        if (!window.GEMINI_KEYS || !window.GROQ_KEYS) {
+        // Route through server-only dual-model AI endpoint (zero keys/models on client)
+        const candidateBases = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+            : ['https://skil-matrix-server.onrender.com'];
+
+        for (const backendUrl of candidateBases) {
             try {
-                const apiKeysRes = await fetch(`${backendUrl}/api/get-ai-keys`);
-                if (apiKeysRes.ok) {
-                    const keysData = await apiKeysRes.json();
-                    if (keysData.gemini && keysData.gemini.length > 0) window.GEMINI_KEYS = keysData.gemini;
-                    if (keysData.groq && keysData.groq.length > 0) window.GROQ_KEYS = keysData.groq;
-                }
-            } catch (e) { }
-        }
-
-        let geminiKeys = [...(window.GEMINI_KEYS || [])];
-        if (geminiKey && !geminiKeys.includes(geminiKey)) geminiKeys.push(geminiKey);
-
-        let groqKeys = [...(window.GROQ_KEYS || [])];
-        if (groqKey && !groqKeys.includes(groqKey)) groqKeys.push(groqKey);
-
-        // 1. Tier 1: Try Gemini (gemini-2.5-flash)
-        for (let i = 0; i < geminiKeys.length; i++) {
-            const key = geminiKeys[i];
-            if (!key || key.includes("INJECT")) continue;
-            
-            try {
-                console.log(`✨ [Tier 1] Attempting Gemini API Generation (Key index: ${i})...`);
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+                const res = await fetch(`${backendUrl}/api/ai/generate-raw`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    body: JSON.stringify({ prompt, isJson: true })
                 });
-
-                if (!res.ok) throw new Error("Gemini API Error");
-                const data = await res.json();
-                responseContent = data.candidates[0].content.parts[0].text;
-                break; // Success!
-            } catch (e) {
-                console.warn(`⚠️ [Tier 1] Gemini API Failed (Key index: ${i}):`, e.message);
-            }
-        }
-
-        // 2. Tier 2: Try Groq (openai/gpt-oss-120b)
-        if (!responseContent) {
-            for (let i = 0; i < groqKeys.length; i++) {
-                const key = groqKeys[i];
-                if (!key || key.includes("INJECT")) continue;
-                
-                try {
-                    console.log(`♻️ [Tier 2] Falling back to Groq API Generation (Key index: ${i})...`);
-                    const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                        method: "POST",
-                        headers: {
-                            "Authorization": `Bearer ${key}`,
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            model: "openai/gpt-oss-120b",
-                            messages: [{ role: "user", content: prompt }],
-                            response_format: { type: "json_object" }
-                        })
-                    });
-
-                    if (!groqRes.ok) throw new Error(`Groq Error: ${groqRes.status}`);
-                    const data = await groqRes.json();
-                    responseContent = data.choices[0].message.content;
-                    break; // Success!
-                } catch (e) {
-                    console.warn(`⚠️ [Tier 2] Groq API Failed (Key index: ${i}):`, e.message);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success && data.content) {
+                        responseContent = data.content;
+                        break;
+                    }
                 }
-            }
+            } catch (_) {}
         }
 
         if (!responseContent) {
-            console.error("❌ Both AI Generations Failed for all keys.");
-            throw new Error("AI Paper Generation Failed"); // This triggers Tier 3 (Local Cache)
+            throw new Error("AI Paper Generation temporarily unavailable.");
         }
         
         const cleanedText = responseContent.replace(/```json|```/g, '').trim();
@@ -593,29 +538,6 @@ window.AIGenerator = {
     },
 
     getSummary: async (subjectName, summaryType, syllabusText, unitNumber) => {
-        let geminiKey = "INJECT_GEMINI_API_KEY" && !"INJECT_GEMINI_API_KEY".includes("INJECT_") ? "INJECT_GEMINI_API_KEY".split("").reverse().join("") : "";
-        let groqKey = "INJECT_GROQ_API_KEY" && !"INJECT_GROQ_API_KEY".includes("INJECT_") ? "INJECT_GROQ_API_KEY".split("").reverse().join("") : "";
-        
-        // Fetch server keys dynamically from backend if not already present
-        const backendUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-        if (!window.GEMINI_KEYS || !window.GROQ_KEYS) {
-            try {
-                const apiKeysRes = await fetch(`${backendUrl}/api/get-ai-keys`);
-                if (apiKeysRes.ok) {
-                    const keysData = await apiKeysRes.json();
-                    if (keysData.gemini && keysData.gemini.length > 0) window.GEMINI_KEYS = keysData.gemini;
-                    if (keysData.groq && keysData.groq.length > 0) window.GROQ_KEYS = keysData.groq;
-                }
-            } catch (e) {
-                console.warn("Backend API keys fetch failed:", e.message);
-            }
-        }
-
-        let geminiKeys = [...(window.GEMINI_KEYS || [])];
-        if (geminiKey && !geminiKeys.includes(geminiKey)) geminiKeys.push(geminiKey);
-
-        let groqKeys = [...(window.GROQ_KEYS || [])];
-        if (groqKey && !groqKeys.includes(groqKey)) groqKeys.push(groqKey);
 
         let cleanSyllabus = "";
         if (summaryType === 'single-unit' && unitNumber) {
@@ -668,61 +590,29 @@ window.AIGenerator = {
         }
 
         let responseContent = null;
+        const candidateBases = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+            : ['https://skil-matrix-server.onrender.com'];
 
-        // Tier 1: Try Gemini (gemini-2.5-flash)
-        for (let i = 0; i < geminiKeys.length; i++) {
-            const key = geminiKeys[i];
-            if (!key || key.includes("INJECT")) continue;
-            
+        for (const backendUrl of candidateBases) {
             try {
-                console.log(`✨ [Summary] Attempting Gemini API (Key index: ${i})...`);
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+                const res = await fetch(`${backendUrl}/api/ai/generate-raw`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    body: JSON.stringify({ prompt, isJson: false })
                 });
-
-                if (!res.ok) throw new Error("Gemini API Error");
-                const data = await res.json();
-                responseContent = data.candidates[0].content.parts[0].text;
-                break;
-            } catch (e) {
-                console.warn(`⚠️ [Summary] Gemini failed (Key index: ${i}):`, e.message);
-            }
-        }
-
-        // Tier 2: Try Groq (openai/gpt-oss-120b)
-        if (!responseContent) {
-            for (let i = 0; i < groqKeys.length; i++) {
-                const key = groqKeys[i];
-                if (!key || key.includes("INJECT")) continue;
-                
-                try {
-                    console.log(`♻️ [Summary] Falling back to Groq API (Key index: ${i})...`);
-                    const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                        method: "POST",
-                        headers: {
-                            "Authorization": `Bearer ${key}`,
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            model: "openai/gpt-oss-120b",
-                            messages: [{ role: "user", content: prompt }]
-                        })
-                    });
-
-                    if (!groqRes.ok) throw new Error(`Groq Error: ${groqRes.status}`);
-                    const data = await groqRes.json();
-                    responseContent = data.choices[0].message.content;
-                    break;
-                } catch (e) {
-                    console.warn(`⚠️ [Summary] Groq failed (Key index: ${i}):`, e.message);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success && data.content) {
+                        responseContent = data.content;
+                        break;
+                    }
                 }
-            }
+            } catch (_) {}
         }
 
         if (!responseContent) {
-            throw new Error("AI Summary Generation Failed. Please try again.");
+            throw new Error("AI Summary service is temporarily busy. Please try again shortly.");
         }
 
         return responseContent;
