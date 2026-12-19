@@ -40,6 +40,46 @@ const PUBLIC_READ_TABLES = new Set([
   'notes'
 ]);
 
+const CACHEABLE_CATALOG_TABLES = new Set([
+  'colleges',
+  'academic_streams',
+  'academic_branches',
+  'college_subjects',
+  'approved_notes'
+]);
+
+async function buildCatalogCacheKey(env, tableKey, queryObj) {
+  const ver = (await env.MAIN_CACHE.get(`ver:${tableKey}`)) || '1';
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(JSON.stringify(queryObj))
+  );
+  const hashHex = Array.from(new Uint8Array(digest)).slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `cat:${tableKey}:v${ver}:${hashHex}`;
+}
+
+async function invalidateCatalogCache(env, table) {
+  if (!env?.MAIN_CACHE) return;
+  const targets = table === 'notes' ? ['notes', 'approved_notes'] : [table];
+  const nextVer = String(Date.now());
+  await Promise.all(
+    targets.map((t) => env.MAIN_CACHE.put(`ver:${t}`, nextVer, { expirationTtl: 86400 }).catch(() => {}))
+  );
+}
+
+async function checkRateLimit(request, env, bucket, maxPerMinute) {
+  if (!env?.MAIN_CACHE || isInternalCall(request, env)) return { allowed: true };
+  const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+  const minuteSlot = Math.floor(Date.now() / 60000);
+  const key = `rl:${bucket}:${ip}:${minuteSlot}`;
+  try {
+    const current = Number((await env.MAIN_CACHE.get(key)) || 0);
+    if (current >= maxPerMinute) return { allowed: false };
+    await env.MAIN_CACHE.put(key, String(current + 1), { expirationTtl: 90 });
+  } catch {}
+  return { allowed: true };
+}
+
 const ADMIN_WRITE_TABLES = new Set([
   'colleges',
   'academic_streams',
@@ -467,6 +507,8 @@ export default {
 
       // 1.5 Private/Asset R2 Upload & Serving (Avatars, Logos, Notes)
       if (request.method === 'POST' && path === '/api/storage/upload') {
+        const rl = await checkRateLimit(request, env, 'upload', 20);
+        if (!rl.allowed) return jsonResponse({ error: 'Too many uploads. Please wait a minute.' }, 429, reqOrigin);
         const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
         if (!env.NOTES_BUCKET) return jsonResponse({ error: 'R2 bucket not bound' }, 500, reqOrigin);
         const bucket = (url.searchParams.get('bucket') || 'uploads').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -499,6 +541,8 @@ export default {
       // 2. Private PDF Stream (Phase A: 15-min Signed HMAC Token + Origin Guard, Zero R2/Supabase URLs)
       const pdfMatch = path.match(/^\/api\/notes\/([^/]+)\/pdf$/);
       if (request.method === 'GET' && pdfMatch) {
+        const rl = await checkRateLimit(request, env, 'pdf', 60);
+        if (!rl.allowed) return jsonResponse({ error: 'Too many PDF requests. Please wait a minute.' }, 429, reqOrigin);
         const noteId = decodeURIComponent(pdfMatch[1]);
         const token = url.searchParams.get('t') || '';
         const pdfSecret = (env.PDF_SIGNING_SECRET || env.CF_INTERNAL_SECRET || 'skm-pdf-guard-v1').trim();
@@ -633,6 +677,7 @@ export default {
           const nid = body.p_note_id || body.note_id || body.id;
           if (nid) {
             await env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(nid).run();
+            await invalidateCatalogCache(env, 'notes');
           }
           return jsonResponse({ success: true }, 200, reqOrigin);
         }
@@ -645,6 +690,7 @@ export default {
             await env.DB.prepare('UPDATE notes SET likes = MAX(0, COALESCE(likes, 0) + ?) WHERE id = ?')
               .bind(delta, nid)
               .run();
+            await invalidateCatalogCache(env, 'notes');
           }
           return jsonResponse({ success: true }, 200, reqOrigin);
         }
@@ -679,6 +725,7 @@ export default {
           )
             .bind(id, body.p_college_id || body.college_id, body.p_stream_key || body.stream_key, body.p_name || body.name, body.p_icon || body.icon || '🎓', Number(body.p_sort_order ?? body.sort_order ?? 0), (body.p_is_active ?? body.is_active) === false ? 0 : 1)
             .run();
+          await invalidateCatalogCache(env, 'academic_streams');
           return jsonResponse({ success: true, id }, 200, reqOrigin);
         }
 
@@ -693,6 +740,7 @@ export default {
           )
             .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, activeFlag === undefined ? null : (activeFlag ? 1 : 0), body.p_id || body.id)
             .run();
+          await invalidateCatalogCache(env, 'academic_streams');
           return jsonResponse({ success: true }, 200, reqOrigin);
         }
 
@@ -704,6 +752,7 @@ export default {
           )
             .bind(id, body.p_stream_id || body.stream_id || null, body.p_college_id || body.college_id, body.p_branch_key || body.branch_key, body.p_name || body.name, body.p_icon || body.icon || '💻', Number(body.p_sort_order ?? body.sort_order ?? 0), (body.p_is_active ?? body.is_active) === false ? 0 : 1)
             .run();
+          await invalidateCatalogCache(env, 'academic_branches');
           return jsonResponse({ success: true, id }, 200, reqOrigin);
         }
 
@@ -718,6 +767,7 @@ export default {
           )
             .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, activeFlag === undefined ? null : (activeFlag ? 1 : 0), body.p_id || body.id)
             .run();
+          await invalidateCatalogCache(env, 'academic_branches');
           return jsonResponse({ success: true }, 200, reqOrigin);
         }
 
@@ -746,6 +796,8 @@ export default {
                VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1)`
             ).bind(crypto.randomUUID(), targetStreamId, collegeId, gb.branch_key, gb.name, gb.icon || '💻', gb.sort_order || 0).run();
           }
+          await invalidateCatalogCache(env, 'academic_streams');
+          await invalidateCatalogCache(env, 'academic_branches');
           return jsonResponse({ success: true, copied: true }, 200, reqOrigin);
         }
 
@@ -762,6 +814,7 @@ export default {
           )
             .bind(body.p_id || body.id, body.p_name || body.name, body.p_logo ?? body.logo ?? null, body.p_status || body.status || 'active')
             .run();
+          await invalidateCatalogCache(env, 'colleges');
           return jsonResponse({ success: true }, 200, reqOrigin);
         }
 
@@ -818,6 +871,8 @@ export default {
 
       // 7. Generic Compatibility Query Route (Used by js/db-client.js & server.js)
       if (request.method === 'POST' && path === '/api/db/query') {
+        const rl = await checkRateLimit(request, env, 'query', 180);
+        if (!rl.allowed) return jsonResponse({ error: 'Too many requests. Please slow down a moment.' }, 429, reqOrigin);
         const body = await request.json();
         const {
           table: rawTable,
@@ -888,13 +943,28 @@ export default {
               orderSql = `ORDER BY ${orderCol} ${order.ascending === false ? 'DESC' : 'ASC'}`;
             }
           }
+          const cacheTableKey = CACHEABLE_CATALOG_TABLES.has(rawTable) ? rawTable : (CACHEABLE_CATALOG_TABLES.has(table) ? table : null);
+          let cacheKey = null;
+          if (!internal && env.MAIN_CACHE && cacheTableKey) {
+            cacheKey = await buildCatalogCacheKey(env, cacheTableKey, { rawTable, selectCols, allFilters, orExpr, order, limit, offset, single });
+            const cachedPayload = await env.MAIN_CACHE.get(cacheKey, 'json');
+            if (cachedPayload) {
+              return jsonResponse({ ...cachedPayload, cached: true }, 200, reqOrigin);
+            }
+          }
+
           const limitSql = limit ? `LIMIT ${Math.min(1000, Math.max(1, Number(limit)))}` : '';
           const offsetSql = offset ? `OFFSET ${Math.max(0, Number(offset))}` : '';
           const stmt = env.DB.prepare(`SELECT ${selectCols} FROM ${table} ${whereSql} ${orderSql} ${limitSql} ${offsetSql}`);
           const { results } = params.length ? await stmt.bind(...params).all() : await stmt.all();
 
           const cleanResults = (results || []).map((r) => normalizeRowForClient(table, r, internal));
-          return jsonResponse({ data: single ? (cleanResults[0] || null) : cleanResults, count: cleanResults.length, error: null }, 200, reqOrigin);
+          const responsePayload = { data: single ? (cleanResults[0] || null) : cleanResults, count: cleanResults.length, error: null };
+          if (cacheKey && env.MAIN_CACHE) {
+            const ttl = cacheTableKey === 'approved_notes' ? 60 : 180;
+            await env.MAIN_CACHE.put(cacheKey, JSON.stringify(responsePayload), { expirationTtl: ttl }).catch(() => {});
+          }
+          return jsonResponse(responsePayload, 200, reqOrigin);
         }
 
         if (action === 'insert' || action === 'upsert') {
@@ -957,6 +1027,7 @@ export default {
           }
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1');
           if (env.MAIN_CACHE && table === 'users' && rows[0]?.uid) await env.MAIN_CACHE.delete(`user_plan:${rows[0].uid}`);
+          await invalidateCatalogCache(env, table);
           return jsonResponse({ data: single ? (rows[0] || null) : rows, error: null }, 200, reqOrigin);
         }
 
@@ -984,6 +1055,7 @@ export default {
             .bind(...setVals, ...params)
             .run();
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1');
+          await invalidateCatalogCache(env, table);
           return jsonResponse({ data: [mappedData], error: null }, 200, reqOrigin);
         }
 
@@ -998,6 +1070,7 @@ export default {
           const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
           if (!whereSql) return jsonResponse({ error: 'Delete requires a filter' }, 400, reqOrigin);
           await env.DB.prepare(`DELETE FROM ${table} ${whereSql}`).bind(...params).run();
+          await invalidateCatalogCache(env, table);
           return jsonResponse({ data: [], error: null }, 200, reqOrigin);
         }
       }
