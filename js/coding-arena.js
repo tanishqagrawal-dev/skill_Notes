@@ -2820,7 +2820,7 @@ export async function renderCodingArena() {
                     </div>
                     
                     <!-- Console View -->
-                    <div id="ca-console" style="display: none; position: absolute; top:0; left:0; right:0; bottom:0; color: #d4d4d4; padding: 16px 20px; overflow-y: auto; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap;">Ready to execute...</div>
+                    <div id="ca-console" style="display: none; position: absolute; top:0; left:0; right:0; bottom:0; color: #d4d4d4; padding: 12px 16px; overflow-y: auto; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 13px; line-height: 1.45; white-space: normal;">Ready to execute...</div>
                 </div>
             </div>
 
@@ -5483,23 +5483,82 @@ window.runUserCode = async function(isSubmit) {
         });
     }
 
-    consoleOut.innerHTML = "<span style='color:#00d2ff'>Sending code to Compiler Engine...</span><br>";
+    const ensureConsoleStyles = () => {
+        if (!document.getElementById('ca-console-anim-styles')) {
+            const st = document.createElement('style');
+            st.id = 'ca-console-anim-styles';
+            st.textContent = `
+                @keyframes caSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+                @keyframes caShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+                @keyframes caGlowPulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(16,185,129,0.28), 0 8px 24px rgba(16,185,129,0.08); } 50% { box-shadow: 0 0 0 1px rgba(16,185,129,0.5), 0 8px 28px rgba(16,185,129,0.16); } }
+                .ca-anim-card { animation: caSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+                .ca-verdict-glow { animation: caSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both, caGlowPulse 2.4s ease-in-out infinite; }
+            `;
+            document.head.appendChild(st);
+        }
+    };
+    ensureConsoleStyles();
+
+    const loadingStepLabel = isSandbox
+        ? 'Executing in Sandbox'
+        : (isSubmit ? 'Evaluating Submission & Edge Cases' : 'Compiling & Running Sample Cases');
+    consoleOut.innerHTML = `
+        <div class="ca-anim-card" style="background:linear-gradient(145deg,rgba(24,24,27,0.92),rgba(9,9,11,0.98)); border:1px solid rgba(255,255,255,0.09); border-radius:12px; padding:14px 16px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:9px; color:#f4f4f5; font-size:13px; font-weight:600;">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="color:#fbbf24; font-size:13px;"></i>
+                    <span>${loadingStepLabel}...</span>
+                </div>
+                <span style="font-size:11px; color:#a1a1aa; background:rgba(255,255,255,0.06); padding:2px 8px; border-radius:99px;">${langName}</span>
+            </div>
+            <div style="height:3px; width:100%; background:rgba(255,255,255,0.06); border-radius:99px; overflow:hidden; position:relative;">
+                <div style="height:100%; width:42%; background:linear-gradient(90deg,transparent,#fbbf24,#38bdf8,transparent); border-radius:99px; animation:caShimmer 1.2s ease-in-out infinite;"></div>
+            </div>
+        </div>`;
 
     if (isSandbox) {
         try {
-            const data = await window.executeWithPaiza(code, lang, "");
-            
+            const sbStart = performance.now();
+            const customStdin = document.getElementById('ca-custom-input')?.value || '';
+            const data = await window.executeWithPaiza(code, lang, customStdin);
+            const sbMs = data.runtime_ms || Math.max(1, Math.round(performance.now() - sbStart));
+            const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+
             if (data.status !== "0" && !data.program_output) {
-                consoleOut.innerHTML += `<div style="color: #ff4757; margin-top: 10px;"><b>Compile/Run Error:</b><br>${data.compiler_error || data.program_error || 'Unknown Error'}</div>`;
+                const errMsg = escHtml(data.compiler_error || data.program_error || 'Unknown Error');
+                consoleOut.innerHTML = `
+                    <div class="ca-anim-card" style="background:#0b0d12; border:1px solid rgba(255,255,255,0.09); border-left:3px solid #f87171; border-radius:10px; padding:10px 14px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                            <span style="color:#f87171;font-weight:700;font-size:13px;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>Compile / Runtime Error</span>
+                            <span style="color:#71717a;font-size:11px;">${langName}</span>
+                        </div>
+                        <div style="color:#fca5a5;font-size:12px;font-family:monospace;line-height:1.5;max-height:125px;overflow-y:auto;">${errMsg}</div>
+                    </div>`;
             } else {
                 const outStr = (data.program_output || "").trim();
                 const errStr = (data.program_error || "").trim();
-                if (errStr) consoleOut.innerHTML += `<div style="color: #ff4757; margin-top: 10px;"><b>Error:</b><br>${errStr}</div>`;
-                if (outStr) consoleOut.innerHTML += `<div style="color: #2ed573; margin-top: 10px;"><b>Output:</b><br>${outStr.replace(/\\n/g, '<br>')}</div>`;
-                if (!outStr && !errStr) consoleOut.innerHTML += `<div style="color: var(--text-dim); margin-top: 10px;"><i>(No output)</i></div>`;
+                const bodyHtml = errStr
+                    ? `<div style="color:#fca5a5;font-size:12px;font-family:monospace;line-height:1.5;max-height:125px;overflow-y:auto;">${escHtml(errStr)}</div>`
+                    : (outStr
+                        ? `<div style="color:#e4e4e7;font-size:12.5px;font-family:monospace;line-height:1.5;background:#12151e;border:1px solid rgba(255,255,255,0.06);border-radius:7px;padding:8px 11px;max-height:125px;overflow-y:auto;">${escHtml(outStr)}</div>`
+                        : `<div style="color:#71717a;font-size:12px;font-style:italic;">(Program finished with no output)</div>`);
+                consoleOut.innerHTML = `
+                    <div class="ca-anim-card" style="background:#0b0d12; border:1px solid rgba(255,255,255,0.09); border-left:3px solid ${errStr ? '#f87171' : '#34d399'}; border-radius:10px; padding:10px 14px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <div style="display:flex;align-items:center;gap:7px;">
+                                <i class="fa-solid ${errStr ? 'fa-circle-xmark' : 'fa-circle-check'}" style="color:${errStr ? '#f87171' : '#34d399'};font-size:13px;"></i>
+                                <span style="color:${errStr ? '#f87171' : '#34d399'};font-weight:700;font-size:13.5px;">${errStr ? 'Execution Error' : 'Executed Successfully'}</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#e4e4e7;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;">${sbMs} ms</span>
+                                <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#a1a1aa;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;">${langName}</span>
+                            </div>
+                        </div>
+                        ${bodyHtml}
+                    </div>`;
             }
         } catch (e) {
-            consoleOut.innerHTML += `<div style="color: #ff4757; margin-top: 10px;">Network error: ${e.message}</div>`;
+            consoleOut.innerHTML = `<div class="ca-anim-card" style="color:#f87171;padding:10px 14px;background:#0b0d12;border:1px solid rgba(239,68,68,0.28);border-radius:10px;">Unable to reach the code execution service right now.</div>`;
         }
         if (btnRun) {
             btnRun.disabled = false;
@@ -5516,6 +5575,7 @@ window.runUserCode = async function(isSubmit) {
 
     let passedAll = true;
     let consoleLog = "";
+    let passedPillsHtml = "";
     let totalRuntimeMs = 0;
 
     // Test cases sequentially
@@ -5532,7 +5592,7 @@ window.runUserCode = async function(isSubmit) {
             
             if (data.status !== "0" && !data.program_output) {
                 const errText = (data.compiler_error || data.program_error || 'Unknown Error').replace(/\n/g, '<br>');
-                consoleLog += `<div style="background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3); padding: 10px 14px; border-radius: 6px; color: #ff4757; margin-top: 10px; font-family: monospace;"><b><i class="fa-solid fa-triangle-exclamation"></i> Test Case #${i+1} Compilation/Runtime Error:</b><br>${errText}</div>`;
+                consoleLog += `<div class="ca-anim-card" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.28); padding:12px 14px; border-radius:10px; color:#fca5a5; margin-top:8px; font-family:monospace; font-size:12px;"><div style="display:flex;align-items:center;gap:8px;color:#f87171;font-weight:700;margin-bottom:6px;"><i class="fa-solid fa-triangle-exclamation"></i><span>Test Case #${i+1} · Compilation / Runtime Error</span></div><div style="line-height:1.55;white-space:pre-wrap;">${errText}</div></div>`;
                 passedAll = false;
                 break;
             }
@@ -5541,7 +5601,7 @@ window.runUserCode = async function(isSubmit) {
             const errStr = (data.program_error || "").trim();
 
             if (errStr) {
-                consoleLog += `<div style="background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3); padding: 10px 14px; border-radius: 6px; color: #ff4757; margin-top: 10px; font-family: monospace;"><b><i class="fa-solid fa-triangle-exclamation"></i> Test Case #${i+1} Execution Error:</b><br>${errStr.replace(/\n/g, '<br>')}</div>`;
+                consoleLog += `<div class="ca-anim-card" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.28); padding:12px 14px; border-radius:10px; color:#fca5a5; margin-top:8px; font-family:monospace; font-size:12px;"><div style="display:flex;align-items:center;gap:8px;color:#f87171;font-weight:700;margin-bottom:6px;"><i class="fa-solid fa-triangle-exclamation"></i><span>Test Case #${i+1} · Runtime Error</span></div><div style="line-height:1.55;white-space:pre-wrap;">${errStr.replace(/\n/g, '<br>')}</div></div>`;
                 passedAll = false;
                 break;
             }
@@ -5574,10 +5634,15 @@ window.runUserCode = async function(isSubmit) {
             }
 
             if (outputsMatch(outStr, tcOutput)) {
-                const msText = data.runtime_ms ? `<span style="margin-left:auto;color:#94a3b8;font-size:11px;font-weight:500;">${data.runtime_ms} ms</span>` : '';
-                consoleLog += `<div style="background: rgba(46, 213, 115, 0.1); border: 1px solid rgba(46, 213, 115, 0.3); padding: 10px 14px; border-radius: 6px; color: #2ed573; margin-top: 10px; font-family: monospace; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-circle-check"></i> <b>Test Case #${i+1}: Passed (100% Match)</b>${msText}</div>`;
+                const msText = data.runtime_ms ? `${data.runtime_ms}ms` : '1ms';
+                passedPillsHtml += `<div class="ca-anim-card" style="animation-delay:${i * 40}ms; background:#13161d; border:1px solid rgba(255,255,255,0.08); padding:4px 9px; border-radius:6px; color:#e4e4e7; font-family:monospace; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;"><i class="fa-solid fa-check" style="color:#34d399;font-size:10px;"></i><span>Case ${i+1}</span><span style="color:#71717a;font-size:10px;">${msText}</span></div>`;
+                consoleLog = `<div style="display:flex;flex-wrap:wrap;gap:6px;">${passedPillsHtml}</div>`;
+                if (i + 1 < problem.testCases.length) {
+                    consoleOut.innerHTML = consoleLog + `<div style="display:flex;align-items:center;gap:8px;color:#a1a1aa;font-size:11.5px;margin-top:8px;"><i class="fa-solid fa-circle-notch fa-spin" style="color:#fbbf24;"></i><span>Running Case ${i+2} of ${problem.testCases.length}...</span></div>`;
+                }
             } else {
-                consoleLog += `<div style="background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3); padding: 10px 14px; border-radius: 6px; color: #ff4757; margin-top: 10px; font-family: monospace;"><div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;"><i class="fa-solid fa-circle-xmark"></i> <b>Test Case #${i+1}: Failed</b></div><div style="font-size: 12px; color: #cbd5e1; line-height: 1.6;">Expected Output ➔ <code style="color:#2ed573; background:rgba(46,213,115,0.1); padding:2px 6px; border-radius:4px;">${tcOutput}</code><br>Your Output ➔ <code style="color:#ff4757; background:rgba(255,71,87,0.1); padding:2px 6px; border-radius:4px;">${outStr}</code></div></div>`;
+                const failCard = `<div class="ca-anim-card" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.28); padding:10px 14px; border-radius:10px; color:#f87171; margin-top:8px; font-family:monospace;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:12.5px;"><i class="fa-solid fa-circle-xmark"></i><span>Wrong Answer on Case #${i+1}</span></div><div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">Expected: <code style="color:#34d399;background:rgba(16,185,129,0.12);padding:1px 6px;border-radius:4px;">${tcOutput}</code> &nbsp;·&nbsp; Output: <code style="color:#f87171;background:rgba(239,68,68,0.12);padding:1px 6px;border-radius:4px;">${outStr}</code></div></div>`;
+                consoleLog = (passedPillsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;">${passedPillsHtml}</div>` : '') + failCard;
                 passedAll = false;
                 break;
             }
@@ -5596,7 +5661,43 @@ window.runUserCode = async function(isSubmit) {
         // Contest override: isToday for XP awarding is false for contest problems
         const isContestMode = !!window.caIsContestProblem;
 
-        consoleOut.innerHTML = consoleLog + `<div style="color: #2ed573; margin-top: 15px; font-weight:bold; font-size: 15px;">✓ All ${problem.testCases.length} Test Cases Passed!</div>`;
+        const verdictTitle = isSubmit ? 'Accepted' : 'Sample Cases Passed';
+        const verdictSub = isSubmit
+            ? `All ${problem.testCases.length}/${problem.testCases.length} verified cases passed`
+            : `${problem.testCases.length}/${problem.testCases.length} sample cases passed · Ready to Submit`;
+        const optTime = problem.optimalComplexity?.time || 'O(N)';
+        const optSpace = problem.optimalComplexity?.space || 'O(1)';
+        const verdictBanner = `
+            <div class="ca-anim-card" style="background:linear-gradient(180deg,#0d1017 0%,#080a0f 100%); border:1px solid rgba(255,255,255,0.09); border-left:3px solid #34d399; border-radius:10px; padding:11px 14px; display:flex; flex-direction:column; gap:9px; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="width:20px;height:20px;border-radius:6px;background:rgba(52,211,153,0.14);display:inline-flex;align-items:center;justify-content:center;color:#34d399;font-size:11px;"><i class="fa-solid fa-check"></i></span>
+                        <span style="color:#34d399;font-weight:800;font-size:14.5px;letter-spacing:-0.01em;">${verdictTitle}</span>
+                        <span style="color:#71717a;font-size:11.5px;font-family:sans-serif;">· ${verdictSub}</span>
+                    </div>
+                    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);color:#d4d4d8;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:6px;">${langName}</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px;">
+                    <div style="background:#12151e;border:1px solid rgba(255,255,255,0.06);border-radius:7px;padding:6px 9px;">
+                        <div style="font-size:9px;color:#71717a;text-transform:uppercase;letter-spacing:0.6px;">Test Cases</div>
+                        <div style="font-size:12px;color:#34d399;font-weight:700;font-family:monospace;">${problem.testCases.length} / ${problem.testCases.length}</div>
+                    </div>
+                    <div style="background:#12151e;border:1px solid rgba(255,255,255,0.06);border-radius:7px;padding:6px 9px;">
+                        <div style="font-size:9px;color:#71717a;text-transform:uppercase;letter-spacing:0.6px;">Runtime</div>
+                        <div style="font-size:12px;color:#f4f4f5;font-weight:700;font-family:monospace;">${totalRuntimeMs || 1} ms</div>
+                    </div>
+                    <div style="background:#12151e;border:1px solid rgba(255,255,255,0.06);border-radius:7px;padding:6px 9px;">
+                        <div style="font-size:9px;color:#71717a;text-transform:uppercase;letter-spacing:0.6px;">Target Time</div>
+                        <div style="font-size:12px;color:#e4e4e7;font-weight:700;font-family:monospace;">${optTime}</div>
+                    </div>
+                    <div style="background:#12151e;border:1px solid rgba(255,255,255,0.06);border-radius:7px;padding:6px 9px;">
+                        <div style="font-size:9px;color:#71717a;text-transform:uppercase;letter-spacing:0.6px;">Target Space</div>
+                        <div style="font-size:12px;color:#e4e4e7;font-weight:700;font-family:monospace;">${optSpace}</div>
+                    </div>
+                </div>
+                ${consoleLog}
+            </div>`;
+        consoleOut.innerHTML = verdictBanner;
         
         // --- Populate Submissions View ---
         if (isSubmit) {
