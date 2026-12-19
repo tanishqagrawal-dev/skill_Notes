@@ -357,7 +357,7 @@ ${starterCode}
 3. Do NOT include main() or driver/test-printing code.
 4. Return ONLY raw ${lang} code with NO markdown fences (\`\`\`) and NO extra explanation.`;
 
-        let code = await generateWithFallback(prompt);
+        let code = await generateAIContent(prompt);
         code = String(code || '').replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
         if (!code || code.length < 15) {
             throw new Error('Generated solution was empty');
