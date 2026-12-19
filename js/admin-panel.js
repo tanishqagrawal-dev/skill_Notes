@@ -507,16 +507,20 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     const u = getCurrentUser();
     const superAdmin = isSuperAdmin(u);
 
-    // Check co-admin permissions via Supabase
+    // Check co-admin permissions strictly only when u.email exists
     let assignedCollege = null;
     let assignedCollegeName = '';
     let assignedBranch = null;
     let assignedBranchName = '';
 
     if (!superAdmin) {
+      if (!u?.email) {
+        wrap.innerHTML = `<div class="ap-err" style="margin:2rem;">⛔ Access Restricted: Please sign in.</div>`;
+        return;
+      }
       try {
         const sb = await getSB();
-        const { data: caList } = await sb.from('co_admins').select('*').eq('email', u?.email?.toLowerCase()).limit(1);
+        const { data: caList } = await sb.from('co_admins').select('*').eq('email', u.email.toLowerCase()).limit(1);
         const caData = caList && caList.length > 0 ? caList[0] : null;
         if (caData) {
           assignedCollege = caData.college_id;
@@ -524,7 +528,6 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           assignedBranch = caData.branch_id || null;
           assignedBranchName = caData.branch_name || '';
 
-          // Update user object dynamically
           if (window.currentUser) {
             window.currentUser.role = 'coadmin';
             window.currentUser.assignedCollege = assignedCollege;
@@ -3347,23 +3350,30 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     } catch (e) { }
   };
 
-  // ── Admin button visibility ───────────────────────────────────────────────
+  // ── Admin button visibility (2 Super Admins + verified Co-Admins only) ───
   async function syncAdminBtn() {
     const btn = document.getElementById('admin-panel-btn');
     if (!btn) return;
     const u = getCurrentUser();
-    if (isSuperAdmin(u)) { btn.style.display = 'flex'; return; }
-
-    // Check co-admin table
+    if (isSuperAdmin(u)) {
+      btn.style.setProperty('display', 'flex', 'important');
+      return;
+    }
+    if (!u || !u.email) {
+      btn.style.setProperty('display', 'none', 'important');
+      return;
+    }
     try {
       const sb = await getSB();
-      const { data } = await sb.from('co_admins').select('email').eq('email', u?.email?.toLowerCase()).single();
-      btn.style.display = data ? 'flex' : 'none';
-      if (data && window.currentUser) {
-        window.currentUser.role = 'coadmin';
+      const { data } = await sb.from('co_admins').select('email').eq('email', u.email.toLowerCase()).maybeSingle();
+      if (data && data.email) {
+        btn.style.setProperty('display', 'flex', 'important');
+        if (window.currentUser) window.currentUser.role = 'coadmin';
+      } else {
+        btn.style.setProperty('display', 'none', 'important');
       }
     } catch (e) {
-      btn.style.display = 'none';
+      btn.style.setProperty('display', 'none', 'important');
     }
   }
 

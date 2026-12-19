@@ -372,9 +372,13 @@
                     try {
                         const u = JSON.parse(raw);
 
-                        // 0. Sync Top Branding Subscription State immediately
+                        // 0. Sync Top Branding Subscription State immediately (Admins & Active Paid Users)
+                        const emailLow = String(u.email || '').toLowerCase();
+                        const isAdminUser = u.role === 'admin' || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(emailLow);
+                        const rawPlan = window._activeUserPlan || u.plan || u.plan_id || 'free';
+                        const resolvedPlan = (isAdminUser && String(rawPlan).toLowerCase() === 'free') ? 'pro' : rawPlan;
                         window.updateSidebarSubscriptionBranding(
-                            window._activeUserPlan || u.plan || u.plan_id,
+                            resolvedPlan,
                             window._activeUserExpiry || u.planExpiry || u.plan_expiry
                         );
 
@@ -388,8 +392,9 @@
                         if (roleEl) roleEl.innerText = (u.role || 'USER').toUpperCase();
 
                         if (avEl) {
-                            if (u.photo && !u.photo.startsWith('blob:')) {
-                                avEl.innerHTML = `<img src="${u.photo}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${(u.name || 'U').charAt(0)}'">`;
+                            const photoSrc = u.photo || u.photoURL || '';
+                            if (photoSrc && !photoSrc.startsWith('blob:')) {
+                                avEl.innerHTML = `<img src="${photoSrc}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${(u.name || 'U').charAt(0)}'">`;
                             } else {
                                 avEl.innerText = (u.name || 'U').charAt(0);
                                 avEl.style.display = 'flex';

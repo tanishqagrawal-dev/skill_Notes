@@ -22,8 +22,7 @@ const ALLOWED_ORIGINS = [
 
 const SUPER_ADMIN_EMAILS = new Set([
   'tanishqagrawal1103@gmail.com',
-  'skilmatrix3@gmail.com',
-  'atanishq100@gmail.com'
+  'skilmatrix3@gmail.com'
 ]);
 
 const PUBLIC_READ_TABLES = new Set([
@@ -344,6 +343,10 @@ function buildWhere(table, allowedCols, filters = [], orExpr = null) {
     const col = mapColumnAlias(table, f.col);
     if (!allowedCols.has(col)) continue;
     const op = (f.op || 'eq').toLowerCase();
+    if (f.val === undefined && op !== 'is_null' && op !== 'not_null') {
+      clauses.push('1 = 0');
+      continue;
+    }
     if (op === 'eq') {
       if (f.val === null) clauses.push(`${col} IS NULL`);
       else {
@@ -409,6 +412,37 @@ export default {
       // 1. Retire /api/storage-config (Zero Supabase URLs/Keys)
       if (path === '/api/storage-config') {
         return jsonResponse({ error: 'Retired endpoint' }, 410, reqOrigin);
+      }
+
+      // 1.5 Private/Asset R2 Upload & Serving (Avatars, Logos, Notes)
+      if (request.method === 'POST' && path === '/api/storage/upload') {
+        const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+        if (!env.NOTES_BUCKET) return jsonResponse({ error: 'R2 bucket not bound' }, 500, reqOrigin);
+        const bucket = (url.searchParams.get('bucket') || 'uploads').replace(/[^a-zA-Z0-9_-]/g, '');
+        const rawPath = (url.searchParams.get('path') || `${user.uid}_${Date.now()}`).replace(/^\/+/, '').replace(/\.\./g, '');
+        const key = rawPath.startsWith(`${bucket}/`) ? rawPath : `${bucket}/${rawPath}`;
+        const contentType = request.headers.get('Content-Type') || 'application/octet-stream';
+        const buf = await request.arrayBuffer();
+        if (!buf || buf.byteLength === 0 || buf.byteLength > 25 * 1024 * 1024) {
+          return jsonResponse({ error: 'Invalid file size (max 25MB)' }, 400, reqOrigin);
+        }
+        await env.NOTES_BUCKET.put(key, buf, { httpMetadata: { contentType } });
+        return jsonResponse({ success: true, key, publicUrl: `https://api.skilmatrix.site/api/assets/${key}` }, 200, reqOrigin);
+      }
+
+      const assetMatch = path.match(/^\/api\/assets\/(.+)$/);
+      if (request.method === 'GET' && assetMatch) {
+        const key = decodeURIComponent(assetMatch[1]).replace(/\.\./g, '');
+        if (!env.NOTES_BUCKET) return jsonResponse({ error: 'R2 bucket not bound' }, 500, reqOrigin);
+        const obj = await env.NOTES_BUCKET.get(key);
+        if (!obj) return jsonResponse({ error: 'Asset not found' }, 404, reqOrigin);
+        return new Response(obj.body, {
+          status: 200,
+          headers: corsHeaders(reqOrigin, {
+            'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream',
+            'Cache-Control': 'public, max-age=86400'
+          })
+        });
       }
 
       // 2. Private PDF Stream (Zero R2 / Supabase URLs exposed in DevTools!)
@@ -819,14 +853,20 @@ export default {
                 if (!internal && user) row.uploader_uid = user.uid;
               }
             }
-            if (table === 'payment_logs' && row.firebase_uid && (!row.user_name || !row.user_email)) {
-              const uRow = await env.DB.prepare('SELECT full_name, email FROM users WHERE uid = ? LIMIT 1')
-                .bind(row.firebase_uid)
-                .first();
-              if (uRow) {
-                row.user_name = row.user_name || uRow.full_name || null;
-                row.user_email = row.user_email || uRow.email || null;
+            if (table === 'payment_logs') {
+              if (!row.id) row.id = crypto.randomUUID();
+              if (row.firebase_uid && (!row.user_name || !row.user_email)) {
+                const uRow = await env.DB.prepare('SELECT full_name, email FROM users WHERE uid = ? LIMIT 1')
+                  .bind(row.firebase_uid)
+                  .first();
+                if (uRow) {
+                  row.user_name = row.user_name || uRow.full_name || null;
+                  row.user_email = row.user_email || uRow.email || null;
+                }
               }
+            }
+            if (!row.id && table !== 'users' && table !== 'pricing_config' && table !== 'dashboard_stats') {
+              row.id = crypto.randomUUID();
             }
             const keys = Object.keys(row).filter((k) => allowedCols.has(k));
             if (!keys.length) continue;
@@ -854,7 +894,7 @@ export default {
           }
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1');
           if (env.MAIN_CACHE && table === 'users' && rows[0]?.uid) await env.MAIN_CACHE.delete(`user_plan:${rows[0].uid}`);
-          return jsonResponse({ data: rows, error: null }, 200, reqOrigin);
+          return jsonResponse({ data: single ? (rows[0] || null) : rows, error: null }, 200, reqOrigin);
         }
 
         if (action === 'update') {

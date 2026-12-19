@@ -198,6 +198,39 @@ export const dbClient = {
   async rpc(name, params = {}) {
     return workerRequest(`/api/db/rpc/${encodeURIComponent(name)}`, params);
   },
+  storage: {
+    from(bucket) {
+      return {
+        async upload(filePath, file, opts = {}) {
+          try {
+            const authHeaders = await getFirebaseAuthHeader();
+            const cleanPath = String(filePath || '').replace(/^\/+/, '');
+            const res = await fetch(
+              `${CF_API_BASE}/api/storage/upload?bucket=${encodeURIComponent(bucket)}&path=${encodeURIComponent(cleanPath)}`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': opts.contentType || file?.type || 'application/octet-stream',
+                  ...authHeaders
+                },
+                body: file
+              }
+            );
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok) return { data: null, error: { message: json.error || `Upload failed (${res.status})` } };
+            return { data: { path: json.key || `${bucket}/${cleanPath}` }, error: null };
+          } catch (e) {
+            return { data: null, error: { message: e.message || 'Upload error' } };
+          }
+        },
+        getPublicUrl(filePath) {
+          const cleanPath = String(filePath || '').replace(/^\/+/, '');
+          const key = cleanPath.startsWith(`${bucket}/`) ? cleanPath : `${bucket}/${cleanPath}`;
+          return { data: { publicUrl: `${CF_API_BASE}/api/assets/${key}` } };
+        }
+      };
+    }
+  },
   channel() {
     return {
       on() { return this; },

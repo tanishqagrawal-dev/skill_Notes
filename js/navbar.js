@@ -169,8 +169,18 @@ function updateNavbarAuthButton(basePath) {
     const setAvatar = (photoUrl, altText) => {
         const ring = document.getElementById('profile-ring');
         if (photoUrl) {
-            // Use position:absolute fill so flex/display mode of button doesn't affect cropping
-            profileBtn.innerHTML = `<img src="${photoUrl}" alt="${altText || 'User'}" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" onerror="this.parentElement.innerHTML=\`${defaultSvg}\`;">`;
+            profileBtn.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = altText || 'User';
+            img.referrerPolicy = 'no-referrer';
+            img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
+            img.addEventListener('error', () => {
+                profileBtn.innerHTML = defaultSvg;
+                profileBtn.style.display = 'flex';
+                profileBtn.style.background = '#0b0f19';
+            });
+            profileBtn.appendChild(img);
             // Switch button from flex to block+relative so the absolute img fills it
             profileBtn.style.display = 'block';
             profileBtn.style.position = 'relative';
@@ -316,7 +326,19 @@ function updateNavbarAuthButton(basePath) {
                 });
             }
 
-            // Async check for active plan to add PRO badge
+            // Instant synchronous hydration from localStorage + admin role (no flicker)
+            try {
+                const cachedU = fullUserStr ? JSON.parse(fullUserStr) : {};
+                const emailLow = String(cachedU.email || userEmail || '').toLowerCase();
+                const isAdmin = cachedU.role === 'admin' || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(emailLow);
+                const cachedPlan = isAdmin ? 'pro' : (cachedU.plan_id || cachedU.planId || cachedU.plan || 'free');
+                const cachedExp = cachedU.plan_expiry || cachedU.planExpiry || null;
+                if (cachedPlan && cachedPlan !== 'free') {
+                    _applyNavbarPlanState(cachedPlan, cachedExp);
+                }
+            } catch (_) {}
+
+            // Async check for active plan to sync latest state from Cloudflare D1
             try {
                 let uid = null;
                 if (fbUser && fbUser.uid) {
@@ -327,10 +349,13 @@ function updateNavbarAuthButton(basePath) {
                 }
 
                 if (uid) {
-                    import('./supabase-config.js?v=1.0').then(({ supabase }) => {
-                        supabase.from('user_plans').select('*').eq('firebase_uid', uid).single().then(({ data, error }) => {
+                    import('./db-client.js?v=1.0').then(({ dbClient }) => {
+                        dbClient.from('users').select('uid, plan_id, plan_expiry, role, email').eq('uid', uid).maybeSingle().then(({ data, error }) => {
                             if (!error && data) {
-                                _applyNavbarPlanState(data.plan_id, data.plan_expiry);
+                                const emailLow = String(data.email || userEmail || '').toLowerCase();
+                                const isAdmin = data.role === 'admin' || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(emailLow);
+                                const resolvedPlan = isAdmin && (!data.plan_id || data.plan_id === 'free') ? 'pro' : data.plan_id;
+                                _applyNavbarPlanState(resolvedPlan, data.plan_expiry);
                             }
                         }).catch(()=>{});
                     }).catch(()=>{});

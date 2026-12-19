@@ -602,57 +602,76 @@ function handleAuthReady(data) {
                 ? ((location.port === '5500' || location.port === '5501' || location.port === '3005') ? 'https://skil-matrix-server.onrender.com' : location.origin)
                 : 'https://skil-matrix-server.onrender.com';
             
+            const isAdminAccount = (currentUser?.role === 'admin') || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(String(currentUser?.email || '').toLowerCase());
+
             // Try loading cached plan from localStorage immediately to prevent layout lock flashes
             try {
                 const cached = JSON.parse(localStorage.getItem('auth_user_full'));
-                if (cached && cached.plan) {
+                if (isAdminAccount && (!cached?.plan || cached.plan === 'free')) {
+                    window._activeUserPlan = 'pro';
+                    window._activeUserExpiry = null;
+                } else if (cached && cached.plan) {
                     const expMs = cached.planExpiry ? new Date(cached.planExpiry).getTime() : NaN;
                     if (Number.isFinite(expMs) && expMs <= Date.now()) {
-                        window._activeUserPlan = 'free';
+                        window._activeUserPlan = isAdminAccount ? 'pro' : 'free';
                         window._activeUserExpiry = null;
                     } else {
                         window._activeUserPlan = cached.plan;
                         window._activeUserExpiry = cached.planExpiry || null;
                     }
-                    if (typeof window.updateSidebarSubscriptionBranding === 'function') {
-                        window.updateSidebarSubscriptionBranding(window._activeUserPlan, window._activeUserExpiry);
-                    }
+                }
+                if (window._activeUserPlan && typeof window.updateSidebarSubscriptionBranding === 'function') {
+                    window.updateSidebarSubscriptionBranding(window._activeUserPlan, window._activeUserExpiry);
                 }
             } catch(e) {}
 
-            fetch(`${apiUrl}/api/user-plan?uid=${encodeURIComponent(uid)}&_t=${Date.now()}`, { signal: AbortSignal.timeout(4000) })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success && data.plan) {
-                        const previousPlan = window._activeUserPlan;
-                        if (typeof window._syncGlobalUserPlanState === 'function') {
-                            window._syncGlobalUserPlanState(data.plan, data.expiry, { skipProfileFetch: true });
-                        } else {
-                            window._activeUserPlan = data.plan;
-                            window._activeUserExpiry = data.expiry;
-                            try {
-                                const cached = JSON.parse(localStorage.getItem('auth_user_full'));
-                                if (cached) {
-                                    cached.plan = data.plan;
-                                    cached.planExpiry = data.expiry;
-                                    localStorage.setItem('auth_user_full', JSON.stringify(cached));
-                                }
-                            } catch(e) {}
-                        }
-
-                        // If plan upgraded/changed or is premium, and Coding Arena is active, refresh the view
-                        if (previousPlan !== data.plan) {
-                            const activeItem = document.querySelector('.nav-item.active');
-                            if (activeItem && activeItem.dataset.tab === 'coding-arena') {
-                                if (typeof window.openCodingArena === 'function') {
-                                    console.log("🔓 Active plan synced: Refreshing Coding Arena views...");
-                                    window.openCodingArena();
-                                }
-                            }
+            // Fetch latest plan directly from Cloudflare Worker (wait for Firebase authStateReady so token is never null on boot)
+            (async () => {
+                try {
+                    if (window.auth && typeof window.auth.authStateReady === 'function') {
+                        await Promise.race([
+                            window.auth.authStateReady(),
+                            new Promise(r => setTimeout(r, 2000))
+                        ]);
+                    }
+                    const token = (window.auth && window.auth.currentUser && typeof window.auth.currentUser.getIdToken === 'function')
+                        ? await window.auth.currentUser.getIdToken()
+                        : null;
+                    if (!token) return;
+                    const res = await fetch('https://api.skilmatrix.site/api/user-plan', {
+                        headers: { Authorization: `Bearer ${token}` },
+                        signal: AbortSignal.timeout(4000)
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const fetchedPlan = (isAdminAccount && (!data.plan_id || data.plan_id === 'free')) ? 'pro' : (data.plan_id || 'free');
+                    const fetchedExpiry = data.plan_expiry || null;
+                    const previousPlan = window._activeUserPlan;
+                    window._activeUserPlan = fetchedPlan;
+                    window._activeUserExpiry = fetchedExpiry;
+                    try {
+                        const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
+                        cached.plan = fetchedPlan;
+                        cached.planExpiry = fetchedExpiry;
+                        localStorage.setItem('auth_user_full', JSON.stringify(cached));
+                    } catch (_) {}
+                    if (typeof window._syncGlobalUserPlanState === 'function') {
+                        window._syncGlobalUserPlanState(fetchedPlan, fetchedExpiry, { skipProfileFetch: true });
+                    }
+                    if (typeof window.updateSidebarSubscriptionBranding === 'function') {
+                        window.updateSidebarSubscriptionBranding(fetchedPlan, fetchedExpiry);
+                    }
+                    window.dispatchEvent(new CustomEvent('user-plan-updated', { detail: { plan: fetchedPlan, expiry: fetchedExpiry } }));
+                    if (previousPlan !== fetchedPlan) {
+                        const activeItem = document.querySelector('.nav-item.active');
+                        if (activeItem && activeItem.dataset.tab === 'coding-arena' && typeof window.openCodingArena === 'function') {
+                            window.openCodingArena();
                         }
                     }
-                })
-                .catch(err => console.warn("Background Plan Fetch Error:", err));
+                } catch (err) {
+                    console.warn("Background Plan Fetch Error:", err);
+                }
+            })();
         }
 
         // 2. Core Service Initialization (Only Once or on Role Change)
@@ -2824,6 +2843,11 @@ function renderTabContent(tabId) {
         else if (tabId === 'settings') {
             contentArea.innerHTML = window.renderSettings ? window.renderSettings() : 'Loading settings...';
         } else if (tabId === 'admin-panel') {
+            const adminEmail = String(currentUser?.email || window.auth?.currentUser?.email || '').toLowerCase();
+            if (!adminEmail) {
+                contentArea.innerHTML = '<div style="padding:2rem;color:#ef4444;font-weight:600;">⛔ Access Denied</div>';
+                return;
+            }
             contentArea.innerHTML = '<div id="ap-content" class="tab-pane active fade-in" style="min-height: 80vh; width: 100%;"></div>';
             if (typeof window.initAdminPanel === 'function') {
                 window.initAdminPanel(document.getElementById('ap-content'));

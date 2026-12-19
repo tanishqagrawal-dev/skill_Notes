@@ -364,7 +364,7 @@ export async function initAuth() {
                 // Refresh sidebar avatar with the saved photo
                 const instantAvatar = document.getElementById('instant-avatar');
                 if (instantAvatar && userData.photo && !userData.photo.startsWith('blob:')) {
-                    instantAvatar.innerHTML = `<img src="${userData.photo}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${(userData.name || 'U').charAt(0)}'">`;
+                    instantAvatar.innerHTML = `<img src="${userData.photo}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${(userData.name || 'U').charAt(0)}'">`;
                 }
 
                 // Dispatch event for other scripts

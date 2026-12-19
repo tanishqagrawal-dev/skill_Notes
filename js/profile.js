@@ -33,12 +33,29 @@ class ProfileManager {
     }
 
     _getResolvedPlanInfo() {
+        let cachedAuth = null;
+        try { cachedAuth = JSON.parse(localStorage.getItem('auth_user_full') || 'null'); } catch (_) {}
         const planData = this._userPlanData || null;
-        const planId = planData?.plan_id || 'free';
-        const expiry = planData?.plan_expiry ? new Date(planData.plan_expiry) : null;
+        const rawPlan = String(
+            planData?.plan_id ||
+            this.userData?.plan_id ||
+            cachedAuth?.plan_id ||
+            cachedAuth?.planId ||
+            cachedAuth?.plan ||
+            'free'
+        ).toLowerCase();
+        const expiryRaw = planData?.plan_expiry || this.userData?.plan_expiry || cachedAuth?.plan_expiry || cachedAuth?.planExpiry || null;
+        const expiry = expiryRaw ? new Date(expiryRaw) : null;
         const isExpired = !!(expiry && !isNaN(expiry.getTime()) && expiry < new Date());
-        const isActive = planId !== 'free' && !isExpired;
-        return { planId: isActive ? planId : 'free', rawPlanId: planId, expiry, isExpired, isActive };
+        const email = String(this.userData?.email || cachedAuth?.email || '').toLowerCase();
+        const isAdmin = this.userData?.role === 'admin' || cachedAuth?.role === 'admin' || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(email);
+
+        let normalized = 'free';
+        if (rawPlan.startsWith('pro') || isAdmin) normalized = 'pro';
+        else if (rawPlan.startsWith('codetantra')) normalized = 'codetantra';
+
+        const isActive = (normalized !== 'free' && !isExpired) || isAdmin;
+        return { planId: isActive ? normalized : 'free', rawPlanId: rawPlan, expiry, isExpired, isActive, isAdmin };
     }
 
     _renderMetaChipsHtml(u) {
@@ -102,6 +119,7 @@ class ProfileManager {
                                         ${this._esc((u.name || 'S').charAt(0).toUpperCase())}
                                     </div>
                                     <img src="${this._esc(u.photo || '')}" class="avatar-main" id="profile-avatar-img"
+                                         referrerpolicy="no-referrer"
                                          style="${u.photo ? 'display:block' : 'display:none'}"
                                          onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex'">
                                     <div class="pf-avatar-cam" title="Change Profile Photo">
@@ -159,22 +177,22 @@ class ProfileManager {
                         <div class="pf-kpi-ribbon">
                             <div class="pf-kpi-cell">
                                 <div class="pf-kpi-top"><span>Scholar XP</span><i class="fas fa-bolt"></i></div>
-                                <div class="pf-kpi-val" id="stat-xp">${xp.toLocaleString('en-IN')} XP</div>
+                                <div class="pf-kpi-val" id="stat-xp">${(!this._statsLoaded && xp === 0) ? '<span style="opacity:0.65;font-size:0.9rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</span>' : `${xp.toLocaleString('en-IN')} XP`}</div>
                                 <div class="pf-kpi-sub"><span id="stat-level">LVL ${level}</span> &bull; <span id="stat-rank">${rankLabel}</span></div>
                             </div>
                             <div class="pf-kpi-cell">
                                 <div class="pf-kpi-top"><span>Uploads</span><i class="fas fa-cloud-upload-alt"></i></div>
-                                <div class="pf-kpi-val" id="stat-uploads">${uploadsCount}</div>
+                                <div class="pf-kpi-val" id="stat-uploads">${!this._statsLoaded ? '<span style="opacity:0.65;font-size:0.9rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</span>' : uploadsCount}</div>
                                 <div class="pf-kpi-sub">Approved &amp; Pending Notes</div>
                             </div>
                             <div class="pf-kpi-cell">
                                 <div class="pf-kpi-top"><span>Note Views</span><i class="fas fa-eye"></i></div>
-                                <div class="pf-kpi-val" id="stat-downloads">${Number(u.stats?.downloads || 0)}</div>
+                                <div class="pf-kpi-val" id="stat-downloads">${!this._statsLoaded ? '<span style="opacity:0.65;font-size:0.9rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</span>' : Number(u.stats?.downloads || 0)}</div>
                                 <div class="pf-kpi-sub">Total Peer Reach</div>
                             </div>
                             <div class="pf-kpi-cell">
                                 <div class="pf-kpi-top"><span>Saved</span><i class="fas fa-bookmark"></i></div>
-                                <div class="pf-kpi-val" id="stat-saved">${savedCount}</div>
+                                <div class="pf-kpi-val" id="stat-saved">${(!this._statsLoaded && savedCount === 0) ? '<span style="opacity:0.65;font-size:0.9rem;"><i class="fas fa-spinner fa-spin"></i> Loading...</span>' : savedCount}</div>
                                 <div class="pf-kpi-sub">${focusMins}m Deep Focus Logged</div>
                             </div>
                         </div>
@@ -1737,7 +1755,7 @@ class ProfileManager {
         const instantAvatar = document.getElementById('instant-avatar');
         if (instantAvatar) {
             const fallbackChar = (this.userData?.name || 'U').charAt(0).toUpperCase();
-            instantAvatar.innerHTML = `<img src="${photoUrl}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${fallbackChar}'">`;
+            instantAvatar.innerHTML = `<img src="${photoUrl}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${fallbackChar}'">`;
         }
 
         // Store in auth cache so it persists on reload
@@ -1759,41 +1777,58 @@ class ProfileManager {
         let uploadsCount = Number(this.userData.uploads || 0);
         let noteViews = 0;
         let savedCount = window.savedNoteIds ? window.savedNoteIds.size : Number(this.userData.stats?.saved || 0);
+        let xpVal = Number(this.userData.xp || 0);
 
-        try {
-            const email = this.userData.email;
-            if (email) {
-                const { dbClient: supabase } = await import('./db-client.js?v=1.0');
-                let clients = [supabase];
+        const email = this.userData.email;
+        const uid = this.userData.uid || this.userData.id;
 
-                const queries = [];
-                clients.forEach(c => {
-                    queries.push(c.from('approved_notes').select('id, views').eq('uploader_email', email));
-                    queries.push(c.from('pending_notes').select('id').eq('uploader_email', email));
-                });
-                const results = await Promise.allSettled(queries);
-                let foundUploads = 0;
-                for (let i = 0; i < results.length; i += 2) {
-                    const appData = results[i]?.status === 'fulfilled' ? (results[i].value?.data || []) : [];
-                    const pendData = results[i + 1]?.status === 'fulfilled' ? (results[i + 1].value?.data || []) : [];
-                    foundUploads += appData.length + pendData.length;
-                    appData.forEach(n => { noteViews += Number(n.views || 0); });
+        const tasks = [];
+        if (email || uid) {
+            tasks.push((async () => {
+                const { dbClient } = await import('./db-client.js?v=1.0');
+                const subCalls = [];
+                if (email) {
+                    subCalls.push(dbClient.from('notes').select('id, status, views').eq('uploader_email', email));
+                } else {
+                    subCalls.push(Promise.resolve({ data: [] }));
                 }
-                uploadsCount = Math.max(uploadsCount, foundUploads);
-            }
-        } catch (e) {
-            console.warn('Supabase activity stats fallback:', e);
+                if (uid) {
+                    subCalls.push(dbClient.from('users').select('uid, xp, streak, uploads, focusminutes, plan_id, plan_expiry, role').eq('uid', uid).maybeSingle());
+                } else {
+                    subCalls.push(Promise.resolve({ data: null }));
+                }
+                const [notesRes, userRes] = await Promise.allSettled(subCalls);
+                if (notesRes.status === 'fulfilled' && Array.isArray(notesRes.value?.data)) {
+                    const allNotes = notesRes.value.data;
+                    uploadsCount = Math.max(uploadsCount, allNotes.length);
+                    allNotes.forEach(n => {
+                        if (n.status === 'approved') noteViews += Number(n.views || 0);
+                    });
+                }
+                if (userRes.status === 'fulfilled' && userRes.value?.data) {
+                    const row = userRes.value.data;
+                    xpVal = Math.max(xpVal, Number(row.xp || 0));
+                    this.userData.xp = xpVal;
+                    this.userData.plan_id = row.plan_id || this.userData.plan_id;
+                    this.userData.plan_expiry = row.plan_expiry || this.userData.plan_expiry;
+                    this.userData.role = row.role || this.userData.role;
+                    this._userPlanData = { plan_id: row.plan_id, plan_expiry: row.plan_expiry };
+                }
+            })());
         }
 
-        try {
-            if ((!window.savedNoteIds || window.savedNoteIds.size === 0) && window.firebaseServices && this.userData.uid) {
+        if ((!window.savedNoteIds || window.savedNoteIds.size === 0) && window.firebaseServices && uid) {
+            tasks.push((async () => {
                 const { db, collection, query, where, getDocs } = window.firebaseServices;
-                const savedRef = collection(db, 'privateDrive', this.userData.uid, 'files');
+                const savedRef = collection(db, 'privateDrive', uid, 'files');
                 const snap = await getDocs(query(savedRef, where('type', '==', 'saved')));
                 savedCount = snap.size;
-            }
-        } catch (_) {}
+            })());
+        }
 
+        await Promise.allSettled(tasks);
+
+        this._statsLoaded = true;
         this.userData.uploads = uploadsCount;
         this.userData.stats = { notesUploaded: uploadsCount, downloads: noteViews, saved: savedCount };
 
@@ -1803,10 +1838,23 @@ class ProfileManager {
         const xpEl = document.getElementById('stat-xp');
         const levelEl = document.getElementById('stat-level');
         const rankEl = document.getElementById('stat-rank');
+        const tierPillEl = document.getElementById('pf-hero-tier-pill');
 
         if (uploadEl) uploadEl.innerText = uploadsCount;
         if (downloadEl) downloadEl.innerText = noteViews;
         if (savedEl) savedEl.innerText = savedCount;
+        if (xpEl) xpEl.innerText = `${xpVal.toLocaleString('en-IN')} XP`;
+        if (levelEl || rankEl) {
+            const lvl = Math.floor(xpVal / 100) + 1;
+            const rLbl = lvl > 10 ? 'Elite Scholar' : (lvl > 5 ? 'Pro Scholar' : 'Scholar Rank');
+            if (levelEl) levelEl.innerText = `LVL ${lvl}`;
+            if (rankEl) rankEl.innerText = rLbl;
+        }
+        if (tierPillEl) {
+            const pInfo = this._getResolvedPlanInfo();
+            tierPillEl.className = `pf-tier-pill ${pInfo.planId === 'pro' ? 'tier-pro' : (pInfo.planId === 'codetantra' ? 'tier-ct' : 'tier-free')}`;
+            tierPillEl.textContent = pInfo.planId === 'pro' ? '✦ Scholar PRO' : (pInfo.planId === 'codetantra' ? '⚡ CodeTantra' : 'Free Tier');
+        }
 
         const xp = Number(this.userData.xp || 0);
         const level = Math.floor(xp / 100) + 1;

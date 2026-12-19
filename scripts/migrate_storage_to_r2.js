@@ -144,6 +144,26 @@ async function main() {
     }
   }
 
+  console.log('\nChecking user avatars...');
+  const users = await cfQuery({ table: 'users', action: 'select', columns: 'uid, avatar_url', limit: 1000 });
+  for (const u of users) {
+    if (u.avatar_url && u.avatar_url.includes('supabase.co')) {
+      try {
+        const { key } = await migrateUrlToR2(u.avatar_url, 'avatars', u.uid);
+        const newAvatarUrl = `https://api.skilmatrix.site/api/assets/${key}`;
+        await cfQuery({
+          table: 'users',
+          action: 'update',
+          filters: [{ col: 'uid', op: 'eq', val: u.uid }],
+          data: { avatar_key: key, avatar_url: newAvatarUrl }
+        });
+        console.log(`  ✓ User ${u.uid} avatar -> ${newAvatarUrl}`);
+      } catch (err) {
+        console.warn(`  ✗ User ${u.uid} avatar: ${err.message}`);
+      }
+    }
+  }
+
   console.log(`\n✅ Done! Migrated: ${migrated}, Skipped: ${skipped}, Failed: ${failed}`);
 }
 
