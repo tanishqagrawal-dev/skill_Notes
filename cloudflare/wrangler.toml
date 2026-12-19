@@ -1,0 +1,20 @@
+name = "skilmatrix-coding-arena"
+main = "coding-arena-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "skill-notes"
+
+# Create D1 + KV in Cloudflare Dashboard or via wrangler CLI, then fill IDs below:
+# npx wrangler d1 create skilmatrix-arena-db
+# npx wrangler d1 execute skilmatrix-arena-db --file=../database/coding_arena_d1.sql
+# npx wrangler kv namespace create ARENA_CACHE
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skilmatrix-arena-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[[kv_namespaces]]
+binding = "ARENA_CACHE"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

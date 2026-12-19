@@ -153,7 +153,10 @@ window.openCodingArena = async function(container) {
     const mainContent = container || document.getElementById('tab-content');
     if (!mainContent) return;
 
+    const mySeq = (window._caOpenSeq = (window._caOpenSeq || 0) + 1);
     const isSolverView = window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== undefined;
+    const prevSidebar = mainContent.querySelector('.ca-left-sidebar');
+    const savedSidebarScroll = prevSidebar ? prevSidebar.scrollTop : 0;
     const isAlreadyInArena = !!mainContent.querySelector('.ca-explorer-container, .coding-arena-container');
     if (!isAlreadyInArena) {
         mainContent.innerHTML = window.caLoadingHTML || (typeof window.getSmTurbineLoaderHtml === 'function' ? window.getSmTurbineLoaderHtml({
@@ -184,7 +187,11 @@ window.openCodingArena = async function(container) {
 
         const renderArenaFn = await getRenderCodingArena();
         const html = await renderArenaFn();
+        // Drop stale overlapping renders so fast clicks or boot-time re-renders never cause jitter/rollbacks
+        if (mySeq !== window._caOpenSeq) return;
         mainContent.innerHTML = html;
+        const newSidebar = mainContent.querySelector('.ca-left-sidebar');
+        if (newSidebar && savedSidebarScroll > 0) newSidebar.scrollTop = savedSidebarScroll;
         if (window.caFilterTab === 'leaderboards' && typeof window.hydrateMissingLbAvatars === 'function') {
             window.hydrateMissingLbAvatars();
         }
@@ -192,6 +199,7 @@ window.openCodingArena = async function(container) {
             window.initCodingArenaListeners();
         }
     } catch (err) {
+        if (mySeq !== window._caOpenSeq) return;
         console.error('Failed to open Coding Arena:', err);
         mainContent.innerHTML = `
             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:2rem;text-align:center;color:#e4e4e7;">

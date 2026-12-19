@@ -1,6 +1,25 @@
-import { supabase } from './supabase-config.js';
 import { codingProblems } from './data/coding-problems.js';
 window.caCodingProblems = codingProblems;
+
+// ── Coding Arena Cloudflare D1 Client (0% Supabase) ──────────────────────────
+window.CA_CLOUDFLARE_API = window.CA_CLOUDFLARE_API || 'https://arena-api.skilmatrix.site';
+async function caCloudFetch(path, options = {}) {
+    const base = (window.CA_CLOUDFLARE_API || 'https://arena-api.skilmatrix.site').trim().replace(/\/$/, '');
+    if (!base) return null;
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (options.requireAuth !== false) {
+        try {
+            const { auth } = await import('./firebase-config.js?v=6.0');
+            if (auth.currentUser) {
+                const token = await auth.currentUser.getIdToken();
+                if (token) headers['Authorization'] = `Bearer ${token}`;
+            }
+        } catch (_) {}
+    }
+    const res = await fetch(`${base}${path}`, { ...options, headers });
+    if (!res.ok) throw new Error(`Cloudflare Arena API ${res.status}`);
+    return await res.json();
+}
 
 window.caLoadingHTML = `
 <div class="ca-turbine-loader" style="padding: 4rem 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 65vh; width: 100%; user-select: none; animation: caFadeIn 0.3s ease-out;">
@@ -374,11 +393,26 @@ window.caBookmarks = JSON.parse(localStorage.getItem('ca_bookmarks') || '[]');
 
 window.setCaFilterTab = function(tab) {
     window.caFilterTab = tab;
+    if (tab !== 'practice') {
+        window.caFilterStatus = 'All';
+        window.caFilterCategory = 'All';
+        window.caFilterCompany = 'All';
+    }
+    window.caPage = 1;
+    if (window.renderTabContent) window.renderTabContent('coding-arena');
+};
+window.openCaSubmissions = function() {
+    window.caFilterTab = 'practice';
+    window.caFilterStatus = 'Solved';
+    window.caFilterCategory = 'All';
+    window.caFilterCompany = 'All';
     window.caPage = 1;
     if (window.renderTabContent) window.renderTabContent('coding-arena');
 };
 window.setCaFilterCategory = function(cat) {
     window.caFilterCategory = cat;
+    window.caFilterCompany = 'All';
+    window.caFilterStatus = 'All';
     window.caSortBy = 'Newest';
     window.caFilterTab = 'practice';
     window.caPage = 1;
@@ -430,21 +464,24 @@ window.caToggleBookmark = function(id, event) {
     else window.caBookmarks.push(id);
     localStorage.setItem('ca_bookmarks', JSON.stringify(window.caBookmarks));
     try {
-        const sb = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
-        if (sb && window.currentUser?.id) {
-            sb.from('users').update({ ca_bookmarks: JSON.stringify(window.caBookmarks) }).eq('id', window.currentUser.id).then().catch(() => {});
-        }
+        caCloudFetch('/api/arena/sync-state', {
+            method: 'POST',
+            body: JSON.stringify({ bookmarks: window.caBookmarks })
+        }).catch(() => {});
     } catch(e) {}
     const tbody = document.getElementById('ca-problems-table-body');
     if (tbody && window.getCaProblemsTableHTML) tbody.innerHTML = window.getCaProblemsTableHTML();
 };
 window.caToggleBookmarkFilter = function() {
     window.caFilterStatus = window.caFilterStatus === 'Bookmarked' ? 'All' : 'Bookmarked';
+    window.caFilterCategory = 'All';
+    window.caFilterCompany = 'All';
     window.caFilterTab = 'practice';
     window.caPage = 1;
     if (window.renderTabContent) window.renderTabContent('coding-arena');
 };
 window.resetCaFilters = function() {
+    window.caFilterTab = 'practice';
     window.caFilterCategory = 'All';
     window.caFilterCompany = 'All';
     window.caFilterDifficulty = 'All';
@@ -528,12 +565,10 @@ function caResolveContestProblems(ids) {
 async function caPersistContestStateToCloud(stateObj) {
     try {
         if (!window.currentUser?.id) return;
-        let sb = typeof supabase !== 'undefined' ? supabase : (window.supabase || null);
-        if (!sb) return;
-        const { data: row } = await sb.from('users').select('badges').eq('id', window.currentUser.id).maybeSingle();
-        const existingBadges = Array.isArray(row?.badges) ? row.badges.filter(b => !(b && typeof b === 'object' && b._caContest)) : [];
-        existingBadges.push(stateObj);
-        await sb.from('users').update({ badges: existingBadges }).eq('id', window.currentUser.id);
+        await caCloudFetch('/api/arena/sync-state', {
+            method: 'POST',
+            body: JSON.stringify({ contest_state: stateObj })
+        });
     } catch (e) {
         console.warn('Contest cloud save warning:', e);
     }
@@ -625,16 +660,15 @@ window.awardCodingXP = async function(amount, reason) {
             finalAmount = amount * 2;
             finalReason = `${reason} (2x Premium Scholar Multiplier)`;
         }
-        let sb = typeof supabase !== 'undefined' ? supabase : (window.supabase || null);
-        if (sb && window.currentUser && window.currentUser.id) {
-            const { data: u } = await sb.from('users').select('coding_xp').eq('id', window.currentUser.id).single();
-            const curXp = u ? (u.coding_xp || 0) : (window.currentUser.coding_xp || 0);
-            const newXp = curXp + finalAmount;
-            await sb.from('users').update({ coding_xp: newXp }).eq('id', window.currentUser.id);
+        const cloudRes = await caCloudFetch('/api/arena/sync-state', {
+            method: 'POST',
+            body: JSON.stringify({ addXp: finalAmount })
+        }).catch(() => null);
+        if (window.currentUser) {
+            const newXp = (cloudRes && typeof cloudRes.xp === 'number')
+                ? cloudRes.xp
+                : ((window.currentUser.coding_xp || 0) + finalAmount);
             window.currentUser.coding_xp = newXp;
-            try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
-        } else if (window.currentUser) {
-            window.currentUser.coding_xp = (window.currentUser.coding_xp || 0) + finalAmount;
             try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
         }
         window._caLastUserFetchAt = 0;
@@ -801,9 +835,9 @@ window.getCaProblemsTableHTML = function() {
             compHtml = `<div onclick="event.stopPropagation(); window.caRedirectToSubscription()" style="display: inline-flex; align-items: center; gap: 6px; color: #fbbf24; font-size: 0.72rem; font-weight: 700; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.28); padding: 3px 9px; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(245, 158, 11, 0.2)'" onmouseout="this.style.background='rgba(245, 158, 11, 0.1)'"><i class="fa-solid fa-lock" style="font-size:0.65rem;"></i> Unlock</div>`;
         }
 
-        // Acceptance and Frequency
-        const acceptance = (45 + ((i * 7) % 40)).toFixed(1) + '%';
-        const freqType = (i % 3 === 0) ? 'High' : ((i % 3 === 1) ? 'Medium' : 'Low');
+        // Acceptance and Frequency (verified dataset metrics; no fake index math)
+        const acceptance = (p.acceptance !== undefined && p.acceptance !== null) ? Number(p.acceptance).toFixed(1) + '%' : '—';
+        const freqType = p.frequency || ((p.companies && p.companies.length >= 18) ? 'High' : ((p.companies && p.companies.length >= 6) ? 'Medium' : 'Low'));
         let freqBadge = '';
         if (freqType === 'High') freqBadge = `<span style="color: #f87171; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.24); padding: 2px 8px; border-radius: 5px; font-size: 0.65rem; font-weight: 600;">High</span>`;
         else if (freqType === 'Medium') freqBadge = `<span style="color: #fbbf24; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.24); padding: 2px 8px; border-radius: 5px; font-size: 0.65rem; font-weight: 600;">Medium</span>`;
@@ -828,11 +862,8 @@ window.getCaProblemsTableHTML = function() {
         </div>`;
     }).join('');
 
-    const displayTotal = filtered.length === codingProblems.length ? 2585 : filtered.length;
-    let endIdx = Math.min(startIdx + perPage, totalCount);
-    if (currentPage === totalPages && filtered.length === codingProblems.length) {
-        endIdx = displayTotal;
-    }
+    const displayTotal = filtered.length;
+    const endIdx = Math.min(startIdx + perPage, totalCount);
     const paginationHtml = `
     <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: #0e1015; border-top: 1px solid rgba(255, 255, 255, 0.06); flex-wrap: wrap; gap: 12px; font-size: 0.82rem; color: #71717a;">
         <div>Showing <span style="color:#d4d4d8;font-weight:600;">${startIdx + 1}</span> to <span style="color:#d4d4d8;font-weight:600;">${endIdx}</span> of <span style="color:#d4d4d8;font-weight:600;">${displayTotal}</span> problems</div>
@@ -895,7 +926,42 @@ if (typeof document !== 'undefined' && !document.getElementById('cm-placeholder-
 }
 
 export async function renderCodingArena() {
-    if (!window.currentUser) return `<div style="padding:2rem;text-align:center;">Please login to access the Coding Arena.</div>`;
+    const _isGuestUser = !window.currentUser || window.currentUser.isGuest || (!localStorage.getItem('auth_user_full') && !!localStorage.getItem('guest_session'));
+    if (_isGuestUser) {
+        return `
+            <div id="ca-auth-gate" style="display:flex; justify-content:center; align-items:center; min-height:72vh; padding:1.5rem; position:relative;">
+                <div style="position:relative; background:linear-gradient(145deg,#0B0E17 0%,#06080E 100%); border:1px solid rgba(255,255,255,0.1); border-radius:24px; padding:2.5rem 2rem; max-width:440px; width:100%; box-shadow:0 24px 60px rgba(0,0,0,0.75); text-align:center; overflow:hidden;">
+                    <div style="position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#7B61FF,#00F2FF,#E5C158);"></div>
+                    <div style="width:64px; height:64px; margin:0 auto 1.25rem; border-radius:16px; background:rgba(0,242,255,0.08); border:1px solid rgba(0,242,255,0.25); display:flex; align-items:center; justify-content:center;">
+                        <i class="fa-solid fa-code" style="font-size:1.6rem; color:#00F2FF;"></i>
+                    </div>
+                    <div style="font-size:10px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:#E5C158; margin-bottom:8px;">Authenticated Access Only</div>
+                    <h2 style="margin:0 0 8px; font-size:1.55rem; font-weight:800; color:#FFFFFF;">Sign in to Coding Arena</h2>
+                    <p style="margin:0 0 1.5rem; font-size:0.9rem; color:#94A3B8; line-height:1.55;">Solve 2,000+ DSA problems, track your XP, and rank on the verified Leaderboard. Guest accounts cannot submit or earn XP.</p>
+
+                    <button id="ca-gate-google-btn" onclick="window.caInlineGoogleLogin()" style="width:100%; padding:12px 16px; border-radius:12px; background:#FFFFFF; color:#0F172A; font-weight:700; font-size:0.92rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px;">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" height="18" alt="Google">
+                        <span>Continue with Google</span>
+                    </button>
+
+                    <div style="display:flex; align-items:center; gap:10px; margin:12px 0; color:#64748B; font-size:11px; text-transform:uppercase; letter-spacing:1px;">
+                        <span style="flex:1; height:1px; background:rgba(255,255,255,0.08);"></span>
+                        <span>or email</span>
+                        <span style="flex:1; height:1px; background:rgba(255,255,255,0.08);"></span>
+                    </div>
+
+                    <form onsubmit="window.caInlineEmailLogin(event)" style="display:flex; flex-direction:column; gap:10px; text-align:left;">
+                        <input id="ca-gate-email" type="email" required placeholder="you@example.com" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; background:#05070C; border:1px solid rgba(255,255,255,0.12); color:#FFFFFF; font-size:0.9rem; outline:none;">
+                        <input id="ca-gate-pass" type="password" required placeholder="Password" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; background:#05070C; border:1px solid rgba(255,255,255,0.12); color:#FFFFFF; font-size:0.9rem; outline:none;">
+                        <button id="ca-gate-submit-btn" type="submit" style="width:100%; padding:11px 16px; border-radius:10px; background:linear-gradient(135deg,#7B61FF 0%,#00D4FF 100%); color:#FFFFFF; font-weight:700; font-size:0.9rem; border:none; cursor:pointer; margin-top:2px;">
+                            Sign In &amp; Enter Arena →
+                        </button>
+                    </form>
+                    <div id="ca-gate-err" style="margin-top:10px; font-size:12px; color:#FB7185; min-height:16px;"></div>
+                </div>
+            </div>
+        `;
+    }
 
     // Mobile Lock Check
     if (window.innerWidth <= 768) {
@@ -947,21 +1013,31 @@ export async function renderCodingArena() {
                     { data: window._caUserStatsCache?.myProfileRow || null, error: null }
                 ]), 2500);
             });
-            const [uRes, pRes] = await Promise.race([
-                Promise.all([
-                    supabase.from('users').select('*').eq('id', myUid).maybeSingle(),
-                    supabase.from('profiles').select('name, college').eq('id', myUid).maybeSingle()
-                ]),
+            const d1Res = await Promise.race([
+                caCloudFetch('/api/arena/progress', { method: 'GET' }),
                 timeoutFallback
             ]);
-            userStats = uRes?.data || null;
-            userFetchErr = uRes?.error || null;
-            myProfileRow = pRes?.data || null;
-            if (!userFetchErr || userFetchErr.message !== 'timeout') {
-                window._caUserStatsCacheId = myUid;
-                window._caUserStatsCache = { userStats, myProfileRow };
-                window._caLastUserFetchAt = Date.now();
+            const p = d1Res?.progress || null;
+            if (p) {
+                userStats = {
+                    name: p.name,
+                    email: p.email,
+                    avatar: p.avatar,
+                    collegename: p.college,
+                    current_coding_level: p.current_level || 1,
+                    coding_xp: p.xp || 0,
+                    coding_streak: p.streak || 0,
+                    max_coding_streak: p.max_streak || 0,
+                    last_coding_date: p.last_coding_date || '',
+                    ca_solved_problems: p.solved_ids || [],
+                    ca_bookmarks: p.bookmarks || [],
+                    badges: p.contest_state ? [p.contest_state] : []
+                };
+                myProfileRow = { name: p.name, college: p.college };
             }
+            window._caUserStatsCacheId = myUid;
+            window._caUserStatsCache = { userStats, myProfileRow };
+            window._caLastUserFetchAt = Date.now();
         } catch (fetchEx) {
             console.warn('Coding Arena user fetch fallback:', fetchEx);
             userStats = window._caUserStatsCache?.userStats || null;
@@ -991,10 +1067,10 @@ export async function renderCodingArena() {
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
             
             if (diffDays > 1) {
-                // Streak broken (sync in background so UI opens immediately)
+                // Streak broken (sync in background to Cloudflare D1)
                 streak = 0;
                 userStats.coding_streak = 0;
-                Promise.resolve(supabase.from('users').update({ coding_streak: 0 }).eq('id', myUid)).catch(() => {});
+                caCloudFetch('/api/arena/sync-state', { method: 'POST', body: JSON.stringify({ streak: 0 }) }).catch(() => {});
             }
         }
         if (window.currentUser) {
@@ -1017,7 +1093,7 @@ export async function renderCodingArena() {
                 window.currentUser.name = bestName.trim();
                 window.currentUser.displayName = bestName.trim();
                 if (bestName.trim() !== (userStats.name || '').trim()) {
-                    Promise.resolve(supabase.from('users').update({ name: bestName.trim() }).eq('id', myUid)).catch(() => {});
+                    caCloudFetch('/api/arena/sync-state', { method: 'POST', body: JSON.stringify({ name: bestName.trim() }) }).catch(() => {});
                 }
             }
             const bestCollege = myProfileRow?.college || userStats.collegename || window.currentUser.collegeName || window.currentUser.college || '';
@@ -1035,8 +1111,7 @@ export async function renderCodingArena() {
             try { localStorage.setItem('ca_daily_last_date_' + myUid, todayStr); } catch(_) {}
         }
     } else if (userFetchErr && userFetchErr.code === 'PGRST116') {
-        // Init only when user row genuinely does not exist
-        Promise.resolve(supabase.from('users').update({ current_coding_level: 1, coding_xp: 0, coding_streak: 0, max_coding_streak: 0 }).eq('id', myUid)).catch(() => {});
+        caCloudFetch('/api/arena/sync-state', { method: 'POST', body: JSON.stringify({ current_level: 1, xp: 0, streak: 0, max_streak: 0 }) }).catch(() => {});
     }
 
     const todayStr = new Date().toDateString();
@@ -1171,52 +1246,22 @@ export async function renderCodingArena() {
                     for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
                     return (em && em.includes('@')) ? em.split('@')[0] : 'Scholar';
                 };
-                let lbTimer = null;
                 try {
-                    let sb = typeof supabase !== 'undefined' ? supabase : (window.supabase || null);
-                    if (sb) {
-                        const lbTimeout = new Promise((_, reject) => {
-                            lbTimer = setTimeout(() => reject(new Error('Leaderboard fetch timeout')), 6000);
-                        });
-                        const [{ data: topCoders }, { data: profRows }] = await Promise.race([
-                            Promise.all([
-                                sb.from('users')
-                                    .select('id, name, avatar, collegename, current_coding_level, coding_xp, coding_streak, ca_solved_problems')
-                                    .order('coding_xp', { ascending: false })
-                                    .limit(200),
-                                sb.from('profiles')
-                                    .select('id, name, avatar, college')
-                                    .limit(500)
-                            ]),
-                            lbTimeout
-                        ]);
-                        const profById = new Map();
-                        if (Array.isArray(profRows)) {
-                            profRows.forEach(pr => { if (pr && pr.id) profById.set(pr.id, pr); });
-                        }
-                        const pickCaAvatar = (...cands) => {
-                            const list = cands.map(v => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
-                            return list.find(v => v.includes('supabase') || v.startsWith('data:')) || list[0] || '';
-                        };
-                        if (topCoders && topCoders.length > 0) {
-                            lbData = topCoders.map(u => {
-                                const p = profById.get(u.id);
-                                return {
-                                    id: u.id,
-                                    name: pickCoderDisplayName('', p?.name, u.name),
-                                    avatar: pickCaAvatar(p?.avatar, u.avatar),
-                                    college: p?.college || u.collegename || '',
-                                    solved: parseSolvedCount(u.ca_solved_problems, u.current_coding_level),
-                                    streak: u.coding_streak || 0,
-                                    xp: Number(u.coding_xp) || 0
-                                };
-                            });
-                        }
+                    const lbRes = await caCloudFetch('/api/arena/leaderboard', { method: 'GET', requireAuth: false });
+                    const topCoders = lbRes?.leaderboard || [];
+                    if (topCoders.length > 0) {
+                        lbData = topCoders.map(u => ({
+                            id: u.user_id,
+                            name: pickCoderDisplayName('', u.name),
+                            avatar: u.avatar || '',
+                            college: u.college || '',
+                            solved: parseSolvedCount(u.solved_ids, u.current_level),
+                            streak: u.streak || 0,
+                            xp: Number(u.xp) || 0
+                        }));
                     }
                 } catch (err) {
-                    console.warn('Could not fetch leaderboard from Supabase:', err);
-                } finally {
-                    if (lbTimer) clearTimeout(lbTimer);
+                    console.warn('Could not fetch leaderboard from Cloudflare:', err);
                 }
                 const myId = window.currentUser?.id || 'me';
                 const myEmail = window.currentUser?.email || '';
@@ -1234,7 +1279,7 @@ export async function renderCodingArena() {
                 const myAvCands = [existingMe?.avatar, window.currentUser?.photo, window.currentUser?.avatar, window.currentUser?.photoURL, fbGoogleAv]
                     .map(v => (typeof v === 'string' ? v.trim() : ''))
                     .filter(Boolean);
-                const myAvatar = myAvCands.find(v => v.includes('supabase') || v.startsWith('data:')) || myAvCands[0] || '';
+                const myAvatar = myAvCands.find(v => v.startsWith('http') || v.startsWith('data:')) || '';
                 const mySolved = window.caSolvedProblems ? window.caSolvedProblems.length : Math.max(0, (window.caCurrentLevel || 1) - 1);
                 const myXp = Number(window.currentUser?.coding_xp ?? 0);
                 const myStreak = Number(window.currentUser?.coding_streak ?? 0);
@@ -1280,22 +1325,6 @@ export async function renderCodingArena() {
             return window._caLbPromise;
         };
 
-        if (!window.caLbSubscribed) {
-            window.caLbSubscribed = true;
-            try {
-                let sb = null;
-                if (typeof supabase !== 'undefined') sb = supabase;
-                else if (window.supabase) sb = window.supabase;
-                sb.channel('ca_lb_changes')
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, payload => {
-                        if (window._caLbRtTimer) clearTimeout(window._caLbRtTimer);
-                        window._caLbRtTimer = setTimeout(() => {
-                            if (window.fetchCaLeaderboard) window.fetchCaLeaderboard(true).catch(() => {});
-                        }, 2000);
-                    }).subscribe();
-            } catch(e){}
-        }
-
         // Load leaderboard non-blockingly so Coding Arena opens immediately
         window.fetchCaLeaderboard(window.caFilterTab === 'leaderboards').catch(() => {});
 
@@ -1307,7 +1336,7 @@ export async function renderCodingArena() {
         // Handled above
 
         return `
-        <div class="ca-explorer-container fade-in" style="padding: 0.75rem 1.15rem; width: 100%; max-width: 100%; margin: 0 auto; color: #f4f4f5; height: calc(100vh - 40px); max-height: calc(100vh - 40px); overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; background: radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 158, 11, 0.045), transparent 70%), #060709;">
+        <div class="ca-explorer-container fade-in" style="padding: 0.75rem 1.15rem; width: 100%; max-width: 100%; margin: 0 auto; color: #f4f4f5; height: 100vh; max-height: 100vh; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; background: radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 158, 11, 0.045), transparent 70%), #060709;">
             
             <!-- OBSIDIAN PRO STUDIO STYLES -->
             <style id="ca-leetcode-styles">
@@ -1502,7 +1531,7 @@ export async function renderCodingArena() {
                     <div>
                         <div style="font-size: 0.66rem; color: #52525b; font-weight: 700; letter-spacing: 1.2px; margin-bottom: 0.65rem; text-transform: uppercase; padding-left: 6px;">Practice</div>
                         <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <div class="ca-side-item ${window.caFilterTab === 'practice' && window.caFilterCategory === 'All' && window.caFilterCompany === 'All' && window.caFilterStatus !== 'Bookmarked' ? 'active' : ''}" onclick="window.resetCaFilters(); window.setCaFilterTab('practice');">
+                            <div class="ca-side-item ${window.caFilterTab === 'practice' && window.caFilterCategory === 'All' && window.caFilterCompany === 'All' && window.caFilterStatus === 'All' ? 'active' : ''}" onclick="window.resetCaFilters();">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-list-check" style="width: 16px;"></i> All Problems</span>
                             </div>
                             <div class="ca-side-item ${window.caFilterTab === 'daily' ? 'active' : ''}" onclick="window.setCaFilterTab('daily');">
@@ -1518,10 +1547,10 @@ export async function renderCodingArena() {
                             <div class="ca-side-item ${window.caFilterTab === 'contests' ? 'active' : ''}" onclick="window.setCaFilterTab('contests');">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-trophy" style="width: 16px;"></i> Contests</span>
                             </div>
-                            <div class="ca-side-item ${window.caFilterStatus === 'Solved' ? 'active' : ''}" onclick="window.setCaFilterStatus('Solved'); window.setCaFilterTab('practice');">
+                            <div class="ca-side-item ${window.caFilterTab === 'practice' && window.caFilterStatus === 'Solved' ? 'active' : ''}" onclick="window.openCaSubmissions();">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-check-double" style="width: 16px;"></i> My Submissions</span>
                             </div>
-                            <div class="ca-side-item ${window.caFilterStatus === 'Bookmarked' ? 'active' : ''}" onclick="window.caToggleBookmarkFilter();">
+                            <div class="ca-side-item ${window.caFilterTab === 'practice' && window.caFilterStatus === 'Bookmarked' ? 'active' : ''}" onclick="window.caToggleBookmarkFilter();">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-regular fa-bookmark" style="width: 16px;"></i> Bookmarks</span>
                             </div>
                             <div class="ca-side-item ${window.caFilterTab === 'leaderboards' ? 'active' : ''}" onclick="window.setCaFilterTab('leaderboards');">
@@ -2711,6 +2740,9 @@ export async function renderCodingArena() {
                         <div id="ca-tab-tc" onclick="window.switchConsoleTab('tc')" style="padding: 10px 12px; color: #ffc01e; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; border-bottom: 2px solid #ffc01e; transition: 0.2s;">
                             <i class="fa-solid fa-square-check"></i> Test Cases
                         </div>
+                        <div id="ca-tab-custom" onclick="window.switchConsoleTab('custom')" style="padding: 10px 12px; color: #8c8c8c; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; border-bottom: 2px solid transparent; transition: 0.2s;">
+                            <i class="fa-solid fa-sliders"></i> Custom Input
+                        </div>
                         <div id="ca-tab-console" onclick="window.switchConsoleTab('console')" style="padding: 10px 12px; color: #8c8c8c; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; border-bottom: 2px solid transparent; transition: 0.2s;">
                             <i class="fa-solid fa-terminal"></i> Console Output
                         </div>
@@ -2735,6 +2767,17 @@ export async function renderCodingArena() {
                             </div>
                         </div>
                         ` : `<div style="color: #8c8c8c; font-size: 13px;">No test cases available.</div>`}
+                    </div>
+
+                    <!-- Custom Input View -->
+                    <div id="ca-view-custom" style="display: none; position: absolute; top:0; left:0; right:0; bottom:0; padding: 14px 16px; overflow-y: auto;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="color:#94a3b8; font-size:12px;">Enter custom test input (e.g., <code style="color:#00f2ff;">${!isSandbox && problem.testCases[0] ? (problem.testCases[0].input ?? problem.testCases[0].i ?? '') : 'nums = [1,2,3]'}</code>):</span>
+                            <button id="btn-run-custom" onclick="window.runCustomTestCase()" style="background:rgba(0,242,255,0.12); color:#00f2ff; border:1px solid rgba(0,242,255,0.35); border-radius:6px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer;">
+                                <i class="fa-solid fa-play" style="font-size:10px;"></i> Run Custom Input
+                            </button>
+                        </div>
+                        <textarea id="ca-custom-input" rows="4" style="width:100%; box-sizing:border-box; background:#050505; color:#eff1f6; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; font-family:monospace; font-size:12px; resize:vertical; outline:none;">${!isSandbox && problem.testCases[0] ? (problem.testCases[0].input ?? problem.testCases[0].i ?? '') : ''}</textarea>
                     </div>
                     
                     <!-- Console View -->
@@ -2792,27 +2835,82 @@ export async function renderCodingArena() {
     `;
 }
 
-window.getCaStarterCode = function(problem, lang) {
-    if (!problem) return "// Write your algorithmic logic here...\n\n";
-    
-    let words = (problem.title || "solution").replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/);
-    if (words.length > 0 && /^\d/.test(words[0])) {
+function getCaMethodNames(problem) {
+    let words = ((problem && problem.title) || "solution").replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) words = ["solution"];
+    if (/^\d/.test(words[0])) {
         words.unshift("solve");
     }
     const camelName = words[0].toLowerCase() + words.slice(1).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
     const snakeName = words.map(w => w.toLowerCase()).join('_');
-    
-    // Extract variables from test case input dynamically
-    const sampleInput = (problem.testCases && problem.testCases[0]) ? (problem.testCases[0].i || problem.testCases[0].input || "") : "";
-    const varMatches = [];
-    const varReg = /([a-zA-Z0-9_]+)\s*=\s*(\[[^\]]*\]|"[^"]*"|'[^']*'|-?\d+(?:\.\d+)?|true|false|null)/g;
+    return { camelName, snakeName };
+}
+
+function extractCaParams(sampleInput) {
+    const raw = sampleInput || "";
+    const parsedVals = parseTestCaseInput(raw);
+    const varReg = /([a-zA-Z0-9_]+)\s*=\s*/g;
+    const names = [];
     let m;
-    while ((m = varReg.exec(sampleInput)) !== null) {
-        varMatches.push({ name: m[1], val: m[2] });
+    while ((m = varReg.exec(raw)) !== null) {
+        names.push(m[1]);
     }
-    if (varMatches.length === 0) {
-        varMatches.push({ name: "input", val: '""' });
+    const params = [];
+    for (let i = 0; i < parsedVals.length; i++) {
+        params.push({ name: names[i] || `param${i + 1}`, val: JSON.stringify(parsedVals[i]) });
     }
+    if (params.length === 0) {
+        params.push({ name: "input", val: '""' });
+    }
+    return { params, parsedVals };
+}
+
+function inferCaCppType(valStr, forParam = false) {
+    if (!valStr) return 'int';
+    valStr = valStr.trim();
+    const ref = forParam ? '&' : '';
+    if (valStr.startsWith('[[')) return ((valStr.includes('"') || valStr.includes("'")) ? 'vector<vector<string>>' : 'vector<vector<int>>') + ref;
+    if (valStr.startsWith('[')) {
+        const isBoolArr = (valStr.includes('true') || valStr.includes('false')) && !/\b\d+\b/.test(valStr) && !valStr.includes('"') && !valStr.includes("'");
+        if (isBoolArr) return 'vector<bool>' + ref;
+        if (/\d+\.\d+/.test(valStr) && !valStr.includes('"') && !valStr.includes("'")) return 'vector<double>' + ref;
+        return ((valStr.includes('"') || valStr.includes("'")) ? 'vector<string>' : 'vector<int>') + ref;
+    }
+    if (valStr.startsWith('"') || valStr.startsWith("'")) return 'string';
+    if (valStr === 'true' || valStr === 'false') return 'bool';
+    if (valStr.includes('.') && /^-?\d+\./.test(valStr)) return 'double';
+    const num = parseInt(valStr, 10);
+    if (!isNaN(num) && (num > 2147483647 || num < -2147483648)) return 'long long';
+    return 'int';
+}
+
+function inferCaJavaType(valStr, forReturn = false) {
+    if (!valStr) return forReturn ? 'int[]' : 'int';
+    valStr = valStr.trim();
+    if (valStr.startsWith('[[')) return (valStr.includes('"') || valStr.includes("'")) ? 'String[][]' : 'int[][]';
+    if (valStr.startsWith('[')) {
+        if (valStr.includes('"') || valStr.includes("'")) return 'String[]';
+        if (valStr.includes('null')) return forReturn ? 'Object[]' : 'Integer[]';
+        const isBoolArr = (valStr.includes('true') || valStr.includes('false')) && !/\b\d+\b/.test(valStr);
+        if (isBoolArr) return 'boolean[]';
+        if (/\d+\.\d+/.test(valStr)) return 'double[]';
+        return 'int[]';
+    }
+    if (valStr.startsWith('"') || valStr.startsWith("'")) return 'String';
+    if (valStr === 'true' || valStr === 'false') return 'boolean';
+    if (valStr.includes('.') && /^-?\d+\./.test(valStr)) return 'double';
+    const num = parseInt(valStr, 10);
+    if (!isNaN(num) && (num > 2147483647 || num < -2147483648)) return 'long';
+    return 'int';
+}
+
+window.getCaStarterCode = function(problem, lang) {
+    if (!problem) return "// Write your algorithmic logic here...\n\n";
+    
+    const { camelName, snakeName } = getCaMethodNames(problem);
+    const sampleInput = (problem.testCases && problem.testCases[0]) ? (problem.testCases[0].i || problem.testCases[0].input || "") : "";
+    const { params: varMatches } = extractCaParams(sampleInput);
+    const sampleOut = (problem.testCases && problem.testCases[0]) ? (problem.testCases[0].o || problem.testCases[0].output || "") : "";
     
     if (lang === 'javascript') {
         const paramsDoc = varMatches.map(v => ` * @param {any} ${v.name}`).join('\n');
@@ -2824,56 +2922,17 @@ window.getCaStarterCode = function(problem, lang) {
         return `def ${snakeName}(${paramsList}):\n    # Write your algorithmic logic here:\n    pass`;
     }
     if (lang === 'cpp' || lang === 'c++') {
-        function inferCppType(valStr) {
-            if (!valStr) return 'int';
-            valStr = valStr.trim();
-            if (valStr.startsWith('[[')) return 'vector<vector<int>>&';
-            if (valStr.startsWith('[')) {
-                if (valStr.includes('"') || valStr.includes("'")) return 'vector<string>&';
-                return 'vector<int>&';
-            }
-            if (valStr.startsWith('"') || valStr.startsWith("'")) return 'string';
-            if (valStr === 'true' || valStr === 'false') return 'bool';
-            if (valStr.includes('.')) return 'double';
-            return 'int';
-        }
-        const cppParams = varMatches.map(v => `${inferCppType(v.val)} ${v.name}`).join(', ');
-        const sampleOut = (problem.testCases && problem.testCases[0]) ? (problem.testCases[0].o || problem.testCases[0].output || "") : "";
-        let cppRet = "vector<int>";
-        if (sampleOut.startsWith('[[')) cppRet = "vector<vector<int>>";
-        else if (sampleOut.startsWith('[')) cppRet = (sampleOut.includes('"') || sampleOut.includes("'")) ? "vector<string>" : "vector<int>";
-        else if (sampleOut.startsWith('"') || sampleOut.startsWith("'")) cppRet = "string";
-        else if (sampleOut === 'true' || sampleOut === 'false') cppRet = "bool";
-        else if (sampleOut.includes('.')) cppRet = "double";
-        else if (/^-?\d+$/.test(sampleOut)) cppRet = "int";
-        
-        return `${cppRet} ${camelName}(${cppParams}) {\n    // Write your algorithmic logic here:\n    \n    return {};\n}`;
+        const cppParams = varMatches.map(v => `${inferCaCppType(v.val, true)} ${v.name}`).join(', ');
+        const cppRet = sampleOut ? inferCaCppType(sampleOut, false) : 'vector<int>';
+        const cppDefault = cppRet === 'int' || cppRet === 'long long' ? '0' : (cppRet === 'bool' ? 'false' : (cppRet === 'double' ? '0.0' : (cppRet === 'string' ? '""' : '{}')));
+        return `${cppRet} ${camelName}(${cppParams}) {\n    // Write your algorithmic logic here:\n    \n    return ${cppDefault};\n}`;
     }
     if (lang === 'java') {
-        function inferJavaType(valStr) {
-            if (!valStr) return 'int';
-            valStr = valStr.trim();
-            if (valStr.startsWith('[[')) return 'int[][]';
-            if (valStr.startsWith('[')) {
-                if (valStr.includes('"') || valStr.includes("'")) return 'String[]';
-                return 'int[]';
-            }
-            if (valStr.startsWith('"') || valStr.startsWith("'")) return 'String';
-            if (valStr === 'true' || valStr === 'false') return 'boolean';
-            if (valStr.includes('.')) return 'double';
-            return 'int';
-        }
-        const javaParams = varMatches.map(v => `${inferJavaType(v.val)} ${v.name}`).join(', ');
-        const sampleOut = (problem.testCases && problem.testCases[0]) ? (problem.testCases[0].o || problem.testCases[0].output || "") : "";
-        let javaRet = "int[]";
-        if (sampleOut.startsWith('[[')) javaRet = "int[][]";
-        else if (sampleOut.startsWith('[')) javaRet = (sampleOut.includes('"') || sampleOut.includes("'")) ? "String[]" : "int[]";
-        else if (sampleOut.startsWith('"') || sampleOut.startsWith("'")) javaRet = "String";
-        else if (sampleOut === 'true' || sampleOut === 'false') javaRet = "boolean";
-        else if (sampleOut.includes('.')) javaRet = "double";
-        else if (/^-?\d+$/.test(sampleOut)) javaRet = "int";
-        
-        return `public static ${javaRet} ${camelName}(${javaParams}) {\n    // Write your algorithmic logic here:\n    \n    return null;\n}`;
+        const isDesign = !!(sampleInput && (sampleInput.trim().startsWith('["') || sampleInput.trim().startsWith("['")));
+        const javaParams = varMatches.map(v => `${inferCaJavaType(v.val, false)} ${v.name}`).join(', ');
+        const javaRet = isDesign ? 'Object[]' : (sampleOut ? inferCaJavaType(sampleOut, true) : 'int[]');
+        const javaDefault = javaRet === 'int' ? '0' : (javaRet === 'long' ? '0L' : (javaRet === 'double' ? '0.0' : (javaRet === 'boolean' ? 'false' : (javaRet === 'String' ? '""' : 'null'))));
+        return `public static ${javaRet} ${camelName}(${javaParams}) {\n    // Write your algorithmic logic here:\n    \n    return ${javaDefault};\n}`;
     }
     
     return `// Problem: ${problem.title}\n// Write your solution here in ${lang}...\n`;
@@ -3933,7 +3992,7 @@ window.switchCaTab = function(tabName) {
 }
 
 window.switchConsoleTab = function(tabName) {
-    const tabs = ['tc', 'console'];
+    const tabs = ['tc', 'custom', 'console'];
     tabs.forEach(t => {
         const tb = document.getElementById('ca-tab-' + t);
         const vw = document.getElementById(t === 'console' ? 'ca-console' : 'ca-view-' + t);
@@ -3952,6 +4011,37 @@ window.switchConsoleTab = function(tabName) {
         }
     });
 }
+
+window.runCustomTestCase = async function() {
+    if (!window.currentUser || window.currentUser.isGuest || (!localStorage.getItem('auth_user_full') && !!localStorage.getItem('guest_session'))) {
+        alert('Please sign in with a verified account to run code.');
+        return;
+    }
+    const customInput = document.getElementById('ca-custom-input')?.value || '';
+    const consoleOut = document.getElementById('ca-console');
+    const sel = document.getElementById('ca-lang');
+    if (!sel || !editorInstance || !consoleOut) return;
+
+    const code = editorInstance.getValue();
+    const lang = sel.value;
+    if (window.switchConsoleTab) window.switchConsoleTab('console');
+    consoleOut.innerHTML = "<span style='color:#00d2ff'>Running Custom Test Case...</span><br>";
+
+    try {
+        const data = await window.executeWithPaiza(code, lang, customInput);
+        const msBadge = data.runtime_ms ? ` <span style="color:#94a3b8;font-size:11px;">(${data.runtime_ms} ms • ${data.engine || 'compiler'})</span>` : '';
+        if (data.status !== "0" && !data.program_output) {
+            consoleOut.innerHTML += `<div style="color:#ff4757;margin-top:10px;font-family:monospace;"><b>Error:</b>${msBadge}<br>${(data.compiler_error || data.program_error || 'Execution Error').replace(/\n/g, '<br>')}</div>`;
+        } else {
+            const outStr = (data.program_output || '').trim();
+            const errStr = (data.program_error || '').trim();
+            if (errStr) consoleOut.innerHTML += `<div style="color:#ff4757;margin-top:10px;font-family:monospace;"><b>Stderr:</b><br>${errStr.replace(/\n/g, '<br>')}</div>`;
+            consoleOut.innerHTML += `<div style="background:rgba(0,242,255,0.08);border:1px solid rgba(0,242,255,0.25);padding:10px 14px;border-radius:8px;margin-top:10px;font-family:monospace;"><div style="color:#00f2ff;font-weight:700;margin-bottom:6px;">Custom Output${msBadge}</div><div style="color:#e2e8f0;white-space:pre-wrap;">${outStr || '(No output)'}</div></div>`;
+        }
+    } catch (e) {
+        consoleOut.innerHTML += `<div style="color:#ff4757;margin-top:10px;">Execution failed: ${e.message}</div>`;
+    }
+};
 
 window.selectTestCase = function(idx) {
     if (window.caActiveProblemIndex === -1) return;
@@ -4188,30 +4278,160 @@ window.changeCodingLanguage = function() {
     }
 }
 
-// ── Piston API Fallback (universal compiler for all languages) ────────────────
+// ── Inline Coding Arena Auth Handlers (Unlocks page in-place without redirect) ──
+window.caInlineGoogleLogin = async function() {
+    const btn = document.getElementById('ca-gate-google-btn');
+    const errEl = document.getElementById('ca-gate-err');
+    if (errEl) errEl.textContent = '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Signing in...'; }
+    try {
+        const { auth, provider, signInWithPopup } = await import('./firebase-config.js?v=6.0');
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        const userData = {
+            id: user.uid,
+            email: user.email.toLowerCase(),
+            role: 'user',
+            college: '',
+            collegeId: '',
+            collegeName: '',
+            name: user.displayName || user.email.split('@')[0],
+            photo: user.photoURL
+        };
+        localStorage.removeItem('guest_session');
+        localStorage.setItem('auth_user_full', JSON.stringify(userData));
+        window.currentUser = userData;
+        const container = document.getElementById('tab-content') || document.getElementById('ca-auth-gate')?.parentElement;
+        if (container) container.innerHTML = await renderCodingArena();
+    } catch (err) {
+        if (errEl) errEl.textContent = err?.message || 'Google sign-in failed.';
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" height="18" alt="Google"><span>Continue with Google</span>';
+        }
+    }
+};
+
+window.caInlineEmailLogin = async function(e) {
+    e.preventDefault();
+    const email = (document.getElementById('ca-gate-email')?.value || '').trim();
+    const pass = document.getElementById('ca-gate-pass')?.value || '';
+    const btn = document.getElementById('ca-gate-submit-btn');
+    const errEl = document.getElementById('ca-gate-err');
+    if (errEl) errEl.textContent = '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+    try {
+        const { auth, signInWithEmailAndPassword } = await import('./firebase-config.js?v=6.0');
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        const user = cred.user;
+        const userData = {
+            id: user.uid,
+            email: user.email.toLowerCase(),
+            role: 'user',
+            college: '',
+            collegeId: '',
+            collegeName: '',
+            name: user.displayName || user.email.split('@')[0],
+            photo: user.photoURL || ''
+        };
+        localStorage.removeItem('guest_session');
+        localStorage.setItem('auth_user_full', JSON.stringify(userData));
+        window.currentUser = userData;
+        const container = document.getElementById('tab-content') || document.getElementById('ca-auth-gate')?.parentElement;
+        if (container) container.innerHTML = await renderCodingArena();
+    } catch (err) {
+        if (errEl) errEl.textContent = err?.message || 'Invalid email or password.';
+        if (btn) { btn.disabled = false; btn.textContent = 'Sign In & Enter Arena →'; }
+    }
+};
+
+// ── In-Browser Python Web Worker (Pyodide Wasm, 0% Server Load, 3000ms TLE) ──
+let _caPyWorker = null;
+let _caPyReqId = 0;
+function getPythonWorker() {
+    if (!_caPyWorker) {
+        _caPyWorker = new Worker('/js/workers/python-worker.js');
+    }
+    return _caPyWorker;
+}
+
+window.executePythonInWorker = function(code, stdin, timeoutMs = 3000) {
+    return new Promise((resolve, reject) => {
+        if (typeof Worker === 'undefined') {
+            return reject(new Error('Web Workers unsupported'));
+        }
+        const worker = getPythonWorker();
+        const reqId = ++_caPyReqId;
+        let settled = false;
+
+        let timer = null;
+        const startExecutionTimer = () => {
+            if (timer) return;
+            timer = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                worker.terminate();
+                _caPyWorker = null;
+                resolve({
+                    status: '1',
+                    program_output: '',
+                    program_error: `Time Limit Exceeded (${timeoutMs}ms). Check for infinite loops.`,
+                    compiler_error: '',
+                    runtime_ms: timeoutMs,
+                    engine: 'pyodide-wasm'
+                });
+            }, timeoutMs);
+        };
+        // Safety fallback if CDN takes >20s to load Pyodide initially
+        const loadGuard = setTimeout(() => {
+            if (!timer && !settled) {
+                settled = true;
+                worker.terminate();
+                _caPyWorker = null;
+                reject(new Error('Pyodide CDN load timeout'));
+            }
+        }, 20000);
+
+        const onMessage = (e) => {
+            if (!e.data || e.data.id !== reqId || settled) return;
+            if (e.data.type === 'started') {
+                clearTimeout(loadGuard);
+                startExecutionTimer();
+                return;
+            }
+            settled = true;
+            clearTimeout(loadGuard);
+            clearTimeout(timer);
+            worker.removeEventListener('message', onMessage);
+            worker.removeEventListener('error', onError);
+            resolve(e.data);
+        };
+        const onError = (err) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(loadGuard);
+            clearTimeout(timer);
+            worker.removeEventListener('message', onMessage);
+            worker.removeEventListener('error', onError);
+            _caPyWorker = null;
+            reject(new Error(err?.message || 'Python worker error'));
+        };
+
+        worker.addEventListener('message', onMessage);
+        worker.addEventListener('error', onError);
+        worker.postMessage({ id: reqId, code, stdin });
+    });
+};
+
+// ── Piston API Fallback (Python, C++, Java only) ────────────────
 window.executeWithPiston = async function(code, lang, stdin) {
-    // Piston language name + version mapping
+    // Piston language name + version mapping (strictly Python, C++, Java)
     const PISTON_MAP = {
         'python': { language: 'python', version: '3.10.0' },
         'python3': { language: 'python', version: '3.10.0' },
-        'javascript': { language: 'javascript', version: '18.15.0' },
-        'js': { language: 'javascript', version: '18.15.0' },
         'java': { language: 'java', version: '15.0.2' },
-        'c': { language: 'c', version: '10.2.0' },
         'cpp': { language: 'c++', version: '10.2.0' },
-        'c++': { language: 'c++', version: '10.2.0' },
-        'csharp': { language: 'csharp', version: '6.12.0' },
-        'rust': { language: 'rust', version: '1.50.0' },
-        'go': { language: 'go', version: '1.16.2' },
-        'swift': { language: 'swift', version: '5.3.3' },
-        'kotlin': { language: 'kotlin', version: '1.4.31-1' },
-        'ruby': { language: 'ruby', version: '3.0.1' },
-        'php': { language: 'php', version: '8.2.3' },
-        'perl': { language: 'perl', version: '5.36.0' },
-        'r': { language: 'r', version: '4.1.1' },
-        'dart': { language: 'dart', version: '2.19.6' },
-        'typescript': { language: 'typescript', version: '5.0.3' },
-        'scala': { language: 'scala', version: '3.2.2' },
+        'c++': { language: 'c++', version: '10.2.0' }
     };
     const pistonLang = PISTON_MAP[lang.toLowerCase()] || { language: lang, version: '*' };
     
@@ -4242,10 +4462,12 @@ window.executeWithPiston = async function(code, lang, stdin) {
 };
 
 window.executeWithPaiza = async function(code, lang, stdin) {
-    const PISTON_LANGS = ['rust', 'go', 'swift', 'kotlin', 'scala', 'ruby', 'php', 'perl', 'r', 'dart'];
-    if (PISTON_LANGS.includes(lang.toLowerCase())) return await window.executeWithPiston(code, lang, stdin);
-    
-    const PAIZA_LANG_MAP = { 'c++': 'cpp', 'python3': 'python3', 'python': 'python3', 'c#': 'csharp', 'csharp': 'csharp', 'javascript': 'javascript', 'js': 'javascript' };
+    const ALLOWED_LANGS = ['python', 'python3', 'cpp', 'c++', 'java'];
+    if (!ALLOWED_LANGS.includes(lang.toLowerCase())) {
+        throw new Error(`Unsupported language "${lang}". Only Python, C++, and Java are enabled.`);
+    }
+
+    const PAIZA_LANG_MAP = { 'c++': 'cpp', 'python3': 'python3', 'python': 'python3' };
     let paizaLang = PAIZA_LANG_MAP[lang.toLowerCase()] || lang.toLowerCase();
     
     let execCode = code;
@@ -4274,8 +4496,7 @@ window.executeWithPaiza = async function(code, lang, stdin) {
     }
     
     if (problem) {
-        const words = (problem.title || "solution").replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/);
-        const camelName = words[0].toLowerCase() + words.slice(1).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
+        const { camelName, snakeName } = getCaMethodNames(problem);
         const sampleOut = (problem.testCases && problem.testCases[0]) ? (problem.testCases[0].o || problem.testCases[0].output || "") : "";
 
         if (lang === 'javascript') {
@@ -4287,6 +4508,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
         } else if (lang === 'python' || lang === 'python3') {
             if (!execCode.includes('if __name__')) {
                 execCode = `import sys, json\n` +
+                           `from typing import List, Optional, Dict, Set, Tuple, Any\n` +
                            `def __safe_loads(s):\n` +
                            `    s = s.strip()\n` +
                            `    try: return json.loads(s)\n` +
@@ -4296,10 +4518,18 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                            `__lines = sys.stdin.read().strip().split('\\n')\n` +
                            `__args = [__safe_loads(l) for l in __lines if l.strip()]\n` +
                            execCode + `\nimport inspect as __inspect\n` +
-                           `__fn = [v for k,v in list(locals().items()) if callable(v) and k == '${camelName}']\n` +
-                           `if not __fn: __fn = [v for k,v in list(globals().items()) if callable(v) and not k.startswith('_') and k != 'json' and k != 'sys' and k != '__inspect']\n` +
+                           `__fn = [v for k,v in list(globals().items()) if callable(v) and k in ('${snakeName}', '${camelName}')]\n` +
+                           `if not __fn and 'Solution' in globals() and isinstance(globals()['Solution'], type):\n` +
+                           `    __sol_inst = globals()['Solution']()\n` +
+                           `    __m = getattr(__sol_inst, '${camelName}', None) or getattr(__sol_inst, '${snakeName}', None)\n` +
+                           `    if not __m:\n` +
+                           `        __methods = [getattr(__sol_inst, m) for m in dir(__sol_inst) if not m.startswith('_') and callable(getattr(__sol_inst, m))]\n` +
+                           `        if __methods: __m = __methods[-1]\n` +
+                           `    if __m: __fn = [__m]\n` +
+                           `if not __fn:\n` +
+                           `    __fn = [v for k,v in list(globals().items()) if callable(v) and not isinstance(v, type) and not k.startswith('_') and k not in ('json','sys','__inspect','__safe_loads') and getattr(v, '__module__', '__main__') in ('__main__', 'builtins', None)]\n` +
                            `if __fn:\n` +
-                           `    __res = __fn[0](*__args)\n` +
+                           `    __res = __fn[-1](*__args)\n` +
                            `    if __res is not None: print(json.dumps(__res))`;
             }
         } else if (lang === 'csharp' || lang === 'c#') {
@@ -4310,7 +4540,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                 const csharpClassName = classMatch ? classMatch[1] : null;
                 let csharpFuncName = camelName;
                 const foundCsharpFuncs = [];
-                const funcRegex = /(?:[a-zA-Z0-9_<>[\\]]+)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g;
+                const funcRegex = /(?:[a-zA-Z0-9_<>\[\]]+)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g;
                 let match;
                 const excludedKeywords = new Set(['if', 'while', 'for', 'switch', 'catch', 'return', 'class', 'struct', 'int', 'bool', 'double', 'float', 'void', 'main', 'public', 'private', 'protected', 'static', 'using', 'namespace']);
                 while ((match = funcRegex.exec(execCode)) !== null) {
@@ -4401,13 +4631,25 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
             }
         } else if (lang === 'java') {
             if (!execCode.includes('public class Main')) {
+                // Hoist any user import statements to the top of Main.java and strip 'public' from non-Main top-level types
+                const userImports = [];
+                execCode = execCode.replace(/^\s*import\s+[^;]+;\s*$/gm, (imp) => {
+                    const trimmedImp = imp.trim();
+                    if (trimmedImp !== 'import java.io.*;' && trimmedImp !== 'import java.util.*;') {
+                        userImports.push(trimmedImp);
+                    }
+                    return '';
+                });
+                execCode = execCode.replace(/\bpublic\s+(class|interface|enum|record)\s+/g, '$1 ').trim();
+
                 const usesListNode = code.includes('ListNode');
                 const isDesign = !!(stdin && (stdin.trim().startsWith('["') || stdin.trim().startsWith("['")));
-                const classMatch = execCode.match(/class\s+([a-zA-Z0-9_]+)/);
-                const javaClassName = (classMatch && classMatch[1] !== 'Main') ? classMatch[1] : null;
+                const solClassMatch = execCode.match(/class\s+(Solution)\b/);
+                const allClasses = [...execCode.matchAll(/class\s+([a-zA-Z0-9_]+)/g)].map(m => m[1]).filter(c => c !== 'Main' && c !== 'ListNode');
+                const javaClassName = solClassMatch ? 'Solution' : (allClasses.length > 0 ? allClasses[allClasses.length - 1] : null);
                 let javaFuncName = camelName;
                 const foundJavaFuncs = [];
-                const funcRegex = /(?:[a-zA-Z0-9_<>[\\]]+)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g;
+                const funcRegex = /(?:[a-zA-Z0-9_<>\[\]]+)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g;
                 let match;
                 const excludedKeywords = new Set(['if', 'while', 'for', 'switch', 'catch', 'return', 'class', 'struct', 'int', 'boolean', 'double', 'float', 'void', 'main', 'public', 'private', 'protected', 'static']);
                 while ((match = funcRegex.exec(execCode)) !== null) {
@@ -4420,26 +4662,11 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                     else javaFuncName = foundJavaFuncs[foundJavaFuncs.length - 1];
                 }
                 function inferJavaLocalType(valStr) {
-                    if (!valStr) return 'int';
-                    valStr = valStr.trim();
-                    if (valStr.startsWith('[[')) return (valStr.includes('"') || valStr.includes("'")) ? 'String[][]' : 'int[][]';
-                    if (valStr.startsWith('[')) {
-                        if (valStr.includes('null')) return 'Object[]';
-                        const isBoolArr = (valStr.includes('true') || valStr.includes('false')) && !/\b\d+\b/.test(valStr);
-                        if (isBoolArr) return 'boolean[]';
-                        if (valStr.includes('.') && !valStr.includes('"') && !valStr.includes("'")) return 'double[]';
-                        return (valStr.includes('"') || valStr.includes("'")) ? 'String[]' : 'int[]';
-                    }
-                    if (valStr.startsWith('"') || valStr.startsWith("'")) return 'String';
-                    if (valStr === 'true' || valStr === 'false') return 'boolean';
-                    if (valStr.includes('.') && /^-?\d+\./.test(valStr)) return 'double';
-                    const num = parseInt(valStr, 10);
-                    if (!isNaN(num) && (num > 2147483647 || num < -2147483648)) return 'long';
-                    return 'int';
+                    return inferCaJavaType(valStr, false);
                 }
                 const varReads = varMatches.map((v, idx) => {
                     const t = inferJavaLocalType(v.val);
-                    let reader = `sc.nextLine()`;
+                    let reader = `__sc.nextLine()`;
                     if (usesListNode && t === 'int[]') return `        ListNode ${v.name} = toLinkedList(toIntArr(${reader}));`;
                     if (t === 'int') return `        int ${v.name} = toInt(${reader});`;
                     if (t === 'long') return `        long ${v.name} = toLong(${reader});`;
@@ -4447,27 +4674,24 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                     if (t === 'boolean') return `        boolean ${v.name} = toBool(${reader});`;
                     if (t === 'String') return `        String ${v.name} = cleanStr(${reader});`;
                     if (t === 'int[]') return `        int[] ${v.name} = toIntArr(${reader});`;
+                    if (t === 'boolean[]') return `        boolean[] ${v.name} = toBoolArr(${reader});`;
                     if (t === 'double[]') return `        double[] ${v.name} = toDoubleArr(${reader});`;
                     if (t === 'String[]') return `        String[] ${v.name} = toStrArr(${reader});`;
                     if (t === 'int[][]') return `        int[][] ${v.name} = toIntArr2D(${reader});`;
-                    if (t === 'Object[]') return `        Integer[] ${v.name} = toIntArrNullable(${reader});`;
+                    if (t === 'String[][]') return `        String[][] ${v.name} = toStrArr2D(${reader});`;
+                    if (t === 'Integer[]') return `        Integer[] ${v.name} = toIntArrNullable(${reader});`;
                     return `        String ${v.name} = cleanStr(${reader});`;
                 }).join('\n');
                 let javaRet = 'int[]';
-                if (usesListNode && execCode.includes('ListNode')) javaRet = 'ListNode';
+                if (usesListNode && execCode.includes('ListNode') && (!sampleOut || sampleOut.startsWith('['))) javaRet = 'ListNode';
                 else if (isDesign) javaRet = 'Object[]';
-                else if (sampleOut.startsWith('[[')) javaRet = (sampleOut.includes('"') || sampleOut.includes("'")) ? 'String[][]' : 'int[][]';
-                else if (sampleOut.startsWith('[')) {
-                    const is2D = sampleOut.indexOf('[', 1) !== -1;
-                    if (is2D) javaRet = (sampleOut.includes('"') || sampleOut.includes("'")) ? 'String[][]' : 'int[][]';
-                    else if (sampleOut.includes('null')) javaRet = 'Object[]';
-                    else { const isBool = (sampleOut.includes('true') || sampleOut.includes('false')) && !/\b\d+\b/.test(sampleOut); const isDouble = /\d+\.\d+/.test(sampleOut); javaRet = isBool ? 'boolean[]' : (isDouble ? 'double[]' : ((sampleOut.includes('"') || sampleOut.includes("'")) ? 'String[]' : 'int[]')); }
-                }
-                else if (sampleOut.startsWith('"') || sampleOut.startsWith("'")) javaRet = 'String';
-                else if (sampleOut === 'true' || sampleOut === 'false') javaRet = 'boolean';
-                else if (sampleOut.includes('.') && /^-?\d+\./.test(sampleOut)) javaRet = 'double';
-                else if (/^-?\d+$/.test(sampleOut)) { const n = parseInt(sampleOut); javaRet = (n > 2147483647 || n < -2147483648) ? 'long' : 'int'; }
-                const paramNames = varMatches.map(v => v.name).join(', ');
+                else if (sampleOut) javaRet = inferCaJavaType(sampleOut, true);
+                const singleStrSigRegex = new RegExp(`\\b${javaFuncName}\\s*\\(\\s*String\\s+[a-zA-Z_][a-zA-Z0-9_]*\\s*\\)`);
+                const takesSingleRawString = singleStrSigRegex.test(execCode) && (varMatches.length !== 1 || inferJavaLocalType(varMatches[0].val) !== 'String');
+                const effectiveVarReads = takesSingleRawString
+                    ? `        StringBuilder __sbIn = new StringBuilder();\n        while (__sc.hasNextLine()) { if (__sbIn.length() > 0) __sbIn.append("\\n"); __sbIn.append(__sc.nextLine()); }\n        String __rawInput = __sbIn.toString();`
+                    : varReads;
+                const paramNames = takesSingleRawString ? '__rawInput' : varMatches.map(v => v.name).join(', ');
                 let solverInstantiation = javaClassName ? `        ${javaClassName} __solver = new ${javaClassName}();\n` : `        Main __solver = new Main();\n`;
                 let methodCall = `__solver.${javaFuncName}(${paramNames})`;
                 let callAndPrint = '';
@@ -4488,7 +4712,8 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                 else if (javaRet === 'int[][]') callAndPrint = `${solverInstantiation}        int[][] __res = ${methodCall};\n        if (__res != null) { StringBuilder sb = new StringBuilder("["); for (int i = 0; i < __res.length; i++) { if(i>0) sb.append(","); sb.append("["); for (int j = 0; j < __res[i].length; j++) { if(j>0) sb.append(","); sb.append(__res[i][j]); } sb.append("]"); } System.out.println(sb.append("]").toString()); }`;
                 else if (javaRet === 'String[][]') callAndPrint = `${solverInstantiation}        String[][] __res = ${methodCall};\n        if (__res != null) { StringBuilder sb = new StringBuilder("["); for (int i = 0; i < __res.length; i++) { if(i>0) sb.append(","); sb.append("["); for (int j = 0; j < __res[i].length; j++) { if(j>0) sb.append(","); sb.append(__res[i][j] == null ? "null" : "\\"" + __res[i][j] + "\\""); } sb.append("]"); } System.out.println(sb.append("]").toString()); }`;
                 else callAndPrint = `${solverInstantiation}        Object __res = ${methodCall};\n        System.out.println(__res);`;
-                const javaHeaders = `import java.io.*;\nimport java.util.*;\n\n` +
+                const extraImports = userImports.length > 0 ? [...new Set(userImports)].join('\n') + '\n' : '';
+                const javaHeaders = `import java.io.*;\nimport java.util.*;\n${extraImports}\n` +
                     `class ListNode { int val; ListNode next; ListNode() {} ListNode(int val) { this.val = val; } ListNode(int val, ListNode next) { this.val = val; this.next = next; } }\n`;
                 const javaHelpersAndMain = `public class Main {\n` +
                 `    public static ListNode toLinkedList(int[] arr) { if (arr == null || arr.length == 0) return null; ListNode dummy = new ListNode(0); ListNode curr = dummy; for (int x : arr) { curr.next = new ListNode(x); curr = curr.next; } return dummy.next; }\n` +
@@ -4501,9 +4726,11 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                 `    public static boolean toBool(String s) { return s.trim().equalsIgnoreCase("true"); }\n` +
                 `    public static int[] toIntArr(String s) { int ob=s.indexOf('['), cb=s.lastIndexOf(']'); if(ob<0||cb<=ob) return new int[0]; String inner=s.substring(ob+1,cb).trim(); if(inner.isEmpty()) return new int[0]; String[] parts=inner.split(","); int[] res=new int[parts.length]; for(int i=0;i<parts.length;i++){String t=parts[i].trim(); if(t.equals("null"))res[i]=0; else try{res[i]=Integer.parseInt(t);}catch(Exception e){res[i]=0;}} return res; }\n` +
                 `    public static String[] toStrArr(String s) { int ob=s.indexOf('['), cb=s.lastIndexOf(']'); if(ob<0||cb<=ob) return new String[0]; String inner=s.substring(ob+1,cb).trim(); if(inner.isEmpty()) return new String[0]; String[] parts=inner.split(","); String[] res=new String[parts.length]; for(int i=0;i<parts.length;i++) res[i]=cleanStr(parts[i]); return res; }\n` +
+                `    public static boolean[] toBoolArr(String s) { int ob=s.indexOf('['), cb=s.lastIndexOf(']'); if(ob<0||cb<=ob) return new boolean[0]; String inner=s.substring(ob+1,cb).trim(); if(inner.isEmpty()) return new boolean[0]; String[] parts=inner.split(","); boolean[] res=new boolean[parts.length]; for(int i=0;i<parts.length;i++) res[i]=toBool(parts[i]); return res; }\n` +
+                `    public static String[][] toStrArr2D(String s) { List<String[]> list=new ArrayList<>(); int depth=0,start=-1; for(int i=0;i<s.length();i++){char c=s.charAt(i);if(c=='['){depth++;if(depth==2)start=i;}else if(c==']'){depth--;if(depth==1&&start!=-1){list.add(toStrArr(s.substring(start,i+1)));start=-1;}}} return list.toArray(new String[0][]); }\n` +
                 `    public static int[][] toIntArr2D(String s) { List<int[]> list=new ArrayList<>(); int depth=0,start=-1; for(int i=0;i<s.length();i++){char c=s.charAt(i);if(c=='['){depth++;if(depth==2)start=i;}else if(c==']'){depth--;if(depth==1&&start!=-1){list.add(toIntArr(s.substring(start,i+1)));start=-1;}}} return list.toArray(new int[0][]); }\n` +
                 `    public static Integer[] toIntArrNullable(String s) { int ob=s.indexOf('['),cb=s.lastIndexOf(']'); if(ob<0||cb<=ob) return new Integer[0]; String inner=s.substring(ob+1,cb).trim(); if(inner.isEmpty()) return new Integer[0]; String[] parts=inner.split(","); Integer[] res=new Integer[parts.length]; for(int i=0;i<parts.length;i++){String t=parts[i].trim();if(t.equals("null"))res[i]=null;else try{res[i]=Integer.parseInt(t);}catch(Exception e){res[i]=null;}} return res; }\n` +
-                `    public static void main(String[] args) throws IOException { Scanner sc = new Scanner(System.in);\n${varReads}\n${callAndPrint}\n    }\n`;
+                `    public static void main(String[] args) throws IOException { Scanner __sc = new Scanner(System.in);\n${effectiveVarReads}\n${callAndPrint}\n    }\n`;
 
                 if (javaClassName) {
                     execCode = javaHeaders + javaHelpersAndMain + "}\n" + execCode;
@@ -4513,9 +4740,11 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
             }
         } else if (lang === 'cpp' || lang === 'c++') {
             if (!execCode.includes('int main')) {
+                execCode = execCode.replace(/^\s*#include\s+[<"][^>"]+[>"]\s*$/gm, '').replace(/^\s*using\s+namespace\s+std\s*;\s*$/gm, '').trim();
                 const usesListNode = code.includes('ListNode');
-                const classMatch = execCode.match(/class\s+([a-zA-Z0-9_]+)/);
-                const cppClassName = classMatch ? classMatch[1] : null;
+                const solCppMatch = execCode.match(/class\s+(Solution)\b/);
+                const allCppClasses = [...execCode.matchAll(/class\s+([a-zA-Z0-9_]+)/g)].map(m => m[1]).filter(c => c !== 'ListNode');
+                const cppClassName = solCppMatch ? 'Solution' : (allCppClasses.length > 0 ? allCppClasses[allCppClasses.length - 1] : null);
                 let cppFuncName = camelName;
                 const foundFuncs = [];
                 const funcRegex = /(?:vector\s*<\s*(?:vector\s*<\s*[a-zA-Z0-9_]+\s*>\s*|[a-zA-Z0-9_]+\s*)\s*>\s*\*?|[a-zA-Z_][a-zA-Z0-9_]*\s*\*?)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g;
@@ -4531,21 +4760,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                     else cppFuncName = foundFuncs[foundFuncs.length - 1];
                 }
                 function inferCppLocalType(valStr) {
-                    if (!valStr) return 'int';
-                    valStr = valStr.trim();
-                    if (valStr.startsWith('[[')) return (valStr.includes('"') || valStr.includes("'")) ? 'vector<vector<string>>' : 'vector<vector<int>>';
-                    if (valStr.startsWith('[')) {
-                        const isBoolArr = (valStr.includes('true') || valStr.includes('false')) && !/\b\d+\b/.test(valStr);
-                        if (isBoolArr) return 'vector<bool>';
-                        if (valStr.includes('.') && !valStr.includes('"') && !valStr.includes("'")) return 'vector<double>';
-                        return (valStr.includes('"') || valStr.includes("'")) ? 'vector<string>' : 'vector<int>';
-                    }
-                    if (valStr.startsWith('"') || valStr.startsWith("'")) return 'string';
-                    if (valStr === 'true' || valStr === 'false') return 'bool';
-                    if (valStr.includes('.') && /^-?\d+\./.test(valStr)) return 'double';
-                    const num = parseInt(valStr, 10);
-                    if (!isNaN(num) && (num > 2147483647 || num < -2147483648)) return 'long long';
-                    return 'int';
+                    return inferCaCppType(valStr, false);
                 }
                 const varReads = varMatches.map((v, idx) => {
                     const t = inferCppLocalType(v.val);
@@ -4556,6 +4771,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                     if (t === 'double') return `${lineRead}\n    double ${v.name} = stod(line_${v.name});`;
                     if (t === 'bool') return `${lineRead}\n    bool ${v.name} = (line_${v.name} == "true");`;
                     if (t === 'vector<int>') return `${lineRead}\n    vector<int> ${v.name} = toIntVec(line_${v.name});`;
+                    if (t === 'vector<bool>') return `${lineRead}\n    vector<bool> ${v.name} = toBoolVec(line_${v.name});`;
                     if (t === 'vector<double>') return `${lineRead}\n    vector<double> ${v.name} = toDoubleVec(line_${v.name});`;
                     if (t === 'vector<string>') return `${lineRead}\n    vector<string> ${v.name} = toStrVec(line_${v.name});`;
                     if (t === 'vector<vector<int>>') return `${lineRead}\n    vector<vector<int>> ${v.name} = toIntVec2D(line_${v.name});`;
@@ -4563,17 +4779,8 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                     return `${lineRead}\n    string ${v.name} = line_${v.name};`;
                 }).join('\n');
                 let cppRet = 'vector<int>';
-                if (usesListNode && execCode.includes('ListNode')) cppRet = 'ListNode*';
-                else if (sampleOut.startsWith('[[')) cppRet = (sampleOut.includes('"') || sampleOut.includes("'")) ? 'vector<vector<string>>' : 'vector<vector<int>>';
-                else if (sampleOut.startsWith('[')) {
-                    const is2D = sampleOut.indexOf('[', 1) !== -1;
-                    if (is2D) cppRet = (sampleOut.includes('"') || sampleOut.includes("'")) ? 'vector<vector<string>>' : 'vector<vector<int>>';
-                    else { const isBool = (sampleOut.includes('true') || sampleOut.includes('false')) && !/\b\d+\b/.test(sampleOut); const isDouble = /\d+\.\d+/.test(sampleOut); cppRet = isBool ? 'vector<bool>' : (isDouble ? 'vector<double>' : ((sampleOut.includes('"') || sampleOut.includes("'")) ? 'vector<string>' : 'vector<int>')); }
-                }
-                else if (sampleOut.startsWith('"') || sampleOut.startsWith("'")) cppRet = 'string';
-                else if (sampleOut === 'true' || sampleOut === 'false') cppRet = 'bool';
-                else if (sampleOut.includes('.') && /^-?\d+\./.test(sampleOut)) cppRet = 'double';
-                else if (/^-?\d+$/.test(sampleOut)) { const n = parseInt(sampleOut); cppRet = (n > 2147483647 || n < -2147483648) ? 'long long' : 'int'; }
+                if (usesListNode && execCode.includes('ListNode') && (!sampleOut || sampleOut.startsWith('['))) cppRet = 'ListNode*';
+                else if (sampleOut) cppRet = inferCaCppType(sampleOut, false);
                 const paramNames = varMatches.map(v => v.name).join(', ');
                 let solverInstantiation = cppClassName ? `    ${cppClassName} __solver;\n` : ``;
                 let methodCall = cppClassName ? `__solver.${cppFuncName}(${paramNames})` : `${cppFuncName}(${paramNames})`;
@@ -4586,9 +4793,9 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                 else if (cppRet === 'vector<int>') callAndPrint = `${solverInstantiation}    vector<int> __res = ${methodCall};\n    cout << "["; for (size_t i = 0; i < __res.size(); i++) cout << (i>0?",":"") << __res[i]; cout << "]\\n";`;
                 else if (cppRet === 'vector<double>') callAndPrint = `${solverInstantiation}    vector<double> __res = ${methodCall};\n    cout << "["; for (size_t i = 0; i < __res.size(); i++) cout << (i>0?",":"") << fixed << setprecision(5) << __res[i]; cout << "]\\n";`;
                 else if (cppRet === 'vector<bool>') callAndPrint = `${solverInstantiation}    vector<bool> __res = ${methodCall};\n    cout << "["; for (size_t i = 0; i < __res.size(); i++) cout << (i>0?",":"") << (__res[i]?"true":"false"); cout << "]\\n";`;
-                else if (cppRet === 'vector<string>') callAndPrint = `${solverInstantiation}    vector<string> __res = ${methodCall};\n    cout << "["; for (size_t i = 0; i < __res.size(); i++) cout << (i>0?",":"") << __res[i]; cout << "]\\n";`;
+                else if (cppRet === 'vector<string>') callAndPrint = `${solverInstantiation}    vector<string> __res = ${methodCall};\n    cout << "["; for (size_t i = 0; i < __res.size(); i++) cout << (i>0?",":"") << "\\"" << __res[i] << "\\""; cout << "]\\n";`;
                 else if (cppRet === 'vector<vector<int>>') callAndPrint = `${solverInstantiation}    vector<vector<int>> __res = ${methodCall};\n    cout << "["; for (size_t i = 0; i < __res.size(); i++) { cout << (i>0?",":"") << "["; for (size_t j = 0; j < __res[i].size(); j++) cout << (j>0?",":"") << __res[i][j]; cout << "]"; } cout << "]\\n";`;
-                else if (cppRet === 'vector<vector<string>>') callAndPrint = `${solverInstantiation}    vector<vector<string>> __res = ${methodCall};\n    cout << "["; for (size_t i = 0; i < __res.size(); i++) { cout << (i>0?",":"") << "["; for (size_t j = 0; j < __res[i].size(); j++) cout << (j>0?",":"") << __res[i][j]; cout << "]"; } cout << "]\\n";`;
+                else if (cppRet === 'vector<vector<string>>') callAndPrint = `${solverInstantiation}    vector<vector<string>> __res = ${methodCall};\n    cout << "["; for (size_t i = 0; i < __res.size(); i++) { cout << (i>0?",":"") << "["; for (size_t j = 0; j < __res[i].size(); j++) cout << (j>0?",":"") << "\\"" << __res[i][j] << "\\""; cout << "]"; } cout << "]\\n";`;
                 else callAndPrint = `${solverInstantiation}    auto __res = ${methodCall};\n    cout << __res << "\\n";`;
 
                 const cppHeaders = `#include <bits/stdc++.h>\nusing namespace std;\n\n` +
@@ -4596,6 +4803,7 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
                 `ListNode* toLinkedList(vector<int> arr) { ListNode dummy(0); ListNode* curr=&dummy; for(int x:arr){curr->next=new ListNode(x);curr=curr->next;} return dummy.next; }\n` +
                 `void printLinkedList(ListNode* head) { cout<<"["; bool first=true; while(head){if(!first)cout<<",";cout<<head->val;first=false;head=head->next;} cout<<"]\\n"; }\n` +
                 `vector<int> toIntVec(const string& s) { vector<int> res; size_t ob=s.find('['),eb=s.rfind(']'); if(ob==string::npos||eb==string::npos||eb<=ob+1) return res; string inner=s.substr(ob+1,eb-ob-1); stringstream ss(inner); string tok; while(getline(ss,tok,',')){ size_t f=tok.find_first_not_of(" \\t"); if(f!=string::npos) tok=tok.substr(f); f=tok.find_last_not_of(" \\t"); if(f!=string::npos) tok=tok.substr(0,f+1); if(!tok.empty()&&tok!="null") try{res.push_back(stoi(tok));}catch(...){res.push_back(0);}} return res; }\n` +
+                `vector<bool> toBoolVec(const string& s) { vector<bool> res; size_t ob=s.find('['),eb=s.rfind(']'); if(ob==string::npos||eb==string::npos||eb<=ob+1) return res; string inner=s.substr(ob+1,eb-ob-1); stringstream ss(inner); string tok; while(getline(ss,tok,',')){ size_t f=tok.find_first_not_of(" \\t"); if(f!=string::npos) tok=tok.substr(f); f=tok.find_last_not_of(" \\t"); if(f!=string::npos) tok=tok.substr(0,f+1); if(!tok.empty()) res.push_back(tok=="true"); } return res; }\n` +
                 `vector<double> toDoubleVec(const string& s) { vector<double> res; size_t ob=s.find('['),eb=s.rfind(']'); if(ob==string::npos||eb==string::npos||eb<=ob+1) return res; string inner=s.substr(ob+1,eb-ob-1); stringstream ss(inner); string tok; while(getline(ss,tok,',')){ size_t f=tok.find_first_not_of(" \\t"); if(f!=string::npos) tok=tok.substr(f); f=tok.find_last_not_of(" \\t"); if(f!=string::npos) tok=tok.substr(0,f+1); if(!tok.empty()) try{res.push_back(stod(tok));}catch(...){res.push_back(0.0);}} return res; }\n` +
                 `vector<string> toStrVec(const string& s) { vector<string> res; size_t ob=s.find('['),eb=s.rfind(']'); if(ob==string::npos||eb==string::npos||eb<=ob+1) return res; string inner=s.substr(ob+1,eb-ob-1); stringstream ss(inner); string tok; while(getline(ss,tok,',')){ size_t f=tok.find_first_not_of(" \\t"); if(f!=string::npos) tok=tok.substr(f); f=tok.find_last_not_of(" \\t"); if(f!=string::npos) tok=tok.substr(0,f+1); if(!tok.empty()&&(tok.front()==(char)34||tok.front()==(char)39)) tok=tok.substr(1); if(!tok.empty()&&(tok.back()==(char)34||tok.back()==(char)39)) tok=tok.substr(0,tok.size()-1); res.push_back(tok);} return res; }\n` +
                 `vector<vector<int>> toIntVec2D(const string& s) { vector<vector<int>> res; int depth=0,start=-1; for(int i=0;i<(int)s.length();i++){if(s[i]=='['){depth++;if(depth==2)start=i;}else if(s[i]==']'){depth--;if(depth==1&&start!=-1){res.push_back(toIntVec(s.substr(start,i-start+1)));start=-1;}}} return res; }\n` +
@@ -4695,32 +4903,64 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
         }
     }
     
-    const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') 
+    // Phase 2: Execute Python 100% in-browser via Pyodide Web Worker (0% server load)
+    if (lang.toLowerCase() === 'python' || lang.toLowerCase() === 'python3') {
+        try {
+            return await window.executePythonInWorker(execCode, cleanStdin || '', 3000);
+        } catch (pyErr) {
+            console.warn('[Coding Arena] Pyodide worker unavailable, falling back to compiler API:', pyErr.message);
+        }
+    }
+
+    let apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') 
         ? 'http://localhost:3000' 
         : 'https://skil-matrix-server.onrender.com';
         
-    const createRes = await fetch(`${apiUrl}/api/compile`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            code: execCode,
-            language: paizaLang,
-            input: cleanStdin || ""
-        })
-    });
+    let createRes;
+    try {
+        createRes = await fetch(`${apiUrl}/api/compile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                code: execCode,
+                language: paizaLang,
+                input: cleanStdin || ""
+            })
+        });
+    } catch (netErr) {
+        if (apiUrl.includes('localhost:3000')) {
+            console.warn('[Coding Arena] localhost:3000 unreachable, falling back to Render compiler...');
+            apiUrl = 'https://skil-matrix-server.onrender.com';
+            try {
+                createRes = await fetch(`${apiUrl}/api/compile`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: execCode,
+                        language: paizaLang,
+                        input: cleanStdin || ""
+                    })
+                });
+            } catch (_) {
+                return await window.executeWithPiston(execCode, lang, cleanStdin);
+            }
+        } else {
+            return await window.executeWithPiston(execCode, lang, cleanStdin);
+        }
+    }
     
     if (!createRes.ok) {
-        // Paiza returned an HTTP error — try Piston as fallback
+        // Paiza returned an HTTP error — fall back to Piston with the wrapped execCode
         console.warn('[Coding Arena] Paiza HTTP error, falling back to Piston...');
-        return await window.executeWithPiston(code, lang, cleanStdin);
+        return await window.executeWithPiston(execCode, lang, cleanStdin);
     }
     const createData = await createRes.json();
     if (createData.error) throw new Error(createData.error);
     
-    // No id = language not supported by Paiza — fallback to Piston
+    // No id = language not supported by Paiza — fall back to Piston with wrapped execCode
     if (!createData.id) {
-        console.warn('[Coding Arena] Paiza returned no id (unsupported language?), falling back to Piston...');
-        return await window.executeWithPiston(code, lang, stdin);
+        console.warn('[Coding Arena] Paiza returned no id, falling back to Piston...');
+        return await window.executeWithPiston(execCode, lang, cleanStdin);
     }
     
     const id = createData.id;
@@ -4743,6 +4983,10 @@ const __args = lines.filter(l => l.trim()).map(__safeParse);
 };
 
 window.runUserCode = async function(isSubmit) {
+    if (!window.currentUser || window.currentUser.isGuest || (!localStorage.getItem('auth_user_full') && !!localStorage.getItem('guest_session'))) {
+        alert('Please sign in with a verified account to run or submit code.');
+        return;
+    }
     const btnRun = document.getElementById('btn-run-code');
     const btnSubmit = document.getElementById('btn-submit-code');
     const consoleOut = document.getElementById('ca-console');
@@ -4809,6 +5053,7 @@ window.runUserCode = async function(isSubmit) {
 
     let passedAll = true;
     let consoleLog = "";
+    let totalRuntimeMs = 0;
 
     // Test cases sequentially
     for (let i = 0; i < problem.testCases.length; i++) {
@@ -4817,7 +5062,10 @@ window.runUserCode = async function(isSubmit) {
         try {
             const tcInput = tc.input !== undefined ? tc.input : (tc.i !== undefined ? tc.i : '');
             const tcOutput = tc.output !== undefined ? tc.output : (tc.o !== undefined ? tc.o : '');
+            const tcStart = performance.now();
             const data = await window.executeWithPaiza(code, lang, tcInput);
+            if (!data.runtime_ms) data.runtime_ms = Math.max(1, Math.round(performance.now() - tcStart));
+            totalRuntimeMs += Number(data.runtime_ms || 0);
             
             if (data.status !== "0" && !data.program_output) {
                 const errText = (data.compiler_error || data.program_error || 'Unknown Error').replace(/\n/g, '<br>');
@@ -4835,10 +5083,14 @@ window.runUserCode = async function(isSubmit) {
                 break;
             }
 
-            // --- Robust output comparison ---
+            // --- Robust output comparison (normalizes Python True/False/None + JSON spacing) ---
             function normalizeOutput(s) {
                 s = String(s).trim();
                 if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) s = s.slice(1, -1);
+                if (s === 'True') s = 'true';
+                else if (s === 'False') s = 'false';
+                else if (s === 'None') s = 'null';
+                s = s.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null');
                 s = s.replace(/\[\s+/g, '[').replace(/\s+\]/g, ']').replace(/,\s+/g, ',').replace(/\s+,/g, ',');
                 return s.trim();
             }
@@ -4859,7 +5111,8 @@ window.runUserCode = async function(isSubmit) {
             }
 
             if (outputsMatch(outStr, tcOutput)) {
-                consoleLog += `<div style="background: rgba(46, 213, 115, 0.1); border: 1px solid rgba(46, 213, 115, 0.3); padding: 10px 14px; border-radius: 6px; color: #2ed573; margin-top: 10px; font-family: monospace; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-circle-check"></i> <b>Test Case #${i+1}: Passed (100% Match)</b></div>`;
+                const msText = data.runtime_ms ? `<span style="margin-left:auto;color:#94a3b8;font-size:11px;font-weight:500;">${data.runtime_ms} ms</span>` : '';
+                consoleLog += `<div style="background: rgba(46, 213, 115, 0.1); border: 1px solid rgba(46, 213, 115, 0.3); padding: 10px 14px; border-radius: 6px; color: #2ed573; margin-top: 10px; font-family: monospace; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-circle-check"></i> <b>Test Case #${i+1}: Passed (100% Match)</b>${msText}</div>`;
             } else {
                 consoleLog += `<div style="background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3); padding: 10px 14px; border-radius: 6px; color: #ff4757; margin-top: 10px; font-family: monospace;"><div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;"><i class="fa-solid fa-circle-xmark"></i> <b>Test Case #${i+1}: Failed</b></div><div style="font-size: 12px; color: #cbd5e1; line-height: 1.6;">Expected Output ➔ <code style="color:#2ed573; background:rgba(46,213,115,0.1); padding:2px 6px; border-radius:4px;">${tcOutput}</code><br>Your Output ➔ <code style="color:#ff4757; background:rgba(255,71,87,0.1); padding:2px 6px; border-radius:4px;">${outStr}</code></div></div>`;
                 passedAll = false;
@@ -4927,7 +5180,7 @@ window.runUserCode = async function(isSubmit) {
                         </div>
                         <div style="text-align: right;">
                             <div style="color: #eff1f6; font-weight: 600;">Score: +${awardedXp} XP</div>
-                            <div style="font-size: 12px; color: #8c8c8c;">Time: ~${(Math.random() * 10 + 5).toFixed(0)}ms</div>
+                            <div style="font-size: 12px; color: #8c8c8c;">Time: ${totalRuntimeMs || 1}ms</div>
                         </div>
                     </div>
                 `;
@@ -4951,9 +5204,36 @@ window.runUserCode = async function(isSubmit) {
                     lang: langName,
                     time: localTimeStr,
                     xp: awardedXp,
-                    ms: (Math.random() * 10 + 5).toFixed(0)
+                    ms: totalRuntimeMs || 1
                 });
                 localStorage.setItem(subKey, JSON.stringify(pastSubs));
+            }
+
+            // Non-blocking sync to Cloudflare D1 Worker (when CA_CLOUDFLARE_API is configured)
+            if (window.CA_CLOUDFLARE_API) {
+                (async () => {
+                    try {
+                        const { auth } = await import('./firebase-config.js?v=6.0');
+                        const idToken = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+                        if (!idToken) return;
+                        await fetch(`${window.CA_CLOUDFLARE_API.replace(/\/$/, '')}/api/arena/submit`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+                            body: JSON.stringify({
+                                problemId: problem.id || (window.caActiveProblemIndex + 1),
+                                language: lang,
+                                status: 'Accepted',
+                                passedCases: problem.testCases.length,
+                                totalCases: problem.testCases.length,
+                                runtimeMs: totalRuntimeMs || 1,
+                                code,
+                                xpAward: awardedXp,
+                                difficulty: problem.difficulty || 'Easy',
+                                college: window.currentUser?.collegeName || window.currentUser?.college || ''
+                            })
+                        });
+                    } catch (cfErr) { console.warn('[Coding Arena] Cloudflare D1 sync skipped:', cfErr.message); }
+                })();
             }
 
             await handleProblemSolved(isPracticeMode, awardedXp, contestResult ? { isContest: true, ...contestResult, contestQi: window.caContestQi } : null);
@@ -5044,10 +5324,10 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
                 const myId = window.currentUser?.id || 'me';
                 try {
                     localStorage.setItem('ca_solved_problems_' + myId, JSON.stringify(window.caSolvedProblems));
-                    const sb = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
-                    if (sb && window.currentUser?.id) {
-                        sb.from('users').update({ ca_solved_problems: JSON.stringify(window.caSolvedProblems) }).eq('id', window.currentUser.id).then().catch(() => {});
-                    }
+                    caCloudFetch('/api/arena/sync-state', {
+                        method: 'POST',
+                        body: JSON.stringify({ solved_ids: window.caSolvedProblems })
+                    }).catch(() => {});
                 } catch(e) {}
             }
             // Live-inject green Solved badge into the title without re-render
@@ -5061,18 +5341,6 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
             }
         }
         
-        let sb = null;
-        if (typeof supabase !== 'undefined') sb = supabase;
-        else if (window.supabase) sb = window.supabase;
-        else {
-            try {
-                const module = await import('./supabase-config.js?v=1.0');
-                sb = module.supabase;
-            } catch (e) {
-                console.warn("Could not load supabase:", e);
-            }
-        }
-
         const todayStr = new Date().toDateString();
         const myId = window.currentUser?.id || 'me';
         
@@ -5086,34 +5354,35 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
         let newXP = awardedXp;
         let newLevel = 2;
 
-        if (!isPractice && sb && window.currentUser && window.currentUser.id && awardedXp >= 0) {
-            // Fetch latest user state safely
-            const { data: userStats, error } = await sb.from('users').select('*').eq('id', window.currentUser.id).single();
+        if (!isPractice && window.currentUser && window.currentUser.id && awardedXp >= 0) {
+            const d1Progress = await caCloudFetch('/api/arena/progress', { method: 'GET' }).catch(() => null);
+            const userStats = d1Progress?.progress || null;
             
-            newStreak = (userStats && userStats.coding_streak) ? userStats.coding_streak : 0;
+            newStreak = Number(userStats ? userStats.streak : (window.currentUser.coding_streak || 0));
             if (!userStats || userStats.last_coding_date !== todayStr) {
                 newStreak += 1;
             }
-            newMax = Math.max(newStreak, (userStats && userStats.max_coding_streak) ? userStats.max_coding_streak : 0);
-            newXP = ((userStats && userStats.coding_xp) ? userStats.coding_xp : 0) + awardedXp;
-            newLevel = Math.max((userStats && userStats.current_coding_level) ? userStats.current_coding_level : 1, (window.caSolvedProblems ? window.caSolvedProblems.length : 0) + 1);
+            newMax = Math.max(newStreak, Number(userStats?.max_streak || 0));
+            newXP = Number(userStats ? userStats.xp : (window.currentUser.coding_xp || 0)) + awardedXp;
+            newLevel = Math.max(Number(userStats?.current_level || window.currentUser.current_coding_level || 1), (window.caSolvedProblems ? window.caSolvedProblems.length : 0) + 1);
 
             const myName = window.currentUser?.name || window.currentUser?.displayName || window.currentUser?.user_metadata?.full_name || window.currentUser?.email?.split('@')[0] || 'Scholar';
             const myCollege = window.currentUser?.user_metadata?.college || window.currentUser?.collegeName || window.currentUser?.college || '';
 
-            await sb.from('users').upsert({
-                id: window.currentUser.id,
-                email: window.currentUser.email || '',
-                name: myName,
-                avatar: window.currentUser.photo || '',
-                collegename: myCollege,
-                current_coding_level: newLevel,
-                coding_xp: newXP,
-                coding_streak: newStreak,
-                max_coding_streak: newMax,
-                last_coding_date: todayStr,
-                ca_solved_problems: window.caSolvedProblems ? JSON.stringify(window.caSolvedProblems) : '[]'
-            });
+            await caCloudFetch('/api/arena/sync-state', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: myName,
+                    avatar: window.currentUser.photo || '',
+                    college: myCollege,
+                    current_level: newLevel,
+                    xp: newXP,
+                    streak: newStreak,
+                    max_streak: newMax,
+                    last_coding_date: todayStr,
+                    solved_ids: window.caSolvedProblems || []
+                })
+            }).catch(() => {});
             // Update global state locally so UI stays in sync
             if (window.currentUser) {
                 window.currentUser.current_coding_level = newLevel;

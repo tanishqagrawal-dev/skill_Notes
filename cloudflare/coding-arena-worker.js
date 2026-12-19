@@ -1,0 +1,238 @@
+/**
+ * SKiL MATRiX Coding Arena — Cloudflare Worker (D1 + KV + Firebase JWT Auth)
+ * Replaces 100% of Coding Arena Supabase queries.
+ */
+const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let cachedJwks = null;
+let cachedJwksAt = 0;
+
+const ALLOWED_ORIGINS = [
+    'https://skilmatrix.site',
+    'https://www.skilmatrix.site',
+    'http://localhost:3000',
+    'http://localhost:5000',
+    'http://localhost:5500',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:5500'
+];
+
+function corsHeaders(requestOrigin = '') {
+    const allowed = ALLOWED_ORIGINS.includes(requestOrigin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin)
+        ? requestOrigin
+        : 'https://skilmatrix.site';
+    return {
+        'Access-Control-Allow-Origin': allowed,
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Content-Type': 'application/json',
+        'Vary': 'Origin'
+    };
+}
+
+function jsonResponse(data, status = 200, requestOrigin = '') {
+    return new Response(JSON.stringify(data), { status, headers: corsHeaders(requestOrigin) });
+}
+
+function base64UrlToUint8Array(str) {
+    const pad = '='.repeat((4 - (str.length % 4)) % 4);
+    const b64 = (str + pad).replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+}
+
+async function getFirebaseJwks() {
+    if (cachedJwks && Date.now() - cachedJwksAt < 3600 * 1000) return cachedJwks;
+    const res = await fetch(FIREBASE_JWKS_URL);
+    if (!res.ok) throw new Error('Failed to fetch Firebase JWKS');
+    const data = await res.json();
+    cachedJwks = data.keys || [];
+    cachedJwksAt = Date.now();
+    return cachedJwks;
+}
+
+async function verifyFirebaseToken(authHeader, projectId) {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        throw new Error('Missing Authorization Bearer token');
+    }
+    const token = authHeader.slice(7).trim();
+    const parts = token.split('.');
+    if (parts.length !== 3) throw new Error('Invalid JWT format');
+
+    const header = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[0])));
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[1])));
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!payload.exp || payload.exp < nowSec) throw new Error('Token expired');
+    if (projectId && payload.aud !== projectId) throw new Error('Invalid token audience');
+    if (!payload.sub || payload.firebase?.sign_in_provider === 'anonymous') {
+        throw new Error('Guest / anonymous users are not allowed');
+    }
+
+    const keys = await getFirebaseJwks();
+    const jwk = keys.find(k => k.kid === header.kid);
+    if (!jwk) throw new Error('Matching signing key not found');
+
+    const cryptoKey = await crypto.subtle.importKey(
+        'jwk',
+        jwk,
+        { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+        false,
+        ['verify']
+    );
+    const sigBytes = base64UrlToUint8Array(parts[2]);
+    const dataBytes = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+    const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, sigBytes, dataBytes);
+    if (!valid) throw new Error('Invalid JWT signature');
+
+    return {
+        uid: payload.sub,
+        email: (payload.email || '').toLowerCase(),
+        name: payload.name || (payload.email ? payload.email.split('@')[0] : 'Scholar'),
+        avatar: payload.picture || ''
+    };
+}
+
+export default {
+    async fetch(request, env) {
+        const reqOrigin = request.headers.get('Origin') || '';
+        if (request.method === 'OPTIONS') {
+            return new Response(null, { status: 204, headers: corsHeaders(reqOrigin) });
+        }
+
+        const url = new URL(request.url);
+        const path = url.pathname;
+
+        try {
+            // 1. Public Cached Leaderboard (60s KV Edge Cache)
+            if (request.method === 'GET' && path === '/api/arena/leaderboard') {
+                if (env.ARENA_CACHE) {
+                    const cached = await env.ARENA_CACHE.get('leaderboard_top100', 'json');
+                    if (cached) return jsonResponse({ success: true, cached: true, leaderboard: cached }, 200, reqOrigin);
+                }
+                const { results } = await env.DB.prepare(
+                    `SELECT user_id, name, avatar, college, solved_ids, xp, current_level, streak
+                     FROM arena_progress
+                     ORDER BY xp DESC, updated_at ASC
+                     LIMIT 200`
+                ).all();
+                if (env.ARENA_CACHE) {
+                    await env.ARENA_CACHE.put('leaderboard_top100', JSON.stringify(results || []), { expirationTtl: 60 });
+                }
+                return jsonResponse({ success: true, cached: false, leaderboard: results || [] }, 200, reqOrigin);
+            }
+
+            // All routes below require a verified non-guest Firebase ID Token
+            const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+
+            // 2. Get Authenticated User Progress & Recent Submissions
+            if (request.method === 'GET' && path === '/api/arena/progress') {
+                const progress = await env.DB.prepare(
+                    `SELECT user_id, email, name, avatar, college, solved_ids, bookmarks, contest_state,
+                            xp, current_level, easy_count, medium_count, hard_count, streak, max_streak, last_coding_date, updated_at
+                     FROM arena_progress WHERE user_id = ?`
+                ).bind(user.uid).first();
+
+                const { results: submissions } = await env.DB.prepare(
+                    `SELECT id, problem_id, language, status, passed_cases, total_cases, runtime_ms, created_at
+                     FROM arena_submissions WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`
+                ).bind(user.uid).all();
+
+                return jsonResponse({
+                    success: true,
+                    progress: progress ? {
+                        ...progress,
+                        solved_ids: JSON.parse(progress.solved_ids || '[]'),
+                        bookmarks: JSON.parse(progress.bookmarks || '[]'),
+                        contest_state: progress.contest_state ? JSON.parse(progress.contest_state) : null
+                    } : null,
+                    submissions: submissions || []
+                }, 200, reqOrigin);
+            }
+
+            // 3. Sync State (bookmarks, contest_state, streak, xp, solved_ids)
+            if (request.method === 'POST' && path === '/api/arena/sync-state') {
+                const body = await request.json();
+                const existing = await env.DB.prepare(
+                    `SELECT * FROM arena_progress WHERE user_id = ?`
+                ).bind(user.uid).first();
+
+                const name = String(body.name || existing?.name || user.name).slice(0, 120);
+                const avatar = String(body.avatar || existing?.avatar || user.avatar || '').slice(0, 500);
+                const college = String(body.college ?? existing?.college ?? '').slice(0, 120);
+                const solvedIds = body.solved_ids !== undefined
+                    ? JSON.stringify(Array.isArray(body.solved_ids) ? body.solved_ids : [])
+                    : (existing?.solved_ids || '[]');
+                const bookmarks = body.bookmarks !== undefined
+                    ? JSON.stringify(Array.isArray(body.bookmarks) ? body.bookmarks : [])
+                    : (existing?.bookmarks || '[]');
+                const contestState = body.contest_state !== undefined
+                    ? (body.contest_state ? JSON.stringify(body.contest_state) : '')
+                    : (existing?.contest_state || '');
+
+                let xp = existing?.xp || 0;
+                if (typeof body.xp === 'number') xp = Math.max(0, body.xp);
+                else if (typeof body.addXp === 'number') xp = Math.max(0, xp + body.addXp);
+
+                const currentLevel = typeof body.current_level === 'number' ? body.current_level : (existing?.current_level || 1);
+                const streak = typeof body.streak === 'number' ? body.streak : (existing?.streak || 0);
+                const maxStreak = typeof body.max_streak === 'number' ? Math.max(body.max_streak, existing?.max_streak || 0) : (existing?.max_streak || 0);
+                const lastCodingDate = body.last_coding_date !== undefined ? String(body.last_coding_date) : (existing?.last_coding_date || '');
+
+                await env.DB.prepare(
+                    `INSERT INTO arena_progress (user_id, email, name, avatar, college, solved_ids, bookmarks, contest_state, xp, current_level, streak, max_streak, last_coding_date, updated_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                     ON CONFLICT(user_id) DO UPDATE SET
+                       email = excluded.email,
+                       name = excluded.name,
+                       avatar = CASE WHEN excluded.avatar != '' THEN excluded.avatar ELSE arena_progress.avatar END,
+                       college = CASE WHEN excluded.college != '' THEN excluded.college ELSE arena_progress.college END,
+                       solved_ids = excluded.solved_ids,
+                       bookmarks = excluded.bookmarks,
+                       contest_state = excluded.contest_state,
+                       xp = excluded.xp,
+                       current_level = excluded.current_level,
+                       streak = excluded.streak,
+                       max_streak = excluded.max_streak,
+                       last_coding_date = excluded.last_coding_date,
+                       updated_at = datetime('now')`
+                ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, streak, maxStreak, lastCodingDate).run();
+
+                if (env.ARENA_CACHE) {
+                    await env.ARENA_CACHE.delete('leaderboard_top100');
+                }
+                return jsonResponse({ success: true, xp, streak, current_level: currentLevel }, 200, reqOrigin);
+            }
+
+            // 4. Save Verified Submission
+            if (request.method === 'POST' && path === '/api/arena/submit') {
+                const body = await request.json();
+                const problemId = Number(body.problemId);
+                const language = String(body.language || 'python').slice(0, 20);
+                const status = String(body.status || 'Accepted').slice(0, 32);
+                const passedCases = Number(body.passedCases || 0);
+                const totalCases = Number(body.totalCases || 0);
+                const runtimeMs = Number(body.runtimeMs || 0);
+                const code = String(body.code || '').slice(0, 25000);
+
+                if (!Number.isFinite(problemId) || problemId < 0) {
+                    return jsonResponse({ success: false, error: 'Invalid problemId' }, 400, reqOrigin);
+                }
+
+                const subId = crypto.randomUUID();
+                await env.DB.prepare(
+                    `INSERT INTO arena_submissions (id, user_id, problem_id, language, status, passed_cases, total_cases, runtime_ms, code)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                ).bind(subId, user.uid, problemId, language, status, passedCases, totalCases, runtimeMs, code).run();
+
+                return jsonResponse({ success: true, submissionId: subId }, 200, reqOrigin);
+            }
+
+            return jsonResponse({ success: false, error: 'Not found' }, 404, reqOrigin);
+        } catch (err) {
+            const code = /token|guest|unauthorized|missing/i.test(err.message) ? 401 : 500;
+            return jsonResponse({ success: false, error: err.message }, code, reqOrigin);
+        }
+    }
+};
