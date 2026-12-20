@@ -1210,21 +1210,15 @@
             }
         }
 
-        function unloadWrapper(wrapper) {
-            if (wrapper._renderTask) {
-                try {
-                    wrapper._renderTask.cancel();
-                } catch (e) {}
-                wrapper._renderTask = null;
+        function evictOffscreenCanvas(wrapper) {
+            cancelWrapperRender(wrapper);
+            const oldCanvas = wrapper.querySelector('canvas');
+            if (oldCanvas) {
+                oldCanvas.width = 0;
+                oldCanvas.height = 0;
+                oldCanvas.remove();
             }
-            const idx = renderQueue.findIndex(q => q.wrapper === wrapper);
-            if (idx !== -1) {
-                renderQueue.splice(idx, 1);
-            }
-            delete wrapper.dataset.rendering;
-            if (!wrapper.querySelector('canvas')) {
-                delete wrapper.dataset.rendered;
-            }
+            delete wrapper.dataset.rendered;
         }
 
         function processRenderQueue() {
@@ -1270,8 +1264,12 @@
                 wrapper.dataset.aspectRatio = aspectRatio.toString();
 
                 const rawDpr = window.devicePixelRatio || 1;
-                // Cap mobile DPR at 2.0x to prevent mobile GPU/VRAM overload while keeping text crisp
-                const dpr = isMobile ? Math.min(Math.max(rawDpr, 1.5), 2.0) : Math.min(Math.max(rawDpr, 1.5), 2.25);
+                // Keep mobile text crisp on pinch-zoom (2.5x–3.0x) while capping canvas width to avoid VRAM overload
+                let dpr = isMobile ? Math.min(Math.max(rawDpr, 2.5), 3.0) : Math.min(Math.max(rawDpr, 1.75), 2.5);
+                const maxCanvasWidth = isMobile ? 1280 : 2200;
+                if (cssWidth * dpr > maxCanvasWidth) {
+                    dpr = maxCanvasWidth / cssWidth;
+                }
 
                 const renderScale = (cssWidth / unscaledViewport.width) * dpr;
                 const viewport = page.getViewport({ scale: renderScale });
@@ -1435,6 +1433,15 @@
                     window._hasViewerResizeListener = true;
                 }
 
+                if (window._pdfIntersectionObserver) {
+                    window._pdfIntersectionObserver.disconnect();
+                    window._pdfIntersectionObserver = null;
+                }
+                if (window._pdfEvictionObserver) {
+                    window._pdfEvictionObserver.disconnect();
+                    window._pdfEvictionObserver = null;
+                }
+
                 const rootMargin = isMobile ? '250px 0px' : '400px 0px';
                 const observer = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
@@ -1446,13 +1453,27 @@
                                 queueRenderPage(pdf, pageNum, wrapper);
                             }
                         } else {
-                            unloadWrapper(wrapper);
+                            cancelWrapperRender(wrapper);
                         }
                     });
                 }, { root: container, rootMargin: rootMargin });
 
+                // Evict far-offscreen canvases (>1200px mobile / >1800px desktop) so high-DPR pages never cause lag or VRAM crashes
+                const evictMargin = isMobile ? '1200px 0px' : '1800px 0px';
+                const evictionObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting) {
+                            evictOffscreenCanvas(entry.target);
+                        }
+                    });
+                }, { root: container, rootMargin: evictMargin });
+
                 window._pdfIntersectionObserver = observer;
-                document.querySelectorAll('.pdf-page-wrapper').forEach(w => observer.observe(w));
+                window._pdfEvictionObserver = evictionObserver;
+                document.querySelectorAll('.pdf-page-wrapper').forEach(w => {
+                    observer.observe(w);
+                    evictionObserver.observe(w);
+                });
 
                 // Initial active page detection
                 updateActivePageIndicator();

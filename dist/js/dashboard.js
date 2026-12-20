@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxwa213t-ndnj';
-import { RoutingSystem } from './routing.js?v=mxwa213t-ndnj';
-import { initGlobalAnalytics } from './analytics.js?v=mxwa213t-ndnj';
+import { globalNotes } from '../data/globalNotes.js?v=mxwaonam-s0yb';
+import { RoutingSystem } from './routing.js?v=mxwaonam-s0yb';
+import { initGlobalAnalytics } from './analytics.js?v=mxwaonam-s0yb';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1097,7 +1097,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxwa213t-ndnj';
+import { supabase } from './supabase-config.js?v=mxwaonam-s0yb';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
