@@ -2065,20 +2065,20 @@ All system architectures, backend configurations, security tokens, and API crede
                 const sb = window.supabase || (await import('/js/supabase-config.js?v=6.0')).supabase;
                 if (sb) {
                     const [{ data: sbU }, { data: sbP }] = await Promise.all([
-                        sb.from('users').select('name, collegename, avatar').eq('id', fbUser.uid).maybeSingle(),
-                        sb.from('profiles').select('name, college, avatar').eq('id', fbUser.uid).maybeSingle()
+                        sb.from('users').select('full_name, name, college_name, collegename, avatar_url, avatar').eq('uid', fbUser.uid).maybeSingle(),
+                        sb.from('profiles').select('full_name, name, college_name, college, avatar_url, avatar').eq('uid', fbUser.uid).maybeSingle()
                     ]);
-                    sbExistingName = _pickName(fbUser.email, sbP?.name, sbU?.name);
+                    sbExistingName = _pickName(fbUser.email, sbU?.full_name, sbP?.full_name, sbP?.name, sbU?.name);
                     if (_isWeakName(sbExistingName, fbUser.email)) sbExistingName = '';
-                    sbCollege = sbP?.college || sbU?.collegename || '';
-                    sbAvatar = sbP?.avatar || sbU?.avatar || '';
+                    sbCollege = sbU?.college_name || sbP?.college_name || sbP?.college || sbU?.collegename || '';
+                    sbAvatar = sbU?.avatar_url || sbP?.avatar_url || sbP?.avatar || sbU?.avatar || '';
                 }
             } catch (e) {}
 
-            const resolvedName = _pickName(fbUser.email, cleanCustom, existingProfile.name, fbUser.displayName, sbExistingName);
+            const resolvedName = _pickName(fbUser.email, cleanCustom, sbExistingName, existingProfile.name, fbUser.displayName);
             const fbGooglePhoto = fbUser.photoURL || fbUser.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
             const avCands = [sbAvatar, existingProfile.photo, fbGooglePhoto].map(v => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
-            const resolvedPhoto = avCands.find(v => v.includes('supabase') || v.startsWith('data:')) || avCands[0] || '';
+            const resolvedPhoto = avCands.find(v => v.includes('api.skilmatrix.site/api/assets/') || v.includes('supabase') || v.startsWith('data:')) || avCands[0] || '';
 
             const userData = {
                 id: fbUser.uid,
@@ -2425,20 +2425,20 @@ All system architectures, backend configurations, security tokens, and API crede
                 const sb = window.supabase || (await import('/js/supabase-config.js?v=6.0')).supabase;
                 if (sb) {
                     const [{ data: sbU }, { data: sbP }] = await Promise.all([
-                        sb.from('users').select('name, collegename, avatar').eq('id', fbUser.uid).maybeSingle(),
-                        sb.from('profiles').select('name, college, avatar').eq('id', fbUser.uid).maybeSingle()
+                        sb.from('users').select('full_name, name, college_name, collegename, avatar_url, avatar').eq('uid', fbUser.uid).maybeSingle(),
+                        sb.from('profiles').select('full_name, name, college_name, college, avatar_url, avatar').eq('uid', fbUser.uid).maybeSingle()
                     ]);
-                    sbExistingName = _pickName(fbUser.email, sbP?.name, sbU?.name);
+                    sbExistingName = _pickName(fbUser.email, sbU?.full_name, sbP?.full_name, sbP?.name, sbU?.name);
                     if (_isWeakName(sbExistingName, fbUser.email)) sbExistingName = '';
-                    sbCollege = sbP?.college || sbU?.collegename || '';
-                    sbAvatar = sbP?.avatar || sbU?.avatar || '';
+                    sbCollege = sbU?.college_name || sbP?.college_name || sbP?.college || sbU?.collegename || '';
+                    sbAvatar = sbU?.avatar_url || sbP?.avatar_url || sbP?.avatar || sbU?.avatar || '';
                 }
             } catch (e) {}
 
-            const resolvedName = _pickName(fbUser.email, cleanCustom, existingProfile.name, fbUser.displayName, sbExistingName);
+            const resolvedName = _pickName(fbUser.email, cleanCustom, sbExistingName, existingProfile.name, fbUser.displayName);
             const fbGooglePhoto = fbUser.photoURL || fbUser.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
             const avCands = [sbAvatar, existingProfile.photo, fbGooglePhoto].map(v => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
-            const resolvedPhoto = avCands.find(v => v.includes('supabase') || v.startsWith('data:')) || avCands[0] || '';
+            const resolvedPhoto = avCands.find(v => v.includes('api.skilmatrix.site/api/assets/') || v.includes('supabase') || v.startsWith('data:')) || avCands[0] || '';
 
             const userData = {
                 id: fbUser.uid,

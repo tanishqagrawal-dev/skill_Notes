@@ -220,10 +220,12 @@ function updateNavbarAuthButton(basePath) {
             try {
                 const u = JSON.parse(fullUserStr);
                 isLoggedIn = true;
-                userName = u.name || u.displayName || u.email || 'Student';
+                const candidateName = [u.name, u.displayName].find(v => typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'scholar');
+                userName = candidateName || (u.email ? u.email.split('@')[0] : 'Student');
                 userEmail = u.email || '';
-                // Check all possible photo keys saved by auth/profile/dashboard
-                userPhoto = u.photoURL || u.photo || u.photoUrl || u.avatar || u.profileImage || u.profilePicture || '';
+                // Prefer custom uploaded photo over fallback Google photoURL
+                userPhoto = [u.photo, u.avatar, u.photoUrl, u.photoURL, u.profileImage, u.profilePicture]
+                    .find(v => typeof v === 'string' && v.trim() && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:')) || '';
             } catch(e) {}
         } else if (fbUser) {
             isLoggedIn = true;
@@ -451,6 +453,7 @@ function updateNavbarAuthButton(basePath) {
     // Custom event dispatched by profile.js / auth.js after photo or session update on the SAME tab
     window.addEventListener('navbar:refresh', () => checkAuth());
     window.addEventListener('auth-ready', () => checkAuth());
+    window.addEventListener('user-profile-updated', () => checkAuth());
 
     // Expose globally so any script can trigger a navbar avatar refresh
     window.refreshNavbarAuth = () => checkAuth();

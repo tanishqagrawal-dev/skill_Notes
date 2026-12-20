@@ -29,6 +29,13 @@ async function caCloudFetch(path, options = {}) {
     return await res.json();
 }
 
+window.addEventListener('user-profile-updated', () => {
+    window._caUserStatsCache = null;
+    window._caLastUserFetchAt = 0;
+    window._caLbFetchedAt = 0;
+    window.caLeaderboardData = null;
+});
+
 window.caLoadingHTML = `
 <div class="ca-turbine-loader" style="padding: 4rem 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 65vh; width: 100%; user-select: none; animation: caFadeIn 0.3s ease-out;">
     <!-- Centered Airplane Turbine Wheel (96px) -->
@@ -1124,21 +1131,33 @@ export async function renderCodingArena() {
                 if (!s.includes(' ') && (/[._\d]/.test(s) || l === s)) return true;
                 return false;
             };
-            const nameCands = [myProfileRow?.name, userStats.name, window.currentUser.name, window.currentUser.displayName];
+            const nameCands = [window.currentUser.name, window.currentUser.displayName, myProfileRow?.name, userStats.name];
             const bestName = nameCands.find(c => typeof c === 'string' && c.trim() && !isWeak(c))
                 || nameCands.find(c => typeof c === 'string' && c.trim() && c.trim().toLowerCase() !== emailPrefix)
                 || nameCands.find(c => typeof c === 'string' && c.trim());
+            const bestCollege = window.currentUser.collegeName || window.currentUser.college || myProfileRow?.college || userStats.collegename || '';
+            const bestAvatar = [window.currentUser.photo, window.currentUser.avatar, window.currentUser.photoURL]
+                .find(v => typeof v === 'string' && v.trim() && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:') && !v.startsWith('data:')) || '';
+            const syncPatch = {};
             if (bestName) {
                 window.currentUser.name = bestName.trim();
                 window.currentUser.displayName = bestName.trim();
                 if (bestName.trim() !== (userStats.name || '').trim()) {
-                    caCloudFetch('/api/arena/sync-state', { method: 'POST', body: JSON.stringify({ name: bestName.trim() }) }).catch(() => {});
+                    syncPatch.name = bestName.trim();
                 }
             }
-            const bestCollege = myProfileRow?.college || userStats.collegename || window.currentUser.collegeName || window.currentUser.college || '';
             if (bestCollege) {
                 window.currentUser.college = bestCollege;
                 window.currentUser.collegeName = bestCollege;
+                if (bestCollege.trim() !== (userStats.collegename || '').trim()) {
+                    syncPatch.college = bestCollege.trim();
+                }
+            }
+            if (bestAvatar && bestAvatar !== (userStats.avatar || '').trim()) {
+                syncPatch.avatar = bestAvatar;
+            }
+            if (Object.keys(syncPatch).length > 0) {
+                caCloudFetch('/api/arena/sync-state', { method: 'POST', body: JSON.stringify(syncPatch) }).catch(() => {});
             }
             const prevLocalXp = Number(window.currentUser.coding_xp ?? 0);
             const mergedXp = Math.max(xp, prevLocalXp);
@@ -1396,15 +1415,15 @@ export async function renderCodingArena() {
                 const existingMe = lbData.find(u => u.id === myId);
                 const myName = pickCoderDisplayName(
                     myEmail,
-                    existingMe?.name,
                     window.currentUser?.name,
                     window.currentUser?.displayName,
-                    window.currentUser?.user_metadata?.full_name
+                    window.currentUser?.user_metadata?.full_name,
+                    existingMe?.name
                 );
-                const myCollege = existingMe?.college || window.currentUser?.user_metadata?.college || window.currentUser?.collegeName || window.currentUser?.college || '';
+                const myCollege = window.currentUser?.collegeName || window.currentUser?.college || window.currentUser?.user_metadata?.college || existingMe?.college || '';
                 const fbAuthUser = window.firebaseServices?.auth?.currentUser;
                 const fbGoogleAv = fbAuthUser?.photoURL || fbAuthUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
-                const myAvCands = [existingMe?.avatar, window.currentUser?.photo, window.currentUser?.avatar, window.currentUser?.photoURL, fbGoogleAv]
+                const myAvCands = [window.currentUser?.photo, window.currentUser?.avatar, window.currentUser?.photoURL, existingMe?.avatar, fbGoogleAv]
                     .map(v => (typeof v === 'string' ? v.trim() : ''))
                     .filter(Boolean);
                 const myAvatar = myAvCands.find(v => v.startsWith('http') || v.startsWith('data:')) || '';
@@ -4719,15 +4738,24 @@ window.caInlineGoogleLogin = async function() {
         const { auth, provider, signInWithPopup } = await import('./firebase-config.js?v=6.0');
         const result = await signInWithPopup(auth, provider);
         const user = result.user;
+        let cachedPrev = {};
+        try {
+            cachedPrev = {
+                ...(JSON.parse(localStorage.getItem('auth_user_full') || 'null') || {}),
+                ...(JSON.parse(localStorage.getItem(`profile_cache_${user.uid}`) || 'null') || {})
+            };
+        } catch (_) {}
         const userData = {
+            ...cachedPrev,
             id: user.uid,
+            uid: user.uid,
             email: user.email.toLowerCase(),
-            role: 'user',
-            college: '',
-            collegeId: '',
-            collegeName: '',
-            name: user.displayName || user.email.split('@')[0],
-            photo: user.photoURL
+            role: cachedPrev.role || 'user',
+            college: cachedPrev.college || '',
+            collegeId: cachedPrev.collegeId || '',
+            collegeName: cachedPrev.collegeName || cachedPrev.college || '',
+            name: (cachedPrev.name && String(cachedPrev.name).trim().toLowerCase() !== 'scholar') ? cachedPrev.name : (user.displayName || user.email.split('@')[0]),
+            photo: cachedPrev.photo || user.photoURL || ''
         };
         localStorage.removeItem('guest_session');
         localStorage.setItem('auth_user_full', JSON.stringify(userData));
@@ -4755,15 +4783,24 @@ window.caInlineEmailLogin = async function(e) {
         const { auth, signInWithEmailAndPassword } = await import('./firebase-config.js?v=6.0');
         const cred = await signInWithEmailAndPassword(auth, email, pass);
         const user = cred.user;
+        let cachedPrev = {};
+        try {
+            cachedPrev = {
+                ...(JSON.parse(localStorage.getItem('auth_user_full') || 'null') || {}),
+                ...(JSON.parse(localStorage.getItem(`profile_cache_${user.uid}`) || 'null') || {})
+            };
+        } catch (_) {}
         const userData = {
+            ...cachedPrev,
             id: user.uid,
+            uid: user.uid,
             email: user.email.toLowerCase(),
-            role: 'user',
-            college: '',
-            collegeId: '',
-            collegeName: '',
-            name: user.displayName || user.email.split('@')[0],
-            photo: user.photoURL || ''
+            role: cachedPrev.role || 'user',
+            college: cachedPrev.college || '',
+            collegeId: cachedPrev.collegeId || '',
+            collegeName: cachedPrev.collegeName || cachedPrev.college || '',
+            name: (cachedPrev.name && String(cachedPrev.name).trim().toLowerCase() !== 'scholar') ? cachedPrev.name : (user.displayName || user.email.split('@')[0]),
+            photo: cachedPrev.photo || user.photoURL || ''
         };
         localStorage.removeItem('guest_session');
         localStorage.setItem('auth_user_full', JSON.stringify(userData));

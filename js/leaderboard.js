@@ -21,6 +21,12 @@ function _getLbUserId() {
 document.addEventListener('DOMContentLoaded', () => {
     renderLeaderboard();
 });
+window.addEventListener('user-profile-updated', () => {
+    const activeTab = document.querySelector('.lb-tab.active')?.dataset?.type;
+    if (activeTab && typeof window.loadLeaderboardData === 'function') {
+        window.loadLeaderboardData(activeTab);
+    }
+});
 
 function renderLeaderboard() {
     const contentArea = document.getElementById('tab-content');

@@ -388,15 +388,19 @@
                         const avEl = document.getElementById('instant-avatar');
                         const wrapperEl = document.getElementById('sidebar-avatar-wrapper');
 
-                        if (nameEl) nameEl.innerText = u.name || 'Scholar';
+                        if (nameEl) {
+                            const cleanName = (u.name && String(u.name).trim().toLowerCase() !== 'scholar') ? u.name : (u.displayName || (u.email ? u.email.split('@')[0] : 'Scholar'));
+                            nameEl.innerText = cleanName;
+                        }
                         if (roleEl) roleEl.innerText = (u.role || 'USER').toUpperCase();
 
                         if (avEl) {
-                            const photoSrc = u.photo || u.photoURL || '';
-                            if (photoSrc && !photoSrc.startsWith('blob:')) {
-                                avEl.innerHTML = `<img src="${photoSrc}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${(u.name || 'U').charAt(0)}'">`;
+                            const photoSrc = [u.photo, u.avatar, u.photoURL]
+                                .find(v => typeof v === 'string' && v.trim() && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:')) || '';
+                            if (photoSrc) {
+                                avEl.innerHTML = `<img src="${photoSrc}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${(u.name || 'U').charAt(0).toUpperCase()}'">`;
                             } else {
-                                avEl.innerText = (u.name || 'U').charAt(0);
+                                avEl.innerText = (u.name || 'U').charAt(0).toUpperCase();
                                 avEl.style.display = 'flex';
                                 avEl.style.alignItems = 'center';
                                 avEl.style.justifyContent = 'center';
@@ -435,7 +439,8 @@
 
                         if (titleEl || metaEl) {
                             const firstName = (u.name || 'Scholar').split(' ')[0];
-                            const college = u.college || u.collegeName || '';
+                            const rawCollege = u.college || u.collegeName || '';
+                            const college = (rawCollege && !['student', 'skil matrix scholar'].includes(rawCollege.trim().toLowerCase())) ? rawCollege.trim() : '';
 
                             // Beautiful year formatting (Handle numbers and strings)
                             let y = String(u.year || '');
@@ -447,15 +452,19 @@
                             else if (y && !y.toLowerCase().includes('year')) yLabel = y + ' Year';
                             else if (!y) yLabel = 'Scholar';
 
-                            const branch = (u.branch || 'CSE').toUpperCase();
-                            const roleText = u.role !== 'user' ? `🛡️ Verified ${u.role.toUpperCase()}` : `${yLabel} • ${branch}`;
+                            const branch = (u.branch || '').trim().toUpperCase();
+                            const roleText = (u.role && u.role !== 'user' && u.role !== 'student')
+                                ? `🛡️ Verified ${u.role.toUpperCase()}`
+                                : ([y ? yLabel : '', branch].filter(Boolean).join(' • ') || 'Scholar');
 
-                            if (titleEl && !titleEl.innerHTML.includes('Welcome')) {
+                            if (titleEl) {
                                 titleEl.innerHTML = `Welcome back, <span class="gradient-text">${firstName}</span> <span class="waving-hand">👋</span>`;
                             }
                             if (metaEl) {
-                                const hasIncomplete = !u.branch && (!u.college);
-                                metaEl.innerText = (u.isGuest || hasIncomplete) ? "Scholar • Welcome to SKiL MATRiX" : `${roleText} • ${college}`;
+                                const hasIncomplete = !branch && !college && !y;
+                                metaEl.innerText = (u.isGuest || hasIncomplete)
+                                    ? "Scholar • Welcome to SKiL MATRiX"
+                                    : (college ? `${roleText} • ${college}` : `${roleText} • SKiL MATRiX`);
                             }
 
                             const streakEl = document.querySelector('.streak-count');

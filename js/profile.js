@@ -1372,14 +1372,20 @@ class ProfileManager {
                 id: profileData.uid,
                 uid: profileData.uid,
                 name: profileData.name || authCache.name || '',
+                displayName: profileData.name || authCache.displayName || authCache.name || '',
                 email: profileData.email || authCache.email || '',
-                photo: profileData.photo || authCache.photo || '',
-                photoURL: profileData.photo || authCache.photoURL || '',
-                college: profileData.college || authCache.college || '',
-                collegeName: profileData.college || authCache.collegeName || '',
-                branch: profileData.branch || authCache.branch || '',
-                year: profileData.year || authCache.year || '',
-                semester: profileData.semester || authCache.semester || '',
+                photo: profileData.photo !== undefined ? profileData.photo : (authCache.photo || ''),
+                photoURL: profileData.photo !== undefined ? profileData.photo : (authCache.photoURL || ''),
+                college: profileData.college !== undefined ? profileData.college : (authCache.college || ''),
+                collegeName: profileData.college !== undefined ? profileData.college : (authCache.collegeName || ''),
+                branch: profileData.branch !== undefined ? profileData.branch : (authCache.branch || ''),
+                year: profileData.year !== undefined ? profileData.year : (authCache.year || ''),
+                semester: profileData.semester !== undefined ? profileData.semester : (authCache.semester || ''),
+                program: profileData.program !== undefined ? profileData.program : (authCache.program || ''),
+                phone: profileData.phone !== undefined ? profileData.phone : (authCache.phone || ''),
+                countryCode: profileData.countryCode !== undefined ? profileData.countryCode : (authCache.countryCode || ''),
+                gender: profileData.gender !== undefined ? profileData.gender : (authCache.gender || ''),
+                skills: Array.isArray(profileData.skills) ? profileData.skills : (authCache.skills || []),
                 role: profileData.role || authCache.role || '',
                 xp: profileData.xp ?? authCache.xp ?? 0,
                 uploads: profileData.uploads ?? authCache.uploads ?? 0
@@ -1391,24 +1397,34 @@ class ProfileManager {
                 id: profileData.uid,
                 uid: profileData.uid,
                 name: profileData.name || window.currentUser.name || '',
+                displayName: profileData.name || window.currentUser.displayName || '',
                 email: profileData.email || window.currentUser.email || '',
-                photo: profileData.photo || window.currentUser.photo || '',
-                photoURL: profileData.photo || window.currentUser.photoURL || '',
-                college: profileData.college || window.currentUser.college || '',
-                collegeName: profileData.college || window.currentUser.collegeName || '',
-                branch: profileData.branch || window.currentUser.branch || '',
-                year: profileData.year || window.currentUser.year || '',
-                semester: profileData.semester || window.currentUser.semester || '',
+                photo: profileData.photo !== undefined ? profileData.photo : (window.currentUser.photo || ''),
+                photoURL: profileData.photo !== undefined ? profileData.photo : (window.currentUser.photoURL || ''),
+                college: profileData.college !== undefined ? profileData.college : (window.currentUser.college || ''),
+                collegeName: profileData.college !== undefined ? profileData.college : (window.currentUser.collegeName || ''),
+                branch: profileData.branch !== undefined ? profileData.branch : (window.currentUser.branch || ''),
+                year: profileData.year !== undefined ? profileData.year : (window.currentUser.year || ''),
+                semester: profileData.semester !== undefined ? profileData.semester : (window.currentUser.semester || ''),
+                program: profileData.program !== undefined ? profileData.program : (window.currentUser.program || ''),
                 role: profileData.role || window.currentUser.role || ''
             });
         }
+        const instantNameEl = document.getElementById('instant-name');
+        if (instantNameEl && profileData.name) instantNameEl.innerText = profileData.name;
         if (typeof window.updateUserProfileUI === 'function') {
             try { window.updateUserProfileUI(window.currentUser || profileData); } catch (_) {}
         }
         if (profileData.photo) this.updateSidebarAvatar(profileData.photo);
+        if (typeof window.hydrateDashboardUI === 'function') {
+            try { window.hydrateDashboardUI(); } catch (_) {}
+        }
         if (typeof window.refreshNavbarAuth === 'function') {
             try { window.refreshNavbarAuth(); } catch (_) {}
         }
+        try {
+            window.dispatchEvent(new CustomEvent('user-profile-updated', { detail: profileData }));
+        } catch (_) {}
     }
 
     async loadProfile(uid) {
@@ -1470,15 +1486,28 @@ class ProfileManager {
             })()
         ]);
 
+        const cleanField = (val, placeholders = []) => {
+            const s = typeof val === 'string' ? val.trim() : '';
+            if (!s || placeholders.includes(s.toLowerCase())) return '';
+            return s;
+        };
+
         const base = this.getInitialData(uid);
         const mergedEmail = (d1Data?.email || fsData?.email || fbAuthUser?.email || cu.email || cachedAuth?.email || cachedProfile?.email || '').trim();
-        const rawName = d1Data?.full_name || d1Data?.name || fsData?.name || fbAuthUser?.displayName || cu.name || cachedAuth?.name || cachedProfile?.name || '';
+        const rawName = cleanField(d1Data?.full_name, ['scholar'])
+            || cleanField(d1Data?.name, ['scholar'])
+            || cleanField(fsData?.name, ['scholar'])
+            || cleanField(fbAuthUser?.displayName, ['scholar'])
+            || cleanField(cu.name, ['scholar'])
+            || cleanField(cachedProfile?.name, ['scholar'])
+            || cleanField(cachedAuth?.name, ['scholar'])
+            || '';
         const mergedName = (typeof window.formatProperName === 'function')
             ? window.formatProperName(rawName, mergedEmail)
             : (rawName || (mergedEmail ? mergedEmail.split('@')[0] : 'Scholar'));
 
         const googlePhoto = fbAuthUser?.photoURL || fbAuthUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || cu.photoURL || '';
-        const mergedPhoto = [
+        const photoCands = [
             d1Data?.avatar_url,
             d1Data?.avatar,
             fsData?.photo,
@@ -1487,7 +1516,9 @@ class ProfileManager {
             cachedProfile?.photo,
             cachedAuth?.photo,
             googlePhoto
-        ].find(v => typeof v === 'string' && v.trim().length > 0)?.trim() || '';
+        ].map(v => (typeof v === 'string' ? v.trim() : '')).filter(v => v && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:'));
+        const customPhoto = photoCands.find(v => v.includes('api.skilmatrix.site/api/assets/') || v.includes('supabase'));
+        const mergedPhoto = customPhoto || photoCands[0] || '';
 
         let refCode = d1Data?.referral_code || fsData?.referral_code || cachedProfile?.referral_code || '';
         if (!refCode && mergedEmail) {
@@ -1538,8 +1569,15 @@ class ProfileManager {
             phone: fsData?.phone || cachedProfile?.phone || '',
             countryCode: fsData?.countryCode || fsData?.country_code || cachedProfile?.countryCode || '+91',
             gender: fsData?.gender || cachedProfile?.gender || '',
-            college: d1Data?.college_name || d1Data?.collegename || fsData?.college || cu.collegeName || cu.college || cachedProfile?.college || cachedAuth?.college || '',
-            program: fsData?.program || cachedProfile?.program || '',
+            college: cleanField(d1Data?.college_name, ['student', 'skil matrix scholar'])
+                || cleanField(d1Data?.collegename, ['student', 'skil matrix scholar'])
+                || cleanField(fsData?.college, ['student', 'skil matrix scholar'])
+                || cleanField(cu.collegeName, ['student', 'skil matrix scholar'])
+                || cleanField(cu.college, ['student', 'skil matrix scholar'])
+                || cleanField(cachedProfile?.college, ['student', 'skil matrix scholar'])
+                || cleanField(cachedAuth?.college, ['student', 'skil matrix scholar'])
+                || '',
+            program: fsData?.program || cachedProfile?.program || cachedAuth?.program || '',
             year: fsData?.year || cachedProfile?.year || cachedAuth?.year || '',
             branch: d1Data?.branch_name || d1Data?.branch_id || fsData?.branch || cu.branch || cachedProfile?.branch || cachedAuth?.branch || '',
             semester: d1Data?.semester || fsData?.semester || cu.semester || cachedProfile?.semester || cachedAuth?.semester || '',
@@ -1768,6 +1806,7 @@ class ProfileManager {
     async handlePhotoUpload(event) {
         const file = event.target.files[0];
         if (!file) return;
+        try { event.target.value = ''; } catch (_) {}
 
         this.showSavedIndicator('Uploading photo...');
 
@@ -2153,31 +2192,56 @@ class ProfileManager {
         const form = document.querySelector('.profile-wrapper');
         if (!form || !this.userData) return;
 
+        const saveBtn = document.getElementById('save-profile-btn');
+        const prevBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        }
+
         this._isSaving = true;
-        this.showSavedIndicator('Saving...');
+        this.showSavedIndicator('Saving...', 'saving');
 
         // Collect fresh values from form fields
-        this.userData.name = document.getElementById('name-input')?.value || this.userData.name;
+        this.userData.name = (document.getElementById('name-input')?.value || this.userData.name || '').trim();
+        this.userData.displayName = this.userData.name;
         this.userData.countryCode = document.getElementById('country-code')?.value ?? this.userData.countryCode;
-        this.userData.phone = document.getElementById('phone-input')?.value ?? this.userData.phone;
+        this.userData.phone = (document.getElementById('phone-input')?.value ?? this.userData.phone ?? '').trim();
         this.userData.gender = document.getElementById('gender-select')?.value ?? this.userData.gender;
-        this.userData.college = document.getElementById('college-input')?.value ?? this.userData.college;
+        this.userData.college = (document.getElementById('college-input')?.value ?? this.userData.college ?? '').trim();
         this.userData.program = document.getElementById('program-select')?.value ?? this.userData.program;
         this.userData.year = document.getElementById('year-select')?.value ?? this.userData.year;
-        this.userData.branch = document.getElementById('branch-input')?.value ?? this.userData.branch;
+        this.userData.branch = (document.getElementById('branch-input')?.value ?? this.userData.branch ?? '').trim();
         this.userData.semester = document.getElementById('semester-select')?.value ?? this.userData.semester;
         this.userData.skills = this.userData.skills || [];
 
         const uid = this.userData.uid || this.getCurrentUid();
-        const photo = this.userData.photo || '';
+        let photo = this.userData.photo || '';
+
+        const withTimeout = (promise, ms, label) => Promise.race([
+            promise,
+            new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out`)), ms))
+        ]);
 
         try {
-            // PRIMARY SAVE: Supabase profiles table
-            const { supabase } = await import('./supabase-config.js?v=1.0');
+            const { dbClient } = await import('./db-client.js?v=1.0');
 
             // Ensure referral code is generated before save
             if (!this.userData.referral_code && this.userData.email) {
                 this.userData.referral_code = this.generateReferralCode(this.userData.email);
+            }
+
+            // If user picked a new local avatar (base64 data URL), upload to R2 first (fast, non-fatal fallback)
+            if (photo && photo.startsWith('data:') && uid) {
+                try {
+                    const uploadedUrl = await withTimeout(this.uploadToSupabase(photo, uid), 10000, 'Avatar upload');
+                    if (uploadedUrl) {
+                        photo = uploadedUrl;
+                        this.userData.photo = uploadedUrl;
+                    }
+                } catch (upErr) {
+                    console.warn('[Profile] R2 avatar upload warning:', upErr?.message || upErr);
+                }
             }
 
             const isBase64 = photo.startsWith('data:');
@@ -2186,50 +2250,36 @@ class ProfileManager {
                 email: this.userData.email || '',
                 full_name: this.userData.name || '',
                 college_name: this.userData.college || '',
+                college_id: this.userData.college || '',
                 branch_name: this.userData.branch || '',
+                branch_id: this.userData.branch || '',
                 semester: this.userData.semester || '',
-                xp: this.userData.xp || 0,
-                uploads: this.userData.uploads || 0,
-                focusminutes: this.userData.focusminutes || 0,
-                referral_code: this.userData.referral_code || ''
+                referral_code: this.userData.referral_code || '',
+                updated_at: new Date().toISOString()
             };
             if (photo && !isBase64) profileRow.avatar_url = photo;
 
-            const { error: upsertError } = await supabase
-                .from('users')
-                .upsert(profileRow, { onConflict: 'uid' });
+            // PRIMARY SAVE: Cloudflare D1 users table (fast, 8s timeout)
+            const { error: upsertError } = await withTimeout(
+                dbClient.from('users').upsert(profileRow, { onConflict: 'uid' }),
+                8000,
+                'Profile save'
+            );
 
             if (upsertError) {
-                console.warn('D1 users upsert warning:', upsertError);
-            } else {
-                console.log('✅ D1 users saved');
+                throw new Error(upsertError.message || 'Database rejected profile save');
             }
 
-            // Full profile fields (phone, gender, program, year, skills, badges, etc.) persist in Firestore
-            if (window.firebaseServices?.auth?.currentUser) {
-                const { db, doc, setDoc } = window.firebaseServices;
-                const fsData = {
-                    name: this.userData.name,
-                    email: this.userData.email,
-                    photo,
-                    college: this.userData.college,
-                    phone: this.userData.phone,
-                    gender: this.userData.gender,
-                    program: this.userData.program,
-                    year: this.userData.year,
-                    branch: this.userData.branch,
-                    semester: this.userData.semester,
-                    skills: this.userData.skills,
-                    badges: this.computeEarnedBadges(),
-                    countryCode: this.userData.countryCode,
-                    referral_code: this.userData.referral_code || ''
-                };
-                await setDoc(doc(db, 'users', uid), fsData, { merge: true });
+            // Update global UI & localStorage IMMEDIATELY (never wait on Firestore!)
+            if (photo && !isBase64 && typeof this.updateSidebarAvatar === 'function') {
+                this.updateSidebarAvatar(photo);
             }
-
             this._syncUserAcrossApp(this.userData);
+            if (window._lbPhotoCache && uid && photo && !isBase64) {
+                window._lbPhotoCache[uid] = photo;
+            }
 
-            this.showSavedIndicator('Saved ✓');
+            this.showSavedIndicator('Saved ✓', 'success');
             this._editSnapshot = null;
             this._exitEditModeUI();
 
@@ -2238,7 +2288,6 @@ class ProfileManager {
             const chipsEl = document.getElementById('pf-meta-chips');
             if (chipsEl) chipsEl.innerHTML = this._renderMetaChipsHtml(this.userData);
 
-            // Re-render avatar
             const avatarImg = document.getElementById('profile-avatar-img');
             const fallback = document.getElementById('avatar-fallback');
             if (avatarImg && photo) {
@@ -2247,11 +2296,70 @@ class ProfileManager {
                 if (fallback) fallback.style.display = 'none';
             }
 
+            const fbUser = window.firebaseServices?.auth?.currentUser;
+
+            // Invalidate Coding Arena caches & sync name/avatar/college to arena-api in background
+            window._caUserStatsCache = null;
+            window._caLastUserFetchAt = 0;
+            window._caLbFetchedAt = 0;
+            window.caLeaderboardData = null;
+            if (fbUser && typeof fbUser.getIdToken === 'function') {
+                const arenaBase = (window.CA_CLOUDFLARE_API || 'https://arena-api.skilmatrix.site').trim().replace(/\/$/, '');
+                fbUser.getIdToken().then((idToken) => {
+                    if (!idToken) return;
+                    const arenaPayload = {
+                        name: this.userData.name || '',
+                        college: this.userData.college || ''
+                    };
+                    if (photo && !isBase64) arenaPayload.avatar = photo;
+                    return fetch(`${arenaBase}/api/arena/sync-state`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+                        body: JSON.stringify(arenaPayload)
+                    });
+                }).catch(() => {});
+            }
+
+            // SECONDARY MIRROR: Firestore sync (restricted to firestore.rules-allowed owner keys: name, avatar, photo)
+            if (fbUser && typeof window.firebaseServices?.updateProfile === 'function') {
+                const authUpdate = { displayName: this.userData.name };
+                if (photo && !isBase64) authUpdate.photoURL = photo;
+                window.firebaseServices.updateProfile(fbUser, authUpdate).catch(() => {});
+            }
+            if (fbUser && window.firebaseServices?.db && window.firebaseServices?.setDoc) {
+                const { db, doc, setDoc } = window.firebaseServices;
+                const fsOwnerData = {
+                    name: this.userData.name
+                };
+                if (photo && !isBase64) {
+                    fsOwnerData.photo = photo;
+                    fsOwnerData.avatar = photo;
+                }
+                setDoc(doc(db, 'users', uid), fsOwnerData, { merge: true }).catch((fsErr) => {
+                    console.warn('[Profile] Background Firestore users mirror skipped:', fsErr?.message || fsErr);
+                });
+                const fsPublicData = {
+                    name: this.userData.name,
+                    updatedAt: new Date().toISOString()
+                };
+                if (photo && !isBase64) {
+                    fsPublicData.photo = photo;
+                    fsPublicData.avatar = photo;
+                }
+                setDoc(doc(db, 'public_profiles', uid), fsPublicData, { merge: true }).catch((fsErr) => {
+                    console.warn('[Profile] Background Firestore public_profiles mirror skipped:', fsErr?.message || fsErr);
+                });
+            }
+
         } catch (err) {
             console.error('🔥 Save Error:', err);
-            this.showSavedIndicator('Save Failed – ' + (err.message || 'Check console'), 'error');
+            this.showSavedIndicator('Save Failed – ' + (err.message || 'Check connection'), 'error');
         } finally {
-            setTimeout(() => { this._isSaving = false; }, 3000);
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = prevBtnHtml || '<i class="fas fa-check"></i> Save Changes';
+            }
+            setTimeout(() => { this._isSaving = false; }, 600);
         }
 
         this.updateCompletionRing();
@@ -2260,11 +2368,17 @@ class ProfileManager {
     showSavedIndicator(text, mode = "success") {
         const el = document.getElementById('saved-indicator');
         if (el) {
-            el.innerHTML = `<i class="fas ${mode === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${text}`;
-            el.style.background = mode === 'success' ? '#34d399' : '#f87171';
+            const icon = mode === 'saving'
+                ? 'fa-spinner fa-spin'
+                : (mode === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle');
+            const bg = mode === 'saving'
+                ? '#6366f1'
+                : (mode === 'success' ? '#34d399' : '#f87171');
+            el.innerHTML = `<i class="fas ${icon}"></i> ${text}`;
+            el.style.background = bg;
             el.classList.add('active');
-            if (text.includes('✓')) {
-                setTimeout(() => el.classList.remove('active'), 2000);
+            if (mode !== 'saving') {
+                setTimeout(() => el.classList.remove('active'), mode === 'success' ? 2200 : 4000);
             }
         }
     }

@@ -104,6 +104,7 @@ window.firebaseServices = {
     setPersistence,
     browserLocalPersistence,
     sendPasswordResetEmail,
+    updateProfile,
 
     // Firestore Functions
     collection,

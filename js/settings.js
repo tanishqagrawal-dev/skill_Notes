@@ -540,37 +540,70 @@ window.SettingsModule = {
                 console.warn('[Settings] D1 profile update warning:', d1Ex.message);
             }
 
-            // Secondary: Legacy Firestore sync (non-blocking)
-            if (db && doc && updateDoc) {
-                try {
-                    const userRef = doc(db, 'users', uid);
-                    await updateDoc(userRef, { name, college, branch });
-                } catch (_) {}
+            // Secondary: Firestore sync (restricted to firestore.rules-allowed owner keys) + public_profiles + Firebase Auth
+            const fbUser = window.firebaseServices?.auth?.currentUser;
+            if (fbUser && typeof window.firebaseServices?.updateProfile === 'function') {
+                window.firebaseServices.updateProfile(fbUser, { displayName: name }).catch(() => {});
+            }
+            if (db && doc && window.firebaseServices?.setDoc) {
+                const { setDoc } = window.firebaseServices;
+                setDoc(doc(db, 'users', uid), { name }, { merge: true }).catch(() => {});
+                setDoc(doc(db, 'public_profiles', uid), { name, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+            } else if (db && doc && updateDoc) {
+                updateDoc(doc(db, 'users', uid), { name }).catch(() => {});
             }
 
             // Update global state
             window.currentUser.name = name;
+            window.currentUser.displayName = name;
             window.currentUser.full_name = name;
             window.currentUser.college = college;
+            window.currentUser.collegeName = college;
             window.currentUser.college_name = college;
             window.currentUser.branch = branch;
 
-            // Sync local storage cache
+            // Sync local storage caches
             const localCache = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
             localCache.name = name;
+            localCache.displayName = name;
             localCache.full_name = name;
             localCache.college = college;
+            localCache.collegeName = college;
             localCache.college_name = college;
             localCache.branch = branch;
             localStorage.setItem('auth_user_full', JSON.stringify(localCache));
+            try {
+                const pCache = JSON.parse(localStorage.getItem(`profile_cache_${uid}`) || '{}');
+                localStorage.setItem(`profile_cache_${uid}`, JSON.stringify({ ...pCache, name, displayName: name, college, branch }));
+            } catch (_) {}
+
+            // Sync Coding Arena & invalidate its cache
+            window._caUserStatsCache = null;
+            window._caLastUserFetchAt = 0;
+            window._caLbFetchedAt = 0;
+            window.caLeaderboardData = null;
+            if (fbUser && typeof fbUser.getIdToken === 'function') {
+                const arenaBase = (window.CA_CLOUDFLARE_API || 'https://arena-api.skilmatrix.site').trim().replace(/\/$/, '');
+                fbUser.getIdToken().then((idToken) => {
+                    if (!idToken) return;
+                    return fetch(`${arenaBase}/api/arena/sync-state`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+                        body: JSON.stringify({ name, college })
+                    });
+                }).catch(() => {});
+            }
 
             if (window.showToast) window.showToast('Profile updated successfully!', 'success');
 
             this.toggleProfileEdit();
             this.refreshContent();
 
-            // Sync mini-profile in sidebar
+            // Sync mini-profile in sidebar, dashboard greeting, navbar, and listeners
             if (window.updateUserProfileUI) window.updateUserProfileUI();
+            if (window.hydrateDashboardUI) window.hydrateDashboardUI();
+            if (window.refreshNavbarAuth) window.refreshNavbarAuth();
+            try { window.dispatchEvent(new CustomEvent('user-profile-updated', { detail: window.currentUser })); } catch (_) {}
 
         } catch (e) {
             console.error("Save profile error", e);
@@ -639,26 +672,56 @@ window.SettingsModule = {
                 updated_at: new Date().toISOString()
             }).eq('uid', uid);
 
-            // Non-blocking legacy Firestore mirror
-            if (window.firebaseServices?.db && window.firebaseServices?.doc && window.firebaseServices?.updateDoc) {
-                try {
-                    const { db, doc, updateDoc } = window.firebaseServices;
-                    await updateDoc(doc(db, 'users', uid), { photo: downloadURL });
-                } catch (_) {}
+            // Non-blocking Firestore mirror (restricted to rules-allowed fields) + public_profiles + Firebase Auth
+            const fbUser = window.firebaseServices?.auth?.currentUser;
+            if (fbUser && typeof window.firebaseServices?.updateProfile === 'function') {
+                window.firebaseServices.updateProfile(fbUser, { photoURL: downloadURL }).catch(() => {});
+            }
+            if (window.firebaseServices?.db && window.firebaseServices?.doc && window.firebaseServices?.setDoc) {
+                const { db, doc, setDoc } = window.firebaseServices;
+                setDoc(doc(db, 'users', uid), { photo: downloadURL, avatar: downloadURL }, { merge: true }).catch(() => {});
+                setDoc(doc(db, 'public_profiles', uid), { photo: downloadURL, avatar: downloadURL, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
             }
 
             this.state.user.photo = downloadURL;
             this.refreshContent();
-            if (window.updateUserProfileUI) {
+            if (window.currentUser) {
                 window.currentUser.photo = downloadURL;
+                window.currentUser.photoURL = downloadURL;
                 window.currentUser.avatar_url = downloadURL;
-                window.updateUserProfileUI();
             }
+            if (window.updateUserProfileUI) window.updateUserProfileUI();
+            if (window.hydrateDashboardUI) window.hydrateDashboardUI();
 
             const localCache = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
             localCache.photo = downloadURL;
+            localCache.photoURL = downloadURL;
             localCache.avatar_url = downloadURL;
             localStorage.setItem('auth_user_full', JSON.stringify(localCache));
+            try {
+                const pCache = JSON.parse(localStorage.getItem(`profile_cache_${uid}`) || '{}');
+                localStorage.setItem(`profile_cache_${uid}`, JSON.stringify({ ...pCache, photo: downloadURL }));
+            } catch (_) {}
+
+            if (window.refreshNavbarAuth) window.refreshNavbarAuth();
+            try { window.dispatchEvent(new CustomEvent('user-profile-updated', { detail: window.currentUser })); } catch (_) {}
+
+            // Sync Coding Arena avatar & invalidate its cache
+            window._caUserStatsCache = null;
+            window._caLastUserFetchAt = 0;
+            window._caLbFetchedAt = 0;
+            window.caLeaderboardData = null;
+            if (fbUser && typeof fbUser.getIdToken === 'function') {
+                const arenaBase = (window.CA_CLOUDFLARE_API || 'https://arena-api.skilmatrix.site').trim().replace(/\/$/, '');
+                fbUser.getIdToken().then((idToken) => {
+                    if (!idToken) return;
+                    return fetch(`${arenaBase}/api/arena/sync-state`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+                        body: JSON.stringify({ avatar: downloadURL })
+                    });
+                }).catch(() => {});
+            }
 
             if (window.showToast) window.showToast('Avatar updated successfully!');
             if (btn) { btn.disabled = false; btn.innerText = 'Change Photo'; }

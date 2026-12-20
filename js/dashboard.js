@@ -2355,7 +2355,23 @@ function updateUserProfileUI() {
             avatar.innerText = ((currentUser.name && currentUser.name.charAt(0)) || 'U').toUpperCase();
         }
     }
-    if (name) name.innerText = currentUser.name || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Scholar');
+    const resolvedName = (currentUser.name && String(currentUser.name).trim().toLowerCase() !== 'scholar')
+        ? currentUser.name
+        : (currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Scholar'));
+    if (name) name.innerText = resolvedName;
+
+    const instantName = document.getElementById('instant-name');
+    if (instantName) instantName.innerText = resolvedName;
+    const instantAvatar = document.getElementById('instant-avatar');
+    if (instantAvatar) {
+        const avPhoto = [currentUser.photo, currentUser.avatar, currentUser.photoURL]
+            .find(v => typeof v === 'string' && v.trim() && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:')) || '';
+        if (avPhoto) {
+            instantAvatar.innerHTML = `<img src="${avPhoto}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${resolvedName.charAt(0).toUpperCase()}'">`;
+        } else {
+            instantAvatar.innerText = resolvedName.charAt(0).toUpperCase();
+        }
+    }
 
     // Update meta text with role
     if (meta) {
@@ -9483,8 +9499,12 @@ function renderOverview() {
         return renderDashboardSkeleton();
     }
 
-    const userName = (currentUser.name || "Scholar").split(' ')[0];
-    const collegeName = currentUser.college || currentUser.collegeName || 'SKiL MATRiX Scholar';
+    const rawUserName = (currentUser.name && String(currentUser.name).trim().toLowerCase() !== 'scholar')
+        ? currentUser.name
+        : (currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Scholar'));
+    const userName = rawUserName.split(' ')[0];
+    const rawCollege = currentUser.college || currentUser.collegeName || '';
+    const collegeName = (rawCollege && !['student', 'skil matrix scholar'].includes(rawCollege.trim().toLowerCase())) ? rawCollege.trim() : '';
 
     // 1. Resolve Dynamic Year
     let yLabel = "";
@@ -9503,7 +9523,7 @@ function renderOverview() {
 
     // 3. Construct Unified Subtitle
     let profileSummary = "";
-    if (currentUser.role !== 'user') {
+    if (currentUser.role && currentUser.role !== 'user' && currentUser.role !== 'student') {
         profileSummary = `🛡️ Verified ${currentUser.role.toUpperCase()}`;
     } else {
         const parts = [];
@@ -9512,9 +9532,9 @@ function renderOverview() {
         profileSummary = parts.length > 0 ? parts.join(' • ') : "Scholar";
     }
 
-    let greetingSubtitle = `${profileSummary} • ${collegeName}`;
-    // If guest OR new user who hasn't updated profile (branch and custom college missing)
-    const hasIncompleteProfile = !currentUser.branch && (!currentUser.college);
+    let greetingSubtitle = collegeName ? `${profileSummary} • ${collegeName}` : `${profileSummary} • SKiL MATRiX`;
+    // If guest OR new user who hasn't updated profile (branch, year, and college all missing)
+    const hasIncompleteProfile = !currentUser.branch && !collegeName && !yLabel;
     if (currentUser.isGuest || hasIncompleteProfile) {
         greetingSubtitle = "Scholar • Welcome to SKiL MATRiX";
     }
@@ -12764,45 +12784,60 @@ window.buildLbAvatarHtml = function(item, fallbackClass = '') {
 window.hydrateMissingLbAvatars = function() {
     const els = Array.from(document.querySelectorAll('img[data-lb-uid]'));
     if (!els.length) return;
-    const fs = window.firebaseServices;
-    if (!fs || !fs.db || !fs.doc || !fs.getDoc) return;
     window._lbPhotoCache = window._lbPhotoCache || {};
 
-    const uniqueUids = Array.from(new Set(els.map(el => el.getAttribute('data-lb-uid')).filter(Boolean))).slice(0, 30);
-    uniqueUids.forEach(async (uid) => {
+    const uniqueUids = Array.from(new Set(els.map(el => el.getAttribute('data-lb-uid')).filter(Boolean))).slice(0, 60);
+    const applyPhoto = (uid, url) => {
+        if (!url || url === 'none') return;
+        let finalPhoto = String(url).trim();
+        if (finalPhoto.startsWith('assets/')) finalPhoto = '../' + finalPhoto;
+        document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = finalPhoto; });
+    };
+
+    const missingUids = [];
+    uniqueUids.forEach((uid) => {
         if (window._lbPhotoCache[uid]) {
-            if (window._lbPhotoCache[uid] !== 'none') {
-                document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = window._lbPhotoCache[uid]; });
-            }
-            return;
+            applyPhoto(uid, window._lbPhotoCache[uid]);
+        } else {
+            missingUids.push(uid);
         }
-        try {
-            let snap = await fs.getDoc(fs.doc(fs.db, 'public_profiles', uid));
-            let d = snap && snap.exists() ? snap.data() : null;
-            let photo = d ? (d.photo || d.avatar || d.photoURL || '') : '';
-            if (!photo) {
-                const uSnap = await fs.getDoc(fs.doc(fs.db, 'users', uid)).catch(() => null);
-                const ud = uSnap && uSnap.exists() ? uSnap.data() : null;
-                photo = ud ? (ud.photo || ud.avatar || ud.photoURL || '') : '';
-            }
-            if (photo && typeof photo === 'string' && photo.trim()) {
-                let finalPhoto = photo.trim();
-                if (finalPhoto.startsWith('assets/')) finalPhoto = '../' + finalPhoto;
-                window._lbPhotoCache[uid] = finalPhoto;
-                document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = finalPhoto; });
-            } else if (fs.auth?.currentUser?.uid === uid) {
-                const googleAv = fs.auth.currentUser.photoURL || fs.auth.currentUser.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
-                if (googleAv) {
-                    window._lbPhotoCache[uid] = googleAv;
-                    document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = googleAv; });
-                } else {
-                    window._lbPhotoCache[uid] = 'none';
-                }
-            } else {
-                window._lbPhotoCache[uid] = 'none';
-            }
-        } catch (_) {}
     });
+    if (!missingUids.length) return;
+
+    // Single batch query to Cloudflare D1 users table for all missing avatars
+    (async () => {
+        try {
+            const { dbClient } = await import('./db-client.js?v=1.0');
+            const { data } = await dbClient
+                .from('users')
+                .select('uid, avatar_url')
+                .in('uid', missingUids);
+            const found = new Set();
+            (Array.isArray(data) ? data : []).forEach((row) => {
+                const uid = row.uid || row.id;
+                const photo = (row.avatar_url || row.avatar || '').trim();
+                if (uid && photo) {
+                    window._lbPhotoCache[uid] = photo;
+                    applyPhoto(uid, photo);
+                    found.add(uid);
+                }
+            });
+            const fbUser = window.firebaseServices?.auth?.currentUser || window.auth?.currentUser;
+            const googleAv = fbUser?.photoURL || fbUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+            missingUids.forEach((uid) => {
+                if (!found.has(uid)) {
+                    if (fbUser?.uid === uid && googleAv) {
+                        window._lbPhotoCache[uid] = googleAv;
+                        applyPhoto(uid, googleAv);
+                    } else {
+                        window._lbPhotoCache[uid] = 'none';
+                    }
+                }
+            });
+        } catch (err) {
+            console.warn('[Leaderboard] D1 avatar hydration warning:', err?.message || err);
+        }
+    })();
 };
 
 function renderLeaderboard() {

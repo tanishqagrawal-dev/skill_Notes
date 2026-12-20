@@ -1143,25 +1143,62 @@ export default {
             });
             const verb = (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) ? 'INSERT' : 'INSERT';
             const pkCol = table === 'users' ? 'uid' : 'id';
-            if (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) {
-              const updateKeys = keys.filter((k) => k !== pkCol);
-              const conflictSql = updateKeys.length
-                ? `ON CONFLICT(${pkCol}) DO UPDATE SET ${updateKeys.map((k) => `${k} = excluded.${k}`).join(', ')}`
-                : `ON CONFLICT(${pkCol}) DO NOTHING`;
-              await env.DB.prepare(`${verb} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')}) ${conflictSql}`)
-                .bind(...vals)
-                .run();
-            } else {
-              await env.DB.prepare(`${verb} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`)
-                .bind(...vals)
-                .run();
+            let handledEmailConflict = false;
+            if (table === 'users' && action === 'upsert' && row.email) {
+              const emailOwner = await env.DB.prepare('SELECT uid FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1')
+                .bind(String(row.email).trim())
+                .first();
+              if (emailOwner && emailOwner.uid !== row.uid) {
+                const callerOwnsEmail = internal || (user?.email && String(user.email).trim().toLowerCase() === String(row.email).trim().toLowerCase());
+                if (callerOwnsEmail) {
+                  const updateKeys = keys.filter((k) => k !== 'uid' && k !== 'email');
+                  if (updateKeys.length) {
+                    const uVals = updateKeys.map((k) => {
+                      const v = row[k];
+                      if (typeof v === 'boolean') return v ? 1 : 0;
+                      if (v !== null && typeof v === 'object') return JSON.stringify(v);
+                      return v;
+                    });
+                    await env.DB.prepare(`UPDATE users SET ${updateKeys.map((k) => `${k} = ?`).join(', ')} WHERE uid = ?`)
+                      .bind(...uVals, emailOwner.uid)
+                      .run();
+                  }
+                  handledEmailConflict = true;
+                  const saved = await env.DB.prepare('SELECT * FROM users WHERE uid = ? LIMIT 1').bind(emailOwner.uid).first();
+                  savedRows.push(saved ? normalizeRowForClient(table, saved, internal) : row);
+                } else {
+                  delete row.email;
+                }
+              }
             }
-            const pkVal = row[pkCol];
-            if ((single || table === 'payment_logs') && pkVal !== undefined && pkVal !== null) {
-              const saved = await env.DB.prepare(`SELECT * FROM ${table} WHERE ${pkCol} = ? LIMIT 1`).bind(pkVal).first();
-              savedRows.push(saved ? normalizeRowForClient(table, saved, internal) : row);
-            } else {
-              savedRows.push(row);
+            if (!handledEmailConflict) {
+              const finalKeys = Object.keys(row).filter((k) => allowedCols.has(k));
+              const finalVals = finalKeys.map((k) => {
+                const v = row[k];
+                if (typeof v === 'boolean') return v ? 1 : 0;
+                if (v !== null && typeof v === 'object') return JSON.stringify(v);
+                return v;
+              });
+              if (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) {
+                const updateKeys = finalKeys.filter((k) => k !== pkCol);
+                const conflictSql = updateKeys.length
+                  ? `ON CONFLICT(${pkCol}) DO UPDATE SET ${updateKeys.map((k) => `${k} = excluded.${k}`).join(', ')}`
+                  : `ON CONFLICT(${pkCol}) DO NOTHING`;
+                await env.DB.prepare(`${verb} INTO ${table} (${finalKeys.join(', ')}) VALUES (${finalKeys.map(() => '?').join(', ')}) ${conflictSql}`)
+                  .bind(...finalVals)
+                  .run();
+              } else {
+                await env.DB.prepare(`${verb} INTO ${table} (${finalKeys.join(', ')}) VALUES (${finalKeys.map(() => '?').join(', ')})`)
+                  .bind(...finalVals)
+                  .run();
+              }
+              const pkVal = row[pkCol];
+              if ((single || table === 'payment_logs') && pkVal !== undefined && pkVal !== null) {
+                const saved = await env.DB.prepare(`SELECT * FROM ${table} WHERE ${pkCol} = ? LIMIT 1`).bind(pkVal).first();
+                savedRows.push(saved ? normalizeRowForClient(table, saved, internal) : row);
+              } else {
+                savedRows.push(row);
+              }
             }
           }
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});

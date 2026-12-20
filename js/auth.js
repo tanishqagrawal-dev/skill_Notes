@@ -388,14 +388,38 @@ export async function initAuth() {
                 }
 
                 // Update Session & Local Storage
-                // Preserve the custom avatar from Supabase (stored in cache) if Firestore doesn't have one
+                // Preserve cached profile fields & custom uploaded avatar so Firestore snapshot doesn't clobber D1/local updates
                 try {
-                    const existingCache = JSON.parse(localStorage.getItem('auth_user_full')) || {};
-                    const cachedPhoto = existingCache.photo;
+                    const existingCache = JSON.parse(localStorage.getItem('auth_user_full') || 'null') || {};
+                    const profileCache = JSON.parse(localStorage.getItem(`profile_cache_${userData.id}`) || 'null') || {};
+                    const cachedPhoto = existingCache.photo || profileCache.photo;
                     // Preserve custom uploaded avatar (R2 or legacy Supabase) if Firestore doesn't have one
                     if (cachedPhoto && (cachedPhoto.includes('api.skilmatrix.site/api/assets/') || cachedPhoto.includes('supabase')) && !userData.photo?.includes('api.skilmatrix.site/api/assets/')) {
                         userData.photo = cachedPhoto;
                     }
+                    if (!userData.photo && cachedPhoto) userData.photo = cachedPhoto;
+                    if (userData.photo) userData.photoURL = userData.photo;
+                    const cachedName = [profileCache.name, existingCache.name].find(n => typeof n === 'string' && n.trim() && !isGenericCaName(n, userData.email));
+                    if (cachedName && isGenericCaName(userData.name, userData.email)) {
+                        userData.name = cachedName;
+                        userData.displayName = cachedName;
+                    }
+                    const fillIfEmpty = (key, ...vals) => {
+                        if (!userData[key]) {
+                            const found = vals.find(v => typeof v === 'string' ? v.trim() : v);
+                            if (found) userData[key] = found;
+                        }
+                    };
+                    fillIfEmpty('college', profileCache.college, existingCache.college, existingCache.collegeName);
+                    fillIfEmpty('collegeName', userData.college, profileCache.college, existingCache.collegeName);
+                    fillIfEmpty('branch', profileCache.branch, existingCache.branch);
+                    fillIfEmpty('year', profileCache.year, existingCache.year);
+                    fillIfEmpty('semester', profileCache.semester, existingCache.semester);
+                    fillIfEmpty('program', profileCache.program, existingCache.program);
+                    fillIfEmpty('phone', profileCache.phone, existingCache.phone);
+                    fillIfEmpty('countryCode', profileCache.countryCode, existingCache.countryCode);
+                    fillIfEmpty('gender', profileCache.gender, existingCache.gender);
+                    if (!Array.isArray(userData.skills) && Array.isArray(profileCache.skills)) userData.skills = profileCache.skills;
                 } catch(e) {}
                 // Determine from Firebase Auth metadata whether this is a brand-new signup or returning user
                 const _cTime = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
@@ -418,8 +442,8 @@ export async function initAuth() {
                         const localLevel = (Array.isArray(localSolved) && localSolved.length > 0) ? localSolved.length + 1 : 1;
 
                         Promise.all([
-                            sb.from('users').select('*').eq('id', userData.id).maybeSingle(),
-                            sb.from('profiles').select('name, college, avatar').eq('id', userData.id).maybeSingle()
+                            sb.from('users').select('*').eq('uid', userData.id).maybeSingle(),
+                            sb.from('profiles').select('full_name, college_name, avatar_url').eq('uid', userData.id).maybeSingle()
                         ]).then(async ([{ data: sbUser }, { data: sbProfile }]) => {
                             let sbSolved = [];
                             if (sbUser && sbUser.ca_solved_problems) {
@@ -434,21 +458,31 @@ export async function initAuth() {
                             const mergedSolvedStr = JSON.stringify(mergedSolved);
                             try { localStorage.setItem('ca_solved_problems_' + userData.id, mergedSolvedStr); } catch(_) {}
 
+                            const cleanD1Val = (v, bad = []) => {
+                                const s = typeof v === 'string' ? v.trim() : '';
+                                return (!s || bad.includes(s.toLowerCase())) ? '' : s;
+                            };
+
                             const sbXp = sbUser ? (sbUser.coding_xp || 0) : 0;
                             const finalXp = Math.max(localXp, sbXp);
                             const finalLevel = Math.max(localLevel, sbUser ? (sbUser.current_coding_level || 1) : 1, mergedSolved.length + 1);
+                            const d1Name = cleanD1Val(sbUser?.full_name, ['scholar']) || cleanD1Val(sbProfile?.full_name, ['scholar']) || cleanD1Val(sbUser?.name, ['scholar']);
                             const finalName = pickBestUserName(
                                 userData.email,
+                                d1Name,
                                 userData.name,
-                                user.displayName,
-                                sbProfile?.name,
-                                sbUser?.name
+                                user.displayName
                             );
-                            const finalCollege = userData.collegeName || userData.college || sbProfile?.college || sbUser?.collegename || '';
+                            const d1College = cleanD1Val(sbUser?.college_name, ['student', 'skil matrix scholar'])
+                                || cleanD1Val(sbProfile?.college_name, ['student', 'skil matrix scholar'])
+                                || cleanD1Val(sbUser?.collegename, ['student', 'skil matrix scholar']);
+                            const finalCollege = d1College || cleanD1Val(userData.collegeName, ['student', 'skil matrix scholar']) || cleanD1Val(userData.college, ['student', 'skil matrix scholar']) || '';
+                            const finalBranch = cleanD1Val(sbUser?.branch_name) || cleanD1Val(sbUser?.branch_id) || userData.branch || '';
+                            const finalSemester = cleanD1Val(sbUser?.semester) || userData.semester || '';
                             const fbGooglePhoto = user.photoURL || user.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
-                            const photoCands = [sbProfile?.avatar, sbUser?.avatar, userData.photo, fbGooglePhoto]
+                            const photoCands = [sbUser?.avatar_url, sbProfile?.avatar_url, sbUser?.avatar, sbProfile?.avatar, userData.photo, fbGooglePhoto]
                                 .map(v => (typeof v === 'string' ? v.trim() : ''))
-                                .filter(Boolean);
+                                .filter(v => v && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:'));
                             const customUploadPhoto = photoCands.find(v => v.includes('api.skilmatrix.site/api/assets/') || v.includes('supabase') || v.startsWith('data:'));
                             const finalAvatar = customUploadPhoto || photoCands[0] || '';
 
@@ -460,12 +494,24 @@ export async function initAuth() {
                             }
                             if (finalAvatar && finalAvatar !== userData.photo) {
                                 userData.photo = finalAvatar;
+                                userData.photoURL = finalAvatar;
                             }
 
                             if (window.currentUser && window.currentUser.id === userData.id) {
                                 window.currentUser.name = finalName;
                                 window.currentUser.displayName = finalName;
-                                if (finalAvatar) window.currentUser.photo = finalAvatar;
+                                if (finalAvatar) {
+                                    window.currentUser.photo = finalAvatar;
+                                    window.currentUser.photoURL = finalAvatar;
+                                }
+                                if (finalCollege) {
+                                    window.currentUser.college = finalCollege;
+                                    window.currentUser.collegeName = finalCollege;
+                                }
+                                if (finalBranch) window.currentUser.branch = finalBranch;
+                                if (finalSemester) window.currentUser.semester = finalSemester;
+                                if (sbUser?.xp !== undefined) window.currentUser.xp = Math.max(Number(sbUser.xp || 0), Number(window.currentUser.xp || 0));
+                                if (sbUser?.uploads !== undefined) window.currentUser.uploads = Math.max(Number(sbUser.uploads || 0), Number(window.currentUser.uploads || 0));
                                 window.currentUser.coding_xp = finalXp;
                                 window.currentUser.current_coding_level = finalLevel;
                                 if (sbUser && typeof sbUser.coding_streak === 'number') {
@@ -473,21 +519,27 @@ export async function initAuth() {
                                 }
                                 try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
                                 if (typeof window.updateUserProfileUI === 'function') window.updateUserProfileUI();
+                                if (typeof window.hydrateDashboardUI === 'function') window.hydrateDashboardUI();
+                                if (typeof window.refreshNavbarAuth === 'function') window.refreshNavbarAuth();
+                                try { window.dispatchEvent(new CustomEvent('user-profile-updated', { detail: window.currentUser })); } catch(_) {}
                             }
 
                             const userUpsertPayload = {
-                                id: userData.id,
+                                uid: userData.id,
                                 email: userData.email,
-                                name: finalName,
+                                full_name: finalName,
                                 role: userData.role || 'user',
-                                collegename: finalCollege,
                                 coding_xp: finalXp,
                                 current_coding_level: finalLevel,
                                 ca_solved_problems: mergedSolvedStr
                             };
-                            if (finalAvatar) userUpsertPayload.avatar = finalAvatar;
+                            if (finalCollege) {
+                                userUpsertPayload.college_name = finalCollege;
+                                userUpsertPayload.college_id = finalCollege;
+                            }
+                            if (finalAvatar) userUpsertPayload.avatar_url = finalAvatar;
 
-                            sb.from('users').upsert(userUpsertPayload, { onConflict: 'id' }).then().catch(e => console.warn("Supabase auto-sync failed:", e));
+                            sb.from('users').upsert(userUpsertPayload, { onConflict: 'uid' }).then().catch(e => console.warn("Supabase auto-sync failed:", e));
                         }).catch(() => {});
                     }
                 } catch(e) {}
