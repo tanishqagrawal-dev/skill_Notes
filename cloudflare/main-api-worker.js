@@ -146,7 +146,9 @@ const TABLE_COLUMNS = {
   global_branch_templates: new Set(['id', 'stream_template_id', 'branch_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
   student_reviews: new Set(['id', 'name', 'photo', 'email', 'branch', 'rating', 'review', 'likes', 'verified', 'created_at']),
   dashboard_stats: new Set(['id', 'students', 'views', 'downloads', 'resources', 'updated_at']),
-  generated_papers: new Set(['id', 'subject_id', 'subject_name', 'exam_type', 'content', 'generated_by', 'created_at'])
+  generated_papers: new Set(['id', 'subject_id', 'subject_name', 'exam_type', 'content', 'generated_by', 'created_at']),
+  note_bookmarks: new Set(['id', 'user_uid', 'note_id', 'title', 'url', 'subject', 'semester', 'created_at']),
+  note_reports: new Set(['id', 'note_id', 'reported_by', 'reason', 'status', 'created_at'])
 };
 
 function corsHeaders(requestOrigin = '', extra = {}) {
@@ -331,6 +333,8 @@ async function isAdminUser(env, user) {
 
 function resolveTableAlias(rawTable) {
   if (rawTable === 'profiles' || rawTable === 'user_plans') return { table: 'users', forcedFilters: [] };
+  if (rawTable === 'bookmarks') return { table: 'note_bookmarks', forcedFilters: [] };
+  if (rawTable === 'reports') return { table: 'note_reports', forcedFilters: [] };
   if (rawTable === 'approved_notes') return { table: 'notes', forcedFilters: [{ col: 'status', op: 'eq', val: 'approved' }] };
   if (rawTable === 'pending_notes') return { table: 'notes', forcedFilters: [{ col: 'status', op: 'eq', val: 'pending' }] };
   return { table: rawTable, forcedFilters: [] };
@@ -993,6 +997,40 @@ export default {
           ).run().catch(() => {});
           globalThis._skmGenPapersReady = true;
         }
+        if (table === 'note_bookmarks' && !globalThis._skmBookmarksReady) {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS note_bookmarks (
+              id TEXT PRIMARY KEY,
+              user_uid TEXT NOT NULL,
+              note_id TEXT NOT NULL,
+              title TEXT,
+              url TEXT,
+              subject TEXT,
+              semester TEXT,
+              created_at TEXT DEFAULT (datetime('now'))
+            )`
+          ).run();
+          await env.DB.prepare(
+            `CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON note_bookmarks(user_uid, note_id)`
+          ).run().catch(() => {});
+          globalThis._skmBookmarksReady = true;
+        }
+        if (table === 'note_reports' && !globalThis._skmReportsReady) {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS note_reports (
+              id TEXT PRIMARY KEY,
+              note_id TEXT NOT NULL,
+              reported_by TEXT,
+              reason TEXT,
+              status TEXT DEFAULT 'pending',
+              created_at TEXT DEFAULT (datetime('now'))
+            )`
+          ).run();
+          await env.DB.prepare(
+            `CREATE INDEX IF NOT EXISTS idx_reports_user ON note_reports(reported_by, note_id)`
+          ).run().catch(() => {});
+          globalThis._skmReportsReady = true;
+        }
 
         const internal = isInternalCall(request, env);
         let user = null;
@@ -1019,6 +1057,14 @@ export default {
         const allFilters = [...forcedFilters, ...(Array.isArray(filters) ? filters : [])];
         if (action === 'select' && !isSuper && table === 'payment_logs') {
           allFilters.push({ col: 'firebase_uid', op: 'eq', val: user.uid });
+        }
+        if (action === 'select' && !isSuper && table === 'note_bookmarks') {
+          allFilters.push({ col: 'user_uid', op: 'eq', val: user.uid });
+        }
+        if (action === 'select' && !isSuper && table === 'note_reports') {
+          if (!(await isAdminUser(env, user))) {
+            allFilters.push({ col: 'reported_by', op: 'eq', val: user.uid });
+          }
         }
 
         if (action === 'select') {
@@ -1110,6 +1156,14 @@ export default {
               delete row.plan_status;
               delete row.plan_expiry;
               delete row.role;
+            }
+            if (table === 'note_bookmarks' && !internal && user) {
+              row.user_uid = user.uid;
+              if (!row.id && row.note_id) row.id = `${user.uid}_${row.note_id}`;
+            }
+            if (table === 'note_reports' && !internal && user) {
+              row.reported_by = user.uid;
+              row.status = 'pending';
             }
             if (table === 'notes') {
               if (rawTable === 'approved_notes') row.status = 'approved';
@@ -1250,6 +1304,14 @@ export default {
           let extraOwnerSql = '';
           const extraOwnerParams = [];
           if (!internal && !(await isAdminUser(env, user))) {
+            if (table === 'note_bookmarks' && !internal && user) {
+              row.user_uid = user.uid;
+              if (!row.id && row.note_id) row.id = `${user.uid}_${row.note_id}`;
+            }
+            if (table === 'note_reports' && !internal && user) {
+              row.reported_by = user.uid;
+              row.status = 'pending';
+            }
             if (table === 'notes') {
               if (user.email) {
                 extraOwnerSql = ' (uploader_uid = ? OR LOWER(uploader_email) = LOWER(?))';
@@ -1257,6 +1319,8 @@ export default {
               } else {
                 allFilters.push({ col: 'uploader_uid', op: 'eq', val: user.uid });
               }
+            } else if (table === 'note_bookmarks') {
+              allFilters.push({ col: 'user_uid', op: 'eq', val: user.uid });
             } else {
               return jsonResponse({ error: 'Admin permission required' }, 403, reqOrigin);
             }

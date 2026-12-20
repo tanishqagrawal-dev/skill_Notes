@@ -553,7 +553,7 @@ window.filterNotes = function (query) {
 };
 
 // STEP 5: Subject
-window.renderSubjectStep = function () {
+window.renderSubjectStep = async function () {
     window.scrollToTop();
     selState.subject = null;
     RoutingSystem.updateURL(selState);
@@ -563,7 +563,35 @@ window.renderSubjectStep = function () {
 
     const container = document.getElementById('explorer-content');
     const key = `${selState.branch.id}-${selState.semester}`;
-    const subjects = GlobalData.subjects[key] || [];
+    let subjects = [...(GlobalData.subjects[key] || [])];
+
+    // Also merge live subjects from D1 college_subjects so Admin-added subjects always appear
+    try {
+        const sb = window.supabase || (await import('./supabase-config.js?v=1.0').then(m => m.supabase).catch(() => null));
+        if (sb && selState.college?.id && selState.branch?.id && selState.semester) {
+            const { data } = await sb.from('college_subjects')
+                .select('id, subject_name, subject_code, icon')
+                .eq('college_id', selState.college.id)
+                .eq('branch_id', selState.branch.id)
+                .eq('semester', selState.semester);
+            if (Array.isArray(data) && data.length > 0) {
+                data.forEach(cs => {
+                    const exists = subjects.some(s =>
+                        s.id === cs.id ||
+                        (s.name && cs.subject_name && s.name.toLowerCase() === cs.subject_name.toLowerCase())
+                    );
+                    if (!exists) {
+                        subjects.push({
+                            id: cs.id,
+                            name: cs.subject_name,
+                            code: cs.subject_code || 'SUB',
+                            icon: cs.icon || '📘'
+                        });
+                    }
+                });
+            }
+        }
+    } catch (_) {}
 
     if (subjects.length === 0) {
         container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 4rem;">
@@ -575,7 +603,7 @@ window.renderSubjectStep = function () {
 
     container.innerHTML = subjects.map(s => `
         <div class="selection-card glass-card" onclick="selectSubject('${s.id}', '${s.name}')">
-            <div class="card-icon" style="font-size: 2.5rem;">${s.icon}</div>
+            <div class="card-icon" style="font-size: 2.5rem;">${s.icon || '📘'}</div>
             <h3 class="font-heading" style="margin-top: 1rem;">${s.name}</h3>
             <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.5rem; font-weight: 500;">${selState.college?.name || 'Academic'}</div>
         </div>

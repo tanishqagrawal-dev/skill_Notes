@@ -10,6 +10,17 @@ function getFirebase() {
     return window.firebaseServices || {};
 }
 
+async function getDbClient() {
+    if (window.supabase) return window.supabase;
+    if (window.skilDb) return window.skilDb;
+    try {
+        const mod = await import('./db-client.js?v=1.0');
+        return mod.dbClient || null;
+    } catch (_) {
+        return null;
+    }
+}
+
 // Global store for unsubscribers to prevent memory leaks
 window.noteUnsubscribers = window.noteUnsubscribers || {};
 
@@ -60,6 +71,34 @@ window.initInteractionsListeners = function () {
     }
 
     const userId = user.uid || user.id;
+
+    // 0. Instant hydrate from localStorage + Cloudflare D1 bookmarks/reports
+    try {
+        const localSaved = JSON.parse(localStorage.getItem(`saved_notes_${userId}`) || '[]');
+        if (Array.isArray(localSaved)) localSaved.forEach(id => window.savedNoteIds.add(id));
+        const localRep = JSON.parse(localStorage.getItem(`reported_notes_${userId}`) || '[]');
+        if (Array.isArray(localRep)) localRep.forEach(id => window.reportedNoteIds.add(id));
+        syncAllInteractionIcons();
+    } catch (_) {}
+
+    getDbClient().then(async (sb) => {
+        if (!sb) return;
+        try {
+            const [bmRes, repRes] = await Promise.all([
+                sb.from('bookmarks').select('note_id').eq('user_uid', userId),
+                sb.from('reports').select('note_id').eq('reported_by', userId)
+            ]);
+            if (Array.isArray(bmRes?.data)) {
+                bmRes.data.forEach(r => r?.note_id && window.savedNoteIds.add(r.note_id));
+                try { localStorage.setItem(`saved_notes_${userId}`, JSON.stringify(Array.from(window.savedNoteIds))); } catch (_) {}
+            }
+            if (Array.isArray(repRes?.data)) {
+                repRes.data.forEach(r => r?.note_id && window.reportedNoteIds.add(r.note_id));
+                try { localStorage.setItem(`reported_notes_${userId}`, JSON.stringify(Array.from(window.reportedNoteIds))); } catch (_) {}
+            }
+            syncAllInteractionIcons();
+        } catch (_) {}
+    }).catch(() => {});
 
     // 1. Listen to All Engagements (Saved, Likes, Dislikes) in Private Drive
     if (savedUnsubscribe) savedUnsubscribe();
@@ -256,13 +295,13 @@ window.incrementNoteView = async function (noteId) {
     // Session-based unique view check removed as requested
     // if (sessionStorage.getItem(sessionKey)) return;
 
-    // --- SYNCHRONIZE WITH SUPABASE POSTGRESQL ---
+    // --- SYNCHRONIZE WITH D1 WORKER ---
     try {
-        let sb = window.supabase;
+        const sb = await getDbClient();
         if (sb) {
-            sb.rpc('increment_note_view', { p_note_id: noteId }).catch(e => console.warn("Supabase view sync error:", e));
+            sb.rpc('increment_note_view', { p_note_id: noteId }).catch(e => console.warn("D1 view sync error:", e));
         }
-    } catch(e) { console.warn("Supabase view sync exception:", e); }
+    } catch(e) { console.warn("D1 view sync exception:", e); }
 
     try {
         const noteRef = doc(db, "notes", noteId);
@@ -379,9 +418,9 @@ window.likeNote = async function (noteId) {
         gtag('event', 'notes_like', { note_id: noteId, action: delta === 1 ? 'like' : 'unlike' });
     }
 
-    // --- SYNCHRONIZE WITH SUPABASE POSTGRESQL ---
+    // --- SYNCHRONIZE WITH D1 WORKER ---
     try {
-        let sb = window.supabase;
+        const sb = await getDbClient();
         if (sb) {
             let voteId = user?.uid || user?.id || localStorage.getItem('anon_vote_id') || 'anon_' + Math.random().toString(36).substr(2, 9);
             localStorage.setItem('anon_vote_id', voteId);
@@ -389,9 +428,9 @@ window.likeNote = async function (noteId) {
                 p_note_id: noteId, 
                 p_user_id: voteId, 
                 p_vote_type: isActive ? 1 : 0 
-            }).catch(e => console.warn("Supabase like sync error:", e));
+            }).catch(e => console.warn("D1 like sync error:", e));
         }
-    } catch(e) { console.warn("Supabase like sync exception:", e); }
+    } catch(e) { console.warn("D1 like sync exception:", e); }
 
     try {
         // Halt network transmission until Firebase Auth fully establishes a secure token payload
@@ -561,9 +600,9 @@ window.toggleNoteDislike = async function (noteId) {
         gtag('event', 'notes_dislike', { note_id: noteId, action: isActive ? 'dislike' : 'undislike' });
     }
 
-    // --- SYNCHRONIZE WITH SUPABASE POSTGRESQL ---
+    // --- SYNCHRONIZE WITH D1 WORKER ---
     try {
-        let sb = window.supabase;
+        const sb = await getDbClient();
         if (sb) {
             let voteId = user?.uid || user?.id || localStorage.getItem('anon_vote_id') || 'anon_' + Math.random().toString(36).substr(2, 9);
             localStorage.setItem('anon_vote_id', voteId);
@@ -571,9 +610,9 @@ window.toggleNoteDislike = async function (noteId) {
                 p_note_id: noteId, 
                 p_user_id: voteId, 
                 p_vote_type: isActive ? -1 : 0 
-            }).catch(e => console.warn("Supabase dislike sync error:", e));
+            }).catch(e => console.warn("D1 dislike sync error:", e));
         }
-    } catch(e) { console.warn("Supabase dislike sync exception:", e); }
+    } catch(e) { console.warn("D1 dislike sync exception:", e); }
 
     try {
         // Halt network transmission until Firebase Auth fully establishes a secure token payload
@@ -741,13 +780,26 @@ window.updateNoteStat = async function (noteId, type) {
                 return;
             }
 
+            const uid = user.uid || user.id;
             const fileId = "saved_" + noteId.replace(/[^a-zA-Z0-9]/g, '_');
-            const fileRef = doc(db, "privateDrive", user.id, "files", fileId);
+            const fileRef = doc(db, "privateDrive", uid, "files", fileId);
+            const sb = await getDbClient();
 
             // Check if already bookmarked to toggle
             if (window.savedNoteIds.has(noteId)) {
+                window.savedNoteIds.delete(noteId);
+                try {
+                    localStorage.setItem(`saved_notes_${uid}`, JSON.stringify(Array.from(window.savedNoteIds)));
+                    const metaList = JSON.parse(localStorage.getItem(`saved_notes_meta_${uid}`) || '[]');
+                    localStorage.setItem(`saved_notes_meta_${uid}`, JSON.stringify(metaList.filter(m => m && m.id !== noteId && m.noteId !== noteId)));
+                } catch (_) {}
+                syncAllInteractionIcons();
+                try { window.dispatchEvent(new CustomEvent('bookmarks-updated', { detail: { noteId, saved: false } })); } catch (_) {}
+                if (sb) {
+                    sb.from('bookmarks').delete().eq('user_uid', uid).eq('note_id', noteId).catch(() => {});
+                }
                 const { deleteDoc } = getFirebase();
-                await deleteDoc(fileRef);
+                if (deleteDoc) deleteDoc(fileRef).catch(() => {});
                 if (typeof showToast === 'function') showToast("Removed from Private Drive", "info");
                 return;
             }
@@ -782,7 +834,32 @@ window.updateNoteStat = async function (noteId, type) {
                     ? window.getViewerUrl(rawUrl, noteData.title || noteData.name, noteId)
                     : (`/pages/view?id=${encodeURIComponent(noteId)}`));
 
-            await setDoc(fileRef, {
+            window.savedNoteIds.add(noteId);
+            const bmTitle = noteData.title || noteData.name || noteId;
+            const bmSubject = noteData.subject || noteData.subjectName || "General";
+            const bmSemester = noteData.semester || "Unknown";
+            try {
+                localStorage.setItem(`saved_notes_${uid}`, JSON.stringify(Array.from(window.savedNoteIds)));
+                const metaList = JSON.parse(localStorage.getItem(`saved_notes_meta_${uid}`) || '[]').filter(m => m && m.id !== noteId && m.noteId !== noteId);
+                metaList.unshift({ id: noteId, noteId, title: bmTitle, url: viewerLink, subject: bmSubject, semester: bmSemester, updatedAt: Date.now() });
+                localStorage.setItem(`saved_notes_meta_${uid}`, JSON.stringify(metaList));
+            } catch (_) {}
+            syncAllInteractionIcons();
+            try { window.dispatchEvent(new CustomEvent('bookmarks-updated', { detail: { noteId, saved: true } })); } catch (_) {}
+
+            if (sb) {
+                sb.from('bookmarks').upsert({
+                    id: `${uid}_${noteId}`,
+                    user_uid: uid,
+                    note_id: noteId,
+                    title: noteData.title || noteData.name || noteId,
+                    url: viewerLink,
+                    subject: noteData.subject || noteData.subjectName || "General",
+                    semester: noteData.semester || "Unknown"
+                }, { onConflict: 'id' }).catch(() => {});
+            }
+
+            setDoc(fileRef, {
                 noteId: noteId,
                 name: noteData.title || noteData.name || noteId,
                 url: viewerLink,
@@ -792,11 +869,9 @@ window.updateNoteStat = async function (noteId, type) {
                 subject: noteData.subject || noteData.subjectName || "General",
                 semester: noteData.semester || "Unknown",
                 updatedAt: Date.now(),
-                uploaderUid: user.id
-            }, { merge: true });
+                uploaderUid: uid
+            }, { merge: true }).catch(() => {});
 
-            window.savedNoteIds.add(noteId);
-            syncAllInteractionIcons();
             if (typeof showToast === 'function') showToast("🔖 Saved to Private Drive!", "success");
         }
     } catch (e) {
@@ -816,19 +891,33 @@ window.toggleBookmark = async function (noteId) {
  */
 window.reportNote = async function (noteId) {
     const { db, doc, setDoc, serverTimestamp } = getFirebase();
-    if (!db) return;
+    const uid = window.currentUser?.uid || window.currentUser?.id || "anonymous";
 
     try {
-        const reportId = `report_${Date.now()}_${noteId}`;
-        await setDoc(doc(db, "reports", reportId), {
-            noteId,
-            reportedBy: window.currentUser?.id || "anonymous",
-            timestamp: serverTimestamp(),
-            status: "pending"
-        });
-
         window.reportedNoteIds.add(noteId);
+        try { localStorage.setItem(`reported_notes_${uid}`, JSON.stringify(Array.from(window.reportedNoteIds))); } catch (_) {}
         syncAllInteractionIcons();
+
+        const sb = await getDbClient();
+        if (sb) {
+            await sb.from('reports').insert([{
+                id: `report_${Date.now()}_${noteId}`,
+                note_id: noteId,
+                reported_by: uid,
+                status: 'pending'
+            }]).catch(() => {});
+        }
+
+        if (db && doc && setDoc) {
+            const reportId = `report_${Date.now()}_${noteId}`;
+            setDoc(doc(db, "reports", reportId), {
+                noteId,
+                reportedBy: uid,
+                timestamp: serverTimestamp(),
+                status: "pending"
+            }).catch(() => {});
+        }
+
         if (typeof showToast === 'function') showToast("Note reported to moderation 🚩", "warning");
     } catch (e) {
         console.error("Report fail:", e);

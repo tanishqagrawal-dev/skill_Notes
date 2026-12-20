@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxvnkdzz-4koa';
-import { RoutingSystem } from './routing.js?v=mxvnkdzz-4koa';
-import { initGlobalAnalytics } from './analytics.js?v=mxvnkdzz-4koa';
+import { globalNotes } from '../data/globalNotes.js?v=mxw950v8-7cn4';
+import { RoutingSystem } from './routing.js?v=mxw950v8-7cn4';
+import { initGlobalAnalytics } from './analytics.js?v=mxw950v8-7cn4';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1097,7 +1097,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxvnkdzz-4koa';
+import { supabase } from './supabase-config.js?v=mxw950v8-7cn4';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -2355,7 +2355,23 @@ function updateUserProfileUI() {
             avatar.innerText = ((currentUser.name && currentUser.name.charAt(0)) || 'U').toUpperCase();
         }
     }
-    if (name) name.innerText = currentUser.name || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Scholar');
+    const resolvedName = (currentUser.name && String(currentUser.name).trim().toLowerCase() !== 'scholar')
+        ? currentUser.name
+        : (currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Scholar'));
+    if (name) name.innerText = resolvedName;
+
+    const instantName = document.getElementById('instant-name');
+    if (instantName) instantName.innerText = resolvedName;
+    const instantAvatar = document.getElementById('instant-avatar');
+    if (instantAvatar) {
+        const avPhoto = [currentUser.photo, currentUser.avatar, currentUser.photoURL]
+            .find(v => typeof v === 'string' && v.trim() && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:')) || '';
+        if (avPhoto) {
+            instantAvatar.innerHTML = `<img src="${avPhoto}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${resolvedName.charAt(0).toUpperCase()}'">`;
+        } else {
+            instantAvatar.innerText = resolvedName.charAt(0).toUpperCase();
+        }
+    }
 
     // Update meta text with role
     if (meta) {
@@ -9483,8 +9499,12 @@ function renderOverview() {
         return renderDashboardSkeleton();
     }
 
-    const userName = (currentUser.name || "Scholar").split(' ')[0];
-    const collegeName = currentUser.college || currentUser.collegeName || 'SKiL MATRiX Scholar';
+    const rawUserName = (currentUser.name && String(currentUser.name).trim().toLowerCase() !== 'scholar')
+        ? currentUser.name
+        : (currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Scholar'));
+    const userName = rawUserName.split(' ')[0];
+    const rawCollege = currentUser.college || currentUser.collegeName || '';
+    const collegeName = (rawCollege && !['student', 'skil matrix scholar'].includes(rawCollege.trim().toLowerCase())) ? rawCollege.trim() : '';
 
     // 1. Resolve Dynamic Year
     let yLabel = "";
@@ -9503,7 +9523,7 @@ function renderOverview() {
 
     // 3. Construct Unified Subtitle
     let profileSummary = "";
-    if (currentUser.role !== 'user') {
+    if (currentUser.role && currentUser.role !== 'user' && currentUser.role !== 'student') {
         profileSummary = `🛡️ Verified ${currentUser.role.toUpperCase()}`;
     } else {
         const parts = [];
@@ -9512,9 +9532,9 @@ function renderOverview() {
         profileSummary = parts.length > 0 ? parts.join(' • ') : "Scholar";
     }
 
-    let greetingSubtitle = `${profileSummary} • ${collegeName}`;
-    // If guest OR new user who hasn't updated profile (branch and custom college missing)
-    const hasIncompleteProfile = !currentUser.branch && (!currentUser.college);
+    let greetingSubtitle = collegeName ? `${profileSummary} • ${collegeName}` : `${profileSummary} • SKiL MATRiX`;
+    // If guest OR new user who hasn't updated profile (branch, year, and college all missing)
+    const hasIncompleteProfile = !currentUser.branch && !collegeName && !yLabel;
     if (currentUser.isGuest || hasIncompleteProfile) {
         greetingSubtitle = "Scholar • Welcome to SKiL MATRiX";
     }
@@ -12764,45 +12784,60 @@ window.buildLbAvatarHtml = function(item, fallbackClass = '') {
 window.hydrateMissingLbAvatars = function() {
     const els = Array.from(document.querySelectorAll('img[data-lb-uid]'));
     if (!els.length) return;
-    const fs = window.firebaseServices;
-    if (!fs || !fs.db || !fs.doc || !fs.getDoc) return;
     window._lbPhotoCache = window._lbPhotoCache || {};
 
-    const uniqueUids = Array.from(new Set(els.map(el => el.getAttribute('data-lb-uid')).filter(Boolean))).slice(0, 30);
-    uniqueUids.forEach(async (uid) => {
+    const uniqueUids = Array.from(new Set(els.map(el => el.getAttribute('data-lb-uid')).filter(Boolean))).slice(0, 60);
+    const applyPhoto = (uid, url) => {
+        if (!url || url === 'none') return;
+        let finalPhoto = String(url).trim();
+        if (finalPhoto.startsWith('assets/')) finalPhoto = '../' + finalPhoto;
+        document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = finalPhoto; });
+    };
+
+    const missingUids = [];
+    uniqueUids.forEach((uid) => {
         if (window._lbPhotoCache[uid]) {
-            if (window._lbPhotoCache[uid] !== 'none') {
-                document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = window._lbPhotoCache[uid]; });
-            }
-            return;
+            applyPhoto(uid, window._lbPhotoCache[uid]);
+        } else {
+            missingUids.push(uid);
         }
-        try {
-            let snap = await fs.getDoc(fs.doc(fs.db, 'public_profiles', uid));
-            let d = snap && snap.exists() ? snap.data() : null;
-            let photo = d ? (d.photo || d.avatar || d.photoURL || '') : '';
-            if (!photo) {
-                const uSnap = await fs.getDoc(fs.doc(fs.db, 'users', uid)).catch(() => null);
-                const ud = uSnap && uSnap.exists() ? uSnap.data() : null;
-                photo = ud ? (ud.photo || ud.avatar || ud.photoURL || '') : '';
-            }
-            if (photo && typeof photo === 'string' && photo.trim()) {
-                let finalPhoto = photo.trim();
-                if (finalPhoto.startsWith('assets/')) finalPhoto = '../' + finalPhoto;
-                window._lbPhotoCache[uid] = finalPhoto;
-                document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = finalPhoto; });
-            } else if (fs.auth?.currentUser?.uid === uid) {
-                const googleAv = fs.auth.currentUser.photoURL || fs.auth.currentUser.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
-                if (googleAv) {
-                    window._lbPhotoCache[uid] = googleAv;
-                    document.querySelectorAll(`img[data-lb-uid="${uid}"]`).forEach(img => { img.src = googleAv; });
-                } else {
-                    window._lbPhotoCache[uid] = 'none';
-                }
-            } else {
-                window._lbPhotoCache[uid] = 'none';
-            }
-        } catch (_) {}
     });
+    if (!missingUids.length) return;
+
+    // Single batch query to Cloudflare D1 users table for all missing avatars
+    (async () => {
+        try {
+            const { dbClient } = await import('./db-client.js?v=1.0');
+            const { data } = await dbClient
+                .from('users')
+                .select('uid, avatar_url')
+                .in('uid', missingUids);
+            const found = new Set();
+            (Array.isArray(data) ? data : []).forEach((row) => {
+                const uid = row.uid || row.id;
+                const photo = (row.avatar_url || row.avatar || '').trim();
+                if (uid && photo) {
+                    window._lbPhotoCache[uid] = photo;
+                    applyPhoto(uid, photo);
+                    found.add(uid);
+                }
+            });
+            const fbUser = window.firebaseServices?.auth?.currentUser || window.auth?.currentUser;
+            const googleAv = fbUser?.photoURL || fbUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+            missingUids.forEach((uid) => {
+                if (!found.has(uid)) {
+                    if (fbUser?.uid === uid && googleAv) {
+                        window._lbPhotoCache[uid] = googleAv;
+                        applyPhoto(uid, googleAv);
+                    } else {
+                        window._lbPhotoCache[uid] = 'none';
+                    }
+                }
+            });
+        } catch (err) {
+            console.warn('[Leaderboard] D1 avatar hydration warning:', err?.message || err);
+        }
+    })();
 };
 
 function renderLeaderboard() {
@@ -13559,49 +13594,62 @@ window.renderBookmarks = function () {
     // Cleanup previous listener if any
     if (window.bookmarksUnsubscribe) window.bookmarksUnsubscribe();
 
-    window.bookmarksUnsubscribe = onSnapshot(qSaved, async (savedSnap) => {
-        const processSnap = (snap) => {
-            const notes = [];
-            snap.forEach(doc => {
-                const data = doc.data();
-                const noteId = data.noteId || doc.id.replace(/^saved_/, '');
-
-                // Try to find in global cache for stats
-                let cached = (window.NotesDB || []).find(n => n.id === noteId);
-                
-                // Fallback: Search in globalNotes (static notes)
-                if (!cached && window.globalNotes) {
-                    const gn = window.globalNotes;
-                    for (const col in gn) {
-                        for (const sub in gn[col]) {
-                            const found = gn[col][sub].find(n => n.id === noteId);
-                            if (found) {
-                                cached = found;
-                                break;
-                            }
-                        }
-                        if (cached) break;
-                    }
+    const buildNoteObj = (noteId, fallback = {}) => {
+        let cached = (window.NotesDB || []).find(n => n.id === noteId);
+        if (!cached && window.globalNotes) {
+            const gn = window.globalNotes;
+            for (const col in gn) {
+                for (const sub in gn[col]) {
+                    const found = gn[col][sub].find(n => n.id === noteId);
+                    if (found) { cached = found; break; }
                 }
-
-                const rawSavedUrl = data.url || data.fileUrl || data.driveLink || "#";
-                const isDriveSaved = /drive\.google\.com|docs\.google\.com/i.test(rawSavedUrl);
-                const safeViewerUrl = isDriveSaved ? rawSavedUrl : window.getViewerUrl(null, data.name || data.title, noteId);
-
-                notes.push(cached || {
-                    id: noteId,
-                    title: data.name || data.title || "Untitled Note",
-                    url: safeViewerUrl,
-                    driveLink: isDriveSaved ? rawSavedUrl : undefined,
-                    subject: data.subject || "General Resources",
-                    status: 'approved',
-                    isInstant: true // Flag to indicate partial data
-                });
-            });
-            return notes;
+                if (cached) break;
+            }
+        }
+        if (cached) return cached;
+        const rawSavedUrl = fallback.url || fallback.fileUrl || fallback.driveLink || "#";
+        const isDriveSaved = /drive\.google\.com|docs\.google\.com/i.test(rawSavedUrl);
+        const safeViewerUrl = isDriveSaved ? rawSavedUrl : window.getViewerUrl(null, fallback.title || fallback.name, noteId);
+        return {
+            id: noteId,
+            title: fallback.title || fallback.name || "Untitled Note",
+            url: safeViewerUrl,
+            driveLink: isDriveSaved ? rawSavedUrl : undefined,
+            subject: fallback.subject || "General Resources",
+            status: 'approved',
+            isInstant: true
         };
+    };
 
-        let currentNotes = processSnap(savedSnap);
+    const fsMap = new Map();
+    const d1Map = new Map();
+    const localMap = new Map();
+
+    const loadLocalBookmarks = () => {
+        localMap.clear();
+        try {
+            const metaList = JSON.parse(localStorage.getItem(`saved_notes_meta_${userId}`) || '[]');
+            if (Array.isArray(metaList)) {
+                metaList.forEach(m => {
+                    const nid = m?.noteId || m?.id;
+                    if (nid) localMap.set(nid, buildNoteObj(nid, m));
+                });
+            }
+            const idList = JSON.parse(localStorage.getItem(`saved_notes_${userId}`) || '[]');
+            if (Array.isArray(idList)) {
+                idList.forEach(nid => {
+                    if (nid && !localMap.has(nid)) localMap.set(nid, buildNoteObj(nid));
+                });
+            }
+        } catch (_) {}
+    };
+
+    const renderMergedBookmarks = () => {
+        const merged = new Map();
+        localMap.forEach((v, k) => merged.set(k, v));
+        fsMap.forEach((v, k) => merged.set(k, v));
+        d1Map.forEach((v, k) => merged.set(k, v));
+        const currentNotes = Array.from(merged.values());
 
         if (currentNotes.length === 0) {
             grid.innerHTML = `
@@ -13615,121 +13663,124 @@ window.renderBookmarks = function () {
             return;
         }
 
-        // --- INSTANT RENDER ---
-        const renderUI = (notesToRender) => {
-            const grouped = {};
-            notesToRender.forEach(n => {
-                const sub = n.subject || n.subjectName || 'General Resources';
-                if (!grouped[sub]) grouped[sub] = [];
-                grouped[sub].push(n);
-            });
+        const grouped = {};
+        currentNotes.forEach(n => {
+            const sub = n.subject || n.subjectName || 'General Resources';
+            if (!grouped[sub]) grouped[sub] = [];
+            grouped[sub].push(n);
+        });
 
-            const sortedSubjects = Object.keys(grouped).sort();
-            let fullHTML = '';
+        const sortedSubjects = Object.keys(grouped).sort();
+        let fullHTML = '';
 
-            sortedSubjects.forEach(subName => {
-                const notes = grouped[subName];
-                const cardsHTML = notes.map((n, index) => {
-                    const displayViews = n.views || 0;
-                    const displayLikes = n.upvotes || 0;
-                    const isLiked = window.likedNoteIds?.has(n.id);
-
-                    // Improved Unit Tag Extraction
-                    const rawUnit7 = n.unit || n.unit_number || n.unitTag;
-                    const rawUnit7Str = rawUnit7 ? String(rawUnit7).trim().toLowerCase() : '';
-                    let unitTag;
-                    if (rawUnit7Str && rawUnit7Str !== 'undefined' && rawUnit7Str !== 'null') {
-                        unitTag = String(rawUnit7).trim().toUpperCase();
-                    } else {
-                        const unitMatch = n.title?.match(/unit\s*[-–_]?\s*\d+/i);
-                        unitTag = unitMatch ? unitMatch[0].toUpperCase() : `UNIT ${index + 1}`;
-                    }
-
-                    return `
-                        <div class="detailed-item glass-card card-reveal" data-note-id="${n.id}" style="animation-delay: ${index * 0.05}s; margin-bottom: 1rem; padding: 1.2rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
-                            <div class="item-left" style="display: flex; gap: 1.25rem; align-items: flex-start; flex: 1;">
-                                <div class="file-type-icon" style="width: 45px; height: 45px; background: rgba(0, 242, 255, 0.1); color: var(--secondary); display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 1.2rem; flex-shrink: 0;">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-                                </div>
-                                <div class="item-info">
-                                    <div class="unit-tag" style="font-size: 0.75rem; color: var(--secondary); font-weight: 800; letter-spacing: 1px; margin-bottom: 0.3rem; text-transform: uppercase;">${unitTag}</div>
-                                    <h3 class="item-title" style="font-size: 1.15rem; font-weight: 700; color: white; margin: 0 0 0.4rem 0;">${n.title}</h3>
-                                    <div class="item-meta-row" style="display: flex; align-items: center; gap: 1.2rem; font-size: 0.8rem; color: var(--text-dim);">
-                                        <div class="uploader-mini" style="display: flex; align-items: center; gap: 0.5rem; white-space: nowrap;">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                            <span>${n.uploaderName || n.uploader || 'Verified'}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="item-right" style="display: flex; align-items: center; gap: 1.25rem;">
-                                <div class="item-actions-inline" style="display: flex; align-items: center; gap: 0.8rem;">
-                                    <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700; cursor: default;">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                        <span>${displayViews} Views</span>
-                                    </div>
-                                    <button class="tool-icon-pro bookmark-btn active" onclick="toggleBookmark('${n.id}')" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem; border-radius: 8px; color: var(--text-dim); transition: 0.3s; cursor: pointer;">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-                                    </button>
-                                </div>
-                                <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="viewNote('${n.id}')" style="background: white; color: black; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                    View
-                                </a>
-                            </div>
-                        </div>`;
-                }).join('');
-
-                fullHTML += `
-                    <div class="subject-bookmarks-section" style="margin-bottom: 3rem;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
-                            <h2 class="font-heading" style="font-size: 1.35rem; display: flex; align-items: center; gap: 10px; margin: 0;">
-                                <span style="color: var(--secondary); font-size: 1.1rem;">📚</span> ${subName}
-                            </h2>
-                            <span style="font-size: 0.75rem; background: rgba(123, 97, 255, 0.1); color: var(--secondary); padding: 3px 10px; border-radius: 20px; font-weight: 700; border: 1px solid rgba(123, 97, 255, 0.2);">
-                                ${notes.length} ${notes.length === 1 ? 'Note' : 'Notes'}
-                            </span>
-                        </div>
-                        <div class="notes-list-container-pro" style="display: flex; flex-direction: column; gap: 1rem;">
-                            ${cardsHTML}
-                        </div>
-                    </div>
-                `;
-            });
-
-            grid.innerHTML = fullHTML;
-            if (window.attachNoteRealtimeListeners) window.attachNoteRealtimeListeners('bookmarks-grid');
-        };
-
-        renderUI(currentNotes);
-
-        // --- BACKGROUND FETCH MISSING DATA ---
-        const missingIds = currentNotes.filter(n => n.isInstant).map(n => n.id);
-        if (missingIds.length > 0) {
-            try {
-                const fetchNotesByIds = async (ids) => {
-                    const results = [];
-                    for (let i = 0; i < ids.length; i += 30) {
-                        const chunk = ids.slice(i, i + 30);
-                        const q = query(collection(db, "notes"), where("__name__", "in", chunk));
-                        const snap = await getDocs(q);
-                        snap.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
-                    }
-                    return results;
-                };
-
-                const fetched = await fetchNotesByIds(missingIds);
-                if (fetched.length > 0) {
-                    window.NotesDB = [...(window.NotesDB || []), ...fetched];
-                    // Final UI Refresh with full stats
-                    const finalNotes = processSnap(savedSnap);
-                    renderUI(finalNotes);
+        sortedSubjects.forEach(subName => {
+            const notes = grouped[subName];
+            const cardsHTML = notes.map((n, index) => {
+                const displayViews = n.views || 0;
+                const rawUnit7 = n.unit || n.unit_number || n.unitTag;
+                const rawUnit7Str = rawUnit7 ? String(rawUnit7).trim().toLowerCase() : '';
+                let unitTag;
+                if (rawUnit7Str && rawUnit7Str !== 'undefined' && rawUnit7Str !== 'null') {
+                    unitTag = String(rawUnit7).trim().toUpperCase();
+                } else {
+                    const unitMatch = n.title?.match(/unit\s*[-–_]?\s*\d+/i);
+                    unitTag = unitMatch ? unitMatch[0].toUpperCase() : `UNIT ${index + 1}`;
                 }
-            } catch (e) {
-                console.warn("Background bookmark fetch failed:", e);
+
+                return `
+                    <div class="detailed-item glass-card card-reveal" data-note-id="${n.id}" style="animation-delay: ${index * 0.05}s; margin-bottom: 1rem; padding: 1.2rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div class="item-left" style="display: flex; gap: 1.25rem; align-items: flex-start; flex: 1;">
+                            <div class="file-type-icon" style="width: 45px; height: 45px; background: rgba(0, 242, 255, 0.1); color: var(--secondary); display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 1.2rem; flex-shrink: 0;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                            </div>
+                            <div class="item-info">
+                                <div class="unit-tag" style="font-size: 0.75rem; color: var(--secondary); font-weight: 800; letter-spacing: 1px; margin-bottom: 0.3rem; text-transform: uppercase;">${unitTag}</div>
+                                <h3 class="item-title" style="font-size: 1.15rem; font-weight: 700; color: white; margin: 0 0 0.4rem 0;">${n.title}</h3>
+                                <div class="item-meta-row" style="display: flex; align-items: center; gap: 1.2rem; font-size: 0.8rem; color: var(--text-dim);">
+                                    <div class="uploader-mini" style="display: flex; align-items: center; gap: 0.5rem; white-space: nowrap;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                        <span>${n.uploaderName || n.uploader || 'Verified'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-right" style="display: flex; align-items: center; gap: 1.25rem;">
+                            <div class="item-actions-inline" style="display: flex; align-items: center; gap: 0.8rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700; cursor: default;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <span>${displayViews} Views</span>
+                                </div>
+                                <button class="tool-icon-pro bookmark-btn active" onclick="toggleBookmark('${n.id}')" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem; border-radius: 8px; color: var(--text-dim); transition: 0.3s; cursor: pointer;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                                </button>
+                            </div>
+                            <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="viewNote('${n.id}')" style="background: white; color: black; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                View
+                            </a>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            fullHTML += `
+                <div class="subject-bookmarks-section" style="margin-bottom: 3rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
+                        <h2 class="font-heading" style="font-size: 1.35rem; display: flex; align-items: center; gap: 10px; margin: 0;">
+                            <span style="color: var(--secondary); font-size: 1.1rem;">📚</span> ${subName}
+                        </h2>
+                        <span style="font-size: 0.75rem; background: rgba(123, 97, 255, 0.1); color: var(--secondary); padding: 3px 10px; border-radius: 20px; font-weight: 700; border: 1px solid rgba(123, 97, 255, 0.2);">
+                            ${notes.length} ${notes.length === 1 ? 'Note' : 'Notes'}
+                        </span>
+                    </div>
+                    <div class="notes-list-container-pro" style="display: flex; flex-direction: column; gap: 1rem;">
+                        ${cardsHTML}
+                    </div>
+                </div>
+            `;
+        });
+
+        grid.innerHTML = fullHTML;
+        if (window.attachNoteRealtimeListeners) window.attachNoteRealtimeListeners('bookmarks-grid');
+    };
+
+    // 1. Instant localStorage render
+    loadLocalBookmarks();
+    renderMergedBookmarks();
+
+    // 2. Fetch D1 bookmarks
+    import('./db-client.js?v=1.0').then(async ({ dbClient }) => {
+        try {
+            const { data } = await dbClient.from('bookmarks').select('*').eq('user_uid', userId);
+            if (Array.isArray(data)) {
+                d1Map.clear();
+                data.forEach(row => {
+                    if (row?.note_id) d1Map.set(row.note_id, buildNoteObj(row.note_id, row));
+                });
+                renderMergedBookmarks();
             }
-        }
-    });
+        } catch (_) {}
+    }).catch(() => {});
+
+    // 3. Listen to Firestore privateDrive (non-fatal if permission denied for non-admins)
+    const fsUnsub = onSnapshot(qSaved, (savedSnap) => {
+        fsMap.clear();
+        savedSnap.forEach(d => {
+            const data = d.data();
+            const noteId = data.noteId || d.id.replace(/^saved_/, '');
+            fsMap.set(noteId, buildNoteObj(noteId, data));
+        });
+        renderMergedBookmarks();
+    }, () => {});
+
+    const onBmUpdated = () => {
+        loadLocalBookmarks();
+        renderMergedBookmarks();
+    };
+    window.addEventListener('bookmarks-updated', onBmUpdated);
+    window.bookmarksUnsubscribe = () => {
+        try { fsUnsub(); } catch (_) {}
+        window.removeEventListener('bookmarks-updated', onBmUpdated);
+    };
 
     if (window.registerTabListener) {
         window.registerTabListener(() => {
