@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxvkdakv-itkv';
-import { RoutingSystem } from './routing.js?v=mxvkdakv-itkv';
-import { initGlobalAnalytics } from './analytics.js?v=mxvkdakv-itkv';
+import { globalNotes } from '../data/globalNotes.js?v=mxvln5yy-vykc';
+import { RoutingSystem } from './routing.js?v=mxvln5yy-vykc';
+import { initGlobalAnalytics } from './analytics.js?v=mxvln5yy-vykc';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1097,7 +1097,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxvkdakv-itkv';
+import { supabase } from './supabase-config.js?v=mxvln5yy-vykc';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -14552,11 +14552,17 @@ window.handleAIGeneration = async function (subject) {
         statusMsg.innerText = "Processing High-Quality Model Paper...";
         statusMsg.style.color = "var(--secondary)";
 
-        // Fetch syllabus context
-        let syllabusText = "";
-        if (window._currentSyllabusContext) {
-            syllabusText = window.AIGenerator.filterSyllabus(window._currentSyllabusContext, window.selectedExamType);
+        // Fetch syllabus context (live D1 college_subjects first, fallback to cached/static syllabus)
+        let rawSyllabus = "";
+        if (typeof window.fetchSubjectSyllabusText === 'function') {
+            rawSyllabus = await window.fetchSubjectSyllabusText(subject);
         }
+        if (!rawSyllabus && window._currentSyllabusContext) {
+            rawSyllabus = window._currentSyllabusContext;
+        }
+        const syllabusText = rawSyllabus
+            ? window.AIGenerator.filterSyllabus(rawSyllabus, window.selectedExamType)
+            : "";
 
         const paperData = await window.AIGenerator.getPaper(subject, subject, window.selectedExamType, syllabusText);
         const paperHTML = window.AIGenerator.renderPaperHTML(paperData);
@@ -14682,40 +14688,66 @@ window.fetchSubjectSyllabusText = async function(subjectName) {
             sb = module.supabase;
             window.supabase = sb;
         }
-        if (!sb) throw new Error("Supabase client not initialized.");
+        if (!sb) throw new Error("DB client not initialized.");
 
         const colId = selState?.college?.id;
         const branchId = selState?.branch?.id;
         const semName = selState?.semester;
-        
-        let { data, error } = await sb.from('college_subjects')
-            .select('syllabus, description')
-            .eq('college_id', colId)
-            .eq('branch_id', branchId)
-            .eq('semester', semName)
-            .eq('subject_name', subjectName)
-            .single();
-
         let syllabusText = null;
-        if (data && (data.syllabus || data.description)) {
-            syllabusText = data.syllabus || data.description;
+
+        // 1. Exact college + branch + semester + subject match (safe limit 1 instead of .single())
+        if (colId && branchId && semName) {
+            const { data } = await sb.from('college_subjects')
+                .select('syllabus, description')
+                .eq('college_id', colId)
+                .eq('branch_id', branchId)
+                .eq('semester', semName)
+                .ilike('subject_name', subjectName)
+                .limit(1);
+            if (Array.isArray(data) && data[0] && (data[0].syllabus || data[0].description)) {
+                syllabusText = data[0].syllabus || data[0].description;
+            }
         }
-        
+
+        // 2. College + subject match (in case branch_id/semester formatting differs)
+        if (!syllabusText && colId) {
+            const { data } = await sb.from('college_subjects')
+                .select('syllabus, description')
+                .eq('college_id', colId)
+                .ilike('subject_name', subjectName)
+                .limit(1);
+            if (Array.isArray(data) && data[0] && (data[0].syllabus || data[0].description)) {
+                syllabusText = data[0].syllabus || data[0].description;
+            }
+        }
+
+        // 3. Global or any matching subject in college_subjects
         if (!syllabusText) {
             const { data: globalData } = await sb.from('college_subjects')
                 .select('syllabus, description')
-                .eq('college_id', 'global')
-                .eq('subject_name', subjectName)
-                .single();
-                
-            if (globalData && (globalData.syllabus || globalData.description)) {
-                syllabusText = globalData.syllabus || globalData.description;
+                .ilike('subject_name', subjectName)
+                .limit(3);
+            if (Array.isArray(globalData)) {
+                const hit = globalData.find(r => r && (r.syllabus || r.description));
+                if (hit) syllabusText = hit.syllabus || hit.description;
             }
         }
-        
+
+        // 4. Static/local syllabus fallback
+        if (!syllabusText && typeof window.getSubjectSyllabusHTML === 'function') {
+            const fallbackHtml = window.getSubjectSyllabusHTML(subjectName);
+            if (fallbackHtml && !/not available|coming soon/i.test(fallbackHtml)) {
+                syllabusText = fallbackHtml;
+            }
+        }
+
         return syllabusText || "";
     } catch (err) {
         console.error('[Dashboard] Error fetching syllabus text:', err);
+        if (typeof window.getSubjectSyllabusHTML === 'function') {
+            const fallbackHtml = window.getSubjectSyllabusHTML(subjectName);
+            if (fallbackHtml && !/not available|coming soon/i.test(fallbackHtml)) return fallbackHtml;
+        }
         return "";
     }
 };
@@ -14737,27 +14769,36 @@ window.handleAISummaryGeneration = async function (subject) {
         statusMsg.innerText = "Checking usage limits...";
         statusMsg.style.color = "var(--secondary)";
 
-        // 0. Server-side usage gate
+        // 0. Server-side usage gate (gracefully fallback to Render backend if local static server lacks /api/use-feature)
         const currentUser = window.currentUser;
         const uid = currentUser?.uid || currentUser?.id;
         if (uid) {
-            const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3000' : window.location.origin) : 'https://skil-matrix-server.onrender.com';
-            const usageRes = await fetch(`${apiUrl}/api/use-feature`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ uid, feature: 'aiSummary' })
-            });
-            if (!usageRes.ok) {
-                const usageData = await usageRes.json();
-                statusMsg.style.color = "#f87171";
-                statusMsg.innerText = usageData.error || "Usage limit reached.";
-                btn.disabled = false;
-                btn.style.removeProperty('background');
-                btn.style.removeProperty('color');
-                btn.style.removeProperty('border-color');
-                btn.style.removeProperty('cursor');
-                btn.innerHTML = `Generate AI Summary`;
-                return;
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            const apiUrls = isLocal
+                ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+                : ['https://skil-matrix-server.onrender.com'];
+            for (const apiUrl of apiUrls) {
+                try {
+                    const usageRes = await fetch(`${apiUrl}/api/use-feature`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ uid, feature: 'aiSummary' })
+                    });
+                    if (usageRes.status === 404 || usageRes.status === 405) continue;
+                    const usageData = await usageRes.json().catch(() => null);
+                    if (!usageRes.ok && usageData && usageData.error) {
+                        statusMsg.style.color = "#f87171";
+                        statusMsg.innerText = usageData.error || "Usage limit reached.";
+                        btn.disabled = false;
+                        btn.style.removeProperty('background');
+                        btn.style.removeProperty('color');
+                        btn.style.removeProperty('border-color');
+                        btn.style.removeProperty('cursor');
+                        btn.innerHTML = `Generate AI Summary`;
+                        return;
+                    }
+                    break;
+                } catch (_) {}
             }
         }
 

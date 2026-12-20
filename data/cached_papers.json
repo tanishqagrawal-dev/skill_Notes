@@ -8780,5 +8780,676 @@
       ]
     },
     "createdAt": "2026-11-30T04:00:41.696Z"
+  },
+  {
+    "id": 1797754682576,
+    "subjectId": "Python Essential",
+    "subjectName": "Python Essential",
+    "examType": "End Sem",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "End Sem 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Python Essential",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "1_or",
+                "text": "What is Python and mention any four key features of Python programming language?",
+                "marks": "2",
+                "bl": "01",
+                "co": "01",
+                "po": "1",
+                "pso": "1"
+              }
+            },
+            {
+              "id": "2",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "2_or",
+                "text": "Differentiate between Python 2 and Python 3 with respect to print statement, division operator, and string handling.",
+                "marks": "4",
+                "bl": "02",
+                "co": "01",
+                "po": "2",
+                "pso": "1"
+              }
+            },
+            {
+              "id": "3",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the basic program structure of Python including the significance of indentation and quotation marks. Provide a suitable code example.",
+                  "marks": "6",
+                  "bl": "02",
+                  "co": "01",
+                  "po": "2",
+                  "pso": "1"
+                },
+                {
+                  "id": "b",
+                  "text": "Discuss the different types of operators available in Python (Arithmetic, Relational, Logical, Bitwise, and Assignment) with appropriate examples for each.",
+                  "marks": "6",
+                  "bl": "02",
+                  "co": "01",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "4",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "4_or",
+                "text": "Define a Lambda function in Python. Give a simple example.",
+                "marks": "2",
+                "bl": "01",
+                "co": "02",
+                "po": "1",
+                "pso": "1"
+              }
+            },
+            {
+              "id": "5",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "5_or",
+                "text": "Explain scope resolution in Python using the LEGB rule. Give an example demonstrating global and local variables.",
+                "marks": "4",
+                "bl": "03",
+                "co": "02",
+                "po": "2",
+                "pso": "1"
+              }
+            },
+            {
+              "id": "6",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Write a recursive function in Python to calculate the factorial of a given number. Also, explain how argument passing mechanisms work in Python functions.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "02",
+                  "po": "3",
+                  "pso": "2"
+                },
+                {
+                  "id": "b",
+                  "text": "Describe five built-in functions in Python from the following list: str(), globals(), locals(), eval(), and repr(), providing use cases and examples for each.",
+                  "marks": "6",
+                  "bl": "02",
+                  "co": "02",
+                  "po": "2",
+                  "pso": "1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Section C",
+          "questions": [
+            {
+              "id": "7",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "7_or",
+                "text": "What is the primary difference between read() and readline() file operations?",
+                "marks": "2",
+                "bl": "01",
+                "co": "03",
+                "po": "1",
+                "pso": "1"
+              }
+            },
+            {
+              "id": "8",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "8_or",
+                "text": "Explain the purpose of the seek() and tell() methods in file handling with a short code snippet.",
+                "marks": "4",
+                "bl": "03",
+                "co": "03",
+                "po": "2",
+                "pso": "2"
+              }
+            },
+            {
+              "id": "9",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Write a Python script to read a configuration file (like a .ini or key-value text file) and parse its contents into a dictionary. Also demonstrate how to write log messages into a log file.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "03",
+                  "po": "3",
+                  "pso": "2"
+                },
+                {
+                  "id": "b",
+                  "text": "Explain the different write modes in Python files ('w', 'a', 'r+'). Write a program that reads a source file line by line using readlines() and writes specific filtered lines into a destination file using writelines().",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "03",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Section D",
+          "questions": [
+            {
+              "id": "10",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "10_or",
+                "text": "What are constructors and destructors in Python classes? Name their respective special methods.",
+                "marks": "2",
+                "bl": "01",
+                "co": "04",
+                "po": "1",
+                "pso": "1"
+              }
+            },
+            {
+              "id": "11",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "11_or",
+                "text": "Explain the concept of operator overloading in Python. Give an example of overloading the '+' operator using special methods.",
+                "marks": "4",
+                "bl": "03",
+                "co": "04",
+                "po": "2",
+                "pso": "2"
+              }
+            },
+            {
+              "id": "12",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Define multiple inheritance. Write a Python program demonstrating multiple inheritance and explain how Method Resolution Order (MRO) resolves method calls.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "04",
+                  "po": "3",
+                  "pso": "2"
+                },
+                {
+                  "id": "b",
+                  "text": "Discuss the core Object-Oriented principles of Encapsulation and Polymorphism. Provide a Python class implementation demonstrating both concepts.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "04",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Section E",
+          "questions": [
+            {
+              "id": "13",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "13_or",
+                "text": "Differentiate between mutability and immutability using Python Sets and Dictionaries as examples.",
+                "marks": "2",
+                "bl": "02",
+                "co": "05",
+                "po": "1",
+                "pso": "1"
+              }
+            },
+            {
+              "id": "14",
+              "subQuestions": [],
+              "orQuestion": {
+                "id": "14_or",
+                "text": "Explain exception handling in Python using try, except, else, and finally blocks with a suitable example.",
+                "marks": "4",
+                "bl": "03",
+                "co": "05",
+                "po": "2",
+                "pso": "2"
+              }
+            },
+            {
+              "id": "15",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain List Comprehensions and Dictionary Comprehensions with clear examples. Write a Python program using list comprehension to filter out even numbers from a given list.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "05",
+                  "po": "3",
+                  "pso": "2"
+                },
+                {
+                  "id": "b",
+                  "text": "Discuss how standard modules and packages are used in Python. Write a program utilizing functions from both the 'math' and 'random' modules to simulate rolling two dice 1000 times and plotting the frequency of sums.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "05",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-12-20T08:18:02.576Z"
+  },
+  {
+    "id": 1797754863337,
+    "subjectId": "Python Essential",
+    "subjectName": "Python Essential",
+    "examType": "End Sem",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "End Sem 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Python Essential",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "text": "State two key differences between Python 2 and Python 3 regarding the print statement and string handling.",
+              "marks": "2",
+              "bl": "01",
+              "co": "01",
+              "po": "1",
+              "pso": "1"
+            },
+            {
+              "id": "2",
+              "text": "Explain the significance of indentation in Python with a suitable code snippet. Why does Python enforce indentation instead of braces?",
+              "marks": "4",
+              "bl": "02",
+              "co": "01",
+              "po": "2",
+              "pso": "1"
+            },
+            {
+              "id": "3",
+              "text": "",
+              "marks": "6",
+              "bl": "03",
+              "co": "01",
+              "po": "3",
+              "pso": "1",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Classify Python operators into arithmetic, relational, logical, and bitwise operators. Write a Python program demonstrating the precedence and associativity of operators.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "01",
+                  "po": "3",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Describe the features of Python IDLE and the Python command interpreter. Explain how in-built objects and basic data types are managed in memory during execution.",
+                "marks": "6",
+                "bl": "02",
+                "co": "01",
+                "po": "2",
+                "pso": "1"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "4",
+              "text": "Define a Lambda function in Python. Give a brief example of using a lambda function with the filter() built-in function.",
+              "marks": "2",
+              "bl": "01",
+              "co": "02",
+              "po": "1",
+              "pso": "1"
+            },
+            {
+              "id": "5",
+              "text": "Explain the purpose and usage of the built-in functions eval() and exec() in Python with appropriate security considerations.",
+              "marks": "4",
+              "bl": "02",
+              "co": "02",
+              "po": "2",
+              "pso": "1"
+            },
+            {
+              "id": "6",
+              "text": "",
+              "marks": "6",
+              "bl": "03",
+              "co": "02",
+              "po": "3",
+              "pso": "1",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Write a recursive function to compute the nth Fibonacci number. Explain how scope rules (LEGB rule) and local/global variables affect variable resolution in functions.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "02",
+                  "po": "3",
+                  "pso": "1"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Discuss sequence types in Python (Strings and Tuples). Illustrate any five string formatting methods and string manipulation operations with examples.",
+                "marks": "6",
+                "bl": "02",
+                "co": "02",
+                "po": "2",
+                "pso": "1"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section C",
+          "questions": [
+            {
+              "id": "7",
+              "text": "Name the three read functions associated with file handling in Python and state their basic return types.",
+              "marks": "2",
+              "bl": "01",
+              "co": "03",
+              "po": "1",
+              "pso": "2"
+            },
+            {
+              "id": "8",
+              "text": "Explain how the file pointer can be manipulated using the seek() method. Write a small snippet to read a specific byte offset from a file.",
+              "marks": "4",
+              "bl": "02",
+              "co": "03",
+              "po": "2",
+              "pso": "2"
+            },
+            {
+              "id": "9",
+              "text": "",
+              "marks": "6",
+              "bl": "03",
+              "co": "03",
+              "po": "3",
+              "pso": "2",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Write a Python script that reads a configuration file (key-value format) line by line, parses the entries, and writes structured log messages with timestamps into a designated log file using write() and writelines().",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "03",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Compare and contrast the behavior of read(), readline(), and readlines() methods when handling large text files. Write a program to count lines, words, and characters in a given file.",
+                "marks": "6",
+                "bl": "03",
+                "co": "03",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section D",
+          "questions": [
+            {
+              "id": "10",
+              "text": "What is method overriding in Python polymorphism? Give a short example.",
+              "marks": "2",
+              "bl": "01",
+              "co": "04",
+              "po": "1",
+              "pso": "2"
+            },
+            {
+              "id": "11",
+              "text": "Explain the role of constructors (__init__) and destructors (__del__) in Python classes. How does garbage collection interact with __del__?",
+              "marks": "4",
+              "bl": "02",
+              "co": "04",
+              "po": "2",
+              "pso": "2"
+            },
+            {
+              "id": "12",
+              "text": "",
+              "marks": "6",
+              "bl": "03",
+              "co": "04",
+              "po": "3",
+              "pso": "2",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Demonstrate multiple inheritance in Python using a class hierarchy. Explain Method Resolution Order (MRO) and the use of the super() function in resolving ambiguities.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "04",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Explain operator overloading in Python. Write a complete class representing a 2D Vector and overload the addition (+) and equality (==) operators using special methods.",
+                "marks": "6",
+                "bl": "03",
+                "co": "04",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section E",
+          "questions": [
+            {
+              "id": "13",
+              "text": "Distinguish between mutable and immutable data types in Python with examples from sets and dictionaries.",
+              "marks": "2",
+              "bl": "01",
+              "co": "05",
+              "po": "1",
+              "pso": "3"
+            },
+            {
+              "id": "14",
+              "text": "Write a Python program that uses list comprehension to extract all prime numbers from a given list of integers, implementing proper exception handling for invalid inputs.",
+              "marks": "4",
+              "bl": "03",
+              "co": "05",
+              "po": "2",
+              "pso": "3"
+            },
+            {
+              "id": "15",
+              "text": "",
+              "marks": "6",
+              "bl": "03",
+              "co": "05",
+              "po": "3",
+              "pso": "3",
+              "subQuestions": [
+                {
+                  "id": "a",
+                  "text": "Explain the concept of custom exception handling in Python. Write a script that uses try, except, else, and finally blocks, and define a custom user-defined exception class for negative balance verification in a bank account.",
+                  "marks": "6",
+                  "bl": "03",
+                  "co": "05",
+                  "po": "3",
+                  "pso": "3"
+                }
+              ],
+              "orQuestion": {
+                "id": "b",
+                "text": "Discuss standard modules in Python with a focus on the 'math' and 'random' packages. Write a program using these modules to simulate a dice-rolling game and calculate statistical values like factorial and square root.",
+                "marks": "6",
+                "bl": "03",
+                "co": "05",
+                "po": "3",
+                "pso": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-12-20T08:21:03.337Z"
+  },
+  {
+    "id": 1797755973634,
+    "subjectId": "Python Essential",
+    "subjectName": "Python Essential",
+    "examType": "MST 2",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "MST 2 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Python Essential",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "text": "Answer the following questions:",
+              "marks": "10",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Differentiate between read() and readline() methods when dealing with text files in Python.",
+                  "marks": "2",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "1",
+                  "pso": "1"
+                },
+                {
+                  "id": "ii",
+                  "text": "Explain the purpose of the seek() function and the role of its 'whence' parameter with suitable values.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "03",
+                  "po": "2",
+                  "pso": "1"
+                },
+                {
+                  "id": "iii",
+                  "text": "Write a Python program that reads a configuration file using a standard format (or parses key-value pairs line by line) and logs informational and error messages into a dedicated log file using Python's logging module.",
+                  "marks": "5",
+                  "bl": "03",
+                  "co": "03",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iv",
+                "text": "Discuss the significance of write() and writelines() functions in file handling. Provide a clear code snippet demonstrating how to write a list of strings into a file using writelines() without appending extra newline characters automatically.",
+                "marks": "5",
+                "bl": "03",
+                "co": "03",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "2",
+              "text": "Answer the following questions:",
+              "marks": "10",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Define constructors and destructors in Python classes. Mention the special method names used for them.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "04",
+                  "po": "1",
+                  "pso": "1"
+                },
+                {
+                  "id": "ii",
+                  "text": "Explain the concept of operator overloading in Python. Give an example of overloading the '+' operator using special methods.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "04",
+                  "po": "2",
+                  "pso": "1"
+                },
+                {
+                  "id": "iii",
+                  "text": "Demonstrate multiple inheritance in Python with a complete code example. Explain how Method Resolution Order (MRO) resolves potential ambiguity during method calls.",
+                  "marks": "5",
+                  "bl": "03",
+                  "co": "04",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iv",
+                "text": "Explain encapsulation and polymorphism within Object-Oriented Programming using Python. Write a program that implements private attributes (name mangling) and demonstrates runtime polymorphism through method overriding.",
+                "marks": "5",
+                "bl": "03",
+                "co": "04",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2026-12-20T08:39:33.634Z"
   }
 ]

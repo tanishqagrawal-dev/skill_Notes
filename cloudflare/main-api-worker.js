@@ -38,7 +38,8 @@ const PUBLIC_READ_TABLES = new Set([
   'dashboard_stats',
   'approved_notes',
   'notes',
-  'users'
+  'users',
+  'generated_papers'
 ]);
 
 const CACHEABLE_CATALOG_TABLES = new Set([
@@ -137,7 +138,8 @@ const TABLE_COLUMNS = {
   global_stream_templates: new Set(['id', 'stream_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
   global_branch_templates: new Set(['id', 'stream_template_id', 'branch_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
   student_reviews: new Set(['id', 'name', 'photo', 'email', 'branch', 'rating', 'review', 'likes', 'verified', 'created_at']),
-  dashboard_stats: new Set(['id', 'students', 'views', 'downloads', 'resources', 'updated_at'])
+  dashboard_stats: new Set(['id', 'students', 'views', 'downloads', 'resources', 'updated_at']),
+  generated_papers: new Set(['id', 'subject_id', 'subject_name', 'exam_type', 'content', 'generated_by', 'created_at'])
 };
 
 function corsHeaders(requestOrigin = '', extra = {}) {
@@ -933,6 +935,24 @@ export default {
         const { table, forcedFilters } = resolveTableAlias(rawTable);
         const allowedCols = TABLE_COLUMNS[table];
         if (!allowedCols) return jsonResponse({ error: 'Invalid table' }, 400, reqOrigin);
+
+        if (table === 'generated_papers' && !globalThis._skmGenPapersReady) {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS generated_papers (
+              id TEXT PRIMARY KEY,
+              subject_id TEXT,
+              subject_name TEXT NOT NULL,
+              exam_type TEXT NOT NULL,
+              content TEXT NOT NULL,
+              generated_by TEXT,
+              created_at TEXT DEFAULT (datetime('now'))
+            )`
+          ).run();
+          await env.DB.prepare(
+            `CREATE INDEX IF NOT EXISTS idx_gen_papers_lookup ON generated_papers(subject_name, exam_type)`
+          ).run().catch(() => {});
+          globalThis._skmGenPapersReady = true;
+        }
 
         const internal = isInternalCall(request, env);
         let user = null;

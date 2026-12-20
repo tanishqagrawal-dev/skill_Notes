@@ -33,8 +33,76 @@ window.AIGenerator = {
         } catch (e) { console.error(e); }
     },
 
+    // Per-user anti-repeat helpers (tracks seen paper IDs & signatures per subject + exam type)
+    _seenStorageKey: (uid, subjectKey, examType) => {
+        const clean = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60);
+        return `skm_seen_papers_${clean(uid || 'guest')}_${clean(subjectKey)}_${clean(examType)}`;
+    },
+
+    _getPaperSignature: (paper) => {
+        try {
+            const firstSec = paper?.sections?.[0]?.questions || [];
+            const texts = firstSec.slice(0, 2).map((q) => {
+                const sub = Array.isArray(q?.subQuestions) && q.subQuestions[0]?.text;
+                return String(q?.text || sub || q?.orQuestion?.text || '').trim().toLowerCase().slice(0, 60);
+            }).filter(Boolean).join('|');
+            return texts || `p_${JSON.stringify(paper || {}).length}`;
+        } catch (_) {
+            return '';
+        }
+    },
+
+    _getSeenPapers: (uid, subjectKey, examType) => {
+        try {
+            const raw = localStorage.getItem(window.AIGenerator._seenStorageKey(uid, subjectKey, examType));
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+            return [];
+        }
+    },
+
+    _markPaperSeen: (uid, subjectKey, examType, marker) => {
+        if (!marker) return;
+        try {
+            const key = window.AIGenerator._seenStorageKey(uid, subjectKey, examType);
+            const seen = window.AIGenerator._getSeenPapers(uid, subjectKey, examType).filter((x) => x !== marker);
+            seen.push(marker);
+            // Keep last 40 markers so rotation stays fresh without filling localStorage
+            localStorage.setItem(key, JSON.stringify(seen.slice(-40)));
+        } catch (_) {}
+    },
+
+    _pickUnseenPaper: (items, uid, subjectKey, examType, getIdFn, getContentFn) => {
+        if (!Array.isArray(items) || items.length === 0) return null;
+        const seen = window.AIGenerator._getSeenPapers(uid, subjectKey, examType);
+        const seenSet = new Set(seen);
+        const lastSeen = seen.length > 0 ? seen[seen.length - 1] : null;
+
+        let pool = items.filter((item) => {
+            const marker = getIdFn(item) || window.AIGenerator._getPaperSignature(getContentFn(item));
+            return marker && !seenSet.has(marker);
+        });
+
+        // If user has seen every stored paper in DB, reset pool but avoid the very last shown paper
+        if (pool.length === 0) {
+            pool = items.filter((item) => {
+                const marker = getIdFn(item) || window.AIGenerator._getPaperSignature(getContentFn(item));
+                return !lastSeen || marker !== lastSeen;
+            });
+            if (pool.length === 0) pool = items;
+        }
+
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        const pickedMarker = getIdFn(picked) || window.AIGenerator._getPaperSignature(getContentFn(picked));
+        window.AIGenerator._markPaperSeen(uid, subjectKey, examType, pickedMarker);
+        return picked;
+    },
+
     // Main paper getter
     getPaper: async (subjectId, subjectName, examType, syllabusContext = "", uid = "guest") => {
+        const resolvedUid = window.firebaseServices?.auth?.currentUser?.uid || window.currentUser?.uid || window.currentUser?.id || uid || 'guest';
+        const subjectKey = subjectName || subjectId || 'general';
         if (typeof gtag === 'function') {
             gtag('event', 'ai_generate_model_paper', {
                 subject_id: subjectId,
@@ -44,125 +112,204 @@ window.AIGenerator = {
         }
 
         const { db, collection, addDoc, serverTimestamp } = window.firebaseServices || {};
-        
-        // 1. Try AI Generation with Unit Filtering
-        try {
-            console.log("✨ SKiL MATRiX AI: Calling Gemini Model...");
-            const filteredSyllabus = window.AIGenerator.filterSyllabus(syllabusContext, examType);
-            const paper = await window.AIGenerator.callGemini(subjectName, examType, filteredSyllabus);
 
-            // 2. Background Save to Local Backend (Filesystem)
-            console.log("💾 Attempting to save paper to local cache...");
+        // Helper: load combined paper pool (Cloudflare D1 generated_papers + static cached_papers.json)
+        const loadCombinedPool = async () => {
+            const pool = [];
+            try {
+                const sb = window.skilDb || window.supabase || (await import('./db-client.js?v=1.0')).dbClient;
+                if (sb) {
+                    const { data: d1Papers, error: d1Err } = await sb
+                        .from('generated_papers')
+                        .select('id, content')
+                        .ilike('subject_name', subjectName || subjectId || '')
+                        .eq('exam_type', examType)
+                        .order('created_at', { ascending: false })
+                        .limit(50);
+                    if (!d1Err && Array.isArray(d1Papers)) {
+                        for (const row of d1Papers) {
+                            try {
+                                const parsed = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+                                if (parsed && parsed.sections) {
+                                    pool.push({
+                                        marker: row.id ? `d1_${row.id}` : window.AIGenerator._getPaperSignature(parsed),
+                                        source: 'd1',
+                                        content: parsed
+                                    });
+                                }
+                            } catch (_) {}
+                        }
+                    }
+                }
+            } catch (_) {}
+
+            const possiblePaths = ['./data/cached_papers.json', '../data/cached_papers.json', '../../data/cached_papers.json'];
+            for (const path of possiblePaths) {
+                try {
+                    const staticRes = await fetch(path);
+                    if (staticRes.ok) {
+                        const allPapers = await staticRes.json();
+                        if (Array.isArray(allPapers)) {
+                            const matches = allPapers.filter((p) =>
+                                (p.subjectId?.toLowerCase() === subjectId?.toLowerCase() ||
+                                 p.subjectName?.toLowerCase() === subjectName?.toLowerCase()) &&
+                                p.examType === examType
+                            );
+                            for (const p of matches) {
+                                if (p && p.content && p.content.sections) {
+                                    const sig = window.AIGenerator._getPaperSignature(p.content);
+                                    // Avoid duplicating same paper already in D1
+                                    if (!pool.some((x) => window.AIGenerator._getPaperSignature(x.content) === sig)) {
+                                        pool.push({
+                                            marker: p.id ? `static_${p.id}` : sig,
+                                            source: 'static',
+                                            content: p.content
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                        break;
+                    }
+                } catch (_) {}
+            }
+            return pool;
+        };
+
+        // 1. DB-FIRST: Serve an UNSEEN paper from the shared pool (D1 + static cache)
+        const seenBefore = window.AIGenerator._getSeenPapers(resolvedUid, subjectKey, examType);
+        const seenSet = new Set(seenBefore);
+        const existingPool = await loadCombinedPool();
+        const unseenPool = existingPool.filter((item) => item.marker && !seenSet.has(item.marker));
+
+        if (unseenPool.length > 0) {
+            const pick = unseenPool[Math.floor(Math.random() * unseenPool.length)];
+            window.AIGenerator._markPaperSeen(resolvedUid, subjectKey, examType, pick.marker);
+            if (db) window.AIGenerator.incrementUsage(resolvedUid).catch(() => {});
+            console.log(`♻️ Served unseen paper from ${pick.source} pool (${unseenPool.length - 1} unseen left for this user)`);
+            return pick.content;
+        }
+
+        // 2. POOL EXHAUSTED FOR THIS USER: Generate a brand-new paper via AI & save it to D1
+        try {
+            console.log("✨ All stored papers seen by this user — generating a fresh unique paper via AI...");
+            const filteredSyllabus = window.AIGenerator.filterSyllabus(syllabusContext, examType);
+            const avoidFromPool = existingPool
+                .slice(-4)
+                .map((item) => window.AIGenerator._getPaperSignature(item.content))
+                .filter(Boolean);
+            const paper = await window.AIGenerator.callGemini(subjectName, examType, filteredSyllabus, {
+                setNumber: existingPool.length + 1,
+                seed: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+                avoidStems: avoidFromPool
+            });
+
+            // Save generated paper permanently to Cloudflare D1 (pool grows for all future users!)
+            let savedMarker = window.AIGenerator._getPaperSignature(paper);
+            try {
+                const sb = window.skilDb || window.supabase || (await import('./db-client.js?v=1.0')).dbClient;
+                if (sb) {
+                    const { data: insData, error: insErr } = await sb.from('generated_papers').insert([{
+                        subject_id: String(subjectId || ''),
+                        subject_name: String(subjectName || ''),
+                        exam_type: String(examType || 'End Sem'),
+                        content: JSON.stringify(paper),
+                        generated_by: String(resolvedUid)
+                    }]);
+                    if (insErr) {
+                        console.warn('⚠️ D1 paper save skipped:', insErr.message);
+                    } else {
+                        const newId = Array.isArray(insData) && insData[0]?.id ? insData[0].id : null;
+                        if (newId) savedMarker = `d1_${newId}`;
+                        console.log(`✅ New unique paper saved to D1 (pool size is now ${existingPool.length + 1})`);
+                    }
+                }
+            } catch (_) {}
+            window.AIGenerator._markPaperSeen(resolvedUid, subjectKey, examType, savedMarker);
+
+            // Background Save to Local Backend (Filesystem)
             const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
                 ? ''
                 : 'https://skil-matrix-server.onrender.com';
-            const saveUrl = `${apiBase}/api/save-paper`;
-            
-            fetch(saveUrl, {
+            fetch(`${apiBase}/api/save-paper`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ subjectId, subjectName, examType, content: paper })
-            })
-            .then(res => res.json())
-            .then(data => console.log("✅ Local cache save result:", data))
-            .catch(e => console.warn("❌ Local cache save failed. Ensure you are running 'npm start' on port 3000.", e));
+            }).catch(() => {});
 
-            // 3. Background Save to Firebase (if available)
+            // Background Save to Firebase (if available)
             if (db) {
                 addDoc(collection(db, "generated_papers"), {
-                    subjectId, subjectName, examType, content: paper, generatedBy: uid, createdAt: serverTimestamp() || new Date()
-                }).catch(e => console.warn("Firebase cache save failed:", e));
-                window.AIGenerator.incrementUsage(uid).catch(e => {});
+                    subjectId, subjectName, examType, content: paper, generatedBy: resolvedUid, createdAt: serverTimestamp() || new Date()
+                }).catch(() => {});
+                window.AIGenerator.incrementUsage(resolvedUid).catch(() => {});
             }
 
             return paper;
         } catch (e) {
-            console.error("AI Generation failed, attempting local fallback:", e);
-            
-            // 4. FALLBACK: Fetch Random Paper from Static Cache or Local Backend
+            console.error("AI Generation failed after pool exhausted, recycling least-recent paper:", e);
+            if (existingPool.length > 0) {
+                const lastSeen = seenBefore.length > 0 ? seenBefore[seenBefore.length - 1] : null;
+                const recyclePool = existingPool.filter((item) => !lastSeen || item.marker !== lastSeen);
+                const pick = (recyclePool.length > 0 ? recyclePool : existingPool)[Math.floor(Math.random() * (recyclePool.length > 0 ? recyclePool.length : existingPool.length))];
+                window.AIGenerator._markPaperSeen(resolvedUid, subjectKey, examType, pick.marker);
+                return pick.content;
+            }
+            // Final try: Legacy API (local Node.js server or Render)
             try {
-                // First try direct fetch of the JSON file (Self-Contained Frontend approach)
-                console.log("📂 Attempting fallback to static cached papers...");
-                
-                // Try multiple paths to accommodate different page locations (root vs pages/ directory)
-                const possiblePaths = ['./data/cached_papers.json', '../data/cached_papers.json', '../../data/cached_papers.json'];
-                let allPapers = null;
-
-                for (const path of possiblePaths) {
-                    try {
-                        const staticRes = await fetch(path);
-                        if (staticRes.ok) {
-                            allPapers = await staticRes.json();
-                            console.log(`✅ Cache found at: ${path}`);
-                            break;
-                        }
-                    } catch (err) { /* ignore and try next path */ }
-                }
-                
-                if (allPapers) {
-                    // Filter by subject and exam type (flexible matching)
-                    const matches = allPapers.filter(p => 
-                        (p.subjectId?.toLowerCase() === subjectId?.toLowerCase() || 
-                         p.subjectName?.toLowerCase() === subjectName?.toLowerCase()) && 
-                        p.examType === examType
-                    );
-
-                    if (matches.length > 0) {
-                        const randomPaper = matches[Math.floor(Math.random() * matches.length)];
-                        console.log("♻️ Fallback paper loaded from static cache");
-                        return randomPaper.content;
-                    } else {
-                        console.warn("⚠️ Cache found, but no matching paper for:", subjectName, examType);
-                    }
-                }
-
-                // Second try: Legacy API (if running with local Node.js server or Render)
                 const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
                     ? ''
                     : 'https://skil-matrix-server.onrender.com';
                 const apiRes = await fetch(`${apiBase}/api/get-random-paper?subjectId=${encodeURIComponent(subjectId)}&examType=${encodeURIComponent(examType)}`);
                 if (apiRes.ok) {
                     const data = await apiRes.json();
-                    console.log("♻️ Fallback paper loaded from local server API");
                     return data.paper;
                 }
-
-                throw new Error("No cached papers found for this subject.");
-            } catch (fallbackError) {
-                console.error("Fallback failed:", fallbackError);
-                throw new Error("AI is offline and no cached papers found for this subject. Please try again later.");
-            }
+            } catch (_) {}
+            throw new Error("AI is offline and no cached papers found for this subject. Please try again later.");
         }
     },
 
-    // Filter syllabus based on exam type
+    // Filter syllabus based on exam type (works with both HTML and plain-text/markdown syllabi)
     filterSyllabus: (html, type) => {
         if (!html) return "";
         const temp = document.createElement("div");
         temp.innerHTML = html;
+        const plainText = (temp.innerText || temp.textContent || html).replace(/\s+\n/g, '\n').trim();
+        const t = String(type || '').toUpperCase();
+
+        if (t.includes('MST 1') || t === 'MST1') {
+            const u1 = window.AIGenerator.getExactUnitSyllabus(html, 1);
+            const u2 = window.AIGenerator.getExactUnitSyllabus(html, 2);
+            const combined = [u1, u2].filter(Boolean).join('\n\n').trim();
+            if (combined) return combined;
+        } else if (t.includes('MST 2') || t === 'MST2') {
+            const u3 = window.AIGenerator.getExactUnitSyllabus(html, 3);
+            const u4 = window.AIGenerator.getExactUnitSyllabus(html, 4);
+            const combined = [u3, u4].filter(Boolean).join('\n\n').trim();
+            if (combined) return combined;
+        }
+
+        // Fallback: legacy <h4>+<p> extraction or full plain text
         const units = Array.from(temp.querySelectorAll("h4"));
         const contents = Array.from(temp.querySelectorAll("p"));
-        
-        let filtered = [];
-        units.forEach((u, i) => {
-            const title = u.innerText;
-            const desc = contents[i] ? contents[i].innerText : "";
-            const unitText = `${title}\n${desc}`;
-            
-            if (type === 'MST 1') {
-                if (title.toLowerCase().includes('unit i') || title.toLowerCase().includes('unit ii') || title.toLowerCase().includes('unit 1') || title.toLowerCase().includes('unit 2')) {
+        if (units.length > 0) {
+            let filtered = [];
+            units.forEach((u, i) => {
+                const title = u.innerText;
+                const desc = contents[i] ? contents[i].innerText : "";
+                const unitText = `${title}\n${desc}`;
+                if (t.includes('MST 1')) {
+                    if (/unit\s*(i|1)\b|unit\s*(ii|2)\b/i.test(title)) filtered.push(unitText);
+                } else if (t.includes('MST 2')) {
+                    if (/unit\s*(iii|3)\b|unit\s*(iv|4)\b/i.test(title)) filtered.push(unitText);
+                } else {
                     filtered.push(unitText);
                 }
-            } else if (type === 'MST 2') {
-                if (title.toLowerCase().includes('unit iii') || title.toLowerCase().includes('unit iv') || title.toLowerCase().includes('unit 3') || title.toLowerCase().includes('unit 4')) {
-                    filtered.push(unitText);
-                }
-            } else {
-                filtered.push(unitText); // End Sem (All Units)
-            }
-        });
-        
-        return filtered.join("\n\n");
+            });
+            if (filtered.length > 0) return filtered.join("\n\n");
+        }
+        return plainText;
     },
 
     getExactUnitSyllabus: (html, unitNumber) => {
@@ -267,8 +414,15 @@ window.AIGenerator = {
         return text.trim();
     },
 
-    callGemini: async (subject, type, syllabus) => {
+    callGemini: async (subject, type, syllabus, variety = null) => {
         const isMST = type.includes('MST');
+        const varietyInstruction = variety ? `
+        Paper Variation: Generate a FRESH, UNIQUE Set #${variety.setNumber || 1} (Variation ID: ${variety.seed || Date.now()}).
+        Focus on different angles, numericals, comparisons, and subtopics from the syllabus than previous papers.${
+            Array.isArray(variety.avoidStems) && variety.avoidStems.length > 0
+                ? `\n        DO NOT repeat these previously asked opening questions:\n        - ${variety.avoidStems.join('\n        - ')}`
+                : ''
+        }` : '';
         
         let structureInstructions = "";
         if (isMST) {
@@ -302,15 +456,20 @@ window.AIGenerator = {
         Syllabus Context (Use ONLY these units): ${syllabus || "Official university pattern"}.
         
         ${structureInstructions}
+        ${varietyInstruction}
         
         Guidelines:
-        1. If MST 1: Include only questions from Unit 1 and Unit 2.
-        2. If MST 2: Include only questions from Unit 3 and Unit 4.
-        3. If End Sem: Include questions from all 5 Units.
-        4. EVERY sub-question and OR-question must include: marks, bl (01-04), co (01-05), po (1-12), pso (1-3).
-        5. Structure the questions professionally as requested.
+        1. If MST 1: Include ONLY questions from Unit 1 and Unit 2 topics in the Syllabus Context above.
+        2. If MST 2: Include ONLY questions from Unit 3 and Unit 4 topics in the Syllabus Context above.
+        3. If End Sem: Cover all 5 Units proportionally from the Syllabus Context above.
+        4. Write clear, complete, exam-grade university questions strictly aligned with the Syllabus Context (no off-syllabus filler).
+        5. EVERY sub-question and OR-question must include: marks, bl (01-04), co (01-05), po (1-12), pso (1-3).
+        6. In JSON, "id" for each question MUST be ONLY the number string like "1", "2", "3" (DO NOT include "Q" or "Q." inside "id").
         
         Format: JSON only.
+        For End Sem 2-mark and 4-mark questions (Q1, Q2, Q4, Q5, Q7, Q8, Q10, Q11, Q13, Q14), put the question directly in "text" and "marks" (do NOT include "subQuestions" or "orQuestion").
+        For End Sem 6-mark choice questions (Q3, Q6, Q9, Q12, Q15), put choice (a) in "subQuestions": [{"id": "a", ...}] and choice (b) in "orQuestion": {"id": "b", ...}.
+        For MST 1 / MST 2, Q1 and Q2 each have "subQuestions": [i (2m), ii (3m), iii (5m)] and "orQuestion": {"id": "iv", "marks": "5", ...}.
         Structure: {
             "university": "SKiL MATRiX",
             "examTitle": "${type} 2026",
@@ -322,10 +481,12 @@ window.AIGenerator = {
                     "questions": [
                         {
                             "id": "1",
-                            "subQuestions": [
-                                {"id": "i", "text": "...", "marks": "...", "bl": "01", "co": "01", "po": "1", "pso": "1"}
-                            ],
-                            "orQuestion": {"id": "...", "text": "...", "marks": "...", "bl": "02", "co": "01", "po": "1", "pso": "1"}
+                            "text": "...",
+                            "marks": "2",
+                            "bl": "01",
+                            "co": "01",
+                            "po": "1",
+                            "pso": "1"
                         }
                     ]
                 }
@@ -366,9 +527,12 @@ window.AIGenerator = {
 
     renderPaperHTML: (paper) => {
         const today = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-        
+        const sections = Array.isArray(paper?.sections) ? paper.sections : [];
+        const isMstDoc = String(paper?.examTitle || '').toUpperCase().includes('MST');
+        let globalQNum = 0;
+
         return `
-        <div class="exam-container" id="printable-paper" style="background: white; color: black; padding: 4rem; font-family: 'Times New Roman', Times, serif; position: relative; width: 210mm; margin: auto; line-height: 1.4; box-shadow: 0 0 10px rgba(0,0,0,0.1); box-sizing: border-box;">
+        <div class="exam-container" id="printable-paper" style="background: white; color: black; padding: ${isMstDoc ? '12px 18px' : '16px 20px'}; font-family: 'Times New Roman', Times, serif; position: relative; width: 194mm; max-width: 100%; margin: 0 auto; line-height: ${isMstDoc ? '1.34' : '1.42'}; box-shadow: 0 0 10px rgba(0,0,0,0.1); box-sizing: border-box; overflow-wrap: break-word; word-break: break-word;">
             
             <style>
                 .exam-container { 
@@ -380,77 +544,104 @@ window.AIGenerator = {
                     content: "";
                     position: absolute;
                     top: 0; left: 0; width: 100%; height: 100%;
-                    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' opacity='0.08'><text x='50%' y='50%' text-anchor='middle' fill='black' font-size='40' font-family='sans-serif' transform='rotate(-45 200,200)' font-weight='900'>SKiL MATRiX</text></svg>");
+                    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' opacity='0.07'><text x='50%' y='50%' text-anchor='middle' fill='black' font-size='40' font-family='sans-serif' transform='rotate(-45 200,200)' font-weight='900'>SKiL MATRiX</text></svg>");
                     background-repeat: repeat;
                     opacity: 1;
                     pointer-events: none;
                     z-index: 0;
                 }
-                .section-header-pro { page-break-before: auto; page-break-after: avoid; }
-                /* Avoid breaking small blocks, but allow breaking large questions to prevent huge gaps */
-                .question-block-pro { page-break-inside: auto; margin-bottom: 20px; position: relative; z-index: 1; }
-                .sub-question-row { page-break-inside: avoid; display: flex; margin-bottom: 8px; }
+                .section-header-pro { page-break-before: auto; page-break-after: avoid; break-after: avoid; }
+                .question-block-pro { page-break-inside: auto; break-inside: auto; margin-bottom: ${isMstDoc ? '10px' : '16px'}; position: relative; z-index: 1; }
+                .sub-question-row { page-break-inside: avoid; break-inside: avoid; display: flex; margin-bottom: ${isMstDoc ? '5px' : '7px'}; align-items: flex-start; }
             </style>
 
             <!-- Top Header Extras -->
-            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.5rem; font-weight: bold; position: relative; z-index: 1;">
-                <div>No. of Questions: ${paper.sections.reduce((acc, s) => acc + s.questions.length, 0)}</div>
+            <div style="display: flex; justify-content: space-between; font-size: ${isMstDoc ? '0.8rem' : '0.85rem'}; margin-bottom: ${isMstDoc ? '0.3rem' : '0.5rem'}; font-weight: bold; position: relative; z-index: 1;">
+                <div>No. of Questions: ${sections.reduce((acc, s) => acc + (Array.isArray(s.questions) ? s.questions.length : 0), 0)}</div>
                 <div>Enrollment No. ________________</div>
             </div>
 
             <!-- Header Section -->
-            <div style="display: flex; align-items: center; margin-bottom: 1rem; position: relative; z-index: 1; border-bottom: 1px solid #000; padding-bottom: 10px;">
-                <div style="flex: 0 0 100px;">
-                    <img src="../assets/logo.jpg?v=7.0" alt="Logo" style="width: 70px; height: 70px; object-fit: contain;">
+            <div style="display: flex; align-items: center; margin-bottom: ${isMstDoc ? '0.6rem' : '1rem'}; position: relative; z-index: 1; border-bottom: 1px solid #000; padding-bottom: ${isMstDoc ? '6px' : '10px'};">
+                <div style="flex: 0 0 ${isMstDoc ? '80px' : '100px'};">
+                    <img src="../assets/logo.jpg?v=7.0" alt="Logo" style="width: ${isMstDoc ? '56px' : '70px'}; height: ${isMstDoc ? '56px' : '70px'}; object-fit: contain;">
                 </div>
                 <div style="flex: 1; text-align: center;">
-                    <h2 style="margin: 0; font-size: 1.3rem; font-weight: bold; text-transform: uppercase;">Faculty of Engineering</h2>
-                    <h3 style="margin: 3px 0; font-size: 1.2rem; font-weight: bold;">${paper.examTitle} Examination ${today}</h3>
-                    <h3 style="margin: 3px 0; font-size: 1.1rem; font-weight: bold;">${paper.subjectCode || 'SKL2026'} / ${paper.subjectName}</h3>
-                    <div style="font-weight: bold;">(T)</div>
+                    <h2 style="margin: 0; font-size: ${isMstDoc ? '1.15rem' : '1.3rem'}; font-weight: bold; text-transform: uppercase;">Faculty of Engineering</h2>
+                    <h3 style="margin: 2px 0; font-size: ${isMstDoc ? '1.05rem' : '1.2rem'}; font-weight: bold;">${paper.examTitle} Examination ${today}</h3>
+                    <h3 style="margin: 2px 0; font-size: ${isMstDoc ? '0.98rem' : '1.1rem'}; font-weight: bold;">${paper.subjectCode || 'SKL2026'} / ${paper.subjectName}</h3>
+                    <div style="font-weight: bold; font-size: ${isMstDoc ? '0.85rem' : '1rem'};">(T)</div>
                 </div>
             </div>
 
             <!-- Metadata Grid -->
-            <div style="display: grid; grid-template-columns: 1.2fr 1fr; border-bottom: 2px solid black; padding: 5px 0; margin-bottom: 1rem; font-size: 0.95rem; position: relative; z-index: 1; font-weight: bold;">
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr; border-bottom: 2px solid black; padding: 4px 0; margin-bottom: ${isMstDoc ? '0.65rem' : '1rem'}; font-size: ${isMstDoc ? '0.86rem' : '0.95rem'}; position: relative; z-index: 1; font-weight: bold;">
                 <div>
                     <div>Programme: B.Tech. / B.Sc.</div>
-                    <div>Duration: ${paper.examTitle.includes('MST') ? '1 Hour' : '3 Hours'}</div>
+                    <div>Duration: ${isMstDoc ? '1 Hour' : '3 Hours'}</div>
                 </div>
                 <div>
                     <div>Branch/Specialization: CSE</div>
-                    <div>Maximum Marks: ${paper.examTitle.includes('MST') ? '20' : '60'}</div>
+                    <div>Maximum Marks: ${isMstDoc ? '20' : '60'}</div>
                 </div>
             </div>
 
-            <div style="font-size: 0.85rem; line-height: 1.4; margin-bottom: 1.5rem; position: relative; z-index: 1; padding: 10px; border: 1px dashed #ccc; background: rgba(0,0,0,0.02);">
+            <div style="font-size: ${isMstDoc ? '0.78rem' : '0.85rem'}; line-height: 1.35; margin-bottom: ${isMstDoc ? '0.8rem' : '1.3rem'}; position: relative; z-index: 1; padding: ${isMstDoc ? '6px 9px' : '10px'}; border: 1px dashed #ccc; background: rgba(0,0,0,0.02);">
                 <b>Note:</b> This is an AI-generated sample paper by <b>SKiL MATRiX</b> for practice purposes only. It is not an official university question paper. Do not misuse or distribute this as an original document. Assume suitable data if necessary.
             </div>
 
             <!-- Question Sections -->
             <div class="sections-content" style="position: relative; z-index: 1;">
-                ${paper.sections.map((s, sIdx) => `
-                    <div class="section-header-pro" style="margin-top: 1.5rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid #000; padding-bottom: 2px; margin-bottom: 12px;">
-                            <h4 style="margin: 0; font-size: 1.05rem; font-weight: 900; text-transform: uppercase;">${s.title} (Answer all question(s))</h4>
-                            <div style="font-size: 0.8rem; font-weight: bold; display: flex; gap: 12px; text-align: center;">
-                                <div style="width: 35px;">Marks</div>
-                                <div style="width: 25px;">BL</div>
-                                <div style="width: 25px;">CO</div>
-                                <div style="width: 25px;">PO</div>
-                                <div style="width: 30px;">PSO</div>
+                ${sections.map((s) => `
+                    <div class="section-header-pro" style="margin-top: ${isMstDoc ? '0.85rem' : '1.3rem'};">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid #000; padding-bottom: 2px; margin-bottom: ${isMstDoc ? '8px' : '12px'};">
+                            <h4 style="margin: 0; font-size: ${isMstDoc ? '0.95rem' : '1.05rem'}; font-weight: 900; text-transform: uppercase;">${s.title} (Answer all question(s))</h4>
+                            <div style="font-size: 0.8rem; font-weight: bold; display: flex; gap: 10px; text-align: center; align-items: center;">
+                                <div style="width: 44px; white-space: nowrap;">Marks</div>
+                                <div style="width: 26px; white-space: nowrap;">BL</div>
+                                <div style="width: 26px; white-space: nowrap;">CO</div>
+                                <div style="width: 26px; white-space: nowrap;">PO</div>
+                                <div style="width: 32px; white-space: nowrap;">PSO</div>
                             </div>
                         </div>
                         
-                        ${s.questions.map((q, qIdx) => `
+                        ${(s.questions || []).map((rawQ) => {
+                            globalQNum++;
+                            const q = { ...rawQ };
+                            const cleanQId = String(q.id ?? globalQNum).replace(/^\s*q[\s.:-]*/i, '').replace(/\.+$/, '').trim() || String(globalQNum);
+                            let subQs = Array.isArray(q.subQuestions) ? q.subQuestions.filter(sq => sq && String(sq.text || '').trim()) : [];
+                            let orQ = (q.orQuestion && String(q.orQuestion.text || '').trim()) ? q.orQuestion : null;
+                            let mainText = String(q.text || '').trim();
+
+                            // If main question is empty and only orQuestion exists (e.g. Q1/Q2 put inside orQuestion), promote orQuestion to main
+                            if (subQs.length === 0 && !mainText && orQ) {
+                                mainText = String(orQ.text).trim();
+                                q.marks = q.marks || orQ.marks;
+                                q.bl = q.bl || orQ.bl;
+                                q.co = q.co || orQ.co;
+                                q.po = q.po || orQ.po;
+                                q.pso = q.pso || orQ.pso;
+                                orQ = null;
+                            }
+
+                            // For End Sem choice questions where both 'a' and 'b' were placed in subQuestions, split 'b' into orQuestion
+                            const isMstPaper = String(paper.examTitle || '').toUpperCase().includes('MST');
+                            if (!isMstPaper && subQs.length === 2 && !orQ) {
+                                orQ = subQs[1];
+                                subQs = [subQs[0]];
+                            }
+
+                            return `
                             <!-- Main Question Block -->
-                            <div class="question-block-pro" style="display: flex; font-size: 0.98rem;">
-                                <div style="flex: 0 0 45px; font-weight: bold;">Q.${q.id}</div>
-                                <div style="flex: 1;">
-                                    ${q.subQuestions ? q.subQuestions.map(sq => `
+                            <div class="question-block-pro" style="display: flex; font-size: 0.96rem;">
+                                <div style="flex: 0 0 42px; font-weight: bold;">Q.${cleanQId}</div>
+                                <div style="flex: 1; min-width: 0;">
+                                    ${subQs.length > 0 ? subQs.map((sq, sqIdx) => {
+                                        const cleanSqId = String(sq.id ?? (sqIdx + 1)).replace(/\.+$/, '').trim();
+                                        return `
                                         <div class="sub-question-row">
-                                            <div style="flex: 0 0 25px;">${sq.id}.</div>
-                                            <div style="flex: 1; padding-right: 10px;">
+                                            <div style="flex: 0 0 24px; font-weight: 600;">${cleanSqId}.</div>
+                                            <div style="flex: 1; min-width: 0; padding-right: 10px;">
                                                 <div>${sq.text}</div>
                                                 ${sq.options ? `
                                                     <div style="display: grid; grid-template-columns: 1fr 1fr; margin-top: 5px; font-size: 0.9rem;">
@@ -458,53 +649,53 @@ window.AIGenerator = {
                                                     </div>
                                                 ` : ''}
                                             </div>
-                                            <div style="flex: 0 0 160px; display: flex; gap: 12px; justify-content: flex-end; font-weight: bold; text-align: center; font-size: 0.85rem;">
-                                                <div style="width: 35px;">${sq.marks || '2'}</div>
-                                                <div style="width: 25px;">${sq.bl || '01'}</div>
-                                                <div style="width: 25px;">${sq.co || '01'}</div>
-                                                <div style="width: 25px;">${sq.po || '1'}</div>
-                                                <div style="width: 30px;">${sq.pso || '1'}</div>
+                                            <div style="flex: 0 0 194px; display: flex; gap: 10px; justify-content: flex-end; font-weight: bold; text-align: center; font-size: 0.84rem;">
+                                                <div style="width: 44px;">${sq.marks || '2'}</div>
+                                                <div style="width: 26px;">${sq.bl || '01'}</div>
+                                                <div style="width: 26px;">${sq.co || '01'}</div>
+                                                <div style="width: 26px;">${sq.po || '1'}</div>
+                                                <div style="width: 32px;">${sq.pso || '1'}</div>
                                             </div>
-                                        </div>
-                                    `).join('') : `
+                                        </div>`;
+                                    }).join('') : `
                                         <div class="sub-question-row">
-                                            <div style="flex: 1; padding-right: 10px;">${q.text || ''}</div>
-                                            <div style="flex: 0 0 160px; display: flex; gap: 12px; justify-content: flex-end; font-weight: bold; text-align: center; font-size: 0.85rem;">
-                                                <div style="width: 35px;">${q.marks || '10'}</div>
-                                                <div style="width: 25px;">${q.bl || '01'}</div>
-                                                <div style="width: 25px;">${q.co || '01'}</div>
-                                                <div style="width: 25px;">${q.po || '1'}</div>
-                                                <div style="width: 30px;">${q.pso || '1'}</div>
+                                            <div style="flex: 1; min-width: 0; padding-right: 10px;">${mainText}</div>
+                                            <div style="flex: 0 0 194px; display: flex; gap: 10px; justify-content: flex-end; font-weight: bold; text-align: center; font-size: 0.84rem;">
+                                                <div style="width: 44px;">${q.marks || '2'}</div>
+                                                <div style="width: 26px;">${q.bl || '01'}</div>
+                                                <div style="width: 26px;">${q.co || '01'}</div>
+                                                <div style="width: 26px;">${q.po || '1'}</div>
+                                                <div style="width: 32px;">${q.pso || '1'}</div>
                                             </div>
                                         </div>
                                     `}
                                     
-                                    ${q.orQuestion ? `
-                                        <div style="text-align: center; font-weight: bold; margin: 12px 0; font-size: 0.9rem; page-break-inside: avoid;">(OR)</div>
-                                        <div style="display: flex; page-break-inside: avoid;">
-                                            <div style="flex: 0 0 40px; font-weight: bold;">${paper.examTitle.includes('MST') ? 'iv.' : 'b.'}</div>
-                                            <div style="flex: 1; padding-right: 10px;">${q.orQuestion.text || ''}</div>
-                                            <div style="flex: 0 0 160px; display: flex; gap: 12px; justify-content: flex-end; font-weight: bold; text-align: center; font-size: 0.85rem;">
-                                                <div style="width: 35px;">${q.orQuestion.marks || '10'}</div>
-                                                <div style="width: 25px;">${q.orQuestion.bl || '01'}</div>
-                                                <div style="width: 25px;">${q.orQuestion.co || '01'}</div>
-                                                <div style="width: 25px;">${q.orQuestion.po || '1'}</div>
-                                                <div style="width: 30px;">${q.orQuestion.pso || '1'}</div>
+                                    ${orQ ? `
+                                        <div style="text-align: center; font-weight: bold; margin: ${isMstDoc ? '5px 0' : '10px 0'}; font-size: ${isMstDoc ? '0.84rem' : '0.9rem'}; page-break-inside: avoid; break-inside: avoid;">(OR)</div>
+                                        <div style="display: flex; page-break-inside: avoid; break-inside: avoid; align-items: flex-start;">
+                                            <div style="flex: 0 0 24px; font-weight: bold;">${isMstPaper ? 'iv.' : 'b.'}</div>
+                                            <div style="flex: 1; min-width: 0; padding-right: 10px;">${orQ.text || ''}</div>
+                                            <div style="flex: 0 0 194px; display: flex; gap: 10px; justify-content: flex-end; font-weight: bold; text-align: center; font-size: 0.84rem;">
+                                                <div style="width: 44px;">${orQ.marks || '6'}</div>
+                                                <div style="width: 26px;">${orQ.bl || '01'}</div>
+                                                <div style="width: 26px;">${orQ.co || '01'}</div>
+                                                <div style="width: 26px;">${orQ.po || '1'}</div>
+                                                <div style="width: 32px;">${orQ.pso || '1'}</div>
                                             </div>
                                         </div>
                                     ` : ''}
                                 </div>
-                            </div>
-                        `).join('')}
+                            </div>`;
+                        }).join('')}
                     </div>
                 `).join('')}
             </div>
 
-            <div style="text-align: center; margin-top: 3rem; font-weight: bold; font-size: 1rem; letter-spacing: 5px; page-break-inside: avoid;">
+            <div style="text-align: center; margin-top: ${isMstDoc ? '1.1rem' : '2rem'}; font-weight: bold; font-size: 1rem; letter-spacing: 5px; page-break-inside: avoid; break-inside: avoid; position: relative; z-index: 1;">
                 ******
             </div>
             
-            <div style="position: absolute; bottom: 2rem; width: calc(100% - 8rem); text-align: right; font-size: 0.75rem; color: #666; font-style: italic;">
+            <div style="margin-top: ${isMstDoc ? '0.75rem' : '1.5rem'}; text-align: right; font-size: 0.75rem; color: #666; font-style: italic; position: relative; z-index: 1;">
                 For more resources visit <a href="https://skilmatrix.site/" style="color: #666; text-decoration: none;">skilmatrix.site</a>
             </div>
         </div>
@@ -513,20 +704,24 @@ window.AIGenerator = {
 
     downloadAsPDF: (paperHTML, fileName) => {
         const opt = {
-            margin: 0,
+            margin: [8, 8, 10, 8],
             filename: fileName,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true },
+            html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+            pagebreak: { mode: ['css', 'legacy'] },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
         
         // Use html2pdf if available
         if (window.html2pdf) {
             const container = document.createElement("div");
+            container.style.cssText = "position:fixed;left:-9999px;top:0;width:194mm;background:#fff;";
             container.innerHTML = paperHTML;
             document.body.appendChild(container); // Temporarily add to DOM for rendering
-            window.html2pdf().from(container).set(opt).save().then(() => {
+            window.html2pdf().from(container.firstElementChild || container).set(opt).save().then(() => {
                 document.body.removeChild(container);
+            }).catch(() => {
+                if (container.parentNode) document.body.removeChild(container);
             });
         } else {
             // Load and run
