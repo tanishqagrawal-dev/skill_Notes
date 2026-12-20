@@ -101,6 +101,12 @@ const ADMIN_WRITE_TABLES = new Set([
   'dashboard_stats'
 ]);
 
+const SUPER_ADMIN_ONLY_WRITE_TABLES = new Set([
+  'pricing_config',
+  'co_admins',
+  'dashboard_stats'
+]);
+
 // Safe column whitelists (prevents SQL injection on dynamic queries)
 const TABLE_COLUMNS = {
   users: new Set([
@@ -284,9 +290,14 @@ function isInternalCall(request, env) {
   return Boolean(expected && secret && secret === expected);
 }
 
+function isSuperAdminUser(user) {
+  if (!user || !user.email) return false;
+  return SUPER_ADMIN_EMAILS.has(String(user.email).trim().toLowerCase());
+}
+
 async function isAdminUser(env, user) {
   if (!user) return false;
-  if (SUPER_ADMIN_EMAILS.has(user.email)) return true;
+  if (isSuperAdminUser(user)) return true;
   const co = await env.DB.prepare('SELECT id FROM co_admins WHERE LOWER(email) = ? LIMIT 1')
     .bind(user.email)
     .first();
@@ -959,6 +970,7 @@ export default {
         if (!internal && request.headers.get('Authorization')) {
           user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
         }
+        const isSuper = internal || isSuperAdminUser(user);
 
         // Auth checks
         if (action === 'select') {
@@ -967,17 +979,17 @@ export default {
           }
         } else {
           if (!internal && !user) return jsonResponse({ error: 'Authentication required' }, 401, reqOrigin);
-          if (!internal && ADMIN_WRITE_TABLES.has(table)) {
+          if (!internal && SUPER_ADMIN_ONLY_WRITE_TABLES.has(table)) {
+            if (!isSuper) return jsonResponse({ error: 'Super Admin permission required' }, 403, reqOrigin);
+          } else if (!internal && ADMIN_WRITE_TABLES.has(table)) {
             const admin = await isAdminUser(env, user);
             if (!admin) return jsonResponse({ error: 'Admin permission required' }, 403, reqOrigin);
           }
         }
 
         const allFilters = [...forcedFilters, ...(Array.isArray(filters) ? filters : [])];
-        if (action === 'select' && !internal && table === 'payment_logs') {
-          if (!(await isAdminUser(env, user))) {
-            allFilters.push({ col: 'firebase_uid', op: 'eq', val: user.uid });
-          }
+        if (action === 'select' && !isSuper && table === 'payment_logs') {
+          allFilters.push({ col: 'firebase_uid', op: 'eq', val: user.uid });
         }
 
         if (action === 'select') {
@@ -1025,7 +1037,25 @@ export default {
           const stmt = env.DB.prepare(`SELECT ${selectCols} FROM ${table} ${whereSql} ${orderSql} ${limitSql} ${offsetSql}`);
           const { results } = params.length ? await stmt.bind(...params).all() : await stmt.all();
 
-          const cleanResults = (results || []).map((r) => normalizeRowForClient(table, r, internal));
+          const isCallerAdmin = isSuper || (user ? await isAdminUser(env, user) : false);
+          const cleanResults = (results || []).map((r) => {
+            const norm = normalizeRowForClient(table, r, internal);
+            if (!isSuper && table === 'users' && norm && typeof norm === 'object') {
+              const rowUid = norm.uid || norm.id;
+              if (!user || rowUid !== user.uid) {
+                delete norm.plan_id;
+                delete norm.plan_status;
+                delete norm.plan_expiry;
+                delete norm.role;
+                delete norm.ai_coach_count;
+                delete norm.ai_coach_last_reset;
+                delete norm.model_papers_count;
+                delete norm.model_papers_last_reset;
+                if (!isCallerAdmin) delete norm.email;
+              }
+            }
+            return norm;
+          });
           const responsePayload = { data: single ? (cleanResults[0] || null) : cleanResults, count: cleanResults.length, error: null };
           if (cacheKey && env.MAIN_CACHE) {
             const ttl = cacheTableKey === 'approved_notes' ? 300 : 600;
@@ -1039,8 +1069,10 @@ export default {
           for (const rawRow of rows) {
             if (!rawRow || typeof rawRow !== 'object') continue;
             const row = mapRowAliasesForWrite(table, rawRow);
-            if (!internal && table === 'users' && !(await isAdminUser(env, user))) {
-              row.uid = user.uid;
+            if (!isSuper && table === 'users') {
+              if (!(await isAdminUser(env, user))) {
+                row.uid = user.uid;
+              }
               delete row.plan_id;
               delete row.plan_status;
               delete row.plan_expiry;
@@ -1101,8 +1133,10 @@ export default {
         if (action === 'update') {
           if (!data || typeof data !== 'object') return jsonResponse({ error: 'Missing update data' }, 400, reqOrigin);
           const mappedData = mapRowAliasesForWrite(table, data);
-          if (!internal && table === 'users' && !(await isAdminUser(env, user))) {
-            allFilters.push({ col: 'uid', op: 'eq', val: user.uid });
+          if (!isSuper && table === 'users') {
+            if (!(await isAdminUser(env, user))) {
+              allFilters.push({ col: 'uid', op: 'eq', val: user.uid });
+            }
             delete mappedData.plan_id;
             delete mappedData.plan_status;
             delete mappedData.plan_expiry;
