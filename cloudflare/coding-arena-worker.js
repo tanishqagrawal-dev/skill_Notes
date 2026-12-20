@@ -105,11 +105,13 @@ export default {
         const path = url.pathname;
 
         try {
-            // 1. Public Cached Leaderboard (60s KV Edge Cache)
+            // 1. Public Cached Leaderboard (60s KV Edge Cache, resilient if KV errors/quota exceeded)
             if (request.method === 'GET' && path === '/api/arena/leaderboard') {
                 if (env.ARENA_CACHE) {
-                    const cached = await env.ARENA_CACHE.get('leaderboard_top100', 'json');
-                    if (cached) return jsonResponse({ success: true, cached: true, leaderboard: cached }, 200, reqOrigin);
+                    try {
+                        const cached = await env.ARENA_CACHE.get('leaderboard_top100', 'json');
+                        if (cached) return jsonResponse({ success: true, cached: true, leaderboard: cached }, 200, reqOrigin);
+                    } catch (_) {}
                 }
                 const { results } = await env.DB.prepare(
                     `SELECT user_id, name, avatar, college, solved_ids, xp, current_level, streak
@@ -118,7 +120,7 @@ export default {
                      LIMIT 200`
                 ).all();
                 if (env.ARENA_CACHE) {
-                    await env.ARENA_CACHE.put('leaderboard_top100', JSON.stringify(results || []), { expirationTtl: 60 });
+                    await env.ARENA_CACHE.put('leaderboard_top100', JSON.stringify(results || []), { expirationTtl: 60 }).catch(() => {});
                 }
                 return jsonResponse({ success: true, cached: false, leaderboard: results || [] }, 200, reqOrigin);
             }

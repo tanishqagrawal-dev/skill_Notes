@@ -1380,8 +1380,19 @@ export async function renderCodingArena() {
                         console.warn('Fallback main D1 leaderboard fetch failed:', fbErr);
                     }
                 }
-                const myId = window.currentUser?.id || 'me';
-                const myEmail = window.currentUser?.email || '';
+                const _resolveMyId = () => {
+                    const cu = window.currentUser;
+                    if (cu && !cu.isGuest && (cu.uid || cu.id)) return cu.uid || cu.id;
+                    const fbUid = window.firebaseServices?.auth?.currentUser?.uid || window.auth?.currentUser?.uid;
+                    if (fbUid) return fbUid;
+                    try {
+                        const stored = JSON.parse(localStorage.getItem('auth_user_full') || 'null');
+                        if (stored && !stored.isGuest && (stored.uid || stored.id)) return stored.uid || stored.id;
+                    } catch (_) {}
+                    return 'me';
+                };
+                const myId = _resolveMyId();
+                const myEmail = window.currentUser?.email || window.firebaseServices?.auth?.currentUser?.email || '';
                 const existingMe = lbData.find(u => u.id === myId);
                 const myName = pickCoderDisplayName(
                     myEmail,
@@ -1446,7 +1457,10 @@ export async function renderCodingArena() {
         window.fetchCaLeaderboard(window.caFilterTab === 'leaderboards').catch(() => {});
 
         const lbData = window.caLeaderboardData || [];
-        const myId = window.currentUser?.id || 'me';
+        const myId = (window.currentUser && !window.currentUser.isGuest && (window.currentUser.uid || window.currentUser.id))
+            || window.firebaseServices?.auth?.currentUser?.uid
+            || window.auth?.currentUser?.uid
+            || 'me';
         const myRankIdx = lbData.findIndex(u => u.isMe || u.id === myId);
         const myRank = myRankIdx >= 0 ? myRankIdx + 1 : '—';
 
@@ -2293,7 +2307,11 @@ export async function renderCodingArena() {
 
                         window.getCaLbMyStripHTML = function() {
                             const lb = window.caLeaderboardData || [];
-                            const meIdx = lb.findIndex(u => u.isMe || (window.currentUser && u.id === window.currentUser.id));
+                            const activeUid = (window.currentUser && !window.currentUser.isGuest && (window.currentUser.uid || window.currentUser.id))
+                                || window.firebaseServices?.auth?.currentUser?.uid
+                                || window.auth?.currentUser?.uid
+                                || null;
+                            const meIdx = lb.findIndex(u => u.isMe || (activeUid && u.id === activeUid));
                             const me = meIdx >= 0 ? lb[meIdx] : null;
                             const myRankStr = meIdx >= 0 ? `#${meIdx + 1}` : '—';
                             const myXpVal = me ? Number(me.xp || 0).toLocaleString() : Number(window.currentUser?.coding_xp || 0).toLocaleString();
@@ -2370,20 +2388,24 @@ export async function renderCodingArena() {
 
                             const startIdx = lb.length > 3 ? 3 : 0;
                             const tableSlice = lb.slice(startIdx, 20);
-                            let html = tableSlice.map((u, idx) => {
-                                const r = startIdx + idx + 1;
-                                const isMe = u.isMe || (window.currentUser && u.id === window.currentUser.id);
+                            const activeUid = (window.currentUser && !window.currentUser.isGuest && (window.currentUser.uid || window.currentUser.id))
+                                || window.firebaseServices?.auth?.currentUser?.uid
+                                || window.auth?.currentUser?.uid
+                                || null;
+                            const renderRow = (u, r, isPinnedOutside = false) => {
+                                const isMe = u.isMe || (activeUid && u.id === activeUid);
                                 let rankBadge = `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:3px 8px;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:800;background:${isMe ? 'rgba(245,158,11,0.16)' : 'rgba(255,255,255,0.04)'};color:${isMe ? '#fbbf24' : '#94a3b8'};border:1px solid ${isMe ? 'rgba(245,158,11,0.35)' : 'rgba(255,255,255,0.06)'};">#${r}</span>`;
                                 if (r === 1) rankBadge = `<span style="font-weight:800;color:#fbbf24;">👑 #1</span>`;
                                 else if (r === 2) rankBadge = `<span style="font-weight:800;color:#d4d4d8;">🥈 #2</span>`;
                                 else if (r === 3) rankBadge = `<span style="font-weight:800;color:#fb923c;">🥉 #3</span>`;
 
                                 const rowBg = isMe
-                                    ? 'background: linear-gradient(90deg, rgba(245,158,11,0.12), rgba(245,158,11,0.03)); box-shadow: inset 3px 0 0 #fbbf24;'
+                                    ? 'background: linear-gradient(90deg, rgba(245,158,11,0.14), rgba(245,158,11,0.04)); box-shadow: inset 3px 0 0 #fbbf24;'
                                     : 'background: transparent;';
+                                const topBorder = isPinnedOutside ? 'border-top: 1px dashed rgba(245,158,11,0.35);' : '';
 
                                 return `
-                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.045); transition: background 0.16s ease; ${rowBg}" onmouseover="if(!${isMe})this.style.background='rgba(255,255,255,0.025)'" onmouseout="if(!${isMe})this.style.background='transparent'">
+                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.045); transition: background 0.16s ease; ${rowBg} ${topBorder}" onmouseover="if(!${isMe})this.style.background='rgba(255,255,255,0.025)'" onmouseout="if(!${isMe})this.style.background='transparent'">
                                     <td style="padding: 11px 18px;">${rankBadge}</td>
                                     <td style="padding: 11px 18px; font-weight: ${isMe ? '800' : '600'}; color: ${isMe ? '#fbbf24' : '#f4f4f5'};">
                                         <div style="display:flex;align-items:center;gap:11px;">
@@ -2403,7 +2425,12 @@ export async function renderCodingArena() {
                                     </td>
                                     <td style="padding: 11px 18px; text-align: right; font-weight: 800; color: ${isMe ? '#fbbf24' : '#f4f4f5'}; font-family: 'JetBrains Mono', monospace; font-size:0.88rem;">${Number(u.xp || 0).toLocaleString()} XP</td>
                                 </tr>`;
-                            }).join('');
+                            };
+                            let html = tableSlice.map((u, idx) => renderRow(u, startIdx + idx + 1, false)).join('');
+                            const myIdx = lb.findIndex(u => u.isMe || (activeUid && u.id === activeUid));
+                            if (myIdx >= 20) {
+                                html += renderRow(lb[myIdx], myIdx + 1, true);
+                            }
                             return html;
                         };
 
