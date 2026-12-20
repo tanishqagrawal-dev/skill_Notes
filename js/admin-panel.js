@@ -4040,6 +4040,194 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     window._apFilterSubs();
   };
 
+  function _buildSubsFromD1(usersData, paymentsData) {
+    const rejectedStatuses = new Set(['failed', 'fail', 'cancelled', 'canceled', 'error', 'refunded', 'pending', 'created', 'attempted']);
+    const nowMs = Date.now();
+    const userByUid = new Map();
+    const userByEmail = new Map();
+    (usersData || []).forEach(u => {
+      if (!u) return;
+      const uid = u.uid || u.id;
+      if (uid) userByUid.set(uid, u);
+      if (u.email) userByEmail.set(String(u.email).trim().toLowerCase(), u);
+    });
+
+    const validPayments = (paymentsData || []).filter(pay => {
+      if (!pay) return false;
+      const st = String(pay.status || 'success').trim().toLowerCase();
+      if (rejectedStatuses.has(st)) return false;
+      const pid = String(pay.plan_id || '').trim().toLowerCase();
+      if (!pid || pid === 'free') return false;
+      const rzpPayId = String(pay.razorpay_payment_id || '').trim();
+      const amt = Number(Number(pay.amount_paid || 0).toFixed(2));
+      if (amt <= 0 && !rzpPayId.startsWith('coupon_')) return false;
+      return true;
+    });
+
+    const userMap = new Map();
+    let totalRevenueRupees = 0;
+    let paidPayments = 0;
+    let couponActivations = 0;
+
+    validPayments.forEach(pay => {
+      const emailLower = pay.user_email ? String(pay.user_email).trim().toLowerCase() : '';
+      const matchedUser = (pay.firebase_uid && userByUid.get(pay.firebase_uid)) || (emailLower && userByEmail.get(emailLower)) || null;
+      const uid = pay.firebase_uid || matchedUser?.uid || emailLower || `pay-${pay.id}`;
+      const amt = Number(Number(pay.amount_paid || 0).toFixed(2));
+      const rzpPayId = String(pay.razorpay_payment_id || '').trim();
+      const isCoupon = rzpPayId.startsWith('coupon_');
+      const txType = isCoupon ? 'coupon' : 'payment';
+      const txDate = pay.created_at || new Date().toISOString();
+      const statusUpper = String(pay.status || 'success').toUpperCase();
+      const invNum = `SKM-${String(pay.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8).toUpperCase() || Date.now().toString(36).toUpperCase()}`;
+      const invoice = {
+        invoiceNumber: invNum,
+        planLabel: String(pay.plan_id || '').toUpperCase(),
+        paymentMethod: isCoupon ? '100% Promo Coupon' : 'Razorpay Online',
+        customerName: matchedUser?.full_name || pay.user_name || '',
+        customerEmail: matchedUser?.email || pay.user_email || '',
+        customerPhone: '',
+        bankRef: ''
+      };
+
+      totalRevenueRupees += amt;
+      if (amt > 0) paidPayments++;
+      if (isCoupon) couponActivations++;
+
+      const txObj = {
+        id: `pay-${pay.id}`,
+        payment_id: pay.id,
+        plan_id: pay.plan_id,
+        amount: amt,
+        currency: 'INR',
+        status: statusUpper,
+        type: txType,
+        date: txDate,
+        razorpay_payment_id: rzpPayId || null,
+        razorpay_order_id: pay.razorpay_order_id || null,
+        phone: null,
+        invoice
+      };
+
+      if (!userMap.has(uid)) {
+        userMap.set(uid, {
+          id: `user-${uid}`,
+          uid,
+          name: matchedUser?.full_name || matchedUser?.name || pay.user_name || 'Unknown User',
+          email: matchedUser?.email || pay.user_email || 'N/A',
+          phone: null,
+          created: matchedUser?.created_at || null,
+          lastSeen: matchedUser?.updated_at || null,
+          active_plan_id: matchedUser?.plan_id || 'free',
+          plan_id: pay.plan_id,
+          plan_expiry: matchedUser?.plan_expiry || null,
+          amount: amt,
+          total_paid: amt,
+          payment_count: 1,
+          currency: 'INR',
+          status: statusUpper,
+          date: txDate,
+          type: txType,
+          payment_id: pay.id,
+          razorpay_payment_id: rzpPayId || null,
+          razorpay_order_id: pay.razorpay_order_id || null,
+          invoice,
+          transactions: [txObj]
+        });
+      } else {
+        const entry = userMap.get(uid);
+        entry.transactions.push(txObj);
+        entry.total_paid = Number((entry.total_paid + amt).toFixed(2));
+        entry.payment_count += 1;
+        if (new Date(txDate) > new Date(entry.date)) {
+          entry.plan_id = pay.plan_id;
+          entry.amount = amt;
+          entry.status = statusUpper;
+          entry.date = txDate;
+          entry.type = txType;
+          entry.payment_id = pay.id;
+          entry.razorpay_payment_id = rzpPayId || null;
+          entry.razorpay_order_id = pay.razorpay_order_id || null;
+          entry.invoice = invoice;
+        } else if (entry.type === 'coupon' && txType === 'payment') {
+          entry.type = 'payment';
+        }
+      }
+    });
+
+    // ONLY include active non-free granted plans (never show free/expired users with no payment!)
+    let grantCount = 0;
+    (usersData || []).forEach(u => {
+      if (!u) return;
+      const uid = u.uid || u.id;
+      if (!uid || userMap.has(uid)) return;
+      const pid = String(u.plan_id || 'free').trim().toLowerCase();
+      if (!pid || pid === 'free') return;
+      const expMs = u.plan_expiry ? new Date(u.plan_expiry).getTime() : null;
+      const isGrantActive = !expMs || (!isNaN(expMs) && expMs > nowMs);
+      if (!isGrantActive) return;
+
+      grantCount++;
+      userMap.set(uid, {
+        id: `user-${uid}`,
+        uid,
+        name: u.full_name || u.name || 'Unknown User',
+        email: u.email || 'N/A',
+        phone: null,
+        created: u.created_at || null,
+        lastSeen: u.updated_at || null,
+        active_plan_id: u.plan_id,
+        plan_id: u.plan_id,
+        plan_expiry: u.plan_expiry || null,
+        amount: 0,
+        total_paid: 0,
+        payment_count: 0,
+        currency: 'INR',
+        status: 'ACTIVE',
+        date: u.updated_at || u.created_at || u.plan_expiry || new Date().toISOString(),
+        type: 'grant',
+        payment_id: null,
+        razorpay_payment_id: null,
+        razorpay_order_id: null,
+        invoice: null,
+        transactions: []
+      });
+    });
+
+    const rows = Array.from(userMap.values()).map(u => {
+      u.transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+      return u;
+    }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    let activeSubscriptions = 0;
+    let proActive = 0;
+    let codetantraActive = 0;
+    let expiringSoon = 0;
+    rows.forEach(r => {
+      const st = _getSubActiveState(r);
+      if (st.isActive) {
+        activeSubscriptions++;
+        if (st.planId.startsWith('pro')) proActive++;
+        else if (st.planId.startsWith('codetantra')) codetantraActive++;
+        if (st.isExpiringSoon) expiringSoon++;
+      }
+    });
+
+    return {
+      users: rows,
+      summary: {
+        totalRevenueRupees: Number(totalRevenueRupees.toFixed(2)),
+        paidPayments,
+        couponActivations,
+        grantCount,
+        activeSubscriptions,
+        proActive,
+        codetantraActive,
+        expiringSoon
+      }
+    };
+  }
+
   window._apLoadSubscriptions = async function (force = false) {
     const list = document.getElementById('ap-subs-list');
     if (!list) return;
@@ -4057,7 +4245,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           throw new Error('Admin authentication token unavailable. Please refresh or sign in again.');
         }
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
         let data = null;
         try {
           const res = await fetch(`${apiUrl}/api/admin/subscriptions?_t=${Date.now()}`, {
@@ -4073,39 +4261,17 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         }
 
         if (!data) {
-          // Direct Cloudflare D1 fallback
+          // Direct Cloudflare D1 fallback (strictly mirrors /api/admin/subscriptions — NO free users without payments!)
           const sb = await getSB();
           const [uRes, pRes] = await Promise.all([
-            sb.from('users').select('uid,email,full_name,plan_id,plan_status,plan_expiry,created_at,updated_at').order('updated_at', { ascending: false }).limit(500),
-            sb.from('payment_logs').select('*').order('created_at', { ascending: false }).limit(500)
+            sb.from('users').select('uid,email,full_name,plan_id,plan_status,plan_expiry,created_at,updated_at').limit(1000),
+            sb.from('payment_logs').select('*').order('created_at', { ascending: false }).limit(1000)
           ]);
           if (uRes.error) throw new Error(uRes.error.message || 'Failed to load users from D1');
-          const txByUid = new Map();
-          for (const tx of (pRes.data || [])) {
-            const k = tx.firebase_uid || tx.user_email;
-            if (!k) continue;
-            if (!txByUid.has(k)) txByUid.set(k, []);
-            txByUid.get(k).push(tx);
-          }
-          allSubs = (uRes.data || []).map(u => {
-            const txs = txByUid.get(u.uid) || txByUid.get(u.email) || [];
-            const totalPaid = txs.reduce((s, t) => s + (Number(t.amount_paid) || 0), 0);
-            const latestTx = txs[0] || null;
-            return {
-              uid: u.uid,
-              name: u.full_name || u.name || 'Scholar',
-              email: u.email || '',
-              plan_id: u.plan_id || 'free',
-              plan_status: u.plan_status || 'active',
-              plan_expiry: u.plan_expiry || null,
-              date: latestTx?.created_at || u.updated_at || u.created_at || new Date().toISOString(),
-              created: u.created_at || null,
-              transactions: txs,
-              totalPaid,
-              paymentId: latestTx?.razorpay_payment_id || ''
-            };
-          });
-          subSummaryCache = null;
+          if (pRes.error) throw new Error(pRes.error.message || 'Failed to load payment logs from D1');
+          const built = _buildSubsFromD1(uRes.data || [], pRes.data || []);
+          allSubs = built.users;
+          subSummaryCache = built.summary;
         } else {
           allSubs = Array.isArray(data.users) ? data.users : [];
           subSummaryCache = data.summary || null;
@@ -4528,20 +4694,46 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         lastErr = e.message;
       }
 
-      if (!data && payload?.targetUid) {
-        // Direct Cloudflare D1 fallback
+      if (!data && (payload?.targetUid || payload?.targetEmail)) {
+        // Direct Cloudflare D1 fallback (supports UID & Email, all actions)
         const sb = await getSB();
-        const isCancel = payload.action === 'cancel';
-        const days = Number(payload.durationDays || 30);
-        const expiryIso = isCancel ? null : new Date(Date.now() + days * 86400000).toISOString();
-        const updateObj = isCancel
-          ? { plan_id: 'free', plan_status: 'cancelled', plan_expiry: null }
-          : { plan_id: payload.planId || 'pro_1mo', plan_status: 'active', plan_expiry: expiryIso };
-        const { error } = await sb.from('users').update(updateObj).eq('uid', payload.targetUid);
-        if (!error) {
-          data = { success: true, message: isCancel ? 'Subscription cancelled in D1.' : 'Subscription updated in D1.' };
+        let resolvedUid = payload.targetUid || null;
+        if (!resolvedUid && payload.targetEmail) {
+          const { data: uLookup } = await sb.from('users').select('uid').ilike('email', payload.targetEmail.trim()).limit(1);
+          if (Array.isArray(uLookup) && uLookup[0]?.uid) resolvedUid = uLookup[0].uid;
+        }
+        if (!resolvedUid) {
+          lastErr = `No registered user found matching "${payload.targetEmail || payload.targetUid}"`;
         } else {
-          lastErr = error.message || lastErr;
+          const action = payload.action;
+          const nowIso = new Date().toISOString();
+          const normPlan = String(payload.planId || 'pro').trim().toLowerCase().startsWith('codetantra') ? 'codetantra' : 'pro';
+          const days = Number(payload.durationDays || 30);
+          let updateObj;
+          if (action === 'cancel') {
+            updateObj = { plan_id: 'free', plan_status: 'cancelled', plan_expiry: null, updated_at: nowIso };
+          } else if (action === 'set_expiry' && payload.expiryIso) {
+            updateObj = { plan_id: normPlan, plan_status: 'active', plan_expiry: new Date(payload.expiryIso).toISOString(), updated_at: nowIso };
+          } else if (action === 'extend') {
+            const { data: curRow } = await sb.from('users').select('plan_id,plan_expiry').eq('uid', resolvedUid).maybeSingle();
+            const baseMs = (curRow?.plan_expiry && new Date(curRow.plan_expiry).getTime() > Date.now())
+              ? new Date(curRow.plan_expiry).getTime()
+              : Date.now();
+            updateObj = {
+              plan_id: payload.planId ? normPlan : ((curRow?.plan_id && curRow.plan_id !== 'free') ? curRow.plan_id : normPlan),
+              plan_status: 'active',
+              plan_expiry: new Date(baseMs + days * 86400000).toISOString(),
+              updated_at: nowIso
+            };
+          } else {
+            updateObj = { plan_id: normPlan, plan_status: 'active', plan_expiry: new Date(Date.now() + days * 86400000).toISOString(), updated_at: nowIso };
+          }
+          const { error } = await sb.from('users').update(updateObj).eq('uid', resolvedUid);
+          if (!error) {
+            data = { success: true, message: action === 'cancel' ? 'Subscription cancelled in D1.' : 'Subscription updated in D1.' };
+          } else {
+            lastErr = error.message || lastErr;
+          }
         }
       }
 

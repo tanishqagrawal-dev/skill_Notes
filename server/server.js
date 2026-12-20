@@ -1042,22 +1042,35 @@ app.get('/api/admin/subscriptions', academicRateLimit, requireAdminOrSuperAdmin,
         const { data: paymentsData, error: paymentsError } = await supabase.from('payment_logs').select('*').order('created_at', { ascending: false });
         if (paymentsError) throw paymentsError;
 
-        // Fetch user profile details selectively from Supabase tables
+        // Collect ONLY active non-free plans and payment UIDs (avoids querying D1/Firestore/Auth for all free users)
+        const nowCheckMs = Date.now();
+        const activeNonFreePlans = (plansData || []).filter(p => {
+            if (!p || !p.firebase_uid) return false;
+            const pid = String(p.plan_id || 'free').trim().toLowerCase();
+            if (!pid || pid === 'free') return false;
+            const expMs = p.plan_expiry ? new Date(p.plan_expiry).getTime() : null;
+            return !expMs || (!isNaN(expMs) && expMs > nowCheckMs);
+        });
+
         const uniqueUids = new Set();
-        if (plansData) plansData.forEach(p => uniqueUids.add(p.firebase_uid));
-        if (paymentsData) paymentsData.forEach(p => uniqueUids.add(p.firebase_uid));
+        activeNonFreePlans.forEach(p => uniqueUids.add(p.firebase_uid));
+        if (paymentsData) paymentsData.forEach(p => { if (p && p.firebase_uid) uniqueUids.add(p.firebase_uid); });
 
         const uidsArray = Array.from(uniqueUids);
         let profilesData = [];
         let supabaseUsersData = [];
         if (uidsArray.length > 0) {
             try {
-                const [profilesRes, usersRes] = await Promise.all([
-                    supabase.from('profiles').select('id, name, email').in('id', uidsArray),
-                    supabase.from('users').select('id, name, email').in('id', uidsArray)
-                ]);
-                if (profilesRes.data) profilesData = profilesRes.data;
-                if (usersRes.data) supabaseUsersData = usersRes.data;
+                // Chunk to <= 50 UIDs per query to stay well under D1 SQLite bind-parameter limit
+                for (let i = 0; i < uidsArray.length; i += 50) {
+                    const chunk = uidsArray.slice(i, i + 50);
+                    const [profilesRes, usersRes] = await Promise.all([
+                        supabase.from('profiles').select('id, name, email').in('id', chunk),
+                        supabase.from('users').select('id, name, email').in('id', chunk)
+                    ]);
+                    if (Array.isArray(profilesRes.data)) profilesData = profilesData.concat(profilesRes.data);
+                    if (Array.isArray(usersRes.data)) supabaseUsersData = supabaseUsersData.concat(usersRes.data);
+                }
             } catch (supabaseErr) {
                 console.error("Supabase profiles/users fetch error:", supabaseErr);
             }

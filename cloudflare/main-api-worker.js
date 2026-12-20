@@ -974,6 +974,11 @@ export default {
         }
 
         const allFilters = [...forcedFilters, ...(Array.isArray(filters) ? filters : [])];
+        if (action === 'select' && !internal && table === 'payment_logs') {
+          if (!(await isAdminUser(env, user))) {
+            allFilters.push({ col: 'firebase_uid', op: 'eq', val: user.uid });
+          }
+        }
 
         if (action === 'select') {
           const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
@@ -1117,6 +1122,10 @@ export default {
             .bind(...setVals, ...params)
             .run();
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
+          if (env.MAIN_CACHE && table === 'users') {
+            const uidFilter = allFilters.find((f) => mapColumnAlias('users', f?.col) === 'uid' && f?.op === 'eq' && f?.val);
+            if (uidFilter) await env.MAIN_CACHE.delete(`user_plan:${uidFilter.val}`).catch(() => {});
+          }
           await invalidateCatalogCache(env, table);
           return jsonResponse({ data: [mappedData], error: null }, 200, reqOrigin);
         }
