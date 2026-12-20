@@ -72,7 +72,7 @@ function validateAuthEmail(email) {
 function validateSignupName(name) {
     const clean = (name || '').trim();
     if (clean.length < 2 || !/[a-zA-Z]{2,}/.test(clean)) {
-        return { ok: false, error: 'Please enter your real full name (e.g., Tanishq Agrawal).' };
+        return { ok: false, error: 'Please enter your real full name.' };
     }
     return { ok: true, name: formatProperName(clean) };
 }
@@ -256,7 +256,7 @@ export async function initAuth() {
                             return { checked: false, row: null };
                         }
                     })(),
-                    new Promise(resolve => setTimeout(() => resolve({ checked: false, row: null }), 1200))
+                    new Promise(resolve => setTimeout(() => resolve({ checked: false, row: null }), 800))
                 ])
                 : Promise.resolve({ checked: true, row: null });
 
@@ -387,10 +387,10 @@ export async function initAuth() {
                 // Preserve the custom avatar from Supabase (stored in cache) if Firestore doesn't have one
                 try {
                     const existingCache = JSON.parse(localStorage.getItem('auth_user_full')) || {};
-                    const supabasePhoto = existingCache.photo;
-                    // If the existing cache has a Supabase storage URL, keep it
-                    if (supabasePhoto && supabasePhoto.includes('supabase') && !userData.photo?.includes('supabase')) {
-                        userData.photo = supabasePhoto;
+                    const cachedPhoto = existingCache.photo;
+                    // Preserve custom uploaded avatar (R2 or legacy Supabase) if Firestore doesn't have one
+                    if (cachedPhoto && (cachedPhoto.includes('api.skilmatrix.site/api/assets/') || cachedPhoto.includes('supabase')) && !userData.photo?.includes('api.skilmatrix.site/api/assets/')) {
+                        userData.photo = cachedPhoto;
                     }
                 } catch(e) {}
                 // Determine from Firebase Auth metadata whether this is a brand-new signup or returning user
@@ -441,7 +441,7 @@ export async function initAuth() {
                             const photoCands = [sbProfile?.avatar, sbUser?.avatar, userData.photo, fbGooglePhoto]
                                 .map(v => (typeof v === 'string' ? v.trim() : ''))
                                 .filter(Boolean);
-                            const customUploadPhoto = photoCands.find(v => v.includes('supabase') || v.startsWith('data:'));
+                            const customUploadPhoto = photoCands.find(v => v.includes('api.skilmatrix.site/api/assets/') || v.includes('supabase') || v.startsWith('data:'));
                             const finalAvatar = customUploadPhoto || photoCands[0] || '';
 
                             if (finalName !== userData.name) {
@@ -543,7 +543,7 @@ export async function initAuth() {
                 try {
                     const snap = await Promise.race([
                         getDoc(doc(db, "users", user.uid)),
-                        new Promise(resolve => setTimeout(() => resolve(null), 1500))
+                        new Promise(resolve => setTimeout(() => resolve(null), 900))
                     ]);
                     await processUserSnapshot(snap);
                 } catch (err) {
@@ -695,77 +695,76 @@ function initAuthForms() {
             try {
                 window.isSigningUp = true; // Set flag
                 const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-                try {
-                    await updateProfile(userCredential.user, { displayName: fullName });
-                } catch (_) {}
-                try {
-                    await sendEmailVerification(userCredential.user);
-                } catch (verifyErr) {
-                    console.warn("Verification email send warning:", verifyErr);
-                }
-                try {
-                    await setDoc(doc(db, "users", userCredential.user.uid), {
-                        id: userCredential.user.uid,
-                        email: email.toLowerCase(),
-                        role: "user",
-                        college: "",
-                        collegeId: "",
-                        collegeName: "",
-                        name: fullName,
-                        photo: "",
-                        createdAt: serverTimestamp()
-                    }, { merge: true });
-                } catch (_) {}
-                try {
-                    const sb = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
-                    if (sb) {
-                        await sb.from('users').upsert({
+
+                const d1Sync = (async () => {
+                    try {
+                        let sb = window.supabase || window.skilDb || (typeof supabase !== 'undefined' ? supabase : null);
+                        if (!sb) {
+                            const mod = await import('./db-client.js?v=1.0');
+                            sb = mod?.dbClient || null;
+                        }
+                        if (sb) {
+                            await sb.from('users').upsert({
+                                id: userCredential.user.uid,
+                                email: email.toLowerCase(),
+                                name: fullName,
+                                collegename: '',
+                                avatar: ''
+                            }, { onConflict: 'id' });
+                        }
+                    } catch (_) {}
+                })();
+
+                // Run profile update, verification email, Firestore write, and D1 sync in parallel (capped at 2s)
+                await Promise.race([
+                    Promise.allSettled([
+                        updateProfile(userCredential.user, { displayName: fullName }).catch(() => {}),
+                        sendEmailVerification(userCredential.user).catch((verifyErr) => {
+                            console.warn("Verification email send warning:", verifyErr);
+                        }),
+                        setDoc(doc(db, "users", userCredential.user.uid), {
                             id: userCredential.user.uid,
                             email: email.toLowerCase(),
+                            role: "user",
+                            college: "",
+                            collegeId: "",
+                            collegeName: "",
                             name: fullName,
-                            collegename: '',
-                            avatar: ''
-                        }, { onConflict: 'id' });
-                    }
-                } catch (_) {}
-                // ✅ Save 'just signed up' flag so referral fires on the next login
+                            photo: "",
+                            createdAt: serverTimestamp()
+                        }, { merge: true }).catch(() => {}),
+                        d1Sync
+                    ]),
+                    new Promise((resolve) => setTimeout(resolve, 2000))
+                ]);
+
+                // Save 'just signed up' flag so referral fires on the next login
                 const pendingRef = window.getPendingRefCode ? window.getPendingRefCode() : '';
                 const newUserMeta = JSON.stringify({ email: email.toLowerCase(), name: fullName, refCode: pendingRef, ts: Date.now() });
                 try { sessionStorage.setItem('skilmatrix_new_signup', newUserMeta); } catch (_) {}
                 try { localStorage.setItem('skilmatrix_new_signup', newUserMeta); } catch (_) {}
-                // Also sign out so user logs in fresh (original behaviour)
-                await signOut(auth);
-                window.isSigningUp = false; // Reset flag
+
+                // Sign out so user logs in fresh after verifying email
+                await signOut(auth).catch(() => {});
+                window.isSigningUp = false;
                 if (window.statServices?.trackSignUp) window.statServices.trackSignUp('email');
                 if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'Email' });
 
-                // Show success message and switch to login
-                const errorMsg = document.getElementById('auth-error-msg');
-                if (errorMsg) {
-                    errorMsg.innerText = '✅ Account created successfully! Please log in.';
-                    errorMsg.style.display = 'block';
-                    errorMsg.style.color = '#4ade80';
-                    errorMsg.style.background = 'rgba(74,222,128,0.1)';
-                    errorMsg.style.borderColor = 'rgba(74,222,128,0.3)';
-                }
-                // Pre-fill email in login form and switch back to login card
+                // Immediately switch to login card and pre-fill email (no artificial 1.5s delay)
                 const loginEmailInput = document.getElementById('login-email');
                 if (loginEmailInput) loginEmailInput.value = email;
 
-                // Switch to login card after 1.5s
-                setTimeout(() => {
-                    const loginCard = document.getElementById('login-card');
-                    const signupCard = document.getElementById('signup-card');
-                    if (loginCard && signupCard) {
-                        signupCard.classList.add('hidden');
-                        loginCard.classList.remove('hidden');
-                        showAuthBanner('✅ Account created! We sent a verification link to your email — verify it, then log in.', true);
-                    }
-                    if (submitBtn) {
-                        submitBtn.innerHTML = originalBtnHtml;
-                        submitBtn.disabled = false;
-                    }
-                }, 1500);
+                const loginCard = document.getElementById('login-card');
+                const signupCard = document.getElementById('signup-card');
+                if (loginCard && signupCard) {
+                    signupCard.classList.add('hidden');
+                    loginCard.classList.remove('hidden');
+                }
+                showAuthBanner('✅ Account created! We sent a verification link to your email — verify it, then log in.', true);
+                if (submitBtn) {
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                }
 
             } catch (err) {
                 window.isSigningUp = false; // Reset flag on error
