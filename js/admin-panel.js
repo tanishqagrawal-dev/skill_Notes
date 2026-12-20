@@ -3435,10 +3435,11 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   let localPricingConfig = { plans: {}, coupons: {} };
 
   function _getPricingApiBase() {
+    if (window.SKM_API_BASE) return String(window.SKM_API_BASE).replace(/\/+$/, '');
     const h = window.location.hostname;
     if (h === 'localhost' || h === '127.0.0.1') {
       return (window.location.port === '5500' || window.location.port === '5501')
-        ? 'http://localhost:3000'
+        ? 'http://localhost:3005'
         : window.location.origin;
     }
     return 'https://skil-matrix-server.onrender.com';

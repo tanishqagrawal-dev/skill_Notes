@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS users (
   ai_coach_last_reset TEXT,
   model_papers_count INTEGER NOT NULL DEFAULT 0,
   model_papers_last_reset TEXT,
+  ai_summary_count INTEGER NOT NULL DEFAULT 0,
+  ai_summary_last_reset TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -231,3 +233,14 @@ CREATE TABLE IF NOT EXISTS dashboard_stats (
   resources TEXT,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS generated_papers (
+  id TEXT PRIMARY KEY,
+  subject_id TEXT,
+  subject_name TEXT,
+  exam_type TEXT,
+  content TEXT,
+  generated_by TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_gen_papers_lookup ON generated_papers(subject_name, exam_type);

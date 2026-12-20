@@ -79,16 +79,66 @@ function showCouponModal(planId, planLabel) {
 
         const input = document.getElementById('coupon-code-input');
         const feedback = document.getElementById('coupon-feedback');
+        const payBtn = document.getElementById('cpn-pay-btn');
 
         document.getElementById('cpn-skip-btn').onclick = () => {
             overlay.remove();
             resolve(null);
         };
 
-        document.getElementById('cpn-pay-btn').onclick = () => {
-            const code = input.value.trim().toUpperCase() || null;
-            overlay.remove();
-            resolve(code);
+        input.oninput = () => {
+            if (feedback) {
+                feedback.className = '';
+                feedback.textContent = '';
+            }
+        };
+
+        payBtn.onclick = async () => {
+            const code = input.value.trim().toUpperCase();
+            if (!code) {
+                overlay.remove();
+                resolve(null);
+                return;
+            }
+            payBtn.disabled = true;
+            const prevLabel = payBtn.textContent;
+            payBtn.textContent = 'Checking...';
+            try {
+                const res = await fetch(`${_getLpApiBase()}/api/validate-coupon`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok || !d.success) {
+                    if (feedback) {
+                        feedback.className = 'error';
+                        feedback.textContent = d.error || 'Invalid or expired coupon code.';
+                    }
+                    payBtn.disabled = false;
+                    payBtn.textContent = prevLabel;
+                    return;
+                }
+                if (feedback) {
+                    feedback.className = 'success';
+                    feedback.textContent = `✅ ${d.discount}% OFF applied${d.label ? ' — ' + d.label : ''}!`;
+                }
+                setTimeout(() => {
+                    overlay.remove();
+                    resolve(code);
+                }, 400);
+            } catch (e) {
+                if (feedback) {
+                    feedback.className = 'error';
+                    feedback.textContent = 'Could not verify coupon right now. Try again or Skip.';
+                }
+                payBtn.disabled = false;
+                payBtn.textContent = prevLabel;
+            }
+        };
+
+        input.onkeydown = (e) => {
+            if (e.key === 'Enter') payBtn.click();
         };
 
         // Close on overlay click
@@ -122,10 +172,17 @@ window.handlePayment = async function(planId) {
     // Show coupon modal first
     const couponCode = await showCouponModal(planId, PLAN_LABELS[planId] || planId);
 
+    const loadingBtn = document.activeElement;
+    const originalText = loadingBtn?.innerText;
+    const _restoreBtn = () => {
+        if (loadingBtn && loadingBtn.tagName === 'BUTTON') {
+            loadingBtn.innerText = originalText;
+            loadingBtn.disabled = false;
+        }
+    };
+
     try {
         // Show loading state
-        const loadingBtn = document.activeElement;
-        const originalText = loadingBtn?.innerText;
         if (loadingBtn && loadingBtn.tagName === 'BUTTON') {
             loadingBtn.innerText = "Processing...";
             loadingBtn.disabled = true;
@@ -284,16 +341,18 @@ window.handlePayment = async function(planId) {
 
     } catch (error) {
         console.error("Checkout Error:", error);
+        _restoreBtn();
         alert(error.message || "Could not initialize checkout.");
     }
 };
 
 
 function _getLpApiBase() {
+    if (window.SKM_API_BASE) return String(window.SKM_API_BASE).replace(/\/+$/, '');
     const h = window.location.hostname;
     if (h === 'localhost' || h === '127.0.0.1') {
         return (window.location.port === '5500' || window.location.port === '5501')
-            ? 'http://localhost:3000'
+            ? 'http://localhost:3005'
             : window.location.origin;
     }
     return 'https://skil-matrix-server.onrender.com';
@@ -591,7 +650,15 @@ function _getLpApiBase() {
             }
 
             try {
-                const r = await fetch(`${_getLpApiBase()}/api/user-plan?uid=${uid}&_t=${Date.now()}`, { cache: 'no-store' });
+                const planHeaders = {};
+                if (window.auth?.currentUser && typeof window.auth.currentUser.getIdToken === 'function') {
+                    const tok = await window.auth.currentUser.getIdToken().catch(() => '');
+                    if (tok) planHeaders['Authorization'] = `Bearer ${tok}`;
+                }
+                const r = await fetch(`${_getLpApiBase()}/api/user-plan?uid=${encodeURIComponent(uid)}&_t=${Date.now()}`, {
+                    cache: 'no-store',
+                    headers: planHeaders
+                });
                 if (r.ok) {
                     const d = await r.json();
                     if (d && d.plan) {
@@ -644,19 +711,10 @@ function _getLpApiBase() {
             if (!document.hidden) _loadLandingPricingConfig();
         });
 
-        (async () => {
-            try {
-                const { supabase } = await import('./supabase-config.js?v=1.0');
-                supabase.channel('lp_pricing_sync')
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_config' }, (payload) => {
-                        if (payload && payload.new && payload.new.plans) {
-                            _applyPricingPayload(payload.new.plans);
-                        } else {
-                            _loadLandingPricingConfig();
-                        }
-                    }).subscribe();
-            } catch (e) {}
-        })();
+        // Periodic sync every 60s when tab is visible (replaces legacy no-op Realtime channel)
+        setInterval(() => {
+            if (!document.hidden) _loadLandingPricingConfig();
+        }, 60000);
 
         const tryAuth = () => {
             const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;

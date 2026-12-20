@@ -553,13 +553,15 @@ async function loadPricingConfig() {
             try {
                 let j = null;
                 if (typeof fetch === 'function') {
-                    const r = await fetch(url, {
-                        headers: {
-                            'Accept': 'application/json',
-                            'Cache-Control': 'no-cache',
-                            'User-Agent': 'SKiL-MATRiX-Server/1.0'
-                        }
-                    });
+                    const pubHeaders = {
+                        'Accept': 'application/json',
+                        'Cache-Control': 'no-cache',
+                        'User-Agent': 'SKiL-MATRiX-Server/1.0'
+                    };
+                    if (process.env.CF_INTERNAL_SECRET) {
+                        pubHeaders['X-Internal-Secret'] = process.env.CF_INTERNAL_SECRET.trim();
+                    }
+                    const r = await fetch(url, { headers: pubHeaders });
                     if (!r.ok) throw new Error(`HTTP ${r.status}`);
                     j = await r.json();
                 } else {

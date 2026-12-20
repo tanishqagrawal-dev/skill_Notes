@@ -114,7 +114,8 @@ const TABLE_COLUMNS = {
     'stream_id', 'stream_name', 'branch_id', 'branch_name', 'semester', 'xp', 'streak',
     'uploads', 'focusminutes', 'referral_count', 'referral_points', 'coding_xp', 'coding_streak',
     'referral_code', 'role', 'plan_id', 'plan_status', 'plan_expiry', 'ai_coach_count',
-    'ai_coach_last_reset', 'model_papers_count', 'model_papers_last_reset', 'created_at', 'updated_at'
+    'ai_coach_last_reset', 'model_papers_count', 'model_papers_last_reset',
+    'ai_summary_count', 'ai_summary_last_reset', 'created_at', 'updated_at'
   ]),
   notes: new Set([
     'id', 'status', 'title', 'type', 'description', 'subject_id', 'subject_name', 'college_id',
@@ -288,6 +289,25 @@ function isInternalCall(request, env) {
   const secret = (request.headers.get('X-Internal-Secret') || '').trim();
   const expected = (env.CF_INTERNAL_SECRET || '').trim();
   return Boolean(expected && secret && secret === expected);
+}
+
+function filterPublicSeasonalCoupons(rawCoupons) {
+  const coupons = (rawCoupons && typeof rawCoupons === 'object') ? rawCoupons : {};
+  const now = Date.now();
+  const out = {};
+  for (const [code, val] of Object.entries(coupons)) {
+    if (!val || typeof val !== 'object' || !val.isSeasonal) continue;
+    if (val.expiresAt && new Date(val.expiresAt).getTime() <= now) continue;
+    if (val.maxUses && (Number(val.uses) || 0) >= Number(val.maxUses)) continue;
+    if (!(Number(val.discount) > 0)) continue;
+    out[code] = {
+      discount: Number(val.discount),
+      isSeasonal: true,
+      label: val.label || '',
+      expiresAt: val.expiresAt || null
+    };
+  }
+  return out;
 }
 
 function isSuperAdminUser(user) {
@@ -667,22 +687,30 @@ export default {
         return jsonResponse({ success: true, note: { ...note, fileExt, allow_download: note.allow_download !== 0, views: (note.views || 0) + 1, pdfToken } }, 200, reqOrigin);
       }
 
-      // 4. Fast KV-Cached Pricing Config
+      // 4. Fast KV-Cached Pricing Config (public callers only receive active seasonal coupons)
       if (request.method === 'GET' && path === '/api/pricing-config') {
+        const internalReq = isInternalCall(request, env);
+        let fullPayload = null;
         if (env.MAIN_CACHE) {
-          const cached = await env.MAIN_CACHE.get('pricing_config_v1', 'json');
-          if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
+          fullPayload = await env.MAIN_CACHE.get('pricing_config_v1', 'json');
         }
-        const row = await env.DB.prepare('SELECT id, plans, coupons FROM pricing_config WHERE id = 1 LIMIT 1').first();
+        if (!fullPayload) {
+          const row = await env.DB.prepare('SELECT id, plans, coupons FROM pricing_config WHERE id = 1 LIMIT 1').first();
+          fullPayload = {
+            plans: row?.plans ? safeJsonParse(row.plans, {}) : {},
+            coupons: row?.coupons ? safeJsonParse(row.coupons, {}) : {}
+          };
+          if (env.MAIN_CACHE) {
+            await env.MAIN_CACHE.put('pricing_config_v1', JSON.stringify(fullPayload), { expirationTtl: 300 }).catch(() => {});
+          }
+        }
+        const exposedCoupons = internalReq ? (fullPayload.coupons || {}) : filterPublicSeasonalCoupons(fullPayload.coupons);
         const payload = {
-          plans: row?.plans ? JSON.parse(row.plans) : {},
-          coupons: row?.coupons ? JSON.parse(row.coupons) : {}
+          plans: fullPayload.plans || {},
+          coupons: exposedCoupons,
+          config: { plans: fullPayload.plans || {}, coupons: exposedCoupons }
         };
-        payload.config = { plans: payload.plans, coupons: payload.coupons };
-        if (env.MAIN_CACHE) {
-          await env.MAIN_CACHE.put('pricing_config_v1', JSON.stringify(payload), { expirationTtl: 300 }).catch(() => {});
-        }
-        return jsonResponse({ success: true, cached: false, ...payload }, 200, reqOrigin);
+        return jsonResponse({ success: true, cached: Boolean(env.MAIN_CACHE), ...payload }, 200, reqOrigin);
       }
 
       // 5. Fast KV-Cached User Plan (Instant Paid UI Hydration)
@@ -1040,6 +1068,9 @@ export default {
           const isCallerAdmin = isSuper || (user ? await isAdminUser(env, user) : false);
           const cleanResults = (results || []).map((r) => {
             const norm = normalizeRowForClient(table, r, internal);
+            if (!isSuper && table === 'pricing_config' && norm && typeof norm === 'object') {
+              norm.coupons = filterPublicSeasonalCoupons(norm.coupons);
+            }
             if (!isSuper && table === 'users' && norm && typeof norm === 'object') {
               const rowUid = norm.uid || norm.id;
               if (!user || rowUid !== user.uid) {
@@ -1066,6 +1097,7 @@ export default {
 
         if (action === 'insert' || action === 'upsert') {
           const rows = Array.isArray(data) ? data : [data];
+          const savedRows = [];
           for (const rawRow of rows) {
             if (!rawRow || typeof rawRow !== 'object') continue;
             const row = mapRowAliasesForWrite(table, rawRow);
@@ -1123,6 +1155,13 @@ export default {
                 .bind(...vals)
                 .run();
             }
+            const pkVal = row[pkCol];
+            if ((single || table === 'payment_logs') && pkVal !== undefined && pkVal !== null) {
+              const saved = await env.DB.prepare(`SELECT * FROM ${table} WHERE ${pkCol} = ? LIMIT 1`).bind(pkVal).first();
+              savedRows.push(saved ? normalizeRowForClient(table, saved, internal) : row);
+            } else {
+              savedRows.push(row);
+            }
           }
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
           if (env.MAIN_CACHE && table === 'users') {
@@ -1132,7 +1171,7 @@ export default {
             }
           }
           await invalidateCatalogCache(env, table);
-          return jsonResponse({ data: single ? (rows[0] || null) : rows, error: null }, 200, reqOrigin);
+          return jsonResponse({ data: single ? (savedRows[0] || null) : savedRows, error: null }, 200, reqOrigin);
         }
 
         if (action === 'update') {
