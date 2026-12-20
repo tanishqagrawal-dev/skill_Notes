@@ -1582,7 +1582,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                   </div>
                 </div>
                 <div class="ap-actions" style="margin-top: 15px;">
-                  ${n.file_url ? `<a href="${n.file_url}" target="_blank" class="apb apb-view">👁 View</a>` : ''}
+                  ${(n.id || n.file_url) ? `<a href="${window.getViewerUrl(n.file_url, n.title, n.id)}" target="_blank" class="apb apb-view">👁 View</a>` : ''}
                   <button class="apb apb-ok" onclick="window._apApprove('${n.id}', ${n._dbIndex})">✓ Approve</button>
                   <button class="apb apb-no" onclick="window._apReject('${n.id}', ${n._dbIndex})">✕ Reject</button>
                 </div>
@@ -1654,7 +1654,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                     </span>
                   </div>
                   <div class="ap-actions" style="margin-top: 0;">
-                    ${n.file_url ? `<a href="${n.file_url}" target="_blank" class="apb apb-view">👁 View</a>` : ''}
+                    ${(n.id || n.file_url) ? `<a href="${window.getViewerUrl(n.file_url, n.title, n.id)}" target="_blank" class="apb apb-view">👁 View</a>` : ''}
                     <button class="apb" style="background: rgba(255,255,255,0.05); color: var(--text-main);" onclick="window._apToggleDownload('${n.id}', ${n.allow_download !== false}, ${n._dbIndex})">
                       ${n.allow_download !== false ? 'Disable DL' : 'Enable DL'}
                     </button>
@@ -1835,19 +1835,13 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
       await _apVerifyActiveAcademicContext(note.college, note.stream, note.branch);
 
-      const { error: ie } = await sb.from('approved_notes').insert([{
-        college: note.college, stream: note.stream, branch: note.branch,
-        semester: note.semester, subject: note.subject, title: note.title,
-        file_url: note.file_url, uploader_email: note.uploader_email,
-        uploader_name: note.uploader_name || (note.uploader_email ? note.uploader_email.split('@')[0] : 'Scholar'),
-        type: note.type || 'notes',
+      // Update status in-place so D1 preserves id, r2_key, legacy_file_url, and file_size
+      const { error: ue } = await sb.from('pending_notes').update({
         status: 'approved',
-        allow_download: allowDl
-      }]);
-      if (ie) throw ie;
-
-      const { error: de } = await sb.from('pending_notes').delete().eq('id', id);
-      if (de) throw de;
+        allow_download: allowDl,
+        uploader_name: note.uploader_name || (note.uploader_email ? note.uploader_email.split('@')[0] : 'Scholar')
+      }).eq('id', id);
+      if (ue) throw ue;
 
       if (el) { el.classList.add('removing'); setTimeout(() => el.remove(), 300); }
       if (window.showToast) window.showToast('✅ Note approved and published!');

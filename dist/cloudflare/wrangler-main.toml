@@ -1,0 +1,22 @@
+name = "skilmatrix-main-api"
+main = "main-api-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "skill-notes"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skilmatrix-main-db"
+database_id = "b18e4d67-450f-4a21-91c5-7eab581ada69"
+
+# Create KV namespace in Cloudflare Dashboard -> Workers KV -> "MAIN_CACHE"
+# and paste its ID below (or bind it in Worker Settings -> Bindings):
+[[kv_namespaces]]
+binding = "MAIN_CACHE"
+id = "REPLACE_WITH_MAIN_CACHE_KV_ID"
+
+# Bind your existing R2 Bucket in Worker Settings -> Bindings (or fill bucket_name below):
+[[r2_buckets]]
+binding = "NOTES_BUCKET"
+bucket_name = "REPLACE_WITH_YOUR_R2_BUCKET_NAME"

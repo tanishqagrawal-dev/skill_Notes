@@ -720,11 +720,12 @@
                 const btnDownload = document.getElementById('btn-download');
                 const tokenQuery = noteData.pdfToken ? `?t=${encodeURIComponent(noteData.pdfToken)}` : '';
                 const securePdfUrl = staticNote ? noteData.file_url : `${CF_API_BASE}/api/notes/${encodeURIComponent(noteId)}/pdf${tokenQuery}`;
+                const fileExt = (noteData.fileExt || '.pdf').toLowerCase();
                 if (noteData.allow_download !== false && noteData.allow_download !== 0) {
                     btnDownload.style.display = 'inline-flex';
                     btnDownload.onclick = function (e) {
                         e.preventDefault();
-                        window.forceDownload(securePdfUrl, `${noteData.title}.pdf`);
+                        window.forceDownload(securePdfUrl, `${noteData.title}${fileExt}`);
                     };
                 } else {
                     btnDownload.style.display = 'none';
@@ -766,6 +767,7 @@
                 // Load viewer content via private server-side stream (zero raw storage URLs in DevTools)
                 let finalUrl = securePdfUrl;
                 window._currentNoteFileUrl = finalUrl;
+                window._currentNoteFileExt = fileExt;
                 if (finalUrl.includes('drive.google.com') || finalUrl.includes('docs.google.com') || finalUrl.includes('drive.usercontent.google.com')) {
                     showDriveLink(finalUrl);
                     window.location.replace(finalUrl);
@@ -773,7 +775,8 @@
                 }
 
                 const finalUrlLower = finalUrl.toLowerCase();
-                if (finalUrlLower.match(/\.(ppt|pptx|doc|docx|xls|xlsx)(\?|$)/)) {
+                const isOfficeExt = /\.(ppt|pptx|doc|docx|xls|xlsx)(\?|$)/.test(finalUrlLower) || /^\.(ppt|pptx|doc|docx|xls|xlsx)$/.test(fileExt);
+                if (isOfficeExt) {
                     renderOffice(finalUrl);
                 } else {
                     renderPDF(finalUrl);
@@ -921,7 +924,7 @@
             if (pdfContainer) pdfContainer.style.display = 'none';
             if (errOverlay) errOverlay.style.display = 'none';
 
-            const isPdf = url.toLowerCase().split(/[#?]/)[0].endsWith('.pdf');
+            const isPdf = url.toLowerCase().split(/[#?]/)[0].endsWith('.pdf') && !(window._currentNoteFileExt && /\.(ppt|pptx|doc|docx|xls|xlsx)$/i.test(window._currentNoteFileExt));
             if (isPdf) {
                 renderPDF(url);
                 return;

@@ -14,7 +14,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+let S3Client, PutObjectCommand;
+try {
+  ({ S3Client, PutObjectCommand } = require('@aws-sdk/client-s3'));
+} catch {
+  ({ S3Client, PutObjectCommand } = require(path.join(__dirname, '../server/node_modules/@aws-sdk/client-s3')));
+}
 
 function loadEnv(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -66,7 +71,18 @@ async function cfQuery(body) {
 }
 
 async function migrateUrlToR2(url, keyPrefix, id) {
-  const resp = await fetch(url);
+  let resp;
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      resp = await fetch(url, { signal: AbortSignal.timeout(120000) });
+      break;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 1500 * attempt));
+    }
+  }
+  if (!resp) throw lastErr || new Error('fetch failed');
   if (resp.status === 402) throw new Error('Supabase Storage still 402 Payment Required');
   if (!resp.ok) throw new Error(`Download HTTP ${resp.status}`);
 
@@ -98,31 +114,45 @@ async function main() {
   let migrated = 0;
   let skipped = 0;
   let failed = 0;
+  let abort402 = false;
 
+  const pendingNotes = [];
   for (const n of notes) {
     if (n.r2_key || !n.legacy_file_url || !n.legacy_file_url.includes('supabase.co')) {
       skipped++;
-      continue;
+    } else {
+      pendingNotes.push(n);
     }
-    try {
-      const { key, size } = await migrateUrlToR2(n.legacy_file_url, 'notes', n.id);
-      await cfQuery({
-        table: 'notes',
-        action: 'update',
-        filters: [{ col: 'id', op: 'eq', val: n.id }],
-        data: { r2_key: key, legacy_file_url: null, file_size: size }
-      });
-      migrated++;
-      console.log(`  ✓ Note ${n.id} -> R2 (${key}, ${Math.round(size / 1024)} KB)`);
-    } catch (err) {
-      failed++;
-      console.warn(`  ✗ Note ${n.id}: ${err.message}`);
-      if (err.message.includes('402')) {
-        console.error('\n⛔ Supabase Storage is still quota-blocked (402). Run again tonight when it unlocks.');
-        process.exit(1);
+  }
+  console.log(`Found ${pendingNotes.length} Supabase notes to migrate (${skipped} skipped).`);
+
+  const CONCURRENCY = 2;
+  let idx = 0;
+  async function worker() {
+    while (idx < pendingNotes.length && !abort402) {
+      const n = pendingNotes[idx++];
+      try {
+        const { key, size } = await migrateUrlToR2(n.legacy_file_url, 'notes', n.id);
+        await cfQuery({
+          table: 'notes',
+          action: 'update',
+          filters: [{ col: 'id', op: 'eq', val: n.id }],
+          data: { r2_key: key, legacy_file_url: null, file_size: size }
+        });
+        migrated++;
+        console.log(`  ✓ [${migrated + failed}/${pendingNotes.length}] Note ${n.id} -> R2 (${key}, ${Math.round(size / 1024)} KB)`);
+      } catch (err) {
+        failed++;
+        console.warn(`  ✗ Note ${n.id}: ${err.message}`);
+        if (err.message.includes('402')) {
+          abort402 = true;
+          console.error('\n⛔ Supabase Storage is quota-blocked (402). Stopping.');
+        }
       }
     }
   }
+  await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+  if (abort402) process.exit(1);
 
   console.log('\nChecking college logos...');
   const colleges = await cfQuery({ table: 'colleges', action: 'select', columns: 'id, logo' });

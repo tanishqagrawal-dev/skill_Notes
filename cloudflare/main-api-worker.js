@@ -37,7 +37,8 @@ const PUBLIC_READ_TABLES = new Set([
   'student_reviews',
   'dashboard_stats',
   'approved_notes',
-  'notes'
+  'notes',
+  'users'
 ]);
 
 const CACHEABLE_CATALOG_TABLES = new Set([
@@ -67,16 +68,22 @@ async function invalidateCatalogCache(env, table) {
   );
 }
 
+const localRateMap = new Map();
+
 async function checkRateLimit(request, env, bucket, maxPerMinute) {
-  if (!env?.MAIN_CACHE || isInternalCall(request, env)) return { allowed: true };
+  if (isInternalCall(request, env)) return { allowed: true };
   const ip = request.headers.get('CF-Connecting-IP') || 'anon';
   const minuteSlot = Math.floor(Date.now() / 60000);
-  const key = `rl:${bucket}:${ip}:${minuteSlot}`;
-  try {
-    const current = Number((await env.MAIN_CACHE.get(key)) || 0);
-    if (current >= maxPerMinute) return { allowed: false };
-    await env.MAIN_CACHE.put(key, String(current + 1), { expirationTtl: 90 });
-  } catch {}
+  const key = `${bucket}:${ip}:${minuteSlot}`;
+  const current = localRateMap.get(key) || 0;
+  if (current >= maxPerMinute) return { allowed: false };
+  localRateMap.set(key, current + 1);
+  if (localRateMap.size > 2000) {
+    const prefix = `:${minuteSlot}`;
+    for (const k of localRateMap.keys()) {
+      if (!k.endsWith(prefix)) localRateMap.delete(k);
+    }
+  }
   return { allowed: true };
 }
 
@@ -524,12 +531,12 @@ export default {
       }
 
       const assetMatch = path.match(/^\/api\/assets\/(.+)$/);
-      if (request.method === 'GET' && assetMatch) {
+      if ((request.method === 'GET' || request.method === 'HEAD') && assetMatch) {
         const key = decodeURIComponent(assetMatch[1]).replace(/\.\./g, '');
         if (!env.NOTES_BUCKET) return jsonResponse({ error: 'R2 bucket not bound' }, 500, reqOrigin);
         const obj = await env.NOTES_BUCKET.get(key);
         if (!obj) return jsonResponse({ error: 'Asset not found' }, 404, reqOrigin);
-        return new Response(obj.body, {
+        return new Response(request.method === 'HEAD' ? null : obj.body, {
           status: 200,
           headers: corsHeaders(reqOrigin, {
             'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream',
@@ -567,11 +574,23 @@ export default {
           const obj = await env.NOTES_BUCKET.get(note.r2_key);
           if (!obj) return jsonResponse({ error: 'PDF object not found' }, 404, reqOrigin);
           const safeTitle = String(note.title || 'document').replace(/[^a-zA-Z0-9._ -]/g, '_');
+          const extMatch = String(note.r2_key).match(/\.(pdf|pptx|ppt|docx|doc|xlsx|xls)$/i);
+          const ext = extMatch ? `.${extMatch[1].toLowerCase()}` : '.pdf';
+          const mimeMap = {
+            '.pdf': 'application/pdf',
+            '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            '.ppt': 'application/vnd.ms-powerpoint',
+            '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            '.doc': 'application/msword',
+            '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            '.xls': 'application/vnd.ms-excel'
+          };
+          const contentType = obj.httpMetadata?.contentType || mimeMap[ext] || 'application/pdf';
           return new Response(obj.body, {
             status: 200,
             headers: corsHeaders(reqOrigin, {
-              'Content-Type': 'application/pdf',
-              'Content-Disposition': `inline; filename="${safeTitle}.pdf"`,
+              'Content-Type': contentType,
+              'Content-Disposition': `inline; filename="${safeTitle}${ext}"`,
               'Cache-Control': 'private, no-store',
               'X-Content-Type-Options': 'nosniff'
             })
@@ -603,17 +622,22 @@ export default {
         const noteId = decodeURIComponent(noteMetaMatch[1]);
         const note = await env.DB.prepare(
           `SELECT id, status, title, description, subject_id, subject_name, college_id, stream_id, stream_key,
-                  branch_id, semester, unit, uploader_name, allow_download, views, downloads, likes, created_at
+                  branch_id, semester, unit, uploader_name, allow_download, views, downloads, likes, created_at, r2_key, legacy_file_url
            FROM notes WHERE id = ? LIMIT 1`
         )
           .bind(noteId)
           .first();
         if (!note) return jsonResponse({ error: 'Note not found' }, 404, reqOrigin);
+        const srcHint = String(note.r2_key || note.legacy_file_url || '');
+        const extMatch = srcHint.split(/[?#]/)[0].match(/\.(pdf|pptx|ppt|docx|doc|xlsx|xls)$/i);
+        const fileExt = extMatch ? `.${extMatch[1].toLowerCase()}` : '.pdf';
+        delete note.r2_key;
+        delete note.legacy_file_url;
         // Increment views asynchronously
         env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(noteId).run().catch(() => {});
         const pdfSecret = (env.PDF_SIGNING_SECRET || env.CF_INTERNAL_SECRET || 'skm-pdf-guard-v1').trim();
         const pdfToken = await signPdfToken(noteId, pdfSecret, 900);
-        return jsonResponse({ success: true, note: { ...note, allow_download: note.allow_download !== 0, views: (note.views || 0) + 1, pdfToken } }, 200, reqOrigin);
+        return jsonResponse({ success: true, note: { ...note, fileExt, allow_download: note.allow_download !== 0, views: (note.views || 0) + 1, pdfToken } }, 200, reqOrigin);
       }
 
       // 4. Fast KV-Cached Pricing Config
@@ -629,7 +653,7 @@ export default {
         };
         payload.config = { plans: payload.plans, coupons: payload.coupons };
         if (env.MAIN_CACHE) {
-          await env.MAIN_CACHE.put('pricing_config_v1', JSON.stringify(payload), { expirationTtl: 120 });
+          await env.MAIN_CACHE.put('pricing_config_v1', JSON.stringify(payload), { expirationTtl: 300 }).catch(() => {});
         }
         return jsonResponse({ success: true, cached: false, ...payload }, 200, reqOrigin);
       }
@@ -660,7 +684,7 @@ export default {
           model_papers_count: row?.model_papers_count || 0
         };
         if (env.MAIN_CACHE) {
-          await env.MAIN_CACHE.put(cacheKey, JSON.stringify(payload), { expirationTtl: 60 });
+          await env.MAIN_CACHE.put(cacheKey, JSON.stringify(payload), { expirationTtl: 120 }).catch(() => {});
         }
         return jsonResponse({ success: true, cached: false, ...payload }, 200, reqOrigin);
       }
@@ -699,16 +723,20 @@ export default {
 
         if (rpcName === 'increment_user_stats') {
           const targetUid = internal ? (body.uid || body.user_id) : user.uid;
-          const xpDelta = Number(body.xp_delta ?? body.xp ?? 0) || 0;
+          const xpDelta = Number(body.xp_delta ?? body.xp_amount ?? body.xp ?? 0) || 0;
+          const uploadsDelta = Number(body.uploads_delta ?? body.uploads_amount ?? body.uploads ?? 0) || 0;
+          const focusDelta = Number(body.focus_delta ?? body.focusminutes_amount ?? body.focusminutes ?? 0) || 0;
           const streakVal = body.streak !== undefined ? Number(body.streak) : null;
           await env.DB.prepare(
             `UPDATE users
              SET xp = COALESCE(xp, 0) + ?,
+                 uploads = COALESCE(uploads, 0) + ?,
+                 focusminutes = COALESCE(focusminutes, 0) + ?,
                  streak = COALESCE(?, streak),
                  updated_at = datetime('now')
              WHERE uid = ?`
           )
-            .bind(xpDelta, streakVal, targetUid)
+            .bind(xpDelta, uploadsDelta, focusDelta, streakVal, targetUid)
             .run();
           return jsonResponse({ success: true }, 200, reqOrigin);
         }
@@ -961,7 +989,7 @@ export default {
           const cleanResults = (results || []).map((r) => normalizeRowForClient(table, r, internal));
           const responsePayload = { data: single ? (cleanResults[0] || null) : cleanResults, count: cleanResults.length, error: null };
           if (cacheKey && env.MAIN_CACHE) {
-            const ttl = cacheTableKey === 'approved_notes' ? 60 : 180;
+            const ttl = cacheTableKey === 'approved_notes' ? 300 : 600;
             await env.MAIN_CACHE.put(cacheKey, JSON.stringify(responsePayload), { expirationTtl: ttl }).catch(() => {});
           }
           return jsonResponse(responsePayload, 200, reqOrigin);
@@ -1025,8 +1053,8 @@ export default {
                 .run();
             }
           }
-          if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1');
-          if (env.MAIN_CACHE && table === 'users' && rows[0]?.uid) await env.MAIN_CACHE.delete(`user_plan:${rows[0].uid}`);
+          if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
+          if (env.MAIN_CACHE && table === 'users' && rows[0]?.uid) await env.MAIN_CACHE.delete(`user_plan:${rows[0].uid}`).catch(() => {});
           await invalidateCatalogCache(env, table);
           return jsonResponse({ data: single ? (rows[0] || null) : rows, error: null }, 200, reqOrigin);
         }
@@ -1054,22 +1082,30 @@ export default {
           await env.DB.prepare(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(', ')} ${whereSql}`)
             .bind(...setVals, ...params)
             .run();
-          if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1');
+          if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
           await invalidateCatalogCache(env, table);
           return jsonResponse({ data: [mappedData], error: null }, 200, reqOrigin);
         }
 
         if (action === 'delete') {
+          let extraOwnerSql = '';
+          const extraOwnerParams = [];
           if (!internal && !(await isAdminUser(env, user))) {
             if (table === 'notes') {
-              allFilters.push({ col: 'uploader_uid', op: 'eq', val: user.uid });
+              if (user.email) {
+                extraOwnerSql = ' (uploader_uid = ? OR LOWER(uploader_email) = LOWER(?))';
+                extraOwnerParams.push(user.uid, user.email);
+              } else {
+                allFilters.push({ col: 'uploader_uid', op: 'eq', val: user.uid });
+              }
             } else {
               return jsonResponse({ error: 'Admin permission required' }, 403, reqOrigin);
             }
           }
           const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
           if (!whereSql) return jsonResponse({ error: 'Delete requires a filter' }, 400, reqOrigin);
-          await env.DB.prepare(`DELETE FROM ${table} ${whereSql}`).bind(...params).run();
+          const finalWhere = extraOwnerSql ? `${whereSql} AND${extraOwnerSql}` : whereSql;
+          await env.DB.prepare(`DELETE FROM ${table} ${finalWhere}`).bind(...params, ...extraOwnerParams).run();
           await invalidateCatalogCache(env, table);
           return jsonResponse({ data: [], error: null }, 200, reqOrigin);
         }

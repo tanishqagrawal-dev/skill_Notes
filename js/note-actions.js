@@ -774,14 +774,22 @@ window.updateNoteStat = async function (noteId, type) {
                 }
             }
 
+            const rawUrl = noteData.url || noteData.fileUrl || noteData.driveLink || "#";
+            const isExternalDrive = /drive\.google\.com|docs\.google\.com/i.test(rawUrl);
+            const viewerLink = isExternalDrive
+                ? rawUrl
+                : (typeof window.getViewerUrl === 'function'
+                    ? window.getViewerUrl(rawUrl, noteData.title || noteData.name, noteId)
+                    : (`/pages/view?id=${encodeURIComponent(noteId)}`));
+
             await setDoc(fileRef, {
                 noteId: noteId,
                 name: noteData.title || noteData.name || noteId,
-                url: noteData.url || noteData.fileUrl || noteData.driveLink || "#",
+                url: viewerLink,
                 size: 0,
                 mimeType: "application/pdf",
                 type: "saved",
-                subject: noteData.subject || "General",
+                subject: noteData.subject || noteData.subjectName || "General",
                 semester: noteData.semester || "Unknown",
                 updatedAt: Date.now(),
                 uploaderUid: user.id

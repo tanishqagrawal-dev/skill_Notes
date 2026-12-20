@@ -2400,6 +2400,8 @@ function renderTabContent(tabId) {
         window._prevDashboardTab = window._currentDashboardTab;
     }
     window._currentDashboardTab = tabId;
+    window._userSelectedTab = tabId;
+    window.pendingTab = tabId;
 
     const isSubTab = tabId === 'subscription';
     document.body.classList.toggle('subscription-fullscreen', isSubTab);
@@ -2442,10 +2444,13 @@ function renderTabContent(tabId) {
         }
     }
 
-    // 1. Sync Sidebar Active State (Crucial for Dashboard Cards)
+    // 1. Sync Sidebar Active State (Crucial for Dashboard Cards & Dynamic Tabs)
+    const normalizedTabForNav = tabId === 'attendance-pro' ? 'attendance' : tabId;
     document.querySelectorAll('.nav-item').forEach(item => {
         item.classList.remove('active');
-        if (item.dataset.tab === tabId) item.classList.add('active');
+        if (item.dataset.tab === tabId || item.dataset.tab === normalizedTabForNav) {
+            item.classList.add('active');
+        }
     });
 
     // 2. Scroll to top for fresh view
@@ -2504,6 +2509,30 @@ function renderTabContent(tabId) {
         'subscription': {
             title: 'Premium Subscriptions | SKiL MATRiX Notes',
             desc: 'Upgrade your SKiL MATRiX experience with premium access to lab solutions and unlimited AI features.'
+        },
+        'timetable': {
+            title: 'Exam Timetable | SKiL MATRiX Notes',
+            desc: 'Check your upcoming university exam schedule and dates on SKiL MATRiX.'
+        },
+        'qr-generator': {
+            title: 'QR Generator | SKiL MATRiX Notes',
+            desc: 'Generate instant QR codes for study links and notes on SKiL MATRiX.'
+        },
+        'admin-panel': {
+            title: 'Admin Panel | SKiL MATRiX Notes',
+            desc: 'Manage notes approvals, colleges, subjects, and users on SKiL MATRiX.'
+        },
+        'profile': {
+            title: 'My Profile | SKiL MATRiX Notes',
+            desc: 'View and manage your SKiL MATRiX profile, XP, badges, and academic details.'
+        },
+        'my-uploads': {
+            title: 'My Uploads | SKiL MATRiX Notes',
+            desc: 'Track your uploaded study notes and their approval status on SKiL MATRiX.'
+        },
+        'settings': {
+            title: 'Settings | SKiL MATRiX Notes',
+            desc: 'Manage your SKiL MATRiX workspace preferences and account settings.'
         }
     };
     
@@ -11318,7 +11347,7 @@ window.renderMyUploads = function () {
                 </div>
                 <div style="display: flex; gap: 0.5rem; justify-content: space-between; width: 100%;">
                     <div style="display: flex; gap: 0.5rem;">
-                        <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink || n.file_url, n.title || n.fileName || n.name, n.id)}" target="_blank" class="btn btn-sm btn-ghost" style="border: 1px solid var(--border-glass);">View</a>
+                        <a href="${n.id ? window.getViewerUrl(null, n.title || n.fileName || n.name, n.id) : window.getViewerUrl(n.url || n.fileUrl || n.driveLink || n.file_url, n.title || n.fileName || n.name)}" target="_blank" class="btn btn-sm btn-ghost" style="border: 1px solid var(--border-glass);">View</a>
                         ${stat !== 'approved' ? `<button onclick="deleteUploadedNote('${n.id}')" class="btn btn-sm btn-ghost" style="border: 1px solid #ff4757; color: #ff4757; background: rgba(255, 71, 87, 0.1); cursor: pointer;">Delete</button>` : ''}
                     </div>
                     ${stat === 'approved' ? `<span style="font-size:0.8rem; display:flex; align-items:center;">👁️ ${n.views || 0}</span>` : ''}
@@ -11361,8 +11390,8 @@ window.renderMyUploads = function () {
 
             const promises = [];
             clients.forEach(client => {
-                promises.push(client.from('pending_notes').select('*').eq('uploader_email', userEmail));
-                promises.push(client.from('approved_notes').select('*').eq('uploader_email', userEmail));
+                promises.push(client.from('pending_notes').select('*').ilike('uploader_email', userEmail));
+                promises.push(client.from('approved_notes').select('*').ilike('uploader_email', userEmail));
             });
 
             const results = await Promise.all(promises);
@@ -12476,7 +12505,7 @@ window.renderAdminModQueue = function () {
                 <div>
                     <h3 style="margin:0;">${n.title}</h3>
                     <p style="margin: 0.3rem 0; font-size: 0.9rem;">From: ${n.uploaderName} | <span class="gradient-text">${n.collegeId || n.college}</span></p>
-                    <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name)}" target="_blank" onclick="window.incrementNoteView('${n.id}')" class="gradient-text" style="font-weight: 700;">👁️ Preview Note</a>
+                    <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" onclick="window.incrementNoteView('${n.id}')" class="gradient-text" style="font-weight: 700;">👁️ Preview Note</a>
                 </div>
                 <div style="display: flex; gap: 0.5rem;">
                     <button class="btn btn-primary btn-sm" onclick="approveNote('${n.id}')">✅ Approve</button>
@@ -13589,10 +13618,15 @@ window.renderBookmarks = function () {
                     }
                 }
 
+                const rawSavedUrl = data.url || data.fileUrl || data.driveLink || "#";
+                const isDriveSaved = /drive\.google\.com|docs\.google\.com/i.test(rawSavedUrl);
+                const safeViewerUrl = isDriveSaved ? rawSavedUrl : window.getViewerUrl(null, data.name || data.title, noteId);
+
                 notes.push(cached || {
                     id: noteId,
                     title: data.name || data.title || "Untitled Note",
-                    url: data.url || data.fileUrl || data.driveLink || "#",
+                    url: safeViewerUrl,
+                    driveLink: isDriveSaved ? rawSavedUrl : undefined,
                     subject: data.subject || "General Resources",
                     status: 'approved',
                     isInstant: true // Flag to indicate partial data
@@ -13672,7 +13706,7 @@ window.renderBookmarks = function () {
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                                     </button>
                                 </div>
-                                <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name)}" target="_blank" class="btn-download-pro" onclick="viewNote('${n.id}')" style="background: white; color: black; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s;">
+                                <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="viewNote('${n.id}')" style="background: white; color: black; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s;">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                     View
                                 </a>
@@ -13891,7 +13925,7 @@ window.initGlobalSearch = function () {
                     resultsContainer.innerHTML = '<div style="text-align:center; padding:1rem; color:var(--text-dim);">No results found.</div>';
                 } else {
                     resultsContainer.innerHTML = hits.map(hit => `
-                        <div onclick="window.open('${hit.driveLink || hit.fileUrl || hit.url}', '_blank')" style="padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; align-items: center; gap: 1rem; transition: background 0.2s;">
+                        <div onclick="window.open(window.getViewerUrl('${(hit.driveLink || hit.fileUrl || hit.url || '').replace(/'/g, "\\'")}', '${(hit.title || hit.name || '').replace(/'/g, "\\'")}', '${hit.id}'), '_blank')" style="padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; align-items: center; gap: 1rem; transition: background 0.2s;">
                             <div style="font-size: 1.5rem;">📄</div>
                             <div>
                                 <div style="font-weight: 600; color: white;">${hit.title}</div>
@@ -14162,14 +14196,15 @@ window.openModReview = function (noteId) {
     document.getElementById('mod-note-uploader').innerText = activeReviewNote.uploaderName || 'Anonymous';
     document.getElementById('mod-note-email').innerText = activeReviewNote.uploaderEmail || 'No email';
 
+    const modViewerUrl = window.getViewerUrl(activeReviewNote.driveLink || activeReviewNote.fileUrl || activeReviewNote.url, activeReviewNote.title, activeReviewNote.id);
     if (activeReviewNote.fileType?.includes('pdf') || activeReviewNote.url?.includes('.pdf')) {
         iframe.style.display = 'block';
         placeholder.style.display = 'none';
-        iframe.src = activeReviewNote.url;
+        iframe.src = modViewerUrl;
     } else {
         iframe.style.display = 'none';
         placeholder.style.display = 'flex';
-        document.getElementById('mod-download-link').href = activeReviewNote.driveLink || activeReviewNote.fileUrl || activeReviewNote.url;
+        document.getElementById('mod-download-link').href = modViewerUrl;
     }
 
     modal.style.display = 'flex';

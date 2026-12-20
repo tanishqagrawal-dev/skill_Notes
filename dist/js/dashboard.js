@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mx8w8pm8-13mb';
-import { RoutingSystem } from './routing.js?v=mx8w8pm8-13mb';
-import { initGlobalAnalytics } from './analytics.js?v=mx8w8pm8-13mb';
+import { globalNotes } from '../data/globalNotes.js?v=mxvfe8tx-nu42';
+import { RoutingSystem } from './routing.js?v=mxvfe8tx-nu42';
+import { initGlobalAnalytics } from './analytics.js?v=mxvfe8tx-nu42';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -153,7 +153,10 @@ window.openCodingArena = async function(container) {
     const mainContent = container || document.getElementById('tab-content');
     if (!mainContent) return;
 
+    const mySeq = (window._caOpenSeq = (window._caOpenSeq || 0) + 1);
     const isSolverView = window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== undefined;
+    const prevSidebar = mainContent.querySelector('.ca-left-sidebar');
+    const savedSidebarScroll = prevSidebar ? prevSidebar.scrollTop : 0;
     const isAlreadyInArena = !!mainContent.querySelector('.ca-explorer-container, .coding-arena-container');
     if (!isAlreadyInArena) {
         mainContent.innerHTML = window.caLoadingHTML || (typeof window.getSmTurbineLoaderHtml === 'function' ? window.getSmTurbineLoaderHtml({
@@ -184,7 +187,11 @@ window.openCodingArena = async function(container) {
 
         const renderArenaFn = await getRenderCodingArena();
         const html = await renderArenaFn();
+        // Drop stale overlapping renders so fast clicks or boot-time re-renders never cause jitter/rollbacks
+        if (mySeq !== window._caOpenSeq) return;
         mainContent.innerHTML = html;
+        const newSidebar = mainContent.querySelector('.ca-left-sidebar');
+        if (newSidebar && savedSidebarScroll > 0) newSidebar.scrollTop = savedSidebarScroll;
         if (window.caFilterTab === 'leaderboards' && typeof window.hydrateMissingLbAvatars === 'function') {
             window.hydrateMissingLbAvatars();
         }
@@ -192,6 +199,7 @@ window.openCodingArena = async function(container) {
             window.initCodingArenaListeners();
         }
     } catch (err) {
+        if (mySeq !== window._caOpenSeq) return;
         console.error('Failed to open Coding Arena:', err);
         mainContent.innerHTML = `
             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:2rem;text-align:center;color:#e4e4e7;">
@@ -590,59 +598,80 @@ function handleAuthReady(data) {
         // 1.5. Dynamic Plan & Cache Sync
         if (currentUser && !currentUser.isGuest) {
             const uid = currentUser.uid || currentUser.id;
-            const apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? ((location.port === '5500' || location.port === '5501') ? 'http://localhost:3000' : location.origin) : 'https://skil-matrix-server.onrender.com';
+            const apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+                ? ((location.port === '5500' || location.port === '5501' || location.port === '3005') ? 'https://skil-matrix-server.onrender.com' : location.origin)
+                : 'https://skil-matrix-server.onrender.com';
             
+            const isAdminAccount = (currentUser?.role === 'admin') || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(String(currentUser?.email || '').toLowerCase());
+
             // Try loading cached plan from localStorage immediately to prevent layout lock flashes
             try {
                 const cached = JSON.parse(localStorage.getItem('auth_user_full'));
-                if (cached && cached.plan) {
+                if (isAdminAccount && (!cached?.plan || cached.plan === 'free')) {
+                    window._activeUserPlan = 'pro';
+                    window._activeUserExpiry = null;
+                } else if (cached && cached.plan) {
                     const expMs = cached.planExpiry ? new Date(cached.planExpiry).getTime() : NaN;
                     if (Number.isFinite(expMs) && expMs <= Date.now()) {
-                        window._activeUserPlan = 'free';
+                        window._activeUserPlan = isAdminAccount ? 'pro' : 'free';
                         window._activeUserExpiry = null;
                     } else {
                         window._activeUserPlan = cached.plan;
                         window._activeUserExpiry = cached.planExpiry || null;
                     }
-                    if (typeof window.updateSidebarSubscriptionBranding === 'function') {
-                        window.updateSidebarSubscriptionBranding(window._activeUserPlan, window._activeUserExpiry);
-                    }
+                }
+                if (window._activeUserPlan && typeof window.updateSidebarSubscriptionBranding === 'function') {
+                    window.updateSidebarSubscriptionBranding(window._activeUserPlan, window._activeUserExpiry);
                 }
             } catch(e) {}
 
-            fetch(`${apiUrl}/api/user-plan?uid=${uid}&_t=${Date.now()}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success && data.plan) {
-                        const previousPlan = window._activeUserPlan;
-                        if (typeof window._syncGlobalUserPlanState === 'function') {
-                            window._syncGlobalUserPlanState(data.plan, data.expiry, { skipProfileFetch: true });
-                        } else {
-                            window._activeUserPlan = data.plan;
-                            window._activeUserExpiry = data.expiry;
-                            try {
-                                const cached = JSON.parse(localStorage.getItem('auth_user_full'));
-                                if (cached) {
-                                    cached.plan = data.plan;
-                                    cached.planExpiry = data.expiry;
-                                    localStorage.setItem('auth_user_full', JSON.stringify(cached));
-                                }
-                            } catch(e) {}
-                        }
-
-                        // If plan upgraded/changed or is premium, and Coding Arena is active, refresh the view
-                        if (previousPlan !== data.plan) {
-                            const activeItem = document.querySelector('.nav-item.active');
-                            if (activeItem && activeItem.dataset.tab === 'coding-arena') {
-                                if (typeof window.openCodingArena === 'function') {
-                                    console.log("🔓 Active plan synced: Refreshing Coding Arena views...");
-                                    window.openCodingArena();
-                                }
-                            }
+            // Fetch latest plan directly from Cloudflare Worker (wait for Firebase authStateReady so token is never null on boot)
+            (async () => {
+                try {
+                    if (window.auth && typeof window.auth.authStateReady === 'function') {
+                        await Promise.race([
+                            window.auth.authStateReady(),
+                            new Promise(r => setTimeout(r, 2000))
+                        ]);
+                    }
+                    const token = (window.auth && window.auth.currentUser && typeof window.auth.currentUser.getIdToken === 'function')
+                        ? await window.auth.currentUser.getIdToken()
+                        : null;
+                    if (!token) return;
+                    const res = await fetch('https://api.skilmatrix.site/api/user-plan', {
+                        headers: { Authorization: `Bearer ${token}` },
+                        signal: AbortSignal.timeout(4000)
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const fetchedPlan = (isAdminAccount && (!data.plan_id || data.plan_id === 'free')) ? 'pro' : (data.plan_id || 'free');
+                    const fetchedExpiry = data.plan_expiry || null;
+                    const previousPlan = window._activeUserPlan;
+                    window._activeUserPlan = fetchedPlan;
+                    window._activeUserExpiry = fetchedExpiry;
+                    try {
+                        const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
+                        cached.plan = fetchedPlan;
+                        cached.planExpiry = fetchedExpiry;
+                        localStorage.setItem('auth_user_full', JSON.stringify(cached));
+                    } catch (_) {}
+                    if (typeof window._syncGlobalUserPlanState === 'function') {
+                        window._syncGlobalUserPlanState(fetchedPlan, fetchedExpiry, { skipProfileFetch: true });
+                    }
+                    if (typeof window.updateSidebarSubscriptionBranding === 'function') {
+                        window.updateSidebarSubscriptionBranding(fetchedPlan, fetchedExpiry);
+                    }
+                    window.dispatchEvent(new CustomEvent('user-plan-updated', { detail: { plan: fetchedPlan, expiry: fetchedExpiry } }));
+                    if (previousPlan !== fetchedPlan) {
+                        const activeItem = document.querySelector('.nav-item.active');
+                        if (activeItem && activeItem.dataset.tab === 'coding-arena' && typeof window.openCodingArena === 'function') {
+                            window.openCodingArena();
                         }
                     }
-                })
-                .catch(err => console.warn("Background Plan Fetch Error:", err));
+                } catch (err) {
+                    console.warn("Background Plan Fetch Error:", err);
+                }
+            })();
         }
 
         // 2. Core Service Initialization (Only Once or on Role Change)
@@ -1062,7 +1091,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mx8w8pm8-13mb';
+import { supabase } from './supabase-config.js?v=mxvfe8tx-nu42';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -1077,28 +1106,7 @@ async function initNotesSync() {
     isNotesSyncInit = true;
     console.log("📡 Initializing Notes Hub Synchronization (Federated Supabase)...");
 
-    const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-        ? ''
-        : 'https://skil-matrix-server.onrender.com';
-    let federatedClients = [supabase]; // default
-    try {
-        const configResponse = await fetch(`${apiBase}/api/storage-config`);
-        if (configResponse.ok) {
-            const configs = await configResponse.json();
-            if (configs.databases && configs.databases.length > 0) {
-                const healthyDbs = configs.databases.filter(dbConfig =>
-                    dbConfig && dbConfig.url && dbConfig.anonKey && dbConfig.healthy !== false
-                );
-                if (healthyDbs.length > 0) {
-                    federatedClients = healthyDbs.map(dbConfig =>
-                        window.supabase.createClient(dbConfig.url, dbConfig.anonKey)
-                    );
-                }
-            }
-        }
-    } catch(e) {
-        console.error("Failed to fetch storage configs for dashboard:", e);
-    }
+    let federatedClients = [supabase]; // Cloudflare D1 via dbClient
 
     const fetchApprovedNotes = async () => {
         try {
@@ -2392,6 +2400,8 @@ function renderTabContent(tabId) {
         window._prevDashboardTab = window._currentDashboardTab;
     }
     window._currentDashboardTab = tabId;
+    window._userSelectedTab = tabId;
+    window.pendingTab = tabId;
 
     const isSubTab = tabId === 'subscription';
     document.body.classList.toggle('subscription-fullscreen', isSubTab);
@@ -2434,10 +2444,13 @@ function renderTabContent(tabId) {
         }
     }
 
-    // 1. Sync Sidebar Active State (Crucial for Dashboard Cards)
+    // 1. Sync Sidebar Active State (Crucial for Dashboard Cards & Dynamic Tabs)
+    const normalizedTabForNav = tabId === 'attendance-pro' ? 'attendance' : tabId;
     document.querySelectorAll('.nav-item').forEach(item => {
         item.classList.remove('active');
-        if (item.dataset.tab === tabId) item.classList.add('active');
+        if (item.dataset.tab === tabId || item.dataset.tab === normalizedTabForNav) {
+            item.classList.add('active');
+        }
     });
 
     // 2. Scroll to top for fresh view
@@ -2496,6 +2509,30 @@ function renderTabContent(tabId) {
         'subscription': {
             title: 'Premium Subscriptions | SKiL MATRiX Notes',
             desc: 'Upgrade your SKiL MATRiX experience with premium access to lab solutions and unlimited AI features.'
+        },
+        'timetable': {
+            title: 'Exam Timetable | SKiL MATRiX Notes',
+            desc: 'Check your upcoming university exam schedule and dates on SKiL MATRiX.'
+        },
+        'qr-generator': {
+            title: 'QR Generator | SKiL MATRiX Notes',
+            desc: 'Generate instant QR codes for study links and notes on SKiL MATRiX.'
+        },
+        'admin-panel': {
+            title: 'Admin Panel | SKiL MATRiX Notes',
+            desc: 'Manage notes approvals, colleges, subjects, and users on SKiL MATRiX.'
+        },
+        'profile': {
+            title: 'My Profile | SKiL MATRiX Notes',
+            desc: 'View and manage your SKiL MATRiX profile, XP, badges, and academic details.'
+        },
+        'my-uploads': {
+            title: 'My Uploads | SKiL MATRiX Notes',
+            desc: 'Track your uploaded study notes and their approval status on SKiL MATRiX.'
+        },
+        'settings': {
+            title: 'Settings | SKiL MATRiX Notes',
+            desc: 'Manage your SKiL MATRiX workspace preferences and account settings.'
         }
     };
     
@@ -2835,6 +2872,11 @@ function renderTabContent(tabId) {
         else if (tabId === 'settings') {
             contentArea.innerHTML = window.renderSettings ? window.renderSettings() : 'Loading settings...';
         } else if (tabId === 'admin-panel') {
+            const adminEmail = String(currentUser?.email || window.auth?.currentUser?.email || '').toLowerCase();
+            if (!adminEmail) {
+                contentArea.innerHTML = '<div style="padding:2rem;color:#ef4444;font-weight:600;">⛔ Access Denied</div>';
+                return;
+            }
             contentArea.innerHTML = '<div id="ap-content" class="tab-pane active fade-in" style="min-height: 80vh; width: 100%;"></div>';
             if (typeof window.initAdminPanel === 'function') {
                 window.initAdminPanel(document.getElementById('ap-content'));
@@ -5492,7 +5534,7 @@ function renderTabContent(tabId) {
                                             <div>
                                                 <div style="font-size:21px;font-weight:800;letter-spacing:0.4px;color:#0b1020;line-height:1.15;">SKiL MATRiX</div>
                                                 <div style="font-size:11.5px;font-weight:600;color:#4f46e5;margin-top:2px;">Intelligence Behind the Talent</div>
-                                                <div style="font-size:11px;color:#64748b;margin-top:3px;">skilmatrix.site &bull; skilmatrix3@gmail.com</div>
+                                                <div style="font-size:11px;color:#64748b;margin-top:3px;">skilmatrix.site &bull; support@skilmatrix.site</div>
                                             </div>
                                         </div>
                                     </td>
@@ -5694,7 +5736,7 @@ function renderTabContent(tabId) {
                 doc.setFont('helvetica', 'normal');
                 doc.setTextColor(100, 116, 139);
                 doc.setFontSize(8);
-                doc.text('skilmatrix.site  |  skilmatrix3@gmail.com', brandX, 32);
+                doc.text('skilmatrix.site  |  support@skilmatrix.site', brandX, 32);
 
                 // Right header: Invoice meta + Status pill
                 const rightX = pageW - margin - 6;
@@ -9733,12 +9775,11 @@ async function fetchAndPopulateLiveStats() {
                 const referralCount = dbProfile.referral_count || 0;
                 const focusMinutes = dbUser.focusminutes || 0;
 
-                // Ensure overall XP matches leaderboard calculation perfectly (includes referrals)
-                const trueXp = Math.max(
-                    dbUser.xp || 0,
-                    dbProfile.xp || 0,
-                    (uploads * 50) + (referralCount * 50) + codingXp
-                );
+                // Ensure overall XP matches leaderboard calculation perfectly (20 per upload, 50 per referral, + coding XP)
+                const trueXp = (uploads * 20) + (referralCount * 50) + codingXp;
+                if (Number(dbUser.xp || 0) !== trueXp) {
+                    sb.from('users').update({ xp: trueXp }).eq('id', myId).then(() => {}).catch(() => {});
+                }
 
                 // Update global currentUser context
                 window.currentUser.xp = trueXp;
@@ -11306,7 +11347,7 @@ window.renderMyUploads = function () {
                 </div>
                 <div style="display: flex; gap: 0.5rem; justify-content: space-between; width: 100%;">
                     <div style="display: flex; gap: 0.5rem;">
-                        <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink || n.file_url, n.title || n.fileName || n.name, n.id)}" target="_blank" class="btn btn-sm btn-ghost" style="border: 1px solid var(--border-glass);">View</a>
+                        <a href="${n.id ? window.getViewerUrl(null, n.title || n.fileName || n.name, n.id) : window.getViewerUrl(n.url || n.fileUrl || n.driveLink || n.file_url, n.title || n.fileName || n.name)}" target="_blank" class="btn btn-sm btn-ghost" style="border: 1px solid var(--border-glass);">View</a>
                         ${stat !== 'approved' ? `<button onclick="deleteUploadedNote('${n.id}')" class="btn btn-sm btn-ghost" style="border: 1px solid #ff4757; color: #ff4757; background: rgba(255, 71, 87, 0.1); cursor: pointer;">Delete</button>` : ''}
                     </div>
                     ${stat === 'approved' ? `<span style="font-size:0.8rem; display:flex; align-items:center;">👁️ ${n.views || 0}</span>` : ''}
@@ -11345,26 +11386,12 @@ window.renderMyUploads = function () {
         try {
             const userEmail = currentUser.email;
 
-            const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-                ? ''
-                : 'https://skil-matrix-server.onrender.com';
             let clients = [supabase];
-            try {
-                const configResponse = await fetch(`${apiBase}/api/storage-config`);
-                if (configResponse.ok) {
-                    const configs = await configResponse.json();
-                    if (configs.databases && configs.databases.length > 0) {
-                        clients = configs.databases.map(dbConfig => 
-                            window.supabase.createClient(dbConfig.url, dbConfig.key)
-                        );
-                    }
-                }
-            } catch(e) { console.error("Failed to fetch storage configs:", e); }
 
             const promises = [];
             clients.forEach(client => {
-                promises.push(client.from('pending_notes').select('*').eq('uploader_email', userEmail));
-                promises.push(client.from('approved_notes').select('*').eq('uploader_email', userEmail));
+                promises.push(client.from('pending_notes').select('*').ilike('uploader_email', userEmail));
+                promises.push(client.from('approved_notes').select('*').ilike('uploader_email', userEmail));
             });
 
             const results = await Promise.all(promises);
@@ -12426,7 +12453,7 @@ window.uploadNote = async function (formData) {
         // Award points and update stats if the user is not an admin
         if (currentUser.role !== 'admin' && currentUser.role !== 'superadmin' && !currentUser.isGuest) {
             try {
-                const incXp = increment ? increment(50) : (window.firebaseServices.increment ? window.firebaseServices.increment(50) : null);
+                const incXp = increment ? increment(20) : (window.firebaseServices.increment ? window.firebaseServices.increment(20) : null);
                 const incUploads = increment ? increment(1) : (window.firebaseServices.increment ? window.firebaseServices.increment(1) : null);
                 
                 if (incXp && incUploads) {
@@ -12435,7 +12462,7 @@ window.uploadNote = async function (formData) {
                         xp: incXp,
                         uploads: incUploads
                     });
-                    console.log("🌟 Awarded 50 XP for uploading!");
+                    console.log("🌟 Awarded 20 XP for uploading!");
                 }
             } catch (xpErr) {
                 console.error("XP Award Error:", xpErr);
@@ -12478,7 +12505,7 @@ window.renderAdminModQueue = function () {
                 <div>
                     <h3 style="margin:0;">${n.title}</h3>
                     <p style="margin: 0.3rem 0; font-size: 0.9rem;">From: ${n.uploaderName} | <span class="gradient-text">${n.collegeId || n.college}</span></p>
-                    <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name)}" target="_blank" onclick="window.incrementNoteView('${n.id}')" class="gradient-text" style="font-weight: 700;">👁️ Preview Note</a>
+                    <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" onclick="window.incrementNoteView('${n.id}')" class="gradient-text" style="font-weight: 700;">👁️ Preview Note</a>
                 </div>
                 <div style="display: flex; gap: 0.5rem;">
                     <button class="btn btn-primary btn-sm" onclick="approveNote('${n.id}')">✅ Approve</button>
@@ -12859,10 +12886,18 @@ function updateLeaderboardUI() {
                 if (em && typeof em === 'string' && t === em.split('@')[0].trim().toLowerCase()) return true;
                 return false;
             };
+            const toProperName = (raw, em) => {
+                if (typeof window.formatProperName === 'function') return window.formatProperName(raw, em);
+                let s = typeof raw === 'string' ? raw.trim() : '';
+                if (!s && em && typeof em === 'string' && em.includes('@')) s = em.split('@')[0].trim();
+                if (!s) return 'Scholar';
+                if (!s.includes(' ')) s = s.replace(/[._-]+/g, ' ').replace(/\d+$/g, '').trim();
+                return s.replace(/\s+/g, ' ').split(' ').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') || 'Scholar';
+            };
             const pickLbName = (em, ...cands) => {
-                for (const c of cands) { if (typeof c === 'string' && c.trim() && !isWeakLbName(c, em)) return c.trim(); }
-                for (const c of cands) { if (typeof c === 'string' && c.trim()) return c.trim(); }
-                return (em && typeof em === 'string' && em.includes('@')) ? em.split('@')[0] : 'Anonymous User';
+                for (const c of cands) { if (typeof c === 'string' && c.trim() && !isWeakLbName(c, em)) return toProperName(c, em); }
+                for (const c of cands) { if (typeof c === 'string' && c.trim()) return toProperName(c, em); }
+                return toProperName('', em);
             };
 
             // Merge data (custom/profile photo first, fallback to Google photoURL)
@@ -12930,9 +12965,9 @@ function updateLeaderboardUI() {
                 }
             }
 
-            // Recalculate true XP from components (50 per upload, 50 per referral, + coding XP)
+            // Recalculate true XP from components (20 per upload, 50 per referral, + coding XP)
             mergedUsers.forEach(u => {
-                u.xp = ((u.uploads || 0) * 50) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
+                u.xp = ((u.uploads || 0) * 20) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
             });
 
             // Sort ALL data by calculated XP for unified leaderboard to find true global rank
@@ -13583,10 +13618,15 @@ window.renderBookmarks = function () {
                     }
                 }
 
+                const rawSavedUrl = data.url || data.fileUrl || data.driveLink || "#";
+                const isDriveSaved = /drive\.google\.com|docs\.google\.com/i.test(rawSavedUrl);
+                const safeViewerUrl = isDriveSaved ? rawSavedUrl : window.getViewerUrl(null, data.name || data.title, noteId);
+
                 notes.push(cached || {
                     id: noteId,
                     title: data.name || data.title || "Untitled Note",
-                    url: data.url || data.fileUrl || data.driveLink || "#",
+                    url: safeViewerUrl,
+                    driveLink: isDriveSaved ? rawSavedUrl : undefined,
                     subject: data.subject || "General Resources",
                     status: 'approved',
                     isInstant: true // Flag to indicate partial data
@@ -13666,7 +13706,7 @@ window.renderBookmarks = function () {
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                                     </button>
                                 </div>
-                                <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name)}" target="_blank" class="btn-download-pro" onclick="viewNote('${n.id}')" style="background: white; color: black; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s;">
+                                <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="viewNote('${n.id}')" style="background: white; color: black; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s;">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                     View
                                 </a>
@@ -13885,7 +13925,7 @@ window.initGlobalSearch = function () {
                     resultsContainer.innerHTML = '<div style="text-align:center; padding:1rem; color:var(--text-dim);">No results found.</div>';
                 } else {
                     resultsContainer.innerHTML = hits.map(hit => `
-                        <div onclick="window.open('${hit.driveLink || hit.fileUrl || hit.url}', '_blank')" style="padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; align-items: center; gap: 1rem; transition: background 0.2s;">
+                        <div onclick="window.open(window.getViewerUrl('${(hit.driveLink || hit.fileUrl || hit.url || '').replace(/'/g, "\\'")}', '${(hit.title || hit.name || '').replace(/'/g, "\\'")}', '${hit.id}'), '_blank')" style="padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; align-items: center; gap: 1rem; transition: background 0.2s;">
                             <div style="font-size: 1.5rem;">📄</div>
                             <div>
                                 <div style="font-weight: 600; color: white;">${hit.title}</div>
@@ -14156,14 +14196,15 @@ window.openModReview = function (noteId) {
     document.getElementById('mod-note-uploader').innerText = activeReviewNote.uploaderName || 'Anonymous';
     document.getElementById('mod-note-email').innerText = activeReviewNote.uploaderEmail || 'No email';
 
+    const modViewerUrl = window.getViewerUrl(activeReviewNote.driveLink || activeReviewNote.fileUrl || activeReviewNote.url, activeReviewNote.title, activeReviewNote.id);
     if (activeReviewNote.fileType?.includes('pdf') || activeReviewNote.url?.includes('.pdf')) {
         iframe.style.display = 'block';
         placeholder.style.display = 'none';
-        iframe.src = activeReviewNote.url;
+        iframe.src = modViewerUrl;
     } else {
         iframe.style.display = 'none';
         placeholder.style.display = 'flex';
-        document.getElementById('mod-download-link').href = activeReviewNote.driveLink || activeReviewNote.fileUrl || activeReviewNote.url;
+        document.getElementById('mod-download-link').href = modViewerUrl;
     }
 
     modal.style.display = 'flex';

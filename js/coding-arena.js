@@ -1351,7 +1351,34 @@ export async function renderCodingArena() {
                         });
                     }
                 } catch (err) {
-                    console.warn('Could not fetch leaderboard from Cloudflare:', err);
+                    console.warn('Could not fetch leaderboard from arena-api, falling back to main D1:', err);
+                }
+                if (lbData.length === 0) {
+                    try {
+                        const { dbClient } = await import('./db-client.js?v=1.0');
+                        const { data: usersRows, error: uErr } = await dbClient
+                            .from('users')
+                            .select('uid, full_name, avatar_url, college_name, coding_xp, coding_streak')
+                            .gt('coding_xp', 0)
+                            .order('coding_xp', { ascending: false })
+                            .limit(200);
+                        if (!uErr && Array.isArray(usersRows) && usersRows.length > 0) {
+                            lbData = usersRows.map(u => {
+                                const xpNum = Number(u.coding_xp) || 0;
+                                return {
+                                    id: u.uid || u.id,
+                                    name: pickCoderDisplayName('', u.full_name || u.name),
+                                    avatar: u.avatar_url || u.avatar || '',
+                                    college: u.college_name || u.collegename || '',
+                                    solved: xpNum > 0 ? Math.max(1, Math.floor(xpNum / 25)) : 0,
+                                    streak: Number(u.coding_streak) || 0,
+                                    xp: xpNum
+                                };
+                            });
+                        }
+                    } catch (fbErr) {
+                        console.warn('Fallback main D1 leaderboard fetch failed:', fbErr);
+                    }
                 }
                 const myId = window.currentUser?.id || 'me';
                 const myEmail = window.currentUser?.email || '';

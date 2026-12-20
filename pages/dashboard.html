@@ -614,8 +614,16 @@
                 const isCleanRoute = segments.length > 0 && !reserved.includes(segments[0].toLowerCase());
                 const isTimetableRoute = path.includes('timetable') || window.location.search.includes('tab=timetable');
 
-                // Zero-Latency Fast Path: If visiting timetable directly, immediately hide Overview and highlight Timetable in sidebar!
-                if (isTimetableRoute) {
+                // Zero-Latency Fast Path: Sync sidebar active state immediately for any clean route or ?tab= query!
+                const earlyTab = new URLSearchParams(window.location.search).get('tab')
+                    || (isTimetableRoute ? 'timetable' : null)
+                    || (path.endsWith('/coding-arena') ? 'coding-arena' : null)
+                    || (path.endsWith('/subscription') ? 'subscription' : null)
+                    || (path === '/notes' || path.startsWith('/notes/') || isCleanRoute ? 'notes' : null);
+
+                if (earlyTab && earlyTab !== 'overview') {
+                    window._userSelectedTab = earlyTab;
+                    window.pendingTab = earlyTab;
                     const overviewPane = document.getElementById('overview');
                     if (overviewPane) {
                         overviewPane.classList.remove('active');
@@ -623,7 +631,7 @@
                     }
                     document.querySelectorAll('.nav-item').forEach(el => {
                         el.classList.remove('active');
-                        if (el.dataset.tab === 'timetable') el.classList.add('active');
+                        if (el.dataset.tab === earlyTab) el.classList.add('active');
                     });
                 }
 

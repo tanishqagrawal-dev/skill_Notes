@@ -40,7 +40,7 @@ async function uploadToSupabase(sbClient, filePath, file) {
         .from('notes')
         .getPublicUrl(filePath);
 
-    return publicUrl;
+    return { publicUrl, storageKey: uploadData?.path || `notes/${filePath}` };
 }
 
 // Upload to Cloudflare R2 via Backend Proxy
@@ -67,7 +67,7 @@ async function uploadToR2(filename, file) {
     
     if (!uploadRes.ok) throw new Error(`R2 Upload failed with status ${uploadRes.status}`);
 
-    return urlData.publicUrl;
+    return { publicUrl: urlData.publicUrl, storageKey: filename };
 }
 
 /**
@@ -223,6 +223,7 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         }
 
         let publicUrl = '';
+        let finalStorageKey = filePath;
         let finalStorageProvider = '';
         let fileSuccess = false;
 
@@ -230,9 +231,13 @@ window.uploadNoteToFirebase = async function (file, metadata) {
             try {
                 if (statusEl) statusEl.innerText = `📤 Uploading securely...`;
                 if (target.type === 'supabase') {
-                    publicUrl = await uploadToSupabase(target.client, filePath, file);
+                    const upRes = await uploadToSupabase(target.client, filePath, file);
+                    publicUrl = typeof upRes === 'string' ? upRes : upRes.publicUrl;
+                    finalStorageKey = (typeof upRes === 'object' && upRes.storageKey) ? upRes.storageKey : `notes/${filePath}`;
                 } else if (target.type === 'r2') {
-                    publicUrl = await uploadToR2(filePath, file);
+                    const upRes = await uploadToR2(filePath, file);
+                    publicUrl = typeof upRes === 'string' ? upRes : upRes.publicUrl;
+                    finalStorageKey = (typeof upRes === 'object' && upRes.storageKey) ? upRes.storageKey : filePath;
                 }
                 finalStorageProvider = target.id;
                 fileSuccess = true;
@@ -262,12 +267,12 @@ window.uploadNoteToFirebase = async function (file, metadata) {
                 const { data: existingRow, error: idemErr } = await sb.client
                     .from('pending_notes')
                     .select('id')
-                    .eq('storage_key', filePath)
+                    .eq('storage_key', finalStorageKey)
                     .limit(1);
                 if (!idemErr && existingRow && existingRow.length > 0) {
                     dbSuccess = true;
                     savedDbId = sb.id;
-                    console.log(`ℹ️ Metadata already exists in ${sb.id} for key ${filePath}`);
+                    console.log(`ℹ️ Metadata already exists in ${sb.id} for key ${finalStorageKey}`);
                     break;
                 }
 
@@ -286,7 +291,7 @@ window.uploadNoteToFirebase = async function (file, metadata) {
                         type: metadata.type || 'notes',
                         status: 'pending',
                         storage_provider: finalStorageProvider,
-                        storage_key: filePath
+                        storage_key: finalStorageKey
                     }]);
 
                 if (insertError) throw insertError;
