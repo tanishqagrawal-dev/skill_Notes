@@ -520,21 +520,47 @@ window.SettingsModule = {
             return;
         }
 
-        const { db, doc, updateDoc } = window.firebaseServices;
+        const { db, doc, updateDoc } = window.firebaseServices || {};
 
         try {
-            const userRef = doc(db, 'users', window.currentUser.id);
-            await updateDoc(userRef, { name, college, branch });
+            const uid = window.currentUser.uid || window.currentUser.id;
+            // Primary: Cloudflare D1 users table
+            try {
+                const { dbClient } = await import('./db-client.js?v=1.0');
+                const { error: d1Err } = await dbClient.from('users').update({
+                    full_name: name,
+                    college_name: college,
+                    college_id: college,
+                    branch_name: branch,
+                    branch_id: branch,
+                    updated_at: new Date().toISOString()
+                }).eq('uid', uid);
+                if (d1Err) throw new Error(d1Err.message);
+            } catch (d1Ex) {
+                console.warn('[Settings] D1 profile update warning:', d1Ex.message);
+            }
+
+            // Secondary: Legacy Firestore sync (non-blocking)
+            if (db && doc && updateDoc) {
+                try {
+                    const userRef = doc(db, 'users', uid);
+                    await updateDoc(userRef, { name, college, branch });
+                } catch (_) {}
+            }
 
             // Update global state
             window.currentUser.name = name;
+            window.currentUser.full_name = name;
             window.currentUser.college = college;
+            window.currentUser.college_name = college;
             window.currentUser.branch = branch;
 
             // Sync local storage cache
             const localCache = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
             localCache.name = name;
+            localCache.full_name = name;
             localCache.college = college;
+            localCache.college_name = college;
             localCache.branch = branch;
             localStorage.setItem('auth_user_full', JSON.stringify(localCache));
 
@@ -593,50 +619,49 @@ window.SettingsModule = {
             return;
         }
 
-        const { db, doc, updateDoc, storage, ref, uploadBytesResumable, getDownloadURL } = window.firebaseServices;
-
         try {
-            // Upload to Firebase Storage
-            const metadata = { contentType: file.type };
-            const storageRef = ref(storage, 'profile_photos/' + window.currentUser.id + '_' + Date.now());
-            const uploadTask = uploadBytesResumable(storageRef, file, metadata);
+            const uid = window.currentUser.uid || window.currentUser.id;
+            const ext = (file.name && file.name.includes('.')) ? file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') : 'jpg';
+            const { dbClient } = await import('./db-client.js?v=1.0');
+            const storagePath = `${uid}_${Date.now()}.${ext || 'jpg'}`;
+            const { data: upData, error: upErr } = await dbClient.storage.from('avatars').upload(storagePath, file, {
+                contentType: file.type || 'image/jpeg'
+            });
+            if (upErr || !upData?.path) throw new Error(upErr?.message || 'R2 avatar upload failed');
+            const { data: urlData } = dbClient.storage.from('avatars').getPublicUrl(upData.path);
+            const downloadURL = urlData?.publicUrl;
+            if (!downloadURL) throw new Error('Could not resolve avatar URL');
 
-            uploadTask.on('state_changed',
-                (snapshot) => {
-                    // Progress can be handled here if needed
-                },
-                (error) => {
-                    console.error("Storage upload error details:", error);
-                    if (window.showToast) window.showToast('Upload failed: ' + error.message, 'error');
-                    if (btn) { btn.disabled = false; btn.innerText = 'Change Photo'; }
-                },
-                async () => {
-                    try {
-                        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            // Save to Cloudflare D1 users table
+            await dbClient.from('users').update({
+                avatar_url: downloadURL,
+                avatar_key: upData.path,
+                updated_at: new Date().toISOString()
+            }).eq('uid', uid);
 
-                        this.state.user.photo = downloadURL;
-                        this.refreshContent();
-                        if (window.updateUserProfileUI) {
-                            window.currentUser.photo = downloadURL;
-                            window.updateUserProfileUI();
-                        }
+            // Non-blocking legacy Firestore mirror
+            if (window.firebaseServices?.db && window.firebaseServices?.doc && window.firebaseServices?.updateDoc) {
+                try {
+                    const { db, doc, updateDoc } = window.firebaseServices;
+                    await updateDoc(doc(db, 'users', uid), { photo: downloadURL });
+                } catch (_) {}
+            }
 
-                        const userRef = doc(db, 'users', window.currentUser.id);
-                        await updateDoc(userRef, { photo: downloadURL });
+            this.state.user.photo = downloadURL;
+            this.refreshContent();
+            if (window.updateUserProfileUI) {
+                window.currentUser.photo = downloadURL;
+                window.currentUser.avatar_url = downloadURL;
+                window.updateUserProfileUI();
+            }
 
-                        const localCache = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
-                        localCache.photo = downloadURL;
-                        localStorage.setItem('auth_user_full', JSON.stringify(localCache));
+            const localCache = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
+            localCache.photo = downloadURL;
+            localCache.avatar_url = downloadURL;
+            localStorage.setItem('auth_user_full', JSON.stringify(localCache));
 
-                        if (window.showToast) window.showToast('Avatar updated successfully!');
-                    } catch (dbErr) {
-                        console.error("Database update failed:", dbErr);
-                        if (window.showToast) window.showToast('Database sync failed', 'error');
-                    } finally {
-                        if (btn) { btn.disabled = false; btn.innerText = 'Change Photo'; }
-                    }
-                }
-            );
+            if (window.showToast) window.showToast('Avatar updated successfully!');
+            if (btn) { btn.disabled = false; btn.innerText = 'Change Photo'; }
         } catch (err) {
             console.error("Failed to process avatar", err);
             if (window.showToast) window.showToast('Unexpected err: ' + err.message, 'error');

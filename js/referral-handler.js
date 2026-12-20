@@ -288,39 +288,38 @@
                 return;
             }
 
-            // ── INSERT into referral_visits (email + uid + referrer_id) ───────
+            // ── INSERT into referral_visits (mapped to Cloudflare D1 schema) ──
             const { error: insertErr } = await sb.from('referral_visits').insert([{
-                referral_code:       code,
-                visitor_email:       visitorEmail.toLowerCase(),
-                visitor_fingerprint: visitorEmail.toLowerCase(), // backward compat
-                visitor_uid:         visitorUid || null,
-                referrer_id:         owner.id,
-                created_at:          new Date().toISOString()
+                referral_code: code,
+                visitor_email: visitorEmail.toLowerCase(),
+                visitor_id:    visitorUid || visitorEmail.toLowerCase(),
+                referrer_uid:  owner.uid || owner.id || null,
+                converted:     1,
+                created_at:    new Date().toISOString()
             }]);
 
             if (insertErr) {
-                if (insertErr.code === '23505') { // unique constraint violation
+                const errMsg = String(insertErr.message || '');
+                if (insertErr.code === '23505' || /unique|constraint/i.test(errMsg)) {
                     console.log('[Referral] Blocked by DB unique constraint (already counted)');
                     clearPending();
                     return;
                 }
-                console.error('[Referral] Insert failed:', insertErr.message);
+                console.error('[Referral] Insert failed:', errMsg);
                 return;
             }
 
             // ── Award +50 XP to referrer ──────────────────────────────────────
+            const ownerId   = owner.uid || owner.id;
             const newCount  = (owner.referral_count  || 0) + 1;
             const newPoints = (owner.referral_points || 0) + REFERRAL_XP;
             const newXp     = (owner.xp              || 0) + REFERRAL_XP;
 
-            await sb.from('profiles').update({
+            await sb.from('users').update({
                 referral_count:  newCount,
                 referral_points: newPoints,
                 xp:              newXp
-            }).eq('id', owner.id);
-
-            // Sync referrer XP to users table (leaderboard)
-            try { await sb.from('users').update({ xp: newXp }).eq('email', owner.email); } catch (_) {}
+            }).eq('uid', ownerId);
 
             // ── Award +20 XP welcome bonus to new user ────────────────────────
             try {
