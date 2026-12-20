@@ -1125,7 +1125,12 @@ export default {
             }
           }
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
-          if (env.MAIN_CACHE && table === 'users' && rows[0]?.uid) await env.MAIN_CACHE.delete(`user_plan:${rows[0].uid}`).catch(() => {});
+          if (env.MAIN_CACHE && table === 'users') {
+            for (const rawRow of rows) {
+              const targetUid = rawRow?.uid || rawRow?.id || rawRow?.firebase_uid;
+              if (targetUid) await env.MAIN_CACHE.delete(`user_plan:${targetUid}`).catch(() => {});
+            }
+          }
           await invalidateCatalogCache(env, table);
           return jsonResponse({ data: single ? (rows[0] || null) : rows, error: null }, 200, reqOrigin);
         }

@@ -479,16 +479,54 @@ let pricingConfig = {
     coupons: {}
 };
 
+function _safeParseConfigObj(val, fallback = {}) {
+    if (val && typeof val === 'object') return val;
+    if (typeof val === 'string' && val.trim()) {
+        try { return JSON.parse(val); } catch (_) {}
+    }
+    return fallback;
+}
+
 async function loadPricingConfig() {
+    let loaded = false;
+    // 1. Primary: Read live pricing directly from Cloudflare D1 (always matches Admin Panel saves)
     try {
-        if (!supabase) return;
-        const { data, error } = await supabase.from('pricing_config').select('*').eq('id', 1).single();
-        if (data) {
-            pricingConfig = { plans: data.plans || pricingConfig.plans, coupons: data.coupons || {} };
+        if (supabase) {
+            const { data, error } = await supabase.from('pricing_config').select('*').eq('id', 1).single();
+            if (!error && data && data.plans) {
+                const parsedPlans = _safeParseConfigObj(data.plans, null);
+                const parsedCoupons = _safeParseConfigObj(data.coupons, {});
+                if (parsedPlans && Object.keys(parsedPlans).length > 0) {
+                    pricingConfig = { plans: parsedPlans, coupons: parsedCoupons };
+                    loaded = true;
+                }
+            } else if (error) {
+                console.warn("⚠️ D1 pricing_config read error:", error.message || error);
+            }
         }
     } catch (e) {
-        console.error("Error loading pricing config from Supabase:", e.message);
+        console.warn("⚠️ Error loading pricing config via DB client:", e.message);
     }
+
+    // 2. Reliable Public Worker Fallback (works even if CF_INTERNAL_SECRET is missing/mismatched on Render)
+    if (!loaded) {
+        try {
+            const cfBase = (process.env.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+            const r = await fetch(`${cfBase}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+            if (r.ok) {
+                const j = await r.json().catch(() => null);
+                const plans = _safeParseConfigObj(j?.plans || j?.config?.plans, null);
+                const coupons = _safeParseConfigObj(j?.coupons || j?.config?.coupons, {});
+                if (plans && Object.keys(plans).length > 0) {
+                    pricingConfig = { plans, coupons };
+                    loaded = true;
+                }
+            }
+        } catch (e) {
+            console.error("Error loading pricing config from Cloudflare Worker:", e.message);
+        }
+    }
+    return loaded;
 }
 loadPricingConfig();
 
@@ -564,7 +602,10 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
         }
         const uid = req.authUser.uid;
 
-        await loadPricingConfig();
+        const loadedFresh = await loadPricingConfig();
+        if (!loadedFresh) {
+            console.warn("⚠️ Pricing endpoint using in-memory pricingConfig fallback — check D1/Worker connectivity.");
+        }
         const plan = getPlans()[planId];
         if (!plan || planId.startsWith('_')) return res.status(400).json({ error: "Invalid plan selected" });
         if (!uid) return res.status(400).json({ error: "User ID required" });
@@ -670,7 +711,10 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
             return res.status(400).json({ success: false, error: "Invalid payment signature" });
         }
 
-        await loadPricingConfig();
+        const loadedFresh = await loadPricingConfig();
+        if (!loadedFresh) {
+            console.warn("⚠️ Pricing endpoint using in-memory pricingConfig fallback — check D1/Worker connectivity.");
+        }
         const plan = getPlans()[planId];
         if (!plan || planId.startsWith('_')) return res.status(400).json({ error: "Invalid plan" });
 
