@@ -147,6 +147,7 @@ const TABLE_COLUMNS = {
   student_reviews: new Set(['id', 'name', 'photo', 'email', 'branch', 'rating', 'review', 'likes', 'verified', 'created_at']),
   dashboard_stats: new Set(['id', 'students', 'views', 'downloads', 'resources', 'updated_at']),
   generated_papers: new Set(['id', 'subject_id', 'subject_name', 'exam_type', 'content', 'generated_by', 'created_at']),
+  ai_outputs: new Set(['id', 'user_uid', 'type', 'subject', 'content', 'created_at']),
   note_bookmarks: new Set(['id', 'user_uid', 'note_id', 'title', 'url', 'subject', 'semester', 'created_at']),
   note_reports: new Set(['id', 'note_id', 'reported_by', 'reason', 'status', 'created_at'])
 };
@@ -997,6 +998,22 @@ export default {
           ).run().catch(() => {});
           globalThis._skmGenPapersReady = true;
         }
+        if (table === 'ai_outputs' && !globalThis._skmAiOutputsReady) {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS ai_outputs (
+              id TEXT PRIMARY KEY,
+              user_uid TEXT NOT NULL,
+              type TEXT,
+              subject TEXT,
+              content TEXT,
+              created_at TEXT DEFAULT (datetime('now'))
+            )`
+          ).run();
+          await env.DB.prepare(
+            `CREATE INDEX IF NOT EXISTS idx_ai_outputs_user ON ai_outputs(user_uid, created_at)`
+          ).run().catch(() => {});
+          globalThis._skmAiOutputsReady = true;
+        }
         if (table === 'note_bookmarks' && !globalThis._skmBookmarksReady) {
           await env.DB.prepare(
             `CREATE TABLE IF NOT EXISTS note_bookmarks (
@@ -1059,6 +1076,9 @@ export default {
           allFilters.push({ col: 'firebase_uid', op: 'eq', val: user.uid });
         }
         if (action === 'select' && !isSuper && table === 'note_bookmarks') {
+          allFilters.push({ col: 'user_uid', op: 'eq', val: user.uid });
+        }
+        if (action === 'select' && !isSuper && table === 'ai_outputs') {
           allFilters.push({ col: 'user_uid', op: 'eq', val: user.uid });
         }
         if (action === 'select' && !isSuper && table === 'note_reports') {
@@ -1160,6 +1180,9 @@ export default {
             if (table === 'note_bookmarks' && !internal && user) {
               row.user_uid = user.uid;
               if (!row.id && row.note_id) row.id = `${user.uid}_${row.note_id}`;
+            }
+            if (table === 'ai_outputs' && !internal && user) {
+              row.user_uid = user.uid;
             }
             if (table === 'note_reports' && !internal && user) {
               row.reported_by = user.uid;
@@ -1307,6 +1330,9 @@ export default {
             if (table === 'note_bookmarks' && !internal && user) {
               row.user_uid = user.uid;
               if (!row.id && row.note_id) row.id = `${user.uid}_${row.note_id}`;
+            }
+            if (table === 'ai_outputs' && !internal && user) {
+              row.user_uid = user.uid;
             }
             if (table === 'note_reports' && !internal && user) {
               row.reported_by = user.uid;

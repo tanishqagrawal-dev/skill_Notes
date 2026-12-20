@@ -899,25 +899,29 @@ app.post('/api/use-feature', async (req, res) => {
             updates.plan_id = 'free';
         }
 
-        const isPro = plan.plan_id === 'pro';
+        const ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+        const isAdmin = plan.role === 'admin' || (plan.email && ADMIN_EMAILS.includes(String(plan.email).toLowerCase()));
+        const isPro = plan.plan_id === 'pro' || isAdmin;
 
-        if (feature === 'askDoubt') {
-            if (!isPro && plan.ai_coach_count >= 5) {
-                return res.status(403).json({ error: "You have reached your free daily limit (5/day) for the AI Coach. Upgrade to Scholar PRO for unlimited access!" });
+        if (!isAdmin) {
+            if (feature === 'askDoubt') {
+                if (!isPro && plan.ai_coach_count >= 5) {
+                    return res.status(403).json({ error: "You have reached your free daily limit (5/day) for the AI Coach. Upgrade to Scholar PRO for unlimited access!" });
+                }
+                updates.ai_coach_count = plan.ai_coach_count + 1;
+            } else if (feature === 'modelPaper') {
+                const limit = isPro ? 30 : 3;
+                if (plan.model_papers_count >= limit) {
+                    return res.status(403).json({ error: `You have reached your monthly limit (${limit}/mo) for Model Papers.${!isPro ? " Upgrade to Premium Scholar for 30 Model Papers!" : ""}` });
+                }
+                updates.model_papers_count = plan.model_papers_count + 1;
+            } else if (feature === 'aiSummary') {
+                const limit = isPro ? 30 : 5;
+                if (plan.ai_summary_count >= limit) {
+                    return res.status(403).json({ error: `You have reached your monthly limit (${limit}/mo) for AI Summaries.${!isPro ? " Upgrade to Premium Scholar for 30 AI Summaries/month!" : ""}` });
+                }
+                updates.ai_summary_count = plan.ai_summary_count + 1;
             }
-            updates.ai_coach_count = plan.ai_coach_count + 1;
-        } else if (feature === 'modelPaper') {
-            const limit = isPro ? 30 : 3;
-            if (plan.model_papers_count >= limit) {
-                return res.status(403).json({ error: `You have reached your monthly limit (${limit}/mo) for Model Papers.${!isPro ? " Upgrade to Premium Scholar for 30 Model Papers!" : ""}` });
-            }
-            updates.model_papers_count = plan.model_papers_count + 1;
-        } else if (feature === 'aiSummary') {
-            const limit = isPro ? 30 : 5;
-            if (plan.ai_summary_count >= limit) {
-                return res.status(403).json({ error: `You have reached your monthly limit (${limit}/mo) for AI Summaries.${!isPro ? " Upgrade to Premium Scholar for 30 AI Summaries/month!" : ""}` });
-            }
-            updates.ai_summary_count = plan.ai_summary_count + 1;
         }
 
         if (data) {

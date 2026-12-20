@@ -2,9 +2,64 @@
 
 window.aiConversationHistory = []; // Stores the chat context
 
+const _getAiApiBases = () => {
+    const h = window.location.hostname;
+    return (h === 'localhost' || h === '127.0.0.1')
+        ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+        : ['https://skil-matrix-server.onrender.com'];
+};
+
+const _postAiWithFallback = async (path, payload, timeoutMs = 25000) => {
+    let lastErr = null;
+    for (const base of _getAiApiBases()) {
+        try {
+            const res = await fetch(`${base}${path}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: AbortSignal.timeout(timeoutMs)
+            });
+            return res;
+        } catch (err) {
+            lastErr = err;
+        }
+    }
+    throw lastErr || new Error('Network error');
+};
+
+const _getAiUser = () => {
+    try {
+        return (window.firebaseServices?.auth?.currentUser)
+            || (window.auth && window.auth.currentUser)
+            || window.currentUser
+            || JSON.parse(localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session') || '{}');
+    } catch (_) {
+        return {};
+    }
+};
+
+const _isAiAdmin = (user) => {
+    const ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+    return !!(user && (user.role === 'admin' || user.isAdmin || (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()))));
+};
+
+const _saveAiOutputToD1 = async (uid, type, subject, content) => {
+    try {
+        const sb = window.skilDb || window.supabase || (await import('./db-client.js?v=1.0').then(m => m.dbClient).catch(() => null));
+        if (sb && uid) {
+            await sb.from('ai_outputs').insert([{
+                id: `ai_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                user_uid: String(uid),
+                type: String(type || 'ai_output'),
+                subject: String(subject || 'General'),
+                content: typeof content === 'string' ? content : JSON.stringify(content)
+            }]);
+        }
+    } catch (_) {}
+};
+
 window.aiClient = {
     isServerAvailable: async () => {
-        // Since we are using Cloud Functions, they are always "available" if the internet is up
         return true;
     },
 
@@ -57,21 +112,14 @@ window.aiClient = {
 
 
         try {
-            const user = (window.auth && window.auth.currentUser) || window.currentUser || JSON.parse(localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session') || '{}');
-            const ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
-            const isAdmin = user && (user.role === 'admin' || user.isAdmin || (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())));
+            const user = _getAiUser();
+            const isAdmin = _isAiAdmin(user);
 
             // Admins bypass usage limits completely
             if (!isAdmin && user && (user.uid || user.id)) {
                 const uid = user.uid || user.id;
                 try {
-                    const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-                    const limitRes = await fetch(`${apiUrl}/api/use-feature`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ uid, feature: 'askDoubt' })
-                    });
-                    
+                    const limitRes = await _postAiWithFallback('/api/use-feature', { uid, feature: 'askDoubt' }, 10000);
                     if (!limitRes.ok) {
                         const errorData = await limitRes.json().catch(() => ({}));
                         if (errorData.error && errorData.error.toLowerCase().includes('limit')) {
@@ -85,9 +133,7 @@ window.aiClient = {
             }
 
             // Route AI Coach strictly through server-only dual-model endpoint (zero keys/models on client)
-            const candidateBases = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-                ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
-                : ['https://skil-matrix-server.onrender.com'];
+            const candidateBases = _getAiApiBases();
 
             let safeMessages = [];
             for (const msg of window.aiConversationHistory.slice(-8)) {
@@ -151,80 +197,78 @@ window.aiClient = {
 
     generateModelPaper: async (data) => {
         try {
-            const { functions, httpsCallable, db, collection, addDoc, auth } = window.firebaseServices;
+            const user = _getAiUser();
+            const uid = user?.uid || user?.id;
+            if (!uid) throw new Error("Please login to use AI features.");
 
-            if (!functions) throw new Error("Firebase Functions not initialized");
-            if (!auth.currentUser) throw new Error("Please login to use AI features.");
-
-            const uid = auth.currentUser.uid;
-
-            // Check and Consume Credit via Backend
-            const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
-            const limitRes = await fetch(`${apiUrl}/api/use-feature`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ uid, feature: 'modelPaper' })
-            });
-
-            if (!limitRes.ok) {
-                const errorData = await limitRes.json();
-                throw new Error(errorData.error || "You have reached your limit for Model Papers.");
+            // Check and consume credit via backend (admins bypass)
+            if (!_isAiAdmin(user)) {
+                const limitRes = await _postAiWithFallback('/api/use-feature', { uid, feature: 'modelPaper' }, 10000);
+                if (!limitRes.ok) {
+                    const errorData = await limitRes.json().catch(() => ({}));
+                    throw new Error(errorData.error || "You have reached your limit for Model Papers.");
+                }
             }
 
-            const generatePaperFunc = httpsCallable(functions, "generateModelPaper");
+            const prompt = `Create a structured university Model Question Paper for "${data.subject}" based on:\nSyllabus: ${data.syllabus || "Standard University Syllabus"}\nPYQs: ${data.pyqs || "Standard exam pattern"}\nFormat clearly with Section A, Section B, Section C, marks distribution, and exam-grade questions.`;
+            const aiRes = await _postAiWithFallback('/api/ai/generate-raw', { prompt, isJson: false }, 35000);
+            const aiData = await aiRes.json().catch(() => ({}));
+            if (!aiRes.ok || !aiData.success || !aiData.content) {
+                throw new Error(aiData.error || "AI generation failed.");
+            }
+            const paperContent = aiData.content;
 
-            // Format data for the function
-            const result = await generatePaperFunc({
-                subject: data.subject,
-                syllabus: data.syllabus || "Standard University Syllabus",
-                pyqs: data.pyqs
-            });
+            await _saveAiOutputToD1(uid, "model_paper", data.subject, paperContent);
 
-            const paperContent = result.data.paper;
-
-            // Save result
-            await addDoc(collection(db, "ai_outputs"), {
-                type: "model_paper",
-                userId: uid,
-                subject: data.subject,
-                content: paperContent,
-                createdAt: new Date()
-            });
+            const { db, collection, addDoc } = window.firebaseServices || {};
+            if (db && collection && addDoc) {
+                addDoc(collection(db, "ai_outputs"), {
+                    type: "model_paper",
+                    userId: uid,
+                    subject: data.subject,
+                    content: paperContent,
+                    createdAt: new Date()
+                }).catch(() => {});
+            }
 
             return { success: true, content: paperContent };
         } catch (error) {
-            console.error("AI Cloud Client Error:", error);
+            console.error("AI Model Paper Error:", error);
             throw new Error(error.message || "AI generation failed.");
         }
     },
 
     generateStudyPlan: async (data) => {
         try {
-            const { functions, httpsCallable, db, collection, addDoc, auth } = window.firebaseServices;
+            const user = _getAiUser();
+            const uid = user?.uid || user?.id;
+            if (!uid) throw new Error("Please login to use AI features.");
 
-            if (!functions) throw new Error("Firebase Functions not initialized");
-            if (!auth.currentUser) throw new Error("Please login to use AI features.");
+            // AI Study Plan is FREE and UNLIMITED
+            const prompt = `Create a practical day-by-day exam study strategy for "${data.subject}".\nDays Left: ${data.daysLeft || 7}\nWeak Topics: ${data.weakTopics || "Not specified"}\nUse clean markdown headings, bullet points, daily milestones, and revision blocks.`;
+            const aiRes = await _postAiWithFallback('/api/ai/chat', {
+                message: prompt,
+                systemInstruction: "You are an expert academic exam strategist. Produce a clear, actionable day-by-day study plan in clean markdown.",
+                maxTokens: 1400
+            }, 30000);
+            const aiData = await aiRes.json().catch(() => ({}));
+            if (!aiRes.ok || !aiData.success || !aiData.reply) {
+                throw new Error(aiData.error || "Study plan generation failed.");
+            }
+            const strategyContent = aiData.reply;
 
-            // AI Study Plan is now FREE and UNLIMITED, so no credit check here.
+            await _saveAiOutputToD1(uid, "exam_strategy", data.subject, strategyContent);
 
-            const strategistFunc = httpsCallable(functions, "examStrategist");
-
-            const result = await strategistFunc({
-                subject: data.subject,
-                daysLeft: data.daysLeft || 7,
-                weakTopics: data.weakTopics || "Not specified"
-            });
-
-            const strategyContent = result.data.strategy;
-
-            // Save
-            await addDoc(collection(db, "ai_outputs"), {
-                type: "exam_strategy",
-                userId: auth.currentUser.uid,
-                subject: data.subject,
-                content: strategyContent,
-                createdAt: new Date()
-            });
+            const { db, collection, addDoc } = window.firebaseServices || {};
+            if (db && collection && addDoc) {
+                addDoc(collection(db, "ai_outputs"), {
+                    type: "exam_strategy",
+                    userId: uid,
+                    subject: data.subject,
+                    content: strategyContent,
+                    createdAt: new Date()
+                }).catch(() => {});
+            }
 
             return strategyContent;
         } catch (error) {

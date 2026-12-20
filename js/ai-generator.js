@@ -6,8 +6,16 @@
 const AI_LIMIT = 10;
 
 window.AIGenerator = {
-    // Check usage
+    // Check usage (D1 primary, Firestore fallback)
     getUsageCount: async (uid) => {
+        if (!uid || uid === 'guest') return 0;
+        try {
+            const sb = window.skilDb || window.supabase || (await import('./db-client.js?v=1.0').then(m => m.dbClient).catch(() => null));
+            if (sb) {
+                const { data } = await sb.from('users').select('model_papers_count').eq('uid', uid).maybeSingle();
+                if (data && typeof data.model_papers_count === 'number') return data.model_papers_count;
+            }
+        } catch (_) {}
         const { db, doc, getDoc } = window.firebaseServices || {};
         if (!db) return 0;
         try {
@@ -190,8 +198,37 @@ window.AIGenerator = {
             return pick.content;
         }
 
-        // 2. POOL EXHAUSTED FOR THIS USER: Generate a brand-new paper via AI & save it to D1
+        // 2. POOL EXHAUSTED FOR THIS USER: Check usage limit, then generate a brand-new paper via AI & save it to D1
         try {
+            const userObj = window.firebaseServices?.auth?.currentUser || window.currentUser || {};
+            const ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+            const isAdmin = userObj && (userObj.role === 'admin' || userObj.isAdmin || (userObj.email && ADMIN_EMAILS.includes(userObj.email.toLowerCase())));
+            if (!isAdmin && resolvedUid && resolvedUid !== 'guest') {
+                const candidateBases = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                    ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+                    : ['https://skil-matrix-server.onrender.com'];
+                for (const base of candidateBases) {
+                    try {
+                        const limitRes = await fetch(`${base}/api/use-feature`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ uid: resolvedUid, feature: 'modelPaper' }),
+                            signal: AbortSignal.timeout(10000)
+                        });
+                        if (!limitRes.ok) {
+                            const errData = await limitRes.json().catch(() => ({}));
+                            if (limitRes.status === 403 || (errData.error && errData.error.toLowerCase().includes('limit'))) {
+                                throw new Error(errData.error || 'Monthly Model Paper limit reached.');
+                            }
+                        } else {
+                            break;
+                        }
+                    } catch (limitErr) {
+                        if (limitErr.message && limitErr.message.toLowerCase().includes('limit')) throw limitErr;
+                    }
+                }
+            }
+
             console.log("✨ All stored papers seen by this user — generating a fresh unique paper via AI...");
             const filteredSyllabus = window.AIGenerator.filterSyllabus(syllabusContext, examType);
             const avoidFromPool = existingPool
