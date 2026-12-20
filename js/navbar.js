@@ -163,22 +163,35 @@ function updateNavbarAuthButton(basePath) {
     // Compute correct auth page path — cleanUrls:true strips .html extensions on the local server
     const authPath = basePath + 'pages/auth';
 
-    const defaultSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#nav-avatar-grad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="nav-avatar-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a78bfa" /><stop offset="100%" stop-color="#00f2ff" /></linearGradient></defs><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+    const defaultSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
 
-    // Helper: set avatar photo or fallback SVG inside the button
+    const setInitialBadge = (nameStr) => {
+        const cleanName = String(nameStr || '').trim();
+        const initial = cleanName ? cleanName.charAt(0).toUpperCase() : '';
+        if (initial && /[A-Z0-9]/.test(initial)) {
+            profileBtn.innerHTML = `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#7b61ff,#00d2ff);color:#ffffff;font-weight:800;font-size:0.95rem;line-height:1;">${initial}</span>`;
+        } else {
+            profileBtn.innerHTML = defaultSvg;
+        }
+        profileBtn.style.display = 'flex';
+        profileBtn.style.position = 'relative';
+        profileBtn.style.background = '#0b0f19';
+    };
+
+    // Helper: set avatar photo or fallback initial/SVG inside the button
     const setAvatar = (photoUrl, altText) => {
         const ring = document.getElementById('profile-ring');
-        if (photoUrl) {
+        const cleanUrl = (typeof photoUrl === 'string') ? photoUrl.trim() : '';
+        const isValidUrl = Boolean(cleanUrl && cleanUrl !== 'null' && cleanUrl !== 'undefined' && !cleanUrl.startsWith('blob:'));
+        if (isValidUrl) {
             profileBtn.innerHTML = '';
             const img = document.createElement('img');
-            img.src = photoUrl;
+            img.src = cleanUrl;
             img.alt = altText || 'User';
             img.referrerPolicy = 'no-referrer';
             img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
             img.addEventListener('error', () => {
-                profileBtn.innerHTML = defaultSvg;
-                profileBtn.style.display = 'flex';
-                profileBtn.style.background = '#0b0f19';
+                setInitialBadge(altText);
             });
             profileBtn.appendChild(img);
             // Switch button from flex to block+relative so the absolute img fills it
@@ -188,11 +201,7 @@ function updateNavbarAuthButton(basePath) {
             // Brighten ring glow when photo is set (reduced)
             if (ring) ring.style.boxShadow = '0 0 10px rgba(123, 97, 255, 0.3), 0 0 18px rgba(0, 242, 255, 0.12)';
         } else {
-            profileBtn.innerHTML = defaultSvg;
-            // Restore flex for SVG centering
-            profileBtn.style.display = 'flex';
-            profileBtn.style.position = 'relative';
-            profileBtn.style.background = '#0b0f19';
+            setInitialBadge(altText);
             if (ring) ring.style.boxShadow = '0 0 6px rgba(123, 97, 255, 0.2), 0 0 12px rgba(0, 242, 255, 0.08)';
         }
     };
@@ -439,8 +448,9 @@ function updateNavbarAuthButton(basePath) {
             checkAuth();
         }
     });
-    // Custom event dispatched by profile.js after photo upload on the SAME tab
+    // Custom event dispatched by profile.js / auth.js after photo or session update on the SAME tab
     window.addEventListener('navbar:refresh', () => checkAuth());
+    window.addEventListener('auth-ready', () => checkAuth());
 
     // Expose globally so any script can trigger a navbar avatar refresh
     window.refreshNavbarAuth = () => checkAuth();

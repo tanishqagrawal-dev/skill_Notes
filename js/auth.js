@@ -399,9 +399,13 @@ export async function initAuth() {
                 userData.isNewUser = (_cTime && _lTime) ? Math.abs(_lTime - _cTime) < 60000 : false;
                 window.currentUser = userData;
                 localStorage.setItem('auth_user_full', JSON.stringify(userData));
-                // Sync basic profile and local XP to Supabase automatically on login
+                // Sync basic profile and local XP to Cloudflare D1 automatically on login
                 try {
-                    const sb = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
+                    let sb = window.supabase || window.skilDb || (typeof supabase !== 'undefined' ? supabase : null);
+                    if (!sb) {
+                        const mod = await import('./db-client.js?v=1.0');
+                        sb = mod?.dbClient || null;
+                    }
                     if (sb) {
                         const localSolvedStr = localStorage.getItem('ca_solved_problems_' + userData.id);
                         let localSolved = [];

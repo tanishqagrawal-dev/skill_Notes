@@ -22,12 +22,10 @@ export function initGlobalAnalytics() {
                     // Update Dashboard UI dynamically if already rendered
                     const elStudents = document.getElementById('display-students');
                     const elViews = document.getElementById('total-views-count');
-                    const elDownloads = document.getElementById('display-downloads');
                     const elResources = document.getElementById('total-resources-count');
                     
                     if (elStudents && data.students) elStudents.innerText = data.students;
                     if (elViews && data.views) elViews.innerText = data.views;
-                    if (elDownloads && data.downloads) elDownloads.innerText = data.downloads;
                     if (elResources && data.resources) elResources.innerText = data.resources;
                 }
             };

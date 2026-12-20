@@ -1418,6 +1418,7 @@ class ProfileManager {
                 };
 
                 this.userData = profileData;
+                this._statsLoaded = true;
                 localStorage.setItem(`profile_cache_${uid}`, JSON.stringify(profileData));
 
                 if (profileData.photo) this.updateSidebarAvatar(profileData.photo);
@@ -1425,8 +1426,27 @@ class ProfileManager {
                 this.updateActiveTabUI();
                 this.checkRankAndApplyCrown();
                 this.fetchUserPlan(uid);
-                console.log('✅ Profile loaded from Supabase');
+                console.log('✅ Profile loaded from D1');
                 return;
+            }
+            // If user row doesn't exist in D1 yet, auto-seed from currentUser / Firebase Auth
+            const fbUser = window.firebaseServices?.auth?.currentUser;
+            const cu = window.currentUser || {};
+            if (uid && (cu.email || fbUser?.email)) {
+                const seedEmail = (cu.email || fbUser?.email || '').toLowerCase();
+                const seedName = (typeof window.formatProperName === 'function')
+                    ? window.formatProperName(cu.name || fbUser?.displayName || '', seedEmail)
+                    : (cu.name || fbUser?.displayName || seedEmail.split('@')[0] || 'Scholar');
+                const seedPhoto = cu.photo || fbUser?.photoURL || '';
+                try {
+                    await supabase.from('users').upsert({
+                        id: uid,
+                        email: seedEmail,
+                        name: seedName,
+                        avatar: seedPhoto,
+                        collegename: cu.collegeName || cu.college || ''
+                    }, { onConflict: 'id' });
+                } catch (_) {}
             }
         } catch (sbErr) {
             console.warn('Supabase profile load failed, trying Firestore:', sbErr);

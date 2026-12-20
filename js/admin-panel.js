@@ -1329,33 +1329,26 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                     <span style="width:8px;height:8px;border-radius:50%;background:#00e5ff;box-shadow:0 0 10px #00e5ff88;display:inline-block"></span>
                     Dashboard Stats Configuration (Overrides)
                   </div>
-                  <span style="font-size:.75rem;color:rgba(255,255,255,.35);">Override the 4 stats boxes on the main dashboard</span>
+                  <span style="font-size:.75rem;color:rgba(255,255,255,.35);">Override the 3 analytics cards on the main dashboard</span>
                 </div>
                 
                 <div class="cm-add-form" style="border-radius: 0; border: none; padding: 2rem;">
                   <p style="margin-bottom: 1.5rem; color: rgba(255,255,255,0.6); font-size: 0.9rem;">
-                    Enter the display value you want for each stat (e.g. <code>5.5k+</code>, <code>200</code>). Leave blank to use the automatically calculated default.
+                    Enter the display value you want for each stat (e.g. <code>5.5k+</code>, <code>350+</code>). Leave blank to use the automatically calculated default.
                   </p>
                   
-                  <div class="ap-two-col" style="margin-bottom: 1.5rem;">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
                     <div>
-                      <label style="display: block; font-size: 0.8rem; font-weight: bold; color: #00ff94; margin-bottom: 0.5rem; text-transform: uppercase;">🎓 Total Students</label>
+                      <label style="display: block; font-size: 0.8rem; font-weight: bold; color: #00ff94; margin-bottom: 0.5rem; text-transform: uppercase;">🎓 Active Scholars</label>
                       <input type="text" id="admin-stat-students" placeholder="e.g. 561+" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid rgba(0,255,148,0.3); color: white;" />
                     </div>
                     <div>
-                      <label style="display: block; font-size: 0.8rem; font-weight: bold; color: #00e5ff; margin-bottom: 0.5rem; text-transform: uppercase;">👁️ Total Views</label>
+                      <label style="display: block; font-size: 0.8rem; font-weight: bold; color: #00e5ff; margin-bottom: 0.5rem; text-transform: uppercase;">👁️ Total Reach</label>
                       <input type="text" id="admin-stat-views" placeholder="e.g. 10k+" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid rgba(0,229,255,0.3); color: white;" />
                     </div>
-                  </div>
-                  
-                  <div class="ap-two-col" style="margin-bottom: 2rem;">
                     <div>
-                      <label style="display: block; font-size: 0.8rem; font-weight: bold; color: #7b61ff; margin-bottom: 0.5rem; text-transform: uppercase;">📥 Total Downloads</label>
-                      <input type="text" id="admin-stat-downloads" placeholder="e.g. 5.1k+" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid rgba(123,97,255,0.3); color: white;" />
-                    </div>
-                    <div>
-                      <label style="display: block; font-size: 0.8rem; font-weight: bold; color: #f1c40f; margin-bottom: 0.5rem; text-transform: uppercase;">📚 Total Resources</label>
-                      <input type="text" id="admin-stat-resources" placeholder="e.g. 300+" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid rgba(241,196,15,0.3); color: white;" />
+                      <label style="display: block; font-size: 0.8rem; font-weight: bold; color: #f1c40f; margin-bottom: 0.5rem; text-transform: uppercase;">📚 Study Resources</label>
+                      <input type="text" id="admin-stat-resources" placeholder="e.g. 350+" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid rgba(241,196,15,0.3); color: white;" />
                     </div>
                   </div>
                   
@@ -4564,10 +4557,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   };
 
   window._apSaveAnalyticsConfig = async function () {
-    const students = document.getElementById('admin-stat-students').value.trim();
-    const views = document.getElementById('admin-stat-views').value.trim();
-    const downloads = document.getElementById('admin-stat-downloads').value.trim();
-    const resources = document.getElementById('admin-stat-resources').value.trim();
+    const students = document.getElementById('admin-stat-students')?.value?.trim() || '';
+    const views = document.getElementById('admin-stat-views')?.value?.trim() || '';
+    const resources = document.getElementById('admin-stat-resources')?.value?.trim() || '';
 
     const btn = document.querySelector('#appage-analytics .apb-ok');
     const originalText = btn.innerText;
@@ -4580,7 +4572,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         id: 1,
         students: students,
         views: views,
-        downloads: downloads,
+        downloads: '',
         resources: resources
       });
 
@@ -4590,7 +4582,6 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
       window.globalAnalyticsData.adminTotalStudents = students;
       window.globalAnalyticsData.adminTotalViews = views;
-      window.globalAnalyticsData.adminTotalDownloads = downloads;
       window.globalAnalyticsData.adminTotalResources = resources;
 
       if (window.showToast) window.showToast('✅ Analytics configuration saved! Check your dashboard.');
@@ -4616,12 +4607,10 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       if (data) {
         const studentsEl = document.getElementById('admin-stat-students');
         const viewsEl = document.getElementById('admin-stat-views');
-        const downloadsEl = document.getElementById('admin-stat-downloads');
         const resourcesEl = document.getElementById('admin-stat-resources');
 
         if (studentsEl && data.students) studentsEl.value = data.students;
         if (viewsEl && data.views) viewsEl.value = data.views;
-        if (downloadsEl && data.downloads) downloadsEl.value = data.downloads;
         if (resourcesEl && data.resources) resourcesEl.value = data.resources;
       }
     } catch (e) {
