@@ -7175,15 +7175,14 @@ function renderTabContent(tabId) {
                 try {
                     const { supabase } = window.supabase ? window : await import('./supabase-config.js');
                     if (supabase) {
-                        const { data: sbU } = await supabase
-                            .from('users')
-                            .select('uid, full_name, college_name, college_id, avatar_url')
-                            .eq('uid', fbUser.uid)
-                            .maybeSingle();
-                        sbExistingName = _pickName(fbUser.email, sbU?.full_name, sbU?.name);
+                        const [{ data: sbU }, { data: sbP }] = await Promise.all([
+                            supabase.from('users').select('name, collegename, avatar').eq('id', fbUser.uid).maybeSingle(),
+                            supabase.from('profiles').select('name, college, avatar').eq('id', fbUser.uid).maybeSingle()
+                        ]);
+                        sbExistingName = _pickName(fbUser.email, sbP?.name, sbU?.name);
                         if (_isWeakName(sbExistingName, fbUser.email)) sbExistingName = '';
-                        sbCollege = sbU?.college_name || sbU?.collegename || sbU?.college || '';
-                        sbAvatar = sbU?.avatar_url || sbU?.avatar || '';
+                        sbCollege = sbP?.college || sbU?.collegename || '';
+                        sbAvatar = sbP?.avatar || sbU?.avatar || '';
                     }
                 } catch (e) {}
 
@@ -7225,19 +7224,18 @@ function renderTabContent(tabId) {
                     if (typeof updateUserProfileUI === 'function') updateUserProfileUI();
                 } catch (e) {}
 
-                // Ensure Cloudflare D1 users row exists cleanly without clobbering existing fields
+                // Ensure Supabase users row exists cleanly without clobbering existing avatar
                 try {
                     const { supabase } = window.supabase ? window : await import('./supabase-config.js');
                     if (supabase) {
                         const sbPayload = {
-                            uid: userData.uid,
-                            email: userData.email
+                            id: userData.uid,
+                            email: userData.email,
+                            name: userData.name,
+                            collegename: userData.collegeName || userData.college || ''
                         };
-                        if (userData.name && !_isWeakName(userData.name, userData.email)) sbPayload.full_name = userData.name;
-                        const subCol = userData.collegeName || userData.college || '';
-                        if (subCol) sbPayload.college_name = subCol;
-                        if (userData.photo) sbPayload.avatar_url = userData.photo;
-                        await supabase.from('users').upsert(sbPayload, { onConflict: 'uid' });
+                        if (userData.photo) sbPayload.avatar = userData.photo;
+                        await supabase.from('users').upsert(sbPayload, { onConflict: 'id' });
                     }
                 } catch (e) {}
 
@@ -12870,20 +12868,19 @@ function updateLeaderboardUI() {
 
     import('./supabase-config.js?v=1.0').then(async ({ supabase }) => {
         const fetchAndRender = async () => {
-            // Fetch unified Cloudflare D1 users table ordered by XP DESC (no duplicate profiles query)
-            const usersRes = await supabase
-                .from('users')
-                .select('uid, email, full_name, avatar_url, college_id, college_name, branch_id, branch_name, semester, xp, streak, uploads, focusminutes, referral_count, referral_points, coding_xp, coding_streak')
-                .order('xp', { ascending: false })
-                .limit(1000);
+            // Fetch all data (500 cap so profiles match users accurately)
+            const [usersRes, profilesRes] = await Promise.all([
+                supabase.from('users').select('*').limit(500),
+                supabase.from('profiles').select('*').limit(500)
+            ]);
 
-            if (usersRes.error) {
-                console.error("Leaderboard fetch error", usersRes.error);
-                container.innerHTML = `<div style="text-align:center; padding:3rem; color:#94a3b8;">Unable to load leaderboard right now. Please refresh in a moment.</div>`;
+            if (usersRes.error || profilesRes.error) {
+                console.error("Leaderboard fetch error", usersRes.error, profilesRes.error);
                 return;
             }
 
             const users = usersRes.data || [];
+            const profiles = profilesRes.data || [];
 
             const isWeakLbName = (n, em) => {
                 if (!n || typeof n !== 'string') return true;
@@ -12891,10 +12888,6 @@ function updateLeaderboardUI() {
                 if (!t || ['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'].includes(t)) return true;
                 if (em && typeof em === 'string' && t === em.split('@')[0].trim().toLowerCase()) return true;
                 return false;
-            };
-            const isWeakCollege = (c) => {
-                const t = String(c || '').trim().toLowerCase();
-                return !t || ['unknown', 'organization', 'student', 'scholar', 'community', 'n/a', 'none', 'null', 'undefined'].includes(t);
             };
             const toProperName = (raw, em) => {
                 if (typeof window.formatProperName === 'function') return window.formatProperName(raw, em);
@@ -12910,27 +12903,40 @@ function updateLeaderboardUI() {
                 return toProperName('', em);
             };
 
-            // Custom/Cloudflare R2/profile photo first, fallback to Google photoURL
+            // Merge data (custom/profile photo first, fallback to Google photoURL)
             const pickLbAvatar = (...cands) => {
                 const list = cands.map(v => (typeof v === 'string' ? v.trim() : '')).filter(Boolean);
-                return list.find(v => v.includes('api.skilmatrix.site/api/assets/') || v.includes('supabase') || v.startsWith('data:')) || list[0] || '';
+                return list.find(v => v.includes('supabase') || v.startsWith('data:')) || list[0] || '';
             };
             const mergedUsers = users.map(u => {
-                const uid = u.uid || u.id;
-                const resolvedName = pickLbName(u.email, u.full_name, u.name, u.display_name);
-                const resolvedAvatar = pickLbAvatar(u.avatar_url, u.avatar, u.logo);
-                const rawCollege = [u.college_name, u.collegename, u.collegeName, u.college, u.college_id].find(v => !isWeakCollege(v)) || '';
+                const p = profiles.find(pr => pr.id === u.id || pr.uid === u.id || pr.id === u.uid);
+                const resolvedName = pickLbName(u.email || p?.email, p?.name, p?.display_name, u.name, u.display_name);
+                const resolvedAvatar = pickLbAvatar(p?.avatar, u.avatar, p?.avatar_url, u.avatar_url, p?.logo, u.logo);
                 return {
                     ...u,
-                    id: uid,
-                    uid,
                     name: resolvedName,
                     avatar: resolvedAvatar,
-                    referral_count: Number(u.referral_count || 0),
-                    uploads: Number(u.uploads || 0),
-                    coding_xp: Number(u.coding_xp || 0),
-                    college: String(rawCollege).trim()
+                    referral_count: p ? (p.referral_count || 0) : (u.referral_count || 0),
+                    college: p ? (p.college || p.collegeName) : (u.college || u.collegename || u.collegeName || '')
                 };
+            });
+
+            // For profiles not in users (edge case)
+            profiles.forEach(p => {
+                const exists = mergedUsers.find(u => u.id === p.id || u.uid === p.id || u.uid === p.uid);
+                if (!exists) {
+                    mergedUsers.push({
+                        id: p.id || p.uid,
+                        uid: p.uid || p.id,
+                        name: pickLbName(p.email, p.name, p.display_name),
+                        avatar: pickLbAvatar(p.avatar, p.avatar_url, p.logo),
+                        referral_count: p.referral_count || 0,
+                        xp: 0,
+                        uploads: 0,
+                        coding_xp: 0,
+                        college: p.college || p.collegeName || ''
+                    });
+                }
             });
 
             // Ensure current user is in the dataset so they always get a rank, proper real name, and avatar (profile first, Google photoURL fallback)

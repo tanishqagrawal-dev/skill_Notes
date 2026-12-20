@@ -1075,10 +1075,8 @@ class ProfileManager {
         if (!uid || uid === 'guest') return;
         try {
             this.userData.badges = earnedIds;
-            if (window.firebaseServices?.auth?.currentUser) {
-                const { db, doc, setDoc } = window.firebaseServices;
-                await setDoc(doc(db, 'users', uid), { badges: earnedIds }, { merge: true });
-            }
+            const { supabase } = await import('./supabase-config.js?v=1.0');
+            await supabase.from('profiles').update({ badges: earnedIds }).eq('id', uid);
         } catch (e) { console.warn('Badge save skipped:', e); }
     }
 
@@ -2183,20 +2181,18 @@ class ProfileManager {
             }
 
             const isBase64 = photo.startsWith('data:');
-            const cleanName = String(this.userData.name || '').trim();
-            const isWeakName = !cleanName || ['scholar', 'student', 'user', 'anonymous', 'you', 'new user'].includes(cleanName.toLowerCase());
             const profileRow = {
                 uid,
                 email: this.userData.email || '',
+                full_name: this.userData.name || '',
+                college_name: this.userData.college || '',
+                branch_name: this.userData.branch || '',
+                semester: this.userData.semester || '',
                 xp: this.userData.xp || 0,
                 uploads: this.userData.uploads || 0,
-                focusminutes: this.userData.focusminutes || 0
+                focusminutes: this.userData.focusminutes || 0,
+                referral_code: this.userData.referral_code || ''
             };
-            if (!isWeakName) profileRow.full_name = cleanName;
-            if (this.userData.college && String(this.userData.college).trim()) profileRow.college_name = String(this.userData.college).trim();
-            if (this.userData.branch && String(this.userData.branch).trim()) profileRow.branch_name = String(this.userData.branch).trim();
-            if (this.userData.semester && String(this.userData.semester).trim()) profileRow.semester = String(this.userData.semester).trim();
-            if (this.userData.referral_code) profileRow.referral_code = this.userData.referral_code;
             if (photo && !isBase64) profileRow.avatar_url = photo;
 
             const { error: upsertError } = await supabase

@@ -675,13 +675,13 @@ function caInitMonthlyContestState(myId, userStats) {
 function syncCodingStatsToMainDb(xp, streak, level) {
     try {
         const uid = window.currentUser?.id;
-        const db = window.skilDb || window.supabase || window.supabaseClient;
-        if (!uid || !db) return;
+        if (!uid || !window.supabaseClient) return;
         const payload = {};
         if (typeof xp === 'number' && Number.isFinite(xp)) payload.coding_xp = xp;
         if (typeof streak === 'number' && Number.isFinite(streak)) payload.coding_streak = streak;
+        if (typeof level === 'number' && Number.isFinite(level)) payload.current_coding_level = level;
         if (Object.keys(payload).length === 0) return;
-        db.from('users').update(payload).eq('uid', uid).then(() => {}).catch(() => {});
+        window.supabaseClient.from('users').update(payload).eq('id', uid).then(() => {}).catch(() => {});
     } catch (_) {}
 }
 
@@ -1352,35 +1352,6 @@ export async function renderCodingArena() {
                     }
                 } catch (err) {
                     console.warn('Could not fetch leaderboard from arena-api, falling back to main D1:', err);
-                }
-                if (lbData.length > 0) {
-                    // Cross-enrich arena rows with real full_name, college_name, avatar_url from main Cloudflare D1 users
-                    try {
-                        const { dbClient } = await import('./db-client.js?v=1.0');
-                        const { data: d1Users } = await dbClient
-                            .from('users')
-                            .select('uid, full_name, avatar_url, college_name, college_id, coding_xp, coding_streak')
-                            .limit(500);
-                        if (Array.isArray(d1Users) && d1Users.length > 0) {
-                            const userMap = new Map(d1Users.map(u => [u.uid || u.id, u]));
-                            lbData.forEach(entry => {
-                                const main = userMap.get(entry.id);
-                                if (!main) return;
-                                const mainName = String(main.full_name || main.name || '').trim();
-                                const mainCollege = String(main.college_name || main.collegename || main.college || '').trim();
-                                const mainAv = String(main.avatar_url || main.avatar || '').trim();
-                                if (mainName && (!entry.name || isHandleOrWeakName(entry.name, ''))) {
-                                    entry.name = pickCoderDisplayName('', mainName);
-                                }
-                                if (mainCollege && (!entry.college || /^(unknown|organization|student|scholar|community)$/i.test(String(entry.college).trim()))) {
-                                    entry.college = mainCollege;
-                                }
-                                if (mainAv && !entry.avatar) entry.avatar = mainAv;
-                                entry.xp = Math.max(Number(entry.xp || 0), Number(main.coding_xp || 0));
-                                entry.streak = Math.max(Number(entry.streak || 0), Number(main.coding_streak || 0));
-                            });
-                        }
-                    } catch (_) {}
                 }
                 if (lbData.length === 0) {
                     try {
