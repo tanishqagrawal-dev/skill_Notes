@@ -4362,20 +4362,32 @@ window.loadSolutionTemplate = async function() {
                 btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="font-size:12px;color:#fbbf24;"></i><span>Generating...</span>';
             }
             const starterCode = window.getCaStarterCode ? window.getCaStarterCode(problem, lang) : '';
-            const res = await caCloudFetch('/api/arena/solution', {
-                method: 'POST',
-                body: JSON.stringify({
-                    problemId: problem.id || (window.caActiveProblemIndex + 1),
-                    title: problem.title,
-                    description: problem.description || '',
-                    constraints: problem.constraints || [],
-                    optimalComplexity: problem.optimalComplexity || null,
-                    hints: Array.isArray(problem.hints) ? problem.hints.slice(0, 3) : [],
-                    testCases: (problem.testCases || []).slice(0, 3).map(tc => ({ i: tc.i || tc.input || '', o: tc.o || tc.output || '' })),
-                    lang,
-                    starterCode
-                })
-            });
+            const solPayload = {
+                problemId: problem.id || (window.caActiveProblemIndex + 1),
+                title: problem.title,
+                description: problem.description || '',
+                constraints: problem.constraints || [],
+                optimalComplexity: problem.optimalComplexity || null,
+                hints: Array.isArray(problem.hints) ? problem.hints.slice(0, 3) : [],
+                testCases: (problem.testCases || []).slice(0, 3).map(tc => ({ i: tc.i || tc.input || '', o: tc.o || tc.output || '' })),
+                lang,
+                starterCode
+            };
+            let res = null;
+            try {
+                res = await caCloudFetch('/api/arena/solution', {
+                    method: 'POST',
+                    body: JSON.stringify(solPayload)
+                });
+            } catch (cfErr) {
+                if (cfErr.message && cfErr.message.includes('sign in')) throw cfErr;
+                const renderRes = await fetch('https://skil-matrix-server.onrender.com/api/arena/generate-solution', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(solPayload)
+                });
+                if (renderRes.ok) res = await renderRes.json();
+            }
             solCode = res?.code || '';
             cachedFlag = !!res?.cached;
         }
@@ -4388,9 +4400,13 @@ window.loadSolutionTemplate = async function() {
             consoleOut.innerHTML = `<span style='color:#2ed573; font-weight: 600;'><i class="fa-solid fa-circle-check"></i> Loaded Genuine Optimal Solution for ${problem.title} (${lang.toUpperCase()}) in editor!</span><br><span style='color:#8c8c8c; font-size:12px; margin-top:4px; display:inline-block;'>${cachedFlag ? 'Served from instant edge cache.' : 'Generated & cached permanently.'} Click 'Run Code' or 'Submit' to test it on the compiler.</span>`;
         }
     } catch (err) {
+        console.error('[LoadSolution]', err);
         if (consoleOut && window.switchConsoleTab) {
             window.switchConsoleTab('console');
-            consoleOut.innerHTML = `<span style='color:#f87171; font-weight: 600;'><i class="fa-solid fa-triangle-exclamation"></i> Unable to load optimal solution right now. Please try again in a moment.</span>`;
+            const errMsg = (err && err.message && err.message.includes('sign in'))
+                ? err.message
+                : 'Unable to load optimal solution right now. Please try again in a moment.';
+            consoleOut.innerHTML = `<span style='color:#f87171; font-weight: 600;'><i class="fa-solid fa-triangle-exclamation"></i> ${errMsg}</span>`;
         }
     } finally {
         if (btn) {

@@ -254,22 +254,32 @@ export default {
                 }
 
                 const aiEndpoint = (env.AI_BACKEND_URL || 'https://skil-matrix-server.onrender.com').replace(/\/$/, '') + '/api/arena/generate-solution';
-                const aiRes = await fetch(aiEndpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        title: String(body.title || '').slice(0, 200),
-                        description: String(body.description || '').slice(0, 3000),
-                        constraints: body.constraints || [],
-                        optimalComplexity: body.optimalComplexity || null,
-                        hints: Array.isArray(body.hints) ? body.hints.slice(0, 3) : [],
-                        testCases: Array.isArray(body.testCases) ? body.testCases.slice(0, 3) : [],
-                        lang,
-                        starterCode: String(body.starterCode || '').slice(0, 2000)
-                    })
+                const aiPayload = JSON.stringify({
+                    title: String(body.title || '').slice(0, 200),
+                    description: String(body.description || '').slice(0, 3000),
+                    constraints: body.constraints || [],
+                    optimalComplexity: body.optimalComplexity || null,
+                    hints: Array.isArray(body.hints) ? body.hints.slice(0, 3) : [],
+                    testCases: Array.isArray(body.testCases) ? body.testCases.slice(0, 3) : [],
+                    lang,
+                    starterCode: String(body.starterCode || '').slice(0, 2000)
                 });
-                const aiData = await aiRes.json();
-                if (!aiRes.ok || !aiData.success || !aiData.code) {
+
+                let aiRes = null;
+                let aiData = null;
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    try {
+                        aiRes = await fetch(aiEndpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: aiPayload
+                        });
+                        const rawText = await aiRes.text();
+                        try { aiData = JSON.parse(rawText); } catch (_) { aiData = null; }
+                        if (aiRes.ok && aiData && aiData.success && aiData.code) break;
+                    } catch (_) {}
+                }
+                if (!aiRes || !aiRes.ok || !aiData || !aiData.success || !aiData.code) {
                     return jsonResponse({ success: false, error: 'Unable to prepare solution right now. Please try again shortly.' }, 502, reqOrigin);
                 }
 

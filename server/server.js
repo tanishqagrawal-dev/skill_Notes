@@ -411,10 +411,10 @@ ${starterCode}
 3. Carefully trace EVERY sample test case above (Example 1, Example 2, etc.) and verify boundary/impossible cases (e.g. if the problem requires moving every step and you cannot wait at the start cell without an adjacent valid move, check that explicitly; also check parity/wait-time, off-by-one, modulo, and empty inputs). If your logic fails any sample test case, fix it before outputting.
 4. Do NOT include main() or driver/test-printing code.
 5. Return ONLY a valid JSON object with two keys:
-   - "trace": briefly trace Example 1 and Example 2 step-by-step to prove your code returns the exact expected outputs.
+   - "trace": 1-2 short sentences verifying Example 1 and Example 2.
    - "code": the complete, raw ${lang} code (no markdown fences).`;
 
-        const rawJson = await generateAIContent(prompt, true);
+        const rawJson = await generateAIContent(prompt, { isJson: true, maxTokens: 2048 });
         let code = '';
         try {
             const cleaned = String(rawJson || '').replace(/^```json\s*\r?\n?/i, '').replace(/\r?\n?```\s*$/, '').trim();
