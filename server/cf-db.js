@@ -4,13 +4,16 @@
  * while talking exclusively to Cloudflare Worker (CF_MAIN_API_URL) via X-Internal-Secret.
  */
 
-const CF_MAIN_API_URL = (process.env.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+const CF_MAIN_API_URL = (process.env.CF_MAIN_API_URL || 'https://api.skilmatrix.site').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
 const CF_INTERNAL_SECRET = process.env.CF_INTERNAL_SECRET || '';
 
 async function callWorker(path, body) {
-  const apiUrl = (process.env.CF_MAIN_API_URL || CF_MAIN_API_URL).replace(/\/+$/, '');
+  const apiUrl = (process.env.CF_MAIN_API_URL || CF_MAIN_API_URL).trim().replace(/\/+$/, '').replace(/\/api$/i, '');
   const secret = (process.env.CF_INTERNAL_SECRET || CF_INTERNAL_SECRET || '').trim();
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = {
+    'Content-Type': 'application/json',
+    'User-Agent': 'SKiL-MATRiX-Server/1.0'
+  };
   if (secret) headers['X-Internal-Secret'] = secret;
 
   const res = await fetch(`${apiUrl}${path}`, {

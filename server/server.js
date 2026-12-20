@@ -479,6 +479,11 @@ let pricingConfig = {
     coupons: {}
 };
 
+const https = require('https');
+
+let pricingConfigSource = 'default';
+let pricingConfigLastError = null;
+
 function _safeParseConfigObj(val, fallback = {}) {
     if (val && typeof val === 'object') return val;
     if (typeof val === 'string' && val.trim()) {
@@ -487,8 +492,37 @@ function _safeParseConfigObj(val, fallback = {}) {
     return fallback;
 }
 
+function _httpsGetJson(targetUrl, timeoutMs = 8000) {
+    return new Promise((resolve, reject) => {
+        const req = https.get(targetUrl, {
+            headers: {
+                'Accept': 'application/json',
+                'Cache-Control': 'no-cache',
+                'User-Agent': 'SKiL-MATRiX-Server/1.0'
+            },
+            timeout: timeoutMs
+        }, (res) => {
+            let raw = '';
+            res.on('data', (chunk) => { raw += chunk; });
+            res.on('end', () => {
+                if (res.statusCode < 200 || res.statusCode >= 300) {
+                    return reject(new Error(`HTTP ${res.statusCode}: ${raw.slice(0, 120)}`));
+                }
+                try {
+                    resolve(JSON.parse(raw));
+                } catch (e) {
+                    reject(new Error(`Invalid JSON: ${e.message}`));
+                }
+            });
+        });
+        req.on('timeout', () => { req.destroy(new Error('Timeout')); });
+        req.on('error', reject);
+    });
+}
+
 async function loadPricingConfig() {
     let loaded = false;
+    const errors = [];
     // 1. Primary: Read live pricing directly from Cloudflare D1 (always matches Admin Panel saves)
     try {
         if (supabase) {
@@ -498,33 +532,71 @@ async function loadPricingConfig() {
                 const parsedCoupons = _safeParseConfigObj(data.coupons, {});
                 if (parsedPlans && Object.keys(parsedPlans).length > 0) {
                     pricingConfig = { plans: parsedPlans, coupons: parsedCoupons };
+                    pricingConfigSource = 'd1';
+                    pricingConfigLastError = null;
                     loaded = true;
                 }
             } else if (error) {
-                console.warn("⚠️ D1 pricing_config read error:", error.message || error);
+                errors.push(`d1:${error.message || error}`);
             }
         }
     } catch (e) {
-        console.warn("⚠️ Error loading pricing config via DB client:", e.message);
+        errors.push(`d1-ex:${e.message}`);
     }
 
-    // 2. Reliable Public Worker Fallback (works even if CF_INTERNAL_SECRET is missing/mismatched on Render)
+    // 2. Reliable Public Worker Fallback (explicitly tries both env URL and canonical api.skilmatrix.site)
     if (!loaded) {
-        try {
-            const cfBase = (process.env.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
-            const r = await fetch(`${cfBase}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
-            if (r.ok) {
-                const j = await r.json().catch(() => null);
+        const envBase = (process.env.CF_MAIN_API_URL || '').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
+        const candidateBases = [...new Set([envBase, 'https://api.skilmatrix.site'].filter(Boolean))];
+        for (const cfBase of candidateBases) {
+            const url = `${cfBase}/api/pricing-config?_t=${Date.now()}`;
+            try {
+                let j = null;
+                if (typeof fetch === 'function') {
+                    const r = await fetch(url, {
+                        headers: {
+                            'Accept': 'application/json',
+                            'Cache-Control': 'no-cache',
+                            'User-Agent': 'SKiL-MATRiX-Server/1.0'
+                        }
+                    });
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    j = await r.json();
+                } else {
+                    j = await _httpsGetJson(url);
+                }
                 const plans = _safeParseConfigObj(j?.plans || j?.config?.plans, null);
                 const coupons = _safeParseConfigObj(j?.coupons || j?.config?.coupons, {});
                 if (plans && Object.keys(plans).length > 0) {
                     pricingConfig = { plans, coupons };
+                    pricingConfigSource = 'cf-public';
+                    pricingConfigLastError = null;
                     loaded = true;
+                    break;
+                }
+            } catch (e) {
+                errors.push(`pub(${cfBase}):${e.message}`);
+                try {
+                    const j = await _httpsGetJson(url);
+                    const plans = _safeParseConfigObj(j?.plans || j?.config?.plans, null);
+                    const coupons = _safeParseConfigObj(j?.coupons || j?.config?.coupons, {});
+                    if (plans && Object.keys(plans).length > 0) {
+                        pricingConfig = { plans, coupons };
+                        pricingConfigSource = 'cf-public-https';
+                        pricingConfigLastError = null;
+                        loaded = true;
+                        break;
+                    }
+                } catch (e2) {
+                    errors.push(`https(${cfBase}):${e2.message}`);
                 }
             }
-        } catch (e) {
-            console.error("Error loading pricing config from Cloudflare Worker:", e.message);
         }
+    }
+
+    if (!loaded) {
+        pricingConfigLastError = errors.join(' | ') || 'Unknown error';
+        console.error('❌ loadPricingConfig failed, using default fallback:', pricingConfigLastError);
     }
     return loaded;
 }
@@ -603,8 +675,9 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
         const uid = req.authUser.uid;
 
         const loadedFresh = await loadPricingConfig();
-        if (!loadedFresh) {
-            console.warn("⚠️ Pricing endpoint using in-memory pricingConfig fallback — check D1/Worker connectivity.");
+        if (!loadedFresh && pricingConfigSource === 'default') {
+            console.error("❌ /api/create-order aborted: could not load live pricing from D1/Worker:", pricingConfigLastError);
+            return res.status(503).json({ success: false, error: "Could not sync live pricing right now. Please try again in a moment." });
         }
         const plan = getPlans()[planId];
         if (!plan || planId.startsWith('_')) return res.status(400).json({ error: "Invalid plan selected" });
@@ -648,6 +721,7 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
                 console.error("Supabase Upsert Error for 100% off:", upsertError);
                 throw new Error("Failed to activate free plan in database");
             }
+            userPlanMemoryCache.delete(uid);
             
             // 3. Increment Coupon Uses (if object)
             if (normalizedCoupon && typeof pricingConfig.coupons[normalizedCoupon] === 'object') {
@@ -713,7 +787,7 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
 
         const loadedFresh = await loadPricingConfig();
         if (!loadedFresh) {
-            console.warn("⚠️ Pricing endpoint using in-memory pricingConfig fallback — check D1/Worker connectivity.");
+            console.warn("⚠️ /api/verify-payment proceeding with cached pricingConfig:", pricingConfigLastError);
         }
         const plan = getPlans()[planId];
         if (!plan || planId.startsWith('_')) return res.status(400).json({ error: "Invalid plan" });
@@ -752,6 +826,7 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
             console.error("Supabase Upsert Error:", upsertError);
             throw new Error("Failed to update user plan in database");
         }
+        userPlanMemoryCache.delete(uid);
 
         // 3. Increment Coupon Uses (if object)
         if (normalizedCoupon && typeof pricingConfig.coupons[normalizedCoupon] === 'object') {
@@ -1578,6 +1653,7 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
             if (error) throw error;
         }
 
+        userPlanMemoryCache.delete(resolvedUid);
         console.log(`[AdminSub] ${req.adminUser?.email || 'admin'} performed ${action} on ${resolvedUid} -> ${nextPlanId} until ${nextExpiryIso}`);
         res.json({
             success: true,
@@ -1596,7 +1672,13 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
 app.get('/api/pricing-config', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     await loadPricingConfig();
-    res.json({ success: true, config: getPublicPricingConfig() });
+    res.set('X-Pricing-Source', pricingConfigSource);
+    res.json({
+        success: true,
+        source: pricingConfigSource,
+        ...(pricingConfigSource === 'default' && pricingConfigLastError ? { debugError: pricingConfigLastError.slice(0, 240) } : {}),
+        config: getPublicPricingConfig()
+    });
 });
 
 app.post('/api/validate-coupon', academicRateLimit, async (req, res) => {
