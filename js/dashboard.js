@@ -6580,12 +6580,13 @@ function renderTabContent(tabId) {
                 try {
                     let plans = null, coupons = null;
                     try {
-                        const r = await fetch(`${_apiUrlSub}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+                        const cfBase = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+                        const r = await fetch(`${cfBase}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
                         if (r.ok) {
                             const d = await r.json();
-                            if (d && d.success && d.config) {
-                                plans = d.config.plans;
-                                coupons = d.config.coupons;
+                            if (d && d.success) {
+                                plans = d.plans || d.config?.plans || null;
+                                coupons = d.coupons || d.config?.coupons || null;
                             }
                         }
                     } catch(e) {}

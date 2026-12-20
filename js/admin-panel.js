@@ -2453,10 +2453,26 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     branchesList.innerHTML = `<div class="ap-loader"><div class="ap-spin"></div></div>`;
 
     try {
-      const q = `${AP_API_BASE}/api/academic/tree?college_id=${encodeURIComponent(collegeId)}${showArchived ? '&include_archived=true' : ''}`;
-      const res = await fetch(q);
-      const data = await parseJsonResponse(res);
-      if (!res.ok) throw new Error(data.error || 'Failed to load academic tree');
+      let data = null;
+      try {
+        const q = `${AP_API_BASE}/api/academic/tree?college_id=${encodeURIComponent(collegeId)}${showArchived ? '&include_archived=true' : ''}`;
+        const res = await fetch(q);
+        if (res.ok) data = await parseJsonResponse(res);
+      } catch (_) {}
+
+      if (!data || !data.success) {
+        const sb = await getSB();
+        let sQ = sb.from('academic_streams').select('*').eq('college_id', collegeId).order('sort_order').order('name');
+        let bQ = sb.from('academic_branches').select('*').eq('college_id', collegeId).order('sort_order').order('name');
+        if (!showArchived) {
+          sQ = sQ.eq('is_active', true);
+          bQ = bQ.eq('is_active', true);
+        }
+        const [sRes, bRes] = await Promise.all([sQ, bQ]);
+        if (sRes.error) throw new Error(sRes.error.message || 'Failed to load streams');
+        if (bRes.error) throw new Error(bRes.error.message || 'Failed to load branches');
+        data = { success: true, streams: sRes.data || [], branches: bRes.data || [] };
+      }
 
       _cmAcademicCache = {
         streams: data.streams || [],
@@ -2676,9 +2692,22 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     const sel = document.getElementById('cm-gt-branch-stream');
     if (!strEl || !brEl) return;
     try {
-      const res = await fetch(`${AP_API_BASE}/api/academic/global-templates`);
-      const data = await parseJsonResponse(res);
-      if (!res.ok) throw new Error(data.error || 'Failed to load global templates');
+      let data = null;
+      try {
+        const res = await fetch(`${AP_API_BASE}/api/academic/global-templates`);
+        if (res.ok) data = await parseJsonResponse(res);
+      } catch (_) {}
+
+      if (!data || !data.success) {
+        const sb = await getSB();
+        const [gsRes, gbRes] = await Promise.all([
+          sb.from('global_stream_templates').select('*').order('sort_order').order('name'),
+          sb.from('global_branch_templates').select('*').order('sort_order').order('name')
+        ]);
+        if (gsRes.error) throw new Error(gsRes.error.message || 'Failed to load global stream templates');
+        if (gbRes.error) throw new Error(gbRes.error.message || 'Failed to load global branch templates');
+        data = { success: true, streams: gsRes.data || [], branches: gbRes.data || [] };
+      }
       _cmGlobalCache = { streams: data.streams || [], branches: data.branches || [] };
 
       if (sel) {
@@ -3400,42 +3429,30 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   window._apLoadPricing = async function () {
     try {
       let plans = null, coupons = null;
+
+      // Primary: Direct Cloudflare D1 (always live, never stale Render cache)
       try {
-        const headers = await _getAdminAuthHeaders(false);
-        const res = await fetch(`${_getPricingApiBase()}/api/admin/pricing-config?_t=${Date.now()}`, {
-          cache: 'no-store',
-          headers
-        });
-        if (res.ok) {
-          const d = await res.json();
-          if (d && d.success && d.config) {
-            plans = d.config.plans || {};
-            coupons = d.config.coupons || {};
-          }
+        const sb = await getSB();
+        const { data, error } = await sb.from('pricing_config').select('*').eq('id', 1).single();
+        if (!error && data && data.plans) {
+          plans = data.plans;
+          coupons = data.coupons || {};
         }
       } catch (e) {}
 
+      // Fallback: Cloudflare Worker /api/pricing-config
       if (!plans) {
         try {
-          const res = await fetch(`${_getPricingApiBase()}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+          const cfBase = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+          const res = await fetch(`${cfBase}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
           if (res.ok) {
             const d = await res.json();
-            if (d && d.success && d.config) {
-              plans = d.config.plans || {};
-              coupons = d.config.coupons || {};
+            if (d && d.success) {
+              plans = d.plans || d.config?.plans || null;
+              coupons = d.coupons || d.config?.coupons || {};
             }
           }
         } catch (e) {}
-      }
-
-      if (!plans) {
-        const sb = await getSB();
-        const { data, error } = await sb.from('pricing_config').select('*').eq('id', 1).single();
-        if (error) throw error;
-        if (data) {
-          plans = data.plans || {};
-          coupons = data.coupons || {};
-        }
       }
 
       if (plans) {
@@ -3594,37 +3611,31 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
 
     try {
-      const u = getCurrentUser();
-      const uid = u ? (u.uid || u.id) : null;
-      let saved = false;
+      // Primary: Save directly to Cloudflare D1 (updates D1 + clears pricing_config_v1 KV cache)
+      const sb = await getSB();
+      const { error } = await sb.from('pricing_config').upsert({
+        id: 1,
+        plans: localPricingConfig.plans,
+        coupons: localPricingConfig.coupons
+      });
+      if (error) throw new Error(error.message || 'Failed to save pricing configuration');
 
-      if (uid) {
-        try {
-          const headers = await _getAdminAuthHeaders(true);
-          const res = await fetch(`${_getPricingApiBase()}/api/admin/pricing-config`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              plans: localPricingConfig.plans,
-              coupons: localPricingConfig.coupons
-            })
-          });
-          const data = await res.json();
-          if (res.ok && data && data.success) saved = true;
-        } catch (backendErr) {
-          console.warn('Backend pricing save fallback to Supabase:', backendErr);
+      // Best-effort background sync to Render (non-blocking)
+      try {
+        const u = getCurrentUser();
+        if (u && (u.uid || u.id)) {
+          _getAdminAuthHeaders(true).then((headers) => {
+            fetch(`${_getPricingApiBase()}/api/admin/pricing-config`, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({
+                plans: localPricingConfig.plans,
+                coupons: localPricingConfig.coupons
+              })
+            }).catch(() => {});
+          }).catch(() => {});
         }
-      }
-
-      if (!saved) {
-        const sb = await getSB();
-        const { error } = await sb.from('pricing_config').upsert({
-          id: 1,
-          plans: localPricingConfig.plans,
-          coupons: localPricingConfig.coupons
-        });
-        if (error) throw new Error(error.message || 'Failed to save pricing configuration');
-      }
+      } catch (_) {}
 
       // Broadcast instant update across open tabs / dashboard modules
       try {
@@ -4012,23 +4023,59 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           throw new Error('Admin authentication token unavailable. Please refresh or sign in again.');
         }
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 18000) : null;
-        let res;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+        let data = null;
         try {
-          res = await fetch(`${apiUrl}/api/admin/subscriptions?_t=${Date.now()}`, {
+          const res = await fetch(`${apiUrl}/api/admin/subscriptions?_t=${Date.now()}`, {
             headers,
             cache: 'no-store',
             signal: ctrl ? ctrl.signal : undefined
           });
+          const j = await res.json().catch(() => ({}));
+          if (res.ok && j.success) data = j;
+        } catch (_) {
         } finally {
           if (timer) clearTimeout(timer);
         }
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) {
-          throw new Error(data.error || `Server returned ${res.status}`);
+
+        if (!data) {
+          // Direct Cloudflare D1 fallback
+          const sb = await getSB();
+          const [uRes, pRes] = await Promise.all([
+            sb.from('users').select('uid,email,full_name,plan_id,plan_status,plan_expiry,created_at,updated_at').order('updated_at', { ascending: false }).limit(500),
+            sb.from('payment_logs').select('*').order('created_at', { ascending: false }).limit(500)
+          ]);
+          if (uRes.error) throw new Error(uRes.error.message || 'Failed to load users from D1');
+          const txByUid = new Map();
+          for (const tx of (pRes.data || [])) {
+            const k = tx.firebase_uid || tx.user_email;
+            if (!k) continue;
+            if (!txByUid.has(k)) txByUid.set(k, []);
+            txByUid.get(k).push(tx);
+          }
+          allSubs = (uRes.data || []).map(u => {
+            const txs = txByUid.get(u.uid) || txByUid.get(u.email) || [];
+            const totalPaid = txs.reduce((s, t) => s + (Number(t.amount_paid) || 0), 0);
+            const latestTx = txs[0] || null;
+            return {
+              uid: u.uid,
+              name: u.full_name || u.name || 'Scholar',
+              email: u.email || '',
+              plan_id: u.plan_id || 'free',
+              plan_status: u.plan_status || 'active',
+              plan_expiry: u.plan_expiry || null,
+              date: latestTx?.created_at || u.updated_at || u.created_at || new Date().toISOString(),
+              created: u.created_at || null,
+              transactions: txs,
+              totalPaid,
+              paymentId: latestTx?.razorpay_payment_id || ''
+            };
+          });
+          subSummaryCache = null;
+        } else {
+          allSubs = Array.isArray(data.users) ? data.users : [];
+          subSummaryCache = data.summary || null;
         }
-        allSubs = Array.isArray(data.users) ? data.users : [];
-        subSummaryCache = data.summary || null;
         _renderSubKpis(subSummaryCache, allSubs);
         window._apFilterSubs();
       } catch (e) {
@@ -4432,13 +4479,39 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     try {
       const apiUrl = _getPricingApiBase();
       const headers = await _getAdminAuthHeaders(true);
-      const res = await fetch(`${apiUrl}/api/admin/update-subscription`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
+      let data = null;
+      let lastErr = '';
+      try {
+        const res = await fetch(`${apiUrl}/api/admin/update-subscription`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok && j.success) data = j;
+        else lastErr = j.error || `Request failed (${res.status})`;
+      } catch (e) {
+        lastErr = e.message;
+      }
+
+      if (!data && payload?.targetUid) {
+        // Direct Cloudflare D1 fallback
+        const sb = await getSB();
+        const isCancel = payload.action === 'cancel';
+        const days = Number(payload.durationDays || 30);
+        const expiryIso = isCancel ? null : new Date(Date.now() + days * 86400000).toISOString();
+        const updateObj = isCancel
+          ? { plan_id: 'free', plan_status: 'cancelled', plan_expiry: null }
+          : { plan_id: payload.planId || 'pro_1mo', plan_status: 'active', plan_expiry: expiryIso };
+        const { error } = await sb.from('users').update(updateObj).eq('uid', payload.targetUid);
+        if (!error) {
+          data = { success: true, message: isCancel ? 'Subscription cancelled in D1.' : 'Subscription updated in D1.' };
+        } else {
+          lastErr = error.message || lastErr;
+        }
+      }
+
+      if (data && data.success) {
         if (!opts.silent) {
           if (window.showToast) window.showToast('✅ ' + (data.message || 'Updated'));
           else alert('✅ Success: ' + data.message);
@@ -4446,7 +4519,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         }
         return data;
       } else {
-        const errMsg = data.error || `Request failed (${res.status})`;
+        const errMsg = lastErr || 'Failed to update subscription';
         if (!opts.silent) alert('❌ Failed: ' + errMsg);
         return { success: false, error: errMsg };
       }

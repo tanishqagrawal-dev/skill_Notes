@@ -555,10 +555,11 @@ function _getLpApiBase() {
         try {
             let plans = null;
             try {
-                const res = await fetch(`${_getLpApiBase()}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+                const cfBase = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+                const res = await fetch(`${cfBase}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
                 if (res.ok) {
                     const d = await res.json();
-                    if (d && d.success && d.config && d.config.plans) plans = d.config.plans;
+                    if (d && d.success && (d.plans || d.config?.plans)) plans = d.plans || d.config.plans;
                 }
             } catch (e) {}
 

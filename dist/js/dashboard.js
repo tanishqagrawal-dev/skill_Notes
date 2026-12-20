@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxvh3zq1-ac30';
-import { RoutingSystem } from './routing.js?v=mxvh3zq1-ac30';
-import { initGlobalAnalytics } from './analytics.js?v=mxvh3zq1-ac30';
+import { globalNotes } from '../data/globalNotes.js?v=mxvidu42-aadw';
+import { RoutingSystem } from './routing.js?v=mxvidu42-aadw';
+import { initGlobalAnalytics } from './analytics.js?v=mxvidu42-aadw';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1091,7 +1091,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxvh3zq1-ac30';
+import { supabase } from './supabase-config.js?v=mxvidu42-aadw';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -6580,12 +6580,13 @@ function renderTabContent(tabId) {
                 try {
                     let plans = null, coupons = null;
                     try {
-                        const r = await fetch(`${_apiUrlSub}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+                        const cfBase = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+                        const r = await fetch(`${cfBase}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
                         if (r.ok) {
                             const d = await r.json();
-                            if (d && d.success && d.config) {
-                                plans = d.config.plans;
-                                coupons = d.config.coupons;
+                            if (d && d.success) {
+                                plans = d.plans || d.config?.plans || null;
+                                coupons = d.coupons || d.config?.coupons || null;
                             }
                         }
                     } catch(e) {}
