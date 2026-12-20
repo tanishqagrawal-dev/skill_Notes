@@ -836,7 +836,7 @@
             `;
         }
 
-        // Transparent Zero-Egress Client Cache Helper (strip volatile ?t= token from cache key)
+        // Transparent Zero-Egress Client Cache Helper (strip volatile ?t= token from cache key, cap at 12 notes)
         async function getCachedNoteBlob(url) {
             try {
                 if ('caches' in window) {
@@ -848,6 +848,11 @@
                     }
                     const networkResponse = await fetch(url);
                     if (networkResponse && networkResponse.ok) {
+                        cache.keys().then(keys => {
+                            if (keys.length >= 12) {
+                                keys.slice(0, keys.length - 11).forEach(k => cache.delete(k).catch(() => {}));
+                            }
+                        }).catch(() => {});
                         cache.put(cacheKey, networkResponse.clone()).catch(() => {});
                         return await networkResponse.blob();
                     }
@@ -937,6 +942,7 @@
             const pdfContainer = document.getElementById('pdf-container');
             const officeFrame = document.getElementById('office-frame');
             const errOverlay = document.getElementById('error-overlay');
+            const pageIndicator = document.getElementById('page-indicator');
             try {
                 if (officeFrame) officeFrame.style.display = 'none';
                 if (errOverlay) errOverlay.style.display = 'none';
@@ -949,28 +955,103 @@
                         document.head.appendChild(s);
                     });
                 }
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('Failed to fetch document');
-                const arrayBuffer = await res.arrayBuffer();
+                let arrayBuffer;
+                const cachedBlob = await getCachedNoteBlob(url);
+                if (cachedBlob) {
+                    arrayBuffer = await cachedBlob.arrayBuffer();
+                } else {
+                    const res = await fetch(url);
+                    if (!res.ok) throw new Error('Failed to fetch document');
+                    arrayBuffer = await res.arrayBuffer();
+                }
                 const result = await window.mammoth.convertToHtml({ arrayBuffer });
                 if (!result || !result.value) throw new Error('Empty document');
+
                 pdfContainer.style.display = 'block';
-                pdfContainer.innerHTML = `
-                    <div class="skm-docx-card" style="max-width:860px;margin:16px auto 28px auto;background:#ffffff;color:#111827;padding:36px 40px;border-radius:10px;box-shadow:0 10px 35px rgba(0,0,0,0.45);line-height:1.7;font-family:'Inter',system-ui,sans-serif;font-size:15.5px;overflow-x:auto;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box;">
-                        <style>
-                            .skm-docx-body h1,.skm-docx-body h2,.skm-docx-body h3{color:#0f172a;margin:1.1em 0 0.45em;line-height:1.3;}
-                            .skm-docx-body p{margin:0.55em 0;}
-                            .skm-docx-body ul,.skm-docx-body ol{padding-left:1.35em;margin:0.55em 0;}
-                            .skm-docx-body table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto;}
-                            .skm-docx-body th,.skm-docx-body td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
-                            .skm-docx-body img{max-width:100%;height:auto;border-radius:6px;}
-                            .skm-docx-body pre,.skm-docx-body code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:0.9em;white-space:pre-wrap;word-break:break-word;}
-                        </style>
-                        <div class="skm-docx-body">${result.value}</div>
-                    </div>`;
+                pdfContainer.innerHTML = '';
+
+                const pageWidth = getOptimalPageWidth();
+                const targetPageHeight = Math.round(pageWidth * (isMobile ? 1.38 : 1.35));
+
+                const styleEl = document.createElement('style');
+                styleEl.textContent = `
+                    .skm-docx-page{background:#ffffff;color:#111827;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,0.5),0 1px 4px rgba(0,0,0,0.4);padding:${isMobile ? '18px 14px' : '34px 38px'};line-height:1.65;font-family:'Inter',system-ui,sans-serif;font-size:${isMobile ? '14px' : '15px'};overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box;width:100%;max-width:${pageWidth}px;margin:0 auto ${isMobile ? '16px' : '24px'} auto;min-height:${Math.round(targetPageHeight * 0.65)}px;}
+                    .skm-docx-page h1,.skm-docx-page h2,.skm-docx-page h3{color:#0f172a;margin:0.85em 0 0.4em;line-height:1.3;}
+                    .skm-docx-page p{margin:0.5em 0;}
+                    .skm-docx-page ul,.skm-docx-page ol{padding-left:1.35em;margin:0.5em 0;}
+                    .skm-docx-page table{border-collapse:collapse;width:100%;margin:0.85em 0;display:block;overflow-x:auto;}
+                    .skm-docx-page th,.skm-docx-page td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}
+                    .skm-docx-page img{max-width:100%;height:auto;border-radius:6px;}
+                    .skm-docx-page pre,.skm-docx-page code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:0.9em;white-space:pre-wrap;word-break:break-word;}
+                `;
+                pdfContainer.appendChild(styleEl);
+
+                // Parse HTML into blocks and paginate into PDF-like pages
+                const tempHost = document.createElement('div');
+                tempHost.innerHTML = result.value;
+                const blocks = Array.from(tempHost.children);
+                if (blocks.length === 0) {
+                    const p = document.createElement('p');
+                    p.innerHTML = result.value;
+                    blocks.push(p);
+                }
+
+                // Hidden measurer with exact page inner width so pagination matches screen
+                const measurer = document.createElement('div');
+                measurer.className = 'skm-docx-page';
+                measurer.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;width:${pageWidth}px;min-height:0;`;
+                document.body.appendChild(measurer);
+
+                const pages = [];
+                let currentBatch = [];
+                const maxInnerH = targetPageHeight - (isMobile ? 48 : 88);
+
+                for (const block of blocks) {
+                    const clone = block.cloneNode(true);
+                    measurer.appendChild(clone);
+                    if (currentBatch.length > 0 && measurer.scrollHeight > maxInnerH) {
+                        pages.push(currentBatch);
+                        measurer.innerHTML = '';
+                        measurer.appendChild(block.cloneNode(true));
+                        currentBatch = [block];
+                    } else {
+                        currentBatch.push(block);
+                    }
+                }
+                if (currentBatch.length > 0) pages.push(currentBatch);
+                document.body.removeChild(measurer);
+
+                pages.forEach((batch, idx) => {
+                    const pageDiv = document.createElement('div');
+                    pageDiv.className = 'skm-docx-page';
+                    pageDiv.dataset.pageNumber = String(idx + 1);
+                    batch.forEach(node => pageDiv.appendChild(node));
+                    pdfContainer.appendChild(pageDiv);
+                });
+
+                if (pageIndicator) pageIndicator.style.display = 'inline-flex';
+                const totalEl = document.getElementById('total-pages');
+                const curEl = document.getElementById('current-page');
+                if (totalEl) totalEl.innerText = String(pages.length);
+                if (curEl) curEl.innerText = '1';
+
+                if (!pdfContainer._hasPageScrollListener) {
+                    let isScrollTicking = false;
+                    pdfContainer.addEventListener('scroll', () => {
+                        if (!isScrollTicking) {
+                            requestAnimationFrame(() => {
+                                updateActivePageIndicator();
+                                isScrollTicking = false;
+                            });
+                            isScrollTicking = true;
+                        }
+                    }, { passive: true });
+                    pdfContainer._hasPageScrollListener = true;
+                }
+                updateActivePageIndicator();
                 loader.style.display = 'none';
             } catch (e) {
-                console.warn('Native DOCX render failed, falling back to Office/Google viewer:', e);
+                console.warn('Native DOCX render failed, falling back to Google viewer:', e);
                 renderOffice(url);
             }
         }
@@ -1189,8 +1270,8 @@
                 wrapper.dataset.aspectRatio = aspectRatio.toString();
 
                 const rawDpr = window.devicePixelRatio || 1;
-                // Scale cleanly up to 2.75x on Retina/HiDPI phone screens for sharp, non-blurry text
-                const dpr = isMobile ? Math.min(Math.max(rawDpr, 2.0), 2.75) : Math.min(Math.max(rawDpr, 1.5), 2.5);
+                // Cap mobile DPR at 2.0x to prevent mobile GPU/VRAM overload while keeping text crisp
+                const dpr = isMobile ? Math.min(Math.max(rawDpr, 1.5), 2.0) : Math.min(Math.max(rawDpr, 1.5), 2.25);
 
                 const renderScale = (cssWidth / unscaledViewport.width) * dpr;
                 const viewport = page.getViewport({ scale: renderScale });
