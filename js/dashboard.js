@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from "../data/globalNotes.js?v=6.0";
-import { RoutingSystem } from "./routing.js?v=6.0";
-import { initGlobalAnalytics } from './analytics.js?v=6.0';
+import { globalNotes } from '../data/globalNotes.js?v=mxwcvrvx-x6y2';
+import { RoutingSystem } from './routing.js?v=mxwcvrvx-x6y2';
+import { initGlobalAnalytics } from './analytics.js?v=mxwcvrvx-x6y2';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1097,7 +1097,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=1.0';
+import { supabase } from './supabase-config.js?v=mxwcvrvx-x6y2';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -10053,34 +10053,7 @@ window.generatePaper = async () => {
     // Inputs
     const subject = document.getElementById('ai-subject').value;
     const university = document.getElementById('ai-uni').value;
-            liveUsersEl.innerHTML = `Top Subject: <span style="font-weight: 400; color: var(--text-dim);">${topSubjectName} (${topSubStats.noteCount} notes, ${topSubStats.totalViews} views)</span>`;
-        }
-
-        if (liveUploadsEl && monthlyUploads !== null) {
-            liveUploadsEl.innerHTML = `${monthlyUploads} new notes <span style="font-weight: 400; color: var(--text-dim);">uploaded this month</span>`;
-        }
-
-        if (liveTopNoteEl && topNoteData && topNoteData[0]) {
-            const note = topNoteData[0];
-            const truncatedTitle = note.title.length > 20 ? note.title.substring(0, 18) + '...' : note.title;
-            const noteUrl = `/pages/view?id=${note.id}`;
-            liveTopNoteEl.innerHTML = `Top note: <span style="color: var(--text-dim); font-weight: 400;">"${truncatedTitle}" (${note.views || 0} views)</span> 
-            <a href="${noteUrl}" target="_blank" class="btn-live-view" style="
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 4px 12px;
-                border-radius: 20px;
-                margin-left: 10px;
-                font-size: 0.72rem;
-                font-weight: 700;
-                text-decoration: none;
-                color: #050505;
-                background: linear-gradient(135deg, #00e5ff, #7b61ff);
-                border: 1px solid rgba(255, 255, 255, 0.25);
-                box-shadow: 0 4px 10px rgba(0, 229, 255, 0.2);
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                cursor: pointer;
+    const examType = document.getElementById('ai-exam').value;
     const pyqs = document.getElementById('ai-pyqs').value;
 
     if (!subject || !pyqs) {
