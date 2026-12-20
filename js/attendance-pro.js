@@ -75,7 +75,7 @@ const AttendancePro = {
 
         // 2. Try Cloud Sync (Firestore)
         const uid = window.currentUser?.uid || window.currentUser?.id;
-        if (window.db && window.currentUser && !window.currentUser.isGuest && uid) {
+        if (window.db && window.doc && window.getDoc && window.currentUser && !window.currentUser.isGuest && uid) {
             try {
                 const docRef = window.doc(window.db, "attendance", uid);
                 const docSnap = await window.getDoc(docRef);
@@ -110,7 +110,7 @@ const AttendancePro = {
         
         // 2. Cloud Save
         const uid = window.currentUser?.uid || window.currentUser?.id;
-        if (window.db && window.currentUser && !window.currentUser.isGuest && uid) {
+        if (window.db && window.doc && window.setDoc && window.currentUser && !window.currentUser.isGuest && uid) {
             try {
                 const docRef = window.doc(window.db, "attendance", uid);
                 await window.setDoc(docRef, this.state);
@@ -1296,9 +1296,10 @@ const AttendancePro = {
             this.state = cleanState;
 
             // 3. Wipe cloud data in Firestore if synced
-            if (window.db && window.currentUser && !window.currentUser.isGuest) {
+            const resetUid = window.currentUser?.uid || window.currentUser?.id;
+            if (window.db && window.doc && window.setDoc && window.currentUser && !window.currentUser.isGuest && resetUid) {
                 try {
-                    const docRef = window.doc(window.db, "attendance", window.currentUser.uid);
+                    const docRef = window.doc(window.db, "attendance", resetUid);
                     await window.setDoc(docRef, cleanState);
                 } catch (e) {
                     console.error("☁️ Cloud wipe error during factory reset:", e);

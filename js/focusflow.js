@@ -399,34 +399,38 @@ async function awardStudyXP(minutes) {
     const userEmail = window.currentUser.email;
 
     try {
-        const { supabase } = await import('./supabase-config.js?v=1.0');
-        
-        // Ensure user exists
-        const { data: userCheck } = await supabase.from('users').select('id').eq('email', userEmail).single();
+        const sb = window.skilDb || window.supabase || (await import('./supabase-config.js?v=1.0')).supabase;
+        const uid = window.currentUser.uid || window.currentUser.id;
+        if (!sb || !uid) return;
+
+        // Ensure user exists in D1 users table
+        const { data: userCheck } = await sb.from('users').select('uid').eq('uid', uid).maybeSingle();
         if (!userCheck) {
-            await supabase.from('users').insert([{
-                id: window.currentUser.id || window.currentUser.uid || Math.random().toString(36).substr(2, 9),
+            await sb.from('users').insert([{
+                uid,
                 email: userEmail,
-                name: window.currentUser.name || userEmail.split('@')[0],
-                avatar: window.currentUser.photo || window.currentUser.avatar || null,
-                collegename: window.currentUser.collegeName || 'Unknown',
+                name: window.currentUser.name || (userEmail ? userEmail.split('@')[0] : 'Scholar'),
+                avatar_url: window.currentUser.photo || window.currentUser.avatar || null,
+                college_name: window.currentUser.collegeName || window.currentUser.college || 'Unknown',
                 xp: xpEarned,
                 uploads: 0,
                 focusminutes: minutes
             }]);
         } else {
-            const { error: rpcError } = await supabase.rpc('increment_user_stats', {
+            const { error: rpcError } = await sb.rpc('increment_user_stats', {
                 target_email: userEmail,
+                xp_delta: xpEarned,
                 xp_amount: xpEarned,
-                uploads_amount: 0,
+                uploads_delta: 0,
+                focus_delta: minutes,
                 focus_amount: minutes
             });
-            if (rpcError) console.error("Supabase RPC error:", rpcError);
+            if (rpcError) console.error("D1 RPC error:", rpcError);
         }
         console.log(`🌟 Awarded ${xpEarned} XP and logged ${minutes} focus minutes!`);
         if (window.showToast) window.showToast(`+${xpEarned} XP earned!`, "success");
     } catch(e) {
-        console.error("Error awarding study XP via Supabase:", e);
+        console.error("Error awarding study XP via D1:", e);
     }
 }
 

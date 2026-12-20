@@ -786,7 +786,7 @@ export default {
           const targetUid = internal ? (body.uid || body.user_id) : user.uid;
           const xpDelta = Number(body.xp_delta ?? body.xp_amount ?? body.xp ?? 0) || 0;
           const uploadsDelta = Number(body.uploads_delta ?? body.uploads_amount ?? body.uploads ?? 0) || 0;
-          const focusDelta = Number(body.focus_delta ?? body.focusminutes_amount ?? body.focusminutes ?? 0) || 0;
+          const focusDelta = Number(body.focus_delta ?? body.focusminutes_amount ?? body.focus_amount ?? body.focusminutes ?? 0) || 0;
           const streakVal = body.streak !== undefined ? Number(body.streak) : null;
           await env.DB.prepare(
             `UPDATE users
