@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxvge17d-2aip';
-import { RoutingSystem } from './routing.js?v=mxvge17d-2aip';
-import { initGlobalAnalytics } from './analytics.js?v=mxvge17d-2aip';
+import { globalNotes } from '../data/globalNotes.js?v=mxvh3zq1-ac30';
+import { RoutingSystem } from './routing.js?v=mxvh3zq1-ac30';
+import { initGlobalAnalytics } from './analytics.js?v=mxvh3zq1-ac30';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1091,7 +1091,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxvge17d-2aip';
+import { supabase } from './supabase-config.js?v=mxvh3zq1-ac30';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -2336,16 +2336,17 @@ function updateUserProfileUI() {
 
     if (avatar) {
         const fbGooglePhoto = window.firebaseServices?.auth?.currentUser?.photoURL || window.firebaseServices?.auth?.currentUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
-        const resolvedSidebarPhoto = (currentUser.photo && String(currentUser.photo).trim())
-            || (currentUser.photoURL && String(currentUser.photoURL).trim())
-            || fbGooglePhoto
-            || '';
+        const resolvedSidebarPhoto = (currentUser.photo && String(currentUser.photo).trim() && currentUser.photo !== 'null' && currentUser.photo !== 'undefined' && !String(currentUser.photo).startsWith('blob:'))
+            ? String(currentUser.photo).trim()
+            : ((currentUser.photoURL && String(currentUser.photoURL).trim() && currentUser.photoURL !== 'null' && currentUser.photoURL !== 'undefined')
+                ? String(currentUser.photoURL).trim()
+                : (fbGooglePhoto || ''));
         if (resolvedSidebarPhoto && !currentUser.photo) currentUser.photo = resolvedSidebarPhoto;
         if (resolvedSidebarPhoto) {
-            avatar.innerHTML = `<img src="${resolvedSidebarPhoto}" style="width:100%; height:100%; object-fit: cover; border-radius:50%;" onerror="this.style.display='none';this.parentElement.innerText='${((currentUser.name && currentUser.name.charAt(0)) || 'U').toUpperCase()}';">`;
+            avatar.innerHTML = `<img src="${resolvedSidebarPhoto}" referrerpolicy="no-referrer" style="width:100%; height:100%; object-fit: cover; border-radius:50%;" onerror="this.style.display='none';this.parentElement.innerText='${((currentUser.name && currentUser.name.charAt(0)) || 'U').toUpperCase()}';">`;
             avatar.style.background = 'transparent';
         } else {
-            avatar.innerText = (currentUser.name && currentUser.name.charAt(0)) || 'U';
+            avatar.innerText = ((currentUser.name && currentUser.name.charAt(0)) || 'U').toUpperCase();
         }
     }
     if (name) name.innerText = currentUser.name || currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Scholar');
@@ -9608,13 +9609,13 @@ function renderOverview() {
                 </div>
             </div>
 
-            <!-- 2. Stats Grid (4 columns) -->
-            <div class="grid-2x3 stagger-3" style="margin-bottom: 2rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <!-- 2. Stats Grid (3 professional live metrics) -->
+            <div class="grid-2x3 stagger-3" style="margin-bottom: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
                 <div class="qa-card-wrapper" style="border-color: rgba(0,255,148,0.2);">
                     <div style="flex: 1; text-align: center;">
                         <div id="display-students" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalStudents || '561+'}</div>
                         <div style="font-size: 0.75rem; color: var(--success); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                            <img src="https://img.icons8.com/fluency/48/graduation-cap.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Students"> TOTAL STUDENTS
+                            <img src="https://img.icons8.com/fluency/48/graduation-cap.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Scholars"> ACTIVE SCHOLARS
                         </div>
                     </div>
                 </div>
@@ -9622,15 +9623,7 @@ function renderOverview() {
                     <div style="flex: 1; text-align: center;">
                         <div id="total-views-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalViews ? window.globalAnalyticsData.adminTotalViews : (totalViews >= 1000 ? (totalViews/1000).toFixed(1) + 'k+' : (totalViews > 0 ? totalViews : 0))}</div>
                         <div style="font-size: 0.75rem; color: #00e5ff; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                            <img src="https://img.icons8.com/fluency/48/visible.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Views"> TOTAL VIEWS
-                        </div>
-                    </div>
-                </div>
-                <div class="qa-card-wrapper" style="border-color: rgba(123,97,255,0.2);">
-                    <div style="flex: 1; text-align: center;">
-                        <div id="display-downloads" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalDownloads || '5.1k+'}</div>
-                        <div style="font-size: 0.75rem; color: var(--primary-light); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                            <img src="https://img.icons8.com/fluency/48/download.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Downloads"> TOTAL DOWNLOADS
+                            <img src="https://img.icons8.com/fluency/48/visible.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Reach"> TOTAL REACH
                         </div>
                     </div>
                 </div>
@@ -9638,7 +9631,7 @@ function renderOverview() {
                     <div style="flex: 1; text-align: center;">
                         <div id="total-resources-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalResources ? window.globalAnalyticsData.adminTotalResources : (totalNotes > 0 ? totalNotes : 0)}</div>
                         <div style="font-size: 0.75rem; color: #f1c40f; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                            <img src="https://img.icons8.com/fluency/48/books.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Resources"> TOTAL RESOURCES
+                            <img src="https://img.icons8.com/fluency/48/books.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Resources"> STUDY RESOURCES
                         </div>
                     </div>
                 </div>
