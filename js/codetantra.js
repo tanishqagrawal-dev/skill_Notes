@@ -50,8 +50,9 @@ export async function renderApp() {
             try {
                 const u = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
                 const email = (resolvedUser.email || u.email || '').toLowerCase();
+                const role = String(window.currentUser?.role || u.role || '').toLowerCase();
                 const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
-                if (adminEmails.includes(email)) {
+                if (role === 'admin' || role === 'superadmin' || adminEmails.includes(email)) {
                     data = { success: true, plan: 'pro', expiry: '2099-12-31T23:59:59Z' };
                 }
             } catch (e) { }
@@ -937,7 +938,7 @@ window.showCodeTantraUpgradeModal = function () {
     overlay.innerHTML = buildHTML();
     document.body.appendChild(overlay);
 
-    const apiUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
+    const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:3000' : 'https://skil-matrix-server.onrender.com';
 
     const _loadCtPricing = async () => {
         try {

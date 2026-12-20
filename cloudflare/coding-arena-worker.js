@@ -185,10 +185,13 @@ export default {
                 const streak = typeof body.streak === 'number' ? body.streak : (existing?.streak || 0);
                 const maxStreak = typeof body.max_streak === 'number' ? Math.max(body.max_streak, existing?.max_streak || 0) : (existing?.max_streak || 0);
                 const lastCodingDate = body.last_coding_date !== undefined ? String(body.last_coding_date) : (existing?.last_coding_date || '');
+                const easyCount = typeof body.easy_count === 'number' ? Math.max(existing?.easy_count || 0, body.easy_count) : (existing?.easy_count || 0);
+                const mediumCount = typeof body.medium_count === 'number' ? Math.max(existing?.medium_count || 0, body.medium_count) : (existing?.medium_count || 0);
+                const hardCount = typeof body.hard_count === 'number' ? Math.max(existing?.hard_count || 0, body.hard_count) : (existing?.hard_count || 0);
 
                 await env.DB.prepare(
-                    `INSERT INTO arena_progress (user_id, email, name, avatar, college, solved_ids, bookmarks, contest_state, xp, current_level, streak, max_streak, last_coding_date, updated_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                    `INSERT INTO arena_progress (user_id, email, name, avatar, college, solved_ids, bookmarks, contest_state, xp, current_level, easy_count, medium_count, hard_count, streak, max_streak, last_coding_date, updated_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
                      ON CONFLICT(user_id) DO UPDATE SET
                        email = excluded.email,
                        name = excluded.name,
@@ -199,11 +202,14 @@ export default {
                        contest_state = excluded.contest_state,
                        xp = MAX(arena_progress.xp, excluded.xp),
                        current_level = MAX(arena_progress.current_level, excluded.current_level),
+                       easy_count = MAX(arena_progress.easy_count, excluded.easy_count),
+                       medium_count = MAX(arena_progress.medium_count, excluded.medium_count),
+                       hard_count = MAX(arena_progress.hard_count, excluded.hard_count),
                        streak = excluded.streak,
                        max_streak = excluded.max_streak,
                        last_coding_date = excluded.last_coding_date,
                        updated_at = datetime('now')`
-                ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, streak, maxStreak, lastCodingDate).run();
+                ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, easyCount, mediumCount, hardCount, streak, maxStreak, lastCodingDate).run();
 
                 if (env.ARENA_CACHE) {
                     await env.ARENA_CACHE.delete('leaderboard_top100');

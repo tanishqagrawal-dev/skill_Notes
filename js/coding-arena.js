@@ -681,14 +681,15 @@ function caInitMonthlyContestState(myId, userStats) {
 
 function syncCodingStatsToMainDb(xp, streak, level) {
     try {
-        const uid = window.currentUser?.id;
-        if (!uid || !window.supabaseClient) return;
+        const uid = window.currentUser?.uid || window.currentUser?.id;
+        const sb = window.skilDb || window.supabase;
+        if (!uid || !sb) return;
         const payload = {};
         if (typeof xp === 'number' && Number.isFinite(xp)) payload.coding_xp = xp;
         if (typeof streak === 'number' && Number.isFinite(streak)) payload.coding_streak = streak;
         if (typeof level === 'number' && Number.isFinite(level)) payload.current_coding_level = level;
         if (Object.keys(payload).length === 0) return;
-        window.supabaseClient.from('users').update(payload).eq('id', uid).then(() => {}).catch(() => {});
+        sb.from('users').update(payload).eq('uid', uid).then(() => {}).catch(() => {});
     } catch (_) {}
 }
 
@@ -6105,6 +6106,19 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
             const myName = window.currentUser?.name || window.currentUser?.displayName || window.currentUser?.user_metadata?.full_name || window.currentUser?.email?.split('@')[0] || 'Scholar';
             const myCollege = window.currentUser?.user_metadata?.college || window.currentUser?.collegeName || window.currentUser?.college || '';
 
+            const solvedList = window.caSolvedProblems || [];
+            let easyCnt = 0, medCnt = 0, hardCnt = 0;
+            if (typeof codingProblems !== 'undefined' && Array.isArray(codingProblems)) {
+                const solvedSet = new Set(solvedList);
+                for (const cp of codingProblems) {
+                    if (solvedSet.has(cp.id)) {
+                        if (cp.difficulty === 'Easy') easyCnt++;
+                        else if (cp.difficulty === 'Medium') medCnt++;
+                        else if (cp.difficulty === 'Hard') hardCnt++;
+                    }
+                }
+            }
+
             await caCloudFetch('/api/arena/sync-state', {
                 method: 'POST',
                 body: JSON.stringify({
@@ -6116,7 +6130,10 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
                     streak: newStreak,
                     max_streak: newMax,
                     last_coding_date: todayStr,
-                    solved_ids: window.caSolvedProblems || []
+                    solved_ids: solvedList,
+                    easy_count: easyCnt,
+                    medium_count: medCnt,
+                    hard_count: hardCnt
                 })
             }).catch(() => {});
             syncCodingStatsToMainDb(newXP, newStreak, newLevel);
