@@ -193,6 +193,9 @@ function isAllowedViewerOrigin(request) {
       return (
         u.hostname === 'skilmatrix.site' ||
         u.hostname === 'www.skilmatrix.site' ||
+        u.hostname === 'docs.google.com' ||
+        u.hostname === 'view.officeapps.live.com' ||
+        u.hostname.endsWith('.officeapps.live.com') ||
         u.hostname === 'localhost' ||
         u.hostname === '127.0.0.1'
       );
@@ -289,7 +292,8 @@ async function isAdminUser(env, user) {
   const dbUser = await env.DB.prepare('SELECT role FROM users WHERE uid = ? LIMIT 1')
     .bind(user.uid)
     .first();
-  return dbUser?.role === 'admin' || dbUser?.role === 'co_admin';
+  const r = String(dbUser?.role || '').toLowerCase();
+  return r === 'admin' || r === 'co_admin' || r === 'coadmin' || r === 'co-admin';
 }
 
 function resolveTableAlias(rawTable) {
@@ -305,11 +309,13 @@ function mapColumnAlias(table, col) {
     if (col === 'name' || col === 'display_name') return 'full_name';
     if (col === 'collegename') return 'college_name';
     if (col === 'college') return 'college_id';
+    if (col === 'stream') return 'stream_id';
     if (col === 'branch') return 'branch_id';
     if (col === 'avatar' || col === 'photo_url') return 'avatar_url';
   }
   if (table === 'notes') {
     if (col === 'college') return 'college_id';
+    if (col === 'stream') return 'stream_id';
     if (col === 'branch') return 'branch_id';
     if (col === 'subject' || col === 'subjectName') return 'subject_name';
     if (col === 'subjectId') return 'subject_id';
@@ -492,7 +498,7 @@ function buildWhere(table, allowedCols, filters = [], orExpr = null) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const reqOrigin = request.headers.get('Origin') || '';
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(reqOrigin) });
@@ -545,9 +551,9 @@ export default {
         });
       }
 
-      // 2. Private PDF Stream (Phase A: 15-min Signed HMAC Token + Origin Guard, Zero R2/Supabase URLs)
-      const pdfMatch = path.match(/^\/api\/notes\/([^/]+)\/pdf$/);
-      if (request.method === 'GET' && pdfMatch) {
+      // 2. Private PDF / File Stream (Phase A: 15-min Signed HMAC Token + Origin Guard, Zero R2/Supabase URLs)
+      const pdfMatch = path.match(/^\/api\/notes\/([^/]+)\/(?:pdf|file\.[a-z0-9]+)$/);
+      if ((request.method === 'GET' || request.method === 'HEAD') && pdfMatch) {
         const rl = await checkRateLimit(request, env, 'pdf', 120);
         if (!rl.allowed) return jsonResponse({ error: 'Too many PDF requests. Please wait a minute.' }, 429, reqOrigin);
         const noteId = decodeURIComponent(pdfMatch[1]);
@@ -586,14 +592,17 @@ export default {
             '.xls': 'application/vnd.ms-excel'
           };
           const contentType = obj.httpMetadata?.contentType || mimeMap[ext] || 'application/pdf';
-          return new Response(obj.body, {
+          const fileHeaders = {
+            'Content-Type': contentType,
+            'Content-Disposition': `inline; filename="${safeTitle}${ext}"`,
+            'Cache-Control': 'public, max-age=300',
+            'Accept-Ranges': 'bytes',
+            'X-Content-Type-Options': 'nosniff'
+          };
+          if (typeof obj.size === 'number') fileHeaders['Content-Length'] = String(obj.size);
+          return new Response(request.method === 'HEAD' ? null : obj.body, {
             status: 200,
-            headers: corsHeaders(reqOrigin, {
-              'Content-Type': contentType,
-              'Content-Disposition': `inline; filename="${safeTitle}${ext}"`,
-              'Cache-Control': 'private, no-store',
-              'X-Content-Type-Options': 'nosniff'
-            })
+            headers: corsHeaders(reqOrigin, fileHeaders)
           });
         }
 
@@ -602,7 +611,7 @@ export default {
           const upstream = await fetch(note.legacy_file_url);
           if (!upstream.ok) return jsonResponse({ error: 'Unable to load document' }, 502, reqOrigin);
           const safeTitle = String(note.title || 'document').replace(/[^a-zA-Z0-9._ -]/g, '_');
-          return new Response(upstream.body, {
+          return new Response(request.method === 'HEAD' ? null : upstream.body, {
             status: 200,
             headers: corsHeaders(reqOrigin, {
               'Content-Type': upstream.headers.get('Content-Type') || 'application/pdf',
@@ -633,8 +642,13 @@ export default {
         const fileExt = extMatch ? `.${extMatch[1].toLowerCase()}` : '.pdf';
         delete note.r2_key;
         delete note.legacy_file_url;
-        // Increment views asynchronously
-        env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(noteId).run().catch(() => {});
+        // Increment views reliably in D1 without blocking response
+        const viewUpdate = env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(noteId).run().catch(() => {});
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(viewUpdate);
+        } else {
+          await viewUpdate;
+        }
         const pdfSecret = (env.PDF_SIGNING_SECRET || env.CF_INTERNAL_SECRET || 'skm-pdf-guard-v1').trim();
         const pdfToken = await signPdfToken(noteId, pdfSecret, 900);
         return jsonResponse({ success: true, note: { ...note, fileExt, allow_download: note.allow_download !== 0, views: (note.views || 0) + 1, pdfToken } }, 200, reqOrigin);

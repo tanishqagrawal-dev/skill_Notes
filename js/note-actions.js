@@ -19,7 +19,7 @@ function getSeedStats(noteId) {
     if (allCards.length > 0) {
         const card = allCards[0];
 
-        let viewEl = card.querySelector('.view-count');
+        let viewEl = card.querySelector('.view-count, .note-stat-views span');
         if (!viewEl) viewEl = card.querySelector('.views-pro');
         if (viewEl) seeds.views = parseInt(viewEl.innerText.replace(/[^0-9]/g, '')) || 0;
 
@@ -669,7 +669,7 @@ window.updateNoteStat = async function (noteId, type) {
 
     // --- OPTIMISTIC UI UPDATE ---
     document.querySelectorAll(`[data-note-id="${noteId}"]`).forEach(card => {
-        const countSpan = card.querySelector(type === 'view' ? '.view-count' : '.download-count, .views-pro'); // covers both hub and dashboard layouts
+        const countSpan = card.querySelector(type === 'view' ? '.view-count, .note-stat-views span' : '.download-count, .views-pro'); // covers both hub and dashboard layouts
         if (countSpan) {
             let currentStr = countSpan.innerText.replace(/[^0-9]/g, '');
             let current = parseInt(currentStr) || 0;
@@ -886,11 +886,19 @@ window.attachNoteRealtimeListeners = function (containerId = 'tab-content') {
 
             allInstances.forEach(instance => {
                 // 1. Sync Views
-                let viewEl = instance.querySelector('.view-count');
+                let viewEl = instance.querySelector('.view-count, .note-stat-views span');
                 if (!viewEl) viewEl = instance.querySelector('.views-pro');
                 if (viewEl && data.views !== undefined) {
+                    const currentDom = parseInt(viewEl.innerText.replace(/[^0-9]/g, ''), 10) || 0;
+                    const bestViews = Math.max(currentDom, Number(data.views) || 0);
                     const icon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-                    viewEl.innerHTML = (viewEl.classList.contains('views-pro')) ? `${icon} ${data.views}` : (data.views);
+                    if (viewEl.classList.contains('views-pro')) {
+                        viewEl.innerHTML = `${icon} ${bestViews}`;
+                    } else if (/views/i.test(viewEl.innerText)) {
+                        viewEl.innerText = `${bestViews} Views`;
+                    } else {
+                        viewEl.innerText = bestViews;
+                    }
                 }
 
                 // 2. Sync Likes

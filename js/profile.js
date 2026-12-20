@@ -1191,17 +1191,42 @@ class ProfileManager {
         this.loadProfileFromCache();
         this.updateActiveTabUI();
 
-        // Wait for Auth
-        if (window.firebaseServices && window.firebaseServices.auth) {
-            window.firebaseServices.auth.onAuthStateChanged(user => {
-                if (user) {
-                    this.loadProfile(user.uid);
-                } else {
-                    this.loadGuestProfile();
+        // Wait for Auth (attach listener immediately if ready, else poll briefly until firebaseServices.auth mounts)
+        const attachAuthWatcher = () => {
+            if (window.firebaseServices && window.firebaseServices.auth) {
+                if (!this._authWatcherAttached) {
+                    this._authWatcherAttached = true;
+                    window.firebaseServices.auth.onAuthStateChanged(user => {
+                        if (user) {
+                            this.loadProfile(user.uid);
+                        } else {
+                            this.loadGuestProfile();
+                        }
+                    });
                 }
-            });
-        } else {
-            this.loadGuestProfile();
+                const cur = window.firebaseServices.auth.currentUser;
+                if (cur && cur.uid && !this._dbLoaded) {
+                    this.loadProfile(cur.uid);
+                }
+                return true;
+            }
+            return false;
+        };
+
+        if (!attachAuthWatcher()) {
+            const fallbackUid = this.getCurrentUid();
+            if (fallbackUid && fallbackUid !== 'guest') {
+                this.loadProfile(fallbackUid);
+            } else {
+                this.loadGuestProfile();
+            }
+            let authPoll = 0;
+            const authTimer = setInterval(() => {
+                authPoll++;
+                if (attachAuthWatcher() || authPoll >= 40) {
+                    clearInterval(authTimer);
+                }
+            }, 150);
         }
         this.createParticles();
         this.isInitialized = true;
@@ -1335,154 +1360,215 @@ class ProfileManager {
         }
     }
 
+    _syncUserAcrossApp(profileData) {
+        if (!profileData || !profileData.uid || profileData.uid === 'guest') return;
+        try {
+            localStorage.setItem(`profile_cache_${profileData.uid}`, JSON.stringify(profileData));
+        } catch (_) {}
+        try {
+            const authCache = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {};
+            const mergedAuth = {
+                ...authCache,
+                id: profileData.uid,
+                uid: profileData.uid,
+                name: profileData.name || authCache.name || '',
+                email: profileData.email || authCache.email || '',
+                photo: profileData.photo || authCache.photo || '',
+                photoURL: profileData.photo || authCache.photoURL || '',
+                college: profileData.college || authCache.college || '',
+                collegeName: profileData.college || authCache.collegeName || '',
+                branch: profileData.branch || authCache.branch || '',
+                year: profileData.year || authCache.year || '',
+                semester: profileData.semester || authCache.semester || '',
+                role: profileData.role || authCache.role || '',
+                xp: profileData.xp ?? authCache.xp ?? 0,
+                uploads: profileData.uploads ?? authCache.uploads ?? 0
+            };
+            localStorage.setItem('auth_user_full', JSON.stringify(mergedAuth));
+        } catch (_) {}
+        if (window.currentUser && typeof window.currentUser === 'object') {
+            Object.assign(window.currentUser, {
+                id: profileData.uid,
+                uid: profileData.uid,
+                name: profileData.name || window.currentUser.name || '',
+                email: profileData.email || window.currentUser.email || '',
+                photo: profileData.photo || window.currentUser.photo || '',
+                photoURL: profileData.photo || window.currentUser.photoURL || '',
+                college: profileData.college || window.currentUser.college || '',
+                collegeName: profileData.college || window.currentUser.collegeName || '',
+                branch: profileData.branch || window.currentUser.branch || '',
+                year: profileData.year || window.currentUser.year || '',
+                semester: profileData.semester || window.currentUser.semester || '',
+                role: profileData.role || window.currentUser.role || ''
+            });
+        }
+        if (typeof window.updateUserProfileUI === 'function') {
+            try { window.updateUserProfileUI(window.currentUser || profileData); } catch (_) {}
+        }
+        if (profileData.photo) this.updateSidebarAvatar(profileData.photo);
+        if (typeof window.refreshNavbarAuth === 'function') {
+            try { window.refreshNavbarAuth(); } catch (_) {}
+        }
+    }
+
     async loadProfile(uid) {
+        if (!uid || uid === 'guest') {
+            this.loadGuestProfile();
+            return;
+        }
         if (this._isSaving) {
             console.log('⏸ loadProfile blocked during save');
             return;
         }
 
-        // PRIMARY: Load from Supabase profiles + users tables in parallel
-        try {
-            const { supabase } = await import('./supabase-config.js?v=1.0');
-            const [profRes, userRes] = await Promise.all([
-                supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
-                supabase.from('users').select('xp, uploads, focusminutes, coding_xp, coding_streak, current_coding_level, ca_solved_problems, role, collegename, name, avatar').eq('id', uid).maybeSingle()
-            ]);
-            const data = profRes?.data || null;
-            const uRow = userRes?.data || {};
-            const error = profRes?.error;
+        let cachedAuth = null;
+        try { cachedAuth = JSON.parse(localStorage.getItem('auth_user_full') || 'null'); } catch (_) {}
+        let cachedProfile = null;
+        try { cachedProfile = JSON.parse(localStorage.getItem(`profile_cache_${uid}`) || 'null'); } catch (_) {}
 
-            if (!error && data) {
-                // Auto-generate referral code if missing
-                let refCode = data.referral_code || '';
-                if (!refCode && data.email) {
-                    refCode = this.generateReferralCode(data.email);
+        const fbAuthUser = window.firebaseServices?.auth?.currentUser;
+        const cu = window.currentUser || {};
+
+        // Fetch D1 users + Firestore users doc in parallel so neither wipes the other's fields
+        let d1Data = null;
+        let fsData = null;
+
+        await Promise.allSettled([
+            (async () => {
+                const { supabase } = await import('./supabase-config.js?v=1.0');
+                const { data, error } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('uid', uid)
+                    .maybeSingle();
+                if (!error && data) {
+                    d1Data = data;
+                } else if (uid && (cu.email || fbAuthUser?.email || cachedAuth?.email)) {
+                    const seedEmail = (cu.email || fbAuthUser?.email || cachedAuth?.email || '').toLowerCase();
+                    const seedName = (typeof window.formatProperName === 'function')
+                        ? window.formatProperName(cu.name || fbAuthUser?.displayName || cachedAuth?.name || '', seedEmail)
+                        : (cu.name || fbAuthUser?.displayName || cachedAuth?.name || seedEmail.split('@')[0] || 'Scholar');
+                    const seedPhoto = cu.photo || fbAuthUser?.photoURL || cachedAuth?.photo || '';
                     try {
-                        await supabase.from('profiles').update({ referral_code: refCode }).eq('id', data.id);
-                    } catch (e) { }
+                        await supabase.from('users').upsert({
+                            uid,
+                            email: seedEmail,
+                            full_name: seedName,
+                            avatar_url: seedPhoto,
+                            college_name: cu.collegeName || cu.college || cachedAuth?.college || ''
+                        }, { onConflict: 'uid' });
+                    } catch (_) {}
                 }
-                const fbAuthUser = window.firebaseServices?.auth?.currentUser;
-                const googlePhoto = fbAuthUser?.photoURL || fbAuthUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || window.currentUser?.photoURL || '';
-                const profilePhoto = (data.avatar && String(data.avatar).trim())
-                    ? String(data.avatar).trim()
-                    : ((uRow.avatar && String(uRow.avatar).trim()) || (window.currentUser?.photo && String(window.currentUser.photo).trim()) || (this.userData?.photo && String(this.userData.photo).trim()) || googlePhoto || '');
+            })(),
+            (async () => {
+                if (!window.firebaseServices?.db) return;
+                const { db, auth, doc, getDoc } = window.firebaseServices;
+                const isOwner = auth?.currentUser?.uid === uid;
+                const docRef = doc(db, isOwner ? 'users' : 'public_profiles', uid);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) fsData = docSnap.data();
+            })()
+        ]);
 
-                let solvedArr = [];
-                try {
-                    solvedArr = Array.isArray(uRow.ca_solved_problems)
-                        ? uRow.ca_solved_problems
-                        : (typeof uRow.ca_solved_problems === 'string' ? JSON.parse(uRow.ca_solved_problems || '[]') : []);
-                } catch (_) { solvedArr = []; }
+        const base = this.getInitialData(uid);
+        const mergedEmail = (d1Data?.email || fsData?.email || fbAuthUser?.email || cu.email || cachedAuth?.email || cachedProfile?.email || '').trim();
+        const rawName = d1Data?.full_name || d1Data?.name || fsData?.name || fbAuthUser?.displayName || cu.name || cachedAuth?.name || cachedProfile?.name || '';
+        const mergedName = (typeof window.formatProperName === 'function')
+            ? window.formatProperName(rawName, mergedEmail)
+            : (rawName || (mergedEmail ? mergedEmail.split('@')[0] : 'Scholar'));
 
-                const mergedUploads = Math.max(Number(data.uploads || 0), Number(uRow.uploads || 0));
-                const mergedCodingXp = Number(uRow.coding_xp || 0);
-                const mergedFocus = Math.max(Number(data.focusminutes || 0), Number(uRow.focusminutes || 0));
-                const refCount = Number(data.referral_count || 0);
-                const trueXp = (mergedUploads * 20) + (refCount * 50) + mergedCodingXp;
-                if (Number(uRow.xp || 0) !== trueXp && data.id) {
-                    supabase.from('users').update({ xp: trueXp }).eq('id', data.id).then(() => {}).catch(() => {});
-                }
-                const codingLevel = Number(uRow.current_coding_level || 0);
+        const googlePhoto = fbAuthUser?.photoURL || fbAuthUser?.providerData?.find(p => p.providerId === 'google.com')?.photoURL || cu.photoURL || '';
+        const mergedPhoto = [
+            d1Data?.avatar_url,
+            d1Data?.avatar,
+            fsData?.photo,
+            fsData?.avatar,
+            cu.photo,
+            cachedProfile?.photo,
+            cachedAuth?.photo,
+            googlePhoto
+        ].find(v => typeof v === 'string' && v.trim().length > 0)?.trim() || '';
 
-                const profileData = {
-                    uid: data.id,
-                    name: (typeof window.formatProperName === 'function')
-                        ? window.formatProperName(data.name || uRow.name || '', data.email || '')
-                        : (data.name || uRow.name || ''),
-                    email: data.email || '',
-                    role: uRow.role || data.role || '',
-                    photo: profilePhoto,
-                    phone: data.phone || '',
-                    countryCode: data.country_code || '',
-                    gender: data.gender || '',
-                    college: data.college || uRow.collegename || '',
-                    program: data.program || '',
-                    year: data.year || '',
-                    branch: data.branch || '',
-                    semester: data.semester || '',
-                    skills: Array.isArray(data.skills) ? data.skills : [],
-                    xp: trueXp,
-                    uploads: mergedUploads,
-                    focusminutes: mergedFocus,
-                    coding_xp: mergedCodingXp,
-                    coding_streak: Number(uRow.coding_streak || 0),
-                    max_coding_streak: Number(uRow.coding_streak || 0),
-                    current_coding_level: codingLevel,
-                    coding_level: Math.max(codingLevel, solvedArr.length),
-                    ca_solved_problems: solvedArr,
-                    referral_code: refCode,
-                    referral_count: refCount,
-                    referral_points: Number(data.referral_points || 0),
-                    badges: Array.isArray(data.badges) ? data.badges : [],
-                    stats: { notesUploaded: mergedUploads, downloads: 0, saved: window.savedNoteIds ? window.savedNoteIds.size : 0 }
-                };
-
-                this.userData = profileData;
-                this._statsLoaded = true;
-                localStorage.setItem(`profile_cache_${uid}`, JSON.stringify(profileData));
-
-                if (profileData.photo) this.updateSidebarAvatar(profileData.photo);
-
-                this.updateActiveTabUI();
-                this.checkRankAndApplyCrown();
-                this.fetchUserPlan(uid);
-                console.log('✅ Profile loaded from D1');
-                return;
+        let refCode = d1Data?.referral_code || fsData?.referral_code || cachedProfile?.referral_code || '';
+        if (!refCode && mergedEmail) {
+            refCode = this.generateReferralCode(mergedEmail);
+            if (d1Data?.uid) {
+                import('./supabase-config.js?v=1.0')
+                    .then(({ supabase }) => supabase.from('users').update({ referral_code: refCode }).eq('uid', uid))
+                    .catch(() => {});
             }
-            // If user row doesn't exist in D1 yet, auto-seed from currentUser / Firebase Auth
-            const fbUser = window.firebaseServices?.auth?.currentUser;
-            const cu = window.currentUser || {};
-            if (uid && (cu.email || fbUser?.email)) {
-                const seedEmail = (cu.email || fbUser?.email || '').toLowerCase();
-                const seedName = (typeof window.formatProperName === 'function')
-                    ? window.formatProperName(cu.name || fbUser?.displayName || '', seedEmail)
-                    : (cu.name || fbUser?.displayName || seedEmail.split('@')[0] || 'Scholar');
-                const seedPhoto = cu.photo || fbUser?.photoURL || '';
-                try {
-                    await supabase.from('users').upsert({
-                        id: uid,
-                        email: seedEmail,
-                        name: seedName,
-                        avatar: seedPhoto,
-                        collegename: cu.collegeName || cu.college || ''
-                    }, { onConflict: 'id' });
-                } catch (_) {}
-            }
-        } catch (sbErr) {
-            console.warn('Supabase profile load failed, trying Firestore:', sbErr);
         }
 
-        // FALLBACK: Load from Firestore (own user doc if owner, else public_profiles)
+        let solvedArr = [];
+        const rawSolved = fsData?.ca_solved_problems ?? d1Data?.ca_solved_problems ?? cachedProfile?.ca_solved_problems;
         try {
-            if (!window.firebaseServices) return;
-            const { db, auth, doc, getDoc } = window.firebaseServices;
-            const isOwner = auth?.currentUser?.uid === uid;
-            const docRef = doc(db, isOwner ? 'users' : 'public_profiles', uid);
-            const docSnap = await getDoc(docRef);
+            solvedArr = Array.isArray(rawSolved) ? rawSolved : (typeof rawSolved === 'string' ? JSON.parse(rawSolved || '[]') : []);
+        } catch (_) { solvedArr = []; }
 
-            if (docSnap.exists()) {
-                const freshData = docSnap.data();
-                const mergedData = { ...this.getInitialData(uid), ...freshData };
-                const fbFallbackPhoto = window.firebaseServices?.auth?.currentUser?.photoURL || window.currentUser?.photoURL || '';
-                if (!mergedData.photo && this.userData?.photo) mergedData.photo = this.userData.photo;
-                if (!mergedData.photo && fbFallbackPhoto) mergedData.photo = fbFallbackPhoto;
-                this.userData = mergedData;
-                localStorage.setItem(`profile_cache_${uid}`, JSON.stringify(this.userData));
+        const mergedUploads = Math.max(Number(d1Data?.uploads || 0), Number(fsData?.uploads || 0), Number(cachedProfile?.uploads || 0));
+        const mergedCodingXp = Math.max(Number(d1Data?.coding_xp || 0), Number(fsData?.coding_xp || 0));
+        const mergedFocus = Math.max(Number(d1Data?.focusminutes || 0), Number(fsData?.focusminutes || 0));
+        const refCount = Math.max(Number(d1Data?.referral_count || 0), Number(fsData?.referral_count || 0));
+        const computedXp = (mergedUploads * 20) + (refCount * 50) + mergedCodingXp;
+        const trueXp = Math.max(Number(d1Data?.xp || 0), Number(fsData?.xp || 0), computedXp);
 
-                // Sync avatar to sidebar immediately after loading
-                if (this.userData.photo) this.updateSidebarAvatar(this.userData.photo);
-
-                this.updateActiveTabUI();
-            } else {
-                this.userData = this.getInitialData(uid);
-            }
-            this.hydrateUI(this.userData);
-            this.checkRankAndApplyCrown();
-            this.fetchUserPlan(uid);
-        } catch (err) {
-            console.error('Error loading profile:', err);
-            if (!this.userData) this.loadGuestProfile();
+        if (d1Data?.uid && Number(d1Data.xp || 0) !== trueXp && trueXp > Number(d1Data.xp || 0)) {
+            import('./supabase-config.js?v=1.0')
+                .then(({ supabase }) => supabase.from('users').update({ xp: trueXp }).eq('uid', uid))
+                .catch(() => {});
         }
+
+        const codingLevel = Math.max(Number(fsData?.current_coding_level || 0), Number(d1Data?.current_coding_level || 0));
+        const mergedSkills = Array.isArray(fsData?.skills) && fsData.skills.length
+            ? fsData.skills
+            : (Array.isArray(cachedProfile?.skills) ? cachedProfile.skills : base.skills);
+        const mergedBadges = Array.isArray(fsData?.badges) && fsData.badges.length
+            ? fsData.badges
+            : (Array.isArray(cachedProfile?.badges) ? cachedProfile.badges : []);
+
+        const profileData = {
+            ...base,
+            uid,
+            name: mergedName,
+            email: mergedEmail,
+            role: d1Data?.role || fsData?.role || cu.role || cachedAuth?.role || '',
+            plan_id: d1Data?.plan_id || fsData?.plan_id || cachedAuth?.plan_id || 'free',
+            plan_expiry: d1Data?.plan_expiry || fsData?.plan_expiry || cachedAuth?.plan_expiry || null,
+            photo: mergedPhoto,
+            phone: fsData?.phone || cachedProfile?.phone || '',
+            countryCode: fsData?.countryCode || fsData?.country_code || cachedProfile?.countryCode || '+91',
+            gender: fsData?.gender || cachedProfile?.gender || '',
+            college: d1Data?.college_name || d1Data?.collegename || fsData?.college || cu.collegeName || cu.college || cachedProfile?.college || cachedAuth?.college || '',
+            program: fsData?.program || cachedProfile?.program || '',
+            year: fsData?.year || cachedProfile?.year || cachedAuth?.year || '',
+            branch: d1Data?.branch_name || d1Data?.branch_id || fsData?.branch || cu.branch || cachedProfile?.branch || cachedAuth?.branch || '',
+            semester: d1Data?.semester || fsData?.semester || cu.semester || cachedProfile?.semester || cachedAuth?.semester || '',
+            skills: mergedSkills,
+            xp: trueXp,
+            uploads: mergedUploads,
+            focusminutes: mergedFocus,
+            coding_xp: mergedCodingXp,
+            coding_streak: Math.max(Number(d1Data?.coding_streak || 0), Number(fsData?.coding_streak || 0)),
+            max_coding_streak: Math.max(Number(d1Data?.coding_streak || 0), Number(fsData?.coding_streak || 0)),
+            current_coding_level: codingLevel,
+            coding_level: Math.max(codingLevel, solvedArr.length),
+            ca_solved_problems: solvedArr,
+            referral_code: refCode,
+            referral_count: refCount,
+            referral_points: Math.max(Number(d1Data?.referral_points || 0), Number(fsData?.referral_points || 0)),
+            badges: mergedBadges,
+            stats: { notesUploaded: mergedUploads, downloads: 0, saved: window.savedNoteIds ? window.savedNoteIds.size : 0 }
+        };
+
+        this.userData = profileData;
+        this._dbLoaded = true;
+        this._statsLoaded = true;
+        this._syncUserAcrossApp(profileData);
+
+        this.updateActiveTabUI();
+        this.checkRankAndApplyCrown();
+        this.fetchUserPlan(uid);
+        console.log('✅ Profile loaded & merged (D1 + Firestore):', uid);
     }
 
 
@@ -2094,95 +2180,54 @@ class ProfileManager {
                 this.userData.referral_code = this.generateReferralCode(this.userData.email);
             }
 
+            const isBase64 = photo.startsWith('data:');
             const profileRow = {
-                id: uid,
+                uid,
                 email: this.userData.email || '',
-                name: this.userData.name || '',
-                avatar: photo,
-                phone: this.userData.phone || '',
-                country_code: this.userData.countryCode || '',
-                gender: this.userData.gender || '',
-                college: this.userData.college || '',
-                program: this.userData.program || '',
-                year: this.userData.year || '',
-                branch: this.userData.branch || '',
+                full_name: this.userData.name || '',
+                college_name: this.userData.college || '',
+                branch_name: this.userData.branch || '',
                 semester: this.userData.semester || '',
-                skills: this.userData.skills || [],
                 xp: this.userData.xp || 0,
                 uploads: this.userData.uploads || 0,
                 focusminutes: this.userData.focusminutes || 0,
-                referral_code: this.userData.referral_code || '',
-                badges: this.computeEarnedBadges()
+                referral_code: this.userData.referral_code || ''
             };
+            if (photo && !isBase64) profileRow.avatar_url = photo;
 
             const { error: upsertError } = await supabase
-                .from('profiles')
-                .upsert(profileRow, { onConflict: 'id' });
+                .from('users')
+                .upsert(profileRow, { onConflict: 'uid' });
 
             if (upsertError) {
-                console.error('Supabase profiles upsert error:', upsertError);
-                throw upsertError;
+                console.warn('D1 users upsert warning:', upsertError);
+            } else {
+                console.log('✅ D1 users saved');
             }
-            console.log('✅ Supabase profiles saved');
 
-            // Also update the leaderboard users table (Fire and forget)
-            try {
-                const isBase64 = photo.startsWith('data:');
-                const lbUpdate = {
-                    name: this.userData.name || '',
-                    collegename: this.userData.college || 'Unknown'
+            // Full profile fields (phone, gender, program, year, skills, badges, etc.) persist in Firestore
+            if (window.firebaseServices?.auth?.currentUser) {
+                const { db, doc, setDoc } = window.firebaseServices;
+                const fsData = {
+                    name: this.userData.name,
+                    email: this.userData.email,
+                    photo,
+                    college: this.userData.college,
+                    phone: this.userData.phone,
+                    gender: this.userData.gender,
+                    program: this.userData.program,
+                    year: this.userData.year,
+                    branch: this.userData.branch,
+                    semester: this.userData.semester,
+                    skills: this.userData.skills,
+                    badges: this.computeEarnedBadges(),
+                    countryCode: this.userData.countryCode,
+                    referral_code: this.userData.referral_code || ''
                 };
-                if (photo && !isBase64) lbUpdate.avatar = photo;
-                supabase.from('users').update(lbUpdate).eq('email', this.userData.email)
-                    .then(() => console.log('Leaderboard sync successful'))
-                    .catch(e => console.warn('Leaderboard users sync skipped:', e));
-            } catch (e) { console.warn('Leaderboard error:', e); }
+                await setDoc(doc(db, 'users', uid), fsData, { merge: true });
+            }
 
-            // Secondary backup: Firestore (Fire and forget)
-            try {
-                if (window.firebaseServices?.auth?.currentUser) {
-                    const { db, doc, setDoc } = window.firebaseServices;
-                    const fsData = {
-                        name: this.userData.name, email: this.userData.email,
-                        photo, college: this.userData.college, phone: this.userData.phone,
-                        gender: this.userData.gender, program: this.userData.program,
-                        year: this.userData.year, branch: this.userData.branch,
-                        semester: this.userData.semester, skills: this.userData.skills,
-                        countryCode: this.userData.countryCode
-                    };
-                    setDoc(doc(db, 'users', uid), fsData, { merge: true })
-                        .catch(e => console.warn('Firestore backup skipped:', e));
-                }
-            } catch (e) { console.warn('Firestore error:', e); }
-
-            // Update local profile + auth cache + sidebar display name
-            localStorage.setItem(`profile_cache_${uid}`, JSON.stringify(this.userData));
-            try {
-                const authCache = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {};
-                authCache.name = this.userData.name || authCache.name;
-                authCache.college = this.userData.college || authCache.college;
-                authCache.branch = this.userData.branch || authCache.branch;
-                authCache.year = this.userData.year || authCache.year;
-                authCache.semester = this.userData.semester || authCache.semester;
-                if (photo) {
-                    authCache.photo = photo;
-                    authCache.photoURL = photo;
-                }
-                localStorage.setItem('auth_user_full', JSON.stringify(authCache));
-                if (window.currentUser && typeof window.currentUser === 'object') {
-                    Object.assign(window.currentUser, {
-                        name: this.userData.name,
-                        college: this.userData.college,
-                        branch: this.userData.branch,
-                        year: this.userData.year,
-                        semester: this.userData.semester
-                    });
-                }
-                const sidebarNameEl = document.getElementById('instant-name');
-                if (sidebarNameEl && this.userData.name) sidebarNameEl.innerText = this.userData.name;
-            } catch (_) {}
-            // Persist photo in auth cache so sidebar reflects it
-            if (photo) this.updateSidebarAvatar(photo);
+            this._syncUserAcrossApp(this.userData);
 
             this.showSavedIndicator('Saved ✓');
             this._editSnapshot = null;

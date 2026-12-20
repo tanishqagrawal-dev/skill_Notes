@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxvidu42-aadw';
-import { RoutingSystem } from './routing.js?v=mxvidu42-aadw';
-import { initGlobalAnalytics } from './analytics.js?v=mxvidu42-aadw';
+import { globalNotes } from '../data/globalNotes.js?v=mxvkdakv-itkv';
+import { RoutingSystem } from './routing.js?v=mxvkdakv-itkv';
+import { initGlobalAnalytics } from './analytics.js?v=mxvkdakv-itkv';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -979,7 +979,13 @@ window.showToast = function (message, type = 'success') {
 
 // Re-wired to native window methods inside note-actions.js
 window.downloadNote = function (id) { if (window.updateNoteStat) window.updateNoteStat(id, 'download'); };
-window.viewNote = function (id) { if (window.updateNoteStat) window.updateNoteStat(id, 'view'); };
+window.viewNote = function (id) {
+    if (Array.isArray(window.NotesDB)) {
+        const hit = window.NotesDB.find(n => n && n.id === id);
+        if (hit) hit.views = (Number(hit.views) || 0) + 1;
+    }
+    if (window.updateNoteStat) window.updateNoteStat(id, 'view');
+};
 window.incrementNoteView = window.viewNote;
 
 function initDynamicColleges() {
@@ -1091,7 +1097,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxvidu42-aadw';
+import { supabase } from './supabase-config.js?v=mxvkdakv-itkv';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -2824,6 +2830,9 @@ function renderTabContent(tabId) {
                 }
                 if (!window.profileManager.isInitialized && typeof window.profileManager.init === 'function') {
                     window.profileManager.init();
+                } else if (!window.profileManager._dbLoaded && typeof window.profileManager.loadProfile === 'function') {
+                    const pUid = window.firebaseServices?.auth?.currentUser?.uid || window.currentUser?.id || window.currentUser?.uid;
+                    if (pUid && pUid !== 'guest') window.profileManager.loadProfile(pUid);
                 }
             } else {
                 contentArea.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
@@ -11264,7 +11273,7 @@ function renderInstantStaticNotes(notes) {
                     <div class="item-actions-inline">
                         <div class="note-stat-views">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            <span>${note.views || 0} Views</span>
+                            <span class="view-count">${note.views || 0} Views</span>
                         </div>
                         <button class="tool-icon-pro" onclick="toggleBookmark('${note.id}')" title="Bookmark">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
@@ -12090,7 +12099,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                         <div class="item-actions-inline">
                             <div class="note-stat-views">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <span>${displayViews} Views</span>
+                                <span class="view-count">${displayViews} Views</span>
                             </div>
                             <button class="tool-icon-pro bookmark-btn ${isSaved ? 'active' : ''}" onclick="toggleBookmark('${n.id}')" title="Bookmark">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
@@ -13507,49 +13516,12 @@ if (!window.formatFocusTime) {
 // --- PRIVATE DRIVE MODULE ---
 
 window.renderBookmarks = function () {
-    const BOOKMARKS_MAINTENANCE_MODE = true;
     const contentArea = document.getElementById('tab-content');
     if (!contentArea) return;
 
     if (window.bookmarksUnsubscribe) {
         try { window.bookmarksUnsubscribe(); } catch (_) {}
         window.bookmarksUnsubscribe = null;
-    }
-
-    if (BOOKMARKS_MAINTENANCE_MODE) {
-        contentArea.innerHTML = `
-            <div class="tab-pane active bm-maint-stage">
-                <section id="bookmarks-maintenance-board" class="bm-maint-card" aria-label="Bookmarks Maintenance Notice">
-                    <div class="bm-maint-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-                            <circle cx="12" cy="10" r="2.2" stroke="#fbbf24"/>
-                        </svg>
-                    </div>
-
-                    <div class="bm-maint-badge">
-                        <span class="bm-maint-dot" aria-hidden="true"></span>
-                        <span>Bookmarks • Under Maintenance</span>
-                    </div>
-
-                    <h2 class="bm-maint-title font-heading">Bookmarks is Under Maintenance</h2>
-
-                    <p class="bm-maint-desc">
-                        We are upgrading saved collections for faster sync and cleaner organization. Back online very soon.
-                    </p>
-
-                    <div class="bm-maint-actions">
-                        <button type="button" class="bm-maint-btn bm-maint-btn-primary" onclick="renderTabContent('notes')">
-                            Browse Notes Hub
-                        </button>
-                        <button type="button" class="bm-maint-btn bm-maint-btn-secondary" onclick="renderTabContent('overview')">
-                            Back to Dashboard
-                        </button>
-                    </div>
-                </section>
-            </div>
-        `;
-        return;
     }
 
     contentArea.innerHTML = `

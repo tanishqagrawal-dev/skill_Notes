@@ -280,17 +280,19 @@ window.uploadNoteToFirebase = async function (file, metadata) {
                     .from('pending_notes')
                     .insert([{
                         college: metadata.college || 'Unknown',
-                        stream: metadata.stream || 'Unknown',
+                        stream_id: metadata.streamId || metadata.stream || '',
                         branch: metadata.branch || 'Unknown',
                         semester: metadata.semester || 'Unknown',
                         subject: metadata.subject || 'Unknown',
+                        subject_id: metadata.subjectId || '',
                         title: metadata.title || file.name,
                         file_url: publicUrl,
+                        file_size: file.size || 0,
+                        uploader_uid: currentUser?.id || currentUser?.uid || '',
                         uploader_email: uploaderEmail,
                         uploader_name: metadata.uploader_name || uploaderEmail.split('@')[0],
                         type: metadata.type || 'notes',
                         status: 'pending',
-                        storage_provider: finalStorageProvider,
                         storage_key: finalStorageKey
                     }]);
 

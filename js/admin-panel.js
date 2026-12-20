@@ -520,7 +520,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       }
       try {
         const sb = await getSB();
-        const { data: caList } = await sb.from('co_admins').select('*').eq('email', u.email.toLowerCase()).limit(1);
+        const { data: caList } = await sb.from('co_admins').select('*').ilike('email', u.email.trim()).limit(1);
         const caData = caList && caList.length > 0 ? caList[0] : null;
         if (caData) {
           assignedCollege = caData.college_id;
@@ -1966,16 +1966,17 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       const sb = await getSB();
 
       // Check if already exists
-      const { data: existing } = await sb.from('co_admins').select('id').eq('email', email);
+      const { data: existing } = await sb.from('co_admins').select('id').ilike('email', email);
       if (existing && existing.length > 0) {
         // Update college assignment
         const { error } = await sb.from('co_admins').update({
+          email,
           college_id: collegeId,
           college_name: collegeName,
           branch_id: branchId,
           branch_name: branchName,
           academic_branch_id: resolvedBranchUuid
-        }).eq('email', email);
+        }).eq('id', existing[0].id);
         if (error) throw error;
         if (window.showToast) window.showToast(`✅ Co-Admin updated: ${email} → ${collegeName}${branchName ? ` (${branchName})` : ''}`);
       } else {
@@ -1991,6 +1992,8 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         if (error) throw error;
         if (window.showToast) window.showToast(`✅ ${email} assigned as Co-Admin for ${collegeName}${branchName ? ` (${branchName})` : ''}`);
       }
+      // Keep users.role synced for this email
+      sb.from('users').update({ role: 'coadmin' }).ilike('email', email).then(() => {}).catch(() => {});
 
       emailInput.value = '';
       collegeSelect.value = '';
@@ -2027,6 +2030,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       const sb = await getSB();
       const { error } = await sb.from('co_admins').delete().eq('id', id);
       if (error) throw error;
+      if (email) {
+        sb.from('users').update({ role: 'user' }).ilike('email', email.trim()).then(() => {}).catch(() => {});
+      }
 
       const el = document.getElementById(`ca-${id}`);
       if (el) { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }
@@ -3381,12 +3387,40 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
     try {
       const sb = await getSB();
-      const { data } = await sb.from('co_admins').select('email').eq('email', u.email.toLowerCase()).maybeSingle();
+      const { data } = await sb.from('co_admins').select('*').ilike('email', u.email.trim()).maybeSingle();
       if (data && data.email) {
         btn.style.setProperty('display', 'flex', 'important');
-        if (window.currentUser) window.currentUser.role = 'coadmin';
+        if (window.currentUser) {
+          window.currentUser.role = 'coadmin';
+          window.currentUser.assignedCollege = data.college_id || '';
+          window.currentUser.assignedCollegeName = data.college_name || '';
+          window.currentUser.assignedBranch = data.branch_id || '';
+          window.currentUser.assignedBranchName = data.branch_name || '';
+        }
+        try {
+          const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {};
+          cached.role = 'coadmin';
+          cached.assignedCollege = data.college_id || '';
+          cached.assignedCollegeName = data.college_name || '';
+          cached.assignedBranch = data.branch_id || '';
+          cached.assignedBranchName = data.branch_name || '';
+          localStorage.setItem('auth_user_full', JSON.stringify(cached));
+        } catch (_) {}
+        if (typeof window.updateUserProfileUI === 'function') {
+          try { window.updateUserProfileUI(); } catch (_) {}
+        }
       } else {
         btn.style.setProperty('display', 'none', 'important');
+        if (window.currentUser && ['coadmin', 'co-admin'].includes(String(window.currentUser.role || '').toLowerCase())) {
+          window.currentUser.role = 'user';
+          delete window.currentUser.assignedCollege;
+          delete window.currentUser.assignedCollegeName;
+          delete window.currentUser.assignedBranch;
+          delete window.currentUser.assignedBranchName;
+          if (typeof window.updateUserProfileUI === 'function') {
+            try { window.updateUserProfileUI(); } catch (_) {}
+          }
+        }
       }
     } catch (e) {
       btn.style.setProperty('display', 'none', 'important');

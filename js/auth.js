@@ -250,13 +250,13 @@ export async function initAuth() {
                                 sb = mod?.dbClient || window.supabase || null;
                             }
                             if (!sb) return { checked: false, row: null };
-                            const { data: caRow, error: caErr } = await sb.from('co_admins').select('*').eq('email', authEmailLower).maybeSingle();
+                            const { data: caRow, error: caErr } = await sb.from('co_admins').select('*').ilike('email', authEmailLower).maybeSingle();
                             return { checked: !caErr, row: caRow || null };
                         } catch (_) {
                             return { checked: false, row: null };
                         }
                     })(),
-                    new Promise(resolve => setTimeout(() => resolve({ checked: false, row: null }), 800))
+                    new Promise(resolve => setTimeout(() => resolve({ checked: false, row: null }), 2500))
                 ])
                 : Promise.resolve({ checked: true, row: null });
 
@@ -312,7 +312,11 @@ export async function initAuth() {
                 } else {
                     const { checked: coAdminCheckCompleted, row: caRow } = await coAdminPromise;
                     if (caRow && String(caRow.email || '').trim().toLowerCase() === userEmailLower) {
-                        userData.role = 'co-admin';
+                        userData.role = 'coadmin';
+                        userData.assignedCollege = caRow.college_id || '';
+                        userData.assignedCollegeName = caRow.college_name || '';
+                        userData.assignedBranch = caRow.branch_id || '';
+                        userData.assignedBranchName = caRow.branch_name || '';
                         userData.coAdminCollegeId = caRow.college_id || '';
                         userData.coAdminCollegeName = caRow.college_name || '';
                         userData.coAdminBranchId = caRow.branch_id || '';
