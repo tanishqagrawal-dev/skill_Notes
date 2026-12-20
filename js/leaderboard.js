@@ -274,21 +274,23 @@ function updateLeaderboardUI(type, timeframe) {
                         const arenaJson = await arenaRes.json();
                         const top = (arenaJson.leaderboard || []).slice(0, 50).map(u => ({
                             id: u.user_id,
-                            name: u.name || 'Scholar',
+                            name: (typeof window.formatProperName === 'function')
+                                ? window.formatProperName(u.name || '', '')
+                                : (u.name || 'Scholar'),
                             avatar: u.avatar || null,
-                            collegename: u.college || 'Student',
+                            collegename: (u.college && !/^(unknown|organization|student|scholar|community)$/i.test(String(u.college).trim())) ? u.college : '',
                             coding_xp: u.xp || 0,
                             coding_streak: u.streak || 0
                         }));
-                        return renderList(top);
+                        return renderLeaderboardData(top, type, 'coding_xp');
                     }
                 } catch (e) { console.warn('Arena leaderboard fetch failed:', e); }
             }
             if (type === 'college') {
-                const { data, error } = await supabase.from('users').select('collegename, uploads, xp');
+                const { data, error } = await supabase.from('users').select('college_name, college_id, uploads, xp').limit(1000);
                 if (!error && data) {
                     const normalizeCollegeName = (name) => {
-                        if (!name || name === 'Unknown') return 'Independent Scholars';
+                        if (!name || /^(unknown|organization|student|scholar|community|n\/a|none)$/i.test(String(name).trim())) return 'Independent Scholars';
                         const lower = name.toLowerCase().replace(/[^a-z0-9]/g, '');
                         if (lower.includes('medicaps') || lower === 'mu') return 'Medicaps University';
                         if (lower.includes('svvv') || lower.includes('vaishnav')) return 'SVVV Indore';
@@ -321,7 +323,7 @@ function updateLeaderboardUI(type, timeframe) {
 
                     const collMap = {};
                     data.forEach(u => {
-                        const cname = normalizeCollegeName(u.collegename);
+                        const cname = normalizeCollegeName(u.college_name || u.collegename || u.college || u.college_id);
                         if (!collMap[cname]) collMap[cname] = { id: cname, name: cname, logo: getCollegeLogo(cname), uploads: 0, xp: 0, views: 0 };
                         collMap[cname].uploads += (u.uploads || 0);
                         collMap[cname].xp += (u.xp || 0);
@@ -331,22 +333,21 @@ function updateLeaderboardUI(type, timeframe) {
                     renderLeaderboardData(aggregated, type, 'uploads');
                 }
             } else if (type === 'referral') {
-                // Query profiles table for referral stats
+                // Query unified Cloudflare D1 users table for referral stats
                 const { data, error } = await supabase
-                    .from('profiles')
-                    .select('id, name, email, avatar, college, referral_count, referral_points, xp')
+                    .from('users')
+                    .select('uid, full_name, avatar_url, college_name, college_id, referral_count, referral_points, xp')
                     .order('referral_count', { ascending: false })
                     .gt('referral_count', 0)
-                    .limit(20);
+                    .limit(50);
                 if (!error && data) {
-                    // Adapt to leaderboard format
                     const adapted = data.map(p => ({
-                        id: p.id,
+                        id: p.uid || p.id,
                         name: (typeof window.formatProperName === 'function')
-                            ? window.formatProperName(p.name || '', p.email || '')
-                            : (p.name || p.email?.split('@')[0] || 'Scholar'),
-                        avatar: p.avatar || null,
-                        collegename: p.college || 'Scholar',
+                            ? window.formatProperName(p.full_name || p.name || '', p.email || '')
+                            : (p.full_name || p.name || 'Scholar'),
+                        avatar: p.avatar_url || p.avatar || null,
+                        collegename: p.college_name || p.collegename || p.college || p.college_id || '',
                         referral_count: p.referral_count || 0,
                         referral_points: p.referral_points || 0,
                         xp: p.xp || 0
@@ -358,14 +359,26 @@ function updateLeaderboardUI(type, timeframe) {
                     }
                 }
             } else {
-                const { data, error } = await supabase.from('users').select('*');
+                const { data, error } = await supabase
+                    .from('users')
+                    .select('uid, full_name, avatar_url, college_name, college_id, xp, uploads, focusminutes, referral_count, coding_xp, coding_streak')
+                    .order(orderField === 'xp' ? 'xp' : orderField, { ascending: false })
+                    .limit(500);
                 if (!error && data) {
-                    if (orderField === 'xp') {
-                        data.forEach(u => {
-                            u.xp = ((u.uploads || 0) * 20) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
-                        });
-                    }
-                    const sortedData = data.sort((a, b) => (b[orderField] || 0) - (a[orderField] || 0)).slice(0, 20);
+                    const adapted = data.map(u => {
+                        const calcXp = ((u.uploads || 0) * 20) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
+                        return {
+                            ...u,
+                            id: u.uid || u.id,
+                            name: (typeof window.formatProperName === 'function')
+                                ? window.formatProperName(u.full_name || u.name || '', u.email || '')
+                                : (u.full_name || u.name || 'Scholar'),
+                            avatar: u.avatar_url || u.avatar || null,
+                            collegename: u.college_name || u.collegename || u.college || u.college_id || '',
+                            xp: orderField === 'xp' ? calcXp : (u.xp || 0)
+                        };
+                    });
+                    const sortedData = adapted.sort((a, b) => (b[orderField] || 0) - (a[orderField] || 0)).slice(0, 20);
                     renderLeaderboardData(sortedData, type, orderField);
                 }
             }

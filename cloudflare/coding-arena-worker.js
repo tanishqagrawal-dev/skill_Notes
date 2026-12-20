@@ -108,8 +108,10 @@ export default {
             // 1. Public Cached Leaderboard (60s KV Edge Cache)
             if (request.method === 'GET' && path === '/api/arena/leaderboard') {
                 if (env.ARENA_CACHE) {
-                    const cached = await env.ARENA_CACHE.get('leaderboard_top100', 'json');
-                    if (cached) return jsonResponse({ success: true, cached: true, leaderboard: cached }, 200, reqOrigin);
+                    try {
+                        const cached = await env.ARENA_CACHE.get('leaderboard_top100', 'json');
+                        if (cached) return jsonResponse({ success: true, cached: true, leaderboard: cached }, 200, reqOrigin);
+                    } catch (_) {}
                 }
                 const { results } = await env.DB.prepare(
                     `SELECT user_id, name, avatar, college, solved_ids, xp, current_level, streak
@@ -118,7 +120,7 @@ export default {
                      LIMIT 200`
                 ).all();
                 if (env.ARENA_CACHE) {
-                    await env.ARENA_CACHE.put('leaderboard_top100', JSON.stringify(results || []), { expirationTtl: 60 });
+                    await env.ARENA_CACHE.put('leaderboard_top100', JSON.stringify(results || []), { expirationTtl: 60 }).catch(() => {});
                 }
                 return jsonResponse({ success: true, cached: false, leaderboard: results || [] }, 200, reqOrigin);
             }
@@ -158,9 +160,19 @@ export default {
                     `SELECT * FROM arena_progress WHERE user_id = ?`
                 ).bind(user.uid).first();
 
-                const name = String(body.name || existing?.name || user.name).slice(0, 120);
+                const isWeakVal = (v, extra = []) => {
+                    const t = String(v || '').trim().toLowerCase();
+                    return !t || ['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'new user', 'visitor', ...extra].includes(t);
+                };
+                const rawIncomingName = String(body.name || '').trim();
+                const name = (!isWeakVal(rawIncomingName) ? rawIncomingName
+                    : (!isWeakVal(existing?.name) ? existing.name
+                    : (!isWeakVal(user.name) ? user.name : (rawIncomingName || existing?.name || user.name || '')))).slice(0, 120);
                 const avatar = String(body.avatar || existing?.avatar || user.avatar || '').slice(0, 500);
-                const college = String(body.college ?? existing?.college ?? '').slice(0, 120);
+                const rawIncomingCollege = String(body.college ?? '').trim();
+                const college = (!isWeakVal(rawIncomingCollege, ['unknown', 'organization', 'community', 'n/a', 'none', 'null', 'undefined'])
+                    ? rawIncomingCollege
+                    : (existing?.college || '')).slice(0, 120);
                 const solvedIds = body.solved_ids !== undefined
                     ? JSON.stringify(Array.isArray(body.solved_ids) ? body.solved_ids : [])
                     : (existing?.solved_ids || '[]');
@@ -204,7 +216,7 @@ export default {
                 ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, streak, maxStreak, lastCodingDate).run();
 
                 if (env.ARENA_CACHE) {
-                    await env.ARENA_CACHE.delete('leaderboard_top100');
+                    await env.ARENA_CACHE.delete('leaderboard_top100').catch(() => {});
                 }
                 return jsonResponse({ success: true, xp, streak, current_level: currentLevel }, 200, reqOrigin);
             }
@@ -245,10 +257,12 @@ export default {
 
                 const cacheKey = `sol:v2:${problemId}:${lang}`;
                 if (env.ARENA_CACHE) {
-                    const cachedCode = await env.ARENA_CACHE.get(cacheKey);
-                    if (cachedCode) {
-                        return jsonResponse({ success: true, cached: true, code: cachedCode }, 200, reqOrigin);
-                    }
+                    try {
+                        const cachedCode = await env.ARENA_CACHE.get(cacheKey);
+                        if (cachedCode) {
+                            return jsonResponse({ success: true, cached: true, code: cachedCode }, 200, reqOrigin);
+                        }
+                    } catch (_) {}
                 }
 
                 const aiEndpoint = (env.AI_BACKEND_URL || 'https://skil-matrix-server.onrender.com').replace(/\/$/, '') + '/api/arena/generate-solution';
@@ -272,7 +286,7 @@ export default {
                 }
 
                 if (env.ARENA_CACHE) {
-                    await env.ARENA_CACHE.put(cacheKey, aiData.code);
+                    await env.ARENA_CACHE.put(cacheKey, aiData.code).catch(() => {});
                 }
                 return jsonResponse({ success: true, cached: false, code: aiData.code }, 200, reqOrigin);
             }

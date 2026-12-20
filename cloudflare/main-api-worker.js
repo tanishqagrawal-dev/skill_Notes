@@ -393,15 +393,44 @@ function normalizeRowForClient(table, row, internal = false) {
   return row;
 }
 
+const WEAK_USER_NAMES = new Set([
+  '', 'scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'
+]);
+const WEAK_COLLEGE_NAMES = new Set([
+  '', 'unknown', 'organization', 'student', 'scholar', 'community', 'n/a', 'none', 'null', 'undefined'
+]);
+
+function isWeakUserName(val) {
+  return WEAK_USER_NAMES.has(String(val || '').trim().toLowerCase());
+}
+
+function isWeakCollegeName(val) {
+  return WEAK_COLLEGE_NAMES.has(String(val || '').trim().toLowerCase());
+}
+
 function enrichUserRow(row) {
   if (!row || typeof row !== 'object') return row;
+  const rawName = !isWeakUserName(row.full_name) ? String(row.full_name).trim() : '';
+  const rawCollege = !isWeakCollegeName(row.college_name)
+    ? String(row.college_name).trim()
+    : (!isWeakCollegeName(row.college_id) ? String(row.college_id).trim() : '');
+  const rawBranch = String(row.branch_name || row.branch_id || '').trim();
+  const rawAvatar = String(row.avatar_url || '').trim();
   return {
     ...row,
     id: row.uid,
     firebase_uid: row.uid,
-    name: row.full_name || 'Scholar',
-    collegename: row.college_name || row.college_id || 'Student',
-    avatar: row.avatar_url || null
+    full_name: rawName,
+    name: rawName,
+    display_name: rawName,
+    college_name: rawCollege,
+    collegename: rawCollege,
+    college: rawCollege,
+    collegeName: rawCollege,
+    branch_name: rawBranch,
+    branch: rawBranch,
+    avatar_url: rawAvatar || null,
+    avatar: rawAvatar || null
   };
 }
 
@@ -1002,17 +1031,28 @@ export default {
 
           let selectCols = '*';
           if (columns && columns !== '*') {
-            const picked = String(columns)
-              .split(',')
-              .map((c) => mapColumnAlias(table, c.trim()))
+            const rawParts = String(columns).split(',').map((c) => c.trim()).filter(Boolean);
+            const picked = rawParts
+              .map((c) => mapColumnAlias(table, c))
               .filter((c) => allowedCols.has(c));
+            if (table === 'users') {
+              if (rawParts.some((c) => c === 'college' || c === 'collegename' || c === 'collegeName' || c === 'college_name')) {
+                picked.push('college_name', 'college_id');
+              }
+              if (rawParts.some((c) => c === 'name' || c === 'display_name' || c === 'full_name')) {
+                picked.push('full_name');
+              }
+              if (rawParts.some((c) => c === 'avatar' || c === 'photo_url' || c === 'avatar_url')) {
+                picked.push('avatar_url');
+              }
+              if (picked.length && !picked.includes('uid')) picked.unshift('uid');
+            }
             if (table === 'notes' && picked.length && !picked.includes('id')) picked.unshift('id');
-            if (table === 'users' && picked.length && !picked.includes('uid')) picked.unshift('uid');
             if (picked.length) selectCols = [...new Set(picked)].join(', ');
           }
           // Public leaderboard safety: never expose emails/plan tokens on unauthenticated users select
           if (!internal && table === 'users' && !user) {
-            selectCols = 'uid, full_name, avatar_url, college_id, college_name, branch_id, xp, streak, uploads, focusminutes, referral_count, referral_points, coding_xp, coding_streak';
+            selectCols = 'uid, full_name, avatar_url, college_id, college_name, branch_id, branch_name, semester, xp, streak, uploads, focusminutes, referral_count, referral_points, coding_xp, coding_streak';
           }
 
           let orderSql = '';
@@ -1113,7 +1153,18 @@ export default {
             if (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) {
               const updateKeys = keys.filter((k) => k !== pkCol);
               const conflictSql = updateKeys.length
-                ? `ON CONFLICT(${pkCol}) DO UPDATE SET ${updateKeys.map((k) => `${k} = excluded.${k}`).join(', ')}`
+                ? `ON CONFLICT(${pkCol}) DO UPDATE SET ${updateKeys.map((k) => {
+                    if (table === 'users' && k === 'full_name') {
+                      return `${k} = CASE WHEN TRIM(COALESCE(excluded.${k}, '')) != '' AND LOWER(TRIM(excluded.${k})) NOT IN ('scholar','student','user','anonymous','anonymous user','you','you (scholar)','visitor','new user') THEN excluded.${k} ELSE ${table}.${k} END`;
+                    }
+                    if (table === 'users' && (k === 'college_name' || k === 'college_id')) {
+                      return `${k} = CASE WHEN TRIM(COALESCE(excluded.${k}, '')) != '' AND LOWER(TRIM(excluded.${k})) NOT IN ('unknown','organization','student','scholar','community','n/a','none','null','undefined') THEN excluded.${k} ELSE ${table}.${k} END`;
+                    }
+                    if (table === 'users' && (k === 'avatar_url' || k === 'branch_name' || k === 'branch_id' || k === 'semester' || k === 'referral_code')) {
+                      return `${k} = CASE WHEN TRIM(COALESCE(excluded.${k}, '')) != '' THEN excluded.${k} ELSE ${table}.${k} END`;
+                    }
+                    return `${k} = excluded.${k}`;
+                  }).join(', ')}`
                 : `ON CONFLICT(${pkCol}) DO NOTHING`;
               await env.DB.prepare(`${verb} INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')}) ${conflictSql}`)
                 .bind(...vals)
@@ -1146,6 +1197,12 @@ export default {
             delete mappedData.plan_status;
             delete mappedData.plan_expiry;
             delete mappedData.role;
+          }
+          if (table === 'users') {
+            if ('full_name' in mappedData && isWeakUserName(mappedData.full_name)) delete mappedData.full_name;
+            if ('college_name' in mappedData && isWeakCollegeName(mappedData.college_name)) delete mappedData.college_name;
+            if ('college_id' in mappedData && isWeakCollegeName(mappedData.college_id)) delete mappedData.college_id;
+            if ('avatar_url' in mappedData && !String(mappedData.avatar_url || '').trim()) delete mappedData.avatar_url;
           }
           const keys = Object.keys(mappedData).filter((k) => allowedCols.has(k));
           if (!keys.length) return jsonResponse({ error: 'No valid columns to update' }, 400, reqOrigin);

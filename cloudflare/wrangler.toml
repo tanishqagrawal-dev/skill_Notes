@@ -1,4 +1,4 @@
-name = "skilmatrix-coding-arena"
+name = "tight-king-4dd5skilmatrix-coding-arena"
 main = "coding-arena-worker.js"
 compatibility_date = "2026-12-01"
 
@@ -13,8 +13,8 @@ FIREBASE_PROJECT_ID = "skill-notes"
 [[d1_databases]]
 binding = "DB"
 database_name = "skilmatrix-arena-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "6f325b05-45d0-4026-9455-3a93b7404102"
 
 [[kv_namespaces]]
 binding = "ARENA_CACHE"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "50a03300ea884bc19d69cb3461311526"
