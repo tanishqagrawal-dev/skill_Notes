@@ -437,6 +437,7 @@ function sanitizeNoteRow(row) {
     subjectName: copy.subject_name || '',
     subjectId: copy.subject_id || '',
     college: copy.college_id || '',
+    stream: copy.stream_id || copy.stream_key || '',
     branch: copy.branch_id || '',
     user_id: copy.uploader_uid || '',
     file_url: proxyPdfUrl,

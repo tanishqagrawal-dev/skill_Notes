@@ -8,9 +8,11 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
 (function () {
   const SUPER_ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
-  const AP_API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    ? ''
-    : 'https://skil-matrix-server.onrender.com';
+  const AP_API_BASE = window.SKM_API_BASE
+    ? String(window.SKM_API_BASE).replace(/\/+$/, '')
+    : ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? ((window.location.port === '5500' || window.location.port === '5501') ? 'http://localhost:3005' : '')
+      : 'https://skil-matrix-server.onrender.com');
 
   // ── Inject CSS once ─────────────────────────────────────────────────────
   if (!document.getElementById('ap-styles')) {
