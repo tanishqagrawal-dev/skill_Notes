@@ -547,6 +547,11 @@
                             window.__handleSidebarNavClick(tab, item);
                         } else if (typeof window.renderTabContent === 'function') {
                             window.renderTabContent(tab);
+                        } else {
+                            const area = document.getElementById('tab-content');
+                            if (area) {
+                                area.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:40vh;color:var(--text-dim);font-weight:600;">Loading ${tab}...</div>`;
+                            }
                         }
                     });
                 })();

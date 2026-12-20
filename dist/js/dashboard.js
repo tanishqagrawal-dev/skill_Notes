@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxwc5d9d-v2t1';
-import { RoutingSystem } from './routing.js?v=mxwc5d9d-v2t1';
-import { initGlobalAnalytics } from './analytics.js?v=mxwc5d9d-v2t1';
+import { globalNotes } from '../data/globalNotes.js?v=mxwcnr0m-3kb3';
+import { RoutingSystem } from './routing.js?v=mxwcnr0m-3kb3';
+import { initGlobalAnalytics } from './analytics.js?v=mxwcnr0m-3kb3';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1097,7 +1097,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxwc5d9d-v2t1';
+import { supabase } from './supabase-config.js?v=mxwcnr0m-3kb3';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -2754,28 +2754,11 @@ function renderTabContent(tabId) {
                     if (ttRoute.branch) brEl.value = ttRoute.branch;
                     if (ttRoute.semester) semEl.value = ttRoute.semester;
                 }
-
-                // Fallback to user academic profile if dropdowns are still unselected
-                if (window.currentUser && !currentUser.isGuest) {
-                    if (!colEl.value && currentUser.college) {
-                        colEl.value = currentUser.college;
-                    }
-                    if (!brEl.value && currentUser.branch) {
-                        brEl.value = currentUser.branch;
-                    }
-                    if (!semEl.value && currentUser.semester) {
-                        const sNum = currentUser.semester.toString().replace(/\D/g, '');
-                        if (sNum) semEl.value = `Semester ${sNum}`;
-                    }
-                }
-
-                // Guest or first-time fallback: default to Medicaps CSE Sem 5 so exams are immediately visible without login
-                if (!colEl.value) colEl.value = 'medicaps';
-                if (!brEl.value) brEl.value = 'cse';
-                if (!semEl.value) semEl.value = 'Semester 5';
             }
 
-            if (window.initTimetable) window.initTimetable();
+            if (colEl?.value && brEl?.value && semEl?.value && window.initTimetable) {
+                window.initTimetable();
+            }
         } else if (tabId === 'coding-arena') {
             window.openCodingArena();
         } else if (tabId === 'ai-tools') {
@@ -2817,7 +2800,29 @@ function renderTabContent(tabId) {
                 contentArea.innerHTML = window.renderFocusFlow();
                 if (window.initFocusFlow) window.initFocusFlow();
             } else {
-                contentArea.innerHTML = `<p>Loading NeuroSprint Pro...</p>`;
+                contentArea.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+                    title: 'SKiL MATRiX',
+                    badge: 'NEUROSPRINT',
+                    message: 'Loading NeuroSprint Pro workspace',
+                    compact: false
+                }) : `<p>Loading NeuroSprint Pro...</p>`;
+                window._focusFlowRetryCount = 0;
+                clearInterval(window._focusFlowWaitTimer);
+                window._focusFlowWaitTimer = setInterval(() => {
+                    window._focusFlowRetryCount++;
+                    if (window._currentDashboardTab !== 'focusflow' || window._focusFlowRetryCount > 40) {
+                        clearInterval(window._focusFlowWaitTimer);
+                        return;
+                    }
+                    if (window.renderFocusFlow) {
+                        clearInterval(window._focusFlowWaitTimer);
+                        const area = document.getElementById('tab-content');
+                        if (area && window._currentDashboardTab === 'focusflow') {
+                            area.innerHTML = window.renderFocusFlow();
+                            if (window.initFocusFlow) window.initFocusFlow();
+                        }
+                    }
+                }, 100);
             }
         } else if (tabId === 'cgpa-analyzer') {
             if (window.loadChartJs) window.loadChartJs();
@@ -2880,6 +2885,12 @@ function renderTabContent(tabId) {
                             area.innerHTML = window.profileManager.render();
                             if (window.profileManager.userData) {
                                 window.profileManager.hydrateUI(window.profileManager.userData);
+                            }
+                            if (!window.profileManager.isInitialized && typeof window.profileManager.init === 'function') {
+                                window.profileManager.init();
+                            } else if (!window.profileManager._dbLoaded && typeof window.profileManager.loadProfile === 'function') {
+                                const pUid = window.firebaseServices?.auth?.currentUser?.uid || window.currentUser?.id || window.currentUser?.uid;
+                                if (pUid && pUid !== 'guest') window.profileManager.loadProfile(pUid);
                             }
                         }
                     }
@@ -8359,8 +8370,17 @@ function renderTimetableCards() {
     if(!list || !window._ttCurrentExams) return;
     
     const now = new Date();
+    const sortedExams = [...window._ttCurrentExams].sort((a, b) => {
+        const tA = new Date(a.exam_date).getTime();
+        const tB = new Date(b.exam_date).getTime();
+        const nowMs = now.getTime();
+        const aCompleted = tA < nowMs;
+        const bCompleted = tB < nowMs;
+        if (aCompleted !== bCompleted) return aCompleted ? 1 : -1;
+        return aCompleted ? (tB - tA) : (tA - tB);
+    });
     
-    list.innerHTML = window._ttCurrentExams.map((ex, index) => {
+    list.innerHTML = sortedExams.map((ex, index) => {
         const examDate = new Date(ex.exam_date);
         const diffMs = examDate - now;
         
@@ -9779,6 +9799,23 @@ async function fetchAndPopulateLiveStats() {
             window.supabase = sb;
         }
         if (!sb) return;
+
+        // 0. Fetch Admin-configured dashboard_stats from Cloudflare D1
+        try {
+            const { data: dashStats } = await sb.from('dashboard_stats').select('students, views, resources').eq('id', 1).maybeSingle();
+            if (dashStats) {
+                if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
+                if (dashStats.students) window.globalAnalyticsData.adminTotalStudents = dashStats.students;
+                if (dashStats.views) window.globalAnalyticsData.adminTotalViews = dashStats.views;
+                if (dashStats.resources) window.globalAnalyticsData.adminTotalResources = dashStats.resources;
+                const elStudents = document.getElementById('display-students');
+                const elViews = document.getElementById('total-views-count');
+                const elResources = document.getElementById('total-resources-count');
+                if (elStudents && dashStats.students) elStudents.innerText = dashStats.students;
+                if (elViews && dashStats.views) elViews.innerText = dashStats.views;
+                if (elResources && dashStats.resources) elResources.innerText = dashStats.resources;
+            }
+        } catch (_) {}
 
         // 1. Fetch User Data to update Your Progress from Supabase (querying both users & profiles tables in parallel to get full stats)
         const myId = window.currentUser?.uid || window.currentUser?.id;
@@ -12683,9 +12720,9 @@ function initRealTimeDB() {
         const trendingEl = document.getElementById('trending-notes');
         if (trendingEl) trendingEl.innerText = `${NotesDB.length} Approved Notes`;
 
-        // Update Total Resources Count dynamically
+        // Update Total Resources Count dynamically (preserve Admin override if configured)
         const totalResourcesEl = document.getElementById('total-resources-count');
-        if (totalResourcesEl) {
+        if (totalResourcesEl && !window.globalAnalyticsData?.adminTotalResources) {
             let allGlobalCount = 0;
             if (typeof globalNotes !== 'undefined') {
                 for (const col in globalNotes) {

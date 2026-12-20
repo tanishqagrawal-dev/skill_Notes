@@ -4880,11 +4880,20 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
       if (error) throw error;
 
-      // Update local cache so Dashboard tab shows changes instantly
+      // Update local cache + visible Dashboard DOM so Dashboard tab shows changes instantly
       if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
       window.globalAnalyticsData.adminTotalStudents = students;
       window.globalAnalyticsData.adminTotalViews = views;
       window.globalAnalyticsData.adminTotalResources = resources;
+      const elStudents = document.getElementById('display-students');
+      const elViews = document.getElementById('total-views-count');
+      const elResources = document.getElementById('total-resources-count');
+      if (elStudents && students) elStudents.innerText = students;
+      if (elViews && views) elViews.innerText = views;
+      if (elResources && resources) elResources.innerText = resources;
+      try {
+        window.dispatchEvent(new CustomEvent('dashboard-stats-updated', { detail: { students, views, resources } }));
+      } catch (_) {}
 
       if (window.showToast) window.showToast('✅ Analytics configuration saved! Check your dashboard.');
       else alert('✅ Analytics configuration saved! Check your dashboard.');
