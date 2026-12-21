@@ -5298,9 +5298,10 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       const elStudents = document.getElementById('display-students');
       const elViews = document.getElementById('total-views-count');
       const elResources = document.getElementById('total-resources-count');
-      if (elStudents) elStudents.innerText = students || 0;
-      if (elViews) elViews.innerText = views || 0;
-      if (elResources) elResources.innerText = resources || 0;
+      const fmt = (v) => (typeof window.formatNumber === 'function') ? window.formatNumber(v) : (v || 0);
+      if (elStudents) elStudents.innerText = fmt(students || 0);
+      if (elViews) elViews.innerText = fmt(views || 0);
+      if (elResources) elResources.innerText = fmt(resources || 0);
       try {
         const payload = { students, views, resources, ts: Date.now() };
         localStorage.setItem('skm_dash_stats_sync', JSON.stringify(payload));

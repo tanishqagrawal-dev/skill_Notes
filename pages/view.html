@@ -748,8 +748,15 @@
                 const voteContainer = document.getElementById('vote-container');
                 if (voteContainer) voteContainer.style.display = 'flex';
 
+                const formatCompactCount = (v) => {
+                    const n = Number(v || 0);
+                    if (!Number.isFinite(n) || n <= 0) return '0';
+                    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M+';
+                    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K+';
+                    return String(Math.round(n));
+                };
                 const viewCountEl = document.getElementById('view-count-display');
-                if (viewCountEl) viewCountEl.innerText = noteData.views || 0;
+                if (viewCountEl) viewCountEl.innerText = formatCompactCount(noteData.views || 0);
 
                 const btnShare = document.getElementById('btn-share');
                 btnShare.style.display = 'inline-flex';

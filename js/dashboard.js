@@ -9762,7 +9762,7 @@ function renderOverview() {
             <div class="grid-2x3 stagger-3" style="margin-bottom: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
                 <div class="qa-card-wrapper" style="border-color: rgba(0,255,148,0.2);">
                     <div style="flex: 1; text-align: center;">
-                        <div id="display-students" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalStudents || 0}</div>
+                        <div id="display-students" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.formatNumber(window.globalAnalyticsData?.adminTotalStudents || 0)}</div>
                         <div style="font-size: 0.75rem; color: var(--success); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                             <img src="https://img.icons8.com/fluency/48/graduation-cap.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Scholars"> ACTIVE SCHOLARS
                         </div>
@@ -9770,7 +9770,7 @@ function renderOverview() {
                 </div>
                 <div class="qa-card-wrapper" style="border-color: rgba(0,229,255,0.2);">
                     <div style="flex: 1; text-align: center;">
-                        <div id="total-views-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalViews || 0}</div>
+                        <div id="total-views-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.formatNumber(window.globalAnalyticsData?.adminTotalViews || 0)}</div>
                         <div style="font-size: 0.75rem; color: #00e5ff; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                             <img src="https://img.icons8.com/fluency/48/visible.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Reach"> TOTAL REACH
                         </div>
@@ -9778,7 +9778,7 @@ function renderOverview() {
                 </div>
                 <div class="qa-card-wrapper" style="border-color: rgba(241,196,15,0.2);">
                     <div style="flex: 1; text-align: center;">
-                        <div id="total-resources-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalResources || 0}</div>
+                        <div id="total-resources-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.formatNumber(window.globalAnalyticsData?.adminTotalResources || 0)}</div>
                         <div style="font-size: 0.75rem; color: #f1c40f; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                             <img src="https://img.icons8.com/fluency/48/books.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Resources"> STUDY RESOURCES
                         </div>
@@ -9910,9 +9910,9 @@ async function fetchAndPopulateLiveStats() {
                 const elStudents = document.getElementById('display-students');
                 const elViews = document.getElementById('total-views-count');
                 const elResources = document.getElementById('total-resources-count');
-                if (elStudents) elStudents.innerText = dashStats.students || 0;
-                if (elViews) elViews.innerText = dashStats.views || 0;
-                if (elResources) elResources.innerText = dashStats.resources || 0;
+                if (elStudents) elStudents.innerText = window.formatNumber(dashStats.students || 0);
+                if (elViews) elViews.innerText = window.formatNumber(dashStats.views || 0);
+                if (elResources) elResources.innerText = window.formatNumber(dashStats.resources || 0);
             }
         } catch (_) {}
 
@@ -9927,9 +9927,9 @@ async function fetchAndPopulateLiveStats() {
                 const elS = document.getElementById('display-students');
                 const elV = document.getElementById('total-views-count');
                 const elR = document.getElementById('total-resources-count');
-                if (elS) elS.innerText = d.students || 0;
-                if (elV) elV.innerText = d.views || 0;
-                if (elR) elR.innerText = d.resources || 0;
+                if (elS) elS.innerText = window.formatNumber(d.students || 0);
+                if (elV) elV.innerText = window.formatNumber(d.views || 0);
+                if (elR) elR.innerText = window.formatNumber(d.resources || 0);
             };
             if (typeof BroadcastChannel !== 'undefined') {
                 const ch = new BroadcastChannel('skm_stats_sync');
@@ -9957,10 +9957,6 @@ async function fetchAndPopulateLiveStats() {
 
                 // Merge values seamlessly from both sources to guarantee absolute accuracy
                 const uploads = dbUser.uploads || 0;
-                const codingXp = dbUser.coding_xp || 0;
-                const referralCount = dbProfile.referral_count || 0;
-                const focusMinutes = dbUser.focusminutes || 0;
-
                 // Ensure overall XP matches leaderboard calculation perfectly (20 per upload, 50 per referral, + coding XP)
                 const trueXp = (uploads * 20) + (referralCount * 50) + codingXp;
                 if (Number(dbUser.xp || 0) !== trueXp) {
@@ -10278,7 +10274,7 @@ function renderAnalytics() {
             <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
                 <div class="glass-card" style="padding: 2rem; border-top: 4px solid var(--primary);">
                     <div style="color: var(--text-dim); font-size: 0.9rem;">Total Content Reach</div>
-                    <div style="font-size: 2.5rem; font-weight: 700;">${totalViews.toLocaleString()}</div>
+                    <div style="font-size: 2.5rem; font-weight: 700;">${window.formatNumber(totalViews)}</div>
                     <div style="color: var(--success); font-size: 0.8rem; margin-top: 0.5rem;">👁️ Universal Views</div>
                 </div>
                 <div class="glass-card" style="padding: 2rem; border-top: 4px solid var(--secondary);">
@@ -11456,7 +11452,7 @@ function renderInstantStaticNotes(notes) {
                     <div class="item-actions-inline">
                         <div class="note-stat-views">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            <span class="view-count">${note.views || 0} Views</span>
+                            <span class="view-count">${window.formatNumber(note.views || 0)} Views</span>
                         </div>
                         <button class="tool-icon-pro" onclick="toggleBookmark('${note.id}')" title="Bookmark">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
@@ -12282,7 +12278,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                         <div class="item-actions-inline">
                             <div class="note-stat-views">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                <span class="view-count">${displayViews} Views</span>
+                                <span class="view-count">${window.formatNumber(displayViews)} Views</span>
                             </div>
                             <button class="tool-icon-pro bookmark-btn ${isSaved ? 'active' : ''}" onclick="toggleBookmark('${n.id}')" title="Bookmark">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
@@ -13694,12 +13690,19 @@ function createActivityHTML(act) {
 }
 
 // Ensure formatNumber is available globaly if not already
-if (!window.formatNumber) {
-    window.formatNumber = (num) => {
-        if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
-        return num;
-    };
-}
+window.formatNumber = (num) => {
+    if (num === null || num === undefined || num === '') return '0';
+    if (typeof num === 'string') {
+        const trimmed = num.trim();
+        if (!trimmed) return '0';
+        if (!/^\d+(\.\d+)?$/.test(trimmed)) return trimmed;
+    }
+    const n = Number(num);
+    if (!Number.isFinite(n) || n <= 0) return '0';
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M+';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K+';
+    return String(Math.round(n));
+};
 
 if (!window.formatFocusTime) {
     window.formatFocusTime = (mins) => {
