@@ -315,6 +315,15 @@ function isInternalCall(request, env) {
   return Boolean(expected && secret && secret === expected);
 }
 
+function getActiveGlobalPromo(rawPlans) {
+  const p = rawPlans && typeof rawPlans === 'object' ? rawPlans.__global_promo__ : null;
+  if (!p || !p.enabled) return null;
+  const now = Date.now();
+  if (p.startsAt && new Date(p.startsAt).getTime() > now) return null;
+  if (p.expiresAt && new Date(p.expiresAt).getTime() <= now) return null;
+  return p;
+}
+
 function filterPublicSeasonalCoupons(rawCoupons) {
   const coupons = (rawCoupons && typeof rawCoupons === 'object') ? rawCoupons : {};
   const now = Date.now();
@@ -732,20 +741,34 @@ export default {
           }
         }
         const exposedCoupons = internalReq ? (fullPayload.coupons || {}) : filterPublicSeasonalCoupons(fullPayload.coupons);
+        const activeGlobalPromo = getActiveGlobalPromo(fullPayload.plans);
         const payload = {
           plans: fullPayload.plans || {},
           coupons: exposedCoupons,
-          config: { plans: fullPayload.plans || {}, coupons: exposedCoupons }
+          globalPromo: activeGlobalPromo,
+          config: { plans: fullPayload.plans || {}, coupons: exposedCoupons, globalPromo: activeGlobalPromo }
         };
         return jsonResponse({ success: true, cached: Boolean(env.MAIN_CACHE), ...payload }, 200, reqOrigin);
       }
 
-      // 5. Fast KV-Cached User Plan (Instant Paid UI Hydration)
+      // 5. Fast In-Memory Cached User Plan (Instant Paid UI Hydration)
       if (request.method === 'GET' && path === '/api/user-plan') {
         const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
         const cacheKey = `user_plan:${user.uid}`;
-        const cached = _memGet(_userPlanMemCache, cacheKey);
-        if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
+        let activePromo = null;
+        try {
+          let pData = env.MAIN_CACHE ? await env.MAIN_CACHE.get('pricing_config_v1', 'json') : null;
+          if (!pData) {
+            const pRow = await env.DB.prepare('SELECT plans, coupons FROM pricing_config WHERE id = 1 LIMIT 1').first();
+            pData = { plans: pRow?.plans ? safeJsonParse(pRow.plans, {}) : {}, coupons: pRow?.coupons ? safeJsonParse(pRow.coupons, {}) : {} };
+          }
+          activePromo = getActiveGlobalPromo(pData.plans);
+        } catch (_) {}
+
+        if (!activePromo) {
+          const cached = _memGet(_userPlanMemCache, cacheKey);
+          if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
+        }
         const row = await env.DB.prepare(
           'SELECT uid, plan_id, plan_status, plan_expiry, ai_coach_count, model_papers_count FROM users WHERE uid = ? LIMIT 1'
         )
@@ -756,14 +779,28 @@ export default {
         if (row?.plan_expiry && new Date(row.plan_expiry).getTime() < Date.now()) {
           planId = 'free';
         }
+        let isGlobalPromo = false;
+        let promoExpiresAt = null;
+        if (activePromo && activePromo.mode === 'free_plan') {
+          const target = activePromo.targetPlan || 'pro';
+          if (target === 'pro' || (target === 'codetantra' && planId === 'free')) {
+            planId = target;
+            isGlobalPromo = true;
+            promoExpiresAt = activePromo.expiresAt || null;
+          }
+        }
         const payload = {
           plan_id: planId,
           plan_status: row?.plan_status || 'active',
-          plan_expiry: row?.plan_expiry || null,
+          plan_expiry: isGlobalPromo ? promoExpiresAt : (row?.plan_expiry || null),
+          is_global_promo: isGlobalPromo,
+          promo_expires_at: promoExpiresAt,
           ai_coach_count: row?.ai_coach_count || 0,
           model_papers_count: row?.model_papers_count || 0
         };
-        _memSet(_userPlanMemCache, cacheKey, payload, 60000, 500);
+        if (!isGlobalPromo) {
+          _memSet(_userPlanMemCache, cacheKey, payload, 60000, 500);
+        }
         return jsonResponse({ success: true, cached: false, ...payload }, 200, reqOrigin);
       }
 

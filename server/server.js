@@ -618,11 +618,29 @@ function isTimelineOfferActiveForPlan(planId) {
     return offer;
 }
 
+function getActiveGlobalPromo() {
+    const p = pricingConfig?.plans?.__global_promo__;
+    if (!p || !p.enabled) return null;
+    const now = Date.now();
+    if (p.startsAt && new Date(p.startsAt).getTime() > now) return null;
+    if (p.expiresAt && new Date(p.expiresAt).getTime() <= now) return null;
+    return p;
+}
+
 function computePlanCheckoutAmount(plan, planId, couponCode) {
     let rupees = Math.round(plan.amount / 100);
     const activeOffer = isTimelineOfferActiveForPlan(planId);
     if (activeOffer) {
         rupees = Math.max(1, Math.round(rupees * (1 - Number(activeOffer.discountPercent) / 100)));
+    }
+    const gPromo = getActiveGlobalPromo();
+    if (gPromo && gPromo.mode === 'discount' && Number(gPromo.discountPercent) > 0) {
+        const gTarget = gPromo.targetPlan || 'all';
+        const matches = gTarget === 'all' || (gTarget === 'pro' && planId.startsWith('pro')) || (gTarget === 'codetantra' && planId.startsWith('codetantra'));
+        if (matches) {
+            const pct = Math.min(100, Math.max(0, Number(gPromo.discountPercent)));
+            rupees = Math.max(0, Math.round(rupees * (1 - pct / 100)));
+        }
     }
     if (couponCode) {
         const couponVal = pricingConfig.coupons ? pricingConfig.coupons[couponCode] : undefined;
@@ -701,7 +719,7 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
             
             // 1. Log Payment (0 amount)
             const freeOrderId = `free_order_${Date.now()}`;
-            const freePaymentId = `coupon_${normalizedCoupon}`;
+            const freePaymentId = normalizedCoupon ? `coupon_${normalizedCoupon}` : `global_promo_${Date.now()}`;
             const { data: insertedFreePay } = await supabase.from('payment_logs').insert([{
                 firebase_uid: uid,
                 razorpay_order_id: freeOrderId,
@@ -901,7 +919,10 @@ app.post('/api/use-feature', async (req, res) => {
 
         const ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
         const isAdmin = plan.role === 'admin' || (plan.email && ADMIN_EMAILS.includes(String(plan.email).toLowerCase()));
-        const isPro = plan.plan_id === 'pro' || isAdmin;
+        await loadPricingConfig();
+        const gPromo = getActiveGlobalPromo();
+        const hasGlobalFreePro = !String(uid).startsWith('guest_') && gPromo && gPromo.mode === 'free_plan' && (gPromo.targetPlan || 'pro') === 'pro';
+        const isPro = plan.plan_id === 'pro' || isAdmin || hasGlobalFreePro;
 
         if (!isAdmin) {
             if (feature === 'askDoubt') {
@@ -946,8 +967,12 @@ app.get('/api/user-plan', async (req, res) => {
         const uid = req.query.uid;
         if (!uid) return res.status(400).json({ error: "User ID required" });
 
+        await loadPricingConfig();
+        const gPromo = getActiveGlobalPromo();
+        const isGuestUid = String(uid).startsWith('guest_');
+
         const cached = userPlanMemoryCache.get(uid);
-        if (cached && (Date.now() - cached.ts < USER_PLAN_CACHE_TTL_MS)) {
+        if (!gPromo && cached && (Date.now() - cached.ts < USER_PLAN_CACHE_TTL_MS)) {
             if (cached.expiry && new Date(cached.expiry) < new Date()) {
                 return res.json({ success: true, plan: 'free', expiry: null, cached: true });
             }
@@ -963,11 +988,24 @@ app.get('/api/user-plan', async (req, res) => {
             plan.plan_id = 'free';
         }
 
-        const resolvedPlan = plan.plan_id || 'free';
-        const resolvedExpiry = resolvedPlan === 'free' ? null : (plan.plan_expiry || null);
-        userPlanMemoryCache.set(uid, { plan: resolvedPlan, expiry: resolvedExpiry, ts: Date.now() });
+        let resolvedPlan = plan.plan_id || 'free';
+        let resolvedExpiry = resolvedPlan === 'free' ? null : (plan.plan_expiry || null);
+        let isGlobalPromo = false;
+        let promoExpiresAt = null;
+        if (!isGuestUid && gPromo && gPromo.mode === 'free_plan') {
+            const target = gPromo.targetPlan || 'pro';
+            if (target === 'pro' || (target === 'codetantra' && resolvedPlan === 'free')) {
+                resolvedPlan = target;
+                resolvedExpiry = gPromo.expiresAt || null;
+                isGlobalPromo = true;
+                promoExpiresAt = gPromo.expiresAt || null;
+            }
+        }
+        if (!isGlobalPromo) {
+            userPlanMemoryCache.set(uid, { plan: resolvedPlan, expiry: resolvedExpiry, ts: Date.now() });
+        }
 
-        res.json({ success: true, plan: resolvedPlan, expiry: resolvedExpiry });
+        res.json({ success: true, plan: resolvedPlan, expiry: resolvedExpiry, isGlobalPromo, promoExpiresAt });
     } catch (error) {
         console.error("Get Plan Error:", error);
         res.status(500).json({ success: false, error: 'Unable to fetch plan status.' });

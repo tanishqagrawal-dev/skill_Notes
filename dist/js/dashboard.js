@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxx5mi67-1ukc';
-import { RoutingSystem } from './routing.js?v=mxx5mi67-1ukc';
-import { initGlobalAnalytics } from './analytics.js?v=mxx5mi67-1ukc';
+import { globalNotes } from '../data/globalNotes.js?v=mxxa9dev-2r7x';
+import { RoutingSystem } from './routing.js?v=mxxa9dev-2r7x';
+import { initGlobalAnalytics } from './analytics.js?v=mxxa9dev-2r7x';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1097,7 +1097,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxx5mi67-1ukc';
+import { supabase } from './supabase-config.js?v=mxxa9dev-2r7x';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -2624,9 +2624,48 @@ function renderTabContent(tabId) {
     }
 
     try {
+        // Defensive: remove any stray public host inside sidebar
+        const straySidebarHost = document.querySelector('.sidebar #skm-global-promo-host');
+        if (straySidebarHost) {
+            if (typeof straySidebarHost._skmPromoCleanup === 'function') try { straySidebarHost._skmPromoCleanup(); } catch (_) {}
+            straySidebarHost.remove();
+        }
+
+        const mountDashPromoIfEligible = () => {
+            if (!['overview', 'notes', 'subscription'].includes(tabId)) return;
+            if (tabId === 'subscription' && window.innerWidth <= 768) {
+                const oldHost = document.getElementById('skm-dash-promo-host');
+                if (oldHost) {
+                    if (typeof oldHost._skmPromoCleanup === 'function') try { oldHost._skmPromoCleanup(); } catch (_) {}
+                    oldHost.remove();
+                }
+                return;
+            }
+            const area = document.getElementById('tab-content');
+            if (!area) return;
+            let host = document.getElementById('skm-dash-promo-host');
+            if (!host) {
+                host = document.createElement('div');
+                host.id = 'skm-dash-promo-host';
+                const subRoot = tabId === 'subscription' ? area.querySelector('#sub-root') : null;
+                const subTopbar = subRoot ? subRoot.querySelector('.sub-topbar') : null;
+                if (subRoot && subTopbar) {
+                    host.style.cssText = 'width:100%;max-width:1200px;flex-shrink:0;margin:14px auto 0 auto;padding:0 16px;box-sizing:border-box;';
+                    subTopbar.insertAdjacentElement('afterend', host);
+                } else {
+                    host.style.cssText = 'width:100%;flex-shrink:0;margin:0 0 18px 0;';
+                    area.insertBefore(host, area.firstChild);
+                }
+            }
+            if (window.SKMPromoBanner && typeof window.SKMPromoBanner.mountTargetedBanner === 'function') {
+                window.SKMPromoBanner.mountTargetedBanner(host, { dismissible: true });
+            }
+        };
+
         if (tabId === 'overview') {
             console.log("➡️ Rendering Overview...");
             contentArea.innerHTML = renderOverview();
+            mountDashPromoIfEligible();
             
             // Asynchronously fetch and populate live stats from Supabase
             if (typeof fetchAndPopulateLiveStats === 'function') {
@@ -2654,6 +2693,7 @@ function renderTabContent(tabId) {
             if (window.selState && window.selState.subject && window.selState.college) {
                 console.log("🚀 Direct Subject Navigation Detected:", window.selState.subject.name);
                 contentArea.innerHTML = renderNotesHub();
+                mountDashPromoIfEligible();
                 if (window.showNotes) window.showNotes();
                 return;
             }
@@ -2935,6 +2975,7 @@ function renderTabContent(tabId) {
                 }, 1000);
             }
         } else if (tabId === 'subscription') {
+            setTimeout(mountDashPromoIfEligible, 0);
             const _apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
                 ? ((location.port === '5500' || location.port === '5501') ? 'http://localhost:3000' : location.origin)
                 : 'https://skil-matrix-server.onrender.com';

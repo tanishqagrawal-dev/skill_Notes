@@ -989,6 +989,163 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                 </div>
               </div>
 
+              <!-- Global Time-Limited Access & Banner Studio -->
+              <div class="ap-box" style="border:1px solid rgba(251,191,36,0.22);background:linear-gradient(180deg, rgba(251,191,36,0.03) 0%, rgba(255,255,255,0.01) 100%);">
+                <div class="ap-box-head">
+                  <div class="ap-box-title">
+                    <span style="width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #fbbf2488;display:inline-block"></span>
+                    Global Flash Access &amp; Festival Banner Studio
+                    <span id="gp-status-badge" style="font-size:0.68rem;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);margin-left:6px;">OFF</span>
+                  </div>
+                  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button class="ap-ref-btn" style="border-color:rgba(248,113,113,0.35);color:#f87171;" onclick="window._apStopGlobalPromo()">✕ Stop Now</button>
+                    <button class="ap-ref-btn" style="border-color:rgba(251,191,36,0.45);background:rgba(251,191,36,0.12);color:#fbbf24;font-weight:700;" onclick="window._apActivateGlobalPromo()">⚡ Activate Live</button>
+                  </div>
+                </div>
+                <div style="padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1.1rem;">
+
+                  <!-- Section 1: Offer & Duration -->
+                  <div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:1rem;">
+                    <div style="font-size:0.7rem;font-weight:800;letter-spacing:0.08em;color:#fbbf24;text-transform:uppercase;margin-bottom:0.75rem;">1. Offer Rules &amp; Duration (Logged-in Users Only)</div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0.75rem;">
+                      <div>
+                        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Offer Mode</div>
+                        <select id="gp-mode" onchange="window._apOnPromoModeChange()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.84rem;outline:none;">
+                          <option value="free_plan" style="background:#09090b;">Free Plan Unlock (No Payment)</option>
+                          <option value="discount" style="background:#09090b;">Global % Discount (1–100%)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Target Plan</div>
+                        <select id="gp-target" onchange="window._apPreviewGlobalPromo()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.84rem;outline:none;">
+                          <option value="pro" style="background:#09090b;">Scholar PRO (All Features)</option>
+                          <option value="codetantra" style="background:#09090b;">CodeTantra Hub</option>
+                          <option value="all" style="background:#09090b;">All Plans (Discount Mode)</option>
+                        </select>
+                      </div>
+                      <div id="gp-discount-wrap" style="display:none;">
+                        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Discount % (1–100)</div>
+                        <input type="number" id="gp-discount" min="1" max="100" value="50" oninput="window._apPreviewGlobalPromo()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.84rem;outline:none;" />
+                      </div>
+                      <div>
+                        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Duration (Hours)</div>
+                        <div style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
+                          <input type="number" id="gp-hours" min="1" max="720" value="24" oninput="window._apPreviewGlobalPromo()" style="width:76px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.52rem .65rem;font-size:.84rem;outline:none;" />
+                          <button type="button" class="apb" style="padding:.4rem .55rem;font-size:.72rem;" onclick="document.getElementById('gp-hours').value=12;window._apPreviewGlobalPromo(true);">12h</button>
+                          <button type="button" class="apb" style="padding:.4rem .55rem;font-size:.72rem;" onclick="document.getElementById('gp-hours').value=24;window._apPreviewGlobalPromo(true);">24h</button>
+                          <button type="button" class="apb" style="padding:.4rem .55rem;font-size:.72rem;" onclick="document.getElementById('gp-hours').value=48;window._apPreviewGlobalPromo(true);">48h</button>
+                          <button type="button" class="apb" style="padding:.4rem .55rem;font-size:.72rem;" onclick="document.getElementById('gp-hours').value=168;window._apPreviewGlobalPromo(true);">7d</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0.75rem;align-items:end;margin-top:0.25rem;">
+                      <div>
+                        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Alert Display Style</div>
+                        <select id="gp-display-style" onchange="window._apPreviewGlobalPromo(true)" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.84rem;outline:none;">
+                          <option value="banner" style="background:#09090b;">🎯 Top Strip + Dashboard Card</option>
+                          <option value="floating" style="background:#09090b;">💬 Floating Corner Alert Card</option>
+                          <option value="pop_alert" style="background:#09090b;">⚡ One-Time Flash Pop-Alert + Strip</option>
+                        </select>
+                      </div>
+                      <div>
+                        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Schedule Start (Optional — blank = Now)</div>
+                        <input type="datetime-local" id="gp-starts-at" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.5rem .75rem;font-size:.82rem;outline:none;color-scheme:dark;" />
+                      </div>
+                      <label style="display:flex;align-items:center;gap:0.5rem;padding:0.55rem 0.75rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:9px;cursor:pointer;font-size:0.8rem;color:rgba(255,255,255,0.85);">
+                        <input type="checkbox" id="gp-hide-pro" style="accent-color:#38bdf8;width:15px;height:15px;" />
+                        Hide for Existing Paid PRO Users
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Section 2: Festival Theme, Effects & Media Upload -->
+                  <div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:0.85rem;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                      <div style="font-size:0.7rem;font-weight:800;letter-spacing:0.08em;color:#38bdf8;text-transform:uppercase;">2. Festival Theme, Looping Effects &amp; Custom Media</div>
+                      <button type="button" class="apb" onclick="window._apFillFestivalCopy()" style="padding:0.28rem 0.65rem;font-size:0.72rem;border-color:rgba(251,191,36,0.35);color:#fbbf24;">✨ Auto-Fill Festival Copy</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0.75rem;">
+                      <div>
+                        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Theme Preset</div>
+                        <select id="gp-theme" onchange="window._apOnPromoThemeChange()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.84rem;outline:none;">
+                          <option value="default" style="background:#09090b;">Default Sleek (Dark Slate)</option>
+                          <option value="diwali" style="background:#09090b;">🪔 Diwali Special (Gold &amp; Maroon)</option>
+                          <option value="dussehra" style="background:#09090b;">🏹 Dussehra (Saffron &amp; Crimson)</option>
+                          <option value="holi" style="background:#09090b;">🎨 Holi (Vibrant Violet)</option>
+                          <option value="christmas" style="background:#09090b;">❄️ Winter / Christmas (Frost)</option>
+                          <option value="monsoon" style="background:#09090b;">🌧️ Monsoon / Rainy Season</option>
+                          <option value="exam_boost" style="background:#09090b;">🚀 Exam Boost (Royal Indigo &amp; Gold)</option>
+                          <option value="custom" style="background:#09090b;">🎛️ Custom Colors</option>
+                        </select>
+                      </div>
+                      <div>
+                        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Looping Background Effect</div>
+                        <select id="gp-effect" onchange="window._apPreviewGlobalPromo()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.84rem;outline:none;">
+                          <option value="none" style="background:#09090b;">None (Clean Gradient)</option>
+                          <option value="fireworks" style="background:#09090b;">🎆 3D Diwali Fireworks (Loop)</option>
+                          <option value="party_popper" style="background:#09090b;">🥳 Real 3D Party Popper Cannons (Loop)</option>
+                          <option value="diyas" style="background:#09090b;">🪔 Floating Diya Embers (Loop)</option>
+                          <option value="snow" style="background:#09090b;">❄️ Crystal Snowfall Effect (Loop)</option>
+                          <option value="rain" style="background:#09090b;">🌧️ Monsoon Rain Effect (Loop)</option>
+                          <option value="holi" style="background:#09090b;">🎨 Holi Color Clouds (Loop)</option>
+                          <option value="confetti" style="background:#09090b;">🎉 3D Celebration Confetti (Loop)</option>
+                          <option value="petals" style="background:#09090b;">🌸 Marigold / Rose Petals (Loop)</option>
+                          <option value="sparkles" style="background:#09090b;">✨ Twinkling Sparkles (Loop)</option>
+                        </select>
+                      </div>
+                      <div id="gp-custom-colors" style="display:none;gap:0.65rem;align-items:end;">
+                        <div>
+                          <div style="font-size:0.68rem;color:rgba(255,255,255,0.5);margin-bottom:0.25rem;">Bg</div>
+                          <input type="color" id="gp-bg-color" value="#0f172a" oninput="window._apPreviewGlobalPromo()" style="width:42px;height:36px;border:none;background:none;cursor:pointer;" />
+                        </div>
+                        <div>
+                          <div style="font-size:0.68rem;color:rgba(255,255,255,0.5);margin-bottom:0.25rem;">Accent</div>
+                          <input type="color" id="gp-accent-color" value="#38bdf8" oninput="window._apPreviewGlobalPromo()" style="width:42px;height:36px;border:none;background:none;cursor:pointer;" />
+                        </div>
+                        <div>
+                          <div style="font-size:0.68rem;color:rgba(255,255,255,0.5);margin-bottom:0.25rem;">Text</div>
+                          <input type="color" id="gp-text-color" value="#f8fafc" oninput="window._apPreviewGlobalPromo()" style="width:42px;height:36px;border:none;background:none;cursor:pointer;" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Custom Banner Media Upload (Image / Video) -->
+                    <div style="display:grid;grid-template-columns:1fr auto auto;gap:0.6rem;align-items:center;">
+                      <input type="text" id="gp-media-url" placeholder="Custom Banner Image / Looping Video URL (or upload →)" oninput="window._apPreviewGlobalPromo()" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.83rem;outline:none;" />
+                      <label class="ap-ref-btn" style="cursor:pointer;margin:0;border-color:rgba(56,189,248,0.35);color:#38bdf8;">
+                        📤 Upload Image/Video
+                        <input type="file" id="gp-media-file" accept="image/*,video/mp4,video/webm" style="display:none;" onchange="window._apUploadPromoMedia(this)" />
+                      </label>
+                      <button type="button" class="apb" style="padding:.5rem .75rem;font-size:.78rem;" onclick="document.getElementById('gp-media-url').value='';document.getElementById('gp-media-type').value='image';window._apPreviewGlobalPromo();">Clear</button>
+                      <input type="hidden" id="gp-media-type" value="image" />
+                    </div>
+
+                    <!-- Custom Text -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0.75rem;">
+                      <input type="text" id="gp-badge" placeholder="Badge (e.g. 🪔 DIWALI SPECIAL)" oninput="window._apPreviewGlobalPromo()" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.83rem;outline:none;" />
+                      <input type="text" id="gp-title" placeholder="Headline (e.g. 24H Free Pro Access!)" oninput="window._apPreviewGlobalPromo()" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.83rem;outline:none;" />
+                      <input type="text" id="gp-sub" placeholder="Subtitle (optional)" oninput="window._apPreviewGlobalPromo()" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.83rem;outline:none;" />
+                      <input type="text" id="gp-cta" placeholder="Button Text (e.g. Active ✓ / Claim)" oninput="window._apPreviewGlobalPromo()" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.83rem;outline:none;" />
+                    </div>
+                  </div>
+
+                  <!-- Live Preview -->
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.55rem;">
+                      <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.45);">LIVE BANNER PREVIEW (EXACT SITE RENDER)</div>
+                      <div style="display:flex;gap:0.35rem;flex-wrap:wrap;" id="gp-preview-mode-tabs">
+                        <button type="button" class="apb" data-gpmode="card" onclick="window._apSetPromoPreviewMode('card')" style="padding:0.28rem 0.65rem;font-size:0.72rem;background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;">📊 Dashboard Card</button>
+                        <button type="button" class="apb" data-gpmode="strip" onclick="window._apSetPromoPreviewMode('strip')" style="padding:0.28rem 0.65rem;font-size:0.72rem;">🏠 Public Top Strip</button>
+                        <button type="button" class="apb" data-gpmode="mobile" onclick="window._apSetPromoPreviewMode('mobile')" style="padding:0.28rem 0.65rem;font-size:0.72rem;">📱 Mobile (390px)</button>
+                      </div>
+                    </div>
+                    <div id="gp-live-preview-frame" style="width:100%;transition:max-width 0.2s ease;margin:0 auto;border-radius:12px;overflow:hidden;">
+                      <div id="gp-live-preview"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <!-- Seasonal & Custom Coupons -->
               <div class="ap-box">
                 <div class="ap-box-head">
@@ -3495,6 +3652,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       if (plans) {
         localPricingConfig = { plans, coupons: coupons || {} };
         renderPricingConfig();
+        if (typeof window._apPopulateGlobalPromo === 'function') window._apPopulateGlobalPromo();
       } else {
         throw new Error("Could not load pricing");
       }
@@ -3631,6 +3789,258 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
     cList.innerHTML = cHTML;
   }
+
+  window._apOnPromoModeChange = function () {
+    const mode = document.getElementById('gp-mode')?.value || 'free_plan';
+    const dw = document.getElementById('gp-discount-wrap');
+    if (dw) dw.style.display = mode === 'discount' ? 'block' : 'none';
+    window._apPreviewGlobalPromo();
+  };
+
+  window._apOnPromoThemeChange = function () {
+    const theme = document.getElementById('gp-theme')?.value || 'default';
+    const cc = document.getElementById('gp-custom-colors');
+    if (cc) cc.style.display = theme === 'custom' ? 'flex' : 'none';
+    const fxSel = document.getElementById('gp-effect');
+    const presetFxMap = {
+      default: 'sparkles',
+      diwali: 'fireworks',
+      dussehra: 'petals',
+      holi: 'holi',
+      christmas: 'snow',
+      monsoon: 'rain',
+      exam_boost: 'confetti'
+    };
+    if (fxSel && presetFxMap[theme] && !window._gpSkipAutoEffect) {
+      fxSel.value = presetFxMap[theme];
+    }
+    window._apPreviewGlobalPromo();
+  };
+
+  const FESTIVAL_COPY_TEMPLATES = {
+    default: { badge: '⚡ FLASH ACCESS LIVE', title: 'Limited-Time Scholar PRO Unlocked!', sub: 'Enjoy full access to premium notes, AI tools & coding solutions.', cta: 'Explore Now →' },
+    diwali: { badge: '🪔 DIWALI SPECIAL GIFT', title: 'Shubh Deepawali — Free PRO Unlocked!', sub: 'Celebrate Diwali with unlimited notes, PYQs & AI study tools.', cta: 'Claim Diwali Gift →' },
+    dussehra: { badge: '🏹 DUSSEHRA FLASH OFFER', title: 'Victory Over Exams — PRO Unlocked!', sub: 'Full access unlocked for limited hours across all subjects.', cta: 'Start Studying →' },
+    holi: { badge: '🎨 HOLI COLOR FEST', title: 'Splash of Knowledge — Free PRO Access!', sub: 'Unlock all premium notes & tools this Holi season.', cta: 'Claim Holi Offer →' },
+    christmas: { badge: '❄️ WINTER HOLIDAY SPECIAL', title: 'Winter Break Gift — PRO Unlocked!', sub: 'Warm up your exam prep with unlimited access for limited time.', cta: 'Unwrap Access →' },
+    monsoon: { badge: '🌧️ MONSOON STUDY BOOST', title: 'Rainy Day Pass — Free PRO Unlocked!', sub: 'Stay indoors & ace your semester with full PRO features.', cta: 'Open Notes →' },
+    exam_boost: { badge: '🚀 EXAM NIGHT BOOSTER', title: 'Last-Minute Exam Prep — PRO Unlocked!', sub: 'Zero limits on PYQs, AI solutions & cheat sheets tonight.', cta: 'Ace Your Exam →' }
+  };
+
+  window._apFillFestivalCopy = function () {
+    const theme = document.getElementById('gp-theme')?.value || 'default';
+    const tpl = FESTIVAL_COPY_TEMPLATES[theme] || FESTIVAL_COPY_TEMPLATES.default;
+    if (document.getElementById('gp-badge')) document.getElementById('gp-badge').value = tpl.badge;
+    if (document.getElementById('gp-title')) document.getElementById('gp-title').value = tpl.title;
+    if (document.getElementById('gp-sub')) document.getElementById('gp-sub').value = tpl.sub;
+    if (document.getElementById('gp-cta')) document.getElementById('gp-cta').value = tpl.cta;
+    window._apPreviewGlobalPromo(true);
+  };
+
+  function _apReadPromoForm() {
+    const hours = Math.max(1, Number(document.getElementById('gp-hours')?.value || 24));
+    const mediaUrl = (document.getElementById('gp-media-url')?.value || '').trim();
+    const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl) || document.getElementById('gp-media-type')?.value === 'video';
+    const startsAtVal = (document.getElementById('gp-starts-at')?.value || '').trim();
+    return {
+      enabled: true,
+      mode: document.getElementById('gp-mode')?.value || 'free_plan',
+      targetPlan: document.getElementById('gp-target')?.value || 'pro',
+      discountPercent: Math.min(100, Math.max(1, Number(document.getElementById('gp-discount')?.value || 50))),
+      durationHours: hours,
+      displayStyle: document.getElementById('gp-display-style')?.value || 'banner',
+      startsAt: startsAtVal ? new Date(startsAtVal).toISOString() : '',
+      hideForPro: !!document.getElementById('gp-hide-pro')?.checked,
+      themePreset: document.getElementById('gp-theme')?.value || 'default',
+      bgEffect: document.getElementById('gp-effect')?.value || 'none',
+      bgColor: document.getElementById('gp-bg-color')?.value || '#0f172a',
+      accentColor: document.getElementById('gp-accent-color')?.value || '#38bdf8',
+      textColor: document.getElementById('gp-text-color')?.value || '#f8fafc',
+      mediaUrl,
+      mediaType: isVideo ? 'video' : 'image',
+      badgeText: (document.getElementById('gp-badge')?.value || '').trim(),
+      titleText: (document.getElementById('gp-title')?.value || '').trim(),
+      subtitleText: (document.getElementById('gp-sub')?.value || '').trim(),
+      ctaText: (document.getElementById('gp-cta')?.value || '').trim()
+    };
+  }
+
+  let _gpPreviewTimer = null;
+  let _gpPreviewMode = 'card';
+
+  window._apSetPromoPreviewMode = function (mode) {
+    _gpPreviewMode = (mode === 'strip' || mode === 'mobile') ? mode : 'card';
+    document.querySelectorAll('#gp-preview-mode-tabs [data-gpmode]').forEach(btn => {
+      const active = btn.dataset.gpmode === _gpPreviewMode;
+      btn.style.background = active ? 'rgba(56,189,248,0.18)' : '';
+      btn.style.borderColor = active ? 'rgba(56,189,248,0.45)' : '';
+      btn.style.color = active ? '#7dd3fc' : '';
+    });
+    const frame = document.getElementById('gp-live-preview-frame');
+    if (frame) {
+      frame.style.maxWidth = _gpPreviewMode === 'mobile' ? '390px' : '100%';
+      frame.style.border = _gpPreviewMode === 'mobile' ? '1px dashed rgba(255,255,255,0.18)' : 'none';
+      frame.style.padding = _gpPreviewMode === 'mobile' ? '8px' : '0';
+    }
+    window._apPreviewGlobalPromo(true);
+  };
+
+  window._apPreviewGlobalPromo = function (immediate) {
+    clearTimeout(_gpPreviewTimer);
+    const run = () => {
+      const box = document.getElementById('gp-live-preview');
+      if (!box) return;
+      const formPromo = _apReadPromoForm();
+      const dStyle = formPromo.displayStyle || 'banner';
+      const opts = {
+        preview: true,
+        dismissible: true,
+        topStrip: _gpPreviewMode === 'strip' && dStyle === 'banner',
+        mobilePreview: _gpPreviewMode === 'mobile',
+        floating: dStyle === 'floating',
+        popCard: dStyle === 'pop_alert'
+      };
+      if (window.SKMPromoBanner && typeof window.SKMPromoBanner.renderPromoBanner === 'function') {
+        window.SKMPromoBanner.renderPromoBanner(box, formPromo, opts);
+      } else {
+        import('/js/promo-banner.js?v=1.0').then(() => {
+          if (window.SKMPromoBanner) window.SKMPromoBanner.renderPromoBanner(box, formPromo, opts);
+        }).catch(() => {});
+      }
+    };
+    if (immediate === true) run();
+    else _gpPreviewTimer = setTimeout(run, 160);
+  };
+
+  window._apPopulateGlobalPromo = function () {
+    const p = localPricingConfig?.plans?.__global_promo__;
+    const badgeEl = document.getElementById('gp-status-badge');
+    if (p) {
+      if (document.getElementById('gp-mode')) document.getElementById('gp-mode').value = p.mode || 'free_plan';
+      if (document.getElementById('gp-target')) document.getElementById('gp-target').value = p.targetPlan || 'pro';
+      if (document.getElementById('gp-discount')) document.getElementById('gp-discount').value = p.discountPercent || 50;
+      if (document.getElementById('gp-hours')) document.getElementById('gp-hours').value = p.durationHours || 24;
+      if (document.getElementById('gp-display-style')) document.getElementById('gp-display-style').value = p.displayStyle || 'banner';
+      if (document.getElementById('gp-hide-pro')) document.getElementById('gp-hide-pro').checked = !!p.hideForPro;
+      if (document.getElementById('gp-starts-at')) {
+        if (p.startsAt && new Date(p.startsAt).getTime() > Date.now()) {
+          const d = new Date(p.startsAt);
+          const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+          document.getElementById('gp-starts-at').value = localIso;
+        } else {
+          document.getElementById('gp-starts-at').value = '';
+        }
+      }
+      if (document.getElementById('gp-theme')) document.getElementById('gp-theme').value = p.themePreset || 'default';
+      if (document.getElementById('gp-effect')) document.getElementById('gp-effect').value = p.bgEffect || 'none';
+      if (document.getElementById('gp-bg-color') && p.bgColor) document.getElementById('gp-bg-color').value = p.bgColor;
+      if (document.getElementById('gp-accent-color') && p.accentColor) document.getElementById('gp-accent-color').value = p.accentColor;
+      if (document.getElementById('gp-text-color') && p.textColor) document.getElementById('gp-text-color').value = p.textColor;
+      if (document.getElementById('gp-media-url')) document.getElementById('gp-media-url').value = p.mediaUrl || '';
+      if (document.getElementById('gp-media-type')) document.getElementById('gp-media-type').value = p.mediaType || 'image';
+      if (document.getElementById('gp-badge')) document.getElementById('gp-badge').value = p.badgeText || '';
+      if (document.getElementById('gp-title')) document.getElementById('gp-title').value = p.titleText || '';
+      if (document.getElementById('gp-sub')) document.getElementById('gp-sub').value = p.subtitleText || '';
+      if (document.getElementById('gp-cta')) document.getElementById('gp-cta').value = p.ctaText || '';
+    }
+    if (badgeEl) {
+      const now = Date.now();
+      const scheduled = p && p.enabled && p.startsAt && new Date(p.startsAt).getTime() > now;
+      const active = p && p.enabled && !scheduled && (!p.expiresAt || new Date(p.expiresAt).getTime() > now);
+      badgeEl.textContent = scheduled ? 'SCHEDULED' : (active ? 'ACTIVE LIVE' : 'OFF');
+      badgeEl.style.background = scheduled ? 'rgba(245,158,11,0.18)' : (active ? 'rgba(16,185,129,0.18)' : 'rgba(255,255,255,0.06)');
+      badgeEl.style.color = scheduled ? '#fbbf24' : (active ? '#34d399' : 'rgba(255,255,255,0.5)');
+    }
+    window._apOnPromoModeChange();
+    window._gpSkipAutoEffect = true;
+    window._apOnPromoThemeChange();
+    window._gpSkipAutoEffect = false;
+  };
+
+  window._apUploadPromoMedia = async function (input) {
+    const file = input?.files?.[0];
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      alert('Max file size is 25MB.');
+      return;
+    }
+    try {
+      const headers = await _getAdminAuthHeaders(true);
+      delete headers['Content-Type'];
+      headers['Content-Type'] = file.type || 'application/octet-stream';
+      const safeName = `promo_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const cfBase = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+      const res = await fetch(`${cfBase}/api/storage/upload?bucket=promo-banners&path=${encodeURIComponent(safeName)}`, {
+        method: 'POST',
+        headers,
+        body: await file.arrayBuffer()
+      });
+      const data = await res.json();
+      if (!res.ok || !data.publicUrl) throw new Error(data.error || 'Upload failed');
+      document.getElementById('gp-media-url').value = data.publicUrl;
+      document.getElementById('gp-media-type').value = file.type.startsWith('video/') ? 'video' : 'image';
+      window._apPreviewGlobalPromo();
+      if (window.showToast) window.showToast('✅ Banner media uploaded!', 'success');
+    } catch (e) {
+      alert('Upload failed: ' + (e.message || 'Error'));
+    } finally {
+      input.value = '';
+    }
+  };
+
+  window._apActivateGlobalPromo = async function () {
+    const promo = _apReadPromoForm();
+    const now = Date.now();
+    const startMs = promo.startsAt ? new Date(promo.startsAt).getTime() : now;
+    const validStart = Number.isFinite(startMs) ? startMs : now;
+    promo.startsAt = new Date(validStart).toISOString();
+    promo.expiresAt = new Date(validStart + promo.durationHours * 3600 * 1000).toISOString();
+    promo.updatedAt = now;
+    if (!localPricingConfig.plans) localPricingConfig.plans = {};
+    localPricingConfig.plans.__global_promo__ = promo;
+    const ok = await window._apSavePricing();
+    if (ok) {
+      const syncedPromo = validStart <= now ? promo : null;
+      if (window.SKMPromoBanner && typeof window.SKMPromoBanner.syncLocalPromo === 'function') {
+        window.SKMPromoBanner.syncLocalPromo(syncedPromo);
+      } else {
+        try {
+          if (syncedPromo) localStorage.setItem('skm_promo_cache_v1', JSON.stringify(syncedPromo));
+          else localStorage.removeItem('skm_promo_cache_v1');
+          if (typeof BroadcastChannel !== 'undefined') {
+            const ch = new BroadcastChannel('skm_promo_sync');
+            ch.postMessage({ type: 'sync', promo: syncedPromo });
+            ch.close();
+          }
+        } catch (_) {}
+      }
+      window._apPopulateGlobalPromo();
+      if (window.showToast) window.showToast(validStart > now ? `🗓️ Offer scheduled for ${promo.durationHours}h!` : `⚡ Global offer active for ${promo.durationHours}h!`, 'success');
+    }
+  };
+
+  window._apStopGlobalPromo = async function () {
+    if (!localPricingConfig.plans) localPricingConfig.plans = {};
+    const prev = localPricingConfig.plans.__global_promo__ || {};
+    localPricingConfig.plans.__global_promo__ = { ...prev, enabled: false, updatedAt: Date.now() };
+    const ok = await window._apSavePricing();
+    if (ok) {
+      if (window.SKMPromoBanner && typeof window.SKMPromoBanner.syncLocalPromo === 'function') {
+        window.SKMPromoBanner.syncLocalPromo(null);
+      } else {
+        try {
+          localStorage.removeItem('skm_promo_cache_v1');
+          if (typeof BroadcastChannel !== 'undefined') {
+            const ch = new BroadcastChannel('skm_promo_sync');
+            ch.postMessage({ type: 'sync', promo: null });
+            ch.close();
+          }
+        } catch (_) {}
+      }
+      window._apPopulateGlobalPromo();
+      if (window.showToast) window.showToast('Global offer stopped.', 'info');
+    }
+  };
 
   window._apSavePricing = async function () {
     // Collect updated prices safely (ignore metadata keys like _timelineOffer)
