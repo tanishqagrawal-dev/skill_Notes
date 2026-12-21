@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxxglwha-p90q';
-import { RoutingSystem } from './routing.js?v=mxxglwha-p90q';
-import { initGlobalAnalytics } from './analytics.js?v=mxxglwha-p90q';
+import { globalNotes } from '../data/globalNotes.js?v=mxxh2agw-84qn';
+import { RoutingSystem } from './routing.js?v=mxxh2agw-84qn';
+import { initGlobalAnalytics } from './analytics.js?v=mxxh2agw-84qn';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1096,7 +1096,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxxglwha-p90q';
+import { supabase } from './supabase-config.js?v=mxxh2agw-84qn';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -9957,10 +9957,6 @@ async function fetchAndPopulateLiveStats() {
 
                 // Merge values seamlessly from both sources to guarantee absolute accuracy
                 const uploads = dbUser.uploads || 0;
-                const codingXp = dbUser.coding_xp || 0;
-                const referralCount = dbProfile.referral_count || 0;
-                const focusMinutes = dbUser.focusminutes || 0;
-
                 // Ensure overall XP matches leaderboard calculation perfectly (20 per upload, 50 per referral, + coding XP)
                 const trueXp = (uploads * 20) + (referralCount * 50) + codingXp;
                 if (Number(dbUser.xp || 0) !== trueXp) {

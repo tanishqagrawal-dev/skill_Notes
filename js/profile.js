@@ -1350,9 +1350,13 @@ class ProfileManager {
         if (activeTab === 'profile') {
             const contentArea = document.getElementById('tab-content');
             if (contentArea) {
-                contentArea.innerHTML = this.render();
-                if (this.userData) {
+                if (contentArea.querySelector('.profile-wrapper') && this.userData) {
                     this.hydrateUI(this.userData);
+                } else {
+                    contentArea.innerHTML = this.render();
+                    if (this.userData) {
+                        this.hydrateUI(this.userData);
+                    }
                 }
             } else {
                 console.warn('⚠️ Profile UI Update failed: #tab-content not found in DOM');
@@ -1436,6 +1440,22 @@ class ProfileManager {
             console.log('⏸ loadProfile blocked during save');
             return;
         }
+        if (this._loadingProfilePromise && this._loadingProfileUid === uid) {
+            return this._loadingProfilePromise;
+        }
+        if (this._dbLoaded && this._loadedUid === uid && (Date.now() - (this._lastDbFetchAt || 0) < 15000)) {
+            return;
+        }
+
+        this._loadingProfileUid = uid;
+        this._loadingProfilePromise = this._doLoadProfile(uid).finally(() => {
+            this._loadingProfilePromise = null;
+            this._loadingProfileUid = null;
+        });
+        return this._loadingProfilePromise;
+    }
+
+    async _doLoadProfile(uid) {
 
         let cachedAuth = null;
         try { cachedAuth = JSON.parse(localStorage.getItem('auth_user_full') || 'null'); } catch (_) {}
@@ -1600,6 +1620,8 @@ class ProfileManager {
 
         this.userData = profileData;
         this._dbLoaded = true;
+        this._loadedUid = uid;
+        this._lastDbFetchAt = Date.now();
         this._statsLoaded = true;
         this._syncUserAcrossApp(profileData);
 
