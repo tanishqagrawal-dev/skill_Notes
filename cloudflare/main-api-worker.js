@@ -50,8 +50,30 @@ const CACHEABLE_CATALOG_TABLES = new Set([
   'approved_notes'
 ]);
 
+const _catalogMemCache = new Map();
+const _catalogVersions = new Map();
+const _userPlanMemCache = new Map();
+
+function _memGet(map, key) {
+  const entry = map.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    map.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function _memSet(map, key, value, ttlMs, maxEntries = 250) {
+  if (map.size >= maxEntries) {
+    const firstKey = map.keys().next().value;
+    if (firstKey !== undefined) map.delete(firstKey);
+  }
+  map.set(key, { value, expiresAt: Date.now() + ttlMs });
+}
+
 async function buildCatalogCacheKey(env, tableKey, queryObj) {
-  const ver = (await env.MAIN_CACHE.get(`ver:${tableKey}`)) || '1';
+  const ver = _catalogVersions.get(tableKey) || '1';
   const digest = await crypto.subtle.digest(
     'SHA-256',
     new TextEncoder().encode(JSON.stringify(queryObj))
@@ -61,12 +83,11 @@ async function buildCatalogCacheKey(env, tableKey, queryObj) {
 }
 
 async function invalidateCatalogCache(env, table) {
-  if (!env?.MAIN_CACHE) return;
   const targets = table === 'notes' ? ['notes', 'approved_notes'] : [table];
   const nextVer = String(Date.now());
-  await Promise.all(
-    targets.map((t) => env.MAIN_CACHE.put(`ver:${t}`, nextVer, { expirationTtl: 86400 }).catch(() => {}))
-  );
+  for (const t of targets) {
+    _catalogVersions.set(t, nextVer);
+  }
 }
 
 const localRateMap = new Map();
@@ -707,7 +728,7 @@ export default {
             coupons: row?.coupons ? safeJsonParse(row.coupons, {}) : {}
           };
           if (env.MAIN_CACHE) {
-            await env.MAIN_CACHE.put('pricing_config_v1', JSON.stringify(fullPayload), { expirationTtl: 300 }).catch(() => {});
+            await env.MAIN_CACHE.put('pricing_config_v1', JSON.stringify(fullPayload), { expirationTtl: 86400 }).catch(() => {});
           }
         }
         const exposedCoupons = internalReq ? (fullPayload.coupons || {}) : filterPublicSeasonalCoupons(fullPayload.coupons);
@@ -723,10 +744,8 @@ export default {
       if (request.method === 'GET' && path === '/api/user-plan') {
         const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
         const cacheKey = `user_plan:${user.uid}`;
-        if (env.MAIN_CACHE) {
-          const cached = await env.MAIN_CACHE.get(cacheKey, 'json');
-          if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
-        }
+        const cached = _memGet(_userPlanMemCache, cacheKey);
+        if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
         const row = await env.DB.prepare(
           'SELECT uid, plan_id, plan_status, plan_expiry, ai_coach_count, model_papers_count FROM users WHERE uid = ? LIMIT 1'
         )
@@ -744,9 +763,7 @@ export default {
           ai_coach_count: row?.ai_coach_count || 0,
           model_papers_count: row?.model_papers_count || 0
         };
-        if (env.MAIN_CACHE) {
-          await env.MAIN_CACHE.put(cacheKey, JSON.stringify(payload), { expirationTtl: 120 }).catch(() => {});
-        }
+        _memSet(_userPlanMemCache, cacheKey, payload, 60000, 500);
         return jsonResponse({ success: true, cached: false, ...payload }, 200, reqOrigin);
       }
 
@@ -1119,9 +1136,9 @@ export default {
           }
           const cacheTableKey = CACHEABLE_CATALOG_TABLES.has(rawTable) ? rawTable : (CACHEABLE_CATALOG_TABLES.has(table) ? table : null);
           let cacheKey = null;
-          if (!internal && env.MAIN_CACHE && cacheTableKey) {
+          if (!internal && cacheTableKey) {
             cacheKey = await buildCatalogCacheKey(env, cacheTableKey, { rawTable, selectCols, allFilters, orExpr, order, limit, offset, single });
-            const cachedPayload = await env.MAIN_CACHE.get(cacheKey, 'json');
+            const cachedPayload = _memGet(_catalogMemCache, cacheKey);
             if (cachedPayload) {
               return jsonResponse({ ...cachedPayload, cached: true }, 200, reqOrigin);
             }
@@ -1155,9 +1172,9 @@ export default {
             return norm;
           });
           const responsePayload = { data: single ? (cleanResults[0] || null) : cleanResults, count: cleanResults.length, error: null };
-          if (cacheKey && env.MAIN_CACHE) {
-            const ttl = cacheTableKey === 'approved_notes' ? 300 : 600;
-            await env.MAIN_CACHE.put(cacheKey, JSON.stringify(responsePayload), { expirationTtl: ttl }).catch(() => {});
+          if (cacheKey) {
+            const ttlMs = cacheTableKey === 'approved_notes' ? 60000 : 120000;
+            _memSet(_catalogMemCache, cacheKey, responsePayload, ttlMs, 250);
           }
           return jsonResponse(responsePayload, 200, reqOrigin);
         }
@@ -1279,10 +1296,10 @@ export default {
             }
           }
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
-          if (env.MAIN_CACHE && table === 'users') {
+          if (table === 'users') {
             for (const rawRow of rows) {
               const targetUid = rawRow?.uid || rawRow?.id || rawRow?.firebase_uid;
-              if (targetUid) await env.MAIN_CACHE.delete(`user_plan:${targetUid}`).catch(() => {});
+              if (targetUid) _userPlanMemCache.delete(`user_plan:${targetUid}`);
             }
           }
           await invalidateCatalogCache(env, table);
@@ -1315,9 +1332,9 @@ export default {
             .bind(...setVals, ...params)
             .run();
           if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
-          if (env.MAIN_CACHE && table === 'users') {
+          if (table === 'users') {
             const uidFilter = allFilters.find((f) => mapColumnAlias('users', f?.col) === 'uid' && f?.op === 'eq' && f?.val);
-            if (uidFilter) await env.MAIN_CACHE.delete(`user_plan:${uidFilter.val}`).catch(() => {});
+            if (uidFilter) _userPlanMemCache.delete(`user_plan:${uidFilter.val}`);
           }
           await invalidateCatalogCache(env, table);
           return jsonResponse({ data: [mappedData], error: null }, 200, reqOrigin);

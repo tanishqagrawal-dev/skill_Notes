@@ -5,6 +5,7 @@
 const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let cachedJwks = null;
 let cachedJwksAt = 0;
+let _arenaLbMemCache = null;
 
 const ALLOWED_ORIGINS = [
     'https://skilmatrix.site',
@@ -105,13 +106,10 @@ export default {
         const path = url.pathname;
 
         try {
-            // 1. Public Cached Leaderboard (60s KV Edge Cache, resilient if KV errors/quota exceeded)
+            // 1. Public Cached Leaderboard (60s In-Isolate Memory Cache — zero KV write quota usage)
             if (request.method === 'GET' && path === '/api/arena/leaderboard') {
-                if (env.ARENA_CACHE) {
-                    try {
-                        const cached = await env.ARENA_CACHE.get('leaderboard_top100', 'json');
-                        if (cached) return jsonResponse({ success: true, cached: true, leaderboard: cached }, 200, reqOrigin);
-                    } catch (_) {}
+                if (_arenaLbMemCache && _arenaLbMemCache.expiresAt > Date.now()) {
+                    return jsonResponse({ success: true, cached: true, leaderboard: _arenaLbMemCache.data }, 200, reqOrigin);
                 }
                 const { results } = await env.DB.prepare(
                     `SELECT user_id, name, avatar, college, solved_ids, xp, current_level, streak
@@ -119,9 +117,7 @@ export default {
                      ORDER BY xp DESC, updated_at ASC
                      LIMIT 200`
                 ).all();
-                if (env.ARENA_CACHE) {
-                    await env.ARENA_CACHE.put('leaderboard_top100', JSON.stringify(results || []), { expirationTtl: 60 }).catch(() => {});
-                }
+                _arenaLbMemCache = { data: results || [], expiresAt: Date.now() + 60000 };
                 return jsonResponse({ success: true, cached: false, leaderboard: results || [] }, 200, reqOrigin);
             }
 
@@ -211,9 +207,7 @@ export default {
                        updated_at = datetime('now')`
                 ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, easyCount, mediumCount, hardCount, streak, maxStreak, lastCodingDate).run();
 
-                if (env.ARENA_CACHE) {
-                    await env.ARENA_CACHE.delete('leaderboard_top100');
-                }
+                _arenaLbMemCache = null;
                 return jsonResponse({ success: true, xp, streak, current_level: currentLevel }, 200, reqOrigin);
             }
 
