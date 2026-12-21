@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxwcvrvx-x6y2';
-import { RoutingSystem } from './routing.js?v=mxwcvrvx-x6y2';
-import { initGlobalAnalytics } from './analytics.js?v=mxwcvrvx-x6y2';
+import { globalNotes } from '../data/globalNotes.js?v=mxwzdqr9-ptgb';
+import { RoutingSystem } from './routing.js?v=mxwzdqr9-ptgb';
+import { initGlobalAnalytics } from './analytics.js?v=mxwzdqr9-ptgb';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1097,7 +1097,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxwcvrvx-x6y2';
+import { supabase } from './supabase-config.js?v=mxwzdqr9-ptgb';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -2605,6 +2605,15 @@ function renderTabContent(tabId) {
     } else if (tabId === 'coding-arena') {
         if (window.location.pathname !== '/coding-arena' || window.location.search !== '' || window.location.hash !== '') {
             window.history.pushState({ tab: 'coding-arena' }, '', '/coding-arena');
+        }
+    } else if (tabId === 'timetable') {
+        const hasDeepLink = (typeof RoutingSystem !== 'undefined' && typeof RoutingSystem.parseTimetableRoute === 'function')
+            ? RoutingSystem.parseTimetableRoute()
+            : null;
+        if (!hasDeepLink || (!hasDeepLink.college && !hasDeepLink.branch && !hasDeepLink.semester)) {
+            if (window.location.pathname !== '/timetable') {
+                window.history.pushState({ tab: 'timetable' }, '', '/timetable');
+            }
         }
     } else {
         // Moving to a standard dashboard tab (overview, leaderboard, bookmarks, etc.)
@@ -7903,17 +7912,28 @@ function renderTimetable() {
                 display: none !important;
             }
 
-            /* Clean 2-row systematic filter selectors (Zero text cutting) */
+            /* Clean systematic filter selectors (Zero text cutting) */
             .tt-selectors-card {
-                padding: 0.75rem 0.85rem !important;
-                margin-bottom: 0.85rem !important;
+                padding: 0.85rem !important;
+                margin-bottom: 1rem !important;
                 display: grid !important;
-                grid-template-columns: 1fr 1fr !important;
+                grid-template-columns: 1.35fr 1fr !important;
                 grid-template-areas: 
                     "college college"
-                    "branch sem" !important;
-                gap: 0.5rem 0.6rem !important;
+                    "branch sem"
+                    "share share" !important;
+                gap: 0.6rem !important;
                 border-radius: 14px !important;
+            }
+            .tt-share-group {
+                grid-area: share !important;
+                width: 100% !important;
+            }
+            #tt-share-link-btn {
+                width: 100% !important;
+                justify-content: center !important;
+                padding: 0.55rem 1rem !important;
+                height: 38px !important;
             }
             .tt-college-group {
                 grid-area: college !important;
@@ -8019,7 +8039,7 @@ function renderTimetable() {
                 flex-direction: row !important;
                 flex-wrap: wrap !important;
                 align-items: center !important;
-                gap: 0.85rem !important;
+                gap: 0.35rem 0.85rem !important;
                 font-size: 0.76rem !important;
                 color: #94a3b8 !important;
                 font-weight: 500 !important;
@@ -8038,21 +8058,23 @@ function renderTimetable() {
             .tt-exam-actions {
                 width: 100% !important;
                 display: flex !important;
-                justify-content: flex-end !important;
+                justify-content: center !important;
                 align-items: center !important;
-                padding-top: 0.55rem !important;
+                padding-top: 0.6rem !important;
                 border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
             }
             .tt-countdown-wrapper {
                 display: flex !important;
-                gap: 0.45rem !important;
+                gap: 0.5rem !important;
                 align-items: center !important;
                 width: 100% !important;
-                justify-content: flex-end !important;
+                justify-content: center !important;
             }
             .tt-countdown-box {
-                padding: 0.3rem 0.7rem !important;
-                min-width: 46px !important;
+                flex: 1 !important;
+                max-width: 96px !important;
+                padding: 0.35rem 0.5rem !important;
+                min-width: 0 !important;
                 border-radius: 8px !important;
                 background: rgba(255,255,255,0.04) !important;
                 border: 1px solid rgba(255,255,255,0.08) !important;
@@ -8164,6 +8186,11 @@ function renderTimetable() {
                         <option value="">-- Select Semester --</option>
                         ${[1,2,3,4,5,6,7,8].map(s => `<option value="Semester ${s}">Semester ${s}</option>`).join('')}
                     </select>
+                </div>
+                <div class="tt-share-group" style="display: flex; align-items: flex-end;">
+                    <button id="tt-share-link-btn" type="button" onclick="window.copyTimetableLink()" style="display: none; align-items: center; justify-content: center; gap: 8px; padding: 0.72rem 1.2rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #f1f5f9; font-weight: 600; font-size: 0.84rem; letter-spacing: 0.02em; cursor: pointer; white-space: nowrap; box-shadow: none; transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.11)';this.style.borderColor='rgba(255,255,255,0.26)';" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.14)';" onmousedown="this.style.transform='scale(0.98)';" onmouseup="this.style.transform='scale(1)';">
+                        <i class="fa-regular fa-copy" style="font-size: 0.85rem; opacity: 0.85;"></i> <span>Copy Link</span>
+                    </button>
                 </div>
             </div>
 
@@ -8294,11 +8321,39 @@ END:VCALENDAR`;
     document.body.removeChild(link);
 };
 
+window.copyTimetableLink = function() {
+    const col = document.getElementById('user-tt-college')?.value;
+    const br = document.getElementById('user-tt-branch')?.value;
+    const sem = document.getElementById('user-tt-sem')?.value;
+    if (!col || !br || !sem) return;
+    const colSlug = (col === 'medicaps') ? 'mu' : col;
+    const brSlug = (br === 'cse') ? 'cs' : br;
+    const semNum = sem.toString().replace(/\D/g, '');
+    const shareUrl = `${window.location.origin}/timetable/${colSlug}/${brSlug}/${semNum}`;
+    navigator.clipboard.writeText(shareUrl).then(() => {
+        const btn = document.getElementById('tt-share-link-btn');
+        if (btn) {
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check" style="font-size:0.85rem;color:#4ade80;"></i> <span>Copied</span>';
+            btn.style.borderColor = 'rgba(74,222,128,0.35)';
+            setTimeout(() => {
+                btn.innerHTML = orig;
+                btn.style.borderColor = 'rgba(255,255,255,0.14)';
+            }, 1800);
+        }
+        if (typeof window.showToast === 'function') window.showToast('Timetable link copied!', 'success');
+    }).catch(() => {
+        alert(shareUrl);
+    });
+};
+
 window.initTimetable = async function() {
     const col = document.getElementById('user-tt-college').value;
     const br = document.getElementById('user-tt-branch').value;
     const sem = document.getElementById('user-tt-sem').value;
     const list = document.getElementById('tt-user-list');
+    const shareBtn = document.getElementById('tt-share-link-btn');
+    if (shareBtn) shareBtn.style.display = (col && br && sem) ? 'inline-flex' : 'none';
     
     if(!col || !br || !sem) return;
 
