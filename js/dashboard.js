@@ -9786,185 +9786,194 @@ function renderOverview() {
 
     const isAdmin = currentUser.role === 'admin' || currentUser.role === 'superadmin' || currentUser.role === 'coadmin';
     const isProfileIncomplete = !isAdmin && !isGuest && (!currentUser.college || (!currentUser.branch && !currentUser.year));
-    const alertBannerHtml = isProfileIncomplete ? `
-        <div class="profile-alert-banner-modern stagger-1">
-            <div class="alert-inner-row">
-                <div class="alert-left">
-                    <div class="alert-icon-magic">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-                    <div class="alert-content-stack">
-                        <div class="alert-top-meta">
-                            <span class="alert-label">Academic Profile</span>
-                            <span class="alert-badge-new">ACTION REQUIRED</span>
-                        </div>
-                        <span class="alert-text">Your profile is missing key fields. Complete it now to activate <strong>Personalized AI Insights</strong>.</span>
-                    </div>
-                </div>
-                <div class="alert-right">
-                    <button class="btn-premium-alert" onclick="document.querySelector('.nav-item[data-tab=\\'profile\\']')?.click()">
-                        Complete Now <i class="fa-solid fa-arrow-right-long"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
+    const inlineProfilePillHtml = isProfileIncomplete ? `
+        <button type="button" class="dash-v2-profile-pill" onclick="document.querySelector('.nav-item[data-tab=\\'profile\\']')?.click()">
+            <span class="dash-v2-profile-dot"></span>
+            <span>Complete Academic Profile</span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
     ` : "";
 
     const userStreak = currentUser.coding_streak || 0;
     const streakText = userStreak === 1 ? "1 Day" : `${userStreak} Days`;
 
     return `
-        <div class="tab-pane active fade-in dashboard-overview-wrapper" style="padding: 0;">
-            ${alertBannerHtml}
-            <!-- 1. Welcome Section -->
-            <div class="premium-welcome-card stagger-2">
-                <div class="welcome-header" style="margin-bottom: 0;">
-                    <div class="welcome-text-area">
-                        <h1 class="font-heading" style="font-size: 2.2rem; margin-bottom: 0.2rem; font-weight: 700;">
-                            Welcome back, <span style="background: linear-gradient(90deg, #00f2ff, #6D5DF2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${userName}</span> 👋
+        <div class="tab-pane active dash-v2-root" style="padding: 0;">
+            <!-- 1. Welcome Hero Card (Animated Obsidian & Champagne Wallpaper) -->
+            <div class="dash-v2-welcome">
+                <div class="dash-v2-welcome-wallpaper" aria-hidden="true"></div>
+                <div class="dash-v2-welcome-scrim" aria-hidden="true"></div>
+                <div class="dash-v2-welcome-sheen" aria-hidden="true"></div>
+                <div class="dash-v2-welcome-inner">
+                    <div class="dash-v2-welcome-text">
+                        <div class="dash-v2-kicker-row">
+                            <div class="dash-v2-kicker">
+                                <span class="dash-v2-pulse-dot"></span>
+                                <span>SKiL MATRiX WORKSPACE</span>
+                            </div>
+                            ${inlineProfilePillHtml}
+                        </div>
+                        <h1 class="font-heading dash-v2-title">
+                            Welcome back, <span class="dash-v2-name-grad">${userName}</span>
                         </h1>
-                        <p style="color: var(--text-dim); font-size: 0.85rem; font-weight: 500;">${greetingSubtitle}</p>
+                        <p class="dash-v2-sub">${greetingSubtitle}</p>
                     </div>
 
-                    <!-- Premium 3D Coding Streak -->
-                    <div class="premium-streak-badge" title="Keep learning to maintain your streak!" onclick="renderTabContent('coding-arena')">
-                        <div class="streak-icon-3d">
+                    <div class="dash-v2-streak" title="Keep solving daily to build your streak!" onclick="renderTabContent('coding-arena')">
+                        <div class="dash-v2-streak-icon">
                             <i class="fa-solid fa-fire"></i>
                         </div>
-                        <div class="streak-info">
-                            <span class="streak-label">CODING STREAK</span>
-                            <span class="streak-count">${streakText}</span>
+                        <div class="dash-v2-streak-info">
+                            <span class="dash-v2-streak-label">CODING STREAK</span>
+                            <span class="dash-v2-streak-count">${streakText}</span>
                         </div>
+                        <i class="fa-solid fa-chevron-right dash-v2-streak-arrow"></i>
                     </div>
                 </div>
             </div>
 
-            <!-- 2. Stats Grid (3 professional live metrics: 0 until instant live fetch) -->
-            <div class="grid-2x3 stagger-3" style="margin-bottom: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-                <div class="qa-card-wrapper" style="border-color: rgba(0,255,148,0.2);">
-                    <div style="flex: 1; text-align: center;">
-                        <div id="display-students" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.formatNumber(window.globalAnalyticsData?.adminTotalStudents || 0)}</div>
-                        <div style="font-size: 0.75rem; color: var(--success); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                            <img src="https://img.icons8.com/fluency/48/graduation-cap.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Scholars"> ACTIVE SCHOLARS
-                        </div>
+            <!-- 2. Live Platform Metrics (Color-Coded Obsidian Cards) -->
+            <div class="dash-v2-stats-grid">
+                <div class="dash-v2-stat-card dash-v2-stat-emerald">
+                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div class="dash-v2-stat-body">
+                        <div id="display-students" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalStudents || 0)}</div>
+                        <div class="dash-v2-stat-label">ACTIVE SCHOLARS</div>
                     </div>
                 </div>
-                <div class="qa-card-wrapper" style="border-color: rgba(0,229,255,0.2);">
-                    <div style="flex: 1; text-align: center;">
-                        <div id="total-views-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.formatNumber(window.globalAnalyticsData?.adminTotalViews || 0)}</div>
-                        <div style="font-size: 0.75rem; color: #00e5ff; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                            <img src="https://img.icons8.com/fluency/48/visible.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Reach"> TOTAL REACH
-                        </div>
+                <div class="dash-v2-stat-card dash-v2-stat-sky">
+                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-eye"></i></div>
+                    <div class="dash-v2-stat-body">
+                        <div id="total-views-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalViews || 0)}</div>
+                        <div class="dash-v2-stat-label">TOTAL REACH</div>
                     </div>
                 </div>
-                <div class="qa-card-wrapper" style="border-color: rgba(241,196,15,0.2);">
-                    <div style="flex: 1; text-align: center;">
-                        <div id="total-resources-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.formatNumber(window.globalAnalyticsData?.adminTotalResources || 0)}</div>
-                        <div style="font-size: 0.75rem; color: #f1c40f; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                            <img src="https://img.icons8.com/fluency/48/books.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Resources"> STUDY RESOURCES
-                        </div>
+                <div class="dash-v2-stat-card dash-v2-stat-amber">
+                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="dash-v2-stat-body">
+                        <div id="total-resources-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalResources || 0)}</div>
+                        <div class="dash-v2-stat-label">STUDY RESOURCES</div>
                     </div>
                 </div>
             </div>
 
-            <!-- 3. Quick Actions -->
-            <h3 class="font-heading stagger-4" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px;">
-                <span>🚀</span> <span style="background: linear-gradient(90deg, #5b8df8, #00e5ff, #a27cf6, #f355a2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Quick Actions</span>
-            </h3>
-            <div class="grid-2x3 stagger-4" style="margin-bottom: 2.5rem;">
-                <div class="qa-card-wrapper stagger-box" onclick="renderTabContent('notes')">
-                    <div class="qa-icon-box qa-icon-purple">📚</div>
-                    <div class="qa-info">
-                        <div class="qa-title">Notes Hub</div>
-                        <div class="qa-desc">Browse syllabus-wise materials</div>
+            <!-- 3. Quick Actions (Updated for Core Modern Features) -->
+            <div class="dash-v2-sec-head">
+                <h3 class="font-heading dash-v2-sec-title">
+                    <i class="fa-solid fa-bolt" style="color: #fbbf24;"></i>
+                    <span>Quick Actions</span>
+                </h3>
+                <span class="dash-v2-sec-hint">Jump straight into your study tools</span>
+            </div>
+
+            <div class="dash-v2-qa-grid">
+                <div class="dash-v2-qa-card dash-v2-qa-indigo" onclick="renderTabContent('notes')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">Notes Hub</div>
+                        <div class="dash-v2-qa-desc">Syllabus-wise notes, PYQs & summaries</div>
                     </div>
+                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
                 </div>
-                <div class="qa-card-wrapper stagger-box" onclick="renderTabContent('attendance')">
-                    <div class="qa-icon-box qa-icon-purple">📅</div>
-                    <div class="qa-info">
-                        <div class="qa-title">Attendance Pro</div>
-                        <div class="qa-desc">Track your attendance</div>
+
+                <div class="dash-v2-qa-card dash-v2-qa-amber" onclick="renderTabContent('coding-arena')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-code"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">Coding Arena</div>
+                        <div class="dash-v2-qa-desc">2,500+ DSA problems & monthly contest</div>
                     </div>
+                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
                 </div>
-                <div class="qa-card-wrapper stagger-box" onclick="renderTabContent('cgpa-analyzer')">
-                    <div class="qa-icon-box qa-icon-green">🎯</div>
-                    <div class="qa-info">
-                        <div class="qa-title">CGPA Analyzer</div>
-                        <div class="qa-desc">Predict and track your grades</div>
+
+                <div class="dash-v2-qa-card dash-v2-qa-cyan" onclick="renderTabContent('codetantra')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-terminal"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">CodeTantra</div>
+                        <div class="dash-v2-qa-desc">Verified lab & SQL solutions</div>
                     </div>
+                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
                 </div>
-                <div class="qa-card-wrapper stagger-box" onclick="renderTabContent('focusflow')">
-                    <div class="qa-icon-box qa-icon-pink">⌚</div>
-                    <div class="qa-info">
-                        <div class="qa-title">NeuroSprint Pro</div>
-                        <div class="qa-desc">Pomodoro timer with lofi</div>
+
+                <div class="dash-v2-qa-card dash-v2-qa-emerald" onclick="renderTabContent('exam-timetable')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">Exam Timetable</div>
+                        <div class="dash-v2-qa-desc">Upcoming exam dates & schedules</div>
                     </div>
+                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
                 </div>
-                <div class="qa-card-wrapper stagger-box" onclick="window.lockOverlay ? window.lockOverlay.show() : renderTabContent('ai-tools')">
-                    <div class="qa-icon-box qa-icon-cyan">🤖</div>
-                    <div class="qa-info">
-                        <div class="qa-title">AI Coach</div>
-                        <div class="qa-desc">Personalized study guide</div>
+
+                <div class="dash-v2-qa-card dash-v2-qa-purple" onclick="renderTabContent('ai-tools')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">AI Coach</div>
+                        <div class="dash-v2-qa-desc">24/7 AI doubt solver & study guide</div>
                     </div>
+                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
                 </div>
-                <div class="qa-card-wrapper stagger-box" onclick="renderTabContent('bookmarks')">
-                    <div class="qa-icon-box qa-icon-gold">🔖</div>
-                    <div class="qa-info">
-                        <div class="qa-title">Bookmarks</div>
-                        <div class="qa-desc">Your saved resources</div>
+
+                <div class="dash-v2-qa-card dash-v2-qa-rose" onclick="renderTabContent('focusflow')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">NeuroSprint Pro</div>
+                        <div class="dash-v2-qa-desc">Deep focus timer & study tasks</div>
                     </div>
+                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
                 </div>
             </div>
 
-
-            <!-- 4. SMALL - Analytics Split View -->
-            <div class="dashboard-split-view stagger-5" style="gap: 2rem;">
+            <!-- 4. Analytics Split View -->
+            <div class="dash-v2-split">
                 <!-- Left: Live Activity -->
-                <div class="main-column glass-card" style="padding: 2rem;">
-                    <h3 class="font-heading" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px;">
-                        <span>🌍</span> <span style="background: linear-gradient(90deg, #5b8df8, #00e5ff, #a27cf6, #f355a2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Live Activity</span> <span class="live-status-dot"></span>
-                    </h3>
-                    <div class="live-activity-list" style="display: flex; flex-direction: column; gap: 1.25rem;">
-                        <div class="live-activity-item glow-orange">
-                            <span style="font-size: 1.2rem;">🔥</span>
-                            <div style="font-weight: 700;" id="live-stat-users">120 students <span style="font-weight: 400; color: var(--text-dim);">studying OOP right now</span></div>
+                <div class="dash-v2-panel">
+                    <div class="dash-v2-panel-head">
+                        <h3 class="font-heading dash-v2-panel-title">
+                            <span class="dash-v2-panel-badge dash-v2-badge-sky"><i class="fa-solid fa-earth-asia"></i></span>
+                            <span>Live Activity</span>
+                        </h3>
+                        <span class="dash-v2-live-pill"><span class="dash-v2-pulse-dot"></span> LIVE</span>
+                    </div>
+                    <div class="dash-v2-list">
+                        <div class="dash-v2-list-item dash-v2-item-orange">
+                            <span class="dash-v2-item-ico"><i class="fa-solid fa-fire"></i></span>
+                            <div class="dash-v2-item-text" id="live-stat-users">120 students <span class="dash-v2-muted">studying OOP right now</span></div>
                         </div>
-                        <div class="live-activity-item glow-blue">
-                            <span style="font-size: 1.2rem;">📥</span>
-                            <div style="font-weight: 700;" id="live-stat-uploads">45 new notes <span style="font-weight: 400; color: var(--text-dim);">uploaded today</span></div>
+                        <div class="dash-v2-list-item dash-v2-item-sky">
+                            <span class="dash-v2-item-ico"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                            <div class="dash-v2-item-text" id="live-stat-uploads">45 new notes <span class="dash-v2-muted">uploaded today</span></div>
                         </div>
-                        <div class="live-activity-item glow-gold">
-                            <span style="font-size: 1.2rem;">⭐</span>
-                            <div style="font-weight: 700;" id="live-stat-topnote">Top note: <span style="font-weight: 400; color: var(--text-dim);">"OOP Cheatsheet"</span></div>
+                        <div class="dash-v2-list-item dash-v2-item-amber">
+                            <span class="dash-v2-item-ico"><i class="fa-solid fa-star"></i></span>
+                            <div class="dash-v2-item-text" id="live-stat-topnote">Top note: <span class="dash-v2-muted">"OOP Cheatsheet"</span></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right: Your Progress Showcase -->
-                <div class="side-column glass-card" style="padding: 2rem;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                        <h3 class="font-heading" style="font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 0.75rem;">
-                            <span>📈</span> <span style="background: linear-gradient(90deg, #f1c40f, #f39c12); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Your Progress</span>
+                <!-- Right: Your Progress -->
+                <div class="dash-v2-panel">
+                    <div class="dash-v2-panel-head">
+                        <h3 class="font-heading dash-v2-panel-title">
+                            <span class="dash-v2-panel-badge dash-v2-badge-amber"><i class="fa-solid fa-chart-line"></i></span>
+                            <span>Your Progress</span>
                         </h3>
+                        <button type="button" class="dash-v2-link-btn" onclick="renderTabContent('leaderboard')">Leaderboard <i class="fa-solid fa-arrow-right"></i></button>
                     </div>
-                    
-                    <div class="live-activity-list" style="display: flex; flex-direction: column; gap: 1.25rem;">
-                        <div class="live-activity-item glow-green" style="background: rgba(46, 213, 115, 0.05); border: 1px solid rgba(46, 213, 115, 0.1);">
-                            <span style="font-size: 1.2rem;">💻</span>
-                            <div style="font-weight: 700;" id="user-progress-focus">${window.currentUser?.coding_xp || 0} XP <span style="font-weight: 400; color: var(--text-dim);">Coding Score</span></div>
+                    <div class="dash-v2-list">
+                        <div class="dash-v2-list-item dash-v2-item-emerald">
+                            <span class="dash-v2-item-ico"><i class="fa-solid fa-laptop-code"></i></span>
+                            <div class="dash-v2-item-text" id="user-progress-focus">${window.currentUser?.coding_xp || 0} XP <span class="dash-v2-muted">Coding Score</span></div>
                         </div>
-                        <div class="live-activity-item glow-purple" style="background: rgba(157, 80, 187, 0.05); border: 1px solid rgba(157, 80, 187, 0.1);">
-                            <span style="font-size: 1.2rem;">📚</span>
-                            <div style="font-weight: 700;" id="user-progress-uploads">${window.currentUser?.uploads || 0} <span style="font-weight: 400; color: var(--text-dim);">Notes Uploaded</span></div>
+                        <div class="dash-v2-list-item dash-v2-item-purple">
+                            <span class="dash-v2-item-ico"><i class="fa-solid fa-book"></i></span>
+                            <div class="dash-v2-item-text" id="user-progress-uploads">${window.currentUser?.uploads || 0} <span class="dash-v2-muted">Notes Uploaded</span></div>
                         </div>
-                        <div class="live-activity-item glow-cyan" style="background: rgba(0, 210, 255, 0.05); border: 1px solid rgba(0, 210, 255, 0.1);">
-                            <span style="font-size: 1.2rem;">🎯</span>
-                            <div style="font-weight: 700;" id="user-progress-xp">${window.currentUser?.xp || 0} XP <span style="font-weight: 400; color: var(--text-dim);">Total Earned</span></div>
+                        <div class="dash-v2-list-item dash-v2-item-cyan">
+                            <span class="dash-v2-item-ico"><i class="fa-solid fa-bullseye"></i></span>
+                            <div class="dash-v2-item-text" id="user-progress-xp">${window.currentUser?.xp || 0} XP <span class="dash-v2-muted">Total Earned</span></div>
                         </div>
                     </div>
                 </div>
             </div>
-
         </div>
     `;
 }
@@ -10802,20 +10811,14 @@ function renderAdminConsole() {
 function renderNotesHub() {
     return `
         <div class="tab-pane active" style="padding:0;">
-            <div class="notes-hub-wrapper" style="flex-direction: column; overflow-x: hidden; padding-bottom: 4rem;">
+            <div class="notes-hub-wrapper" style="flex-direction: column; overflow-x: hidden; max-width: 1280px; width: 100%; margin: 0 auto; padding: 0.25rem 0 3rem;">
                 <div class="explorer-header premium-explorer-header" id="explorer-header">
-                    <!-- HUD Decorative Elements -->
-                    <div class="corner-tag corner-top-left"></div>
-                    <div class="corner-tag corner-top-right"></div>
-                    <div class="corner-tag corner-bottom-left"></div>
-                    <div class="corner-tag corner-bottom-right"></div>
-
-                    <div id="explorer-back-container" style="position: absolute; top: 1.5rem; left: 1.5rem; z-index: 20;">
-                         <button id="explorer-back-btn" class="btn btn-ghost" style="display: none; padding: 0.5rem 1rem; gap: 0.5rem;">
-                            <span>⬅</span> Back
+                    <div id="explorer-back-container" style="position: absolute; top: 1.15rem; left: 1.15rem; z-index: 20;">
+                         <button id="explorer-back-btn" class="btn btn-ghost" style="display: none; padding: 0.48rem 0.95rem; gap: 0.45rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; color: #e4e4e7; font-size: 0.82rem; font-weight: 600;">
+                            <i class="fa-solid fa-arrow-left" style="font-size: 0.78rem;"></i> Back
                          </button>
                     </div>
-                    <div id="explorer-steps-container" class="step-indicator" style="display: flex; justify-content: center; gap: 3rem; margin-bottom: 1.5rem;">
+                    <div id="explorer-steps-container" class="step-indicator" style="display: flex; justify-content: center; gap: 2.5rem; margin-bottom: 1.35rem;">
                         ${['College', 'Stream', 'Branch', 'Sem', 'Subject'].map((s, i) => `
                             <div class="step-node" id="step-${i}">
                                 <div class="step-num">${i + 1}</div>
@@ -10824,22 +10827,22 @@ function renderNotesHub() {
                         `).join('')}
                     </div>
                     <div id="explorer-title-container" style="text-align: center;">
-                        <h1 class="font-heading" id="explorer-main-title">Select your <span class="gradient-text">Institution</span></h1>
-                        <p id="explorer-sub-title" style="color: var(--text-dim); margin-top: 0.5rem;">Choose your college to start browsing localized content.</p>
+                        <h1 class="font-heading" id="explorer-main-title" style="margin: 0; font-size: clamp(1.45rem, 3vw, 1.95rem); font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">Select your <span style="color: #a5b4fc;">Institution</span></h1>
+                        <p id="explorer-sub-title" style="color: #94a3b8; margin: 0.4rem 0 0; font-size: 0.88rem;">Choose your college to start browsing localized content.</p>
                     </div>
                 </div>
 
-                <div id="explorer-content" class="explorer-grid-pro" style="padding: 2rem 2rem 6rem 2rem; min-height: 400px; display: grid; gap: 2rem;">
+                <div id="explorer-content" class="explorer-grid-pro" style="padding: 0.25rem 0 3rem; min-height: 360px; display: grid; gap: 1.1rem;">
                     <!-- Step-specific cards will be injected here -->
                 </div>
 
-                <div id="final-notes-view" style="display:none; padding: 1rem 2.5rem 4rem 2.5rem;">
-                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+                <div id="final-notes-view" style="display:none; padding: 0.25rem 0 3rem;">
+                    <div style="display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
                         <div>
-                            <span id="notes-breadcrumb" style="font-size: 0.9rem; color: var(--text-dim); display:block; margin-bottom: 0.5rem;"></span>
-                            <h1 id="active-notes-title" class="font-heading" style="font-size: 2.5rem;"></h1>
+                            <span id="notes-breadcrumb" style="font-size: 0.82rem; color: #94a3b8; display:block; margin-bottom: 0.35rem;"></span>
+                            <h1 id="active-notes-title" class="font-heading" style="font-size: clamp(1.4rem, 3vw, 2rem); margin: 0; color: #ffffff;"></h1>
                         </div>
-                        <button class="btn btn-ghost" onclick="backToExplorer()">↺ Restart Explorer</button>
+                        <button class="btn btn-ghost" onclick="backToExplorer()" style="padding: 0.55rem 1.05rem; border-radius: 9px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e4e4e7; font-size: 0.84rem; font-weight: 600;"><i class="fa-solid fa-rotate-left" style="margin-right: 6px; font-size: 0.78rem;"></i>Restart Explorer</button>
                     </div>
                     <div id="notes-list-grid" class="notes-grid-pro"></div>
                 </div>
@@ -11277,80 +11280,86 @@ function showNotes(activeTab = 'notes') {
     const subjectName = selState.subject?.name || 'Subject';
 
     // 1. Render Shell
+    const resolvedSubjectCode = (() => {
+        const allSubs = Object.values(GlobalData.subjects).flat();
+        const match = allSubs.find(s => s.name === selState.subject.name || s.id === selState.subject.id);
+        return match?.code || selState.subject.code || selState.subject.id.toUpperCase();
+    })();
+
     view.innerHTML = `
-        <div class="subject-page-container fade-in">
-             <div class="breadcrumb-pro" style="display: flex; flex-wrap: nowrap; gap: 0.4rem; align-items: center; font-size: 0.78rem; margin-bottom: 1.5rem; color: var(--text-dim); background: rgba(255,255,255,0.02); padding: 0.4rem 0.8rem; border-radius: 10px; width: fit-content; border: 1px solid rgba(255,255,255,0.03); position: relative; z-index: 10; max-width: 100%; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none;">
-                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCollegeStep')" style="cursor:pointer; display:flex; align-items:center; gap:4px; -webkit-tap-highlight-color: transparent;">🏠 Home</span>
-                <span style="opacity:0.3; font-size: 0.7rem;">/</span>
+        <div class="subject-page-container">
+             <div class="breadcrumb-pro" style="display: flex; flex-wrap: nowrap; gap: 0.45rem; align-items: center; font-size: 0.76rem; margin-bottom: 0.75rem; color: #94a3b8; background: #0b0c12; padding: 0.38rem 0.8rem; border-radius: 9px; width: fit-content; border: 1px solid rgba(255,255,255,0.08); position: relative; z-index: 10; max-width: 100%; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none;">
+                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCollegeStep')" style="cursor:pointer; display:flex; align-items:center; gap:5px; -webkit-tap-highlight-color: transparent;"><i class="fa-solid fa-house" style="font-size:0.7rem; color:#a5b4fc;"></i> Home</span>
+                <span style="opacity:0.35; font-size: 0.7rem;">/</span>
                 <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderBranchStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${branchName}</span>
-                <span style="opacity:0.3; font-size: 0.7rem;">/</span>
+                <span style="opacity:0.35; font-size: 0.7rem;">/</span>
                 <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCombinedSemesterStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${semesterStr}</span>
-                <span style="opacity:0.3; font-size: 0.7rem;">/</span>
-                <span class="breadcrumb-item active" style="color: var(--secondary); font-weight: 600;">${subjectName}</span>
+                <span style="opacity:0.35; font-size: 0.7rem;">/</span>
+                <span class="breadcrumb-item active" style="color: #f8fafc; font-weight: 600;">${subjectName}</span>
             </div>
-             <div class="subject-page-hero" style="margin-bottom: 2.5rem; padding: 2.5rem; background: linear-gradient(135deg, rgba(123, 97, 255, 0.08) 0%, rgba(0, 242, 255, 0.05) 100%); border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.08); position: relative; overflow: hidden; animation: heroEntrance 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;" id="subject-page-hero-card">
-                <!-- Premium Animated Background Blobs -->
-                <div class="hero-glow-blob" style="position: absolute; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(0, 242, 255, 0.1) 0%, transparent 70%); pointer-events: none; filter: blur(40px);"></div>
-                <div class="hero-glow-blob" style="position: absolute; bottom: -150px; left: -100px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(123, 97, 255, 0.08) 0%, transparent 70%); pointer-events: none; filter: blur(50px); animation-delay: -5s;"></div>
-                
-                <div class="hero-layout-pro" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; position: relative; z-index: 2;">
-                    <div style="flex: 1;">
-                        <div class="stagger-1" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
-                             <div class="sub-badges" style="display: flex; gap: 0.6rem;">
-                                <span class="meta-badge" style="background: rgba(123, 97, 255, 0.12); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--secondary); border: 1px solid rgba(123, 97, 255, 0.25); font-weight: 600; letter-spacing: 0.5px;">${collegeName}</span>
-                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${branchIdStr}</span>
-                                <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-weight: 600; letter-spacing: 0.5px;">${yearStr}</span>
-                            </div>
-                             <span class="subject-code-badge" style="background: linear-gradient(135deg, var(--primary), #6366f1); color: white; padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 4px 12px rgba(123, 97, 255, 0.3); border: 1px solid rgba(255,255,255,0.2); text-shadow: 0 2px 4px rgba(0,0,0,0.2);">
-                                ${(() => {
-            // Robust lookup for official code
-            const allSubs = Object.values(GlobalData.subjects).flat();
-            const match = allSubs.find(s => s.name === selState.subject.name || s.id === selState.subject.id);
-            return match?.code || selState.subject.code || selState.subject.id.toUpperCase();
-        })()}
-                             </span>
+
+             <div class="subject-page-hero subject-banner-hero" id="subject-page-hero-card">
+                <div class="subject-banner-wallpaper" aria-hidden="true"></div>
+                <div class="subject-banner-scrim" aria-hidden="true"></div>
+
+                <div class="hero-layout-pro">
+                    <div class="hero-left-col">
+                        <div class="sub-badges" style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem;">
+                            <span class="subject-code-badge" style="background: rgba(99, 102, 241, 0.2); color: #c7d2fe; padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; border: 1px solid rgba(129, 140, 248, 0.38); font-family: 'JetBrains Mono', monospace;">
+                                ${resolvedSubjectCode}
+                            </span>
+                            <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${collegeName}</span>
+                            <span class="meta-badge" style="background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.08); font-weight: 600;">${branchIdStr}</span>
+                            <span class="meta-badge" style="background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.08); font-weight: 600;">${yearStr}</span>
                         </div>
-                        <h1 class="font-heading subject-title-pro stagger-2" style="margin: 0; font-size: 2.8rem; font-weight: 900; background: linear-gradient(to right, #fff 20%, #00f2ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; letter-spacing: -0.5px;">${selState.subject.name}</h1>
-                        
-                        <div class="ai-btns-row stagger-3" style="margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: 1.25rem;">
-                            <button class="btn-premium" onclick="window.showAIModal('summary', '${selState.subject.name}')" style="background: linear-gradient(135deg, var(--primary), #00f2ff); color: white; border: none; padding: 0.9rem 1.8rem; border-radius: 14px; font-weight: 700; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden;">
-                                <span style="font-size: 1.1rem;">✨</span> AI Summary
+
+                        <h1 class="font-heading subject-title-pro">${selState.subject.name}</h1>
+
+                        <div class="ai-btns-row">
+                            <button class="subject-cta-primary" onclick="window.showAIModal('summary', '${selState.subject.name}')">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>AI Summary</span>
                             </button>
-                            <button class="btn-premium-outline" onclick="window.showAIModal('questions', '${selState.subject.name}')" style="background: rgba(255,255,255,0.03); color: white; border: 1px solid rgba(123, 97, 255, 0.5); padding: 0.9rem 1.8rem; border-radius: 14px; font-weight: 700; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.3s; backdrop-filter: blur(5px);">📝 Model Qs</button>
-                            <button class="btn-premium-outline" onclick="window.switchSubjectTab('syllabus')" style="background: rgba(255,255,255,0.03); color: white; border: 1px solid rgba(0, 242, 255, 0.4); padding: 0.9rem 1.8rem; border-radius: 14px; font-weight: 700; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.3s; backdrop-filter: blur(5px);">📖 Syllabus</button>
+                            <button class="subject-cta-outline subject-cta-qs" onclick="window.showAIModal('questions', '${selState.subject.name}')">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span>Model Qs</span>
+                            </button>
+                            <button class="subject-cta-outline subject-cta-syl" onclick="window.switchSubjectTab('syllabus')">
+                                <i class="fa-solid fa-book-open"></i>
+                                <span>Syllabus</span>
+                            </button>
                         </div>
                     </div>
-                    
-                    <div class="subject-actions-top stagger-4" style="display: flex; flex-direction: column; gap: 1rem;">
-                        <button class="btn-action-pro" onclick="window.copyShareLink(this)" id="share-btn" style="background: rgba(0, 242, 255, 0.1); color: var(--secondary); border: 1px solid rgba(0, 242, 255, 0.25); padding: 0.8rem 1.8rem; border-radius: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; transition: all 0.3s ease; white-space: nowrap; backdrop-filter: blur(10px);">
-                            <span style="font-size: 1.1rem;">🔗</span> Share
+
+                    <div class="subject-actions-top">
+                        <button class="subject-top-btn" onclick="window.copyShareLink(this)" id="share-btn">
+                            <i class="fa-solid fa-share-nodes"></i> Share
                         </button>
-                        <button class="btn-action-pro" onclick="window.backToSubjectSelection()" style="background: rgba(255, 255, 255, 0.05); color: white; border: 1px solid rgba(255, 255, 255, 0.12); padding: 0.8rem 1.8rem; border-radius: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; transition: all 0.3s ease; backdrop-filter: blur(10px);">
-                            <span>⬅</span> Back
+                        <button class="subject-top-btn" onclick="window.backToSubjectSelection()">
+                            <i class="fa-solid fa-arrow-left"></i> Back
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="subject-tabs-nav" style="display: flex; justify-content: space-between; align-items: center; margin: 2rem 0; border-bottom: 2px solid rgba(255, 255, 255, 0.05); position: relative;">
-                <div style="display: flex; gap: 2.5rem;">
-                    <div class="subject-tab ${activeTab === 'notes' ? 'active' : ''}" onclick="switchSubjectTab('notes')" style="padding: 1rem 0; color: #FFFFFF; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; opacity: ${activeTab === 'notes' ? '1' : '0.6'}; border-bottom: 2px solid ${activeTab === 'notes' ? '#00f2ff' : 'transparent'};">Notes</div>
-                    <div class="subject-tab ${activeTab === 'pyqs' ? 'active' : ''}" onclick="switchSubjectTab('pyqs')" style="padding: 1rem 0; color: #FFFFFF; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; opacity: ${activeTab === 'pyqs' ? '1' : '0.6'}; border-bottom: 2px solid ${activeTab === 'pyqs' ? '#00f2ff' : 'transparent'};">PYQs</div>
-                    <div class="subject-tab ${activeTab === 'formula' ? 'active' : ''}" onclick="switchSubjectTab('formula')" style="padding: 1rem 0; color: #FFFFFF; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; opacity: ${activeTab === 'formula' ? '1' : '0.6'}; border-bottom: 2px solid ${activeTab === 'formula' ? '#00f2ff' : 'transparent'};">Formula Sheets</div>
-                    <div class="subject-tab ${activeTab === 'practicals' ? 'active' : ''}" onclick="switchSubjectTab('practicals')" style="padding: 1rem 0; color: #FFFFFF; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; opacity: ${activeTab === 'practicals' ? '1' : '0.6'}; border-bottom: 2px solid ${activeTab === 'practicals' ? '#00f2ff' : 'transparent'};">Practicals</div>
-                    <div class="subject-tab ${activeTab === 'syllabus' ? 'active' : ''}" onclick="switchSubjectTab('syllabus')" style="padding: 1rem 0; color: #FFFFFF; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; opacity: ${activeTab === 'syllabus' ? '1' : '0.6'}; border-bottom: 2px solid ${activeTab === 'syllabus' ? '#00f2ff' : 'transparent'};">Syllabus</div>
+            <div class="subject-tabs-nav">
+                <div class="subject-tabs-list">
+                    <div class="subject-tab ${activeTab === 'notes' ? 'active' : ''}" onclick="switchSubjectTab('notes')">Notes</div>
+                    <div class="subject-tab ${activeTab === 'pyqs' ? 'active' : ''}" onclick="switchSubjectTab('pyqs')">PYQs</div>
+                    <div class="subject-tab ${activeTab === 'formula' ? 'active' : ''}" onclick="switchSubjectTab('formula')">Formula Sheets</div>
+                    <div class="subject-tab ${activeTab === 'practicals' ? 'active' : ''}" onclick="switchSubjectTab('practicals')">Practicals</div>
+                    <div class="subject-tab ${activeTab === 'syllabus' ? 'active' : ''}" onclick="switchSubjectTab('syllabus')">Syllabus</div>
                 </div>
-                <div class="tab-search-container" style="position: relative; min-width: 300px; margin-bottom: 0.5rem;">
-                    <input type="text" id="search-notes" placeholder="Search in ${selState.subject.name}..." 
-                           oninput="window.filterInternalNotes(this.value)"
-                           style="width: 100%; padding: 0.8rem 1.5rem; padding-right: 3rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 25px; color: white; outline: none; transition: 0.3s; font-size: 0.9rem;">
-                    <span style="position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); opacity: 0.6;">🔍</span>
+                <div class="tab-search-container">
+                    <input type="text" id="search-notes" placeholder="Search in ${selState.subject.name}..."
+                           oninput="window.filterInternalNotes(this.value)">
+                    <i class="fa-solid fa-magnifying-glass tab-search-icon"></i>
                 </div>
             </div>
 
             <div class="resource-section">
                 ${activeTab !== 'syllabus' ? `
-                    <h2 class="font-heading" style="margin-bottom: 1.5rem; font-size: 1.6rem; color: rgba(255,255,255,0.7);">Verified <span class="highlight" style="color: #00f2ff; font-weight: 800;">${activeTab.toUpperCase()}</span></h2>
+                    <h2 class="font-heading subject-section-heading">Verified <span>${activeTab.toUpperCase()}</span></h2>
                 ` : ''}
                 <div class="notes-list-container-pro" id="notes-list-grid">
                      <!-- Populated instantly from globalNotes or NotesDB -->
@@ -12459,31 +12468,44 @@ window.copySyllabusText = function (btn, title, desc) {
 
 
 window.genSyllabusHTML = (units) => {
+    const esc = (s) => String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const formatInlineSyllabus = (raw) => {
+        const safe = esc(String(raw || '').trim());
+        // Highlight key headings before colons, parenthetical acronyms, and major topic phrases inline
+        return safe
+            .replace(/(^|[.;]\s*)([A-Za-z0-9\s\/&-]{2,36}:)/g, '$1<span class="syllabus-inline-key">$2</span>')
+            .replace(/\(([A-Z0-9\-\/]{2,14})\)/g, '<span class="syllabus-inline-tag">($1)</span>');
+    };
+
     return `
-    <div class="syllabus-header-premium">
+    <div class="syllabus-header-premium subject-section-heading">
         <h2 class="syllabus-label">Verified <span>SYLLABUS</span></h2>
     </div>
     <div class="syllabus-grid-pro">
     ${units.map((u, i) => {
         const cleanTitle = u.title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
         const cleanDesc = u.desc.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, '\\n').replace(/\r/g, '');
+        const unitNum = String(i + 1).padStart(2, '0');
 
         return `
-            <div class="premium-syllabus-card color-1" style="animation-delay: ${i * 0.1}s;">
-                <!-- HUD Decorative Tags -->
-                <div class="corner-tag corner-top-left" style="width: 10px; height: 10px; border-width: 1.5px; opacity: 0.2;"></div>
-                <div class="corner-tag corner-top-right" style="width: 10px; height: 10px; border-width: 1.5px; opacity: 0.2;"></div>
-                
-                <button class="syllabus-copy-btn" onclick="window.copySyllabusText(this, '${cleanTitle}', '${cleanDesc}')" title="Copy Unit Text">
-                    <i class="far fa-copy"></i>
-                    <span>COPY</span>
-                </button>
+            <div class="premium-syllabus-card color-theme" style="animation-delay: ${Math.min(i, 6) * 0.05}s;">
+                <div class="syllabus-card-head">
+                    <span class="syllabus-unit-meta">UNIT ${unitNum}</span>
+                    <button class="syllabus-copy-btn" onclick="window.copySyllabusText(this, '${cleanTitle}', '${cleanDesc}')" title="Copy Unit Text">
+                        <i class="far fa-copy"></i>
+                        <span>COPY</span>
+                    </button>
+                </div>
 
-                <div class="syllabus-card-glow"></div>
                 <div class="syllabus-accent-bar"></div>
                 <div class="syllabus-content-wrapper">
-                    <h4 class="syllabus-unit-title">${u.title}</h4>
-                    <p class="syllabus-unit-desc">${u.desc}</p>
+                    <h4 class="syllabus-unit-title">${esc(u.title)}</h4>
+                    <p class="syllabus-unit-desc">${formatInlineSyllabus(u.desc)}</p>
                 </div>
             </div>
         `;
@@ -14875,30 +14897,99 @@ window.handleAIGeneration = async function (subject) {
             ? window.AIGenerator.filterSyllabus(rawSyllabus, window.selectedExamType)
             : "";
 
+        // Preload embedded base64 logo so html2pdf & viewer ALWAYS render the logo crisply
+        if (!window._smInvoiceLogoDataUrl) {
+            for (const candidate of ['/assets/logo_transparent.png', '/assets/logo.jpg']) {
+                try {
+                    const imgRes = await fetch(candidate);
+                    if (imgRes.ok) {
+                        const blob = await imgRes.blob();
+                        window._smInvoiceLogoDataUrl = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => resolve(reader.result || (window.location.origin + candidate));
+                            reader.onerror = () => resolve(window.location.origin + candidate);
+                            reader.readAsDataURL(blob);
+                        });
+                        break;
+                    }
+                } catch (_) {}
+            }
+        }
+
         const paperData = await window.AIGenerator.getPaper(subject, subject, window.selectedExamType, syllabusText);
+        if (paperData && window._smInvoiceLogoDataUrl) paperData.logoUrl = window._smInvoiceLogoDataUrl;
         const paperHTML = window.AIGenerator.renderPaperHTML(paperData);
 
         // Update UI to Success State
         statusMsg.style.color = "#2ed573";
         statusMsg.innerText = "✨ Paper Generated Successfully!";
 
-        // Transform the generator area into a Download Center
+        // Transform the generator area into a Viewer + Download Center
         const modalBody = document.getElementById('dynamic-ai-modal-content');
         if (modalBody) {
             modalBody.innerHTML = `
-                <div style="text-align: center; padding: 0.5rem 0.25rem; animation: fadeIn 0.5s ease-out;">
-                    <div style="margin-bottom: 1.25rem;">
-                        <h3 style="color: white; font-size: 1.3rem; margin-bottom: 0.5rem;">${window.selectedExamType} Paper Ready</h3>
-                        <p style="color: var(--text-dim); font-size: 0.85rem; line-height: 1.4;">A professional academic model paper with marking scheme has been generated.</p>
+                <div style="text-align: center; padding: 0.5rem 0.25rem; animation: fadeIn 0.4s ease-out;">
+                    <div style="margin-bottom: 1.15rem;">
+                        <h3 style="color: white; font-size: 1.25rem; margin-bottom: 0.4rem;">${window.selectedExamType} Paper Ready</h3>
+                        <p style="color: var(--text-dim); font-size: 0.84rem; line-height: 1.45;">Your model paper with marking scheme is ready to preview or download.</p>
                     </div>
                     
                     <div style="display: flex; flex-direction: column; gap: 8px; max-width: 280px; margin: 0 auto;">
-                        <button id="final-download-btn" class="btn" style="width: 100%; border-radius: 12px; padding: 0.8rem; font-weight: 700; background: #ffffff !important; border: 1px solid #ffffff !important; color: #050505 !important; cursor: pointer; transition: all 0.25s ease;" onmouseenter="this.style.background='rgba(255,255,255,0.9)'" onmouseleave="this.style.background='#ffffff'">
+                        <button id="final-view-paper-btn" class="btn" style="width: 100%; border-radius: 11px; padding: 0.78rem; font-weight: 700; background: rgba(99, 102, 241, 0.2) !important; border: 1px solid rgba(129, 140, 248, 0.45) !important; color: #e0e7ff !important; cursor: pointer; transition: background 0.16s ease;">
+                            👁️ View Paper
+                        </button>
+                        <button id="final-download-btn" class="btn" style="width: 100%; border-radius: 11px; padding: 0.78rem; font-weight: 700; background: #f4f4f5 !important; border: 1px solid #ffffff !important; color: #09090b !important; cursor: pointer; transition: background 0.16s ease;">
                             📥 Download PDF
                         </button>
                     </div>
                 </div>
             `;
+
+            document.getElementById('final-view-paper-btn').onclick = () => {
+                const viewerHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKiL MATRiX Model Paper - ${subject} (${window.selectedExamType})</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; background: #07080d; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #e4e4e7; }
+        .mp-topbar { position: sticky; top: 0; z-index: 1000; background: rgba(11,13,20,0.95); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+        .mp-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.9rem; color: #f8fafc; }
+        .mp-brand img { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; }
+        .mp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .mp-btn { border-radius: 8px; padding: 0.48rem 0.95rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .mp-btn-pri { background: #f4f4f5; color: #09090b; border: 1px solid #fff; font-weight: 700; }
+        .mp-btn-cls { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+        .mp-wrap { width: 100%; padding: 1.5rem 0.75rem 3rem; overflow-x: auto; }
+        .mp-wrap .exam-container { border-radius: 12px; box-shadow: 0 24px 56px rgba(0,0,0,0.65) !important; }
+        @media print {
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; }
+            .mp-topbar { display: none !important; }
+            .mp-wrap { padding: 0 !important; }
+            .mp-wrap .exam-container { box-shadow: none !important; border-radius: 0 !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="mp-topbar">
+        <div class="mp-brand">
+            <img src="${window._smInvoiceLogoDataUrl || '/assets/logo_transparent.png'}" alt="SKiL MATRiX" onerror="this.style.display='none'">
+            <span>SKiL MATRiX · ${subject} (${window.selectedExamType})</span>
+        </div>
+        <div class="mp-actions">
+            <button class="mp-btn mp-btn-pri" onclick="window.print()">Download / Print PDF</button>
+            <button class="mp-btn mp-btn-cls" onclick="window.close()">Close</button>
+        </div>
+    </div>
+    <div class="mp-wrap">${paperHTML}</div>
+</body>
+</html>`;
+                const blobUrl = URL.createObjectURL(new Blob([viewerHtml], { type: 'text/html' }));
+                window.open(blobUrl, '_blank');
+            };
 
             // Attach download listener
             document.getElementById('final-download-btn').onclick = () => {
@@ -15249,15 +15340,39 @@ window.handleAISummaryGeneration = async function (subject) {
 
         const htmlContent = parseMarkdownToHTML(rawSummary);
         const today = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-        const logoUrl = window.location.origin + '/assets/logo.jpg';
         const summaryMode = window.selectedSummaryType === 'single-unit' ? `Unit ${window.selectedUnitNumber} Summary` : 'Full Unit-wise Revision';
+        const branchLabel = (window.selState?.branch?.name || window.selState?.branch?.id || 'CSE').toString().toUpperCase();
 
-        // High fidelity branded university revision template in Dark Mode
+        // Resolve logo as embedded Data URL so it ALWAYS renders & prints even in blob:/print tabs
+        let logoUrl = window._smInvoiceLogoDataUrl || (window.location.origin + '/assets/logo_transparent.png');
+        if (!window._smInvoiceLogoDataUrl) {
+            for (const candidate of ['/assets/logo_transparent.png', '/assets/logo.jpg']) {
+                try {
+                    const imgRes = await fetch(candidate);
+                    if (imgRes.ok) {
+                        const blob = await imgRes.blob();
+                        logoUrl = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => resolve(reader.result || (window.location.origin + candidate));
+                            reader.onerror = () => resolve(window.location.origin + candidate);
+                            reader.readAsDataURL(blob);
+                        });
+                        window._smInvoiceLogoDataUrl = logoUrl;
+                        break;
+                    }
+                } catch (_) {}
+            }
+        }
+
+        // High fidelity branded university revision template in Dark Mode + Clean Print
         const summaryHTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SKiL MATRiX AI Summary - ${subject}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <!-- MathJax for rendering high-fidelity equations, matrices, LaTeX -->
     <script>
         window.MathJax = {
@@ -15270,154 +15385,237 @@ window.handleAISummaryGeneration = async function (subject) {
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <style>
+        * { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 0;
-            background-color: #09090b;
+            background-color: #07080d;
             color: #e4e4e7;
-            font-family: 'Times New Roman', Times, serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
+        .summary-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(11, 13, 20, 0.94);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .summary-topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #f8fafc;
+        }
+        .summary-topbar-brand img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+        .summary-topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .tb-btn {
+            border-radius: 8px;
+            padding: 0.5rem 0.95rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .tb-btn-ghost {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e4e4e7;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .tb-btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+        .tb-btn-primary {
+            background: #f4f4f5;
+            color: #09090b;
+            border: 1px solid #ffffff;
+            font-weight: 700;
+        }
+        .tb-btn-primary:hover { background: #ffffff; }
+        .tb-btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .tb-btn-danger:hover { background: rgba(239, 68, 68, 0.25); color: #ffffff; }
+
         .summary-print-container {
-            background: rgba(18, 18, 24, 0.7);
+            background: #0b0d14;
             color: #e4e4e7;
-            padding: 4rem;
+            padding: 2.5rem 2.75rem;
             position: relative;
-            width: 210mm;
-            min-height: 297mm;
-            margin: 2rem auto;
-            line-height: 1.6;
-            box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            width: calc(100% - 2rem);
+            max-width: 880px;
+            margin: 1.5rem auto 3rem;
+            line-height: 1.65;
+            box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            box-sizing: border-box;
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-        }
-        .summary-print-container::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' opacity='0.02'><text x='50%' y='50%' text-anchor='middle' fill='white' font-size='40' font-family='sans-serif' transform='rotate(-45 200,200)' font-weight='900'>SKiL MATRiX</text></svg>");
-            background-repeat: repeat;
-            opacity: 1;
-            pointer-events: none;
-            z-index: 0;
+            border-radius: 16px;
         }
         .header-section {
             display: flex;
             align-items: center;
-            margin-bottom: 1.5rem;
+            gap: 1.25rem;
+            margin-bottom: 1.35rem;
             position: relative;
             z-index: 1;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 10px;
+            padding-bottom: 1.15rem;
         }
         .logo-box {
-            flex: 0 0 100px;
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: #131722;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            flex-shrink: 0;
         }
         .logo-box img {
-            width: 75px;
-            height: 75px;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
+            display: block;
         }
         .header-text {
             flex: 1;
-            text-align: center;
+            min-width: 0;
+        }
+        .header-kicker {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #fbbf24;
+            margin-bottom: 0.25rem;
         }
         .header-text h2 {
             margin: 0;
-            font-size: 1.4rem;
-            font-weight: bold;
-            text-transform: uppercase;
+            font-size: 1.35rem;
+            font-weight: 800;
             color: #ffffff;
+            letter-spacing: -0.02em;
         }
         .header-text h3 {
-            margin: 3px 0;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #ffffff;
+            margin: 0.2rem 0 0;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: #94a3b8;
         }
         .metadata-grid {
             display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 5px 0;
-            margin-bottom: 1.5rem;
-            font-size: 1rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.65rem 1.25rem;
+            background: #10131d;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 0.95rem 1.15rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.84rem;
             position: relative;
             z-index: 1;
-            font-weight: bold;
-            color: rgba(255, 255, 255, 0.7);
+            color: #cbd5e1;
         }
+        .meta-item strong { color: #94a3b8; font-weight: 600; margin-right: 4px; }
         .note-box {
-            font-size: 0.85rem;
-            line-height: 1.4;
-            margin-bottom: 2rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            margin-bottom: 1.75rem;
             position: relative;
             z-index: 1;
-            padding: 10px;
-            border: 1px dashed rgba(255, 255, 255, 0.12);
-            background: rgba(255, 255, 255, 0.02);
-            color: rgba(255, 255, 255, 0.55);
-            border-radius: 6px;
+            padding: 0.8rem 1rem;
+            border-left: 3px solid #fbbf24;
+            background: rgba(245, 158, 11, 0.06);
+            color: #cbd5e1;
+            border-radius: 0 8px 8px 0;
         }
         .summary-body {
             position: relative;
             z-index: 1;
-            font-size: 1.05rem;
-            color: rgba(255, 255, 255, 0.8);
-            text-align: justify;
+            font-size: 0.96rem;
+            color: #d4d4d8;
         }
         .summary-body h2 {
-            font-size: 1.35rem;
-            font-weight: bold;
-            margin: 2rem 0 1rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            padding-bottom: 0.4rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin: 1.85rem 0 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            padding-bottom: 0.45rem;
             color: #ffffff;
+            letter-spacing: -0.015em;
         }
         .summary-body h3 {
-            font-size: 1.2rem;
-            font-weight: bold;
-            margin: 1.5rem 0 0.75rem;
-            color: #ffffff;
+            font-size: 1.08rem;
+            font-weight: 700;
+            margin: 1.4rem 0 0.6rem;
+            color: #fde68a;
         }
         .summary-body h4 {
-            font-size: 1.1rem;
-            font-weight: bold;
-            margin: 1.25rem 0 0.5rem;
-            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin: 1.15rem 0 0.45rem;
+            color: #f4f4f5;
         }
         .summary-body p {
-            margin-bottom: 1rem;
-            line-height: 1.6;
+            margin: 0 0 0.9rem;
+            line-height: 1.7;
+        }
+        .summary-body strong { color: #ffffff; }
+        .summary-body code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84em;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 2px 6px;
+            border-radius: 5px;
+            color: #fbbf24;
         }
         .summary-body ul {
-            margin: 1rem 0;
-            padding-left: 1.5rem;
+            margin: 0.75rem 0 1rem;
+            padding-left: 1.35rem;
         }
         .summary-body li {
-            margin-bottom: 0.5rem;
-            color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 0.45rem;
+            color: #d4d4d8;
         }
         .summary-body blockquote {
-            border-left: 4px solid #7B61FF;
-            background: rgba(123, 97, 255, 0.04);
-            margin: 1.5rem 0;
-            padding: 1rem 1.5rem;
-            font-style: italic;
-            border-radius: 4px;
+            border-left: 3px solid #818cf8;
+            background: rgba(99, 102, 241, 0.08);
+            margin: 1.25rem 0;
+            padding: 0.85rem 1.15rem;
+            border-radius: 0 8px 8px 0;
+            color: #e2e8f0;
         }
         .summary-body pre {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 1.25rem;
-            border-radius: 8px;
+            background: #07090f;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            padding: 1rem 1.15rem;
+            border-radius: 10px;
             overflow-x: auto;
-            font-family: monospace;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84rem;
             color: #e4e4e7;
-            line-height: 1.4;
-            margin: 1.5rem 0;
+            line-height: 1.5;
+            margin: 1.2rem 0;
             white-space: pre-wrap;
             word-wrap: break-word;
         }
@@ -15425,51 +15623,78 @@ window.handleAISummaryGeneration = async function (subject) {
             position: relative;
             z-index: 1;
             text-align: center;
-            margin-top: 4rem;
+            margin-top: 2.5rem;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 1.5rem;
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.4);
+            padding-top: 1.15rem;
+            font-size: 0.82rem;
+            color: #71717a;
+        }
+        @media (max-width: 640px) {
+            .summary-topbar { padding: 0.65rem 0.9rem; }
+            .summary-print-container {
+                width: calc(100% - 1rem);
+                padding: 1.25rem 1rem;
+                margin: 0.75rem auto 2rem;
+                border-radius: 12px;
+            }
+            .header-section { gap: 0.85rem; }
+            .logo-box { width: 50px; height: 50px; }
+            .header-text h2 { font-size: 1.1rem; }
+            .metadata-grid { grid-template-columns: 1fr; padding: 0.8rem; }
         }
         @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             body {
                 background: white !important;
                 color: black !important;
+                font-family: 'Times New Roman', Times, serif !important;
+            }
+            .summary-topbar, .no-print {
+                display: none !important;
             }
             .summary-print-container {
                 box-shadow: none !important;
                 margin: 0 !important;
-                padding: 1.5rem !important;
+                padding: 1.25rem !important;
                 width: 100% !important;
+                max-width: 100% !important;
                 background: white !important;
                 color: black !important;
                 border: none !important;
                 border-radius: 0 !important;
             }
-            .summary-print-container::before {
-                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' opacity='0.08'><text x='50%' y='50%' text-anchor='middle' fill='black' font-size='40' font-family='sans-serif' transform='rotate(-45 200,200)' font-weight='900'>SKiL MATRiX</text></svg>") !important;
-            }
-            .logo-box img {
-                filter: none !important;
-            }
             .header-section {
                 border-bottom: 2px solid #000 !important;
             }
-            .header-text h2, .header-text h3 {
-                color: #000 !important;
+            .logo-box {
+                background: #ffffff !important;
+                border: 1px solid #d4d4d8 !important;
             }
+            .logo-box img {
+                display: block !important;
+                visibility: visible !important;
+            }
+            .header-kicker { color: #b45309 !important; }
+            .header-text h2 { color: #000 !important; }
+            .header-text h3 { color: #333 !important; }
             .metadata-grid {
-                border-bottom: 2px solid #000 !important;
-                color: #333 !important;
+                background: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #111 !important;
             }
+            .meta-item strong { color: #475569 !important; }
             .note-box {
-                border: 1px dashed #ccc !important;
-                background: #fcfcfc !important;
+                border-left: 3px solid #b45309 !important;
+                background: #fffbeb !important;
                 color: #333 !important;
             }
-            .summary-body {
-                color: black !important;
+            .summary-body, .summary-body p, .summary-body li {
+                color: #111 !important;
             }
+            .summary-body strong { color: #000 !important; }
             .summary-body h2 {
                 color: #000 !important;
                 border-bottom: 1px solid #ccc !important;
@@ -15477,11 +15702,9 @@ window.handleAISummaryGeneration = async function (subject) {
             .summary-body h3, .summary-body h4 {
                 color: #111 !important;
             }
-            .summary-body p {
-                color: #222 !important;
-            }
-            .summary-body li {
-                color: #222 !important;
+            .summary-body code {
+                background: #f1f5f9 !important;
+                color: #0f172a !important;
             }
             .summary-body td {
                 color: #222 !important;
@@ -15506,44 +15729,43 @@ window.handleAISummaryGeneration = async function (subject) {
                 color: #666 !important;
                 border-top: 1px solid #ccc !important;
             }
-            .no-print {
-                display: none !important;
-            }
         }
     </style>
 </head>
 <body>
-    <div class="no-print" style="position: fixed; top: 1rem; right: 1rem; z-index: 1000; display: flex; gap: 8px;">
-        <button onclick="window.copyRawSummary()" style="background: rgba(255,255,255,0.06); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem 1.2rem; font-weight: bold; border-radius: 6px; cursor: pointer; backdrop-filter: blur(10px); transition: all 0.2s;" onmouseenter="this.style.background='rgba(255,255,255,0.12)'" onmouseleave="this.style.background='rgba(255,255,255,0.06)'">📋 Copy Text</button>
-        <button onclick="window.downloadSummaryPDF()" style="background: white; color: black; border: 1px solid white; padding: 0.6rem 1.2rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onmouseenter="this.style.opacity='0.9'" onmouseleave="this.style.opacity='1'">📥 Download PDF</button>
-        <button onclick="window.close()" style="background: #ef4444; color: white; border: none; padding: 0.6rem 1.2rem; font-weight: bold; border-radius: 6px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">❌ Close Tab</button>
+    <div class="summary-topbar no-print">
+        <div class="summary-topbar-brand">
+            <img src="${logoUrl}" alt="SKiL MATRiX Logo" onerror="this.style.display='none'">
+            <span>SKiL MATRiX · AI Summary</span>
+        </div>
+        <div class="summary-topbar-actions">
+            <button class="tb-btn tb-btn-ghost" onclick="window.copyRawSummary()">Copy Text</button>
+            <button class="tb-btn tb-btn-primary" onclick="window.downloadSummaryPDF()">Download PDF</button>
+            <button class="tb-btn tb-btn-danger" onclick="window.close()">Close</button>
+        </div>
     </div>
 
     <div class="summary-print-container">
         <div class="header-section">
             <div class="logo-box">
-                <img src="${logoUrl}" alt="Logo">
+                <img src="${logoUrl}" alt="SKiL MATRiX Logo">
             </div>
             <div class="header-text">
-                <h2>Faculty of Engineering</h2>
-                <h3>AI Concept Summary ${today}</h3>
-                <h3>SKL-MOD / ${subject}</h3>
+                <div class="header-kicker">Faculty of Engineering · SKiL MATRiX</div>
+                <h2>${subject} — Concept Summary</h2>
+                <h3>SKL-MOD · ${today} · ${summaryMode}</h3>
             </div>
         </div>
 
         <div class="metadata-grid">
-            <div>
-                <div>Programme: B.Tech. / B.Sc.</div>
-                <div>Document: Concept Revision Pack</div>
-            </div>
-            <div>
-                <div>Branch/Specialization: CSE</div>
-                <div>Summary Mode: ${summaryMode}</div>
-            </div>
+            <div class="meta-item"><strong>Programme:</strong> B.Tech. / B.Sc.</div>
+            <div class="meta-item"><strong>Branch:</strong> ${branchLabel}</div>
+            <div class="meta-item"><strong>Document:</strong> Concept Revision Pack</div>
+            <div class="meta-item"><strong>Mode:</strong> ${summaryMode}</div>
         </div>
 
         <div class="note-box">
-            <b>Note:</b> This is an AI-generated study summary by <b>SKiL MATRiX</b> for revision purposes. It is structured based on the active course syllabus registered in the database.
+            <b>Note:</b> This is an AI-generated study summary by <b>SKiL MATRiX</b> for quick exam revision, structured from the active course syllabus.
         </div>
 
         <div class="summary-body">
@@ -15551,7 +15773,7 @@ window.handleAISummaryGeneration = async function (subject) {
         </div>
 
         <div class="footer-branding">
-            For more resources visit <a href="https://skilmatrix.site/" style="color: #666; text-decoration: none; font-weight: bold;">skilmatrix.site</a>
+            For more resources visit <a href="https://skilmatrix.site/" style="color: #94a3b8; text-decoration: none; font-weight: bold;">skilmatrix.site</a>
         </div>
     </div>
 

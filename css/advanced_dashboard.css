@@ -1354,85 +1354,102 @@ body.light-mode .skeleton {
 
 .premium-syllabus-card {
     position: relative;
-    background: #0e1218;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
-    padding: 1.5rem 2rem;
+    background:
+        radial-gradient(70% 90% at 0% 0%, rgba(245, 158, 11, 0.075) 0%, transparent 65%),
+        linear-gradient(145deg, #0a0c12 0%, #111521 100%);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    border-radius: 14px;
+    padding: 1.3rem 1.55rem 1.3rem 1.7rem;
     overflow: hidden;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    animation: slideUpFade 0.6s ease forwards;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    animation: slideUpFade 0.35s ease forwards;
     opacity: 0;
-    margin-bottom: 1rem;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    margin-bottom: 0.75rem;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .premium-syllabus-card:hover {
-    transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(0, 242, 255, 0.4);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 16px rgba(0, 242, 255, 0.1);
+    transform: none;
+    background:
+        radial-gradient(70% 90% at 0% 0%, rgba(245, 158, 11, 0.11) 0%, transparent 68%),
+        linear-gradient(145deg, #0d1018 0%, #141928 100%);
+    border-color: rgba(245, 158, 11, 0.28);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 
-/* Internal HUD Accents for Cards */
 .premium-syllabus-card::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 20px;
-    height: 20px;
-    border-bottom: 2px solid var(--secondary);
-    border-right: 2px solid var(--secondary);
-    border-radius: 0 0 20px 0;
-    opacity: 0.2;
-    transition: 0.3s;
-}
-
-.premium-syllabus-card:hover::after {
-    opacity: 0.6;
-    width: 30px;
-    height: 30px;
+    display: none;
 }
 
 .syllabus-card-glow {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 120px;
-    height: 120px;
-    background: radial-gradient(circle, rgba(0, 242, 255, 0.08) 0%, transparent 70%);
-    pointer-events: none;
+    display: none;
 }
 
 .syllabus-accent-bar {
     position: absolute;
     left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 4px;
-    height: 35px;
-    border-radius: 0 4px 4px 0;
-    transition: all 0.3s ease;
+    top: 1.15rem;
+    bottom: 1.15rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    transition: opacity 0.2s ease;
 }
 
-/* Color Variants */
-.premium-syllabus-card.color-0 .syllabus-accent-bar { background: linear-gradient(to bottom, #00f2ff, #00c2cc); box-shadow: 0 0 12px rgba(0, 242, 255, 0.4); }
-.premium-syllabus-card.color-1 .syllabus-accent-bar { background: linear-gradient(to bottom, #7b61ff, #5a4ccb); box-shadow: 0 0 12px rgba(123, 97, 255, 0.4); }
-.premium-syllabus-card.color-2 .syllabus-accent-bar { background: linear-gradient(to bottom, #FF2D95, #d6247d); box-shadow: 0 0 12px rgba(255, 45, 149, 0.4); }
-.premium-syllabus-card.color-3 .syllabus-accent-bar { background: linear-gradient(to bottom, #00FF94, #00cc76); box-shadow: 0 0 12px rgba(0, 255, 148, 0.4); }
-.premium-syllabus-card.color-4 .syllabus-accent-bar { background: linear-gradient(to bottom, #FFB800, #cc9300); box-shadow: 0 0 12px rgba(255, 184, 0, 0.4); }
+/* Unified Champagne-Amber & Obsidian Theme Across All Units */
+.premium-syllabus-card.color-theme .syllabus-accent-bar,
+.premium-syllabus-card.color-0 .syllabus-accent-bar,
+.premium-syllabus-card.color-1 .syllabus-accent-bar,
+.premium-syllabus-card.color-2 .syllabus-accent-bar,
+.premium-syllabus-card.color-3 .syllabus-accent-bar,
+.premium-syllabus-card.color-4 .syllabus-accent-bar {
+    background: linear-gradient(to bottom, #fbbf24, #d97706);
+}
 
-.premium-syllabus-card.color-0 .syllabus-unit-title::before { background: #00f2ff; box-shadow: 0 0 10px #00f2ff; --glow-color: #00f2ff; }
-.premium-syllabus-card.color-1 .syllabus-unit-title::before { background: #7b61ff; box-shadow: 0 0 10px #7b61ff; --glow-color: #7b61ff; }
-.premium-syllabus-card.color-2 .syllabus-unit-title::before { background: #FF2D95; box-shadow: 0 0 10px #FF2D95; --glow-color: #FF2D95; }
-.premium-syllabus-card.color-3 .syllabus-unit-title::before { background: #00FF94; box-shadow: 0 0 10px #00FF94; --glow-color: #00FF94; }
-.premium-syllabus-card.color-4 .syllabus-unit-title::before { background: #FFB800; box-shadow: 0 0 10px #FFB800; --glow-color: #FFB800; }
+.premium-syllabus-card.color-0 .syllabus-unit-title::before,
+.premium-syllabus-card.color-1 .syllabus-unit-title::before,
+.premium-syllabus-card.color-2 .syllabus-unit-title::before,
+.premium-syllabus-card.color-3 .syllabus-unit-title::before,
+.premium-syllabus-card.color-4 .syllabus-unit-title::before {
+    display: none;
+}
 
-.premium-syllabus-card.color-0 .syllabus-unit-title { color: #00f2ff; }
-.premium-syllabus-card.color-1 .syllabus-unit-title { color: #9D8AFF; }
-.premium-syllabus-card.color-2 .syllabus-unit-title { color: #FF7EB3; }
-.premium-syllabus-card.color-3 .syllabus-unit-title { color: #73FFC1; }
-.premium-syllabus-card.color-4 .syllabus-unit-title { color: #FFD666; }
+.premium-syllabus-card.color-theme .syllabus-unit-title,
+.premium-syllabus-card.color-0 .syllabus-unit-title,
+.premium-syllabus-card.color-1 .syllabus-unit-title,
+.premium-syllabus-card.color-2 .syllabus-unit-title,
+.premium-syllabus-card.color-3 .syllabus-unit-title,
+.premium-syllabus-card.color-4 .syllabus-unit-title {
+    color: #f8fafc;
+}
+
+.syllabus-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 2;
+}
+
+.syllabus-unit-meta {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.85px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.14);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    margin-bottom: 0;
+}
+
+.syllabus-card-head .syllabus-copy-btn {
+    position: static;
+    transform: none;
+}
 
 .syllabus-content-wrapper {
     position: relative;
@@ -1440,37 +1457,32 @@ body.light-mode .skeleton {
 }
 
 .syllabus-unit-title {
-    font-size: 1rem;
-    font-weight: 800;
-    color: #fff;
-    margin-bottom: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
 }
 
-.syllabus-unit-title::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    background: #00f2ff;
-    border-radius: 50%;
-    box-shadow: 0 0 10px #00f2ff;
-    animation: unitDotPulse 2s infinite ease-in-out;
+.syllabus-inline-key {
+    color: #fde68a;
+    font-weight: 700;
 }
 
-@keyframes unitDotPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 10px var(--glow-color, #00f2ff); }
-    50% { transform: scale(1.3); box-shadow: 0 0 20px var(--glow-color, #00f2ff), 0 0 30px var(--glow-color, rgba(0, 242, 255, 0.4)); }
+.syllabus-inline-tag {
+    color: #fbbf24;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
 }
 
 .syllabus-unit-desc {
     font-size: 0.9rem;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.7;
+    color: #cbd5e1;
     font-weight: 400;
+    margin: 0;
 }
 
 @keyframes slideUpFade {

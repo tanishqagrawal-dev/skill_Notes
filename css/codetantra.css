@@ -555,15 +555,26 @@
 
 /* ── Mobile Optimization ──────────────── */
 @media (max-width: 600px) {
+    .ct-dashboard-container {
+        padding: 0.25rem 0 1.75rem;
+    }
     .ct-onboarding-flex-center {
         padding: 0.25rem 0 1.5rem;
     }
     .ct-onboarding-header {
-        margin-bottom: 1.25rem;
+        margin-bottom: 1.15rem;
     }
     .ct-onboarding-wrapper {
-        padding: 1.25rem;
+        padding: 1.15rem;
         margin-top: 0;
+    }
+    .ct-onboarding-meta-row {
+        justify-content: flex-start;
+        gap: 0.5rem 1rem;
+    }
+    .ct-subject-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
     }
     .ct-form-grid-2 {
         grid-template-columns: 1fr;

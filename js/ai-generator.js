@@ -601,7 +601,7 @@ window.AIGenerator = {
             <!-- Header Section -->
             <div style="display: flex; align-items: center; margin-bottom: ${isMstDoc ? '0.6rem' : '1rem'}; position: relative; z-index: 1; border-bottom: 1px solid #000; padding-bottom: ${isMstDoc ? '6px' : '10px'};">
                 <div style="flex: 0 0 ${isMstDoc ? '80px' : '100px'};">
-                    <img src="../assets/logo.jpg?v=7.0" alt="Logo" style="width: ${isMstDoc ? '56px' : '70px'}; height: ${isMstDoc ? '56px' : '70px'}; object-fit: contain;">
+                    <img src="${paper.logoUrl || window._smInvoiceLogoDataUrl || '/assets/logo_transparent.png'}" alt="Logo" style="width: ${isMstDoc ? '56px' : '70px'}; height: ${isMstDoc ? '56px' : '70px'}; object-fit: contain; display: block;">
                 </div>
                 <div style="flex: 1; text-align: center;">
                     <h2 style="margin: 0; font-size: ${isMstDoc ? '1.15rem' : '1.3rem'}; font-weight: bold; text-transform: uppercase;">Faculty of Engineering</h2>

@@ -1,11 +1,19 @@
 window.renderQrGenerator = function() {
     return `
-    <div id="qr-generator" class="tab-pane active fade-in" style="width: 100%;">
-        <div class="qr-two-col" style="margin-top: 2rem;">
+    <div id="qr-generator" class="tab-pane active fade-in qr-page-shell">
+        <div class="qr-page-header">
+            <div>
+                <h1 class="qr-page-title"><i class="fa-solid fa-qrcode" style="color: #a5b4fc; margin-right: 10px;"></i>QR Code Studio</h1>
+                <p class="qr-page-sub">Convert any study link, note URL, or portfolio into a clean scannable QR code.</p>
+            </div>
+            <span class="qr-page-badge"><i class="fa-solid fa-bolt" style="color:#fbbf24;"></i> Instant PNG</span>
+        </div>
+
+        <div class="qr-two-col qr-obsidian-card">
             <!-- LEFT: Controls -->
             <div class="qr-left-panel">
-                <div class="qr-panel-label">QR Code Generator</div>
-                <p class="qr-panel-sub">Convert any live link into a stunning, scannable QR code instantly.</p>
+                <div class="qr-panel-label">Create QR Code</div>
+                <p class="qr-panel-sub">Paste any live URL and customize color &amp; dot pattern below.</p>
 
                 <label class="qr-field-label">Enter URL</label>
                 <div class="qr-input-group">
