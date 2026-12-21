@@ -124,8 +124,11 @@ body.subscription-fullscreen .content-area {
     opacity: 0.5;
 }
 
+.dashboard-container .fade-in,
 .fade-in {
-    animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: none !important;
+    opacity: 1;
+    transform: none;
 }
 
 @keyframes fadeIn {
@@ -446,7 +449,7 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 .nav-item:active {
     background: rgba(59, 130, 246, 0.34);
     transform: none !important;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    box-shadow: none !important;
 }
 
 /* ======================================= */
@@ -1170,7 +1173,7 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
     width: 100%;
     height: 2px;
     background: var(--secondary);
-    box-shadow: 0 0 10px var(--secondary);
+    box-shadow: none;
 }
 
 /* Drive Tabs */
@@ -1804,10 +1807,10 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
 }
 
 .note-card-dynamic:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
-    background: rgba(108, 99, 255, 0.05);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    transform: none;
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: none;
 }
 
 .card-badge {
@@ -1891,8 +1894,11 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
     }
 }
 
+.dashboard-container .fade-in,
 .fade-in {
-    animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: none !important;
+    opacity: 1;
+    transform: none;
 }
 
 @keyframes spin {
@@ -1986,10 +1992,10 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
 }
 
 .subject-card:hover {
-    transform: translateY(-2px);
+    transform: none;
     background: rgba(255, 255, 255, 0.04);
-    border-color: var(--primary);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
 }
 
 .subject-icon {
@@ -2746,27 +2752,27 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
 }
 
 .selection-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
-    background: rgba(108, 99, 255, 0.05);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+    transform: none;
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: none;
 }
 
 .selection-card:active {
-    transform: scale(0.98);
+    transform: none;
 }
 
 /* Featured Hub Home Styles */
 .hub-badge-glow {
-    background: rgba(108, 99, 255, 0.15);
-    color: var(--primary-light);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
     padding: 0.5rem 1.2rem;
     border-radius: 50px;
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 2px;
-    border: 1px solid rgba(108, 99, 255, 0.3);
-    box-shadow: 0 0 20px rgba(108, 99, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: none;
 }
 
 .h-stat .val {
@@ -2791,9 +2797,9 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
 }
 
 .featured-card-hub:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    transform: none;
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
 }
 
 .card-badge-top {

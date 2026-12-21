@@ -130,31 +130,68 @@ function renderOnboarding(root) {
 
     root.innerHTML = `
         <div class="ct-dashboard-container ct-onboarding-flex-center">
+            <div class="ct-onboarding-header">
+                <div>
+                    <h1 class="ct-onboarding-page-title"><i class="fa-solid fa-terminal" style="color: #a5b4fc; margin-right: 10px;"></i>CodeTantra Solutions Hub</h1>
+                    <p class="ct-onboarding-page-sub">Verified lab solutions, SQL queries, and experiment code organized by semester.</p>
+                </div>
+                <span class="ct-onboarding-pill"><i class="fa-solid fa-code"></i> Lab Archive</span>
+            </div>
+
             <div class="ct-onboarding-wrapper">
-                <img src="../assets/codetantra.png" onerror="this.style.display='none'" alt="CodeTantra Logo" class="ct-setup-logo">
-                <h2 class="ct-onboarding-title">CodeTantra Solutions Hub</h2>
-                <p class="ct-onboarding-sub">Select your academic profile to access code solutions</p>
+                <div class="ct-setup-brand-row">
+                    <div class="ct-setup-logo-box">
+                        <img src="../assets/codetantra.png" onerror="this.style.display='none'" alt="CodeTantra Logo" class="ct-setup-logo">
+                    </div>
+                    <div style="text-align: left;">
+                        <h2 class="ct-onboarding-title">Select Academic Profile</h2>
+                        <p class="ct-onboarding-sub">Choose your college, branch, and semester to load lab solutions.</p>
+                    </div>
+                </div>
+
                 <form id="ct-onboarding-form" class="ct-onboarding-form">
-                    <div class="ct-form-group">
-                        <label>🏛️ College</label>
-                        <select id="ct-college" class="ct-select" required>
-                            ${collegesHtml}
-                        </select>
+                    <div class="ct-form-grid-2">
+                        <div class="ct-form-group">
+                            <label><i class="fa-solid fa-building-columns"></i> College</label>
+                            <div class="ct-select-wrap">
+                                <select id="ct-college" class="ct-select" required>
+                                    ${collegesHtml}
+                                </select>
+                                <i class="fa-solid fa-chevron-down ct-select-chevron"></i>
+                            </div>
+                        </div>
+                        <div class="ct-form-group">
+                            <label><i class="fa-solid fa-code-branch"></i> Branch</label>
+                            <div class="ct-select-wrap">
+                                <select id="ct-branch" class="ct-select" required>
+                                    ${branchesHtml}
+                                </select>
+                                <i class="fa-solid fa-chevron-down ct-select-chevron"></i>
+                            </div>
+                        </div>
                     </div>
+
                     <div class="ct-form-group">
-                        <label>🎓 Branch</label>
-                        <select id="ct-branch" class="ct-select" required>
-                            ${branchesHtml}
-                        </select>
+                        <label><i class="fa-solid fa-calendar-days"></i> Semester</label>
+                        <div class="ct-select-wrap">
+                            <select id="ct-semester" class="ct-select" required>
+                                ${semestersHtml}
+                            </select>
+                            <i class="fa-solid fa-chevron-down ct-select-chevron"></i>
+                        </div>
                     </div>
-                    <div class="ct-form-group">
-                        <label>📅 Semester</label>
-                        <select id="ct-semester" class="ct-select" required>
-                            ${semestersHtml}
-                        </select>
-                    </div>
-                    <button type="submit" class="ct-btn-primary">🚀 Explore Solutions</button>
+
+                    <button type="submit" class="ct-btn-primary">
+                        <span>Explore Solutions</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
                 </form>
+
+                <div class="ct-onboarding-meta-row">
+                    <span><i class="fa-solid fa-check"></i> Lab-Ready Code</span>
+                    <span><i class="fa-solid fa-copy"></i> 1-Click Copy</span>
+                    <span><i class="fa-solid fa-layer-group"></i> Week-Wise Index</span>
+                </div>
             </div>
         </div>
     `;
@@ -202,10 +239,10 @@ function renderSubjectHub(root) {
         <div class="ct-dashboard-container">
             <div class="ct-header">
                 <div class="ct-header-info">
-                    <h1>📚 Subjects</h1>
+                    <h1><i class="fa-solid fa-code" style="color: #a5b4fc; margin-right: 10px;"></i>CodeTantra Subjects</h1>
                     <p>Semester ${AppState.semester} · ${CodeTantraDB.branches.find(b => b.id === AppState.branch)?.name || AppState.branch}</p>
                 </div>
-                <button class="ct-btn-outline" onclick="window.resetProfile()">⚙ Change Profile</button>
+                <button class="ct-btn-outline" onclick="window.resetProfile()"><i class="fa-solid fa-sliders" style="margin-right: 6px;"></i>Change Profile</button>
             </div>
 
             <div class="ct-subject-grid">

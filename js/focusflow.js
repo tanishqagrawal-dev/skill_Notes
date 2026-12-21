@@ -8,9 +8,9 @@ window.renderFocusFlow = function() {
                 <div class="session-modal glass">
                     <div class="celebration-icon">🎉</div>
                     <h2 id="overlay-title">Session Complete!</h2>
-                    <p id="overlay-msg">Great job on staying focused. Take a well-deserved break.</p>
+                    <p id="overlay-msg">Great job! Your focus session &amp; progress have been saved.</p>
                     <button class="btn btn-primary btn-stop-alarm" onclick="stopAlarmSound()">
-                        <i class="fa-solid fa-bell-slash"></i> Stop Alarm & Continue
+                        <i class="fa-solid fa-bell-slash"></i> Stop Alarm
                     </button>
                 </div>
             </div>
@@ -18,7 +18,7 @@ window.renderFocusFlow = function() {
             <div class="timer-hub">
                 <!-- SETUP VIEW (Selection) -->
                 <div id="timer-setup-view" class="timer-setup-container">
-                    <div class="setup-badge"><i class="fa-solid fa-bolt" style="color: #00f2ff; font-size: 0.75rem;"></i> NEUROSPRINT ENGINE</div>
+                    <div class="setup-badge"><i class="fa-solid fa-bolt" style="color: #a5b4fc; font-size: 0.72rem;"></i> NEUROSPRINT ENGINE</div>
                     <h2 class="setup-title">Ready for a <span class="gradient-text-cyber">Deep Study?</span></h2>
                     <p class="setup-subtitle">Select your focus target or enter custom duration</p>
 
@@ -87,14 +87,12 @@ window.renderFocusFlow = function() {
                             <svg class="timer-svg" viewBox="0 0 200 200">
                                 <defs>
                                     <linearGradient id="timerRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#00F2FF" />
-                                        <stop offset="50%" stop-color="#7B61FF" />
-                                        <stop offset="100%" stop-color="#FF2D95" />
+                                        <stop offset="0%" stop-color="#6366f1" />
+                                        <stop offset="55%" stop-color="#38bdf8" />
+                                        <stop offset="100%" stop-color="#e2e8f0" />
                                     </linearGradient>
-                                    <filter id="ringGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
-                                        <feGaussianBlur stdDeviation="3" result="blur" />
+                                    <filter id="ringGlowFilter" x="-10%" y="-10%" width="120%" height="120%">
                                         <feMerge>
-                                            <feMergeNode in="blur" />
                                             <feMergeNode in="SourceGraphic" />
                                         </feMerge>
                                     </filter>
@@ -442,26 +440,21 @@ function handleSessionEnd() {
     const title = document.getElementById('overlay-title');
     const msg = document.getElementById('overlay-msg');
     
-    if (timerState.mode === 'focus') {
-        timerState.sessionsToday++;
-        if (title) title.innerText = "Focus Session Complete!";
-        if (msg) msg.innerText = "Great job! Time for a well-deserved break.";
-        
-        // Award XP
-        awardStudyXP(timerState.settings.focus || 25);
+    const completedMins = Math.max(1, Math.round((timerState.totalTime || (timerState.settings.focus || 25) * 60) / 60));
+    timerState.sessionsToday++;
+    if (title) title.innerText = "Session Complete!";
+    if (msg) msg.innerText = `Great job! ${completedMins}m focus session saved to your progress.`;
 
-        if (typeof gtag === 'function') {
-            gtag('event', 'focus_timer_complete', {
-                duration_minutes: timerState.settings.focus || 25
-            });
-        }
-        
-        switchMode('short');
-    } else {
-        if (title) title.innerText = "Break Over!";
-        if (msg) msg.innerText = "Ready to dive back into deep work?";
-        switchMode('focus');
+    // Award XP
+    awardStudyXP(completedMins);
+
+    if (typeof gtag === 'function') {
+        gtag('event', 'focus_timer_complete', {
+            duration_minutes: completedMins
+        });
     }
+
+    timerState.mode = 'focus';
     
     if (overlay) {
         overlay.style.display = 'flex';
@@ -482,7 +475,14 @@ window.stopAlarmSound = function() {
     const overlay = document.getElementById('session-complete-overlay');
     if (overlay) {
         overlay.style.opacity = '0';
-        setTimeout(() => overlay.style.display = 'none', 400);
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            if (typeof window.resetToSetup === 'function') {
+                window.resetToSetup();
+            }
+        }, 250);
+    } else if (typeof window.resetToSetup === 'function') {
+        window.resetToSetup();
     }
 };
 

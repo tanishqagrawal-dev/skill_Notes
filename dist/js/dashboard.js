@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxxi3tbg-hqpm';
-import { RoutingSystem } from './routing.js?v=mxxi3tbg-hqpm';
-import { initGlobalAnalytics } from './analytics.js?v=mxxi3tbg-hqpm';
+import { globalNotes } from '../data/globalNotes.js?v=mxxjhfoe-dshx';
+import { RoutingSystem } from './routing.js?v=mxxjhfoe-dshx';
+import { initGlobalAnalytics } from './analytics.js?v=mxxjhfoe-dshx';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1096,7 +1096,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxxi3tbg-hqpm';
+import { supabase } from './supabase-config.js?v=mxxjhfoe-dshx';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -2836,17 +2836,28 @@ function renderTabContent(tabId) {
             if (typeof renderAdminModQueue === 'function') renderAdminModQueue();
 
         } else if (tabId === 'my-uploads') {
-            contentArea.innerHTML = `<div class="tab-pane active fade-in" style="padding: 1.5rem;">
-                <div class="welcome-header" style="text-align: center; margin-bottom: 2rem;">
-                    <h1 class="font-heading" style="white-space: nowrap; font-size: clamp(1.5rem, 6vw, 2.5rem);">📤 My <span class="gradient-text">Uploads</span></h1>
+            contentArea.innerHTML = `<div class="tab-pane active fade-in" style="padding: 0.25rem 0 2rem; width: 100%; max-width: 1280px; margin: 0 auto;">
+                <div class="welcome-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <div>
+                        <h1 class="font-heading" style="margin: 0; font-size: clamp(1.4rem, 3vw, 1.85rem); color: #fff; letter-spacing: -0.02em;"><i class="fa-solid fa-cloud-arrow-up" style="margin-right: 10px; color: #a5b4fc;"></i>My Uploads</h1>
+                        <p style="margin: 0.25rem 0 0; color: #94a3b8; font-size: 0.85rem;">Track your contributed notes and approval status.</p>
+                    </div>
+                    <button type="button" onclick="openUploadModal()" style="padding: 0.6rem 1.15rem; border-radius: 10px; border: none; background: #ffffff; color: #09090b; font-weight: 700; font-size: 0.84rem; cursor: pointer;">+ Upload Note</button>
                 </div>
-                <div id="my-uploads-grid" class="notes-grid-pro" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; justify-content: center; width: 100%;"></div>
+                <div id="my-uploads-grid" class="notes-grid-pro" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; width: 100%;"></div>
             </div>`;
             if (typeof renderMyUploads === 'function') renderMyUploads();
         } else if (tabId === 'focusflow') {
+            const mountFocusFlow = () => {
+                try {
+                    contentArea.innerHTML = window.renderFocusFlow();
+                    if (window.initFocusFlow) window.initFocusFlow();
+                } catch (ffErr) {
+                    console.error('NeuroSprint render error:', ffErr);
+                }
+            };
             if (window.renderFocusFlow) {
-                contentArea.innerHTML = window.renderFocusFlow();
-                if (window.initFocusFlow) window.initFocusFlow();
+                mountFocusFlow();
             } else {
                 contentArea.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
                     title: 'SKiL MATRiX',
@@ -2858,7 +2869,7 @@ function renderTabContent(tabId) {
                 clearInterval(window._focusFlowWaitTimer);
                 window._focusFlowWaitTimer = setInterval(() => {
                     window._focusFlowRetryCount++;
-                    if (window._currentDashboardTab !== 'focusflow' || window._focusFlowRetryCount > 40) {
+                    if (window._currentDashboardTab !== 'focusflow' || window._focusFlowRetryCount > 100) {
                         clearInterval(window._focusFlowWaitTimer);
                         return;
                     }
@@ -2866,8 +2877,12 @@ function renderTabContent(tabId) {
                         clearInterval(window._focusFlowWaitTimer);
                         const area = document.getElementById('tab-content');
                         if (area && window._currentDashboardTab === 'focusflow') {
-                            area.innerHTML = window.renderFocusFlow();
-                            if (window.initFocusFlow) window.initFocusFlow();
+                            try {
+                                area.innerHTML = window.renderFocusFlow();
+                                if (window.initFocusFlow) window.initFocusFlow();
+                            } catch (ffErr) {
+                                console.error('NeuroSprint delayed render error:', ffErr);
+                            }
                         }
                     }
                 }, 100);
@@ -7783,52 +7798,54 @@ function renderTimetable() {
     return `
     <style>
         .tt-premium-card {
-            background: rgba(20, 20, 25, 0.4);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #0b0c12;
+            border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 16px;
-            transition: all 0.3s ease;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
         .tt-premium-card:hover {
-            transform: translateY(-2px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            transform: none;
+            border-color: rgba(255, 255, 255, 0.2);
+            background: #0e1018;
         }
         .tt-input-group {
             position: relative;
         }
         .tt-select-pro {
             width: 100%;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255,255,255,0.1);
-            padding: 0.85rem 1.2rem;
+            height: 42px;
+            border-radius: 10px;
+            background: #07080c;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 0 2.2rem 0 0.95rem;
             color: #f8fafc !important;
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             font-weight: 500;
-            transition: all 0.2s ease;
+            transition: border-color 0.2s ease, background 0.2s ease;
             appearance: none;
             cursor: pointer;
         }
         .tt-select-pro:focus {
             outline: none;
-            border-color: rgba(255, 255, 255, 0.3);
-            box-shadow: 0 0 0 4px rgba(255,255,255,0.05);
-            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.36);
+            background: #0d0f17;
         }
         .tt-select-pro option {
-            background: #111424;
+            background: #0d0f17;
             color: white;
         }
         .tt-input-group::after {
             content: '▼';
             position: absolute;
-            right: 15px;
-            bottom: 16px;
-            color: var(--primary);
-            font-size: 0.8rem;
+            right: 13px;
+            bottom: 13px;
+            color: #94a3b8;
+            font-size: 0.68rem;
             pointer-events: none;
+        }
+        .tt-exam-card {
+            position: relative;
+            overflow: hidden;
         }
         .tt-floating-icon {
             display: inline-block;
@@ -7871,9 +7888,9 @@ function renderTimetable() {
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .tt-exam-card:hover .tt-date-calendar-badge {
-            transform: translateY(-2px) scale(1.05);
-            border-color: rgba(56, 189, 248, 0.55);
-            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transform: none;
+            border-color: rgba(56, 189, 248, 0.28);
+            box-shadow: none;
         }
         .tt-dcb-month {
             font-size: 0.58rem;
@@ -7898,18 +7915,13 @@ function renderTimetable() {
             color: #ffffff;
             line-height: 1;
             margin: auto 0;
-            text-shadow: 0 2px 8px rgba(56, 189, 248, 0.5);
+            text-shadow: none;
             letter-spacing: -0.5px;
             position: relative;
             z-index: 2;
         }
         .tt-dcb-glow {
-            position: absolute;
-            inset: -40%;
-            background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.25) 0%, transparent 60%);
-            animation: ttDatePulse 3s ease-in-out infinite;
-            pointer-events: none;
-            z-index: 1;
+            display: none !important;
         }
         @keyframes ttDatePulse {
             0%, 100% { transform: scale(0.9); opacity: 0.4; }
@@ -8184,61 +8196,48 @@ function renderTimetable() {
             position: relative;
             overflow: hidden;
         }
-        .tt-exam-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 50%; height: 100%;
-            background: linear-gradient(to right, transparent, rgba(255,255,255,0.03), transparent);
-            transform: skewX(-20deg);
-            animation: shine 4s infinite;
-        }
-        @keyframes shine {
-            0% { left: -100%; }
-            20%, 100% { left: 200%; }
-        }
     </style>
-        <div class="tab-pane active fade-in tt-wrapper" style="padding: 1rem; max-width: 1000px; margin: 0 auto;">
-            <div class="tt-header-area" style="text-align: center; margin-bottom: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                <h1 class="font-heading tt-page-title" style="font-size: clamp(2rem, 5vw, 2.8rem); margin: 0; color: #fff;">
-                    <i class="fa-solid fa-calendar-days" style="margin-right: 12px; color: #7b61ff;"></i>
+        <div class="tab-pane active fade-in tt-wrapper" style="padding: 0.25rem 0 2rem; width: 100%; max-width: 1280px; margin: 0 auto;">
+            <div class="tt-header-area" style="text-align: center; margin-bottom: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <h1 class="font-heading tt-page-title" style="font-size: clamp(1.65rem, 3.5vw, 2.2rem); margin: 0; color: #fff; letter-spacing: -0.02em;">
+                    <i class="fa-solid fa-calendar-days" style="margin-right: 10px; color: #a5b4fc;"></i>
                     Exam Timetable
                 </h1>
-                <p class="tt-page-desc" style="color: #94a3b8; max-width: 500px; margin: 0.5rem auto 0; font-size: 0.95rem; line-height: 1.5; font-weight: 400;">
-                    Precision tracking for your academic milestones. Never miss a deadline with real-time dynamic countdowns.
+                <p class="tt-page-desc" style="color: #94a3b8; max-width: 520px; margin: 0.4rem auto 0; font-size: 0.88rem; line-height: 1.5; font-weight: 400;">
+                    Precision tracking for your academic milestones with real-time dynamic countdowns.
                 </p>
             </div>
 
-            <div class="tt-premium-card tt-selectors-card" style="padding: 2.5rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center;">
-                <div class="tt-input-group tt-college-group" style="flex: 1; min-width: 180px; max-width: 250px;">
-                    <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Target College</label>
+            <div class="tt-premium-card tt-selectors-card" style="padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: grid; grid-template-columns: 1.25fr 1fr 0.9fr auto; gap: 1rem; align-items: end;">
+                <div class="tt-input-group tt-college-group" style="min-width: 0;">
+                    <label style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem; display: block; text-transform: uppercase; letter-spacing: 0.08em;">Target College</label>
                     <select id="user-tt-college" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select College --</option>
                         ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>
                 </div>
-                <div class="tt-input-group tt-branch-group" style="flex: 1; min-width: 180px; max-width: 250px;">
-                    <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Academic Branch</label>
+                <div class="tt-input-group tt-branch-group" style="min-width: 0;">
+                    <label style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem; display: block; text-transform: uppercase; letter-spacing: 0.08em;">Academic Branch</label>
                     <select id="user-tt-branch" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Branch --</option>
                         ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
                     </select>
                 </div>
-                <div class="tt-input-group tt-sem-group" style="flex: 1; min-width: 180px; max-width: 250px;">
-                    <label style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-bottom: 0.5rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Current Semester</label>
+                <div class="tt-input-group tt-sem-group" style="min-width: 0;">
+                    <label style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem; display: block; text-transform: uppercase; letter-spacing: 0.08em;">Current Semester</label>
                     <select id="user-tt-sem" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Semester --</option>
                         ${[1,2,3,4,5,6,7,8].map(s => `<option value="Semester ${s}">Semester ${s}</option>`).join('')}
                     </select>
                 </div>
                 <div class="tt-share-group" style="display: flex; align-items: flex-end;">
-                    <button id="tt-share-link-btn" type="button" onclick="window.copyTimetableLink()" style="display: none; align-items: center; justify-content: center; gap: 8px; padding: 0.72rem 1.2rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #f1f5f9; font-weight: 600; font-size: 0.84rem; letter-spacing: 0.02em; cursor: pointer; white-space: nowrap; box-shadow: none; transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.11)';this.style.borderColor='rgba(255,255,255,0.26)';" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.14)';" onmousedown="this.style.transform='scale(0.98)';" onmouseup="this.style.transform='scale(1)';">
+                    <button id="tt-share-link-btn" type="button" onclick="window.copyTimetableLink()" style="display: none; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 1.15rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #f8fafc; font-weight: 600; font-size: 0.84rem; letter-spacing: 0.02em; cursor: pointer; white-space: nowrap; box-shadow: none; transition: background 0.2s ease, border-color 0.2s ease;" onmouseover="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)';" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.16)';">
                         <i class="fa-regular fa-copy" style="font-size: 0.85rem; opacity: 0.85;"></i> <span>Copy Link</span>
                     </button>
                 </div>
             </div>
 
-            <div id="tt-user-list" style="display: flex; flex-direction: column; gap: 2rem; position: relative;">
+            <div id="tt-user-list" style="display: flex; flex-direction: column; gap: 1rem; position: relative;">
                 <div class="tt-awaiting-card" style="text-align: center; padding: 4rem 2rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px;">
                     <i class="fa-solid fa-clipboard-list" style="font-size: 3rem; color: #475569; margin-bottom: 1rem;"></i>
                     <h3 style="margin-bottom: 0.5rem; color: #f8fafc; font-size: 1.25rem; font-weight: 600; letter-spacing: 0.5px;">Awaiting Configuration</h3>
@@ -8416,21 +8415,37 @@ window.initTimetable = async function() {
         console.warn('URL sync error:', err);
     }
     
-    list.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
-        title: 'SKiL MATRiX',
-        badge: 'SCHEDULE',
-        message: 'Retrieving academic timetable',
-        compact: true
-    }) : `
-        <div class="premium-loader-wrapper" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; gap: 1.5rem;">
-            <div class="premium-glow-spinner" style="position: relative; width: 60px; height: 60px;">
-                <div style="box-sizing: border-box; display: block; position: absolute; width: 60px; height: 60px; margin: 0; border: 4px solid transparent; border-radius: 50%; animation: spin-glow 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; border-top-color: var(--primary);"></div>
-            </div>
-            <div style="text-align: center;">
-                <h4 style="margin: 0 0 0.4rem; color: white; font-weight: 700;">Retrieving Academic Timetable</h4>
-                <p style="margin: 0; color: var(--text-dim); font-size: 0.85rem;">Synchronizing latest schedule...</p>
-            </div>
-        </div>`;
+    const cacheKey = `skm_tt_cache_${col}_${br}_${sem}`;
+    let renderedSig = '';
+    try {
+        const cachedRaw = localStorage.getItem(cacheKey);
+        if (cachedRaw) {
+            const cachedData = JSON.parse(cachedRaw);
+            if (Array.isArray(cachedData) && cachedData.length > 0) {
+                renderedSig = JSON.stringify(cachedData);
+                window._ttCurrentExams = cachedData;
+                renderTimetableCards();
+            }
+        }
+    } catch (_) {}
+
+    if (!renderedSig) {
+        list.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
+            title: 'SKiL MATRiX',
+            badge: 'SCHEDULE',
+            message: 'Retrieving academic timetable',
+            compact: true
+        }) : `
+            <div class="premium-loader-wrapper" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 2rem; gap: 1rem;">
+                <div class="premium-glow-spinner" style="position: relative; width: 44px; height: 44px;">
+                    <div style="box-sizing: border-box; display: block; position: absolute; width: 44px; height: 44px; margin: 0; border: 3px solid transparent; border-radius: 50%; animation: spin-glow 1s linear infinite; border-top-color: #ffffff;"></div>
+                </div>
+                <div style="text-align: center;">
+                    <h4 style="margin: 0 0 0.25rem; color: white; font-weight: 600;">Retrieving Academic Timetable</h4>
+                    <p style="margin: 0; color: var(--text-dim); font-size: 0.82rem;">Synchronizing latest schedule...</p>
+                </div>
+            </div>`;
+    }
     
     // Stop any existing intervals
     if(window._ttInterval) clearInterval(window._ttInterval);
@@ -8447,20 +8462,28 @@ window.initTimetable = async function() {
         if(error) throw error;
         
         if(!data || data.length === 0) {
-            list.innerHTML = `<div style="text-align: center; padding: 4rem; opacity: 0.6;">
-                <div style="font-size: 3rem; margin-bottom: 1rem; text-shadow: 0 0 20px rgba(52, 211, 153, 0.3);">🎉</div>
-                <h3 style="margin-bottom: 0.5rem; color: var(--text-main); font-size: 1.1rem;">No exams scheduled!</h3>
-                <p style="color: var(--text-dim); font-size: 0.9rem;">Your timetable is completely clear for now.</p>
+            try { localStorage.removeItem(cacheKey); } catch (_) {}
+            window._ttCurrentExams = [];
+            list.innerHTML = `<div style="text-align: center; padding: 3.5rem 1.5rem; opacity: 0.7;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🎉</div>
+                <h3 style="margin-bottom: 0.4rem; color: var(--text-main); font-size: 1.05rem;">No exams scheduled!</h3>
+                <p style="color: var(--text-dim); font-size: 0.88rem;">Your timetable is completely clear for now.</p>
             </div>`;
             return;
         }
         
+        const liveSig = JSON.stringify(data);
+        try { localStorage.setItem(cacheKey, liveSig); } catch (_) {}
         window._ttCurrentExams = data;
-        renderTimetableCards();
+        if (liveSig !== renderedSig) {
+            renderTimetableCards();
+        }
         window._ttInterval = setInterval(renderTimetableCards, 60000); // Update every minute
         
     } catch(e) {
-        list.innerHTML = `<div style="text-align:center; color:#ff4757; padding:3rem;">Error: ${e.message}</div>`;
+        if (!renderedSig) {
+            list.innerHTML = `<div style="text-align:center; color:#ff4757; padding:3rem;">Error: ${e.message}</div>`;
+        }
     }
 };
 
@@ -11532,20 +11555,32 @@ function renderInstantStaticNotes(notes) {
 }
 
 
+const renderEmptyStateCard = ({ iconHtml, title, desc, btnText, btnOnClick }) => `
+    <div style="grid-column: 1 / -1; width: 100%; display: flex; justify-content: center; padding: 1.5rem 0;">
+        <div style="width: 100%; max-width: 500px; background: #0b0c12; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 16px; padding: 2.5rem 1.75rem; text-align: center;">
+            <div style="width: 60px; height: 60px; margin: 0 auto 1.2rem; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #e2e8f0;">
+                ${iconHtml}
+            </div>
+            <h3 style="margin: 0 0 0.5rem; color: #ffffff; font-size: 1.15rem; font-weight: 700;">${title}</h3>
+            <p style="margin: 0 auto 1.5rem; color: #94a3b8; font-size: 0.86rem; line-height: 1.55; max-width: 360px;">${desc}</p>
+            <button type="button" onclick="${btnOnClick}" style="padding: 0.7rem 1.45rem; border-radius: 10px; border: none; background: #ffffff; color: #09090b; font-weight: 700; font-size: 0.86rem; cursor: pointer;">${btnText}</button>
+        </div>
+    </div>
+`;
+
 window.renderMyUploads = function () {
     const container = document.getElementById('my-uploads-grid');
     if (!container) return;
 
     // Guard: guest users cannot have uploads
     if (!currentUser || currentUser.isGuest) {
-        container.innerHTML = `
-            <div style="grid-column: 1/-1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 2rem; opacity: 0.9;">
-                <div style="font-size: 4.5rem; margin-bottom: 2rem; filter: drop-shadow(0 0 20px rgba(123, 97, 255, 0.4));">📤</div>
-                <h3 style="margin-bottom: 1rem; color: #fff;">Sign in to view your uploads</h3>
-                <p style="color: var(--text-dim); margin-bottom: 2.5rem; max-width: 350px; line-height: 1.6;">Track your contributed materials and monitor their approval status by logging into your account.</p>
-                <button class="btn btn-primary" onclick="window.location.href='/pages/auth'" style="padding: 1rem 2rem; border-radius: 12px; font-weight: 600; min-width: 200px;">Login to Account</button>
-            </div>
-        `;
+        container.innerHTML = renderEmptyStateCard({
+            iconHtml: '<i class="fa-solid fa-lock"></i>',
+            title: 'Sign in to view your uploads',
+            desc: 'Track your contributed study materials and monitor their approval status by logging into your account.',
+            btnText: 'Login to Account',
+            btnOnClick: "window.location.href='/pages/auth'"
+        });
         return;
     }
 
@@ -11554,14 +11589,13 @@ window.renderMyUploads = function () {
     // --- RENDER HELPER ---
     const render = (all) => {
         if (!all || all.length === 0) {
-            container.innerHTML = `
-                <div style="grid-column: 1/-1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 2rem; opacity: 0.9;">
-                    <div style="font-size: 4.5rem; margin-bottom: 2rem; filter: drop-shadow(0 0 20px rgba(123, 97, 255, 0.4));">📤</div>
-                    <h3 style="margin-bottom: 1rem; color: #fff;">Your contribution queue is empty</h3>
-                    <p style="color: var(--text-dim); margin-bottom: 2.5rem; max-width: 350px; line-height: 1.6;">Share your academic resources with fellow students and track their status here once they are submitted.</p>
-                    <button class="btn btn-primary" onclick="openUploadModal()" style="padding: 1rem 2rem; border-radius: 12px; font-weight: 600; min-width: 200px;">Upload Your First Note</button>
-                </div>
-            `;
+            container.innerHTML = renderEmptyStateCard({
+                iconHtml: '<i class="fa-solid fa-cloud-arrow-up"></i>',
+                title: 'No Uploads Yet',
+                desc: 'Share your notes or PYQs with fellow students and track their approval status right here.',
+                btnText: 'Upload Your First Note',
+                btnOnClick: 'openUploadModal()'
+            });
             return;
         }
         container.innerHTML = all.map(n => {
@@ -13784,12 +13818,16 @@ window.renderBookmarks = function () {
     }
 
     contentArea.innerHTML = `
-        <div class="tab-pane active fade-in" style="padding: 1.5rem;">
-            <div class="welcome-header" style="text-align: center; margin-bottom: 2rem;">
-                <h1 class="font-heading" style="white-space: nowrap; font-size: clamp(1.5rem, 6vw, 2.5rem);">🔖 Your <span class="gradient-text">Bookmarks</span></h1>
+        <div class="tab-pane active fade-in" style="padding: 0.25rem 0 2rem; width: 100%; max-width: 1280px; margin: 0 auto;">
+            <div class="welcome-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <div>
+                    <h1 class="font-heading" style="margin: 0; font-size: clamp(1.4rem, 3vw, 1.85rem); color: #fff; letter-spacing: -0.02em;"><i class="fa-solid fa-bookmark" style="margin-right: 10px; color: #a5b4fc;"></i>My Bookmarks</h1>
+                    <p style="margin: 0.25rem 0 0; color: #94a3b8; font-size: 0.85rem;">Quick access to all your saved study notes and PYQs.</p>
+                </div>
+                <button type="button" onclick="renderTabContent('notes')" style="padding: 0.6rem 1.15rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #f8fafc; font-weight: 600; font-size: 0.84rem; cursor: pointer;">Browse Notes Hub</button>
             </div>
-            <div id="bookmarks-grid" style="max-width: 1000px; margin: 0 auto; width: 100%;">
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6rem 2rem;">
+            <div id="bookmarks-grid" style="width: 100%; margin: 0 auto;">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem;">
                     <div class="loader-pro"></div>
                 </div>
             </div>
@@ -13800,14 +13838,13 @@ window.renderBookmarks = function () {
     const { db, collection, query, where, onSnapshot, getDocs } = window.firebaseServices;
 
     if (!currentUser || currentUser.isGuest) {
-        grid.innerHTML = `
-            <div style="grid-column: 1/-1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 2rem; opacity: 0.9;">
-                <div style="font-size: 4.5rem; margin-bottom: 2rem; filter: drop-shadow(0 0 20px rgba(123, 97, 255, 0.4));">🔒</div>
-                <h3 style="margin-bottom: 1rem; color: #fff;">Private Collection</h3>
-                <p style="color: var(--text-dim); margin-bottom: 2.5rem; max-width: 350px; line-height: 1.6;">Your bookmarked notes are private. Log in to your account to access your saved resources.</p>
-                <button class="btn btn-primary" onclick="window.location.href='/pages/auth'" style="padding: 1rem 2rem; border-radius: 12px; font-weight: 600; min-width: 200px;">Login to Account</button>
-            </div>
-        `;
+        grid.innerHTML = renderEmptyStateCard({
+            iconHtml: '<i class="fa-solid fa-lock"></i>',
+            title: 'Private Collection',
+            desc: 'Your bookmarked notes are private. Log in to your account to access your saved resources.',
+            btnText: 'Login to Account',
+            btnOnClick: "window.location.href='/pages/auth'"
+        });
         return;
     }
 
@@ -13876,14 +13913,13 @@ window.renderBookmarks = function () {
         const currentNotes = Array.from(merged.values());
 
         if (currentNotes.length === 0) {
-            grid.innerHTML = `
-                <div style="grid-column: 1/-1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 2rem; opacity: 0.9;">
-                    <div style="font-size: 4.5rem; margin-bottom: 2rem; filter: drop-shadow(0 0 20px rgba(123, 97, 255, 0.4));">🔖</div>
-                    <h3 style="margin-bottom: 1rem; color: #fff;">No Bookmarks Yet</h3>
-                    <p style="color: var(--text-dim); margin-bottom: 2.5rem; max-width: 350px; line-height: 1.6;">You haven't saved any notes yet. Browse the Notes Hub and click the bookmark icon to save materials here.</p>
-                    <button class="btn btn-primary" onclick="renderTabContent('notes')" style="padding: 1rem 2rem; border-radius: 12px; font-weight: 600; min-width: 200px;">Browse Notes Hub</button>
-                </div>
-            `;
+            grid.innerHTML = renderEmptyStateCard({
+                iconHtml: '<i class="fa-regular fa-bookmark"></i>',
+                title: 'No Bookmarks Yet',
+                desc: 'You haven’t saved any notes yet. Browse the Notes Hub and click the bookmark icon to save materials here.',
+                btnText: 'Browse Notes Hub',
+                btnOnClick: "renderTabContent('notes')"
+            });
             return;
         }
 
