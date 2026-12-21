@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxxh2agw-84qn';
-import { RoutingSystem } from './routing.js?v=mxxh2agw-84qn';
-import { initGlobalAnalytics } from './analytics.js?v=mxxh2agw-84qn';
+import { globalNotes } from '../data/globalNotes.js?v=mxxi3tbg-hqpm';
+import { RoutingSystem } from './routing.js?v=mxxi3tbg-hqpm';
+import { initGlobalAnalytics } from './analytics.js?v=mxxi3tbg-hqpm';
 
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
@@ -1096,7 +1096,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=mxxh2agw-84qn';
+import { supabase } from './supabase-config.js?v=mxxi3tbg-hqpm';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -8643,19 +8643,19 @@ function renderAITools() {
     const isLocked = !isPremium && aiUsage >= MAX_FREE_USAGE;
 
     return `
-        <div id="ai-coach-tab" class="tab-pane active fade-in" style="padding: 0; width: 100%; height: calc(100vh - 160px); display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box; background: transparent; overflow: hidden;">
+        <div id="ai-coach-tab" class="tab-pane active fade-in" style="padding: 0; width: 100%; flex: 1 1 auto; height: 100%; min-height: 0; display: flex; justify-content: stretch; align-items: stretch; box-sizing: border-box; background: transparent; overflow: hidden;">
             
             <style>
                 /* Dark Premium Theme CSS */
                 .ai-premium-container {
-                    width: 98%;
-                    max-width: 1400px;
+                    width: 100%;
+                    max-width: none;
                     height: 100%;
                     max-height: 100%;
-                    background: #0a0a0a;
-                    border: 1px solid rgba(255, 255, 255, 0.08);
-                    border-radius: 20px;
-                    box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+                    background: #020203;
+                    border: none;
+                    border-radius: 0;
+                    box-shadow: none;
                     display: flex;
                     flex-direction: column;
                     overflow: hidden;
@@ -8663,56 +8663,92 @@ function renderAITools() {
                 }
                 
                 .ai-header {
-                    padding: 0.8rem 1.5rem;
-                    background: #111111;
-                    border-bottom: 1px solid rgba(255,255,255,0.06);
+                    position: relative;
+                    padding: 0.55rem 1.35rem;
+                    background: #090a0f;
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
                     flex-shrink: 0;
+                    overflow: hidden;
+                }
+                .ai-header::after {
+                    content: '';
+                    position: absolute;
+                    left: -35%;
+                    bottom: 0;
+                    width: 35%;
+                    height: 1.5px;
+                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), rgba(56, 189, 248, 0.75), transparent);
+                    animation: aiHeaderBeam 4.5s ease-in-out infinite;
+                    pointer-events: none;
+                }
+                @keyframes aiHeaderBeam {
+                    0% { left: -35%; opacity: 0; }
+                    15% { opacity: 1; }
+                    85% { opacity: 1; }
+                    100% { left: 100%; opacity: 0; }
                 }
 
                 .ai-header-title {
                     display: flex;
                     align-items: center;
-                    gap: 16px;
+                    gap: 11px;
+                }
+
+                @keyframes aiOrbitSpin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
                 }
 
                 .ai-header-icon.premium-tier {
-                    width: 36px;
-                    height: 36px;
-                    border-radius: 14px;
-                    background: linear-gradient(135deg, #111, #222);
-                    border: 1px solid rgba(251, 191, 36, 0.5);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 1.2rem;
-                    color: #fbbf24;
-                    box-shadow: 0 0 20px rgba(251, 191, 36, 0.2), inset 0 0 10px rgba(251, 191, 36, 0.1);
-                }
-                .ai-header-icon.free-tier {
+                    position: relative;
                     width: 32px;
                     height: 32px;
-                    border-radius: 12px;
-                    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+                    border-radius: 50%;
+                    background: #0b0b0e;
+                    border: 1px solid rgba(251, 191, 36, 0.45);
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    font-size: 1.1rem;
+                    font-size: 0.92rem;
+                    color: #fbbf24;
+                    box-shadow: 0 0 14px rgba(251, 191, 36, 0.16);
+                }
+                .ai-header-icon.free-tier {
+                    position: relative;
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 50%;
+                    background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.9rem;
                     color: white;
-                    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+                    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+                }
+                .ai-header-icon::after {
+                    content: '';
+                    position: absolute;
+                    inset: -3.5px;
+                    border-radius: 50%;
+                    border: 1.5px solid rgba(255, 255, 255, 0.08);
+                    border-top-color: #ffffff;
+                    animation: aiOrbitSpin 1.8s linear infinite;
+                    pointer-events: none;
                 }
 
                 .ai-header-text h3 {
                     margin: 0;
                     display: flex;
                     align-items: center;
-                    gap: 12px;
+                    gap: 8px;
                 }
                 
                 .ai-header-text h3.premium-tier {
-                    font-size: 1.15rem;
+                    font-size: 0.96rem;
                     font-weight: 800;
                     background: linear-gradient(to right, #fbbf24, #f59e0b, #fbbf24);
                     background-size: 200% auto;
@@ -8720,10 +8756,10 @@ function renderAITools() {
                     -webkit-background-clip: text;
                     -webkit-text-fill-color: transparent;
                     animation: shine 3s linear infinite;
-                    letter-spacing: 0.5px;
+                    letter-spacing: 0.3px;
                 }
                 .ai-header-text h3.free-tier {
-                    font-size: 1rem;
+                    font-size: 0.92rem;
                     font-weight: 600;
                     color: #fff;
                     letter-spacing: 0px;
@@ -8734,49 +8770,47 @@ function renderAITools() {
                 }
                 
                 .pro-badge.premium-tier {
-                    font-size: 0.7rem;
+                    font-size: 0.62rem;
                     background: linear-gradient(135deg, #fbbf24, #f59e0b);
-                    padding: 4px 10px;
-                    border-radius: 6px;
+                    padding: 2px 7px;
+                    border-radius: 5px;
                     font-weight: 800;
                     color: #000;
                     -webkit-text-fill-color: #000;
-                    letter-spacing: 1px;
-                    box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4), inset 0 2px 4px rgba(255,255,255,0.3);
+                    letter-spacing: 0.8px;
                 }
                 .pro-badge.free-tier {
-                    font-size: 0.65rem;
-                    background: #2563eb;
-                    padding: 4px 8px;
-                    border-radius: 6px;
+                    font-size: 0.6rem;
+                    background: rgba(59, 130, 246, 0.22);
+                    border: 1px solid rgba(96, 165, 250, 0.4);
+                    padding: 2px 7px;
+                    border-radius: 5px;
                     font-weight: 700;
-                    color: #fff;
-                    -webkit-text-fill-color: #fff;
+                    color: #93c5fd;
+                    -webkit-text-fill-color: #93c5fd;
                     letter-spacing: 0.5px;
                 }
 
                 .ai-status {
-                    font-size: 0.8rem;
-                    color: #a1a1aa;
+                    font-size: 0.7rem;
+                    color: #94a3b8;
                     display: flex;
                     align-items: center;
-                    gap: 8px;
-                    margin-top: 4px;
+                    gap: 6px;
+                    margin-top: 1px;
                 }
                 
                 .ai-chat-area {
                     flex: 1;
                     min-height: 0;
-                    padding: 2rem;
+                    padding: 1.35rem 1.75rem;
                     display: flex;
                     overflow-y: auto;
                     overscroll-behavior: contain;
                     flex-direction: column;
-                    gap: 1.5rem;
+                    gap: 1.1rem;
                     scroll-behavior: smooth;
-                    background: #0a0a0a;
-                    overflow-y: auto;
-                    overscroll-behavior: contain;
+                    background: #030305;
                 }
 
                 .ai-chat-area::-webkit-scrollbar {
@@ -8797,29 +8831,29 @@ function renderAITools() {
                 }
                 
                 .premium-prompt-card {
-                    background: #141414;
-                    border: 1px solid #262626;
+                    background: rgba(255, 255, 255, 0.03);
+                    border: 1px solid rgba(255, 255, 255, 0.08);
                     border-radius: 12px;
-                    padding: 0.6rem 0.8rem;
+                    padding: 0.72rem 0.9rem;
                     cursor: pointer;
-                    transition: all 0.2s;
+                    transition: background 0.2s ease, border-color 0.2s ease;
                     display: flex;
                     flex-direction: column;
-                    gap: 6px;
+                    gap: 5px;
                 }
                 
                 .premium-prompt-card:hover {
-                    background: #1f1f1f;
-                    border-color: #3b82f6;
+                    background: rgba(123, 97, 255, 0.09);
+                    border-color: rgba(123, 97, 255, 0.45);
                 }
                 
                 .prompt-icon {
-                    font-size: 1rem;
-                    color: #3b82f6;
+                    font-size: 0.95rem;
+                    color: #38bdf8;
                 }
                 
                 .prompt-text {
-                    font-size: 0.75rem;
+                    font-size: 0.74rem;
                     color: #d4d4d8;
                     line-height: 1.4;
                 }
@@ -8829,38 +8863,41 @@ function renderAITools() {
                 }
 
                 .ai-input-wrapper {
-                    padding: 0.8rem 1.5rem;
-                    background: #111111;
-                    border-top: 1px solid rgba(255,255,255,0.06);
+                    padding: 0.75rem 1.5rem 0.95rem;
+                    background: #090a0f;
+                    border-top: 1px solid rgba(255, 255, 255, 0.14);
                     flex-shrink: 0;
                 }
 
                 .ai-input-container {
-                    background: #1a1a1a;
-                    border: 1px solid #333;
+                    position: relative;
+                    background: #0b0b0f;
+                    border: 1px solid rgba(255, 255, 255, 0.18);
                     border-radius: 16px;
-                    padding: 0.4rem;
+                    padding: 0.45rem 0.5rem;
                     display: flex;
                     align-items: flex-end;
                     gap: 10px;
-                    transition: all 0.3s;
+                    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+                    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
                 }
                 
                 .ai-input-container:focus-within {
-                    border-color: #3b82f6;
-                    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+                    background: #0e0e14;
+                    border-color: rgba(255, 255, 255, 0.42);
+                    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18), 0 10px 30px rgba(0, 0, 0, 0.85);
                 }
 
                 #ai-chat-input {
                     flex: 1;
                     background: transparent;
                     border: none;
-                    color: #fff;
+                    color: #f8fafc;
                     font-family: 'Inter', sans-serif;
-                    font-size: 0.95rem;
-                    padding: 0.4rem 0.6rem;
+                    font-size: 0.88rem;
+                    padding: 0.44rem 0.55rem;
                     resize: none;
-                    min-height: 24px;
+                    min-height: 22px;
                     max-height: 150px;
                     outline: none;
                     line-height: 1.5;
@@ -8871,37 +8908,44 @@ function renderAITools() {
                 }
 
                 .ai-action-btn {
-                    height: 40px;
-                    width: 40px;
+                    height: 38px;
+                    width: 38px;
                     border-radius: 10px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    border: none;
+                    border: 1px solid transparent;
                     cursor: pointer;
-                    transition: all 0.2s;
+                    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
                     flex-shrink: 0;
                 }
 
                 .mic-btn {
-                    background: transparent;
-                    color: #71717a;
-                    font-size: 1.1rem;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.07);
+                    border-color: rgba(255, 255, 255, 0.14);
+                    color: #cbd5e1;
+                    font-size: 0.95rem;
                 }
                 
                 .mic-btn:hover {
-                    color: #fff;
-                    background: #27272a;
+                    color: #ffffff;
+                    background: rgba(255, 255, 255, 0.14);
+                    border-color: rgba(255, 255, 255, 0.3);
                 }
 
                 .send-btn {
-                    background: #3b82f6;
-                    color: white;
-                    font-size: 1.1rem;
+                    background: #ffffff;
+                    border-color: #ffffff;
+                    color: #09090b;
+                    font-size: 0.95rem;
+                    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.16);
                 }
                 
                 .send-btn:hover {
-                    background: #2563eb;
+                    background: #e4e4e7;
+                    border-color: #e4e4e7;
+                    box-shadow: 0 4px 14px rgba(255, 255, 255, 0.24);
                 }
                 
                 .chat-message {
@@ -8920,33 +8964,33 @@ function renderAITools() {
                 }
                 
                 .msg-avatar {
-                    width: 36px;
-                    height: 36px;
-                    border-radius: 10px;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 9px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
                     flex-shrink: 0;
-                    font-size: 1rem;
+                    font-size: 0.85rem;
                 }
                 
                 .ai-msg .msg-avatar {
-                    background: #1e1e1e;
-                    border: 1px solid #333;
-                    color: #3b82f6;
+                    background: #141724;
+                    border: 1px solid rgba(123, 97, 255, 0.3);
+                    color: #38bdf8;
                 }
                 
                 .user-msg .msg-avatar {
-                    background: #2563eb;
+                    background: linear-gradient(135deg, #7B61FF, #3B82F6);
                     color: #fff;
                 }
                 
                 .msg-bubble {
-                    padding: 1.2rem;
-                    font-size: 0.95rem;
-                    line-height: 1.6;
-                    border-radius: 14px;
-                    color: #ededed;
+                    padding: 0.82rem 1.05rem;
+                    font-size: 0.85rem;
+                    line-height: 1.55;
+                    border-radius: 13px;
+                    color: #e2e8f0;
                     overflow-wrap: break-word;
                 }
                 .msg-bubble p { margin: 0 0 10px 0; }
@@ -8985,16 +9029,14 @@ function renderAITools() {
                 /* Mobile Responsiveness for AI Coach */
                 @media (max-width: 768px) {
                     #ai-coach-tab {
-                        height: calc(100dvh - 120px) !important;
-                        margin-top: -0.25rem;
-                        margin-left: -0.6rem;
-                        margin-right: -0.6rem;
-                        width: calc(100% + 1.2rem) !important;
+                        height: calc(100dvh - 64px) !important;
+                        margin: 0 !important;
+                        width: 100% !important;
                     }
                     .ai-premium-container {
                         width: 100%;
-                        border-radius: 14px;
-                        border: 1px solid rgba(255, 255, 255, 0.08);
+                        border-radius: 0;
+                        border: none;
                     }
                     .ai-header {
                         padding: 0.8rem;
@@ -9209,7 +9251,7 @@ function renderAITools() {
                         <button type="button" id="ai-mic-btn" class="ai-action-btn mic-btn" title="Voice Input" onclick="window.startAIVoiceInput()">
                             <i class="fas fa-microphone"></i>
                         </button>
-                        <textarea id="ai-chat-input" placeholder="Message AI..." rows="1" oninput="this.style.height = ''; this.style.height = Math.min(this.scrollHeight, 150) + 'px';" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); window.handleAIChatSubmit(new Event('submit')); }"></textarea>
+                        <textarea id="ai-chat-input" placeholder="Message AI..." rows="1" oninput="this.style.height = ''; this.style.height = Math.min(this.scrollHeight, 150) + 'px';" onkeydown="if(event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); const f=document.getElementById('ai-chat-form'); if(f && f.requestSubmit) f.requestSubmit(); else window.handleAIChatSubmit(event); }"></textarea>
                         <button type="submit" id="ai-chat-send" class="ai-action-btn send-btn">
                             <i class="fas fa-arrow-up"></i>
                         </button>
@@ -9408,7 +9450,8 @@ window.startAIVoiceInput = function() {
 };
 
 window.handleAIChatSubmit = async function(e) {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (window._aiChatInFlight) return;
 
     const rawUser = localStorage.getItem('auth_user_full');
     let aiUid = 'guest';
@@ -9487,6 +9530,7 @@ window.handleAIChatSubmit = async function(e) {
     // Concurrently pre-warm KaTeX while AI request is in-flight
     if (window.loadKaTeX) window.loadKaTeX();
 
+    window._aiChatInFlight = true;
     try {
         let answer = "I'm sorry, my API is currently disconnected. Please check `ai-client.js` configuration.";
         if (window.aiClient && typeof window.aiClient.askDoubt === 'function') {
@@ -9495,10 +9539,16 @@ window.handleAIChatSubmit = async function(e) {
             answer = "Here is a simulated response from the AI Coach. It seems the API key is not currently injected, but the UI is fully functional! To fix this, make sure `ai-client.js` is loaded properly and the Gemini Key is active.";
         }
 
-        document.getElementById(loaderId).remove();
+        document.getElementById(loaderId)?.remove();
         
         let mathBlocks = [];
-        let processedAnswer = answer;
+        let codeBlocks = [];
+        let processedAnswer = String(answer || '');
+
+        // Protect fenced & inline code blocks before escaping raw HTML angle brackets
+        processedAnswer = processedAnswer.replace(/```[\s\S]*?```|`[^`\n]+`/g, match => {
+            codeBlocks.push(match); return `@@@CODE_${codeBlocks.length - 1}@@@`;
+        });
         
         processedAnswer = processedAnswer.replace(/\$\$[\s\S]*?\$\$/g, match => {
             mathBlocks.push(match); return `@@@MATH_${mathBlocks.length - 1}@@@`;
@@ -9511,6 +9561,12 @@ window.handleAIChatSubmit = async function(e) {
         });
         processedAnswer = processedAnswer.replace(/(^|[^\\])\$([^\$]+?)\$/g, (match, p1, p2) => {
             mathBlocks.push(`$${p2}$`); return `${p1}@@@MATH_${mathBlocks.length - 1}@@@`;
+        });
+
+        // Prevent raw <tag> or < comparisons in prose from being swallowed as unclosed HTML
+        processedAnswer = processedAnswer.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        codeBlocks.forEach((block, index) => {
+            processedAnswer = processedAnswer.replace(`@@@CODE_${index}@@@`, () => block);
         });
 
         let finalHtml = window.marked && window.marked.parse ? marked.parse(processedAnswer) : processedAnswer.replace(/\n/g, '<br>');
@@ -9557,7 +9613,7 @@ window.handleAIChatSubmit = async function(e) {
             window.loadKaTeX().then(renderMath).catch(() => {});
         }
     } catch (err) {
-        document.getElementById(loaderId).remove();
+        document.getElementById(loaderId)?.remove();
         historyBox.innerHTML += `
             <div class="chat-message ai-msg">
                 <div class="msg-avatar" style="background: rgba(255,0,0,0.1); border-color: rgba(255,0,0,0.2); color: #ef4444;"><i class="fas fa-exclamation-triangle"></i></div>
@@ -9566,6 +9622,8 @@ window.handleAIChatSubmit = async function(e) {
                 </div>
             </div>
         `;
+    } finally {
+        window._aiChatInFlight = false;
     }
     historyBox.scrollTop = historyBox.scrollHeight;
 }

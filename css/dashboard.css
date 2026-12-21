@@ -788,9 +788,49 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 }
 
 .content-area {
+    flex: 1 0 auto;
     padding: 1.15rem 1.75rem 1.5rem;
     box-sizing: border-box;
     width: 100%;
+    min-width: 0;
+}
+
+/* AI Coach Full-Bleed Workspace Mode (Sidebar + Topbar remain, AI Coach fills 100% of remaining space) */
+body:has(#ai-coach-tab) #skil-ai-widget-container {
+    display: none !important;
+}
+
+.main-content:has(#ai-coach-tab) {
+    overflow: hidden !important;
+}
+
+.content-area:has(> #ai-coach-tab) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* Unified Professional Centered Container for All Tabs on Desktop Resize / Zoom */
+#tab-content > .ct-dashboard-container,
+#tab-content > .attendance-container,
+#tab-content > .cgpa-container,
+#tab-content > .focusflow-container,
+#tab-content > .ff-container,
+#tab-content > .qr-generator-container,
+#tab-content > #premium-leaderboard-wrapper,
+#tab-content > .leaderboard-container,
+#tab-content > .dashboard-overview-wrapper,
+#tab-content > .notes-hub-wrapper,
+#tab-content > .timetable-container,
+#tab-content .notes-explorer-container {
+    width: 100% !important;
+    max-width: 1280px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
 }
 
 /* Modern Scrollbar for Main Content */
@@ -4050,6 +4090,10 @@ body.has-subscription .sidebar-header .logo-text .highlight,
     }
 
     .main-content {
+        padding: 0;
+    }
+
+    .content-area {
         padding: 1rem 1.15rem;
     }
 }

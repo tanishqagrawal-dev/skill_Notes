@@ -165,7 +165,8 @@ window.aiClient = {
                     });
                     if (res.ok) {
                         const data = await res.json();
-                        if (data && data.success && data.reply) {
+                        const replyTxt = String(data?.reply || '').trim();
+                        if (data && data.success && replyTxt && (replyTxt.length >= 16 || question.trim().length <= 6)) {
                             aiReply = data.reply;
                             success = true;
                             break;

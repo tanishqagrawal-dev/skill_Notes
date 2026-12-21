@@ -274,7 +274,13 @@ async function generateAIContent(prompt, optionsOrIsJson = false) {
         const key = geminiKeys[i];
         try {
             const localGenAI = new GoogleGenerativeAI(key);
-            const modelConfig = { model: AI_PRIMARY_MODEL };
+            const modelConfig = {
+                model: AI_PRIMARY_MODEL,
+                generationConfig: {
+                    maxOutputTokens: maxTokens || 2400,
+                    ...(isJson ? {} : { thinkingConfig: { thinkingBudget: 0 } })
+                }
+            };
             if (systemInstruction) modelConfig.systemInstruction = systemInstruction;
             const model = localGenAI.getGenerativeModel(modelConfig);
 
@@ -284,12 +290,14 @@ async function generateAIContent(prompt, optionsOrIsJson = false) {
                     parts: [{ text: String(m.content || m.text || '') }]
                 }));
                 const result = await model.generateContent({ contents });
+                const finishReason = result?.response?.candidates?.[0]?.finishReason;
                 const text = result?.response?.text?.();
-                if (text && text.trim()) return text;
+                if (text && text.trim() && !(finishReason === 'MAX_TOKENS' && text.trim().length < 25)) return text;
             } else {
                 const result = await model.generateContent(prompt);
+                const finishReason = result?.response?.candidates?.[0]?.finishReason;
                 const text = result?.response?.text?.();
-                if (text && text.trim()) return text;
+                if (text && text.trim() && !(finishReason === 'MAX_TOKENS' && text.trim().length < 25)) return text;
             }
         } catch (geminiError) {
             console.warn(`[AI Tier 1] Primary key #${i} unavailable.`);
@@ -360,7 +368,7 @@ app.post('/api/ai/chat', academicRateLimit, async (req, res) => {
         const reply = await generateAIContent(userText, {
             systemInstruction: combinedSystem,
             messages: hasHistory ? messages.slice(-10) : null,
-            maxTokens: typeof maxTokens === 'number' ? Math.min(2000, maxTokens) : 1200
+            maxTokens: typeof maxTokens === 'number' ? Math.min(4000, maxTokens) : 2400
         });
         res.json({ success: true, reply });
     } catch (err) {
