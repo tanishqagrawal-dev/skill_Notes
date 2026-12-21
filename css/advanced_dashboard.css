@@ -6,12 +6,12 @@
 }
 
 .wobble-hover:hover {
-    transform: translateY(-2px);
+    transform: none;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
 .wobble-hover:nth-child(even):hover {
-    transform: translateY(-2px);
+    transform: none;
 }
 
 /* Skeleton Shimmer Effect */
@@ -93,7 +93,7 @@ body.light-mode .skeleton {
 .quick-action-card:hover {
     background: rgba(108, 99, 255, 0.1);
     border-color: var(--primary);
-    transform: translateY(-2px);
+    transform: none;
 }
 
 /* Readiness Meter Animations */

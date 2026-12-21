@@ -261,9 +261,7 @@
                 font-weight: 700;
                 padding: 5px 11px;
                 border-radius: 8px;
-                background: rgba(0, 0, 0, 0.45);
-                backdrop-filter: blur(8px);
-                -webkit-backdrop-filter: blur(8px);
+                background: rgba(4, 6, 14, 0.72);
                 border: 1px solid rgba(255, 255, 255, 0.2);
                 font-variant-numeric: tabular-nums;
                 white-space: nowrap;
@@ -504,29 +502,15 @@
             let intervalId = null;
             let burstTimer = null;
             let libInstance = null;
-            let ro = null;
-
-            const syncConfettiCanvasSize = () => {
-                const rect = canvas.parentElement?.getBoundingClientRect();
-                if (rect && rect.width > 0 && rect.height > 0) {
-                    const nw = Math.round(rect.width);
-                    const nh = Math.round(rect.height);
-                    if (canvas.width !== nw || canvas.height !== nh) {
-                        canvas.width = nw;
-                        canvas.height = nh;
-                    }
-                }
-            };
-
-            if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
-                ro = new ResizeObserver(syncConfettiCanvasSize);
-                ro.observe(canvas.parentElement);
-            }
 
             loadCanvasConfetti().then((confettiLib) => {
                 if (stopped || !document.body.contains(canvas)) return;
                 if (confettiLib && typeof confettiLib.create === 'function') {
-                    syncConfettiCanvasSize();
+                    const rect = canvas.parentElement?.getBoundingClientRect();
+                    if (rect && rect.width > 0 && rect.height > 0) {
+                        canvas.width = Math.round(rect.width);
+                        canvas.height = Math.round(rect.height);
+                    }
                     libInstance = confettiLib.create(canvas, { resize: true, useWorker: false });
                     const colors = ['#fbbf24', '#ff6b35', '#f43f5e', '#38bdf8', '#c084fc', '#4ade80'];
 
@@ -609,7 +593,6 @@
             return () => {
                 stopped = true;
                 io.disconnect();
-                if (ro) ro.disconnect();
                 if (intervalId) clearInterval(intervalId);
                 if (burstTimer) clearTimeout(burstTimer);
                 if (libInstance && typeof libInstance.reset === 'function') {
@@ -634,8 +617,12 @@
         };
         resize();
         let ro2 = null;
+        let ro2Timer = null;
         if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
-            ro2 = new ResizeObserver(resize);
+            ro2 = new ResizeObserver(() => {
+                clearTimeout(ro2Timer);
+                ro2Timer = setTimeout(resize, 150);
+            });
             ro2.observe(canvas.parentElement);
         }
 
@@ -943,7 +930,6 @@
         banner.innerHTML = `
             <span class="skm-promo-accent-rail" style="background:${accentColor};box-shadow:0 0 12px ${accentColor};"></span>
             ${mediaHtml}
-            <div class="skm-promo-shimmer"></div>
             ${effectiveEffect && effectiveEffect !== 'none' ? '<canvas class="skm-promo-canvas"></canvas>' : ''}
             <div class="skm-promo-content">
                 <span class="skm-promo-badge" style="background:${accentColor}26;color:${accentColor};border:1px solid ${accentColor}66;"><span class="skm-promo-live-dot" style="background:${accentColor};"></span>${badge}</span>
@@ -1204,12 +1190,11 @@
     const syncOnReturn = () => {
         if (document.hidden) return;
         const lastAt = window.__skmPromoLastFetchAt || 0;
-        if (Date.now() - lastAt < 1500) return;
+        if (Date.now() - lastAt < 15000) return;
         fetchActivePromo(true).then((p) => handleCrossTabSync(p)).catch(() => {});
     };
 
     document.addEventListener('visibilitychange', syncOnReturn);
-    window.addEventListener('focus', syncOnReturn);
 
     window.SKMPromoBanner = {
         THEME_PRESETS,
