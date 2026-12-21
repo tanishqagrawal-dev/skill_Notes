@@ -5290,19 +5290,26 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
       if (error) throw error;
 
-      // Update local cache + visible Dashboard DOM so Dashboard tab shows changes instantly
+      // Update local cache + visible Dashboard DOM + cross-tab sync so all tabs show changes instantly
       if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
-      window.globalAnalyticsData.adminTotalStudents = students;
-      window.globalAnalyticsData.adminTotalViews = views;
-      window.globalAnalyticsData.adminTotalResources = resources;
+      window.globalAnalyticsData.adminTotalStudents = students || 0;
+      window.globalAnalyticsData.adminTotalViews = views || 0;
+      window.globalAnalyticsData.adminTotalResources = resources || 0;
       const elStudents = document.getElementById('display-students');
       const elViews = document.getElementById('total-views-count');
       const elResources = document.getElementById('total-resources-count');
-      if (elStudents && students) elStudents.innerText = students;
-      if (elViews && views) elViews.innerText = views;
-      if (elResources && resources) elResources.innerText = resources;
+      if (elStudents) elStudents.innerText = students || 0;
+      if (elViews) elViews.innerText = views || 0;
+      if (elResources) elResources.innerText = resources || 0;
       try {
-        window.dispatchEvent(new CustomEvent('dashboard-stats-updated', { detail: { students, views, resources } }));
+        const payload = { students, views, resources, ts: Date.now() };
+        localStorage.setItem('skm_dash_stats_sync', JSON.stringify(payload));
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel('skm_stats_sync');
+          ch.postMessage(payload);
+          ch.close();
+        }
+        window.dispatchEvent(new CustomEvent('dashboard-stats-updated', { detail: payload }));
       } catch (_) {}
 
       if (window.showToast) window.showToast('✅ Analytics configuration saved! Check your dashboard.');

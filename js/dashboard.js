@@ -9758,11 +9758,11 @@ function renderOverview() {
                 </div>
             </div>
 
-            <!-- 2. Stats Grid (3 professional live metrics) -->
+            <!-- 2. Stats Grid (3 professional live metrics: 0 until instant live fetch) -->
             <div class="grid-2x3 stagger-3" style="margin-bottom: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
                 <div class="qa-card-wrapper" style="border-color: rgba(0,255,148,0.2);">
                     <div style="flex: 1; text-align: center;">
-                        <div id="display-students" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalStudents || '561+'}</div>
+                        <div id="display-students" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalStudents || 0}</div>
                         <div style="font-size: 0.75rem; color: var(--success); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                             <img src="https://img.icons8.com/fluency/48/graduation-cap.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Scholars"> ACTIVE SCHOLARS
                         </div>
@@ -9770,7 +9770,7 @@ function renderOverview() {
                 </div>
                 <div class="qa-card-wrapper" style="border-color: rgba(0,229,255,0.2);">
                     <div style="flex: 1; text-align: center;">
-                        <div id="total-views-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalViews ? window.globalAnalyticsData.adminTotalViews : (totalViews >= 1000 ? (totalViews/1000).toFixed(1) + 'k+' : (totalViews > 0 ? totalViews : 0))}</div>
+                        <div id="total-views-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalViews || 0}</div>
                         <div style="font-size: 0.75rem; color: #00e5ff; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                             <img src="https://img.icons8.com/fluency/48/visible.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Reach"> TOTAL REACH
                         </div>
@@ -9778,7 +9778,7 @@ function renderOverview() {
                 </div>
                 <div class="qa-card-wrapper" style="border-color: rgba(241,196,15,0.2);">
                     <div style="flex: 1; text-align: center;">
-                        <div id="total-resources-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalResources ? window.globalAnalyticsData.adminTotalResources : (totalNotes > 0 ? totalNotes : 0)}</div>
+                        <div id="total-resources-count" style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem;">${window.globalAnalyticsData?.adminTotalResources || 0}</div>
                         <div style="font-size: 0.75rem; color: #f1c40f; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                             <img src="https://img.icons8.com/fluency/48/books.png" style="width: 18px; height: 18px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));" alt="Resources"> STUDY RESOURCES
                         </div>
@@ -9899,22 +9899,49 @@ async function fetchAndPopulateLiveStats() {
         }
         if (!sb) return;
 
-        // 0. Fetch Admin-configured dashboard_stats from Cloudflare D1
+        // 0. Fetch Admin-configured dashboard_stats from Cloudflare D1 (instant, 0 fallback until loaded)
         try {
             const { data: dashStats } = await sb.from('dashboard_stats').select('students, views, resources').eq('id', 1).maybeSingle();
             if (dashStats) {
                 if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
-                if (dashStats.students) window.globalAnalyticsData.adminTotalStudents = dashStats.students;
-                if (dashStats.views) window.globalAnalyticsData.adminTotalViews = dashStats.views;
-                if (dashStats.resources) window.globalAnalyticsData.adminTotalResources = dashStats.resources;
+                window.globalAnalyticsData.adminTotalStudents = dashStats.students || 0;
+                window.globalAnalyticsData.adminTotalViews = dashStats.views || 0;
+                window.globalAnalyticsData.adminTotalResources = dashStats.resources || 0;
                 const elStudents = document.getElementById('display-students');
                 const elViews = document.getElementById('total-views-count');
                 const elResources = document.getElementById('total-resources-count');
-                if (elStudents && dashStats.students) elStudents.innerText = dashStats.students;
-                if (elViews && dashStats.views) elViews.innerText = dashStats.views;
-                if (elResources && dashStats.resources) elResources.innerText = dashStats.resources;
+                if (elStudents) elStudents.innerText = dashStats.students || 0;
+                if (elViews) elViews.innerText = dashStats.views || 0;
+                if (elResources) elResources.innerText = dashStats.resources || 0;
             }
         } catch (_) {}
+
+        if (!window._skmDashStatsSyncBound) {
+            window._skmDashStatsSyncBound = true;
+            const applyStatsSync = (d) => {
+                if (!d) return;
+                if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
+                window.globalAnalyticsData.adminTotalStudents = d.students || 0;
+                window.globalAnalyticsData.adminTotalViews = d.views || 0;
+                window.globalAnalyticsData.adminTotalResources = d.resources || 0;
+                const elS = document.getElementById('display-students');
+                const elV = document.getElementById('total-views-count');
+                const elR = document.getElementById('total-resources-count');
+                if (elS) elS.innerText = d.students || 0;
+                if (elV) elV.innerText = d.views || 0;
+                if (elR) elR.innerText = d.resources || 0;
+            };
+            if (typeof BroadcastChannel !== 'undefined') {
+                const ch = new BroadcastChannel('skm_stats_sync');
+                ch.onmessage = (ev) => applyStatsSync(ev?.data);
+            }
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'skm_dash_stats_sync' && e.newValue) {
+                    try { applyStatsSync(JSON.parse(e.newValue)); } catch (_) {}
+                }
+            });
+            window.addEventListener('dashboard-stats-updated', (e) => applyStatsSync(e?.detail));
+        }
 
         // 1. Fetch User Data to update Your Progress from Supabase (querying both users & profiles tables in parallel to get full stats)
         const myId = window.currentUser?.uid || window.currentUser?.id;
