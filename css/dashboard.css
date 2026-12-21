@@ -355,8 +355,7 @@ body.has-subscription .sidebar-header .logo-text .highlight,
     transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
     font-weight: 500;
     margin: 0 0.78rem 0 0;
-    border: 1px solid transparent;
-    border-left: none;
+    border: none;
     -webkit-tap-highlight-color: transparent;
     font-size: clamp(0.78rem, 1.38vh, 0.87rem);
     line-height: 1.25;
@@ -394,12 +393,12 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 }
 
 .nav-item:hover {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
     color: #ffffff;
     border: none !important;
     transform: none !important;
     text-shadow: none !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.55) !important;
+    box-shadow: none !important;
 }
 
 .nav-item:hover .icon {
@@ -1739,10 +1738,10 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 }
 
 .note-card-dynamic:hover {
-    transform: translateY(-8px);
+    transform: translateY(-2px);
     border-color: var(--primary);
     background: rgba(108, 99, 255, 0.05);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
 }
 
 .card-badge {
@@ -1921,10 +1920,10 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 }
 
 .subject-card:hover {
-    transform: translateY(-10px);
+    transform: translateY(-2px);
     background: rgba(255, 255, 255, 0.04);
     border-color: var(--primary);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
 }
 
 .subject-icon {
@@ -2681,10 +2680,10 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 }
 
 .selection-card:hover {
-    transform: translateY(-8px) scale(1.02);
+    transform: translateY(-2px);
     border-color: var(--primary);
     background: rgba(108, 99, 255, 0.05);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
 }
 
 .selection-card:active {
@@ -2726,9 +2725,9 @@ body.has-subscription .sidebar-header .logo-text .highlight,
 }
 
 .featured-card-hub:hover {
-    transform: translateY(-10px);
+    transform: translateY(-2px);
     border-color: var(--primary);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 .card-badge-top {

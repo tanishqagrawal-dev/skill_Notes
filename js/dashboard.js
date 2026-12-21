@@ -701,8 +701,7 @@ function handleAuthReady(data) {
         // 3. Dynamic Routing (On load or Role upgrade)
         const contentArea = document.getElementById('tab-content');
         const isSkeleton = contentArea && (
-            contentArea.innerHTML.includes('Loading') || 
-            contentArea.innerHTML.includes('skeleton') ||
+            !!contentArea.querySelector('#instant-view, [data-early-loading="true"]') ||
             contentArea.innerHTML.includes('Synchronizing your educational workspace')
         );
 
@@ -2891,18 +2890,22 @@ function renderTabContent(tabId) {
         } else if (tabId === 'profile') {
             if (window.loadChartJs) window.loadChartJs();
             if (window.profileManager) {
-                if (!window.profileManager.userData && typeof window.profileManager.loadProfileFromCache === 'function') {
-                    window.profileManager.loadProfileFromCache();
-                }
-                contentArea.innerHTML = window.profileManager.render();
-                if (window.profileManager.userData) {
-                    window.profileManager.hydrateUI(window.profileManager.userData);
-                }
-                if (!window.profileManager.isInitialized && typeof window.profileManager.init === 'function') {
-                    window.profileManager.init();
-                } else if (!window.profileManager._dbLoaded && typeof window.profileManager.loadProfile === 'function') {
-                    const pUid = window.firebaseServices?.auth?.currentUser?.uid || window.currentUser?.id || window.currentUser?.uid;
-                    if (pUid && pUid !== 'guest') window.profileManager.loadProfile(pUid);
+                try {
+                    if (!window.profileManager.userData && typeof window.profileManager.loadProfileFromCache === 'function') {
+                        window.profileManager.loadProfileFromCache();
+                    }
+                    contentArea.innerHTML = window.profileManager.render();
+                    if (window.profileManager.userData) {
+                        try { window.profileManager.hydrateUI(window.profileManager.userData); } catch (e) { console.warn('Profile hydrateUI warning:', e); }
+                    }
+                    if (!window.profileManager.isInitialized && typeof window.profileManager.init === 'function') {
+                        window.profileManager.init();
+                    } else if (!window.profileManager._dbLoaded && typeof window.profileManager.loadProfile === 'function') {
+                        const pUid = window.firebaseServices?.auth?.currentUser?.uid || window.currentUser?.id || window.currentUser?.uid;
+                        if (pUid && pUid !== 'guest') window.profileManager.loadProfile(pUid);
+                    }
+                } catch (profErr) {
+                    console.error('Profile render error:', profErr);
                 }
             } else {
                 contentArea.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({

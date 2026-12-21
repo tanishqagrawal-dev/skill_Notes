@@ -1,17 +1,17 @@
 /* Advanced Dashboard Features */
 
-/* Wobble Hover Effect for Live Stats */
+/* Subtle Professional Hover for Live Stats (No Wobble/Glitch) */
 .wobble-hover {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .wobble-hover:hover {
-    transform: translateY(-5px) rotate(1deg);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
 .wobble-hover:nth-child(even):hover {
-    transform: translateY(-5px) rotate(-1deg);
+    transform: translateY(-2px);
 }
 
 /* Skeleton Shimmer Effect */
@@ -93,7 +93,7 @@ body.light-mode .skeleton {
 .quick-action-card:hover {
     background: rgba(108, 99, 255, 0.1);
     border-color: var(--primary);
-    transform: translateY(-5px);
+    transform: translateY(-2px);
 }
 
 /* Readiness Meter Animations */
@@ -1367,10 +1367,10 @@ body.light-mode .skeleton {
 }
 
 .premium-syllabus-card:hover {
-    transform: translateY(-5px) scale(1.005);
+    transform: translateY(-2px);
     background: rgba(255, 255, 255, 0.07);
     border-color: rgba(0, 242, 255, 0.4);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 242, 255, 0.1);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 16px rgba(0, 242, 255, 0.1);
 }
 
 /* Internal HUD Accents for Cards */

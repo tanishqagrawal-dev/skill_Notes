@@ -321,7 +321,7 @@
                 </a>
             </nav>
             <div class="sidebar-footer">
-                <div class="user-profile-mini" onclick="if(window.__handleSidebarNavClick) window.__handleSidebarNavClick('profile');" title="Open Profile" style="cursor: pointer;">
+                <div class="user-profile-mini" onclick="window._userSelectedTab='profile';window.pendingTab='profile';if(window.__handleSidebarNavClick)window.__handleSidebarNavClick('profile');else if(window.renderTabContent)window.renderTabContent('profile');" title="Open Profile" style="cursor: pointer;">
                     <div class="sidebar-avatar-wrapper" id="sidebar-avatar-wrapper">
                         <div class="avatar" id="instant-avatar">...</div>
                     </div>
@@ -550,7 +550,7 @@
                         } else {
                             const area = document.getElementById('tab-content');
                             if (area) {
-                                area.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:40vh;color:var(--text-dim);font-weight:600;">Loading ${tab}...</div>`;
+                                area.innerHTML = `<div data-early-loading="true" style="display:flex;align-items:center;justify-content:center;min-height:40vh;color:var(--text-dim);font-weight:600;">Loading ${tab}...</div>`;
                             }
                         }
                     });
@@ -624,7 +624,7 @@
                 let raw = localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session');
                 const path = window.location.pathname.toLowerCase();
                 const segments = path.split('/').filter(Boolean);
-                const reserved = ['assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 'welcome.html', 'index.html', 'about', 'contact', 'privacy', 'terms', 'ping', 'share', '404', '404.html'];
+                const reserved = ['assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 'dashboard', 'dashboard.html', 'coding-arena', 'subscription', 'timetable', 'welcome.html', 'index.html', 'about', 'contact', 'privacy', 'terms', 'ping', 'share', '404', '404.html'];
                 const isCleanRoute = segments.length > 0 && !reserved.includes(segments[0].toLowerCase());
                 const isTimetableRoute = path.includes('timetable') || window.location.search.includes('tab=timetable');
 
