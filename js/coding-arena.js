@@ -1491,6 +1491,20 @@ export async function renderCodingArena() {
             
             <!-- OBSIDIAN PRO STUDIO STYLES -->
             <style id="ca-leetcode-styles">
+                body:has(.ca-explorer-container),
+                body:has(.ca-explorer-container) .dashboard-container,
+                body:has(.ca-explorer-container) .main-content,
+                body:has(.ca-explorer-container) #tab-content,
+                body:has(.coding-arena-container),
+                body:has(.coding-arena-container) .dashboard-container,
+                body:has(.coding-arena-container) .main-content,
+                body:has(.coding-arena-container) #tab-content {
+                    background: #060709 !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    max-width: 100% !important;
+                    width: 100% !important;
+                }
                 .ca-explorer-container *::-webkit-scrollbar, .ca-left-sidebar::-webkit-scrollbar, #ca-problems-table-body::-webkit-scrollbar { width: 6px; height: 6px; }
                 .ca-explorer-container *::-webkit-scrollbar-track, .ca-left-sidebar::-webkit-scrollbar-track, #ca-problems-table-body::-webkit-scrollbar-track { background: transparent; }
                 .ca-explorer-container *::-webkit-scrollbar-thumb, .ca-left-sidebar::-webkit-scrollbar-thumb, #ca-problems-table-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
