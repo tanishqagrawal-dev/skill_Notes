@@ -422,20 +422,26 @@ ${starterCode}
    - "trace": 1-2 short sentences verifying Example 1 and Example 2.
    - "code": the complete, raw ${lang} code (no markdown fences).`;
 
-        const rawJson = await generateAIContent(prompt, { isJson: true, maxTokens: 2048 });
+        const rawJson = await generateAIContent(prompt, { isJson: true, maxTokens: 4096 });
         let code = '';
+        const cleaned = String(rawJson || '').replace(/^```json\s*\r?\n?/i, '').replace(/\r?\n?```\s*$/, '').trim();
         try {
-            const cleaned = String(rawJson || '').replace(/^```json\s*\r?\n?/i, '').replace(/\r?\n?```\s*$/, '').trim();
             const parsed = JSON.parse(cleaned);
             code = String(parsed.code || '').replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
         } catch (_) {
-            code = String(rawJson || '').replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
+            // Do NOT fall back to returning raw JSON {"trace": ...} as code
+            const codeMatch = cleaned.match(/"code"\s*:\s*"([\s\S]*?)"\s*(?:,|\})/);
+            if (codeMatch && codeMatch[1]) {
+                code = codeMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\t/g, '    ').trim();
+            } else if (!cleaned.startsWith('{') && !cleaned.includes('"trace"')) {
+                code = cleaned.replace(/^```[a-zA-Z0-9+#]*\s*\r?\n?/, '').replace(/\r?\n?```\s*$/, '').trim();
+            }
         }
         if (!code.includes('\n') && code.includes('\\n')) {
             code = code.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\t/g, '    ');
         }
-        if (!code || code.length < 15) {
-            throw new Error('Generated solution was empty');
+        if (!code || code.length < 15 || (code.trim().startsWith('{') && code.includes('"trace"'))) {
+            throw new Error('Generated solution was empty or truncated');
         }
         res.json({ success: true, code });
     } catch (err) {

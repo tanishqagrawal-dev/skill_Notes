@@ -4407,7 +4407,9 @@ window.loadSolutionTemplate = async function() {
             cachedFlag = !!res?.cached;
         }
 
-        if (!solCode) throw new Error('Could not load optimal solution.');
+        if (!solCode || (solCode.trim().startsWith('{') && solCode.includes('"trace"'))) {
+            throw new Error('Could not load optimal solution.');
+        }
         editorInstance.setValue(solCode);
         if (restoreBtn) restoreBtn.style.display = 'inline-flex';
         if (consoleOut && window.switchConsoleTab) {

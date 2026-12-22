@@ -246,14 +246,23 @@ export default {
                     return jsonResponse({ success: false, error: 'Invalid problemId or language' }, 400, reqOrigin);
                 }
 
+                const isBrokenSolution = (c) => {
+                    if (!c || typeof c !== 'string') return true;
+                    const t = c.trim();
+                    if (t.length < 15) return true;
+                    if (t.startsWith('{') && (t.includes('"trace"') || t.includes('"code"'))) return true;
+                    if (t.startsWith('```json')) return true;
+                    return false;
+                };
+
                 const cacheKey = `sol:v2:${problemId}:${lang}`;
                 const memHit = _arenaSolMemCache.get(cacheKey);
-                if (memHit && memHit.expiresAt > Date.now()) {
+                if (memHit && memHit.expiresAt > Date.now() && !isBrokenSolution(memHit.code)) {
                     return jsonResponse({ success: true, cached: true, code: memHit.code }, 200, reqOrigin);
                 }
                 if (env.ARENA_CACHE) {
                     const cachedCode = await env.ARENA_CACHE.get(cacheKey);
-                    if (cachedCode) {
+                    if (cachedCode && !isBrokenSolution(cachedCode)) {
                         if (_arenaSolMemCache.size >= 300) _arenaSolMemCache.delete(_arenaSolMemCache.keys().next().value);
                         _arenaSolMemCache.set(cacheKey, { code: cachedCode, expiresAt: Date.now() + 3600000 });
                         return jsonResponse({ success: true, cached: true, code: cachedCode }, 200, reqOrigin);
@@ -283,10 +292,10 @@ export default {
                         });
                         const rawText = await aiRes.text();
                         try { aiData = JSON.parse(rawText); } catch (_) { aiData = null; }
-                        if (aiRes.ok && aiData && aiData.success && aiData.code) break;
+                        if (aiRes.ok && aiData && aiData.success && !isBrokenSolution(aiData.code)) break;
                     } catch (_) {}
                 }
-                if (!aiRes || !aiRes.ok || !aiData || !aiData.success || !aiData.code) {
+                if (!aiRes || !aiRes.ok || !aiData || !aiData.success || isBrokenSolution(aiData.code)) {
                     return jsonResponse({ success: false, error: 'Unable to prepare solution right now. Please try again shortly.' }, 502, reqOrigin);
                 }
 
