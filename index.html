@@ -623,8 +623,8 @@
                             <span class="gradient-text-pro">With SKiL MATRiX</span>
                         </span>
                     </h1>
-                    <p class="hero-subtitle-pro desktop-only">Your all-in-one platform for structured engineering notes, AI-powered logic compilers, and real-time CGPA analytics. Built by students, for students.</p>
-                    <p class="hero-subtitle-pro mobile-only">Your all-in-one platform for engineering notes, AI tools, and real-time CGPA analytics.</p>
+                    <p class="hero-subtitle-pro desktop-only">Free notes for Medicaps University, IPS Academy, etc., plus AI tools &amp; Coding Arena for all.</p>
+                    <p class="hero-subtitle-pro mobile-only">Free notes for Medicaps University, IPS Academy, etc., plus AI tools &amp; Coding Arena for all.</p>
                     <div class="hero-cta-pro">
                         <button class="btn-primary-tech" onclick="window.location.href='pages/dashboard#/notes'">
                             <span>Explore Notes</span>
@@ -632,9 +632,16 @@
                         </button>
                         <button class="btn-secondary-tech" onclick="window.location.href='pages/dashboard?tab=ai-tools'">
                             <span>Explore Tools</span>
-                            <i class="fa-solid fa-wand-magic-sparkles" style="color: #00F2FF;"></i>
+                            <i class="fa-solid fa-wand-magic-sparkles" style="color: #38bdf8;"></i>
                         </button>
                     </div>
+
+                    <!-- Hero Subject Search Trigger -->
+                    <button type="button" class="hero-subject-search-bar" id="heroSubjectSearchTrigger" onclick="window.openHeroSubjectSearch && window.openHeroSubjectSearch()" aria-label="Search subjects by name, code or college">
+                        <span class="hero-search-ico-wrap"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <span class="hero-search-placeholder">Search subjects, codes, or colleges...</span>
+                        <span class="hero-search-action-pill">Search</span>
+                    </button>
                 </div>
                 
                 <div class="hero-visual-pro" data-aos="fade-left" data-aos-delay="100">
@@ -668,7 +675,23 @@
         </div>
     </section>
 
-    <!-- Scroll Indicator Logic -->
+    <!-- Centered Hero Subject Search Modal -->
+    <div id="hero-subject-search-modal" class="hero-search-modal" style="display:none;" aria-hidden="true" onclick="if(event.target===this && window.closeHeroSubjectSearch) window.closeHeroSubjectSearch()">
+        <div class="hero-search-modal-card" role="dialog" aria-modal="true" aria-label="Search Subjects">
+            <div class="hero-search-modal-top">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="hero-modal-search-input" placeholder="Search by subject name, code (e.g. CS3CO40), or college..." autocomplete="off" />
+                <button type="button" class="hero-search-modal-close" onclick="window.closeHeroSubjectSearch && window.closeHeroSubjectSearch()" aria-label="Close search">&times;</button>
+            </div>
+            <div class="hero-search-modal-meta">
+                <span>Subject Code &bull; Subject &bull; College</span>
+                <span id="hero-search-count"></span>
+            </div>
+            <div id="hero-modal-subject-list" class="hero-search-modal-list"></div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator & Subject Search Logic -->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const scrollIndicator = document.getElementById("mobileScrollIndicator");
@@ -681,6 +704,158 @@
                     }
                 }, { passive: true });
             }
+
+            const SUBJECT_CATALOG = [
+                { id: "applied-chemistry", code: "CH3001T", name: "Applied Chemistry", sem: "Sem 1", college: "Medicaps University" },
+                { id: "math-1", code: "MA3001T", name: "Engineering Mathematics-I", sem: "Sem 1", college: "Medicaps University" },
+                { id: "basic-mech", code: "ME3001T", name: "Basic Mechanical Engineering", sem: "Sem 1", college: "Medicaps University" },
+                { id: "graphics", code: "ME3003T", name: "Engineering Graphics", sem: "Sem 1", college: "Medicaps University" },
+                { id: "workshop", code: "ME3002P", name: "Engineering Workshop", sem: "Sem 1", college: "Medicaps University" },
+                { id: "c-prog", code: "CS3001T", name: "Programming with C", sem: "Sem 1", college: "Medicaps University" },
+                { id: "comm-skills", code: "LN3001T", name: "Communication Skills", sem: "Sem 1", college: "Medicaps University" },
+                { id: "applied-physics", code: "PH3001T", name: "Applied Physics", sem: "Sem 2", college: "Medicaps University" },
+                { id: "math-2", code: "MA3002T", name: "Engineering Mathematics-II", sem: "Sem 2", college: "Medicaps University" },
+                { id: "civil-mech", code: "CE3001T", name: "Basic Civil Engineering & Mechanics", sem: "Sem 2", college: "Medicaps University" },
+                { id: "bee", code: "EE3001T", name: "Basic Electrical & Electronics Engineering", sem: "Sem 2", college: "Medicaps University" },
+                { id: "python", code: "CS3002T", name: "Python Programming", sem: "Sem 2", college: "Medicaps University" },
+                { id: "se", code: "CS3CO40", name: "Software Engineering", sem: "Sem 5", college: "Medicaps University" },
+                { id: "cn", code: "CS3CO43", name: "Computer Networks", sem: "Sem 5", college: "Medicaps University" },
+                { id: "data-science", code: "CS3EL13", name: "Data Science", sem: "Sem 5", college: "Medicaps University" },
+                { id: "expert-systems", code: "CS3EA16", name: "Expert Systems", sem: "Sem 5", college: "Medicaps University" },
+                { id: "iot", code: "CS3EL14", name: "Internet of Things", sem: "Sem 5", college: "Medicaps University" },
+                { id: "ai", code: "CS3EA10", name: "Artificial Intelligence", sem: "Sem 5", college: "Medicaps University" },
+                { id: "cloud", code: "CS3EL12", name: "Cloud Computing", sem: "Sem 5", college: "Medicaps University" },
+                { id: "nosql", code: "CS3EL17", name: "NoSQL Database", sem: "Sem 5", college: "Medicaps University" },
+                { id: "mgmt-eco", code: "EN3HS04", name: "Fundamentals of Management, Economics & Accountancy", sem: "Sem 5", college: "Medicaps University" },
+                { id: "soft-skills-3", code: "EN3NG09", name: "Soft Skills-III", sem: "Sem 5", college: "Medicaps University" },
+                { id: "blockchain", code: "OE00016", name: "Block Chain Architecture", sem: "Sem 5", college: "Medicaps University" },
+                { id: "python-essential", code: "OE00018", name: "Python Essential", sem: "Sem 5", college: "Medicaps University" },
+                { id: "cd", code: "CS3CO44", name: "Compiler Design", sem: "Sem 6", college: "Medicaps University" },
+                { id: "daa", code: "CS3CO45", name: "Design and Analysis of Algorithms", sem: "Sem 6", college: "Medicaps University" },
+                { id: "ml", code: "CS3EL15", name: "Machine Learning", sem: "Sem 6", college: "Medicaps University" },
+                { id: "xml", code: "CS3EL16", name: "Programming with XML", sem: "Sem 6", college: "Medicaps University" },
+                { id: "research", code: "CS3ES15", name: "Research Methodology", sem: "Sem 6", college: "Medicaps University" },
+                { id: "agile", code: "OE00015", name: "Agile Development", sem: "Sem 6", college: "Medicaps University" },
+                { id: "mini-project", code: "CS3PC04", name: "Mini Project", sem: "Sem 6", college: "Medicaps University" },
+                { id: "soft-skills-4", code: "EN3NG08", name: "Soft Skills-IV", sem: "Sem 6", college: "Medicaps University" },
+                { id: "cyber", code: "OE00073", name: "Cyber Security Fundamentals", sem: "Sem 6", college: "Medicaps University" },
+                { id: "r-prog", code: "OE00051", name: "R Programming", sem: "Sem 6", college: "Medicaps University" },
+                { id: "ad-hoc", code: "CS3EL05", name: "Ad-Hoc Networks", sem: "Sem 7", college: "Medicaps University" },
+                { id: "data-viz", code: "CS3ED03", name: "Data Visualization", sem: "Sem 7", college: "Medicaps University" },
+                { id: "nlp", code: "CS3EA06", name: "Natural Language Processing", sem: "Sem 7", college: "Medicaps University" },
+                { id: "dist-sys", code: "CS3EL04", name: "Distributed Systems", sem: "Sem 7", college: "Medicaps University" },
+                { id: "gen-ai", code: "CS3ED13", name: "Generative AI", sem: "Sem 7", college: "Medicaps University" },
+                { id: "swarm", code: "CS3EA17", name: "Swarm Intelligence", sem: "Sem 7", college: "Medicaps University" },
+                { id: "proj-1", code: "CS3PC05", name: "Project-I", sem: "Sem 7", college: "Medicaps University" },
+                { id: "cloud-sec", code: "OE00056", name: "Cloud Security", sem: "Sem 7", college: "Medicaps University" },
+                { id: "eda", code: "OE00075", name: "Exploratory Data Analysis", sem: "Sem 7", college: "Medicaps University" },
+                { id: "open-learn", code: "EN3NG06", name: "Open Learning Courses", sem: "Sem 7", college: "Medicaps University" },
+                { id: "proj-2", code: "CS3PC08", name: "Project-II", sem: "Sem 8", college: "Medicaps University" }
+            ];
+
+            const modal = document.getElementById("hero-subject-search-modal");
+            const input = document.getElementById("hero-modal-search-input");
+            const list = document.getElementById("hero-modal-subject-list");
+            const countEl = document.getElementById("hero-search-count");
+
+            const renderSubjects = (q) => {
+                if (!list) return;
+                const query = (q || "").trim().toLowerCase();
+                const matches = !query ? SUBJECT_CATALOG : SUBJECT_CATALOG.filter(s =>
+                    s.name.toLowerCase().includes(query) ||
+                    s.code.toLowerCase().includes(query) ||
+                    s.college.toLowerCase().includes(query) ||
+                    s.sem.toLowerCase().includes(query)
+                );
+                if (countEl) countEl.textContent = `${matches.length} Subject${matches.length === 1 ? "" : "s"}`;
+                if (matches.length === 0) {
+                    list.innerHTML = `<div class="hero-search-empty">No matching subject found. Try another code or name.</div>`;
+                    return;
+                }
+                list.innerHTML = matches.map(s => `
+                    <a href="pages/dashboard?tab=notes&q=${encodeURIComponent(s.id)}" class="hero-search-row">
+                        <div class="hero-search-row-left">
+                            <span class="hero-search-code">${s.code}</span>
+                            <span class="hero-search-name">${s.name}</span>
+                        </div>
+                        <div class="hero-search-row-right">
+                            <span class="hero-search-college">${s.college}</span>
+                            <span class="hero-search-sem">${s.sem}</span>
+                        </div>
+                    </a>
+                `).join("");
+            };
+
+            let dynamicSubjectsLoaded = false;
+            const loadDynamicSubjectsFromDB = async () => {
+                if (dynamicSubjectsLoaded) return;
+                dynamicSubjectsLoaded = true;
+                try {
+                    const mod = await import("./js/db-client.js?v=1.0");
+                    const db = mod.dbClient || window.dbClient;
+                    if (!db) return;
+
+                    const [colRes, subRes] = await Promise.all([
+                        db.from("colleges").select("id, name"),
+                        db.from("college_subjects").select("id, subject_name, subject_code, college_id, branch_id, semester")
+                    ]);
+
+                    const liveCollegeMap = {};
+                    if (Array.isArray(colRes?.data)) {
+                        colRes.data.forEach(c => {
+                            if (c && c.id) liveCollegeMap[String(c.id).toLowerCase()] = c.name || String(c.id).toUpperCase();
+                        });
+                    }
+
+                    const data = subRes?.data;
+                    if (Array.isArray(data) && data.length > 0) {
+                        const existingIds = new Set(SUBJECT_CATALOG.map(s => String(s.id)));
+                        const existingKeys = new Set(SUBJECT_CATALOG.map(s => `${(s.code || "").toLowerCase()}|${s.name.toLowerCase()}`));
+                        data.forEach(cs => {
+                            const idStr = String(cs.id);
+                            const name = (cs.subject_name || "").trim();
+                            const code = (cs.subject_code || "SUB").trim();
+                            const key = `${code.toLowerCase()}|${name.toLowerCase()}`;
+                            if (!name || existingIds.has(idStr) || existingKeys.has(key)) return;
+                            existingIds.add(idStr);
+                            existingKeys.add(key);
+                            const colId = (cs.college_id || "").toLowerCase();
+                            const college = liveCollegeMap[colId] || (colId ? colId.toUpperCase() : "University");
+                            const sem = String(cs.semester || "Semester 1").replace(/Semester\s+/i, "Sem ");
+                            SUBJECT_CATALOG.push({ id: idStr, code, name, sem, college });
+                        });
+                        if (modal && modal.style.display === "flex") {
+                            renderSubjects(input ? input.value : "");
+                        }
+                    }
+                } catch (_) {}
+            };
+
+            window.openHeroSubjectSearch = () => {
+                if (!modal) return;
+                modal.style.display = "flex";
+                modal.setAttribute("aria-hidden", "false");
+                document.body.style.overflow = "hidden";
+                renderSubjects(input ? input.value : "");
+                loadDynamicSubjectsFromDB();
+                setTimeout(() => input && input.focus(), 40);
+            };
+
+            window.closeHeroSubjectSearch = () => {
+                if (!modal) return;
+                modal.style.display = "none";
+                modal.setAttribute("aria-hidden", "true");
+                document.body.style.overflow = "";
+            };
+
+            if (input) {
+                input.addEventListener("input", () => renderSubjects(input.value));
+            }
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && modal && modal.style.display === "flex") {
+                    window.closeHeroSubjectSearch();
+                }
+            });
         });
     </script>
 

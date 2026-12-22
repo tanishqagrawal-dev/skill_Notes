@@ -3,6 +3,9 @@ import { globalNotes } from '../data/globalNotes.js?v=mxwcvrvx-x6y2';
 import { RoutingSystem } from './routing.js?v=mxwcvrvx-x6y2';
 import { initGlobalAnalytics } from './analytics.js?v=mxwcvrvx-x6y2';
 
+// Capture landing-page subject search query (?q=<subjectId>) before any pushState/replaceState runs
+const _initialLandingSearchQ = new URLSearchParams(window.location.search).get('q');
+
 // Lazy-load Coding Arena (~10.75 MB with coding-problems.js) only when Coding Arena is opened
 let _codingArenaModulePromise = null;
 async function getRenderCodingArena() {
@@ -1235,8 +1238,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // Expose dynamically for Admin Panel cache busting
     window.refreshCustomSubjectsForSearch = loadAllCustomSubjectsForSearch;
-    // Kick off load
-    loadAllCustomSubjectsForSearch();
+    // Kick off load and keep promise for deep-link subject auto-open
+    const _customSubjectsLoadPromise = loadAllCustomSubjectsForSearch();
 
     function updateSearchResults(query) {
         if (!query.trim() || query.length < 2) {
@@ -1486,6 +1489,21 @@ document.addEventListener('DOMContentLoaded', () => {
             searchIcon.style.cursor = 'pointer';
             searchIcon.onclick = () => performGlobalSearch(globalSearchInput.value);
         }
+    }
+
+    // Auto-open subject if navigated from landing page search (?tab=notes&q=<subjectId>)
+    if (_initialLandingSearchQ && _initialLandingSearchQ.trim()) {
+        const qVal = _initialLandingSearchQ.trim();
+        Promise.race([
+            _customSubjectsLoadPromise,
+            new Promise(resolve => setTimeout(resolve, 1500))
+        ]).then(() => {
+            setTimeout(() => {
+                if (typeof window.performGlobalSearch === 'function') {
+                    window.performGlobalSearch(qVal);
+                }
+            }, 120);
+        });
     }
     // --- DEEP LINKING SUPPORT ---
     const urlParams = new URLSearchParams(window.location.search);
