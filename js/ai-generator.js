@@ -807,7 +807,7 @@ window.AIGenerator = {
             ${cleanSyllabus}
             
             Guidelines:
-            1. Divide the summary clearly by units found in the syllabus (e.g., Unit 1, Unit 2, Unit 3, etc.).
+            1. Divide the summary clearly by units found in the syllabus using the exact same heading format \`## Unit X: [Unit Title]\` for EVERY unit (Unit 1, Unit 2, Unit 3, etc.) and \`### [Topic]\` for every sub-topic so all units have identical formatting and detail.
             2. Focus strictly, exclusively, and only on the topics explicitly listed in the Syllabus block above.
             3. STRICT CRITICAL REQUIREMENT: You must NOT include, explain, or define topics (such as Turing Test, Intelligent Agents, PEAS framework, or Agent Architectures) unless they are explicitly written inside the "Syllabus" text provided above. If a topic is not mentioned in the provided Syllabus text, you MUST NOT include it in the summary.
             4. Keep the summary extremely concise, crisp, and high-yield. Explain every concept in at most 1-2 brief, direct sentences. Avoid long descriptions or wordy explanations.

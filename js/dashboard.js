@@ -12522,41 +12522,36 @@ window.showAIModal = function (type, subject) {
     } else if (type === 'summary') {
         title = '✨ AI Concept Summary';
         content = `
-            <div class="ai-modal-content-wrapper" id="ai-summary-ui" style="padding: 0.2rem 0;">
-                <div style="text-align: center; margin-bottom: 1.25rem; animation-delay: 0.1s;">
-                    <h3 style="color: white; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px;">Concept Summary Mode</h3>
-                    <p style="color: var(--text-dim); font-size: 0.85rem; margin-top: 0.25rem;">Select how you want to summarize ${subject}.</p>
-                </div>
+            <div class="ai-modal-content-wrapper" id="ai-summary-ui" style="padding: 0;">
+                <p style="color: rgba(255,255,255,0.62); font-size: 0.78rem; text-align: center; margin: 0 0 0.85rem;">Choose summary scope for <strong style="color:#f4f4f5;">${subject}</strong></p>
                 
-                <div class="summary-type-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; animation-delay: 0.2s;">
-                    <div class="summary-type-card" id="summary-card-single" onclick="window.selectSummaryType(this, 'single-unit')" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.04); padding: 1.25rem 0.5rem; border-radius: 14px; cursor: pointer; text-align: center; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;">
-                        <div class="summary-badge" style="font-size: 0.95rem; font-weight: 800; color: #a18eff; background: rgba(123, 97, 255, 0.08); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.6rem; transition: all 0.2s ease;">📂</div>
-                        <div style="font-weight: 600; color: rgba(255,255,255,0.55); font-size: 0.85rem; letter-spacing: 0.2px;">Single Unit Summary</div>
+                <div class="summary-type-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; margin-bottom: 0.85rem;">
+                    <div class="summary-type-card" id="summary-card-single" onclick="window.selectSummaryType(this, 'single-unit')" style="background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.08); padding: 0.85rem 0.5rem; border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.2s ease;">
+                        <div class="summary-badge" style="font-size: 0.9rem; background: rgba(123, 97, 255, 0.12); width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.45rem;">📂</div>
+                        <div style="font-weight: 600; color: #e4e4e7; font-size: 0.78rem;">Single Unit</div>
                     </div>
-                    <div class="summary-type-card" id="summary-card-unit" onclick="window.selectSummaryType(this, 'unit-wise')" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.04); padding: 1.25rem 0.5rem; border-radius: 14px; cursor: pointer; text-align: center; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;">
-                        <div class="summary-badge" style="font-size: 0.95rem; font-weight: 800; color: #3be2ff; background: rgba(0, 242, 255, 0.08); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.6rem; transition: all 0.2s ease;">📚</div>
-                        <div style="font-weight: 600; color: rgba(255,255,255,0.55); font-size: 0.85rem; letter-spacing: 0.2px;">Full Unit-wise Summary</div>
+                    <div class="summary-type-card" id="summary-card-unit" onclick="window.selectSummaryType(this, 'unit-wise')" style="background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.08); padding: 0.85rem 0.5rem; border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.2s ease;">
+                        <div class="summary-badge" style="font-size: 0.9rem; background: rgba(0, 242, 255, 0.12); width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.45rem;">📚</div>
+                        <div style="font-weight: 600; color: #e4e4e7; font-size: 0.78rem;">Full Unit-wise</div>
                     </div>
                 </div>
 
-                <div id="unit-pills-container" style="display: none; justify-content: center; gap: 8px; margin-bottom: 1.25rem; animation: fadeIn 0.3s ease-out;">
-                    <div onclick="window.selectUnitNumber(this, 1)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.7); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">1</div>
-                    <div onclick="window.selectUnitNumber(this, 2)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.7); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">2</div>
-                    <div onclick="window.selectUnitNumber(this, 3)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.7); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">3</div>
-                    <div onclick="window.selectUnitNumber(this, 4)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.7); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">4</div>
-                    <div onclick="window.selectUnitNumber(this, 5)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.7); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">5</div>
+                <div id="unit-pills-container" style="display: none; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 0.85rem;">
+                    <div onclick="window.selectUnitNumber(this, 1)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.75); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">1</div>
+                    <div onclick="window.selectUnitNumber(this, 2)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.75); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">2</div>
+                    <div onclick="window.selectUnitNumber(this, 3)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.75); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">3</div>
+                    <div onclick="window.selectUnitNumber(this, 4)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.75); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">4</div>
+                    <div onclick="window.selectUnitNumber(this, 5)" class="unit-pill" style="border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.75); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">5</div>
                 </div>
 
-                <div id="ai-summary-status-msg" style="text-align: center; margin: 0.5rem 0; color: #7B61FF; font-size: 0.8rem; animation-delay: 0.3s; min-height: 1.2rem;"></div>
+                <div id="ai-summary-status-msg" style="text-align: center; margin: 0.35rem 0; color: #7B61FF; font-size: 0.76rem; min-height: 0;"></div>
 
-                <div style="animation-delay: 0.4s;">
-                    <button id="ai-summary-generate-btn" class="btn" style="width: 100%; border-radius: 12px; padding: 0.8rem; font-weight: 700; background: rgba(255,255,255,0.02) !important; border: 1px solid rgba(255,255,255,0.05) !important; color: rgba(255,255,255,0.2) !important; cursor: not-allowed; transition: all 0.25s ease;" onclick="window.handleAISummaryGeneration('${subject}')" disabled>
-                        Generate AI Summary
-                    </button>
-                </div>
+                <button id="ai-summary-generate-btn" class="btn" style="width: 100%; border-radius: 10px; padding: 0.7rem; font-size: 0.85rem; font-weight: 700; background: rgba(255,255,255,0.02) !important; border: 1px solid rgba(255,255,255,0.06) !important; color: rgba(255,255,255,0.28) !important; cursor: not-allowed; transition: all 0.2s ease;" onclick="window.handleAISummaryGeneration('${subject}')" disabled>
+                    Generate AI Summary
+                </button>
 
-                <div class="credit-info" style="text-align: center; margin-top: 1rem; animation-delay: 0.5s;">
-                    <span id="ai-summary-credits-left" style="font-size: 0.8rem; color: var(--text-dim);">Please select a summary mode above.</span>
+                <div class="credit-info" style="text-align: center; margin-top: 0.6rem;">
+                    <span id="ai-summary-credits-left" style="font-size: 0.74rem; color: var(--text-dim);">Please select a summary mode above.</span>
                 </div>
             </div>`;
     } else if (type === 'questions') {
@@ -12608,17 +12603,17 @@ window.showAIModal = function (type, subject) {
         modal.id = 'dynamic-ai-modal';
         modal.style.cssText = `
     display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%;
-    background-color: rgba(5, 5, 5, 0.7); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    align-items: center; justify-content: center;
+    background-color: rgba(5, 5, 8, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    align-items: center; justify-content: center; padding: 1rem;
     `;
 
         modal.innerHTML = `
-        <div style="background: linear-gradient(135deg, rgba(20, 20, 25, 0.9) 0%, rgba(10, 10, 12, 0.95) 100%); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; width: 92%; max-width: 360px; padding: 1.25rem; position: relative; box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08); animation: modalFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden;">
-                <button class="ai-modal-close" onclick="document.getElementById('dynamic-ai-modal').style.display='none'" style="position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; transition: all 0.2s ease; font-size: 0.9rem; font-family: sans-serif;" onmouseenter="this.style.color='white'; this.style.backgroundColor='rgba(255,255,255,0.08)'; this.style.borderColor='rgba(255,255,255,0.15)'" onmouseleave="this.style.color='rgba(255,255,255,0.6)'; this.style.backgroundColor='rgba(255,255,255,0.03)'; this.style.borderColor='rgba(255,255,255,0.06)'">&times;</button>
+        <div style="background: #0d0f16; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; width: 100%; max-width: 340px; max-height: 86vh; overflow-y: auto; padding: 1rem 1.05rem; position: relative; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);">
+                <button class="ai-modal-close" onclick="document.getElementById('dynamic-ai-modal').style.display='none'" style="position: absolute; top: 0.8rem; right: 0.8rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.65); width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; transition: all 0.2s ease; font-size: 0.9rem; font-family: sans-serif;">&times;</button>
                 
-                <div style="margin-bottom: 1.25rem; text-align: center; position: relative; z-index: 1;">
-                    <h2 id="dynamic-ai-modal-title" style="font-size: 1.15rem; font-weight: 700; color: white; letter-spacing: -0.3px; opacity: 0; animation: fadeSlideUp 0.6s ease-out forwards; animation-delay: 0.1s;"></h2>
-                    <div style="width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08) 20%, rgba(255, 255, 255, 0.08) 80%, transparent); margin: 12px 0; opacity: 0.7;"></div>
+                <div style="margin-bottom: 0.75rem; text-align: center; position: relative; z-index: 1; padding-right: 1.5rem;">
+                    <h2 id="dynamic-ai-modal-title" style="font-size: 1.05rem; font-weight: 700; color: white; letter-spacing: -0.2px; margin: 0;"></h2>
+                    <div style="width: 100%; height: 1px; background: rgba(255, 255, 255, 0.08); margin: 0.65rem 0 0;"></div>
                 </div>
                 <div id="dynamic-ai-modal-content" style="position: relative; z-index: 1;"></div>
             </div>
@@ -15311,17 +15306,18 @@ window.handleAISummaryGeneration = async function (subject) {
                 return tableHtml;
             }
             
-            // 4. Do inline regex replaces
+            // 4. Do inline regex replaces (anchored at line start so #### doesn't break into #<h4>)
             let htmlContent = parsedLines.join('\n');
             htmlContent = htmlContent
-                .replace(/### (.*?)(\n|$)/g, '<h4>$1</h4>')
-                .replace(/## (.*?)(\n|$)/g, '<h3>$1</h3>')
-                .replace(/# (.*?)(\n|$)/g, '<h2>$1</h2>')
+                .replace(/^#{4,6}\s+(.*)$/gm, '<h4>$1</h4>')
+                .replace(/^###\s+(.*)$/gm, '<h3>$1</h3>')
+                .replace(/^##\s+(.*)$/gm, '<h2>$1</h2>')
+                .replace(/^#\s+(.*)$/gm, '<h2>$1</h2>')
                 .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                 .replace(/\*(.*?)\*/g, '<em>$1</em>')
                 .replace(/`([^`]+)`/g, '<code>$1</code>')
-                .replace(/> (.*?)(\n|$)/g, '<blockquote>$1</blockquote>')
-                .replace(/^\s*-\s+(.*?)(\n|$)/gm, '<li>$1</li>');
+                .replace(/^>\s?(.*)$/gm, '<blockquote>$1</blockquote>')
+                .replace(/^\s*[-*]\s+(.*)$/gm, '<li>$1</li>');
                 
             htmlContent = htmlContent.replace(/(<li.*?>.*?<\/li>)+/g, '<ul>$&</ul>');
             
@@ -15552,50 +15548,63 @@ window.handleAISummaryGeneration = async function (subject) {
         .summary-body {
             position: relative;
             z-index: 1;
-            font-size: 0.96rem;
+            font-size: 15px;
             color: #d4d4d8;
         }
         .summary-body h2 {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 800;
-            margin: 1.85rem 0 0.85rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            margin: 1.75rem 0 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             padding-bottom: 0.45rem;
             color: #ffffff;
             letter-spacing: -0.015em;
         }
-        .summary-body h3 {
-            font-size: 1.08rem;
+        .summary-body h3,
+        .summary-body h4,
+        .summary-body h5 {
+            font-size: 1.02rem;
             font-weight: 700;
-            margin: 1.4rem 0 0.6rem;
+            margin: 1.25rem 0 0.5rem;
             color: #fde68a;
         }
-        .summary-body h4 {
-            font-size: 0.98rem;
-            font-weight: 700;
-            margin: 1.15rem 0 0.45rem;
-            color: #f4f4f5;
+        .summary-body p,
+        .summary-body li,
+        .summary-body blockquote,
+        .summary-body td,
+        .summary-body th {
+            font-size: 15px !important;
+            line-height: 1.65 !important;
         }
         .summary-body p {
-            margin: 0 0 0.9rem;
-            line-height: 1.7;
+            margin: 0 0 0.85rem;
         }
         .summary-body strong { color: #ffffff; }
         .summary-body code {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.84em;
+            font-size: 13.5px;
             background: rgba(255, 255, 255, 0.07);
             padding: 2px 6px;
             border-radius: 5px;
             color: #fbbf24;
         }
         .summary-body ul {
-            margin: 0.75rem 0 1rem;
+            margin: 0.65rem 0 0.95rem;
             padding-left: 1.35rem;
         }
         .summary-body li {
             margin-bottom: 0.45rem;
             color: #d4d4d8;
+        }
+        @media (max-width: 640px) {
+            .summary-print-container {
+                width: calc(100% - 1rem);
+                padding: 1.2rem 1rem;
+                margin: 0.75rem auto 2rem;
+            }
+            .metadata-grid {
+                grid-template-columns: 1fr;
+            }
         }
         .summary-body blockquote {
             border-left: 3px solid #818cf8;
