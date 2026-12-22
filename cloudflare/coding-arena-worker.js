@@ -6,6 +6,7 @@ const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/se
 let cachedJwks = null;
 let cachedJwksAt = 0;
 let _arenaLbMemCache = null;
+const _arenaSolMemCache = new Map();
 
 const ALLOWED_ORIGINS = [
     'https://skilmatrix.site',
@@ -246,9 +247,15 @@ export default {
                 }
 
                 const cacheKey = `sol:v2:${problemId}:${lang}`;
+                const memHit = _arenaSolMemCache.get(cacheKey);
+                if (memHit && memHit.expiresAt > Date.now()) {
+                    return jsonResponse({ success: true, cached: true, code: memHit.code }, 200, reqOrigin);
+                }
                 if (env.ARENA_CACHE) {
                     const cachedCode = await env.ARENA_CACHE.get(cacheKey);
                     if (cachedCode) {
+                        if (_arenaSolMemCache.size >= 300) _arenaSolMemCache.delete(_arenaSolMemCache.keys().next().value);
+                        _arenaSolMemCache.set(cacheKey, { code: cachedCode, expiresAt: Date.now() + 3600000 });
                         return jsonResponse({ success: true, cached: true, code: cachedCode }, 200, reqOrigin);
                     }
                 }
@@ -283,6 +290,8 @@ export default {
                     return jsonResponse({ success: false, error: 'Unable to prepare solution right now. Please try again shortly.' }, 502, reqOrigin);
                 }
 
+                if (_arenaSolMemCache.size >= 300) _arenaSolMemCache.delete(_arenaSolMemCache.keys().next().value);
+                _arenaSolMemCache.set(cacheKey, { code: aiData.code, expiresAt: Date.now() + 3600000 });
                 if (env.ARENA_CACHE) {
                     await env.ARENA_CACHE.put(cacheKey, aiData.code);
                 }

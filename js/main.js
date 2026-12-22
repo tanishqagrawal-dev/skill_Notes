@@ -102,7 +102,7 @@ function animateCounters() {
 }
 
 
-// FAQ Logic
+// FAQ Logic (Pure CSS grid-template-rows smooth accordion)
 function initFAQ() {
     const faqItems = document.querySelectorAll('.faq-item');
     faqItems.forEach(item => {
@@ -110,22 +110,18 @@ function initFAQ() {
         if (!header) return;
 
         header.addEventListener('click', () => {
-            // Close other items
+            const wasActive = item.classList.contains('active');
+
+            // Close all items cleanly
             faqItems.forEach(otherItem => {
-                if (otherItem !== item && otherItem.classList.contains('active')) {
-                    otherItem.classList.remove('active');
-                    const otherBody = otherItem.querySelector('.faq-body');
-                    if (otherBody) otherBody.style.maxHeight = null;
-                }
+                otherItem.classList.remove('active');
+                const otherBody = otherItem.querySelector('.faq-body');
+                if (otherBody) otherBody.style.maxHeight = '';
             });
 
-            // Toggle current
-            item.classList.toggle('active');
-            const body = item.querySelector('.faq-body');
-            if (item.classList.contains('active')) {
-                body.style.maxHeight = body.scrollHeight + "px";
-            } else {
-                body.style.maxHeight = null;
+            // Open clicked item if it wasn't already open
+            if (!wasActive) {
+                item.classList.add('active');
             }
         });
     });

@@ -133,10 +133,13 @@ img,
     .desktop-only {
         display: none !important;
     }
+
     span.mobile-only {
         display: inline !important;
     }
-    p.mobile-only, div.mobile-only {
+
+    p.mobile-only,
+    div.mobile-only {
         display: block !important;
     }
 }
@@ -1462,7 +1465,8 @@ input:checked+.toggle-slider:before {
     }
 
     .hero {
-        padding-top: 5rem; /* Gap between top bar and text */
+        padding-top: 5rem;
+        /* Gap between top bar and text */
     }
 
     .hero-text-pro {
@@ -1567,15 +1571,39 @@ input:checked+.toggle-slider:before {
     }
 
     @keyframes premiumScrollWheel {
-        0% { top: 6px; opacity: 1; height: 8px; }
-        50% { top: 16px; opacity: 1; height: 10px; }
-        100% { top: 22px; opacity: 0; height: 4px; }
+        0% {
+            top: 6px;
+            opacity: 1;
+            height: 8px;
+        }
+
+        50% {
+            top: 16px;
+            opacity: 1;
+            height: 10px;
+        }
+
+        100% {
+            top: 22px;
+            opacity: 0;
+            height: 4px;
+        }
     }
 
     @keyframes premiumScrollArrows {
-        0% { opacity: 0; transform: rotate(45deg) translate(-3px, -3px); }
-        50% { opacity: 1; }
-        100% { opacity: 0; transform: rotate(45deg) translate(3px, 3px); }
+        0% {
+            opacity: 0;
+            transform: rotate(45deg) translate(-3px, -3px);
+        }
+
+        50% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+            transform: rotate(45deg) translate(3px, 3px);
+        }
     }
 }
 
@@ -2773,118 +2801,199 @@ input:checked+.toggle-slider:before {
 
 /* --- FAQ Section - Premium Redesign --- */
 .faq-section {
-    padding: 10rem 0;
+    padding: 2.5rem 0 3rem;
+}
+
+.faq-section .section-header {
+    margin-bottom: 1.5rem;
+}
+
+.faq-section .section-title {
+    margin-bottom: 0.45rem;
 }
 
 .faq-grid {
     display: grid;
-    grid-template-columns: 2.2fr 1fr;
-    gap: 4rem;
-    align-items: start;
-    margin-top: 5rem;
+    grid-template-columns: 1fr 300px;
+    gap: 2rem;
+    align-items: center;
+    max-width: 1180px;
+    margin: 0 auto;
 }
 
-/* Premium Accordion Block with Electric Border */
+/* Sleek Rotating Rim Obsidian Accordion (Zero Glow, Fixed Scroll Height) */
 .faq-accordion-block-wrapper {
     position: relative;
-    padding: 2px;
-    border-radius: 32px;
-    background: rgba(255, 255, 255, 0.02);
+    padding: 1.5px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
     overflow: hidden;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
 }
 
 .faq-accordion-block-wrapper::before {
     content: '';
     position: absolute;
-    inset: -10px;
-    background: conic-gradient(from var(--rotate-angle), transparent 70%, #fff, var(--primary), transparent 100%);
-    animation: rotate-border 4s linear infinite;
+    inset: -60%;
+    background: conic-gradient(from 0deg,
+            transparent 68%,
+            rgba(129, 140, 248, 0.65) 82%,
+            rgba(251, 191, 36, 0.55) 92%,
+            transparent 100%);
+    animation: faqRimRotate 8s linear infinite;
+    pointer-events: none;
     z-index: 0;
+}
+
+@keyframes faqRimRotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .faq-accordion-block {
     position: relative;
     z-index: 1;
-    background: #080a11;
-    border-radius: 30px;
-    max-height: 600px;
+    background: linear-gradient(155deg, #0b0d15 0%, #090b11 100%);
+    border-radius: 16.5px;
+    height: 410px;
+    max-height: 410px;
     overflow-y: auto;
-    padding: 1.5rem;
+    padding: 0.9rem;
+    counter-reset: faq-num;
+    overscroll-behavior: contain;
 }
 
 .faq-accordion-block::-webkit-scrollbar {
-    width: 6px;
+    width: 5px;
 }
 
 .faq-accordion-block::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    background: rgba(255, 255, 255, 0.12);
     border-radius: 10px;
 }
 
 .faq-item {
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 20px;
-    margin-bottom: 1rem;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    margin-bottom: 0.55rem;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
     overflow: hidden;
+}
+
+.faq-item:last-child {
+    margin-bottom: 0;
 }
 
 .faq-item:hover {
     background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
-    transform: translateX(8px);
+    border-color: rgba(255, 255, 255, 0.12);
+    transform: none;
 }
 
 .faq-item.active {
-    background: rgba(123, 97, 255, 0.05);
-    border-color: var(--border-primary);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    background: rgba(99, 102, 241, 0.08);
+    border-color: rgba(129, 140, 248, 0.36);
+    box-shadow: none;
 }
 
 .faq-header {
-    padding: 1.75rem 2.5rem;
+    padding: 0.85rem 1.15rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.85rem;
     cursor: pointer;
 }
 
 .faq-q-wrapper h3 {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #fff;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: #f4f4f5;
     margin: 0;
-    letter-spacing: -0.3px;
-    background: linear-gradient(to bottom, #fff, #bbb);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    -webkit-text-fill-color: initial;
+}
+
+.faq-q-wrapper h3::before {
+    counter-increment: faq-num;
+    content: counter(faq-num, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 2px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.faq-item.active .faq-q-wrapper h3::before {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(251, 191, 36, 0.35);
 }
 
 .faq-toggle {
-    font-size: 1.75rem;
-    font-weight: 200;
-    color: var(--text-muted);
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #94a3b8;
+    flex-shrink: 0;
+    transition: transform 0.22s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .faq-item.active .faq-toggle {
     transform: rotate(45deg);
-    color: var(--primary);
+    color: #a5b4fc;
+    background: rgba(99, 102, 241, 0.16);
+    border-color: rgba(129, 140, 248, 0.35);
 }
 
+/* Buttery 60fps Grid-Row Accordion Expand/Collapse */
 .faq-body {
-    max-height: 0;
-    overflow: hidden;
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    display: grid;
+    grid-template-rows: 0fr;
     opacity: 0;
+    transition: grid-template-rows 0.26s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.2s ease;
+    overflow: hidden;
 }
 
 .faq-item.active .faq-body {
-    max-height: 400px;
+    grid-template-rows: 1fr;
     opacity: 1;
-    padding: 0 2.5rem 2.5rem;
+    padding: 0;
+}
+
+.faq-body>p {
+    overflow: hidden;
+    margin: 0;
+    padding: 0 1.15rem 0.95rem 3.2rem;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: #94a3b8;
 }
 
 .faq-body p {
@@ -2900,161 +3009,135 @@ input:checked+.toggle-slider:before {
     top: 120px;
 }
 
+.faq-sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
 .faq-support-card-wrapper {
     position: relative;
-    padding: 2px;
-    border-radius: 32px;
-    background: rgba(255, 255, 255, 0.02);
+    padding: 0;
+    border-radius: 16px;
+    background: #0b0d14;
+    border: 1px solid rgba(255, 255, 255, 0.09);
     overflow: hidden;
+    box-shadow: none;
 }
 
 .faq-support-card-wrapper::before {
     content: '';
     position: absolute;
-    inset: -10px;
-    background: conic-gradient(from var(--rotate-angle), transparent 70%, #fff, var(--primary), transparent 100%);
-    animation: rotate-border 4s linear infinite;
-    z-index: 0;
+    top: 0;
+    left: 18%;
+    right: 18%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.45), transparent);
+    pointer-events: none;
+    z-index: 2;
 }
 
 .faq-support-card {
     position: relative;
     z-index: 1;
-    padding: 3.5rem 2.5rem;
+    padding: 1.5rem 1.3rem;
     text-align: center;
-    background: #080a11;
-    border-radius: 30px;
+    background:
+        radial-gradient(85% 55% at 50% 0%, rgba(245, 158, 11, 0.06) 0%, transparent 65%),
+        linear-gradient(155deg, #0b0d14 0%, #090b10 100%);
+    border-radius: 16px;
 }
 
 .support-icon-box {
-    width: 70px;
-    height: 70px;
-    background: linear-gradient(135deg, var(--bg-glass), rgba(123, 97, 255, 0.1));
-    border-radius: 20px;
+    width: 46px;
+    height: 46px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    color: #fbbf24;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 2.5rem;
-    font-size: 1.75rem;
-    color: #fff;
-    box-shadow: var(--glow-primary), inset 0 0 10px rgba(255, 255, 255, 0.1);
+    margin: 0 auto 0.9rem;
+    font-size: 1.1rem;
+    box-shadow: none;
 }
 
 .faq-support-card h3 {
-    font-size: 1.75rem;
-    font-weight: 800;
-    margin-bottom: 1.25rem;
-    color: #fff;
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin: 0 0 0.4rem;
+    color: #f8fafc;
+    letter-spacing: -0.015em;
 }
 
 .faq-support-card p {
-    color: var(--text-muted);
-    margin-bottom: 2.5rem;
-    font-size: 1rem;
-    line-height: 1.6;
+    color: #94a3b8;
+    margin: 0 0 1.15rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
 }
 
 .support-actions {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 0.55rem;
 }
 
-/* Custom Scrollbar for FAQ */
-.faq-accordion-block::-webkit-scrollbar {
-    width: 6px;
-}
-
-.faq-accordion-block::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.faq-accordion-block::-webkit-scrollbar-thumb {
-    background: var(--border-glass);
-    border-radius: 3px;
-    transition: var(--transition-fast);
-}
-
-.faq-accordion-block::-webkit-scrollbar-thumb:hover {
-    background: var(--primary);
-}
-
-
-.faq-item {
-    border-bottom: 1px solid var(--border-glass);
-    transition: var(--transition-smooth);
-}
-
-.faq-item:last-child {
-    border-bottom: none;
-}
-
-.faq-item:hover {
-    background: rgba(123, 97, 255, 0.03);
-}
-
-.faq-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1.5rem 2rem;
-    cursor: pointer;
-}
-
-.faq-q-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-}
-
-.faq-icon {
-    font-size: 1.4rem;
-    opacity: 0.9;
-}
-
-.faq-header h3 {
-    font-size: 1.15rem;
+.support-actions .btn-primary {
+    background: #4338ca;
+    border: 1px solid rgba(165, 180, 252, 0.28);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
     font-weight: 600;
-    color: var(--text-main);
-    margin: 0;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
-.faq-toggle {
-    font-size: 1.8rem;
-    color: var(--primary);
-    transition: var(--transition-smooth);
-    font-weight: 300;
+.support-actions .btn-primary:hover {
+    background: #4f46e5;
+    border-color: rgba(199, 210, 254, 0.45);
+    box-shadow: none !important;
+    transform: none !important;
 }
 
-.faq-body {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    background: rgba(0, 0, 0, 0.15);
+.support-actions .btn-ghost {
+    background: #131622;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 0.62rem 1rem;
+    font-weight: 600;
+    font-size: 0.83rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
-.faq-body p {
-    padding: 1.5rem 2rem;
-    color: var(--text-muted);
-    font-size: 1.05rem;
-    line-height: 1.8;
-    margin: 0;
+.support-actions .btn-ghost:hover {
+    background: #191d2d;
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    box-shadow: none !important;
+    transform: none !important;
 }
 
-.faq-item.active {
-    background: rgba(123, 97, 255, 0.06);
-}
-
-
-.faq-item.active .faq-toggle {
-    transform: rotate(45deg);
-    color: var(--accent);
-}
 
 @media (max-width: 1024px) {
     .faq-grid {
         grid-template-columns: 1fr;
-        gap: 3rem;
+        gap: 1.25rem;
     }
 
     .faq-sidebar {
@@ -3063,53 +3146,13 @@ input:checked+.toggle-slider:before {
 
     .faq-accordion-block-wrapper,
     .faq-support-card-wrapper {
-        width: 92%;
+        width: 100%;
         margin: 0 auto;
+        border-radius: 14px;
     }
 
     .faq-support-card {
-        padding: 2.5rem 1.5rem;
-    }
-}
-
-@media (max-width: 768px) {
-    .faq-accordion-block {
-        padding: 1rem 0.5rem;
-    }
-
-    .faq-header {
-        padding: 1.25rem 1rem;
-    }
-
-    .faq-item.active .faq-body {
-        padding: 0 1rem 1.25rem 1rem;
-    }
-
-    .faq-body p {
-        padding: 0 1rem 1.25rem 1rem;
-        font-size: 0.95rem;
-        line-height: 1.6;
-    }
-
-    .faq-q-wrapper h3,
-    .faq-header h3 {
-        font-size: 1.05rem;
-    }
-
-    .faq-toggle {
-        font-size: 1.5rem;
-    }
-
-    .faq-q-wrapper {
-        gap: 0.75rem;
-    }
-
-    .faq-item:hover {
-        transform: translateX(4px);
-    }
-
-    .faq-item:active {
-        transform: scale(0.98);
+        padding: 1.25rem 1.1rem;
     }
 }
 
@@ -5111,14 +5154,18 @@ div[style*="background-color: rgb(7, 204, 137)"],
 
 /* --- Pricing Section - Premium Upgrade (Compact & Expandable) --- */
 .pricing {
-    padding: 5.5rem 0 6.5rem 0;
+    padding: 4rem 0 5rem 0;
+}
+
+.pricing .section-header {
+    margin-bottom: 1.5rem;
 }
 
 .pricing-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
-    margin-top: 2.8rem;
+    margin-top: 1.5rem;
     max-width: 1140px;
     margin-left: auto;
     margin-right: auto;
@@ -5261,6 +5308,7 @@ div[style*="background-color: rgb(7, 204, 137)"],
         opacity: 0;
         transform: translateY(-4px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -5524,11 +5572,13 @@ div[style*="background-color: rgb(7, 204, 137)"],
 
 .lp-sub-controls {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.95rem;
-    margin-top: 1.15rem;
-    margin-bottom: 0.4rem;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+    margin-bottom: 0;
 }
 
 .lp-timeline-banner {
@@ -5537,47 +5587,48 @@ div[style*="background-color: rgb(7, 204, 137)"],
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
     flex-wrap: wrap;
-    padding: 0.52rem 0.95rem;
-    border-radius: 999px;
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.06));
-    border: 1px solid rgba(251, 191, 36, 0.42);
-    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.12), inset 0 1px 0 rgba(254, 243, 199, 0.16);
-    font-size: 0.78rem;
+    padding: 0.36rem 0.75rem;
+    min-height: 40px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    box-shadow: none;
+    font-size: 0.76rem;
     color: #fef3c7;
 }
 
 .lp-timeline-left {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
+    gap: 0.45rem;
+    font-weight: 600;
 }
 
 .lp-tl-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.22rem;
-    padding: 0.16rem 0.55rem;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #fde68a, #f59e0b);
-    color: #1a1002;
-    font-size: 0.66rem;
+    gap: 0.2rem;
+    padding: 0.16rem 0.5rem;
+    border-radius: 6px;
+    background: #fbbf24;
+    color: #111111;
+    font-size: 0.65rem;
     font-weight: 800;
     letter-spacing: 0.03em;
-    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+    box-shadow: none;
     white-space: nowrap;
 }
 
 .lp-timeline-timer {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    padding: 0.18rem 0.6rem;
-    border-radius: 999px;
-    background: rgba(18, 11, 2, 0.66);
-    border: 1px solid rgba(251, 191, 36, 0.34);
+    padding: 0.18rem 0.52rem;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(251, 191, 36, 0.24);
     color: #fde68a;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -5587,24 +5638,24 @@ div[style*="background-color: rgb(7, 204, 137)"],
     display: inline-grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
-    padding: 4px;
+    padding: 3px;
+    min-height: 40px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .lp-dur-opt {
-    padding: 0.52rem 1.25rem;
+    padding: 0.4rem 1.1rem;
     border-radius: 9px;
     border: 1px solid transparent;
     background: transparent;
-    color: rgba(255, 255, 255, 0.58);
-    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
-    transition: all 0.25s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     white-space: nowrap;
 }
 
@@ -5613,11 +5664,11 @@ div[style*="background-color: rgb(7, 204, 137)"],
 }
 
 .lp-dur-opt.active {
-    background: rgba(147, 197, 253, 0.16);
-    border-color: rgba(147, 197, 253, 0.38);
-    color: #e0f2fe;
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
     font-weight: 700;
-    box-shadow: 0 4px 14px rgba(147, 197, 253, 0.12);
+    box-shadow: none;
 }
 
 .lp-dur-save {
@@ -5646,14 +5697,14 @@ div[style*="background-color: rgb(7, 204, 137)"],
 
 .premium-pricing-card.lp-card-free:hover {
     background: #0d1018;
-    border-color: rgba(0, 242, 255, 0.3);
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 242, 255, 0.08);
+    border-color: rgba(56, 189, 248, 0.32);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
 .premium-pricing-card.lp-card-gold {
-    background: #120f0a;
-    border: 1.5px solid rgba(214, 184, 124, 0.45);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 32px rgba(214, 184, 124, 0.08);
+    background: #100e0a;
+    border: 1.5px solid rgba(251, 191, 36, 0.38);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
 }
 
 .premium-pricing-card.lp-card-gold::before {
@@ -5663,19 +5714,19 @@ div[style*="background-color: rgb(7, 204, 137)"],
     left: 12%;
     right: 12%;
     height: 2px;
-    background: linear-gradient(90deg, transparent, #ebd5a7, transparent);
+    background: linear-gradient(90deg, transparent, #fde68a, transparent);
 }
 
 .premium-pricing-card.lp-card-gold:hover {
-    background: #17130c;
-    border-color: rgba(214, 184, 124, 0.72);
-    box-shadow: 0 26px 56px rgba(0, 0, 0, 0.68), 0 0 36px rgba(214, 184, 124, 0.15);
+    background: #15120c;
+    border-color: rgba(251, 191, 36, 0.62);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
 }
 
 .premium-pricing-card.lp-card-pro {
-    background: #0c101b;
-    border: 1.5px solid rgba(147, 197, 253, 0.52);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(147, 197, 253, 0.12);
+    background: #0b0f19;
+    border: 1.5px solid rgba(129, 140, 248, 0.48);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58);
 }
 
 .premium-pricing-card.lp-card-pro::before {
@@ -5685,13 +5736,13 @@ div[style*="background-color: rgb(7, 204, 137)"],
     left: 10%;
     right: 10%;
     height: 2px;
-    background: linear-gradient(90deg, transparent, #bfdbfe, transparent);
+    background: linear-gradient(90deg, transparent, #a5b4fc, transparent);
 }
 
 .premium-pricing-card.lp-card-pro:hover {
-    background: #101626;
-    border-color: rgba(147, 197, 253, 0.8);
-    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 44px rgba(147, 197, 253, 0.2);
+    background: #0f1423;
+    border-color: rgba(165, 180, 252, 0.72);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.66);
 }
 
 .premium-pricing-card.lp-card-active {
@@ -5941,9 +5992,10 @@ div[style*="background-color: rgb(7, 204, 137)"],
     }
 
     .lp-sub-controls {
+        flex-direction: column;
         width: 100%;
         max-width: 440px;
-        margin: 1rem auto 0;
+        margin: 0.85rem auto 0;
         gap: 0.65rem;
     }
 
@@ -6798,5 +6850,241 @@ div[style*="background-color: rgb(7, 204, 137)"],
 
     .section-title {
         margin-bottom: 2rem !important;
+    }
+
+    .faq-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.25rem !important;
+        margin-top: 1.75rem !important;
+    }
+
+    .faq-accordion-block-wrapper {
+        border-radius: 14px !important;
+    }
+
+    .faq-accordion-block {
+        padding: 0.75rem !important;
+        max-height: none !important;
+    }
+
+    .faq-header {
+        padding: 0.9rem 1rem !important;
+    }
+
+    .faq-q-wrapper h3 {
+        font-size: 0.92rem !important;
+        line-height: 1.35 !important;
+    }
+
+    .faq-item.active .faq-body {
+        padding: 0 !important;
+    }
+
+    .faq-body>p {
+        padding: 0 1rem 0.9rem 2.85rem !important;
+    }
+}
+
+/* === MOBILE POLISH: PRICING & FAQ SECTIONS (<= 768px / 640px) === */
+@media (max-width: 768px) {
+    /* Pricing / Payment Section Mobile */
+    #pricing.pricing {
+        padding: 2.25rem 0.85rem 2.75rem !important;
+        overflow-x: hidden;
+    }
+
+    #pricing .section-header {
+        margin-bottom: 0.65rem !important;
+    }
+
+    #pricing .section-title {
+        font-size: 1.5rem !important;
+        margin-bottom: 0.55rem !important;
+    }
+
+    #pricing .lp-plan-eyebrow,
+    #pricing .lp-price-sub {
+        display: none !important;
+    }
+
+    #pricing .lp-sub-controls,
+    #pricing .lp-timeline-banner,
+    #pricing .lp-dur-toggle,
+    #pricing .mobile-pricing-tabs,
+    #pricing .pricing-grid,
+    #pricing .pricing-card-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    #pricing .lp-sub-controls {
+        margin-top: 0.45rem !important;
+        gap: 0.45rem !important;
+    }
+
+    #pricing .lp-timeline-banner {
+        padding: 0.38rem 0.6rem !important;
+        min-height: 34px !important;
+        font-size: 0.68rem !important;
+        border-radius: 10px !important;
+    }
+
+    #pricing .lp-dur-toggle {
+        min-height: 36px !important;
+        border-radius: 10px !important;
+    }
+
+    #pricing .lp-dur-opt {
+        padding: 0.38rem 0.5rem !important;
+        font-size: 0.74rem !important;
+    }
+
+    #pricing .mobile-pricing-tabs {
+        margin-top: 0.45rem !important;
+        margin-bottom: 0.75rem !important;
+        border-radius: 10px !important;
+    }
+
+    #pricing .pricing-tab {
+        padding: 0.42rem 0.35rem !important;
+        font-size: 0.74rem !important;
+    }
+
+    #pricing .premium-pricing-card,
+    #pricing .premium-pricing-card.lp-card-free,
+    #pricing .premium-pricing-card.lp-card-gold,
+    #pricing .premium-pricing-card.lp-card-pro {
+        padding: 1rem 0.9rem !important;
+        border-radius: 16px !important;
+        box-sizing: border-box !important;
+    }
+
+    #pricing .plan-header h3 {
+        font-size: 1.2rem !important;
+    }
+
+    #pricing .plan-header p {
+        font-size: 0.78rem !important;
+        margin-bottom: 0.6rem !important;
+    }
+
+    #pricing .lp-price-box {
+        padding-bottom: 0.6rem !important;
+        margin-bottom: 0.65rem !important;
+    }
+
+    #pricing .lp-price-row {
+        font-size: 1.75rem !important;
+    }
+
+    #pricing .plan-features li {
+        font-size: 0.78rem !important;
+        padding: 0.3rem 0 !important;
+        gap: 0.45rem !important;
+    }
+
+    #pricing .lp-cta-btn {
+        padding: 0.7rem 0.9rem !important;
+        font-size: 0.8rem !important;
+        border-radius: 10px !important;
+    }
+
+    /* FAQ Section Mobile */
+    #faq.faq-section {
+        padding: 2.25rem 0.85rem 2.75rem !important;
+        overflow-x: hidden;
+    }
+
+    #faq .section-header {
+        margin-bottom: 1rem !important;
+    }
+
+    #faq .section-title {
+        font-size: 1.5rem !important;
+        margin-bottom: 0 !important;
+    }
+
+    #faq .section-subtitle {
+        display: none !important;
+    }
+
+    #faq .faq-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 0.85rem !important;
+        margin-top: 0 !important;
+    }
+
+    #faq .faq-accordion-block-wrapper,
+    #faq .faq-sidebar,
+    #faq .faq-support-card-wrapper,
+    #faq .faq-accordion-block,
+    #faq .faq-support-card {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden;
+    }
+
+    #faq .faq-accordion-block {
+        padding: 0.55rem !important;
+        max-height: none !important;
+    }
+
+    #faq .faq-item {
+        margin-bottom: 0.45rem !important;
+        border-radius: 10px !important;
+    }
+
+    #faq .faq-header {
+        padding: 0.72rem 0.78rem !important;
+        gap: 0.5rem !important;
+    }
+
+    #faq .faq-q-wrapper h3 {
+        font-size: 0.83rem !important;
+        line-height: 1.32 !important;
+    }
+
+    #faq .faq-toggle {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 0.9rem !important;
+        flex-shrink: 0;
+    }
+
+    #faq .faq-body > p {
+        padding: 0 0.78rem 0.72rem 0.78rem !important;
+        font-size: 0.79rem !important;
+        line-height: 1.5 !important;
+    }
+
+    #faq .faq-support-card .support-icon-box,
+    #faq .faq-support-card p {
+        display: none !important;
+    }
+
+    #faq .faq-support-card {
+        padding: 0.95rem 0.85rem !important;
+    }
+
+    #faq .faq-support-card h3 {
+        font-size: 0.96rem !important;
+        margin-bottom: 0.65rem !important;
+    }
+
+    #faq .support-actions {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0.5rem !important;
+    }
+
+    #faq .support-actions .btn {
+        padding: 0.6rem 0.45rem !important;
+        font-size: 0.75rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }

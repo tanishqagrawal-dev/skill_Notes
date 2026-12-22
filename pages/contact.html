@@ -82,10 +82,10 @@
         .app-contact-wrapper {
             max-width: 620px;
             margin: 0 auto;
-            padding: 90px 1.25rem 45px;
+            padding: 78px 1.25rem 40px;
             display: flex;
             flex-direction: column;
-            gap: 1.25rem;
+            gap: 1rem;
             position: relative;
             z-index: 1;
         }
@@ -93,7 +93,7 @@
         /* App Header Header Card */
         .app-header-card {
             text-align: center;
-            padding: 0.5rem 0.5rem 0.25rem;
+            padding: 0.25rem 0.5rem 0;
         }
 
         .app-badge {
@@ -696,23 +696,6 @@
                 <span>Student Support & Feedback</span>
             </div>
             <h1 class="app-page-title">How can we help?</h1>
-            <p class="app-page-desc">
-                Share post-exam reviews, request semester study notes, report issues, or send your suggestions.
-            </p>
-
-            <!-- Minimal Share Bar -->
-            <div class="app-share-bar">
-                <span>Share page with classmates:</span>
-                <button type="button" class="app-share-btn" onclick="copyContactLink()">
-                    <i class="fa-regular fa-copy"></i>
-                    <span id="copyBtnText">Copy Link</span>
-                </button>
-                <span>•</span>
-                <a href="https://api.whatsapp.com/send?text=Hey!%20Check%20out%20the%20SKiL%20MATRiX%20Support%20%26%20Feedback%20Hub%20to%20request%20notes%20or%20share%20exam%20reviews%3A%20https%3A%2F%2Fskilmatrix.site%2Fcontact" 
-                   target="_blank" rel="noopener noreferrer" class="app-share-btn whatsapp-share">
-                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                </a>
-            </div>
         </header>
 
         <!-- Main Form Card -->
@@ -759,7 +742,7 @@
                 <div class="app-form-group">
                     <label for="message" class="app-label">Your Message <span class="required-dot">*</span></label>
                     <textarea id="message" class="app-textarea" 
-                        placeholder="Tell us how we can help or share your exam feedback..." 
+                        placeholder="Share post-exam reviews, request semester study notes, report issues, or send your suggestions..." 
                         required oninput="updateCharCount(this)"></textarea>
                     <div class="app-textarea-meta">
                         <span id="guidedHintText">💡 Tip: Include subject name & semester if asking about notes.</span>
@@ -791,6 +774,22 @@
                     <span>Submit Message</span>
                 </button>
             </form>
+        </div>
+
+        <!-- Minimal Share Bar (moved below form for clean top layout) -->
+        <div style="display:flex; justify-content:center;">
+            <div class="app-share-bar">
+                <span>Share page with classmates:</span>
+                <button type="button" class="app-share-btn" onclick="copyContactLink()">
+                    <i class="fa-regular fa-copy"></i>
+                    <span id="copyBtnText">Copy Link</span>
+                </button>
+                <span>•</span>
+                <a href="https://api.whatsapp.com/send?text=Hey!%20Check%20out%20the%20SKiL%20MATRiX%20Support%20%26%20Feedback%20Hub%20to%20request%20notes%20or%20share%20exam%20reviews%3A%20https%3A%2F%2Fskilmatrix.site%2Fcontact" 
+                   target="_blank" rel="noopener noreferrer" class="app-share-btn whatsapp-share">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+            </div>
         </div>
 
         <!-- Direct Channels Row -->

@@ -53,6 +53,19 @@ const CACHEABLE_CATALOG_TABLES = new Set([
 const _catalogMemCache = new Map();
 const _catalogVersions = new Map();
 const _userPlanMemCache = new Map();
+const _pricingMemCache = new Map();
+
+async function getCachedPricingConfig(env) {
+  const mem = _memGet(_pricingMemCache, 'pricing_config_v1');
+  if (mem) return mem;
+  const row = await env.DB.prepare('SELECT id, plans, coupons FROM pricing_config WHERE id = 1 LIMIT 1').first();
+  const fullPayload = {
+    plans: row?.plans ? safeJsonParse(row.plans, {}) : {},
+    coupons: row?.coupons ? safeJsonParse(row.coupons, {}) : {}
+  };
+  _memSet(_pricingMemCache, 'pricing_config_v1', fullPayload, 60000);
+  return fullPayload;
+}
 
 function _memGet(map, key) {
   const entry = map.get(key);
@@ -723,23 +736,10 @@ export default {
         return jsonResponse({ success: true, note: { ...note, fileExt, allow_download: note.allow_download !== 0, views: (note.views || 0) + 1, pdfToken } }, 200, reqOrigin);
       }
 
-      // 4. Fast KV-Cached Pricing Config (public callers only receive active seasonal coupons)
+      // 4. Fast In-Memory + D1 Cached Pricing Config (0 KV ops; public callers only receive active seasonal coupons)
       if (request.method === 'GET' && path === '/api/pricing-config') {
         const internalReq = isInternalCall(request, env);
-        let fullPayload = null;
-        if (env.MAIN_CACHE) {
-          fullPayload = await env.MAIN_CACHE.get('pricing_config_v1', 'json');
-        }
-        if (!fullPayload) {
-          const row = await env.DB.prepare('SELECT id, plans, coupons FROM pricing_config WHERE id = 1 LIMIT 1').first();
-          fullPayload = {
-            plans: row?.plans ? safeJsonParse(row.plans, {}) : {},
-            coupons: row?.coupons ? safeJsonParse(row.coupons, {}) : {}
-          };
-          if (env.MAIN_CACHE) {
-            await env.MAIN_CACHE.put('pricing_config_v1', JSON.stringify(fullPayload), { expirationTtl: 86400 }).catch(() => {});
-          }
-        }
+        const fullPayload = await getCachedPricingConfig(env);
         const exposedCoupons = internalReq ? (fullPayload.coupons || {}) : filterPublicSeasonalCoupons(fullPayload.coupons);
         const activeGlobalPromo = getActiveGlobalPromo(fullPayload.plans);
         const payload = {
@@ -748,20 +748,16 @@ export default {
           globalPromo: activeGlobalPromo,
           config: { plans: fullPayload.plans || {}, coupons: exposedCoupons, globalPromo: activeGlobalPromo }
         };
-        return jsonResponse({ success: true, cached: Boolean(env.MAIN_CACHE), ...payload }, 200, reqOrigin);
+        return jsonResponse({ success: true, cached: true, ...payload }, 200, reqOrigin);
       }
 
-      // 5. Fast In-Memory Cached User Plan (Instant Paid UI Hydration)
+      // 5. Fast In-Memory Cached User Plan (Instant Paid UI Hydration, 0 KV ops)
       if (request.method === 'GET' && path === '/api/user-plan') {
         const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
         const cacheKey = `user_plan:${user.uid}`;
         let activePromo = null;
         try {
-          let pData = env.MAIN_CACHE ? await env.MAIN_CACHE.get('pricing_config_v1', 'json') : null;
-          if (!pData) {
-            const pRow = await env.DB.prepare('SELECT plans, coupons FROM pricing_config WHERE id = 1 LIMIT 1').first();
-            pData = { plans: pRow?.plans ? safeJsonParse(pRow.plans, {}) : {}, coupons: pRow?.coupons ? safeJsonParse(pRow.coupons, {}) : {} };
-          }
+          const pData = await getCachedPricingConfig(env);
           activePromo = getActiveGlobalPromo(pData.plans);
         } catch (_) {}
 
@@ -1332,7 +1328,10 @@ export default {
               }
             }
           }
-          if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
+          if (table === 'pricing_config') {
+            _pricingMemCache.clear();
+            _userPlanMemCache.clear();
+          }
           if (table === 'users') {
             for (const rawRow of rows) {
               const targetUid = rawRow?.uid || rawRow?.id || rawRow?.firebase_uid;
@@ -1368,7 +1367,10 @@ export default {
           await env.DB.prepare(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(', ')} ${whereSql}`)
             .bind(...setVals, ...params)
             .run();
-          if (env.MAIN_CACHE && table === 'pricing_config') await env.MAIN_CACHE.delete('pricing_config_v1').catch(() => {});
+          if (table === 'pricing_config') {
+            _pricingMemCache.clear();
+            _userPlanMemCache.clear();
+          }
           if (table === 'users') {
             const uidFilter = allFilters.find((f) => mapColumnAlias('users', f?.col) === 'uid' && f?.op === 'eq' && f?.val);
             if (uidFilter) _userPlanMemCache.delete(`user_plan:${uidFilter.val}`);

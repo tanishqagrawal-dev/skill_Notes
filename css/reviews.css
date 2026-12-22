@@ -41,16 +41,15 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 12px;
+    padding: 4px 12px;
     background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.32);
+    border: 1px solid rgba(16, 185, 129, 0.3);
     border-radius: 999px;
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.3px;
     color: var(--rv-accent-green);
     margin-bottom: 0.35rem;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.15);
 }
 
 .reviews-main-title {
@@ -76,15 +75,14 @@
     align-items: center;
     justify-content: center;
     gap: 1.2rem;
-    margin-top: 0.5rem;
-    padding: 5px 18px;
-    background: rgba(8, 13, 24, 0.92);
-    border: 1px solid var(--rv-card-border);
+    margin-top: 0.55rem;
+    padding: 6px 18px;
+    background: #0b0d14;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 999px;
     font-size: 0.74rem;
     color: var(--rv-text-dim);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     flex-wrap: wrap;
 }
 
@@ -579,39 +577,50 @@
     display: none;
 }
 
-/* Review Card (Horizontal Slider Card - Deep Obsidian & Indigo) */
+/* Review Card (Uniform Equal-Size Horizontal Slider Card - Deep Obsidian) */
 .review-card-h-v2 {
     flex: 0 0 320px;
     width: 320px;
     min-width: 320px;
     max-width: 320px;
-    min-height: 172px;
-    background: linear-gradient(165deg, #0b101d 0%, #060912 100%);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    height: 215px;
+    min-height: 215px;
+    background: #0b0d14;
+    border: 1px solid rgba(255, 255, 255, 0.085);
     border-radius: 14px;
-    padding: 1rem;
+    padding: 1.05rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.18s ease, background 0.18s ease;
     position: relative;
     box-sizing: border-box;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .review-card-h-v2:hover,
 .review-card-h-v2.is-expanded {
-    border-color: var(--rv-card-border-active);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 22px rgba(99, 102, 241, 0.14);
+    background: #0f131e;
+    border-color: rgba(129, 140, 248, 0.45);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.58);
+}
+
+.review-card-h-v2.is-expanded {
+    height: auto;
 }
 
 @media (max-width: 640px) {
     .review-card-h-v2 {
-        flex: 0 0 min(320px, calc(100vw - 44px));
-        width: min(320px, calc(100vw - 44px));
-        min-width: min(290px, calc(100vw - 44px));
+        flex: 0 0 min(300px, calc(100vw - 44px));
+        width: min(300px, calc(100vw - 44px));
+        min-width: min(280px, calc(100vw - 44px));
         max-width: calc(100vw - 44px);
+        height: 210px;
+        min-height: 210px;
         padding: 0.95rem;
+    }
+    .review-card-h-v2.is-expanded {
+        height: auto;
     }
 }
 
@@ -896,4 +905,123 @@
     height: 100vh;
     pointer-events: none;
     z-index: 999998;
+}
+
+/* === MOBILE REVIEWS POLISH (<= 768px) === */
+@media (max-width: 768px) {
+    .reviews-section-v2 {
+        padding: 2.25rem 0.85rem !important;
+        overflow-x: hidden;
+    }
+
+    .reviews-header-v2 {
+        margin-bottom: 1rem !important;
+    }
+
+    .reviews-header-v2 .live-pill-badge,
+    .reviews-header-v2 .reviews-subtitle-v2,
+    .review-box-card-v2 .rb-subheading,
+    .rb-textarea-footer .rb-hint,
+    .reviews-metrics-ribbon .ribbon-item:nth-child(3) {
+        display: none !important;
+    }
+
+    .reviews-main-title {
+        font-size: 1.5rem !important;
+        line-height: 1.2 !important;
+        margin-bottom: 0.65rem !important;
+    }
+
+    .reviews-metrics-ribbon {
+        gap: 0.4rem 0.65rem !important;
+        padding: 0.42rem 0.65rem !important;
+        font-size: 0.7rem !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .review-box-card-v2 {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 0.85rem !important;
+        border-radius: 14px !important;
+        margin-bottom: 1.25rem !important;
+        overflow: hidden;
+    }
+
+    .rb-top-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 0.55rem !important;
+        margin-bottom: 0.65rem !important;
+    }
+
+    .rb-heading {
+        font-size: 0.92rem !important;
+    }
+
+    .user-auth-state-bar-v2 {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        padding: 0.4rem 0.6rem !important;
+    }
+
+    .rb-controls-row {
+        margin-bottom: 0.55rem !important;
+    }
+
+    .rb-star-picker-wrapper {
+        flex-wrap: wrap;
+        gap: 0.35rem !important;
+    }
+
+    .rb-star-badge {
+        display: none !important;
+    }
+
+    .rb-input-v2,
+    .rb-textarea-v2 {
+        font-size: 0.76rem !important;
+        padding: 0.45rem 0.65rem !important;
+    }
+
+    .btn-submit-review-v2 {
+        padding: 0.62rem 1rem !important;
+        font-size: 0.8rem !important;
+    }
+
+    .reviews-horizontal-header-bar {
+        margin-bottom: 0.6rem !important;
+        gap: 0.4rem;
+    }
+
+    .reviews-wall-title {
+        font-size: 0.86rem !important;
+    }
+
+    .filter-status-text-v2 {
+        display: none !important;
+    }
+
+    .review-card-h-v2 {
+        flex: 0 0 calc(100vw - 56px) !important;
+        width: calc(100vw - 56px) !important;
+        min-width: 240px !important;
+        max-width: 275px !important;
+        height: 185px !important;
+        min-height: 185px !important;
+        padding: 0.8rem !important;
+        border-radius: 12px !important;
+    }
+
+    .review-card-h-v2.is-expanded {
+        height: auto !important;
+    }
 }
