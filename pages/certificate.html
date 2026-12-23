@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKiL MATRiX — Official Certificate of Achievement</title>
+  <link rel="icon" href="/assets/logo_transparent.png" />
+  <style>
+    :root {
+      --accent: #eab308;
+      --accent-light: #fde047;
+      --accent-soft: rgba(234, 179, 8, 0.14);
+      --border: rgba(234, 179, 8, 0.55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 15%, rgba(234,179,8,0.08), transparent 40%),
+                  radial-gradient(circle at 85% 85%, rgba(0,242,255,0.08), transparent 40%),
+                  #05060a;
+      color: #f4f4f5;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      padding: 10px 20px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #10131c;
+      color: #f4f4f5;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.18s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #09090b;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-1px); }
+
+    /* Premium QR Verification Status Banner */
+    .verify-banner {
+      width: 100%;
+      max-width: 960px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(10,14,24,0.96) 55%, #070910 100%);
+      border: 1px solid rgba(52,211,153,0.42);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 28px rgba(16,185,129,0.08);
+    }
+    .verify-left { display: flex; align-items: center; gap: 12px; }
+    .verify-shield {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(16,185,129,0.18); border: 1px solid rgba(52,211,153,0.5);
+      color: #34d399; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; flex-shrink: 0;
+    }
+    .verify-title { font-size: 13px; font-weight: 800; color: #34d399; letter-spacing: 0.6px; text-transform: uppercase; }
+    .verify-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+    .verify-sub strong { color: #ffffff; }
+    .verify-id-pill {
+      background: rgba(0,242,255,0.09); border: 1px solid rgba(0,242,255,0.35);
+      color: #00f2ff; font-family: 'Consolas', monospace; font-size: 12px; font-weight: 700;
+      padding: 6px 12px; border-radius: 8px; white-space: nowrap;
+    }
+
+    /* Authentic Landscape Certificate Frame */
+    .cert-outer {
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(145deg, #0b0e18 0%, #070910 60%, #0a0d16 100%);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 32px 90px rgba(0,0,0,0.9), 0 0 60px var(--accent-soft);
+      position: relative;
+    }
+    .cert-inner {
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 36px 46px 32px;
+      position: relative;
+      overflow: hidden;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    /* Ornate Corner Brackets */
+    .corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: var(--accent);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner.tl { top: 10px; left: 10px; border-width: 2.5px 0 0 2.5px; }
+    .corner.tr { top: 10px; right: 10px; border-width: 2.5px 2.5px 0 0; }
+    .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2.5px 2.5px; }
+    .corner.br { bottom: 10px; right: 10px; border-width: 0 2.5px 2.5px 0; }
+
+    /* Header Bar */
+    .cert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      flex-wrap: wrap;
+    }
+    .issuer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+    .issuer-brand img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: #0b1120;
+    }
+    .issuer-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #ffffff;
+    }
+    .issuer-title span { color: #00f2ff; }
+    .issuer-sub {
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+    .official-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--accent-light);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    /* Main Ceremonial Body */
+    .cert-body {
+      text-align: center;
+      padding: 26px 10px 22px;
+    }
+    .cert-heading {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .cert-subheading {
+      font-size: 11px;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+    .presented-to {
+      font-size: 12px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .recipient-name {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 44px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+      display: inline-block;
+      padding: 0 28px 8px;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .recipient-email {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+    .cert-statement {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #cbd5e1;
+      max-width: 680px;
+      margin: 0 auto 22px;
+    }
+    .cert-statement strong { color: #ffffff; }
+    .cert-statement .hl { color: var(--accent-light); font-weight: 700; }
+
+    /* Metadata Strip */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 720px;
+      margin: 0 auto 24px;
+    }
+    .meta-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meta-lbl {
+      font-size: 9.5px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #64748b;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .meta-val.mono {
+      font-family: 'Consolas', monospace;
+      color: #00f2ff;
+      font-size: 12.5px;
+    }
+
+    /* Footer: Signature + Seal + QR */
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.09);
+      flex-wrap: wrap;
+    }
+    .sig-block {
+      text-align: left;
+      min-width: 200px;
+    }
+    .sig-script {
+      font-family: 'Brush Script MT', 'Segoe Script', Georgia, cursive;
+      font-size: 26px;
+      color: var(--accent-light);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .sig-line {
+      width: 190px;
+      height: 1px;
+      background: rgba(255,255,255,0.22);
+      margin-bottom: 6px;
+    }
+    .sig-name { font-size: 13px; font-weight: 700; color: #ffffff; }
+    .sig-role { font-size: 11px; color: #94a3b8; }
+
+    .seal-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .seal-circle {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 2px dashed var(--accent);
+      background: radial-gradient(circle, var(--accent-soft) 0%, rgba(10,13,22,0.95) 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 0 24px var(--accent-soft);
+    }
+    .seal-circle .medal { font-size: 22px; line-height: 1; }
+    .seal-circle .seal-txt {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      margin-top: 3px;
+    }
+
+    .verify-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: right;
+    }
+    .verify-qr {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 4px;
+    }
+    .verify-lbl { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #64748b; }
+    .verify-url { font-size: 11px; color: #cbd5e1; font-weight: 600; margin-top: 2px; }
+
+    @media (max-width: 980px) {
+      body { justify-content: flex-start; padding: 14px 10px 28px; }
+      .verify-banner { padding: 10px 12px; gap: 8px; flex-shrink: 0; }
+      .verify-shield { width: 32px; height: 32px; font-size: 15px; }
+      .verify-title { font-size: 11px; }
+      .verify-sub { font-size: 11px; }
+      .verify-id-pill { font-size: 10.5px; padding: 4px 9px; width: 100%; text-align: center; }
+      .actions { gap: 8px; flex-shrink: 0; }
+      .btn { padding: 8px 13px; font-size: 12px; }
+    }
+    .cert-stage {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .cert-outer {
+      width: 960px;
+      min-width: 960px;
+      flex-shrink: 0;
+      transform-origin: top center;
+    }
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        display: block !important;
+        width: 297mm !important;
+        height: 208mm !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 6mm !important;
+        background: #05060a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        overflow: hidden !important;
+      }
+      .actions, .verify-banner { display: none !important; }
+      .cert-stage {
+        max-width: none !important;
+        width: 100% !important;
+        height: 195mm !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      .cert-outer {
+        min-width: 0 !important;
+        transform: none !important;
+        box-shadow: none !important;
+        max-width: none !important;
+        width: 100% !important;
+        height: 195mm !important;
+        padding: 10px !important;
+        display: block !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .cert-inner {
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px 34px 18px !important;
+      }
+      .cert-header { flex-wrap: nowrap; padding-bottom: 12px; }
+      .cert-body { padding: 10px 10px 8px !important; }
+      .cert-heading { font-size: 28px !important; }
+      .cert-subheading { margin-bottom: 14px !important; }
+      .recipient-name { font-size: 38px !important; padding-bottom: 6px !important; }
+      .recipient-email { margin-bottom: 12px !important; }
+      .cert-statement { font-size: 14px !important; margin-bottom: 14px !important; }
+      .meta-strip { margin-bottom: 10px !important; }
+      .cert-footer { padding-top: 12px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="verify-banner" id="verify-banner">
+    <div class="verify-left">
+      <div class="verify-shield">✓</div>
+      <div>
+        <div class="verify-title">Verified Credential · SKiL MATRiX</div>
+        <div class="verify-sub">Issued to <strong id="vb-name">Scholar</strong> · Authentic <span id="vb-rank">Rank #1</span> Achievement</div>
+      </div>
+    </div>
+    <div class="verify-id-pill" id="vb-cid">ID: SKM-CA-VERIFIED</div>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-primary" id="cert-download-pdf" href="#" target="_blank" rel="noopener">⬇️ Download Official PDF</a>
+    <button class="btn" onclick="window.print()">🖨️ Print Certificate</button>
+    <a class="btn" href="/coding-arena">← Back to Coding Arena</a>
+  </div>
+
+  <div class="cert-stage" id="cert-stage">
+  <div class="cert-outer" id="cert-outer">
+    <div class="cert-inner">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+
+      <div class="cert-header">
+        <div class="issuer-brand">
+          <img src="../assets/logo_transparent.png" onerror="this.onerror=null;this.src='../assets/logo.jpg';" alt="SKiL MATRiX" />
+          <div>
+            <div class="issuer-title">SKiL <span>MATRiX</span></div>
+            <div class="issuer-sub">Issued by SKiL MATRiX · skilmatrix.site</div>
+          </div>
+        </div>
+        <div class="official-badge" id="cert-rank-pill">🥇 Rank #1 · Champion</div>
+      </div>
+
+      <div class="cert-body">
+        <div class="cert-heading">Certificate of Achievement</div>
+        <div class="cert-subheading">Coding Arena Monthly Championship</div>
+
+        <div class="presented-to">This Official Credential is Proudly Presented To</div>
+        <div class="recipient-name" id="cert-name">Scholar</div>
+        <div class="recipient-email" id="cert-email"></div>
+
+        <p class="cert-statement">
+          For achieving <span class="hl" id="cert-rank-text">Rank #1</span> in the
+          <strong>SKiL MATRiX Coding Arena — <span id="cert-month">Monthly Season</span></strong>
+          with <span class="hl" id="cert-xp">0 Monthly XP</span>, demonstrating verified excellence in
+          Data Structures, Algorithms, and Competitive Problem Solving.
+        </p>
+
+        <div class="meta-strip">
+          <div class="meta-box">
+            <div class="meta-lbl">Issued By</div>
+            <div class="meta-val">SKiL MATRiX Official</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-lbl">Issue Date</div>
+            <div class="meta-val" id="cert-date">—</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-lbl">Certificate ID</div>
+            <div class="meta-val mono" id="cert-id">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-footer">
+        <div class="sig-block">
+          <div class="sig-script">SKiL MATRiX</div>
+          <div class="sig-line"></div>
+          <div class="sig-name">Issued by SKiL MATRiX</div>
+          <div class="sig-role">Official Coding &amp; Academic Authority</div>
+        </div>
+
+        <div class="seal-block">
+          <div class="seal-circle">
+            <div class="medal" id="cert-seal-medal">🥇</div>
+            <div class="seal-txt">SKiL MATRiX<br>Verified</div>
+          </div>
+        </div>
+
+        <div class="verify-block">
+          <div>
+            <div class="verify-lbl">Credential Verification</div>
+            <div class="verify-url">skilmatrix.site</div>
+            <div class="verify-lbl" id="cert-cid-short" style="margin-top:3px;color:#00f2ff;"></div>
+          </div>
+          <img class="verify-qr" id="cert-qr" alt="Verify QR" />
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <script>
+    (function() {
+      const p = new URLSearchParams(window.location.search);
+      const name = p.get('name') || 'Scholar';
+      const email = p.get('email') || '';
+      const rank = Number(p.get('rank') || 1);
+      const month = p.get('month') || 'December 2026';
+      const xp = Number(p.get('xp') || 0).toLocaleString();
+      const issued = p.get('date') || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      // Deterministic Certificate ID generator if cid not explicitly provided
+      function hashCode(str) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+      }
+      const cid = p.get('cid') || `SKM-CA-R${rank}-${hashCode(name + '|' + email + '|' + month + '|' + rank)}`;
+
+      const themes = {
+        1: { accent: '#eab308', light: '#fde047', soft: 'rgba(234,179,8,0.14)', border: 'rgba(234,179,8,0.55)', medal: '🥇', pill: '🥇 Rank #1 · First Place Champion' },
+        2: { accent: '#cbd5e1', light: '#f1f5f9', soft: 'rgba(203,213,225,0.14)', border: 'rgba(148,163,184,0.55)', medal: '🥈', pill: '🥈 Rank #2 · Silver Medalist' },
+        3: { accent: '#fb923c', light: '#fdba74', soft: 'rgba(251,146,60,0.14)', border: 'rgba(251,146,60,0.55)', medal: '🥉', pill: '🥉 Rank #3 · Bronze Medalist' }
+      };
+      const t = themes[rank] || themes[1];
+      document.documentElement.style.setProperty('--accent', t.accent);
+      document.documentElement.style.setProperty('--accent-light', t.light);
+      document.documentElement.style.setProperty('--accent-soft', t.soft);
+      document.documentElement.style.setProperty('--border', t.border);
+
+      document.getElementById('cert-rank-pill').textContent = t.pill;
+      document.getElementById('cert-seal-medal').textContent = t.medal;
+      document.getElementById('cert-name').textContent = name;
+      document.getElementById('cert-email').textContent = email;
+      document.getElementById('cert-rank-text').textContent = `Rank #${rank}`;
+      document.getElementById('cert-month').textContent = month;
+      document.getElementById('cert-xp').textContent = `${xp} Monthly XP`;
+      document.getElementById('cert-date').textContent = issued;
+      document.getElementById('cert-id').textContent = cid;
+      document.getElementById('cert-cid-short').textContent = cid;
+      document.getElementById('vb-name').textContent = name;
+      document.getElementById('vb-rank').textContent = `Rank #${rank} (${month})`;
+      document.getElementById('vb-cid').textContent = `ID: ${cid}`;
+      document.getElementById('cert-qr').src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(window.location.href)}`;
+      const pdfApiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : 'https://skil-matrix-server.onrender.com';
+      const dlBtn = document.getElementById('cert-download-pdf');
+      if (dlBtn) {
+        dlBtn.href = `${pdfApiBase}/api/arena/certificate-pdf?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&rank=${rank}&month=${encodeURIComponent(month)}&xp=${encodeURIComponent(p.get('xp') || 0)}&cid=${encodeURIComponent(cid)}&date=${encodeURIComponent(issued)}`;
+      }
+
+      function scaleCertToFit() {
+        const stage = document.getElementById('cert-stage');
+        const outer = document.getElementById('cert-outer');
+        if (!stage || !outer) return;
+        const avail = Math.min(document.documentElement.clientWidth - 20, 960);
+        const scale = Math.min(1, avail / 960);
+        outer.style.transform = scale < 1 ? `scale(${scale})` : 'none';
+        const unscaledH = outer.scrollHeight || outer.offsetHeight || 640;
+        stage.style.height = scale < 1 ? `${Math.ceil(unscaledH * scale) + 8}px` : 'auto';
+      }
+      scaleCertToFit();
+      window.addEventListener('resize', scaleCertToFit);
+      window.addEventListener('load', scaleCertToFit);
+      setTimeout(scaleCertToFit, 150);
+    })();
+  </script>
+</body>
+</html>

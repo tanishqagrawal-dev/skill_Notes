@@ -1,4 +1,5 @@
 const { Resend } = require('resend');
+const { generateWinnerCertificatePdf } = require('./certificate-pdf');
 
 const EMAIL_FROM_SUPPORT = process.env.EMAIL_FROM_SUPPORT || 'SKiL MATRiX Support <support@skilmatrix.site>';
 const EMAIL_FROM_TEAM = process.env.EMAIL_FROM_TEAM || 'Team SKiL MATRiX <team@skilmatrix.site>';
@@ -574,11 +575,158 @@ async function sendWeeklyReportEmail({ name, email, attendance, attended, missed
     return data;
 }
 
+async function sendMonthlyWinnerCertificateEmail({ name, email, rank, monthKey, monthLabel, monthlyXp, planExpiry, certificateId }) {
+    const resend = getResendClient();
+    if (!resend) throw new Error('RESEND_API_KEY is not configured on the server.');
+
+    const safeName = escapeHtml(name || 'Scholar');
+    const safeEmail = escapeHtml(email);
+    const numRank = Number(rank) || 1;
+    const safeMonth = escapeHtml(monthLabel || monthKey || 'Monthly Season');
+    const safeXp = escapeHtml(Number(monthlyXp || 0).toLocaleString());
+    const rawSeed = `${name || ''}|${email}|${monthKey || ''}|${numRank}`;
+    let hVal = 0x811c9dc5;
+    for (let hi = 0; hi < rawSeed.length; hi++) {
+        hVal ^= rawSeed.charCodeAt(hi);
+        hVal = Math.imul(hVal, 0x01000193);
+    }
+    const uniqSuffix = (hVal >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+    const safeCid = escapeHtml(certificateId || `SKM-CA-${String(monthKey || '202612').replace('-', '')}-R${numRank}-${uniqSuffix}`);
+    const issueDateStr = escapeHtml(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }));
+    const expiryDateStr = planExpiry
+        ? escapeHtml(new Date(planExpiry).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))
+        : '30 Days';
+
+    const rankMeta = numRank === 1
+        ? { title: 'FIRST PLACE · CHAMPION', medal: '🥇', accent: '#FBBF24', border: '#92400E', badgeBg: '#271C07', glow: '#F59E0B' }
+        : (numRank === 2
+            ? { title: 'SECOND PLACE · SILVER MEDALIST', medal: '🥈', accent: '#E2E8F0', border: '#475569', badgeBg: '#1E293B', glow: '#94A3B8' }
+            : { title: 'THIRD PLACE · BRONZE MEDALIST', medal: '🥉', accent: '#FB923C', border: '#9A3412', badgeBg: '#2A1408', glow: '#EA580C' });
+
+    const certUrl = `${SITE_URL}/pages/certificate.html?name=${encodeURIComponent(name || 'Scholar')}&email=${encodeURIComponent(email)}&rank=${numRank}&month=${encodeURIComponent(monthLabel || monthKey || '')}&xp=${encodeURIComponent(monthlyXp || 0)}&cid=${encodeURIComponent(safeCid)}&date=${encodeURIComponent(issueDateStr)}`;
+
+    const html = wrapLuxuryLayout({
+        badge: `RANK #${numRank} WINNER`,
+        title: `Congratulations, ${name || 'Scholar'}!`,
+        subtitle: `You finished #${numRank} on the SKiL MATRiX Coding Arena Monthly Leaderboard (${monthLabel || monthKey}).`,
+        preheader: `Official SKiL MATRiX Certificate (${safeCid}) + 1 Month Free Premium Scholar unlocked!`,
+        bodyHtml: `
+          <p style="margin:0 0 18px;">Hi <strong style="color:#FFFFFF;">${safeName}</strong>,</p>
+          <p style="margin:0 0 22px;">
+            Your consistency in the <strong style="color:#FFFFFF;">SKiL MATRiX Coding Arena</strong> earned you <strong style="color:${rankMeta.accent};">Rank #${numRank}</strong> for <strong style="color:#FFFFFF;">${safeMonth}</strong>. Your <strong style="color:#34D399;">1 Month Free Premium Scholar</strong> pass is now active (valid until <strong style="color:#FFFFFF;">${expiryDateStr}</strong>).
+          </p>
+
+          <!-- LUXURY EMBEDDED CERTIFICATE CARD -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:linear-gradient(155deg,#0B0E17 0%,#06080E 100%);border:2px solid ${rankMeta.border};border-radius:16px;overflow:hidden;margin-bottom:24px;">
+            <tr>
+              <td style="height:4px;background:linear-gradient(90deg,${rankMeta.accent},#00F2FF,${rankMeta.accent});font-size:0;line-height:0;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td style="padding:26px 24px;text-align:center;">
+                <div style="font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:#94A3B8;font-weight:700;margin-bottom:4px;">
+                  ISSUED BY SKiL MATRiX · OFFICIAL CREDENTIAL
+                </div>
+                <div style="font-size:20px;font-weight:800;letter-spacing:1.4px;color:#FFFFFF;margin-bottom:14px;">
+                  CERTIFICATE OF ACHIEVEMENT
+                </div>
+
+                <div style="display:inline-block;padding:5px 14px;border-radius:999px;background-color:${rankMeta.badgeBg};border:1px solid ${rankMeta.accent};color:${rankMeta.accent};font-size:11px;font-weight:800;letter-spacing:1.3px;margin-bottom:18px;">
+                  ${rankMeta.medal} ${rankMeta.title}
+                </div>
+
+                <div style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#94A3B8;margin-bottom:6px;">Proudly Presented To</div>
+                <div style="font-size:28px;font-weight:800;color:#FFFFFF;font-family:Georgia,'Times New Roman',serif;letter-spacing:-0.2px;margin-bottom:4px;">
+                  ${safeName}
+                </div>
+                <div style="font-size:12px;color:#64748B;margin-bottom:18px;">${safeEmail}</div>
+
+                <div style="font-size:13px;color:#CBD5E1;line-height:1.65;max-width:450px;margin:0 auto 20px;">
+                  Secured <strong style="color:${rankMeta.accent};">Rank #${numRank}</strong> in the <strong style="color:#FFFFFF;">SKiL MATRiX Coding Arena (${safeMonth})</strong> with <strong style="color:#34D399;">${safeXp} Monthly XP</strong>, demonstrating verified algorithmic excellence.
+                </div>
+
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0A0D16;border:1px solid #1E293B;border-radius:10px;margin-bottom:16px;">
+                  <tr>
+                    <td style="padding:10px 12px;text-align:center;border-right:1px solid #1E293B;">
+                      <div style="font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#64748B;">Issued By</div>
+                      <div style="font-size:12px;font-weight:700;color:#FFFFFF;margin-top:2px;">SKiL MATRiX</div>
+                    </td>
+                    <td style="padding:10px 12px;text-align:center;border-right:1px solid #1E293B;">
+                      <div style="font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#64748B;">Issue Date</div>
+                      <div style="font-size:12px;font-weight:700;color:#FFFFFF;margin-top:2px;">${issueDateStr}</div>
+                    </td>
+                    <td style="padding:10px 12px;text-align:center;">
+                      <div style="font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#64748B;">Certificate ID</div>
+                      <div style="font-size:11px;font-weight:700;color:#00F2FF;font-family:monospace;margin-top:2px;">${safeCid}</div>
+                    </td>
+                  </tr>
+                </table>
+
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #1E293B;padding-top:12px;">
+                  <tr>
+                    <td align="left" valign="bottom" style="padding-top:10px;">
+                      <div style="font-size:12px;font-weight:700;color:#FFFFFF;">Issued by SKiL MATRiX</div>
+                      <div style="font-size:10px;color:#64748B;letter-spacing:0.6px;">Official Coding &amp; Academic Authority</div>
+                    </td>
+                    <td align="right" valign="bottom" style="padding-top:10px;">
+                      <span style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:${rankMeta.badgeBg};border:1px solid ${rankMeta.accent};color:${rankMeta.accent};font-size:10px;font-weight:700;">
+                        ✓ VERIFIED BY SKiL MATRiX
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          ${renderButton('View & Print Official Certificate →', certUrl)}
+        `
+    });
+
+    let attachments = [];
+    try {
+        const pdfBuffer = await generateWinnerCertificatePdf({
+            name: name || 'Scholar',
+            email: email.trim(),
+            rank: numRank,
+            monthLabel: monthLabel || monthKey || 'Monthly Season',
+            monthlyXp: Number(monthlyXp || 0),
+            issueDateStr,
+            certificateId: safeCid,
+            certUrl
+        });
+        attachments = [{
+            filename: `SKiL-MATRiX-Certificate-${safeCid}.pdf`,
+            content: pdfBuffer
+        }];
+    } catch (pdfErr) {
+        console.warn('Certificate PDF generation skipped:', pdfErr?.message || pdfErr);
+    }
+
+    const bccList = Array.from(new Set([
+        'skilmatrix3@gmail.com',
+        EMAIL_SUPPORT_INBOX
+    ].filter(addr => addr && addr.toLowerCase() !== email.trim().toLowerCase())));
+
+    const { data, error } = await resend.emails.send({
+        from: EMAIL_FROM_TEAM,
+        to: [email.trim()],
+        ...(bccList.length > 0 ? { bcc: bccList } : {}),
+        replyTo: EMAIL_SUPPORT_INBOX,
+        subject: `🏆 Rank #${numRank} Certificate & Free Premium Unlocked | SKiL MATRiX (${monthLabel || monthKey})`,
+        html,
+        ...(attachments.length > 0 ? { attachments } : {})
+    });
+
+    if (error) throw new Error(error.message || 'Resend failed to send winner certificate email');
+    return data;
+}
+
 module.exports = {
     isValidEmail,
     checkEmailRateLimit,
     syncContactToAudience,
     sendContactEmails,
     sendWelcomeEmail,
-    sendWeeklyReportEmail
+    sendWeeklyReportEmail,
+    sendMonthlyWinnerCertificateEmail
 };

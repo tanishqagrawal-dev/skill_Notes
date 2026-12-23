@@ -19,8 +19,10 @@ const {
     syncContactToAudience,
     sendContactEmails,
     sendWelcomeEmail,
-    sendWeeklyReportEmail
+    sendWeeklyReportEmail,
+    sendMonthlyWinnerCertificateEmail
 } = require('./email-service');
+const { generateWinnerCertificatePdf } = require('./certificate-pdf');
 
 // Initialize Cloudflare D1 Worker DB Client (replaces Supabase completely)
 const supabase = createCloudflareDbClient();
@@ -237,6 +239,63 @@ app.post('/api/email/audience/sync', async (req, res) => {
     } catch (e) {
         console.error('Audience sync error:', e);
         res.status(500).json({ success: false, error: 'Failed to sync contact.' });
+    }
+});
+
+app.get('/api/arena/certificate-pdf', async (req, res) => {
+    try {
+        const name = String(req.query.name || 'Scholar').slice(0, 120);
+        const email = String(req.query.email || '').slice(0, 160);
+        const rank = Math.min(3, Math.max(1, Number(req.query.rank || 1)));
+        const month = String(req.query.month || 'December 2026').slice(0, 40);
+        const xp = Number(req.query.xp || 0);
+        const cid = String(req.query.cid || `SKM-CA-R${rank}`).slice(0, 48);
+        const date = String(req.query.date || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })).slice(0, 32);
+        const certUrl = `https://skilmatrix.site/pages/certificate.html?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&rank=${rank}&month=${encodeURIComponent(month)}&xp=${encodeURIComponent(xp)}&cid=${encodeURIComponent(cid)}&date=${encodeURIComponent(date)}`;
+
+        const pdfBuffer = await generateWinnerCertificatePdf({
+            name,
+            email,
+            rank,
+            monthLabel: month,
+            monthlyXp: xp,
+            issueDateStr: date,
+            certificateId: cid,
+            certUrl
+        });
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="SKiL-MATRiX-Certificate-${cid.replace(/[^A-Za-z0-9_-]/g, '')}.pdf"`);
+        res.send(pdfBuffer);
+    } catch (e) {
+        console.error('Certificate PDF download error:', e);
+        res.status(500).json({ success: false, error: 'Failed to generate certificate PDF.' });
+    }
+});
+
+app.post('/api/email/arena-winner-certificate', async (req, res) => {
+    try {
+        const internalSecret = (process.env.INTERNAL_CRON_SECRET || '').trim();
+        if (internalSecret && req.headers['x-internal-secret'] !== internalSecret) {
+            return res.status(401).json({ success: false, error: 'Unauthorized' });
+        }
+        const { name, email, rank, monthKey, monthLabel, monthlyXp, planExpiry, certificateId } = req.body || {};
+        if (!isValidEmail(email) || ![1, 2, 3].includes(Number(rank))) {
+            return res.status(400).json({ success: false, error: 'Valid email and rank (1-3) are required.' });
+        }
+        const data = await sendMonthlyWinnerCertificateEmail({
+            name: String(name || 'Scholar').slice(0, 120),
+            email: email.trim(),
+            rank: Number(rank),
+            monthKey: String(monthKey || '').slice(0, 16),
+            monthLabel: String(monthLabel || monthKey || '').slice(0, 40),
+            monthlyXp: Number(monthlyXp || 0),
+            planExpiry: planExpiry || '',
+            certificateId: String(certificateId || '').slice(0, 48)
+        });
+        res.json({ success: true, id: data?.id || null });
+    } catch (e) {
+        console.error('Arena winner certificate email error:', e);
+        res.status(500).json({ success: false, error: 'Failed to send winner certificate.' });
     }
 });
 

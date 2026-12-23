@@ -16,6 +16,8 @@
         "dotenv": "^16.6.1",
         "express": "^4.22.1",
         "firebase-admin": "^14.1.0",
+        "pdfkit": "^0.21.0",
+        "qrcode": "^1.5.4",
         "razorpay": "^2.9.8",
         "resend": "^6.49.0"
     }

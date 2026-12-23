@@ -5,8 +5,130 @@
 const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let cachedJwks = null;
 let cachedJwksAt = 0;
-let _arenaLbMemCache = null;
+const _arenaLbMemCache = new Map();
 const _arenaSolMemCache = new Map();
+const SUPER_ADMIN_EMAILS = new Set(['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com']);
+
+function getIstMonthMeta(date = new Date()) {
+    const istMs = date.getTime() + 330 * 60 * 1000;
+    const ist = new Date(istMs);
+    const year = ist.getUTCFullYear();
+    const monthIdx = ist.getUTCMonth(); // 0-11
+    const day = ist.getUTCDate();
+    const monthKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+    const prevDate = new Date(Date.UTC(year, monthIdx - 1, 1));
+    const prevMonthKey = `${prevDate.getUTCFullYear()}-${String(prevDate.getUTCMonth() + 1).padStart(2, '0')}`;
+    // End of current IST month in UTC ISO
+    const nextMonthStartUtcMs = Date.UTC(year, monthIdx + 1, 1, 0, 0, 0) - 330 * 60 * 1000;
+    const monthEndsAt = new Date(nextMonthStartUtcMs).toISOString();
+    return { year, month: monthIdx + 1, day, monthKey, prevMonthKey, monthEndsAt };
+}
+
+async function finalizeMonthlyRewards(env, targetMonthKey, { dryRun = false } = {}) {
+    if (!targetMonthKey || !/^\d{4}-\d{2}$/.test(targetMonthKey)) {
+        return { success: false, error: 'Invalid monthKey (expected YYYY-MM)' };
+    }
+    const { results: candidates } = await env.DB.prepare(
+        `SELECT user_id, email, name, monthly_xp
+         FROM arena_monthly_progress
+         WHERE month_key = ? AND monthly_xp > 0
+           AND LOWER(COALESCE(email, '')) NOT IN ('tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com')
+         ORDER BY monthly_xp DESC, updated_at ASC
+         LIMIT 3`
+    ).bind(targetMonthKey).all();
+
+    const winners = [];
+    for (let i = 0; i < (candidates || []).length; i++) {
+        const rank = i + 1;
+        const c = candidates[i];
+        const existingReward = await env.DB.prepare(
+            `SELECT month_key, rank, user_id, granted_at FROM arena_monthly_rewards WHERE month_key = ? AND rank = ?`
+        ).bind(targetMonthKey, rank).first();
+
+        if (existingReward) {
+            winners.push({ rank, user_id: c.user_id, name: c.name, monthly_xp: c.monthly_xp, status: 'already_granted' });
+            continue;
+        }
+        if (dryRun) {
+            winners.push({ rank, user_id: c.user_id, name: c.name, email: c.email, monthly_xp: c.monthly_xp, status: 'dry_run' });
+            continue;
+        }
+
+        let newExpiryIso = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        let mainDbUpdated = false;
+        if (env.MAIN_DB) {
+            try {
+                const userRow = await env.MAIN_DB.prepare(
+                    `SELECT uid, plan_id, plan_status, plan_expiry FROM users WHERE uid = ? LIMIT 1`
+                ).bind(c.user_id).first();
+                if (userRow) {
+                    const curExpMs = userRow.plan_expiry ? new Date(userRow.plan_expiry).getTime() : 0;
+                    const baseMs = Number.isFinite(curExpMs) && curExpMs > Date.now() ? curExpMs : Date.now();
+                    newExpiryIso = new Date(baseMs + 30 * 24 * 60 * 60 * 1000).toISOString();
+                    await env.MAIN_DB.prepare(
+                        `UPDATE users SET plan_id = 'pro_1mo', plan_status = 'active', plan_expiry = ? WHERE uid = ?`
+                    ).bind(newExpiryIso, c.user_id).run();
+                    mainDbUpdated = true;
+                }
+            } catch (dbErr) {
+                console.warn('MAIN_DB reward update error:', dbErr?.message || dbErr);
+            }
+        }
+
+        await env.DB.prepare(
+            `INSERT INTO arena_monthly_rewards (month_key, rank, user_id, email, name, monthly_xp, reward_plan_id, granted_at)
+             VALUES (?, ?, ?, ?, ?, ?, 'pro_1mo', datetime('now'))`
+        ).bind(targetMonthKey, rank, c.user_id, c.email || '', c.name || 'Scholar', c.monthly_xp).run();
+
+        let emailSent = false;
+        if (c.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) {
+            try {
+                const [y, m] = targetMonthKey.split('-').map(Number);
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                const monthLabel = `${monthNames[(m - 1) % 12] || ''} ${y}`.trim();
+                const rawSeed = `${c.user_id}|${targetMonthKey}|${rank}`;
+                let h = 0x811c9dc5;
+                for (let hi = 0; hi < rawSeed.length; hi++) {
+                    h ^= rawSeed.charCodeAt(hi);
+                    h = Math.imul(h, 0x01000193);
+                }
+                const uniqHex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+                const certificateId = `SKM-CA-${targetMonthKey.replace('-', '')}-R${rank}-${uniqHex}`;
+                const mailEndpoint = (env.AI_BACKEND_URL || 'https://skil-matrix-server.onrender.com').replace(/\/$/, '') + '/api/email/arena-winner-certificate';
+                const headers = { 'Content-Type': 'application/json' };
+                if (env.INTERNAL_CRON_SECRET) headers['x-internal-secret'] = env.INTERNAL_CRON_SECRET;
+                const mailRes = await fetch(mailEndpoint, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        name: c.name || 'Scholar',
+                        email: c.email,
+                        rank,
+                        monthKey: targetMonthKey,
+                        monthLabel,
+                        monthlyXp: c.monthly_xp,
+                        planExpiry: newExpiryIso,
+                        certificateId
+                    })
+                });
+                emailSent = mailRes.ok;
+            } catch (_) {}
+        }
+
+        winners.push({
+            rank,
+            user_id: c.user_id,
+            name: c.name,
+            monthly_xp: c.monthly_xp,
+            plan_expiry: newExpiryIso,
+            main_db_updated: mainDbUpdated,
+            email_sent: emailSent,
+            status: 'granted'
+        });
+    }
+    _arenaLbMemCache.clear();
+    return { success: true, monthKey: targetMonthKey, dryRun, winners };
+}
 
 const ALLOWED_ORIGINS = [
     'https://skilmatrix.site',
@@ -107,19 +229,81 @@ export default {
         const path = url.pathname;
 
         try {
-            // 1. Public Cached Leaderboard (60s In-Isolate Memory Cache — zero KV write quota usage)
+            // 1. Public Cached Leaderboard (Monthly default + Global + Month-wise Past Winners, 15s Cache)
             if (request.method === 'GET' && path === '/api/arena/leaderboard') {
-                if (_arenaLbMemCache && _arenaLbMemCache.expiresAt > Date.now()) {
-                    return jsonResponse({ success: true, cached: true, leaderboard: _arenaLbMemCache.data }, 200, reqOrigin);
+                const istMeta = getIstMonthMeta();
+                const rawMode = String(url.searchParams.get('mode') || 'monthly').toLowerCase();
+                const mode = rawMode === 'global' ? 'global' : (rawMode === 'winners' ? 'winners' : 'monthly');
+                const reqMonth = String(url.searchParams.get('month') || istMeta.monthKey);
+                const targetMonth = /^\d{4}-\d{2}$/.test(reqMonth) ? reqMonth : istMeta.monthKey;
+                const lbCacheKey = mode === 'global' ? 'global' : (mode === 'winners' ? 'winners' : `monthly:${targetMonth}`);
+
+                const memHit = _arenaLbMemCache.get(lbCacheKey);
+                if (memHit && memHit.expiresAt > Date.now()) {
+                    return jsonResponse({ ...memHit.payload, cached: true }, 200, reqOrigin);
                 }
-                const { results } = await env.DB.prepare(
-                    `SELECT user_id, name, avatar, college, solved_ids, xp, current_level, streak
-                     FROM arena_progress
-                     ORDER BY xp DESC, updated_at ASC
-                     LIMIT 200`
-                ).all();
-                _arenaLbMemCache = { data: results || [], expiresAt: Date.now() + 60000 };
-                return jsonResponse({ success: true, cached: false, leaderboard: results || [] }, 200, reqOrigin);
+
+                let results = [];
+                if (mode === 'monthly') {
+                    try {
+                        const qRes = await env.DB.prepare(
+                            `SELECT m.user_id, m.name, m.avatar, m.college,
+                                    m.monthly_solved_ids AS solved_ids,
+                                    m.monthly_xp AS xp,
+                                    COALESCE(p.current_level, 1) AS current_level,
+                                    COALESCE(p.streak, 0) AS streak
+                             FROM arena_monthly_progress m
+                             LEFT JOIN arena_progress p ON p.user_id = m.user_id
+                             WHERE m.month_key = ? AND m.monthly_xp > 0
+                             ORDER BY m.monthly_xp DESC, m.updated_at ASC
+                             LIMIT 200`
+                        ).bind(targetMonth).all();
+                        results = qRes?.results || [];
+                    } catch (_) {
+                        results = [];
+                    }
+                } else if (mode === 'global') {
+                    const qRes = await env.DB.prepare(
+                        `SELECT user_id, name, avatar, college, solved_ids, xp, current_level, streak
+                         FROM arena_progress
+                         ORDER BY xp DESC, updated_at ASC
+                         LIMIT 200`
+                    ).all();
+                    results = qRes?.results || [];
+                }
+
+                let lastMonthWinners = [];
+                let latestWinnersMonth = '';
+                let pastWinners = [];
+                try {
+                    const allW = await env.DB.prepare(
+                        `SELECT month_key, rank, user_id, name, monthly_xp, reward_plan_id, granted_at
+                         FROM arena_monthly_rewards
+                         ORDER BY month_key DESC, rank ASC
+                         LIMIT 60`
+                    ).all();
+                    pastWinners = allW?.results || [];
+                    if (pastWinners.length > 0) {
+                        latestWinnersMonth = pastWinners[0].month_key;
+                        lastMonthWinners = pastWinners.filter(w => w.month_key === latestWinnersMonth).slice(0, 3);
+                    }
+                } catch (_) {}
+
+                const payload = {
+                    success: true,
+                    cached: false,
+                    mode,
+                    monthKey: targetMonth,
+                    prevMonthKey: istMeta.prevMonthKey,
+                    latestWinnersMonth,
+                    monthEndsAt: istMeta.monthEndsAt,
+                    lastMonthWinners,
+                    pastWinners,
+                    leaderboard: results
+                };
+                if (_arenaLbMemCache.size >= 20) _arenaLbMemCache.clear();
+                _arenaLbMemCache.set(lbCacheKey, { payload, expiresAt: Date.now() + 15000 });
+                return jsonResponse(payload, 200, reqOrigin);
             }
 
             // All routes below require a verified non-guest Firebase ID Token
@@ -208,7 +392,41 @@ export default {
                        updated_at = datetime('now')`
                 ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, easyCount, mediumCount, hardCount, streak, maxStreak, lastCodingDate).run();
 
-                _arenaLbMemCache = null;
+                const oldXp = existing?.xp || 0;
+                const xpDelta = Math.max(0, xp - oldXp);
+                let oldSolvedArr = [];
+                let newSolvedArr = [];
+                try { oldSolvedArr = JSON.parse(existing?.solved_ids || '[]'); } catch (_) {}
+                try { newSolvedArr = JSON.parse(solvedIds || '[]'); } catch (_) {}
+                const oldSolvedSet = new Set(Array.isArray(oldSolvedArr) ? oldSolvedArr : []);
+                const newlySolved = (Array.isArray(newSolvedArr) ? newSolvedArr : []).filter(id => !oldSolvedSet.has(id));
+
+                try {
+                    const { monthKey } = getIstMonthMeta();
+                    if (xpDelta > 0 || newlySolved.length > 0) {
+                        const existingMonth = await env.DB.prepare(
+                            `SELECT monthly_xp, monthly_solved_ids FROM arena_monthly_progress WHERE month_key = ? AND user_id = ?`
+                        ).bind(monthKey, user.uid).first();
+                        let mSolved = [];
+                        try { mSolved = JSON.parse(existingMonth?.monthly_solved_ids || '[]'); } catch (_) {}
+                        const mergedSolved = Array.from(new Set([...(Array.isArray(mSolved) ? mSolved : []), ...newlySolved]));
+                        const nextMonthXp = (existingMonth?.monthly_xp || 0) + xpDelta;
+                        await env.DB.prepare(
+                            `INSERT INTO arena_monthly_progress (month_key, user_id, email, name, avatar, college, monthly_xp, monthly_solved_ids, updated_at)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                             ON CONFLICT(month_key, user_id) DO UPDATE SET
+                               email = excluded.email,
+                               name = excluded.name,
+                               avatar = CASE WHEN excluded.avatar != '' THEN excluded.avatar ELSE arena_monthly_progress.avatar END,
+                               college = CASE WHEN excluded.college != '' THEN excluded.college ELSE arena_monthly_progress.college END,
+                               monthly_xp = excluded.monthly_xp,
+                               monthly_solved_ids = excluded.monthly_solved_ids,
+                               updated_at = datetime('now')`
+                        ).bind(monthKey, user.uid, user.email, name, avatar, college, nextMonthXp, JSON.stringify(mergedSolved)).run();
+                    }
+                } catch (_) {}
+
+                _arenaLbMemCache.clear();
                 return jsonResponse({ success: true, xp, streak, current_level: currentLevel }, 200, reqOrigin);
             }
 
@@ -311,6 +529,114 @@ export default {
                 return jsonResponse({ success: true, cached: false, code: aiData.code }, 200, reqOrigin);
             }
 
+            // 6. Redeem Store Status & History
+            const REDEEM_CATALOG = {
+                ca_30d: { id: 'ca_30d', title: '1 Month Pro Pass', planId: 'pro_1mo', days: 30, cost: 4500 },
+                ca_90d: { id: 'ca_90d', title: '3 Months Semester Pass', planId: 'pro_1mo', days: 90, cost: 9500 },
+                ca_180d: { id: 'ca_180d', title: '6 Months Elite Pass', planId: 'pro_6mo', days: 180, cost: 16000 }
+            };
+
+            if (request.method === 'GET' && path === '/api/arena/redeem-status') {
+                const prog = await env.DB.prepare(
+                    `SELECT xp FROM arena_progress WHERE user_id = ?`
+                ).bind(user.uid).first();
+                const spentRow = await env.DB.prepare(
+                    `SELECT COALESCE(SUM(cost_xp), 0) AS spent FROM arena_redemptions WHERE user_id = ?`
+                ).bind(user.uid).first();
+                const { results: history } = await env.DB.prepare(
+                    `SELECT id, reward_id, reward_title, plan_id, duration_days, cost_xp, plan_expiry, created_at
+                     FROM arena_redemptions WHERE user_id = ? ORDER BY created_at DESC LIMIT 20`
+                ).bind(user.uid).all();
+
+                const totalXp = Number(prog?.xp || 0);
+                const spentXp = Number(spentRow?.spent || 0);
+                const availableXp = Math.max(0, totalXp - spentXp);
+
+                return jsonResponse({
+                    success: true,
+                    totalXp,
+                    spentXp,
+                    availableXp,
+                    catalog: Object.values(REDEEM_CATALOG),
+                    history: history || []
+                }, 200, reqOrigin);
+            }
+
+            if (request.method === 'POST' && path === '/api/arena/redeem') {
+                const body = await request.json().catch(() => ({}));
+                const reward = REDEEM_CATALOG[String(body.rewardId || '').trim()];
+                if (!reward) {
+                    return jsonResponse({ success: false, error: 'Invalid voucher selected.' }, 400, reqOrigin);
+                }
+
+                const prog = await env.DB.prepare(
+                    `SELECT xp FROM arena_progress WHERE user_id = ?`
+                ).bind(user.uid).first();
+                const spentRow = await env.DB.prepare(
+                    `SELECT COALESCE(SUM(cost_xp), 0) AS spent FROM arena_redemptions WHERE user_id = ?`
+                ).bind(user.uid).first();
+
+                const totalXp = Number(prog?.xp || 0);
+                const spentXp = Number(spentRow?.spent || 0);
+                const availableXp = Math.max(0, totalXp - spentXp);
+
+                if (availableXp < reward.cost) {
+                    return jsonResponse({
+                        success: false,
+                        error: `Insufficient redeemable points. Need ${reward.cost} Pts (You have ${availableXp} Pts).`
+                    }, 400, reqOrigin);
+                }
+
+                let newExpiryIso = new Date(Date.now() + reward.days * 24 * 60 * 60 * 1000).toISOString();
+                let targetPlanId = reward.planId;
+                if (env.MAIN_DB) {
+                    const userRow = await env.MAIN_DB.prepare(
+                        `SELECT uid, plan_id, plan_status, plan_expiry FROM users WHERE uid = ? LIMIT 1`
+                    ).bind(user.uid).first();
+                    if (userRow) {
+                        const curExpMs = userRow.plan_expiry ? new Date(userRow.plan_expiry).getTime() : 0;
+                        const isCurrentlyActive = userRow.plan_status === 'active' && Number.isFinite(curExpMs) && curExpMs > Date.now();
+                        const baseMs = isCurrentlyActive ? curExpMs : Date.now();
+                        newExpiryIso = new Date(baseMs + reward.days * 24 * 60 * 60 * 1000).toISOString();
+                        if (isCurrentlyActive && (userRow.plan_id === 'pro_1mo' || userRow.plan_id === 'pro_6mo' || userRow.plan_id === 'premium_scholar')) {
+                            targetPlanId = userRow.plan_id === 'premium_scholar' ? 'pro_1mo' : userRow.plan_id;
+                        }
+                        await env.MAIN_DB.prepare(
+                            `UPDATE users SET plan_id = ?, plan_status = 'active', plan_expiry = ? WHERE uid = ?`
+                        ).bind(targetPlanId, newExpiryIso, user.uid).run();
+                    }
+                }
+
+                const receiptId = `SKM-RDM-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+                await env.DB.prepare(
+                    `INSERT INTO arena_redemptions (id, user_id, email, reward_id, reward_title, plan_id, duration_days, cost_xp, plan_expiry, created_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
+                ).bind(receiptId, user.uid, user.email || '', reward.id, reward.title, targetPlanId, reward.days, reward.cost, newExpiryIso).run();
+
+                return jsonResponse({
+                    success: true,
+                    receiptId,
+                    reward,
+                    planId: targetPlanId,
+                    planExpiry: newExpiryIso,
+                    totalXp,
+                    spentXp: spentXp + reward.cost,
+                    availableXp: availableXp - reward.cost
+                }, 200, reqOrigin);
+            }
+
+            // 7. Admin Monthly Finalize / Preview Trigger
+            if (request.method === 'POST' && path === '/api/arena/admin/finalize-month') {
+                if (!SUPER_ADMIN_EMAILS.has(user.email)) {
+                    return jsonResponse({ success: false, error: 'Forbidden: Super Admin access required.' }, 403, reqOrigin);
+                }
+                const body = await request.json().catch(() => ({}));
+                const { prevMonthKey } = getIstMonthMeta();
+                const targetMonthKey = body.monthKey || prevMonthKey;
+                const result = await finalizeMonthlyRewards(env, targetMonthKey, { dryRun: Boolean(body.dryRun) });
+                return jsonResponse(result, result.success ? 200 : 400, reqOrigin);
+            }
+
             return jsonResponse({ success: false, error: 'Not found' }, 404, reqOrigin);
         } catch (err) {
             const isAuth = /token|guest|unauthorized|missing/i.test(err.message);
@@ -319,5 +645,11 @@ export default {
                 error: isAuth ? 'Authentication required. Please sign in to continue.' : 'Service temporarily unavailable. Please try again shortly.'
             }, isAuth ? 401 : 500, reqOrigin);
         }
+    },
+
+    async scheduled(event, env, ctx) {
+        const istMeta = getIstMonthMeta(new Date(event?.scheduledTime || Date.now()));
+        if (istMeta.day !== 1) return;
+        ctx.waitUntil(finalizeMonthlyRewards(env, istMeta.prevMonthKey, { dryRun: false }));
     }
 };

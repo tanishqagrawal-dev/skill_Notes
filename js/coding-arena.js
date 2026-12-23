@@ -427,7 +427,192 @@ window.setCaFilterTab = function(tab) {
         window.caFilterCompany = 'All';
     }
     window.caPage = 1;
+    if (tab === 'redeem' && window.fetchCaRedeemStatus) {
+        window.fetchCaRedeemStatus().catch(() => {});
+    }
     if (window.renderTabContent) window.renderTabContent('coding-arena');
+};
+
+window.caRedeemState = window.caRedeemState || {
+    loading: false,
+    totalXp: 0,
+    spentXp: 0,
+    availableXp: 0,
+    catalog: [
+        { id: 'ca_30d', title: '1 Month Pro Pass', planId: 'pro_1mo', days: 30, cost: 4500 },
+        { id: 'ca_90d', title: '3 Months Semester Pass', planId: 'pro_1mo', days: 90, cost: 9500 },
+        { id: 'ca_180d', title: '6 Months Elite Pass', planId: 'pro_6mo', days: 180, cost: 16000 }
+    ],
+    history: []
+};
+
+window.launchCaPartyPopper = function() {
+    const existing = document.getElementById('ca-party-popper-canvas');
+    if (existing) existing.remove();
+    const canvas = document.createElement('canvas');
+    canvas.id = 'ca-party-popper-canvas';
+    canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:100000;';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const colors = ['#fbbf24', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#ffffff'];
+    const pieces = [];
+    const spawnBurst = (ox, oy, dirX) => {
+        for (let i = 0; i < 65; i++) {
+            const angle = (dirX === 0 ? -Math.PI / 2 : (dirX > 0 ? -Math.PI / 4 : -3 * Math.PI / 4)) + (Math.random() - 0.5) * 1.1;
+            const speed = 7 + Math.random() * 11;
+            pieces.push({
+                x: ox,
+                y: oy,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 2,
+                w: 6 + Math.random() * 6,
+                h: 4 + Math.random() * 5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.25,
+                color: colors[i % colors.length],
+                alpha: 1
+            });
+        }
+    };
+    spawnBurst(canvas.width * 0.12, canvas.height * 0.78, 1);
+    spawnBurst(canvas.width * 0.88, canvas.height * 0.78, -1);
+    spawnBurst(canvas.width * 0.5, canvas.height * 0.55, 0);
+
+    let frame = 0;
+    const tick = () => {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+        for (const p of pieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.26;
+            p.vx *= 0.99;
+            p.rot += p.vRot;
+            if (frame > 95) p.alpha = Math.max(0, p.alpha - 0.02);
+            if (p.alpha > 0 && p.y < canvas.height + 30) {
+                alive++;
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            }
+        }
+        if (alive > 0 && frame < 180) {
+            requestAnimationFrame(tick);
+        } else {
+            canvas.remove();
+        }
+    };
+    requestAnimationFrame(tick);
+};
+
+window.showCaVoucherUnlockedModal = function(res) {
+    const old = document.getElementById('ca-voucher-modal');
+    if (old) old.remove();
+    const expStr = res.planExpiry ? new Date(res.planExpiry).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : `${res.reward?.days || 7} Days`;
+    const planLabel = (res.planId === 'pro_1mo' || res.planId === 'pro_6mo' || res.planId === 'premium_scholar') ? 'Premium Scholar' : 'CodeTantra Hub';
+    const modal = document.createElement('div');
+    modal.id = 'ca-voucher-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(3,5,10,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = `
+      <div style="width:100%;max-width:440px;background:linear-gradient(155deg,#111524 0%,#090b12 100%);border:1.5px solid rgba(251,191,36,0.5);border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 28px 80px rgba(0,0,0,0.85), 0 0 50px rgba(251,191,36,0.16);position:relative;">
+        <div style="font-size:44px;line-height:1;margin-bottom:10px;">🎉</div>
+        <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.4);color:#34d399;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:12px;">Voucher Unlocked &amp; Activated</div>
+        <h3 style="margin:0 0 6px;font-size:21px;font-weight:800;color:#ffffff;">${res.reward?.title || planLabel}</h3>
+        <p style="margin:0 0 18px;font-size:13px;color:#94a3b8;line-height:1.55;">Your <strong style="color:#fbbf24;">${planLabel}</strong> subscription is now active until <strong style="color:#ffffff;">${expStr}</strong>!</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;">
+          <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;">
+            <div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;">Receipt ID</div>
+            <div style="font-size:12px;color:#38bdf8;font-family:'JetBrains Mono',monospace;font-weight:700;margin-top:3px;">${res.receiptId || 'SKM-RDM'}</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;">
+            <div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;">Remaining Balance</div>
+            <div style="font-size:12px;color:#fbbf24;font-family:'JetBrains Mono',monospace;font-weight:700;margin-top:3px;">${Number(res.availableXp || 0).toLocaleString()} Pts</div>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('ca-voucher-modal').remove()" style="width:100%;padding:11px 18px;border-radius:10px;border:none;background:linear-gradient(135deg,#fbbf24,#d97706);color:#09090b;font-weight:800;font-size:13.5px;cursor:pointer;">Awesome, Let's Code! →</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+};
+
+window.fetchCaRedeemStatus = async function() {
+    if (typeof caCloudFetch !== 'function') return;
+    window.caRedeemState.loading = true;
+    try {
+        const res = await caCloudFetch('/api/arena/redeem-status', { method: 'GET' });
+        if (res && res.success) {
+            window.caRedeemState = {
+                loading: false,
+                totalXp: Number(res.totalXp || 0),
+                spentXp: Number(res.spentXp || 0),
+                availableXp: Number(res.availableXp || 0),
+                catalog: Array.isArray(res.catalog) && res.catalog.length ? res.catalog : window.caRedeemState.catalog,
+                history: Array.isArray(res.history) ? res.history : []
+            };
+            if (window.caFilterTab === 'redeem' && window.renderTabContent) {
+                window.renderTabContent('coding-arena');
+            }
+        }
+    } catch (e) {
+        window.caRedeemState.loading = false;
+    }
+};
+
+window.redeemCaVoucher = async function(rewardId) {
+    const btn = document.getElementById('ca-redeem-btn-' + rewardId);
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Activating...';
+    }
+    try {
+        const res = await caCloudFetch('/api/arena/redeem', {
+            method: 'POST',
+            body: JSON.stringify({ rewardId })
+        });
+        if (!res || !res.success) {
+            throw new Error(res?.error || 'Could not redeem voucher.');
+        }
+        window.caRedeemState.totalXp = Number(res.totalXp || 0);
+        window.caRedeemState.spentXp = Number(res.spentXp || 0);
+        window.caRedeemState.availableXp = Number(res.availableXp || 0);
+        if (window.currentUser) {
+            window.currentUser.plan_id = res.planId;
+            window.currentUser.plan_status = 'active';
+            window.currentUser.plan_expiry = res.planExpiry;
+        }
+        if (window.caFilterTab === 'redeem') {
+            window.caRedeemState.history.unshift({
+                id: res.receiptId,
+                reward_id: rewardId,
+                reward_title: res.reward?.title || rewardId,
+                plan_id: res.planId,
+                duration_days: res.reward?.days || 7,
+                cost_xp: res.reward?.cost || 0,
+                plan_expiry: res.planExpiry,
+                created_at: new Date().toISOString()
+            });
+        }
+        if (window.renderTabContent) window.renderTabContent('coding-arena');
+        window.launchCaPartyPopper();
+        window.showCaVoucherUnlockedModal(res);
+        window.fetchCaRedeemStatus().catch(() => {});
+    } catch (err) {
+        alert(err?.message || 'Unable to redeem voucher right now.');
+    } finally {
+        const liveBtn = document.getElementById('ca-redeem-btn-' + rewardId);
+        if (liveBtn && liveBtn.innerHTML.includes('Activating...')) {
+            liveBtn.disabled = false;
+            liveBtn.innerHTML = origHtml || 'Redeem Voucher →';
+        }
+    }
 };
 window.openCaSubmissions = function() {
     window.caFilterTab = 'practice';
@@ -1310,12 +1495,210 @@ export async function renderCodingArena() {
         window.caIsDoneToday = isDoneToday;
         window.caIsAdmin = isAdmin;
 
-        window.fetchCaLeaderboard = async function(forceRefresh) {
-            if (!forceRefresh && window._caLbPromise) return window._caLbPromise;
-            if (!forceRefresh && Array.isArray(window.caLeaderboardData) && window.caLeaderboardData.length > 0 && (Date.now() - (window._caLbFetchedAt || 0) < 45000)) {
+        window.caLbMode = window.caLbMode || 'monthly';
+        window._caLbCacheByMode = window._caLbCacheByMode || {};
+        window.formatCaMonthLabel = function(mk) {
+            if (!mk || !/^\d{4}-\d{2}$/.test(mk)) return mk || 'Current Month';
+            const [y, m] = mk.split('-').map(Number);
+            const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return `${names[(m - 1) % 12] || ''} ${y}`;
+        };
+        window.renderCaLbViews = function() {
+            const mode = window.caLbMode || 'monthly';
+            const isMonthly = mode === 'monthly';
+            const isGlobal = mode === 'global';
+
+            const headerCard = document.getElementById('ca-lb-header-card');
+            if (headerCard) {
+                headerCard.style.borderColor = isMonthly ? 'rgba(245,158,11,0.3)' : (isGlobal ? 'rgba(56,189,248,0.3)' : 'rgba(52,211,153,0.3)');
+                headerCard.style.background = isMonthly
+                    ? 'linear-gradient(135deg, rgba(245,158,11,0.09) 0%, rgba(18,20,27,0.96) 55%, #0b0d11 100%)'
+                    : (isGlobal
+                        ? 'linear-gradient(135deg, rgba(56,189,248,0.09) 0%, rgba(18,20,27,0.96) 55%, #0b0d11 100%)'
+                        : 'linear-gradient(135deg, rgba(52,211,153,0.09) 0%, rgba(18,20,27,0.96) 55%, #0b0d11 100%)');
+            }
+
+            const podiumEl = document.getElementById('ca-lb-podium');
+            if (podiumEl && window.getCaLbPodiumHTML) {
+                const pHtml = window.getCaLbPodiumHTML();
+                podiumEl.innerHTML = pHtml;
+                podiumEl.style.display = (mode === 'winners' || !pHtml) ? 'none' : 'grid';
+            }
+            const myStripEl = document.getElementById('ca-lb-my-strip');
+            if (myStripEl && window.getCaLbMyStripHTML) {
+                myStripEl.innerHTML = window.getCaLbMyStripHTML();
+            }
+            const colSolved = document.getElementById('ca-lb-col-solved');
+            if (colSolved) colSolved.textContent = isMonthly ? 'Monthly Solved' : 'All-Time Solved';
+            const colXp = document.getElementById('ca-lb-col-xp');
+            if (colXp) colXp.textContent = isMonthly ? 'Monthly XP' : 'Lifetime XP';
+            const footerNote = document.getElementById('ca-lb-footer-note');
+            if (footerNote) {
+                footerNote.innerHTML = isMonthly
+                    ? '<i class="fa-solid fa-crown" style="color:#fbbf24;margin-right:6px;"></i>Monthly Season · Top 3 coders automatically win <strong style="color:#fbbf24;">1 Month Free Premium Scholar</strong> at month-end'
+                    : '<i class="fa-solid fa-globe" style="color:#38bdf8;margin-right:6px;"></i>Global All-Time Hall · Showing the <strong style="color:#e4e4e7;">Top 20</strong> lifetime coders';
+            }
+
+            const tbody = document.getElementById('ca-leaderboard-tbody');
+            if (tbody && window.getCaLeaderboardHTML) {
+                tbody.innerHTML = window.getCaLeaderboardHTML();
+                if (typeof window.hydrateMissingLbAvatars === 'function') window.hydrateMissingLbAvatars();
+            }
+            const winnersWrap = document.getElementById('ca-lb-winners-wrap');
+            if (winnersWrap && mode === 'winners') {
+                winnersWrap.innerHTML = window.getCaPastWinnersHTML();
+            }
+            const winnersEl = document.getElementById('ca-lb-last-winners');
+            if (winnersEl) {
+                const lw = window.caLbMeta?.lastMonthWinners || [];
+                if (lw.length > 0 && isMonthly) {
+                    const medals = ['🥇', '🥈', '🥉'];
+                    const mLbl = window.formatCaMonthLabel(window.caLbMeta?.latestWinnersMonth);
+                    winnersEl.style.display = 'flex';
+                    winnersEl.innerHTML = `<span style="color:#fbbf24;font-weight:700;font-size:0.74rem;white-space:nowrap;">🏆 ${mLbl} Winners (Free Pro):</span>` +
+                        lw.map((w, idx) => `<span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);padding:2px 10px;border-radius:999px;font-size:0.73rem;color:#e4e4e7;">${medals[idx] || '#' + w.rank} ${w.name} <strong style="color:#34d399;">${w.monthly_xp} XP</strong></span>`).join('');
+                } else {
+                    winnersEl.style.display = 'none';
+                }
+            }
+            const countdownEl = document.getElementById('ca-lb-countdown');
+            if (countdownEl) {
+                if (isMonthly && window.caLbMeta?.monthEndsAt) {
+                    const diffMs = Math.max(0, new Date(window.caLbMeta.monthEndsAt).getTime() - Date.now());
+                    const d = Math.floor(diffMs / 86400000);
+                    const h = Math.floor((diffMs % 86400000) / 3600000);
+                    countdownEl.style.background = 'rgba(245,158,11,0.14)';
+                    countdownEl.style.borderColor = 'rgba(245,158,11,0.35)';
+                    countdownEl.style.color = '#fde68a';
+                    countdownEl.textContent = `⏳ ${d}d ${h}h left`;
+                } else if (isGlobal) {
+                    countdownEl.style.background = 'rgba(56,189,248,0.12)';
+                    countdownEl.style.borderColor = 'rgba(56,189,248,0.32)';
+                    countdownEl.style.color = '#7dd3fc';
+                    countdownEl.textContent = '🌐 All-Time';
+                } else {
+                    countdownEl.style.background = 'rgba(52,211,153,0.12)';
+                    countdownEl.style.borderColor = 'rgba(52,211,153,0.32)';
+                    countdownEl.style.color = '#6ee7b7';
+                    countdownEl.textContent = '🎖️ Champions';
+                }
+            }
+        };
+        window.getCaPastWinnersHTML = function() {
+            const list = window.caLbMeta?.pastWinners || [];
+            if (!list.length) {
+                return `<div style="padding:3rem 1.5rem;text-align:center;color:#94a3b8;">
+                    <div style="font-size:2rem;margin-bottom:0.5rem;">🏆</div>
+                    <div style="font-size:1rem;font-weight:700;color:#f4f4f5;margin-bottom:4px;">First Monthly Season in Progress!</div>
+                    <div style="font-size:0.82rem;color:#71717a;">Month-end ke baad Top 3 coders ko automatically <strong>1 Month Free Premium Scholar</strong> milega aur unke naam yahan month-wise show honge.</div>
+                </div>`;
+            }
+            const grouped = new Map();
+            for (const w of list) {
+                if (!grouped.has(w.month_key)) grouped.set(w.month_key, []);
+                grouped.get(w.month_key).push(w);
+            }
+            const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
+            const accents = {
+                1: 'rgba(245,158,11,0.14);border-color:rgba(245,158,11,0.4);color:#fbbf24;',
+                2: 'rgba(148,163,184,0.14);border-color:rgba(148,163,184,0.35);color:#e2e8f0;',
+                3: 'rgba(217,119,6,0.14);border-color:rgba(217,119,6,0.35);color:#fdba74;'
+            };
+            let html = `<div style="display:flex;flex-direction:column;gap:1rem;padding:1rem 1.15rem;">`;
+            for (const [mk, winners] of grouped.entries()) {
+                html += `<div style="background:#0e1117;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:0.9rem 1.1rem;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                        <span style="font-size:0.9rem;font-weight:800;color:#f4f4f5;">📅 ${window.formatCaMonthLabel(mk)} Champions</span>
+                        <span style="font-size:0.7rem;font-weight:700;color:#34d399;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);padding:2px 9px;border-radius:999px;">1 Month Free Premium Awarded</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.65rem;">
+                        ${winners.map(w => `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.65rem 0.85rem;border-radius:9px;border:1px solid;background:${accents[w.rank] || 'rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1);color:#e4e4e7;'}">
+                            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                                <span style="font-size:1.15rem;">${medals[w.rank] || '#' + w.rank}</span>
+                                <div style="min-width:0;">
+                                    <div style="font-size:0.82rem;font-weight:700;color:#f4f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w.name}</div>
+                                    <div style="font-size:0.68rem;color:#94a3b8;">Rank #${w.rank}</div>
+                                </div>
+                            </div>
+                            <span style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:800;color:#34d399;">${w.monthly_xp} XP</span>
+                        </div>`).join('')}
+                    </div>
+                </div>`;
+            }
+            html += `</div>`;
+            return html;
+        };
+        window.switchCaLbMode = function(mode) {
+            const nextMode = mode === 'global' ? 'global' : (mode === 'winners' ? 'winners' : 'monthly');
+            if (window.caLbMode === nextMode && document.getElementById('ca-lb-tab-' + nextMode)?.dataset?.active === '1') return;
+            window.caLbMode = nextMode;
+            const seq = (window._caLbSwitchSeq = (window._caLbSwitchSeq || 0) + 1);
+
+            const btns = [
+                { id: 'ca-lb-tab-monthly', active: nextMode === 'monthly', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24', border: 'rgba(245,158,11,0.48)' },
+                { id: 'ca-lb-tab-global', active: nextMode === 'global', bg: 'rgba(56,189,248,0.16)', color: '#38bdf8', border: 'rgba(56,189,248,0.48)' },
+                { id: 'ca-lb-tab-winners', active: nextMode === 'winners', bg: 'rgba(52,211,153,0.16)', color: '#34d399', border: 'rgba(52,211,153,0.48)' }
+            ];
+            for (const b of btns) {
+                const el = document.getElementById(b.id);
+                if (!el) continue;
+                el.dataset.active = b.active ? '1' : '0';
+                el.style.background = b.active ? b.bg : 'transparent';
+                el.style.color = b.active ? b.color : '#94a3b8';
+                el.style.borderColor = b.active ? b.border : 'transparent';
+            }
+            const titleEl = document.getElementById('ca-lb-title');
+            const subEl = document.getElementById('ca-lb-subtitle');
+            if (titleEl) {
+                titleEl.textContent = nextMode === 'monthly'
+                    ? `Monthly Coder Leaderboard (${window.formatCaMonthLabel(window.caLbMeta?.monthKey)})`
+                    : (nextMode === 'global' ? 'Global All-Time Leaderboard' : 'Previous Monthly Champions');
+            }
+            if (subEl) {
+                subEl.textContent = nextMode === 'monthly'
+                    ? 'Top 3 coders at month-end automatically win 1 Month Free Premium Scholar!'
+                    : (nextMode === 'global'
+                        ? 'All-time Top 20 coders globally · Ranked by total Coding XP, solved problems, and streak.'
+                        : 'Month-wise Hall of Fame · Previous winners stay visible until new month-end champions are crowned.');
+            }
+            const podiumEl = document.getElementById('ca-lb-podium');
+            const tableWrap = document.getElementById('ca-lb-table-wrap');
+            const winnersWrap = document.getElementById('ca-lb-winners-wrap');
+            if (podiumEl) podiumEl.style.display = nextMode === 'winners' ? 'none' : 'grid';
+            if (tableWrap) tableWrap.style.display = nextMode === 'winners' ? 'none' : 'flex';
+            if (winnersWrap) winnersWrap.style.display = nextMode === 'winners' ? 'block' : 'none';
+
+            const modeCached = window._caLbCacheByMode?.[nextMode];
+            if (modeCached) {
+                window.caLeaderboardData = modeCached.data;
+                window.caLbMeta = modeCached.meta;
+                window._caLeaderboardLoading = false;
+                window.renderCaLbViews();
+                if (Date.now() - modeCached.fetchedAt > 15000) {
+                    window.fetchCaLeaderboard(true, nextMode).then(() => {
+                        if (window._caLbSwitchSeq === seq && window.caLbMode === nextMode) window.renderCaLbViews();
+                    });
+                }
+            } else {
+                window.caLeaderboardData = [];
+                window._caLeaderboardLoading = true;
+                window.renderCaLbViews();
+                window.fetchCaLeaderboard(true, nextMode).then(() => {
+                    if (window._caLbSwitchSeq === seq && window.caLbMode === nextMode) window.renderCaLbViews();
+                });
+            }
+        };
+
+        window.fetchCaLeaderboard = async function(forceRefresh, modeOverride) {
+            const rawM = modeOverride || window.caLbMode || 'monthly';
+            const mode = rawM === 'global' ? 'global' : (rawM === 'winners' ? 'winners' : 'monthly');
+            window.caLbMode = mode;
+            if (!forceRefresh && window._caLbPromise && window._caLbModeFetching === mode) return window._caLbPromise;
+            if (!forceRefresh && window._caLbModeFetched === mode && Array.isArray(window.caLeaderboardData) && window.caLeaderboardData.length > 0 && (Date.now() - (window._caLbFetchedAt || 0) < 15000)) {
                 return window.caLeaderboardData;
             }
             window._caLeaderboardLoading = true;
+            window._caLbModeFetching = mode;
             window._caLbPromise = (async () => {
                 let lbData = [];
                 const parseSolvedCount = (caSolvedField, levelField) => {
@@ -1352,7 +1735,16 @@ export async function renderCodingArena() {
                     return toProperCaName('', em);
                 };
                 try {
-                    const lbRes = await caCloudFetch('/api/arena/leaderboard', { method: 'GET', requireAuth: false });
+                    const lbRes = await caCloudFetch(`/api/arena/leaderboard?mode=${encodeURIComponent(mode)}`, { method: 'GET', requireAuth: false });
+                    window.caLbMeta = {
+                        mode,
+                        monthKey: lbRes?.monthKey || '',
+                        prevMonthKey: lbRes?.prevMonthKey || '',
+                        latestWinnersMonth: lbRes?.latestWinnersMonth || '',
+                        monthEndsAt: lbRes?.monthEndsAt || '',
+                        lastMonthWinners: Array.isArray(lbRes?.lastMonthWinners) ? lbRes.lastMonthWinners : [],
+                        pastWinners: Array.isArray(lbRes?.pastWinners) ? lbRes.pastWinners : []
+                    };
                     const topCoders = lbRes?.leaderboard || [];
                     if (topCoders.length > 0) {
                         lbData = topCoders.map(u => {
@@ -1373,7 +1765,7 @@ export async function renderCodingArena() {
                 } catch (err) {
                     console.warn('Could not fetch leaderboard from arena-api, falling back to main D1:', err);
                 }
-                if (lbData.length === 0) {
+                if (lbData.length === 0 && mode === 'global') {
                     try {
                         const { dbClient } = await import('./db-client.js?v=1.0');
                         const { data: usersRows, error: uErr } = await dbClient
@@ -1428,11 +1820,17 @@ export async function renderCodingArena() {
                     .map(v => (typeof v === 'string' ? v.trim() : ''))
                     .filter(Boolean);
                 const myAvatar = myAvCands.find(v => v.startsWith('http') || v.startsWith('data:')) || '';
-                const mySolved = window.caSolvedProblems ? window.caSolvedProblems.length : Math.max(0, (window.caCurrentLevel || 1) - 1);
-                const myXp = Number(window.currentUser?.coding_xp ?? 0);
+                const mySolved = mode === 'monthly'
+                    ? (existingMe?.solved || 0)
+                    : (window.caSolvedProblems ? window.caSolvedProblems.length : Math.max(0, (window.caCurrentLevel || 1) - 1));
+                const myXp = mode === 'monthly'
+                    ? (existingMe?.xp || 0)
+                    : Number(window.currentUser?.coding_xp ?? 0);
                 const myStreak = Number(window.currentUser?.coding_streak ?? 0);
                 if (!existingMe) {
-                    lbData.push({ id: myId, name: myName, avatar: myAvatar, college: myCollege, solved: mySolved, streak: myStreak, xp: myXp, isMe: true });
+                    if (mode === 'global' || myXp > 0) {
+                        lbData.push({ id: myId, name: myName, avatar: myAvatar, college: myCollege, solved: mySolved, streak: myStreak, xp: myXp, isMe: true });
+                    }
                 } else {
                     existingMe.name = myName;
                     if (myAvatar) existingMe.avatar = myAvatar;
@@ -1444,21 +1842,18 @@ export async function renderCodingArena() {
                 }
                 lbData.sort((a, b) => (b.xp - a.xp) || (b.solved - a.solved) || (b.streak - a.streak));
                 window.caLeaderboardData = lbData;
+                window._caLbModeFetched = mode;
                 window._caLbFetchedAt = Date.now();
                 window._caLeaderboardLoading = false;
+                window._caLbCacheByMode = window._caLbCacheByMode || {};
+                window._caLbCacheByMode[mode] = {
+                    data: lbData,
+                    meta: window.caLbMeta,
+                    fetchedAt: Date.now()
+                };
 
-                const podiumEl = document.getElementById('ca-lb-podium');
-                if (podiumEl && window.getCaLbPodiumHTML) {
-                    podiumEl.innerHTML = window.getCaLbPodiumHTML();
-                }
-                const myStripEl = document.getElementById('ca-lb-my-strip');
-                if (myStripEl && window.getCaLbMyStripHTML) {
-                    myStripEl.innerHTML = window.getCaLbMyStripHTML();
-                }
-                const tbody = document.getElementById('ca-leaderboard-tbody');
-                if (tbody && window.getCaLeaderboardHTML) {
-                    tbody.innerHTML = window.getCaLeaderboardHTML();
-                    if (typeof window.hydrateMissingLbAvatars === 'function') window.hydrateMissingLbAvatars();
+                if (window.caLbMode === mode) {
+                    window.renderCaLbViews();
                 }
                 const newRankIdx = lbData.findIndex(u => u.isMe || u.id === myId);
                 const rankEl = document.getElementById('ca-nav-rank');
@@ -1720,6 +2115,10 @@ export async function renderCodingArena() {
                             </div>
                             <div class="ca-side-item ${window.caFilterTab === 'leaderboards' ? 'active' : ''}" onclick="window.setCaFilterTab('leaderboards');">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-chart-line" style="width: 16px;"></i> Leaderboards</span>
+                            </div>
+                            <div class="ca-side-item ${window.caFilterTab === 'redeem' ? 'active' : ''}" onclick="window.setCaFilterTab('redeem');">
+                                <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-gift" style="width: 16px; color: #fbbf24;"></i> Redeem Store</span>
+                                <span style="background: rgba(245, 158, 11, 0.14); color: #fbbf24; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 100px; border: 1px solid rgba(245, 158, 11, 0.3);">Pro</span>
                             </div>
                         </div>
                     </div>
@@ -2341,6 +2740,7 @@ export async function renderCodingArena() {
 
                         window.getCaLbMyStripHTML = function() {
                             const lb = window.caLeaderboardData || [];
+                            const isMonthly = (window.caLbMode || 'monthly') === 'monthly';
                             const activeUid = (window.currentUser && !window.currentUser.isGuest && (window.currentUser.uid || window.currentUser.id))
                                 || window.firebaseServices?.auth?.currentUser?.uid
                                 || window.auth?.currentUser?.uid
@@ -2348,20 +2748,22 @@ export async function renderCodingArena() {
                             const meIdx = lb.findIndex(u => u.isMe || (activeUid && u.id === activeUid));
                             const me = meIdx >= 0 ? lb[meIdx] : null;
                             const myRankStr = meIdx >= 0 ? `#${meIdx + 1}` : '—';
-                            const myXpVal = me ? Number(me.xp || 0).toLocaleString() : Number(window.currentUser?.coding_xp || 0).toLocaleString();
-                            const mySolvedVal = me ? me.solved : (window.caSolvedProblems ? window.caSolvedProblems.length : 0);
+                            const myXpVal = me ? Number(me.xp || 0).toLocaleString() : (isMonthly ? '0' : Number(window.currentUser?.coding_xp || 0).toLocaleString());
+                            const mySolvedVal = me ? me.solved : (isMonthly ? 0 : (window.caSolvedProblems ? window.caSolvedProblems.length : 0));
+                            const accentCol = isMonthly ? '#fbbf24' : '#38bdf8';
+                            const accentBorder = isMonthly ? 'rgba(245,158,11,0.3)' : 'rgba(56,189,248,0.3)';
                             return `
                             <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
-                                <div style="background:#0b0d11;border:1px solid rgba(245,158,11,0.28);border-radius:10px;padding:7px 14px;text-align:center;min-width:78px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
-                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Your Rank</div>
-                                    <div style="font-size:1rem;font-weight:800;color:#fbbf24;font-family:'JetBrains Mono',monospace;margin-top:1px;">${myRankStr}</div>
+                                <div style="background:#0b0d11;border:1px solid ${accentBorder};border-radius:10px;padding:7px 14px;text-align:center;min-width:86px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
+                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">${isMonthly ? 'Month Rank' : 'Global Rank'}</div>
+                                    <div style="font-size:1rem;font-weight:800;color:${accentCol};font-family:'JetBrains Mono',monospace;margin-top:1px;">${myRankStr}</div>
                                 </div>
                                 <div style="background:#0b0d11;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:7px 14px;text-align:center;min-width:86px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
-                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Solved</div>
+                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">${isMonthly ? 'Mo. Solved' : 'Solved'}</div>
                                     <div style="font-size:1rem;font-weight:800;color:#34d399;font-family:'JetBrains Mono',monospace;margin-top:1px;">${mySolvedVal}</div>
                                 </div>
                                 <div style="background:#0b0d11;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:7px 14px;text-align:center;min-width:96px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
-                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Your XP</div>
+                                    <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">${isMonthly ? 'Month XP' : 'Total XP'}</div>
                                     <div style="font-size:1rem;font-weight:800;color:#f4f4f5;font-family:'JetBrains Mono',monospace;margin-top:1px;">${myXpVal}</div>
                                 </div>
                             </div>`;
@@ -2370,9 +2772,10 @@ export async function renderCodingArena() {
                         window.getCaLbPodiumHTML = function() {
                             const lb = window.caLeaderboardData || [];
                             if (lb.length === 0) return '';
+                            const isMonthly = (window.caLbMode || 'monthly') === 'monthly';
                             const slots = [
                                 { idx: 1, rank: 2, label: '#2 SILVER', icon: '🥈', accent: '#cbd5e1', border: 'rgba(203,213,225,0.28)', bg: 'linear-gradient(165deg, rgba(203,213,225,0.08) 0%, #0b0d11 68%)', glow: '0 10px 28px rgba(0,0,0,0.45)', avSize: 40, order: 1 },
-                                { idx: 0, rank: 1, label: '👑 #1 CHAMPION', icon: '👑', accent: '#fbbf24', border: 'rgba(251,191,36,0.45)', bg: 'linear-gradient(165deg, rgba(245,158,11,0.14) 0%, #0b0d11 72%)', glow: '0 14px 36px rgba(245,158,11,0.12), 0 12px 30px rgba(0,0,0,0.55)', avSize: 46, order: 2 },
+                                { idx: 0, rank: 1, label: isMonthly ? '👑 #1 SEASON LEADER' : '👑 #1 ALL-TIME', icon: '👑', accent: isMonthly ? '#fbbf24' : '#38bdf8', border: isMonthly ? 'rgba(251,191,36,0.45)' : 'rgba(56,189,248,0.45)', bg: isMonthly ? 'linear-gradient(165deg, rgba(245,158,11,0.14) 0%, #0b0d11 72%)' : 'linear-gradient(165deg, rgba(56,189,248,0.14) 0%, #0b0d11 72%)', glow: '0 14px 36px rgba(0,0,0,0.55)', avSize: 46, order: 2 },
                                 { idx: 2, rank: 3, label: '#3 BRONZE', icon: '🥉', accent: '#fb923c', border: 'rgba(251,146,60,0.28)', bg: 'linear-gradient(165deg, rgba(249,115,22,0.08) 0%, #0b0d11 68%)', glow: '0 10px 28px rgba(0,0,0,0.45)', avSize: 40, order: 3 }
                             ];
                             return slots.map(s => {
@@ -2380,11 +2783,14 @@ export async function renderCodingArena() {
                                 if (!u) return '<div></div>';
                                 const isMe = u.isMe || (window.currentUser && u.id === window.currentUser.id);
                                 const isFirst = s.rank === 1;
+                                const prizeBadge = isMonthly
+                                    ? `<span style="font-size:0.62rem;font-weight:700;color:#34d399;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);padding:2px 7px;border-radius:999px;">🎁 1 Mo Free Pro</span>`
+                                    : `<span style="font-size:0.72rem;color:#71717a;font-family:\'JetBrains Mono\',monospace;">Rank #${s.rank}</span>`;
                                 return `
-                                <div style="order:${s.order};position:relative;background:${s.bg};border:1px solid ${isMe ? '#fbbf24' : s.border};border-radius:14px;padding:${isFirst ? '0.9rem 1.05rem' : '0.8rem 1rem'};box-shadow:${s.glow}, inset 0 1px 0 rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:0.65rem;transition:transform 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                                <div style="order:${s.order};position:relative;background:${s.bg};border:1px solid ${isMe ? '#fbbf24' : s.border};border-radius:14px;padding:${isFirst ? '0.9rem 1.05rem' : '0.8rem 1rem'};box-shadow:${s.glow}, inset 0 1px 0 rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:0.65rem;">
                                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                                         <span style="font-size:0.64rem;font-weight:800;letter-spacing:0.8px;color:${s.accent};background:rgba(255,255,255,0.045);border:1px solid ${s.border};padding:2px 8px;border-radius:100px;">${s.label}</span>
-                                        ${isMe ? '<span style="background:#fbbf24;color:#09090b;font-size:0.6rem;padding:2px 7px;border-radius:5px;font-weight:900;letter-spacing:0.4px;">YOU</span>' : `<span style="font-size:0.72rem;color:#71717a;font-family:\'JetBrains Mono\',monospace;">Rank #${s.rank}</span>`}
+                                        ${isMe ? '<span style="background:#fbbf24;color:#09090b;font-size:0.6rem;padding:2px 7px;border-radius:5px;font-weight:900;letter-spacing:0.4px;">YOU</span>' : prizeBadge}
                                     </div>
                                     <div style="display:flex;align-items:center;gap:11px;min-width:0;">
                                         ${renderCoderAvatar(u, isMe, s.avSize, s.accent)}
@@ -2415,7 +2821,8 @@ export async function renderCodingArena() {
                             const lb = window.caLeaderboardData || [];
                             if (lb.length === 0) {
                                 if (window._caLeaderboardLoading) {
-                                    return `<tr><td colspan="6" style="padding: 2.5rem; text-align: center; color: #94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;color:#fbbf24;"></i>Loading Global Standings...</td></tr>`;
+                                    const lbl = window.caLbMode === 'monthly' ? 'Monthly' : 'Global';
+                                    return `<tr><td colspan="6" style="padding: 2.5rem; text-align: center; color: #94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;color:#fbbf24;"></i>Loading ${lbl} Standings...</td></tr>`;
                                 }
                                 return `<tr><td colspan="6" style="padding: 2.2rem; text-align: center; color: #71717a;">No leaderboard data available yet. Be the first to solve a challenge!</td></tr>`;
                             }
@@ -2470,27 +2877,38 @@ export async function renderCodingArena() {
 
                         return `
                         <div class="fade-in" style="display:flex;flex-direction:column;flex:1;min-height:0;height:100%;gap:0.85rem;overflow:hidden;">
-                            <!-- HEADER + YOUR STANDINGS STRIP -->
-                            <div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;background:linear-gradient(135deg, rgba(18,20,27,0.96), #0b0d11);border:1px solid rgba(255,255,255,0.08);border-radius:13px;padding:0.85rem 1.25rem;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
+                            <!-- HEADER + SEGMENTED MODE SWITCHER + YOUR STANDINGS STRIP -->
+                            <div id="ca-lb-header-card" style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;background:${(window.caLbMode || 'monthly') === 'monthly' ? 'linear-gradient(135deg, rgba(245,158,11,0.09) 0%, rgba(18,20,27,0.96) 55%, #0b0d11 100%)' : (window.caLbMode === 'global' ? 'linear-gradient(135deg, rgba(56,189,248,0.09) 0%, rgba(18,20,27,0.96) 55%, #0b0d11 100%)' : 'linear-gradient(135deg, rgba(52,211,153,0.09) 0%, rgba(18,20,27,0.96) 55%, #0b0d11 100%)')};border:1px solid ${(window.caLbMode || 'monthly') === 'monthly' ? 'rgba(245,158,11,0.3)' : (window.caLbMode === 'global' ? 'rgba(56,189,248,0.3)' : 'rgba(52,211,153,0.3)')};border-radius:13px;padding:0.95rem 1.25rem;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);transition:border-color 0.2s ease, background 0.2s ease;">
                                 <div>
-                                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                                        <span style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;font-size:0.66rem;font-weight:800;padding:2px 10px;border-radius:5px;text-transform:uppercase;letter-spacing:0.9px;">🏆 GLOBAL STANDINGS</span>
-                                        <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#e4e4e7;font-size:0.64rem;font-weight:800;padding:2px 9px;border-radius:5px;text-transform:uppercase;letter-spacing:0.7px;">TOP 20 ONLY</span>
-                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.66rem;font-weight:700;color:#34d399;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:2px 8px;border-radius:100px;"><span style="width:6px;height:6px;border-radius:50%;background:#34d399;"></span>LIVE</span>
+                                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                                        <div style="display:inline-flex;align-items:center;background:#080a0f;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:4px;gap:4px;">
+                                            <button id="ca-lb-tab-monthly" data-active="${(window.caLbMode || 'monthly') === 'monthly' ? '1' : '0'}" type="button" onclick="window.switchCaLbMode('monthly')" style="display:inline-flex;align-items:center;gap:7px;background:${(window.caLbMode || 'monthly') === 'monthly' ? 'rgba(245,158,11,0.16)' : 'transparent'};border:1px solid ${(window.caLbMode || 'monthly') === 'monthly' ? 'rgba(245,158,11,0.48)' : 'transparent'};color:${(window.caLbMode || 'monthly') === 'monthly' ? '#fbbf24' : '#94a3b8'};font-size:0.79rem;font-weight:700;white-space:nowrap;padding:6px 14px;border-radius:7px;cursor:pointer;transition:background 0.18s ease, color 0.18s ease, border-color 0.18s ease;"><i class="fa-solid fa-trophy" style="font-size:0.76rem;"></i><span>Monthly</span></button>
+                                            <button id="ca-lb-tab-global" data-active="${window.caLbMode === 'global' ? '1' : '0'}" type="button" onclick="window.switchCaLbMode('global')" style="display:inline-flex;align-items:center;gap:7px;background:${window.caLbMode === 'global' ? 'rgba(56,189,248,0.16)' : 'transparent'};border:1px solid ${window.caLbMode === 'global' ? 'rgba(56,189,248,0.48)' : 'transparent'};color:${window.caLbMode === 'global' ? '#38bdf8' : '#94a3b8'};font-size:0.79rem;font-weight:700;white-space:nowrap;padding:6px 14px;border-radius:7px;cursor:pointer;transition:background 0.18s ease, color 0.18s ease, border-color 0.18s ease;"><i class="fa-solid fa-globe" style="font-size:0.76rem;"></i><span>Global</span></button>
+                                            <button id="ca-lb-tab-winners" data-active="${window.caLbMode === 'winners' ? '1' : '0'}" type="button" onclick="window.switchCaLbMode('winners')" style="display:inline-flex;align-items:center;gap:7px;background:${window.caLbMode === 'winners' ? 'rgba(52,211,153,0.16)' : 'transparent'};border:1px solid ${window.caLbMode === 'winners' ? 'rgba(52,211,153,0.48)' : 'transparent'};color:${window.caLbMode === 'winners' ? '#34d399' : '#94a3b8'};font-size:0.79rem;font-weight:700;white-space:nowrap;padding:6px 14px;border-radius:7px;cursor:pointer;transition:background 0.18s ease, color 0.18s ease, border-color 0.18s ease;"><i class="fa-solid fa-medal" style="font-size:0.76rem;"></i><span>Past Winners</span></button>
+                                        </div>
+                                        <span id="ca-lb-countdown" style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);color:#fde68a;font-size:0.7rem;font-weight:700;white-space:nowrap;padding:4px 10px;border-radius:7px;">${(window.caLbMode || 'monthly') === 'monthly' ? '⏳ Monthly' : '🌐 All-Time'}</span>
+                                        <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.68rem;font-weight:700;color:#34d399;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:4px 9px;border-radius:100px;"><span style="width:6px;height:6px;border-radius:50%;background:#34d399;"></span>LIVE</span>
                                     </div>
-                                    <h2 style="font-size:1.3rem;margin:0 0 2px 0;color:#f4f4f5;font-weight:800;letter-spacing:-0.3px;">Global Coder Leaderboard</h2>
-                                    <p style="color:#71717a;font-size:0.78rem;margin:0;">Showing Top 20 coders globally · Ranked by Coding XP, verified problems solved, and daily streak.</p>
+                                    <h2 id="ca-lb-title" style="font-size:1.3rem;margin:0 0 2px 0;color:#f4f4f5;font-weight:800;letter-spacing:-0.3px;">${(window.caLbMode || 'monthly') === 'monthly' ? 'Monthly Coder Leaderboard' : (window.caLbMode === 'global' ? 'Global All-Time Leaderboard' : 'Previous Monthly Champions')}</h2>
+                                    <p id="ca-lb-subtitle" style="color:#a1a1aa;font-size:0.78rem;margin:0;">${(window.caLbMode || 'monthly') === 'monthly' ? 'Top 3 coders at month-end automatically win 1 Month Free Premium Scholar!' : (window.caLbMode === 'global' ? 'All-time Top 20 coders globally · Ranked by total Coding XP, solved problems, and streak.' : 'Month-wise Hall of Fame · Previous winners stay visible until new month-end champions are crowned.')}</p>
                                 </div>
                                 <div id="ca-lb-my-strip">${window.getCaLbMyStripHTML()}</div>
                             </div>
+                            <div id="ca-lb-last-winners" style="display:none;flex-shrink:0;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:0.5rem 0.9rem;"></div>
 
+                            <div id="ca-lb-stage" style="display:flex;flex-direction:column;flex:1;min-height:0;gap:0.85rem;transition:opacity 0.14s ease;">
                             <!-- TOP 3 CHAMPIONSHIP PODIUM -->
-                            <div id="ca-lb-podium" style="flex-shrink:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;align-items:stretch;">
+                            <div id="ca-lb-podium" style="flex-shrink:0;display:${(window.caLbMode === 'winners' || !(window.caLeaderboardData || []).length) ? 'none' : 'grid'};grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;align-items:stretch;">
                                 ${window.getCaLbPodiumHTML()}
                             </div>
 
+                            <!-- MONTH-WISE PAST WINNERS VIEW -->
+                            <div id="ca-lb-winners-wrap" style="flex:1;min-height:0;overflow-y:auto;background:#0b0d11;border:1px solid rgba(255,255,255,0.08);border-radius:13px;display:${window.caLbMode === 'winners' ? 'block' : 'none'};box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+                                ${window.caLbMode === 'winners' ? window.getCaPastWinnersHTML() : ''}
+                            </div>
+
                             <!-- SCROLLABLE OBSIDIAN RANKINGS TABLE -->
-                            <div style="flex:1;min-height:0;background:#0b0d11;border:1px solid rgba(255,255,255,0.08);border-radius:13px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+                            <div id="ca-lb-table-wrap" style="flex:1;min-height:0;background:#0b0d11;border:1px solid rgba(255,255,255,0.08);border-radius:13px;display:${window.caLbMode === 'winners' ? 'none' : 'flex'};flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.5);">
                                 <div style="flex:1;min-height:0;overflow-y:auto;">
                                     <table style="width:100%;border-collapse:collapse;text-align:left;color:#e4e4e7;">
                                         <thead style="position:sticky;top:0;z-index:2;background:#101319;">
@@ -2498,9 +2916,9 @@ export async function renderCodingArena() {
                                                 <th style="padding:11px 18px;">Rank</th>
                                                 <th style="padding:11px 18px;">Coder</th>
                                                 <th style="padding:11px 18px;">Organization</th>
-                                                <th style="padding:11px 18px;">Solved</th>
+                                                <th id="ca-lb-col-solved" style="padding:11px 18px;">${(window.caLbMode || 'monthly') === 'monthly' ? 'Monthly Solved' : 'All-Time Solved'}</th>
                                                 <th style="padding:11px 18px;">Streak</th>
-                                                <th style="padding:11px 18px;text-align:right;">Total XP</th>
+                                                <th id="ca-lb-col-xp" style="padding:11px 18px;text-align:right;">${(window.caLbMode || 'monthly') === 'monthly' ? 'Monthly XP' : 'Lifetime XP'}</th>
                                             </tr>
                                         </thead>
                                         <tbody id="ca-leaderboard-tbody">
@@ -2509,9 +2927,136 @@ export async function renderCodingArena() {
                                     </table>
                                 </div>
                                 <div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:0.5rem 1.15rem;background:#0e1117;border-top:1px solid rgba(255,255,255,0.06);font-size:0.72rem;color:#71717a;">
-                                    <span><i class="fa-solid fa-crown" style="color:#fbbf24;margin-right:6px;"></i>Only the <strong style="color:#e4e4e7;">Top 20</strong> global coders are shown here (#1–#3 Podium · #4–#20 Standings)</span>
+                                    <span id="ca-lb-footer-note">${(window.caLbMode || 'monthly') === 'monthly' ? '<i class="fa-solid fa-crown" style="color:#fbbf24;margin-right:6px;"></i>Monthly Season · Top 3 coders automatically win <strong style="color:#fbbf24;">1 Month Free Premium Scholar</strong> at month-end' : '<i class="fa-solid fa-globe" style="color:#38bdf8;margin-right:6px;"></i>Global All-Time Hall · Showing the <strong style="color:#e4e4e7;">Top 20</strong> lifetime coders'}</span>
                                     <span style="font-family:'JetBrains Mono',monospace;color:#94a3b8;">Max 20 Ranks</span>
                                 </div>
+                            </div>
+                            </div>
+                        </div>`;
+                    })() : ''}
+                    <!-- TAB CONTENT: REDEEM STORE -->
+                    ${window.caFilterTab === 'redeem' ? (() => {
+                        const rs = window.caRedeemState || {};
+                        const fallbackTotal = Number(window.currentUser?.coding_xp || 0);
+                        const totalXp = rs.totalXp || fallbackTotal;
+                        const spentXp = rs.spentXp || 0;
+                        const availXp = rs.totalXp ? rs.availableXp : Math.max(0, fallbackTotal - spentXp);
+                        const catalog = rs.catalog || [];
+                        const history = rs.history || [];
+                        const durationBadge = (d) => d === 1 ? '01 DAY' : (d === 7 ? '07 DAYS' : (d === 30 ? '1 MONTH' : (d === 90 ? '3 MONTHS' : '6 MONTHS')));
+                        return `
+                        <div class="fade-in" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;gap:1.15rem;padding-right:4px;">
+                            <!-- MONOCHROME EXECUTIVE WALLET HEADER -->
+                            <div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.1rem;background:linear-gradient(145deg, #12141b 0%, #090a0e 60%, #050608 100%);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:1.25rem 1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);">
+                                <div>
+                                    <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);color:#e4e4e7;font-size:0.65rem;font-weight:800;padding:3px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:1.3px;margin-bottom:9px;">
+                                        <i class="fa-solid fa-ticket" style="font-size:0.68rem;"></i> SKiL MATRiX · Official Reward Passes
+                                    </div>
+                                    <h2 style="font-size:1.4rem;margin:0 0 4px 0;color:#ffffff;font-weight:800;letter-spacing:-0.4px;">Redeem Coding Arena Vouchers</h2>
+                                    <p style="color:#9ca3af;font-size:0.8rem;margin:0;">Claim official subscription passes using your Coding XP — your Leaderboard rank &amp; total XP stay intact.</p>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                                    <div style="background:linear-gradient(160deg,#181b24,#0b0d12);border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:10px 18px;text-align:center;min-width:132px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);">
+                                        <div style="font-size:0.6rem;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Available Balance</div>
+                                        <div style="font-size:1.32rem;font-weight:800;color:#ffffff;font-family:'JetBrains Mono',monospace;margin-top:2px;">${Number(availXp).toLocaleString()} <span style="font-size:0.75rem;color:#a1a1aa;">Pts</span></div>
+                                    </div>
+                                    <div style="background:#0a0c10;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 15px;text-align:center;min-width:100px;">
+                                        <div style="font-size:0.6rem;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Total Earned</div>
+                                        <div style="font-size:1.05rem;font-weight:800;color:#e4e4e7;font-family:'JetBrains Mono',monospace;margin-top:2px;">${Number(totalXp).toLocaleString()} XP</div>
+                                    </div>
+                                    <div style="background:#0a0c10;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 15px;text-align:center;min-width:96px;">
+                                        <div style="font-size:0.6rem;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Redeemed</div>
+                                        <div style="font-size:1.05rem;font-weight:800;color:#a1a1aa;font-family:'JetBrains Mono',monospace;margin-top:2px;">${Number(spentXp).toLocaleString()} Pts</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- MONOCHROME LUXURY LICENSE / COUPON CARDS (2x2 SYMMETRICAL GRID) -->
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1.15rem;">
+                                ${catalog.map(v => {
+                                    const claimedItem = history.find(h => h.reward_id === v.id && (!h.plan_expiry || new Date(h.plan_expiry).getTime() > Date.now()));
+                                    const isClaimed = Boolean(claimedItem);
+                                    const canAfford = availXp >= v.cost;
+                                    const pct = isClaimed ? 100 : Math.min(100, Math.round((availXp / v.cost) * 100));
+                                    const serialCode = `SKM-CA-${String(v.days).padStart(2, '0')}D`;
+                                    const claimedDateStr = claimedItem?.plan_expiry
+                                        ? new Date(claimedItem.plan_expiry).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                                        : 'Active';
+                                    return `
+                                    <div style="position:relative;background:linear-gradient(155deg, #171a24 0%, #0d0f15 48%, #07080c 100%);border:1px solid ${isClaimed ? 'rgba(52,211,153,0.45)' : (canAfford ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.1)')};border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 44px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.11);transition:transform 0.2s ease, border-color 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                                        <!-- Brushed Platinum Top Hairline -->
+                                        <div style="height:3px;background:${isClaimed ? 'linear-gradient(90deg, rgba(52,211,153,0.2), #34d399, rgba(52,211,153,0.2))' : 'linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.7), rgba(255,255,255,0.1))'};"></div>
+
+                                        <!-- License / Coupon Face -->
+                                        <div style="padding:1.25rem 1.35rem 1rem;">
+                                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;">
+                                                <div style="display:flex;align-items:center;gap:8px;">
+                                                    <div style="width:28px;height:20px;border-radius:4px;background:linear-gradient(135deg,#f4f4f5,#71717a);border:1px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:900;color:#09090b;letter-spacing:0.5px;">SM</div>
+                                                    <div>
+                                                        <div style="font-size:0.66rem;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#e4e4e7;">SKiL MATRiX</div>
+                                                        <div style="font-size:0.54rem;letter-spacing:1.2px;text-transform:uppercase;color:#71717a;font-weight:700;">Licensed Access Pass</div>
+                                                    </div>
+                                                </div>
+                                                ${isClaimed
+                                                    ? `<span style="background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);color:#34d399;font-family:'JetBrains Mono',monospace;font-size:0.66rem;font-weight:800;padding:4px 10px;border-radius:6px;letter-spacing:0.8px;">✓ REDEEMED</span>`
+                                                    : `<span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);color:#f4f4f5;font-family:'JetBrains Mono',monospace;font-size:0.68rem;font-weight:800;padding:4px 10px;border-radius:6px;letter-spacing:0.9px;">${durationBadge(v.days)}</span>`
+                                                }
+                                            </div>
+
+                                            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;">
+                                                <div>
+                                                    <div style="font-size:0.6rem;color:#71717a;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;">Official Gift Coupon</div>
+                                                    <h3 style="margin:4px 0 0 0;font-size:1.2rem;font-weight:800;color:#ffffff;letter-spacing:-0.3px;">${v.title}</h3>
+                                                </div>
+                                                <div style="text-align:right;flex-shrink:0;">
+                                                    <div style="font-family:'JetBrains Mono',monospace;font-size:1.28rem;font-weight:800;color:#ffffff;line-height:1;">${v.cost.toLocaleString()}</div>
+                                                    <div style="font-size:0.58rem;color:#71717a;text-transform:uppercase;font-weight:700;margin-top:2px;letter-spacing:0.8px;">Points</div>
+                                                </div>
+                                            </div>
+
+                                            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.075);border-radius:8px;font-size:0.73rem;color:#a1a1aa;">
+                                                <span><i class="fa-solid fa-shield-halved" style="margin-right:6px;color:#e4e4e7;"></i>All Notes, AI Tools &amp; Arena Pro</span>
+                                                <span style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#71717a;letter-spacing:0.8px;">||| || ${serialCode}</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Perforated Coupon Tear-Line -->
+                                        <div style="position:relative;height:18px;display:flex;align-items:center;">
+                                            <div style="width:16px;height:16px;border-radius:50%;background:#060709;border-right:1px solid ${isClaimed ? 'rgba(52,211,153,0.45)' : (canAfford ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.09)')};margin-left:-9px;flex-shrink:0;"></div>
+                                            <div style="flex:1;border-top:1.5px dashed rgba(255,255,255,0.14);margin:0 6px;"></div>
+                                            <div style="width:16px;height:16px;border-radius:50%;background:#060709;border-left:1px solid ${isClaimed ? 'rgba(52,211,153,0.45)' : (canAfford ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.09)')};margin-right:-9px;flex-shrink:0;"></div>
+                                        </div>
+
+                                        <!-- Coupon Claim Stub -->
+                                        <div style="padding:0.75rem 1.25rem 1.15rem;background:rgba(0,0,0,0.34);">
+                                            <div style="display:flex;justify-content:space-between;font-size:0.69rem;color:#9ca3af;margin-bottom:6px;">
+                                                <span style="color:${isClaimed ? '#34d399' : (canAfford ? '#f4f4f5' : '#71717a')};font-weight:700;">${isClaimed ? `✓ Claimed · Valid till ${claimedDateStr}` : (canAfford ? '✓ Eligible to Claim' : `${Math.max(0, v.cost - availXp).toLocaleString()} Pts needed`)}</span>
+                                                <span style="font-family:'JetBrains Mono',monospace;color:#a1a1aa;">${pct}%</span>
+                                            </div>
+                                            <div style="height:5px;background:rgba(255,255,255,0.07);border-radius:999px;overflow:hidden;margin-bottom:12px;">
+                                                <div style="height:100%;width:${pct}%;background:${isClaimed ? 'linear-gradient(90deg,#10b981,#34d399)' : (canAfford ? 'linear-gradient(90deg,#d4d4d8,#ffffff)' : 'rgba(255,255,255,0.28)')};border-radius:999px;transition:width 0.3s ease;"></div>
+                                            </div>
+                                            <button id="ca-redeem-btn-${v.id}" type="button" ${(!isClaimed && canAfford) ? `onclick="window.redeemCaVoucher('${v.id}')"` : 'disabled'} style="width:100%;padding:10px 14px;border-radius:10px;border:${isClaimed ? '1px solid rgba(52,211,153,0.4)' : (canAfford ? '1px solid rgba(255,255,255,0.75)' : '1px solid rgba(255,255,255,0.08)')};background:${isClaimed ? 'rgba(16,185,129,0.12)' : (canAfford ? 'linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%)' : 'rgba(255,255,255,0.03)')};color:${isClaimed ? '#34d399' : (canAfford ? '#09090b' : '#52525b')};font-weight:800;font-size:0.82rem;cursor:${(!isClaimed && canAfford) ? 'pointer' : 'default'};box-shadow:${(!isClaimed && canAfford) ? '0 6px 20px rgba(255,255,255,0.12)' : 'none'};transition:0.18s;">
+                                                ${isClaimed ? `✓ Redeemed (${claimedItem.id})` : (canAfford ? 'Redeem Voucher →' : `Locked · ${v.cost.toLocaleString()} Pts`)}
+                                            </button>
+                                        </div>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+
+                            <!-- REDEMPTION HISTORY -->
+                            <div style="background:#0a0b0f;border:1px solid rgba(255,255,255,0.09);border-radius:14px;overflow:hidden;">
+                                <div style="padding:0.8rem 1.2rem;background:#101218;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:0.84rem;font-weight:700;color:#f4f4f5;"><i class="fa-solid fa-receipt" style="color:#d4d4d8;margin-right:7px;"></i>Redeemed Voucher Ledger</span>
+                                    <span style="font-size:0.72rem;color:#71717a;font-family:'JetBrains Mono',monospace;">${history.length} total</span>
+                                </div>
+                                ${history.length === 0
+                                    ? `<div style="padding:1.6rem;text-align:center;color:#71717a;font-size:0.8rem;">No vouchers claimed yet. Solve Coding Arena problems to unlock your first pass.</div>`
+                                    : `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;text-align:left;font-size:0.8rem;">
+                                        <thead><tr style="border-bottom:1px solid rgba(255,255,255,0.06);color:#71717a;font-size:0.68rem;text-transform:uppercase;"><th style="padding:9px 14px;">Receipt ID</th><th style="padding:9px 14px;">Voucher</th><th style="padding:9px 14px;">Points</th><th style="padding:9px 14px;">Valid Until</th></tr></thead>
+                                        <tbody>${history.map(h => `<tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:9px 14px;font-family:'JetBrains Mono',monospace;color:#e4e4e7;font-weight:700;">${h.id}</td><td style="padding:9px 14px;color:#f4f4f5;font-weight:600;">${h.reward_title}</td><td style="padding:9px 14px;color:#a1a1aa;font-family:'JetBrains Mono',monospace;">-${h.cost_xp} Pts</td><td style="padding:9px 14px;color:#e4e4e7;">${h.plan_expiry ? new Date(h.plan_expiry).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Active'}</td></tr>`).join('')}</tbody>
+                                    </table></div>`
+                                }
                             </div>
                         </div>`;
                     })() : ''}

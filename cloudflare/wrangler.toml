@@ -15,6 +15,14 @@ binding = "DB"
 database_name = "skilmatrix-arena-db"
 database_id = "6f325b05-45d0-4026-9455-3a93b7404102"
 
+[[d1_databases]]
+binding = "MAIN_DB"
+database_name = "skilmatrix-main-db"
+database_id = "b18e4d67-450f-4a21-91c5-7eab581ada69"
+
 [[kv_namespaces]]
 binding = "ARENA_CACHE"
 id = "50a03300ea884bc19d69cb3461311526"
+
+[triggers]
+crons = ["35 18 * * *"]
