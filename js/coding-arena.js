@@ -7001,6 +7001,8 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
                     college: myCollege,
                     current_level: newLevel,
                     xp: newXP,
+                    monthlyXpGain: Math.max(0, Number(awardedXp || 0)),
+                    monthlySolvedId: (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1) ? window.caActiveProblemIndex : undefined,
                     streak: newStreak,
                     max_streak: newMax,
                     last_coding_date: todayStr,

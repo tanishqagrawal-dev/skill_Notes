@@ -392,25 +392,23 @@ export default {
                        updated_at = datetime('now')`
                 ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, easyCount, mediumCount, hardCount, streak, maxStreak, lastCodingDate).run();
 
-                const oldXp = existing?.xp || 0;
-                const xpDelta = Math.max(0, xp - oldXp);
-                let oldSolvedArr = [];
-                let newSolvedArr = [];
-                try { oldSolvedArr = JSON.parse(existing?.solved_ids || '[]'); } catch (_) {}
-                try { newSolvedArr = JSON.parse(solvedIds || '[]'); } catch (_) {}
-                const oldSolvedSet = new Set(Array.isArray(oldSolvedArr) ? oldSolvedArr : []);
-                const newlySolved = (Array.isArray(newSolvedArr) ? newSolvedArr : []).filter(id => !oldSolvedSet.has(id));
+                const monthlyDelta = typeof body.monthlyXpGain === 'number'
+                    ? Math.max(0, body.monthlyXpGain)
+                    : (typeof body.addXp === 'number' ? Math.max(0, body.addXp) : 0);
+                const monthlySolvedList = (body.monthlySolvedId !== undefined && body.monthlySolvedId !== null && Number(body.monthlySolvedId) >= 0)
+                    ? [Number(body.monthlySolvedId)]
+                    : [];
 
                 try {
                     const { monthKey } = getIstMonthMeta();
-                    if (xpDelta > 0 || newlySolved.length > 0) {
+                    if (monthlyDelta > 0 || monthlySolvedList.length > 0) {
                         const existingMonth = await env.DB.prepare(
                             `SELECT monthly_xp, monthly_solved_ids FROM arena_monthly_progress WHERE month_key = ? AND user_id = ?`
                         ).bind(monthKey, user.uid).first();
                         let mSolved = [];
                         try { mSolved = JSON.parse(existingMonth?.monthly_solved_ids || '[]'); } catch (_) {}
-                        const mergedSolved = Array.from(new Set([...(Array.isArray(mSolved) ? mSolved : []), ...newlySolved]));
-                        const nextMonthXp = (existingMonth?.monthly_xp || 0) + xpDelta;
+                        const mergedSolved = Array.from(new Set([...(Array.isArray(mSolved) ? mSolved : []), ...monthlySolvedList]));
+                        const nextMonthXp = (existingMonth?.monthly_xp || 0) + monthlyDelta;
                         await env.DB.prepare(
                             `INSERT INTO arena_monthly_progress (month_key, user_id, email, name, avatar, college, monthly_xp, monthly_solved_ids, updated_at)
                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
