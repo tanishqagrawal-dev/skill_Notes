@@ -944,11 +944,11 @@ export const codingProblems = [
         "testCases": [
             {
                 "i": "rowSum = [3,8], colSum = [4,7]",
-                "o": "[[3,0],"
+                "o": "[[3,0],[1,7]]"
             },
             {
                 "i": "rowSum = [5,7,10], colSum = [8,6,8]",
-                "o": "[[0,5,0],"
+                "o": "[[0,5,0],[6,1,0],[2,0,8]]"
             }
         ],
         "xp": 30,
@@ -1548,7 +1548,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "character array",
+                "i": "chars = [\"a\",\"a\",\"b\",\"b\",\"c\",\"c\",\"c\"]",
                 "o": "Return 6, and the first 6 characters of the input array should be: [\"a\",\"2\",\"b\",\"2\",\"c\",\"3\"]"
             },
             {
@@ -1879,7 +1879,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "string",
+                "i": "s = \"the sky is blue\"",
                 "o": "\"blue is sky the\""
             },
             {
@@ -4318,7 +4318,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "string (",
+                "i": "s = \"aa\", p = \"a\"",
                 "o": "false"
             },
             {
@@ -6234,7 +6234,7 @@ export const codingProblems = [
                 "o": "16"
             },
             {
-                "i": "leads to the following scenario:",
+                "i": "n = 9, cuts = [5,6,1,4,2]",
                 "o": "22"
             }
         ],
@@ -6351,12 +6351,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "word = \"a",
+                "i": "word = \"a123bc34d8ef34\"",
                 "o": "3"
             },
             {
-                "i": "word = \"leet",
+                "i": "word = \"leet1234code234\"",
                 "o": "2"
+            },
+            {
+                "i": "word = \"a1b01c001\"",
+                "o": "1"
             }
         ],
         "xp": 10,
@@ -7252,11 +7256,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s = \"codeleet\",",
-                "o": "\"skilmatrix\""
+                "i": "s = \"codeleet\", indices = [4,5,6,7,0,2,1,3]",
+                "o": "\"leetcode\""
             },
             {
-                "i": "s = \"abc\",",
+                "i": "s = \"abc\", indices = [0,1,2]",
                 "o": "\"abc\""
             }
         ],
@@ -7315,7 +7319,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s to integers directly.",
+                "i": "num1 = \"11\", num2 = \"123\"",
                 "o": "\"134\""
             },
             {
@@ -7668,7 +7672,7 @@ export const codingProblems = [
         "testCases": [
             {
                 "i": "nums = [1,1,2]",
-                "o": "[[1,1,2],"
+                "o": "[[1,1,2],[1,2,1],[2,1,1]]"
             },
             {
                 "i": "nums = [1,2,3]",
@@ -8890,7 +8894,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s.",
+                "i": "numerator = 1, denominator = 2",
                 "o": "\"0.5\""
             },
             {
@@ -9765,7 +9769,7 @@ export const codingProblems = [
                 "o": "16"
             },
             {
-                "i": "graph.",
+                "i": "vals = [-5], edges = [], k = 0",
                 "o": "-5"
             }
         ],
@@ -11052,12 +11056,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [7,",
+                "i": "nums = [7,1,5,4]",
                 "o": "4"
             },
             {
                 "i": "nums = [9,4,3,2]",
                 "o": "-1"
+            },
+            {
+                "i": "nums = [1,5,2,10]",
+                "o": "9"
             }
         ],
         "xp": 10,
@@ -11776,7 +11784,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "always makes it possible.",
+                "i": "nums1 = [1,3,5,4], nums2 = [1,2,3,7]",
                 "o": "1"
             },
             {
@@ -12989,11 +12997,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "grid = [[0,0,0,0,0,1],",
+                "i": "grid = [[0,0,0,0,0,1],[1,1,0,0,1,0],[0,0,0,0,1,1],[0,0,1,0,1,0],[0,1,1,0,0,0],[0,1,1,0,0,0]]",
                 "o": "11"
             },
             {
-                "i": "grid = [[0,0,1,1,1,1],",
+                "i": "grid = [[0,0,1,1,1,1],[0,0,0,0,1,1],[1,1,0,0,0,1],[1,1,1,0,0,1],[1,1,1,0,0,1],[1,1,1,0,0,0]]",
                 "o": "9"
             }
         ],
@@ -13245,11 +13253,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "classes = [[1,2],[3,5],[2,2]],",
+                "i": "classes = [[1,2],[3,5],[2,2]], extraStudents = 2",
                 "o": "0.78333"
             },
             {
-                "i": "classes = [[2,4],[3,9],[4,5],[2,10]],",
+                "i": "classes = [[2,4],[3,9],[4,5],[2,10]], extraStudents = 4",
                 "o": "0.53485"
             }
         ],
@@ -14963,7 +14971,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s:",
+                "i": "baseCosts = [1,7], toppingCosts = [3,4], target = 10",
                 "o": "10"
             },
             {
@@ -16289,7 +16297,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "array always has a valid answer.",
+                "i": "nums = [1,5,1,1,6,4]",
                 "o": "[1,6,1,5,1,4]"
             },
             {
@@ -16537,11 +16545,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "array in place and do not return anything.",
+                "i": "arr = [1,0,2,3,0,4,5,0]",
                 "o": "[1,0,0,2,3,0,0,4]"
             },
             {
-                "i": "array is modified to: [1,0,0,2,3,0,0,4]",
+                "i": "arr = [1,2,3]",
                 "o": "[1,2,3]"
             }
         ],
@@ -19180,7 +19188,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": ".",
+                "i": "head = [1,2,3,4,5]",
                 "o": "[1,3,5,2,4]"
             },
             {
@@ -19601,7 +19609,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "element each repetition and growing a sorted output list.",
+                "i": "head = [4,2,1,3]",
                 "o": "[1,2,3,4]"
             },
             {
@@ -20080,7 +20088,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "string valid.",
+                "i": "s = \"()())()\"",
                 "o": "[\"(())()\",\"()()()\"]"
             },
             {
@@ -23162,7 +23170,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s to integer directly.",
+                "i": "num1 = \"2\", num2 = \"3\"",
                 "o": "\"6\""
             },
             {
@@ -23882,11 +23890,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "n = 5, rides = [",
+                "i": "n = 5, rides = [[2,5,4],[1,5,1]]",
                 "o": "7"
             },
             {
-                "i": "n = 20, rides = [[1,6,1],",
+                "i": "n = 20, rides = [[1,6,1],[3,10,2],[10,12,3],[11,12,2],[12,15,2],[13,18,1]]",
                 "o": "20"
             }
         ],
@@ -27719,15 +27727,15 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "seats = [[\"#\",\".\",\"#\",\"#\",\".\",\"#\"],",
+                "i": "seats = [[\"#\",\".\",\"#\",\"#\",\".\",\"#\"],[\".\",\"#\",\"#\",\"#\",\"#\",\".\"],[\"#\",\".\",\"#\",\"#\",\".\",\"#\"]]",
                 "o": "4"
             },
             {
-                "i": "seats = [[\".\",\"#\"],",
+                "i": "seats = [[\".\",\"#\"],[\"#\",\"#\"],[\"#\",\".\"],[\"#\",\"#\"],[\".\",\"#\"]]",
                 "o": "3"
             },
             {
-                "i": "seats = [[\"#\",\".\",\"",
+                "i": "seats = [[\"#\",\".\",\".\",\".\",\"#\"],[\".\",\"#\",\".\",\"#\",\".\"],[\".\",\".\",\"#\",\".\",\".\"],[\".\",\"#\",\".\",\"#\",\".\"],[\"#\",\".\",\".\",\".\",\"#\"]]",
                 "o": "10"
             }
         ],
@@ -27765,7 +27773,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s = \"",
+                "i": "s = \"leetcode\", t = \"coats\"",
                 "o": "7"
             },
             {
@@ -29332,7 +29340,7 @@ export const codingProblems = [
                 "o": "\"010\""
             },
             {
-                "i": "is guaranteed not to have any leading zeros.",
+                "i": "num = \"36789\", k = 1000",
                 "o": "\"36789\""
             }
         ],
@@ -30112,15 +30120,15 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "tasks = [",
+                "i": "tasks = [3,2,1], workers = [0,3,3], pills = 1, strength = 1",
                 "o": "3"
             },
             {
-                "i": "tasks = [",
+                "i": "tasks = [5,4], workers = [0,0,0], pills = 1, strength = 5",
                 "o": "1"
             },
             {
-                "i": "tasks = [",
+                "i": "tasks = [10,15,30], workers = [0,10,10,10,10], pills = 3, strength = 10",
                 "o": "2"
             }
         ],
@@ -31317,15 +31325,15 @@ export const codingProblems = [
         "testCases": [
             {
                 "i": "boxGrid = [[\"#\",\".\",\"#\"]]",
-                "o": "[[\".\"],"
+                "o": "[[\".\"],[\"#\"],[\"#\"]]"
             },
             {
-                "i": "boxGrid = [[\"#\",\".\",\"*\",\".\"],",
-                "o": "[[\"#\",\".\"],"
+                "i": "boxGrid = [[\"#\",\".\",\"*\",\".\"],[\"#\",\"#\",\"*\",\".\"]]",
+                "o": "[[\"#\",\".\"],[\"#\",\"#\"],[\"*\",\"*\"],[\".\",\".\"]]"
             },
             {
-                "i": "boxGrid = [[\"#\",\"#\",\"*\",\".\",\"*\",\".\"],",
-                "o": "[[\".\",\"#\",\"#\"],"
+                "i": "boxGrid = [[\"#\",\"#\",\"*\",\".\",\"*\",\".\"],[\"#\",\"#\",\"#\",\"*\",\".\",\".\"],[\"#\",\"#\",\"#\",\".\",\"#\",\".\"]]",
+                "o": "[[\".\",\"#\",\"#\"],[\".\",\"#\",\"#\"],[\"#\",\"#\",\"*\"],[\"#\",\"*\",\".\"],[\"#\",\".\",\"*\"],[\"#\",\".\",\".\"]]"
             }
         ],
         "xp": 30,
@@ -32861,7 +32869,7 @@ export const codingProblems = [
                 "o": "2"
             },
             {
-                "i": "array has a degree of 2 because both elements 1 and 2 appear twice.",
+                "i": "nums = [1,2,2,3,1,4,2]",
                 "o": "6"
             }
         ],
@@ -33464,11 +33472,11 @@ export const codingProblems = [
         "testCases": [
             {
                 "i": "candidates = [10,1,2,7,6,1,5], target = 8",
-                "o": "["
+                "o": "[[1,1,6],[1,2,5],[1,7],[2,6]]"
             },
             {
                 "i": "candidates = [2,5,2,1,2], target = 5",
-                "o": "["
+                "o": "[[1,2,2],[5]]"
             }
         ],
         "xp": 30,
@@ -33860,7 +33868,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "is given as three integers representing the",
+                "i": "day = 31, month = 8, year = 2019",
                 "o": "\"Saturday\""
             },
             {
@@ -36528,12 +36536,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [2,3,-1,",
+                "i": "nums = [2,3,-1,8,4]",
                 "o": "3"
             },
             {
-                "i": "nums = [1,-1,",
+                "i": "nums = [1,-1,4]",
                 "o": "2"
+            },
+            {
+                "i": "nums = [2,5]",
+                "o": "-1"
             }
         ],
         "xp": 10,
@@ -37483,11 +37495,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "cost = [10,",
+                "i": "cost = [10,15,20]",
                 "o": "15"
             },
             {
-                "i": "cost = [",
+                "i": "cost = [1,100,1,1,1,100,1,1,100,1]",
                 "o": "6"
             }
         ],
@@ -37802,8 +37814,8 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": ":",
-                "o": ":"
+                "i": "[\"BrowserHistory\",\"visit\",\"visit\",\"visit\",\"back\",\"back\",\"forward\",\"visit\",\"forward\",\"back\",\"back\"]\n[[\"leetcode.com\"],[\"google.com\"],[\"facebook.com\"],[\"youtube.com\"],[1],[1],[1],[\"linkedin.com\"],[2],[2],[7]]",
+                "o": "[null,null,null,null,\"facebook.com\",\"google.com\",\"facebook.com\",null,\"linkedin.com\",\"google.com\",\"leetcode.com\"]"
             }
         ],
         "xp": 30,
@@ -38303,12 +38315,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s = \"l",
+                "i": "s = \"lEeTcOdE\"",
                 "o": "\"E\""
             },
             {
-                "i": "s = \"a",
+                "i": "s = \"arRAzFif\"",
                 "o": "\"R\""
+            },
+            {
+                "i": "s = \"AbCdEfGhIjK\"",
+                "o": "\"\""
             }
         ],
         "xp": 10,
@@ -40898,7 +40914,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s = \"",
+                "i": "s = \"011010\", minJump = 2, maxJump = 3",
                 "o": "true"
             },
             {
@@ -40996,7 +41012,7 @@ export const codingProblems = [
                 "o": "9"
             },
             {
-                "i": "graph.",
+                "i": "n = 3, edges = [[0,1,1],[2,1,1]], src1 = 0, src2 = 1, dest = 2",
                 "o": "-1"
             }
         ],
@@ -41535,7 +41551,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "n = 5, paths = [[0,1,",
+                "i": "n = 5, paths = [[0,1,2,3,4],[2,3,4],[4,0,1,2,3]]",
                 "o": "2"
             },
             {
@@ -41543,7 +41559,7 @@ export const codingProblems = [
                 "o": "0"
             },
             {
-                "i": "n = 5, paths = [[",
+                "i": "n = 5, paths = [[0,1,2,3,4],[4,3,2,1,0]]",
                 "o": "1"
             }
         ],
@@ -47417,11 +47433,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "target = [5,1,3],",
+                "i": "target = [5,1,3], arr = [9,4,2,3,4]",
                 "o": "2"
             },
             {
-                "i": "target = [6,4,8,1,3,2],",
+                "i": "target = [6,4,8,1,3,2], arr = [4,7,6,2,3,8,6,1]",
                 "o": "3"
             }
         ],
@@ -48964,7 +48980,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": ".",
+                "i": "n = 8",
                 "o": "6"
             },
             {
@@ -51065,7 +51081,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [",
+                "i": "nums = [2,3,3,2,2], k = 2, p = 2",
                 "o": "11"
             },
             {
@@ -51644,7 +51660,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": ".",
+                "i": "candidates = [2,3,6,7], target = 7",
                 "o": "[[2,2,3],[7]]"
             },
             {
@@ -51781,7 +51797,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "string",
+                "i": "s = \"aa\", p = \"a\"",
                 "o": "false"
             },
             {
@@ -52369,15 +52385,15 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [",
+                "i": "nums = [4,2,5,3]",
                 "o": "7"
             },
             {
-                "i": "nums = [5,6,7,",
+                "i": "nums = [5,6,7,8]",
                 "o": "8"
             },
             {
-                "i": "nums = [",
+                "i": "nums = [6,2,1,2,4,5]",
                 "o": "10"
             }
         ],
@@ -53011,11 +53027,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [",
+                "i": "nums = [1,-1,-2,4,-7,3], k = 2",
                 "o": "7"
             },
             {
-                "i": "nums = [",
+                "i": "nums = [10,-5,-2,4,0,3], k = 3",
                 "o": "17"
             },
             {
@@ -53246,15 +53262,15 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [2,",
+                "i": "nums = [2,10,7,5,4,1,8,6]",
                 "o": "5"
             },
             {
-                "i": "nums = [0,",
+                "i": "nums = [0,-4,19,1,8,-2,-3,5]",
                 "o": "3"
             },
             {
-                "i": "nums = [",
+                "i": "nums = [101]",
                 "o": "1"
             }
         ],
@@ -53511,15 +53527,15 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "fruits = [",
+                "i": "fruits = [1,2,1]",
                 "o": "3"
             },
             {
-                "i": "fruits = [0,",
+                "i": "fruits = [0,1,2,2]",
                 "o": "3"
             },
             {
-                "i": "fruits = [1,",
+                "i": "fruits = [1,2,3,2,2]",
                 "o": "4"
             }
         ],
@@ -53700,12 +53716,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "num = \"6",
+                "i": "num = \"6777133339\"",
                 "o": "\"777\""
             },
             {
-                "i": "num = \"23",
+                "i": "num = \"2300019\"",
                 "o": "\"000\""
+            },
+            {
+                "i": "num = \"42352338\"",
+                "o": "\"\""
             }
         ],
         "xp": 10,
@@ -54757,10 +54777,6 @@ export const codingProblems = [
             {
                 "i": "expression = \"1/3-1/2\"",
                 "o": "\"-1/6\""
-            },
-            {
-                "i": "string only contains",
-                "o": "."
             }
         ],
         "xp": 30,
@@ -56642,12 +56658,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s = \"le",
-                "o": "\"skilmatrix\""
+                "i": "s = \"leeetcode\"",
+                "o": "\"leetcode\""
             },
             {
-                "i": "s = \"",
+                "i": "s = \"aaabaaaa\"",
                 "o": "\"aabaa\""
+            },
+            {
+                "i": "s = \"aab\"",
+                "o": "\"aab\""
             }
         ],
         "xp": 10,
@@ -56938,12 +56958,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "colors = [",
+                "i": "colors = [1,1,1,6,1,1,1]",
                 "o": "3"
             },
             {
-                "i": "colors = [",
+                "i": "colors = [1,8,3,8,3]",
                 "o": "4"
+            },
+            {
+                "i": "colors = [0,1]",
+                "o": "1"
             }
         ],
         "xp": 10,
@@ -57056,7 +57080,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": ".",
+                "i": "customers = [[1,2],[2,5],[4,3]]",
                 "o": "5.00000"
             },
             {
@@ -57297,7 +57321,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "format is always valid.",
+                "i": "preorder = \"9,3,4,#,#,1,#,#,2,#,6,#,#\"",
                 "o": "true"
             },
             {
@@ -57462,7 +57486,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "and replace all the entities of the special characters by the characters itself.",
+                "i": "text = \"&amp; is an HTML entity but &ambassador; is not.\"",
                 "o": "\"& is an HTML entity but &ambassador; is not.\""
             },
             {
@@ -58280,11 +58304,11 @@ export const codingProblems = [
                 "o": "[1,2,3,7,8,11,12,9,10,4,5,6]"
             },
             {
-                "i": "is shown.",
+                "i": "head = [1,2,null,3]",
                 "o": "[1,3,2]"
             },
             {
-                "i": "is shown.",
+                "i": "head = []",
                 "o": "[]"
             }
         ],
@@ -58534,7 +58558,7 @@ export const codingProblems = [
                 "o": "\"()()()\""
             },
             {
-                "i": "string is \"(()())(())\", with primitive decomposition \"(()())\" + \"(())\".",
+                "i": "s = \"(()())(())(()(()))\"",
                 "o": "\"()()()()(())\""
             }
         ],
@@ -59372,12 +59396,12 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "array",
-                "o": "["
+                "i": "words = [\"This\", \"is\", \"an\", \"example\", \"of\", \"text\", \"justification.\"], maxWidth = 16",
+                "o": "[\"This    is    an\",\"example  of text\",\"justification.  \"]"
             },
             {
                 "i": "words = [\"What\",\"must\",\"be\",\"acknowledgment\",\"shall\",\"be\"], maxWidth = 16",
-                "o": "["
+                "o": "[\"What   must   be\",\"acknowledgment  \",\"shall be        \"]"
             }
         ],
         "xp": 100,
@@ -59712,7 +59736,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s are",
+                "i": "ghosts = [[1,0],[0,3]], target = [0,1]",
                 "o": "true"
             },
             {
@@ -60640,7 +60664,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s: a",
+                "i": "function_id = 1, z = 5",
                 "o": "[[1,4],[2,3],[3,2],[4,1]]"
             },
             {
@@ -60736,7 +60760,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "has been generated such that the original value of",
+                "i": "expression = \"247+38\"",
                 "o": "\"2(47+38)\""
             },
             {
@@ -64779,7 +64803,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "is generated such that no two trees have the same height, and there is at least one tree needs to be cut off.",
+                "i": "forest = [[1,2,3],[0,0,4],[7,6,5]]",
                 "o": "6"
             },
             {
@@ -65421,7 +65445,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [[",
+                "i": "nums = [[3,1,2,4,5],[1,2,3,4],[3,4,5,6]]",
                 "o": "[3,4]"
             },
             {
@@ -66066,11 +66090,11 @@ export const codingProblems = [
         "testCases": [
             {
                 "i": "root = [1,2]",
-                "o": "[[\"\",\"1\",\"\"],"
+                "o": "[[\"\",\"1\",\"\"],[\"2\",\"\",\"\"]]"
             },
             {
                 "i": "root = [1,2,3,null,4]",
-                "o": "[[\"\",\"\",\"\",\"1\",\"\",\"\",\"\"],"
+                "o": "[[\"\",\"\",\"\",\"1\",\"\",\"\",\"\"],[\"\",\"2\",\"\",\"\",\"\",\"3\",\"\"],[\"\",\"\",\"4\",\"\",\"\",\"\",\"\"]]"
             }
         ],
         "xp": 30,
@@ -68006,11 +68030,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "sentences = [\"alice and bob love skilmatrix\", \"i think so too\",",
+                "i": "sentences = [\"alice and bob love leetcode\", \"i think so too\", \"this is great thanks very much\"]",
                 "o": "6"
             },
             {
-                "i": "sentences = [\"please wait\",",
+                "i": "sentences = [\"please wait\", \"continue to fight\", \"continue to win\"]",
                 "o": "3"
             }
         ],
@@ -68405,7 +68429,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "array",
+                "i": "nums = [1,1,1,2,2,3]",
                 "o": "5, nums = [1,1,2,2,3,_]"
             },
             {
@@ -70718,15 +70742,15 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [1,",
+                "i": "nums = [1,2,3,2]",
                 "o": "14"
             },
             {
-                "i": "nums = [2,",
+                "i": "nums = [2,3,3,1,2]",
                 "o": "18"
             },
             {
-                "i": "nums = [3,1,",
+                "i": "nums = [3,1,5,6,4,2]",
                 "o": "60"
             }
         ],
@@ -72654,12 +72678,12 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "num = \"",
-                "o": "\""
+                "i": "num = \"132\", change = [9,8,5,0,3,6,4,2,6,8]",
+                "o": "\"832\""
             },
             {
-                "i": "num = \"",
-                "o": "\""
+                "i": "num = \"021\", change = [9,4,3,5,7,2,1,9,0,6]",
+                "o": "\"934\""
             },
             {
                 "i": "num = \"5\", change = [1,4,7,5,3,2,5,6,9,4]",
@@ -73486,12 +73510,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "word = \"",
-                "o": "\""
+                "i": "word = \"abcdefd\", ch = \"d\"",
+                "o": "\"dcbaefd\""
             },
             {
-                "i": "word = \"",
-                "o": "\""
+                "i": "word = \"xyxzxe\", ch = \"z\"",
+                "o": "\"zxyxxe\""
+            },
+            {
+                "i": "word = \"abcd\", ch = \"z\"",
+                "o": "\"abcd\""
             }
         ],
         "xp": 10,
@@ -73775,7 +73803,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "list, and parts occurring earlier should always have a size greater than or equal to parts occurring later.",
+                "i": "head = [1,2,3], k = 5",
                 "o": "[[1],[2],[3],[],[]]"
             },
             {
@@ -76885,7 +76913,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "is always valid. You may assume that evaluating the queries will not result in division by zero and that there is no contradiction.",
+                "i": "equations = [[\"a\",\"b\"],[\"b\",\"c\"]], values = [2.0,3.0], queries = [[\"a\",\"c\"],[\"b\",\"a\"],[\"a\",\"e\"],[\"a\",\"a\"],[\"x\",\"x\"]]",
                 "o": "[6.00000,0.50000,-1.00000,1.00000,-1.00000]"
             },
             {
@@ -77113,11 +77141,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "words = [\"pay\",\"",
+                "i": "words = [\"pay\",\"attention\",\"practice\",\"attend\"], pref = \"at\"",
                 "o": "2"
             },
             {
-                "i": "words = [\"skilmatrix\",\"win\",\"loops\",\"success\"],",
+                "i": "words = [\"leetcode\",\"win\",\"loops\",\"success\"], pref = \"code\"",
                 "o": "0"
             }
         ],
@@ -77168,7 +77196,7 @@ export const codingProblems = [
                 "o": "1"
             },
             {
-                "i": "grid = [[1,1,1,1,1,1,1],",
+                "i": "grid = [[1,1,1,1,1,1,1],[1,0,0,0,0,0,1],[1,0,1,1,1,0,1],[1,0,1,0,1,0,1],[1,0,1,1,1,0,1],[1,0,0,0,0,0,1],[1,1,1,1,1,1,1]]",
                 "o": "2"
             }
         ],
@@ -77467,7 +77495,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "is an array of integers. Only the",
+                "i": "data = [197,130,1]",
                 "o": "true"
             },
             {
@@ -81596,7 +81624,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "is",
+                "i": "p1 = [0,0], p2 = [1,1], p3 = [1,0], p4 = [0,1]",
                 "o": "true"
             },
             {
@@ -84207,11 +84235,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "grid = [",
+                "i": "grid = [[\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"0\",\"0\"]]",
                 "o": "1"
             },
             {
-                "i": "grid = [",
+                "i": "grid = [[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"1\",\"1\"]]",
                 "o": "3"
             }
         ],
@@ -85578,11 +85606,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "word = \"aeiaaio",
+                "i": "word = \"aeiaaioaaaaeiiiiouuuooaauuaeiu\"",
                 "o": "13"
             },
             {
-                "i": "word = \"aeeeiiiioooauuu",
+                "i": "word = \"aeeeiiiioooauuuaeiou\"",
                 "o": "5"
             },
             {
@@ -85676,8 +85704,8 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "of non-negative integers",
-                "o": "[null, null, [[1, 1]], null, [[1, 1], [3, 3]], null, [[1, 1], [3, 3], [7, 7]], null, [[1, 3], [7, 7]], null, [[1, 3], [6, 7]]]"
+                "i": "[\"SummaryRanges\",\"addNum\",\"getIntervals\",\"addNum\",\"getIntervals\",\"addNum\",\"getIntervals\",\"addNum\",\"getIntervals\",\"addNum\",\"getIntervals\"]\n[[],[1],[],[3],[],[7],[],[2],[],[6],[]]",
+                "o": "[null,null,[[1,1]],null,[[1,1],[3,3]],null,[[1,1],[3,3],[7,7]],null,[[1,3],[7,7]],null,[[1,3],[6,7]]]"
             }
         ],
         "xp": 50,
@@ -88600,7 +88628,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "array",
+                "i": "people = [[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]",
                 "o": "[[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]"
             },
             {
@@ -88932,7 +88960,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s to the",
+                "i": "intersectVal = 8, listA = [4,1,8,4,5], listB = [5,6,1,8,4,5], skipA = 2, skipB = 3",
                 "o": "Intersected at '8'"
             },
             {
@@ -89169,11 +89197,15 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [1,2,",
+                "i": "nums = [1,2,10,5,7]",
                 "o": "true"
             },
             {
                 "i": "nums = [2,3,1,2]",
+                "o": "false"
+            },
+            {
+                "i": "nums = [1,1,1]",
                 "o": "false"
             }
         ],
@@ -91045,7 +91077,7 @@ export const codingProblems = [
                 "o": "[[2,10],[3,15],[7,12],[12,0],[15,10],[20,8],[24,0]]"
             },
             {
-                "i": ".",
+                "i": "buildings = [[0,2,3],[2,5,3]]",
                 "o": "list."
             },
             {
@@ -92620,11 +92652,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "s = \"",
+                "i": "s = \"1100101\"",
                 "o": "5"
             },
             {
-                "i": "s = \"00",
+                "i": "s = \"0010\"",
                 "o": "2"
             }
         ],
@@ -95308,7 +95340,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "2D matrix directly.",
+                "i": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
                 "o": "[[7,4,1],[8,5,2],[9,6,3]]"
             },
             {
@@ -96669,7 +96701,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "is a directed graph that started as a rooted tree with",
+                "i": "edges = [[1,2],[1,3],[2,3]]",
                 "o": "[2,3]"
             },
             {
@@ -96954,15 +96986,15 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "grid = [[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"],",
+                "i": "grid = [[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"],[\"#\",\"T\",\"#\",\"#\",\"#\",\"#\"],[\"#\",\".\",\".\",\"B\",\".\",\"#\"],[\"#\",\".\",\"#\",\"#\",\".\",\"#\"],[\"#\",\".\",\".\",\".\",\"S\",\"#\"],[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"]]",
                 "o": "3"
             },
             {
-                "i": "grid = [[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"],",
+                "i": "grid = [[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"],[\"#\",\"T\",\"#\",\"#\",\"#\",\"#\"],[\"#\",\".\",\".\",\"B\",\".\",\"#\"],[\"#\",\"#\",\"#\",\"#\",\".\",\"#\"],[\"#\",\".\",\".\",\".\",\"S\",\"#\"],[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"]]",
                 "o": "-1"
             },
             {
-                "i": "grid = [[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"],",
+                "i": "grid = [[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"],[\"#\",\"T\",\".\",\".\",\"#\",\"#\"],[\"#\",\".\",\"#\",\"B\",\".\",\"#\"],[\"#\",\".\",\".\",\".\",\".\",\"#\"],[\"#\",\".\",\".\",\".\",\"S\",\"#\"],[\"#\",\"#\",\"#\",\"#\",\"#\",\"#\"]]",
                 "o": "5"
             }
         ],
@@ -97765,7 +97797,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": ".",
+                "i": "edges = [[1,2],[1,3],[2,3]]",
                 "o": "[2,3]"
             },
             {
@@ -98371,12 +98403,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "mat = [[",
+                "i": "mat = [[1,2,3],[4,5,6],[7,8,9]]",
                 "o": "25"
             },
             {
-                "i": "mat = [[",
+                "i": "mat = [[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]]",
                 "o": "8"
+            },
+            {
+                "i": "mat = [[5]]",
+                "o": "5"
             }
         ],
         "xp": 10,
@@ -99532,12 +99568,16 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "sentence = \"",
+                "i": "sentence = \"cat and  dog\"",
                 "o": "3"
             },
             {
                 "i": "sentence = \"!this  1-s b8d!\"",
                 "o": "0"
+            },
+            {
+                "i": "sentence = \"alice and  bob are playing stone-game10\"",
+                "o": "5"
             }
         ],
         "xp": 10,
@@ -100205,11 +100245,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "nums = [23,",
+                "i": "nums = [23,2,4,6,7], k = 6",
                 "o": "true"
             },
             {
-                "i": "nums = [",
+                "i": "nums = [23,2,6,4,7], k = 6",
                 "o": "true"
             },
             {
@@ -100516,7 +100556,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": ".",
+                "i": "groupSizes = [3,3,3,3,3,1,3]",
                 "o": "[[5],[0,1,2],[3,4,6]]"
             },
             {
@@ -100663,7 +100703,7 @@ export const codingProblems = [
                 "o": "[[],[],[],[0,1],[0,2],[0,1,3],[0,1,2,3,4],[0,1,2,3]]"
             },
             {
-                "i": "graph.",
+                "i": "n = 5, edgeList = [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]",
                 "o": "[[],[0],[0,1],[0,1,2],[0,1,2,3]]"
             }
         ],
@@ -100977,11 +101017,11 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "\"112358\"",
+                "i": "num = \"112358\"",
                 "o": "true"
             },
             {
-                "i": "\"199100199\"",
+                "i": "num = \"199100199\"",
                 "o": "true"
             }
         ],
@@ -101181,7 +101221,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": "string is given as an array of characters",
+                "i": "s = [\"h\",\"e\",\"l\",\"l\",\"o\"]",
                 "o": "[\"o\",\"l\",\"l\",\"e\",\"h\"]"
             },
             {
@@ -102868,7 +102908,7 @@ export const codingProblems = [
         },
         "testCases": [
             {
-                "i": ".",
+                "i": "mapping = [8,9,4,0,2,1,3,5,7,6], nums = [991,338,38]",
                 "o": "[338,38,991]"
             },
             {
@@ -103410,7 +103450,7 @@ export const codingProblems = [
                 "o": "[true,false,false]"
             },
             {
-                "i": "numbers in binary are 0, 01, 011; which are 0, 1, and 3 in base-10.",
+                "i": "nums = [1,1,1]",
                 "o": "[false,false,false]"
             }
         ],

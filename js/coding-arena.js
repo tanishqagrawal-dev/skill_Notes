@@ -4345,7 +4345,7 @@ window.restoreDraftBeforeSolution = function() {
     if (restoreBtn) restoreBtn.style.display = 'none';
 };
 
-window.loadSolutionTemplate = async function() {
+window.loadSolutionTemplate = async function(options = {}) {
     if (!window.checkCaIsPremium()) {
         alert("Loading optimal solutions is a Premium Scholar feature. Please upgrade to unlock!");
         window.caRedirectToSubscription();
@@ -4357,13 +4357,17 @@ window.loadSolutionTemplate = async function() {
     const problem = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') ? codingProblems[window.caActiveProblemIndex] : null;
     if (!problem) return;
 
+    const forceRefresh = Boolean(options && options.forceRefresh);
+    const previousWrongHint = options && options.previousWrongHint ? String(options.previousWrongHint) : '';
     const btn = document.getElementById('ca-load-solution-btn');
     const restoreBtn = document.getElementById('ca-restore-draft-btn');
     const consoleOut = document.getElementById('ca-console');
 
     try {
-        window._caLastDraftBeforeSolution = editorInstance.getValue();
-        let solCode = window.getCaOptimalSolution ? window.getCaOptimalSolution(problem, lang) : null;
+        if (!forceRefresh) {
+            window._caLastDraftBeforeSolution = editorInstance.getValue();
+        }
+        let solCode = (!forceRefresh && window.getCaOptimalSolution) ? window.getCaOptimalSolution(problem, lang) : null;
         let cachedFlag = true;
 
         if (!solCode) {
@@ -4374,7 +4378,7 @@ window.loadSolutionTemplate = async function() {
                 btn.style.color = '#fde68a';
                 btn.style.borderColor = 'rgba(251,191,36,0.4)';
                 btn.style.boxShadow = '0 4px 18px rgba(245,158,11,0.14)';
-                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="font-size:12px;color:#fbbf24;"></i><span>Generating...</span>';
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin" style="font-size:12px;color:#fbbf24;"></i><span>${forceRefresh ? 'Fixing...' : 'Generating...'}</span>`;
             }
             const starterCode = window.getCaStarterCode ? window.getCaStarterCode(problem, lang) : '';
             const solPayload = {
@@ -4386,7 +4390,9 @@ window.loadSolutionTemplate = async function() {
                 hints: Array.isArray(problem.hints) ? problem.hints.slice(0, 3) : [],
                 testCases: (problem.testCases || []).slice(0, 3).map(tc => ({ i: tc.i || tc.input || '', o: tc.o || tc.output || '' })),
                 lang,
-                starterCode
+                starterCode,
+                forceRefresh,
+                previousWrongHint
             };
             let res = null;
             try {
@@ -4410,6 +4416,11 @@ window.loadSolutionTemplate = async function() {
         if (!solCode || (solCode.trim().startsWith('{') && solCode.includes('"trace"'))) {
             throw new Error('Could not load optimal solution.');
         }
+        window._caLoadedOptimalMeta = {
+            problemId: problem.id || (window.caActiveProblemIndex + 1),
+            lang,
+            code: solCode.trim()
+        };
         editorInstance.setValue(solCode);
         if (restoreBtn) restoreBtn.style.display = 'inline-flex';
         if (consoleOut && window.switchConsoleTab) {
@@ -5821,7 +5832,14 @@ window.runUserCode = async function(isSubmit) {
                     consoleOut.innerHTML = consoleLog + `<div style="display:flex;align-items:center;gap:8px;color:#a1a1aa;font-size:11.5px;margin-top:8px;"><i class="fa-solid fa-circle-notch fa-spin" style="color:#fbbf24;"></i><span>Running Case ${i+2} of ${problem.testCases.length}...</span></div>`;
                 }
             } else {
-                const failCard = `<div class="ca-anim-card" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.28); padding:10px 14px; border-radius:10px; color:#f87171; margin-top:8px; font-family:monospace;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:12.5px;"><i class="fa-solid fa-circle-xmark"></i><span>Wrong Answer on Case #${i+1}</span></div><div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">Expected: <code style="color:#34d399;background:rgba(16,185,129,0.12);padding:1px 6px;border-radius:4px;">${tcOutput}</code> &nbsp;·&nbsp; Output: <code style="color:#f87171;background:rgba(239,68,68,0.12);padding:1px 6px;border-radius:4px;">${outStr}</code></div></div>`;
+                const curProblemId = problem.id || (window.caActiveProblemIndex + 1);
+                const loadedMeta = window._caLoadedOptimalMeta;
+                const isLoadedOptimal = loadedMeta && loadedMeta.problemId === curProblemId && loadedMeta.lang === lang && editorInstance && editorInstance.getValue().trim() === loadedMeta.code;
+                const safeHint = `Failed Case #${i + 1} (Input: ${String(tcInput).slice(0, 140)}): Expected ${String(tcOutput).slice(0, 80)}, but previous code returned ${String(outStr).slice(0, 80)}.`.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const regenBtnHtml = isLoadedOptimal
+                    ? `<div style="margin-top:8px;"><button type="button" onclick="window.loadSolutionTemplate({ forceRefresh: true, previousWrongHint: '${safeHint}' })" style="background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.45); color:#fde68a; padding:5px 12px; border-radius:7px; font-size:11.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Fix &amp; Regenerate Optimal Solution</span></button></div>`
+                    : '';
+                const failCard = `<div class="ca-anim-card" style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.28); padding:10px 14px; border-radius:10px; color:#f87171; margin-top:8px; font-family:monospace;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:12.5px;"><i class="fa-solid fa-circle-xmark"></i><span>Wrong Answer on Case #${i+1}</span></div><div style="font-size:11.5px;color:#cbd5e1;line-height:1.6;">Expected: <code style="color:#34d399;background:rgba(16,185,129,0.12);padding:1px 6px;border-radius:4px;">${tcOutput}</code> &nbsp;·&nbsp; Output: <code style="color:#f87171;background:rgba(239,68,68,0.12);padding:1px 6px;border-radius:4px;">${outStr}</code></div>${regenBtnHtml}</div>`;
                 consoleLog = (passedPillsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;">${passedPillsHtml}</div>` : '') + failCard;
                 passedAll = false;
                 break;

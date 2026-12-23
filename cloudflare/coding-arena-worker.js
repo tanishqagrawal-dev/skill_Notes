@@ -255,17 +255,20 @@ export default {
                     return false;
                 };
 
+                const forceRefresh = Boolean(body.forceRefresh);
                 const cacheKey = `sol:v2:${problemId}:${lang}`;
-                const memHit = _arenaSolMemCache.get(cacheKey);
-                if (memHit && memHit.expiresAt > Date.now() && !isBrokenSolution(memHit.code)) {
-                    return jsonResponse({ success: true, cached: true, code: memHit.code }, 200, reqOrigin);
-                }
-                if (env.ARENA_CACHE) {
-                    const cachedCode = await env.ARENA_CACHE.get(cacheKey);
-                    if (cachedCode && !isBrokenSolution(cachedCode)) {
-                        if (_arenaSolMemCache.size >= 300) _arenaSolMemCache.delete(_arenaSolMemCache.keys().next().value);
-                        _arenaSolMemCache.set(cacheKey, { code: cachedCode, expiresAt: Date.now() + 3600000 });
-                        return jsonResponse({ success: true, cached: true, code: cachedCode }, 200, reqOrigin);
+                if (!forceRefresh) {
+                    const memHit = _arenaSolMemCache.get(cacheKey);
+                    if (memHit && memHit.expiresAt > Date.now() && !isBrokenSolution(memHit.code)) {
+                        return jsonResponse({ success: true, cached: true, code: memHit.code }, 200, reqOrigin);
+                    }
+                    if (env.ARENA_CACHE) {
+                        const cachedCode = await env.ARENA_CACHE.get(cacheKey);
+                        if (cachedCode && !isBrokenSolution(cachedCode)) {
+                            if (_arenaSolMemCache.size >= 300) _arenaSolMemCache.delete(_arenaSolMemCache.keys().next().value);
+                            _arenaSolMemCache.set(cacheKey, { code: cachedCode, expiresAt: Date.now() + 3600000 });
+                            return jsonResponse({ success: true, cached: true, code: cachedCode }, 200, reqOrigin);
+                        }
                     }
                 }
 
@@ -278,7 +281,8 @@ export default {
                     hints: Array.isArray(body.hints) ? body.hints.slice(0, 3) : [],
                     testCases: Array.isArray(body.testCases) ? body.testCases.slice(0, 3) : [],
                     lang,
-                    starterCode: String(body.starterCode || '').slice(0, 2000)
+                    starterCode: String(body.starterCode || '').slice(0, 2000),
+                    previousWrongHint: body.previousWrongHint ? String(body.previousWrongHint).slice(0, 600) : ''
                 });
 
                 let aiRes = null;

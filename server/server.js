@@ -392,7 +392,7 @@ app.post('/api/ai/generate-raw', academicRateLimit, async (req, res) => {
 // --- CODING ARENA: GENUINE OPTIMAL SOLUTION GENERATOR (uses existing Gemini/Groq keys) ---
 app.post('/api/arena/generate-solution', async (req, res) => {
     try {
-        const { title, description, constraints, hints, optimalComplexity, testCases, lang, starterCode } = req.body || {};
+        const { title, description, constraints, hints, optimalComplexity, testCases, lang, starterCode, previousWrongHint } = req.body || {};
         if (!title || !lang || !starterCode) {
             return res.status(400).json({ success: false, error: 'Missing required fields (title, lang, starterCode)' });
         }
@@ -403,13 +403,16 @@ app.post('/api/arena/generate-solution', async (req, res) => {
         const tcText = Array.isArray(testCases) && testCases.length > 0
             ? testCases.map((tc, idx) => `Example ${idx + 1}: Input: ${tc.i || tc.input || ''} | Expected Output: ${tc.o || tc.output || ''}`).join('\n')
             : '';
+        const fixNote = previousWrongHint
+            ? `\nCRITICAL FIX REQUIREMENT (previous solution failed verification): ${String(previousWrongHint).slice(0, 600)}\nFix this exact logic bug and trace all sample test cases before outputting.\n`
+            : '';
         const prompt = `You are a senior competitive programmer. Write a 100% genuine, optimal, bug-free ${lang} solution for the algorithmic problem below.
 
 Problem Title: ${title}
 Target Complexity: Time ${optimalComplexity?.time || 'Optimal'}, Space ${optimalComplexity?.space || 'Optimal'}
 Constraints: ${Array.isArray(constraints) ? constraints.join('; ') : (constraints || '')}
 Description: ${plainDesc}
-${hintText}${tcText ? `\nSample Test Cases (VERIFY your logic produces these exact outputs!):\n${tcText}\n` : ''}
+${hintText}${tcText ? `\nSample Test Cases (VERIFY your logic produces these exact outputs!):\n${tcText}\n` : ''}${fixNote}
 CRITICAL RULES:
 1. Keep the EXACT function name, parameter types, and return type shown in this starter template:
 \`\`\`${lang}
