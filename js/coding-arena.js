@@ -419,6 +419,287 @@ window.caPerPage = window.caPerPage || 200;
 window.caSortBy = window.caSortBy || 'Newest';
 window.caBookmarks = JSON.parse(localStorage.getItem('ca_bookmarks') || '[]');
 
+const CA_LEETCODE_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><defs><clipPath id="ca-lc-c"><polygon points="12.73,4.67 24,4.67 24,11.5 9.13,11.5 9.13,8.114"/><rect x="9.8" y="17.5" width="14.2" height="6.5"/></clipPath></defs><path fill="#D4D4D8" d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0z"/><path fill="#FFA116" clip-path="url(#ca-lc-c)" d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0z"/><path fill="#3B82F6" d="M10.617 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg>`;
+
+window.getCaLeetCodeUrl = function(problem) {
+    if (!problem) return 'https://leetcode.com/problemset/';
+    const explicit = String(problem.lcSlug || problem.slug || '').trim();
+    if (explicit) return `https://leetcode.com/problems/${explicit}/`;
+    const slug = String(problem.title || '')
+        .toLowerCase()
+        .replace(/&/g, ' and ')
+        .replace(/\+/g, ' plus ')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-');
+    return slug ? `https://leetcode.com/problems/${slug}/` : 'https://leetcode.com/problemset/';
+};
+
+window._caSupportTickets = window._caSupportTickets || [];
+
+window.caSwitchSupportTab = function(tab) {
+    const newPane = document.getElementById('ca-sup-pane-new');
+    const histPane = document.getElementById('ca-sup-pane-history');
+    const tabNew = document.getElementById('ca-sup-tab-new');
+    const tabHist = document.getElementById('ca-sup-tab-history');
+    if (!newPane || !histPane || !tabNew || !tabHist) return;
+    if (tab === 'history') {
+        newPane.style.display = 'none';
+        histPane.style.display = 'block';
+        tabNew.style.color = '#71717a';
+        tabNew.style.borderBottomColor = 'transparent';
+        tabHist.style.color = '#ffffff';
+        tabHist.style.borderBottomColor = '#fbbf24';
+        window.loadCaSupportHistory();
+    } else {
+        histPane.style.display = 'none';
+        newPane.style.display = 'block';
+        tabHist.style.color = '#71717a';
+        tabHist.style.borderBottomColor = 'transparent';
+        tabNew.style.color = '#ffffff';
+        tabNew.style.borderBottomColor = '#fbbf24';
+    }
+};
+
+window.loadCaSupportHistory = async function() {
+    const listEl = document.getElementById('ca-sup-history-list');
+    if (!listEl) return;
+    const uid = window.currentUser?.uid || window.currentUser?.id || 'guest';
+    const localKey = 'ca_support_tickets_' + uid;
+    let localTickets = [];
+    try { localTickets = JSON.parse(localStorage.getItem(localKey) || '[]'); } catch (_) {}
+
+    const renderTickets = (items) => {
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        if (!items || items.length === 0) {
+            listEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:#71717a;font-size:12.5px;">You haven't created any support tickets yet.</div>`;
+            return;
+        }
+        listEl.innerHTML = items.map(t => {
+            const dt = t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Just now';
+            return `
+              <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:11px;padding:12px 14px;margin-bottom:9px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:800;color:#00f2ff;">#${esc(t.id)}</span>
+                  <span style="font-size:10.5px;color:#71717a;font-weight:600;">${dt}</span>
+                </div>
+                <div style="font-size:12.5px;font-weight:700;color:#f4f4f5;margin-bottom:3px;">${esc(t.subject)}</div>
+                ${t.problem_ref ? `<div style="font-size:11px;color:#fbbf24;margin-bottom:4px;"><i class="fa-solid fa-code" style="margin-right:4px;"></i>${esc(t.problem_ref)}</div>` : ''}
+                <div style="font-size:11.5px;color:#94a3b8;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(t.message)}</div>
+              </div>
+            `;
+        }).join('');
+    };
+
+    if (localTickets.length > 0) renderTickets(localTickets);
+    else listEl.innerHTML = `<div style="text-align:center;padding:24px;color:#71717a;font-size:12px;">Loading your tickets...</div>`;
+
+    try {
+        const res = await caCloudFetch('/api/arena/support', { method: 'GET' });
+        if (res && res.success && Array.isArray(res.tickets)) {
+            const byId = new Map();
+            res.tickets.forEach(t => byId.set(t.id, t));
+            localTickets.forEach(t => { if (!byId.has(t.id)) byId.set(t.id, t); });
+            const merged = Array.from(byId.values()).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+            window._caSupportTickets = merged;
+            try { localStorage.setItem(localKey, JSON.stringify(merged.slice(0, 30))); } catch (_) {}
+            renderTickets(merged);
+        }
+    } catch (_) {}
+};
+
+window.openCaSupportModal = function(problemContext) {
+    const old = document.getElementById('ca-support-modal');
+    if (old) old.remove();
+    const u = window.currentUser || {};
+    const defaultName = u.name || u.displayName || u.user_metadata?.full_name || '';
+    const defaultEmail = u.email || '';
+
+    let ctxText = problemContext ? String(problemContext).trim() : '';
+    if (!ctxText && window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined') {
+        const activeProb = codingProblems[window.caActiveProblemIndex];
+        if (activeProb) ctxText = `${activeProb.id ? `#${activeProb.id} · ` : ''}${activeProb.title || ''}`;
+    }
+    const defaultSubject = ctxText ? `Problem Issue: ${ctxText}` : '';
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const modal = document.createElement('div');
+    modal.id = 'ca-support-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(3,5,10,0.84);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = `
+      <div style="width:100%;max-width:500px;max-height:90vh;display:flex;flex-direction:column;background:linear-gradient(155deg,#131620 0%,#090b10 100%);border:1px solid rgba(255,255,255,0.16);border-radius:18px;padding:22px 24px;box-shadow:0 28px 80px rgba(0,0,0,0.88);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:10px;color:#ffffff;font-weight:800;font-size:16px;">
+            <span style="width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);display:inline-flex;align-items:center;justify-content:center;color:#fbbf24;"><i class="fa-solid fa-headset" style="font-size:13px;"></i></span>
+            <span>Coding Arena Support</span>
+          </div>
+          <button type="button" onclick="document.getElementById('ca-support-modal').remove()" style="background:transparent;border:none;color:#71717a;font-size:20px;cursor:pointer;line-height:1;">&times;</button>
+        </div>
+
+        <div style="display:flex;gap:18px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:14px;">
+          <button id="ca-sup-tab-new" type="button" onclick="window.caSwitchSupportTab('new')" style="background:transparent;border:none;border-bottom:2px solid #fbbf24;color:#ffffff;font-size:12.5px;font-weight:700;padding:0 2px 9px;cursor:pointer;">New Ticket</button>
+          <button id="ca-sup-tab-history" type="button" onclick="window.caSwitchSupportTab('history')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:#71717a;font-size:12.5px;font-weight:700;padding:0 2px 9px;cursor:pointer;">My Tickets (History)</button>
+        </div>
+
+        <div id="ca-sup-pane-new" style="overflow-y:auto;">
+          <p style="margin:0 0 12px;font-size:12px;color:#94a3b8;line-height:1.5;">Facing a bug, test case mismatch, XP/Leaderboard issue, or Redeem Store query? Raise a ticket below and you'll receive an instant confirmation email with your Ticket ID.</p>
+          <form id="ca-support-form" onsubmit="window.submitCaSupportQuery(event)" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input id="ca-sup-name" type="text" required value="${esc(defaultName)}" placeholder="Your Name" style="background:#07080c;border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:9px 12px;color:#ffffff;font-size:12.5px;outline:none;" />
+              <input id="ca-sup-email" type="email" required value="${esc(defaultEmail)}" placeholder="Your Email" style="background:#07080c;border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:9px 12px;color:#ffffff;font-size:12.5px;outline:none;" />
+            </div>
+            ${ctxText ? `
+              <div style="display:flex;align-items:center;gap:8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.28);border-radius:9px;padding:8px 12px;">
+                <i class="fa-solid fa-code" style="color:#fbbf24;font-size:12px;"></i>
+                <span style="font-size:11.5px;color:#cbd5e1;">Problem:</span>
+                <input id="ca-sup-prob" type="text" readonly value="${esc(ctxText)}" style="flex:1;background:transparent;border:none;color:#fbbf24;font-weight:700;font-size:12px;outline:none;" />
+              </div>
+            ` : `<input id="ca-sup-prob" type="hidden" value="" />`}
+            <select id="ca-sup-cat" style="background:#07080c;border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:9px 12px;color:#e4e4e7;font-size:12.5px;outline:none;">
+              <option value="Problem / Test Case Issue" ${ctxText ? 'selected' : ''}>Problem / Test Case Issue</option>
+              <option value="XP / Leaderboard Doubt">XP / Leaderboard Doubt</option>
+              <option value="Redeem Store / Subscription">Redeem Store / Subscription</option>
+              <option value="General Coding Arena Support" ${!ctxText ? 'selected' : ''}>General Coding Arena Support</option>
+            </select>
+            <input id="ca-sup-subject" type="text" required value="${esc(defaultSubject)}" placeholder="Subject (e.g. Wrong test case output / XP issue)" style="background:#07080c;border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:9px 12px;color:#ffffff;font-size:12.5px;outline:none;" />
+            <textarea id="ca-sup-msg" required rows="4" placeholder="Describe the issue in detail (expected vs actual output, steps to reproduce, etc.)..." style="background:#07080c;border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:10px 12px;color:#ffffff;font-size:12.5px;outline:none;resize:vertical;font-family:inherit;"></textarea>
+            <div id="ca-sup-status" style="font-size:12px;min-height:16px;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
+              <button type="button" onclick="document.getElementById('ca-support-modal').remove()" style="padding:9px 15px;border-radius:9px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:#a1a1aa;font-size:12.5px;font-weight:600;cursor:pointer;">Cancel</button>
+              <button id="ca-sup-submit-btn" type="submit" style="padding:9px 18px;border-radius:9px;border:1px solid rgba(255,255,255,0.75);background:linear-gradient(180deg,#ffffff 0%,#d4d4d8 100%);color:#09090b;font-size:12.5px;font-weight:800;cursor:pointer;">Send Ticket →</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="ca-sup-pane-history" style="display:none;overflow-y:auto;max-height:56vh;">
+          <div id="ca-sup-history-list"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+};
+
+window.submitCaSupportQuery = async function(e) {
+    if (e) e.preventDefault();
+    const btn = document.getElementById('ca-sup-submit-btn');
+    const statusEl = document.getElementById('ca-sup-status');
+    const name = (document.getElementById('ca-sup-name')?.value || '').trim();
+    const email = (document.getElementById('ca-sup-email')?.value || '').trim();
+    const problemRef = (document.getElementById('ca-sup-prob')?.value || '').trim();
+    const cat = (document.getElementById('ca-sup-cat')?.value || 'General Coding Arena Support').trim();
+    const subjectRaw = (document.getElementById('ca-sup-subject')?.value || '').trim();
+    const msgRaw = (document.getElementById('ca-sup-msg')?.value || '').trim();
+    if (!name || !email || !msgRaw) return;
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+    if (statusEl) statusEl.innerHTML = '';
+
+    const ticketID = `SKM-${Math.floor(1000 + Math.random() * 9000)}`;
+    const subject = `[${cat}] ${subjectRaw}`;
+    const college = window.currentUser?.user_metadata?.college || window.currentUser?.college || '';
+    const fullMessage = `${msgRaw}${problemRef ? `\n\n🧩 Problem: ${problemRef}` : ''}\n\n💻 Source: Coding Arena Support\n🌐 URL: ${window.location.href}${college ? `\n🎓 College: ${college}` : ''}`;
+
+    const withTimeout = (promise, ms) => Promise.race([
+        promise,
+        new Promise(resolve => setTimeout(() => resolve({ _timeout: true }), ms))
+    ]);
+
+    const d1Task = caCloudFetch('/api/arena/support', {
+        method: 'POST',
+        body: JSON.stringify({ ticketID, name, email, category: cat, problemRef, subject, message: msgRaw })
+    }).catch(() => null);
+
+    const emailTask = (async () => {
+        const endpoints = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? ['/api/email/contact', 'https://skil-matrix-server.onrender.com/api/email/contact']
+            : ['https://skil-matrix-server.onrender.com/api/email/contact'];
+        for (const ep of endpoints) {
+            try {
+                const ctrl = new AbortController();
+                const tId = setTimeout(() => ctrl.abort(), 4500);
+                const res = await fetch(ep, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal: ctrl.signal,
+                    body: JSON.stringify({ name, email, subject, message: fullMessage, ticketID, college: college || 'Coding Arena' })
+                });
+                clearTimeout(tId);
+                const data = await res.json().catch(() => null);
+                if (res.ok && data?.success) return true;
+            } catch (_) {}
+        }
+        return false;
+    })();
+
+    const fsTask = (async () => {
+        try {
+            const fs = window.firebaseServices;
+            if (fs && fs.db && typeof fs.addDoc === 'function' && typeof fs.collection === 'function') {
+                await withTimeout(fs.addDoc(fs.collection(fs.db, 'support_queries'), {
+                    name,
+                    email,
+                    subject,
+                    college: college || '',
+                    referenceUrl: window.location.href,
+                    message: fullMessage,
+                    ticketID,
+                    status: 'pending',
+                    createdAt: (typeof fs.serverTimestamp === 'function') ? fs.serverTimestamp() : new Date().toISOString()
+                }), 3000);
+                return true;
+            }
+        } catch (_) {}
+        return false;
+    })();
+
+    const [d1Res, emailOk, fsOk] = await Promise.all([
+        withTimeout(d1Task, 4500),
+        withTimeout(emailTask, 5000),
+        fsTask
+    ]);
+
+    const d1Ok = !!(d1Res && d1Res.success);
+    if (!d1Ok && !emailOk && !fsOk) {
+        if (statusEl) statusEl.innerHTML = `<span style="color:#f87171;">Network issue — please try again in a moment.</span>`;
+        if (btn) { btn.disabled = false; btn.textContent = 'Send Ticket →'; }
+        return;
+    }
+
+    const uid = window.currentUser?.uid || window.currentUser?.id || 'guest';
+    const localKey = 'ca_support_tickets_' + uid;
+    try {
+        const cur = JSON.parse(localStorage.getItem(localKey) || '[]');
+        cur.unshift({
+            id: ticketID,
+            name,
+            email,
+            category: cat,
+            problem_ref: problemRef,
+            subject,
+            message: msgRaw,
+            status: 'pending',
+            created_at: new Date().toISOString()
+        });
+        localStorage.setItem(localKey, JSON.stringify(cur.slice(0, 30)));
+    } catch (_) {}
+
+    const form = document.getElementById('ca-support-form');
+    if (form) {
+        form.innerHTML = `
+          <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(52,211,153,0.35);border-radius:12px;padding:18px;text-align:center;">
+            <div style="color:#34d399;font-size:15px;font-weight:800;margin-bottom:6px;">✓ Support Ticket Logged</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Ticket ID: <strong style="color:#ffffff;font-family:'JetBrains Mono',monospace;">#${ticketID}</strong></div>
+            <div style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:14px;">${emailOk ? `A confirmation email has been sent to <strong style="color:#e2e8f0;">${email}</strong>.` : `Your ticket has been saved and forwarded to the support team.`}</div>
+            <div style="display:flex;justify-content:center;gap:8px;">
+              <button type="button" onclick="window.caSwitchSupportTab('history')" style="padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#ffffff;font-size:12px;font-weight:700;cursor:pointer;">View My Tickets</button>
+              <button type="button" onclick="document.getElementById('ca-support-modal').remove()" style="padding:8px 18px;border-radius:9px;border:1px solid rgba(255,255,255,0.65);background:#ffffff;color:#09090b;font-size:12px;font-weight:800;cursor:pointer;">Done</button>
+            </div>
+          </div>
+        `;
+    }
+};
+
 window.setCaFilterTab = function(tab) {
     window.caFilterTab = tab;
     if (tab !== 'practice') {
@@ -1075,8 +1356,10 @@ window.getCaProblemsTableHTML = function() {
         else if (freqType === 'Medium') freqBadge = `<span style="color: #fbbf24; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.24); padding: 2px 8px; border-radius: 5px; font-size: 0.65rem; font-weight: 600;">Medium</span>`;
         else freqBadge = `<span style="color: #34d399; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.24); padding: 2px 8px; border-radius: 5px; font-size: 0.65rem; font-weight: 600;">Low</span>`;
 
+        const lcProblemUrl = window.getCaLeetCodeUrl(p);
+
         return `
-        <div onclick="window.startSpecificProblem(${i})" class="ca-table-row" style="display: grid; grid-template-columns: 44px minmax(200px, 2.5fr) 90px minmax(140px, 1.2fr) minmax(180px, 1.5fr) 100px 90px 40px; gap: 12px; padding: 12px 20px; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.045); cursor: pointer; transition: background 0.16s ease; color: #e4e4e7;">
+        <div onclick="window.startSpecificProblem(${i})" class="ca-table-row" style="display: grid; grid-template-columns: 44px minmax(190px, 2.5fr) 90px minmax(130px, 1.2fr) minmax(170px, 1.5fr) 95px 86px 74px 36px; gap: 12px; padding: 12px 20px; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.045); cursor: pointer; transition: background 0.16s ease; color: #e4e4f7;">
             <div style="font-family: 'JetBrains Mono', monospace; color: #52525b; font-weight: 600; font-size: 0.78rem;">${probId}</div>
             <div style="font-weight: 600; font-size: 0.86rem; color: #f4f4f5; display: flex; align-items: center; gap: 8px; overflow: hidden;">
                 <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ${isToday ? '#fbbf24' : '#f4f4f5'};" title="${p.title}">${p.title}</span>
@@ -1088,6 +1371,9 @@ window.getCaProblemsTableHTML = function() {
             <div class="ca-hide-md">${compHtml}</div>
             <div class="ca-hide-md" style="color: #a1a1aa; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace;">${acceptance}</div>
             <div class="ca-hide-md">${freqBadge}</div>
+            <div class="ca-hide-md" style="text-align: center;" onclick="event.stopPropagation();">
+                <a href="${lcProblemUrl}" target="_blank" rel="noopener noreferrer" title="Solve on LeetCode" style="display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:4px 6px;border-radius:6px;background:transparent;text-decoration:none;transition:transform 0.16s ease, opacity 0.16s ease;opacity:0.9;" onmouseover="this.style.transform='scale(1.12)';this.style.opacity='1'" onmouseout="this.style.transform='scale(1)';this.style.opacity='0.9'">${CA_LEETCODE_SVG}</a>
+            </div>
             <div style="text-align: right;" onclick="window.caToggleBookmark(${probId}, event)">
                 <i class="${isBookmarked ? 'fa-solid fa-bookmark' : 'fa-regular fa-bookmark'}" style="color: ${isBookmarked ? '#f59e0b' : '#52525b'}; font-size: 0.88rem; transition: 0.2s;"></i>
             </div>
@@ -1125,7 +1411,7 @@ window.getCaProblemsTableHTML = function() {
     return `
     <div style="background: #0b0d11; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 45px rgba(0,0,0,0.55); display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%;">
         <!-- TABLE HEADER -->
-        <div style="display: grid; grid-template-columns: 44px minmax(200px, 2.5fr) 90px minmax(140px, 1.2fr) minmax(180px, 1.5fr) 100px 90px 40px; gap: 12px; padding: 11px 20px; background: #101319; color: #71717a; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; border-bottom: 1px solid rgba(255,255,255,0.07); align-items: center; flex-shrink: 0;">
+        <div style="display: grid; grid-template-columns: 44px minmax(190px, 2.5fr) 90px minmax(130px, 1.2fr) minmax(170px, 1.5fr) 95px 86px 74px 36px; gap: 12px; padding: 11px 20px; background: #101319; color: #71717a; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; border-bottom: 1px solid rgba(255,255,255,0.07); align-items: center; flex-shrink: 0;">
             <div>#</div>
             <div>Problem</div>
             <div>Difficulty</div>
@@ -1133,6 +1419,7 @@ window.getCaProblemsTableHTML = function() {
             <div class="ca-hide-md">Companies</div>
             <div class="ca-hide-md">Acceptance</div>
             <div class="ca-hide-md">Frequency</div>
+            <div class="ca-hide-md" style="text-align: center;">LeetCode</div>
             <div style="text-align: right;"><i class="fa-regular fa-bookmark"></i></div>
         </div>
         <!-- TABLE ROWS -->
@@ -2080,6 +2367,7 @@ export async function renderCodingArena() {
                             <div style="font-size: 0.6rem; color: #71717a; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Rank</div>
                         </div>
                     </div>
+                    <button onclick="window.openCaSupportModal()" title="Need Help? Contact Support" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7; padding: 8px 13px; border-radius: 9px; font-weight: 600; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="fa-solid fa-headset" style="color: #fbbf24;"></i> Support</button>
                     <button onclick="window.startSpecificProblem(-1)" style="background: #f4f4f5; border: 1px solid #f4f4f5; color: #09090b; padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);" onmouseover="this.style.background='#ffffff'; this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#f4f4f5'; this.style.transform='translateY(0)'"><i class="fa-solid fa-code"></i> Sandbox</button>
                 </div>
             </div>
@@ -2119,6 +2407,9 @@ export async function renderCodingArena() {
                             <div class="ca-side-item ${window.caFilterTab === 'redeem' ? 'active' : ''}" onclick="window.setCaFilterTab('redeem');">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-gift" style="width: 16px; color: #fbbf24;"></i> Redeem Store</span>
                                 <span style="background: rgba(245, 158, 11, 0.14); color: #fbbf24; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 100px; border: 1px solid rgba(245, 158, 11, 0.3);">Pro</span>
+                            </div>
+                            <div class="ca-side-item" onclick="window.openCaSupportModal();">
+                                <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-headset" style="width: 16px; color: #94a3b8;"></i> Support &amp; Help</span>
                             </div>
                         </div>
                     </div>
@@ -3136,11 +3427,15 @@ export async function renderCodingArena() {
                 
                 <!-- Description View -->
                 <div id="ca-view-desc" style="display: block;">
-                    <div style="margin-bottom: 16px;">
+                    <div style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
                         <h2 style="margin: 0; color: #eff1f6; font-size: 22px; font-weight: 600; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                             ${problem.id ? `#${problem.id}. ` : ''}${problem.title}
                             ${(window.caSolvedProblems || []).includes(window.caActiveProblemIndex) ? `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(46,213,115,0.15);border:1px solid rgba(46,213,115,0.4);color:#2ed573;font-size:12px;font-weight:600;padding:2px 10px;border-radius:100px;vertical-align:middle;"><i class='fa-solid fa-circle-check' style='font-size:11px;'></i> Solved</span>` : ''}
                         </h2>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                            <a href="${window.getCaLeetCodeUrl(problem)}" target="_blank" rel="noopener noreferrer" title="Open this exact problem on LeetCode" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,161,22,0.1);border:1px solid rgba(255,161,22,0.35);color:#f4f4f5;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;transition:0.18s;" onmouseover="this.style.background='rgba(255,161,22,0.2)';this.style.borderColor='#FFA116'" onmouseout="this.style.background='rgba(255,161,22,0.1)';this.style.borderColor='rgba(255,161,22,0.35)'">${CA_LEETCODE_SVG}<span>LeetCode</span><i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;opacity:0.8;"></i></a>
+                            <button type="button" onclick="window.openCaSupportModal()" title="Raise a support ticket for this problem" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);color:#f4f4f5;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:0.18s;" onmouseover="this.style.background='rgba(255,255,255,0.14)';this.style.borderColor='rgba(251,191,36,0.55)'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.18)'"><i class="fa-solid fa-headset" style="font-size:12px;color:#fbbf24;"></i><span>Support</span></button>
+                        </div>
                     </div>
                     
                     <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; align-items: center;">

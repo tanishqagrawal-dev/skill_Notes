@@ -601,17 +601,35 @@ export default {
                         if (isCurrentlyActive && (userRow.plan_id === 'pro_1mo' || userRow.plan_id === 'pro_6mo' || userRow.plan_id === 'premium_scholar')) {
                             targetPlanId = userRow.plan_id === 'premium_scholar' ? 'pro_1mo' : userRow.plan_id;
                         }
-                        await env.MAIN_DB.prepare(
-                            `UPDATE users SET plan_id = ?, plan_status = 'active', plan_expiry = ? WHERE uid = ?`
-                        ).bind(targetPlanId, newExpiryIso, user.uid).run();
                     }
                 }
 
+                // Atomic balance-checked insert so parallel requests cannot double-redeem
                 const receiptId = `SKM-RDM-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-                await env.DB.prepare(
+                const insertRes = await env.DB.prepare(
                     `INSERT INTO arena_redemptions (id, user_id, email, reward_id, reward_title, plan_id, duration_days, cost_xp, plan_expiry, created_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
-                ).bind(receiptId, user.uid, user.email || '', reward.id, reward.title, targetPlanId, reward.days, reward.cost, newExpiryIso).run();
+                     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')
+                     WHERE (
+                         COALESCE((SELECT xp FROM arena_progress WHERE user_id = ?), 0)
+                         - COALESCE((SELECT SUM(cost_xp) FROM arena_redemptions WHERE user_id = ?), 0)
+                     ) >= ?`
+                ).bind(
+                    receiptId, user.uid, user.email || '', reward.id, reward.title, targetPlanId, reward.days, reward.cost, newExpiryIso,
+                    user.uid, user.uid, reward.cost
+                ).run();
+
+                if (!insertRes?.meta?.changes) {
+                    return jsonResponse({
+                        success: false,
+                        error: `Insufficient redeemable points. Need ${reward.cost} Pts.`
+                    }, 400, reqOrigin);
+                }
+
+                if (env.MAIN_DB) {
+                    await env.MAIN_DB.prepare(
+                        `UPDATE users SET plan_id = ?, plan_status = 'active', plan_expiry = ? WHERE uid = ?`
+                    ).bind(targetPlanId, newExpiryIso, user.uid).run();
+                }
 
                 return jsonResponse({
                     success: true,
@@ -623,6 +641,68 @@ export default {
                     spentXp: spentXp + reward.cost,
                     availableXp: availableXp - reward.cost
                 }, 200, reqOrigin);
+            }
+
+            // 6b. Coding Arena Support Tickets (History + Submit)
+            if (path === '/api/arena/support') {
+                await env.DB.prepare(
+                    `CREATE TABLE IF NOT EXISTS arena_support_tickets (
+                        id TEXT PRIMARY KEY,
+                        user_id TEXT NOT NULL,
+                        name TEXT,
+                        email TEXT,
+                        category TEXT,
+                        problem_ref TEXT,
+                        subject TEXT,
+                        message TEXT,
+                        status TEXT DEFAULT 'pending',
+                        created_at TEXT DEFAULT (datetime('now'))
+                    )`
+                ).run();
+
+                if (request.method === 'GET') {
+                    const { results: tickets } = await env.DB.prepare(
+                        `SELECT id, name, email, category, problem_ref, subject, message, status, created_at
+                         FROM arena_support_tickets
+                         WHERE user_id = ?
+                         ORDER BY created_at DESC
+                         LIMIT 30`
+                    ).bind(user.uid).all();
+                    return jsonResponse({ success: true, tickets: tickets || [] }, 200, reqOrigin);
+                }
+
+                if (request.method === 'POST') {
+                    const body = await request.json().catch(() => ({}));
+                    const ticketId = String(body.ticketID || body.id || `SKM-${Math.floor(1000 + Math.random() * 9000)}`).slice(0, 32);
+                    const name = String(body.name || user.name || 'Scholar').slice(0, 120);
+                    const email = String(body.email || user.email || '').slice(0, 160);
+                    const category = String(body.category || 'General Coding Arena Support').slice(0, 80);
+                    const problemRef = String(body.problemRef || '').slice(0, 160);
+                    const subject = String(body.subject || 'Coding Arena Support').slice(0, 200);
+                    const message = String(body.message || '').slice(0, 4000);
+                    if (!message.trim()) {
+                        return jsonResponse({ success: false, error: 'Message is required.' }, 400, reqOrigin);
+                    }
+                    await env.DB.prepare(
+                        `INSERT INTO arena_support_tickets (id, user_id, name, email, category, problem_ref, subject, message, status, created_at)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', datetime('now'))`
+                    ).bind(ticketId, user.uid, name, email, category, problemRef, subject, message).run();
+
+                    return jsonResponse({
+                        success: true,
+                        ticket: {
+                            id: ticketId,
+                            name,
+                            email,
+                            category,
+                            problem_ref: problemRef,
+                            subject,
+                            message,
+                            status: 'pending',
+                            created_at: new Date().toISOString()
+                        }
+                    }, 200, reqOrigin);
+                }
             }
 
             // 7. Admin Monthly Finalize / Preview Trigger
