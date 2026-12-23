@@ -254,7 +254,7 @@ export default {
                                     COALESCE(p.streak, 0) AS streak
                              FROM arena_monthly_progress m
                              LEFT JOIN arena_progress p ON p.user_id = m.user_id
-                             WHERE m.month_key = ? AND m.monthly_xp > 0
+                             WHERE m.month_key = ?
                              ORDER BY m.monthly_xp DESC, m.updated_at ASC
                              LIMIT 200`
                         ).bind(targetMonth).all();
@@ -316,6 +316,22 @@ export default {
                             xp, current_level, easy_count, medium_count, hard_count, streak, max_streak, last_coding_date, updated_at
                      FROM arena_progress WHERE user_id = ?`
                 ).bind(user.uid).first();
+
+                // Register user in current month's leaderboard with 0 XP if not already present
+                try {
+                    const { monthKey } = getIstMonthMeta();
+                    await env.DB.prepare(
+                        `INSERT OR IGNORE INTO arena_monthly_progress (month_key, user_id, email, name, avatar, college, monthly_xp, monthly_solved_ids, updated_at)
+                         VALUES (?, ?, ?, ?, ?, ?, 0, '[]', datetime('now'))`
+                    ).bind(
+                        monthKey,
+                        user.uid,
+                        user.email || progress?.email || '',
+                        progress?.name || user.name || 'Scholar',
+                        progress?.avatar || user.avatar || '',
+                        progress?.college || ''
+                    ).run();
+                } catch (_) {}
 
                 const { results: submissions } = await env.DB.prepare(
                     `SELECT id, problem_id, language, status, passed_cases, total_cases, runtime_ms, created_at
@@ -401,27 +417,25 @@ export default {
 
                 try {
                     const { monthKey } = getIstMonthMeta();
-                    if (monthlyDelta > 0 || monthlySolvedList.length > 0) {
-                        const existingMonth = await env.DB.prepare(
-                            `SELECT monthly_xp, monthly_solved_ids FROM arena_monthly_progress WHERE month_key = ? AND user_id = ?`
-                        ).bind(monthKey, user.uid).first();
-                        let mSolved = [];
-                        try { mSolved = JSON.parse(existingMonth?.monthly_solved_ids || '[]'); } catch (_) {}
-                        const mergedSolved = Array.from(new Set([...(Array.isArray(mSolved) ? mSolved : []), ...monthlySolvedList]));
-                        const nextMonthXp = (existingMonth?.monthly_xp || 0) + monthlyDelta;
-                        await env.DB.prepare(
-                            `INSERT INTO arena_monthly_progress (month_key, user_id, email, name, avatar, college, monthly_xp, monthly_solved_ids, updated_at)
-                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-                             ON CONFLICT(month_key, user_id) DO UPDATE SET
-                               email = excluded.email,
-                               name = excluded.name,
-                               avatar = CASE WHEN excluded.avatar != '' THEN excluded.avatar ELSE arena_monthly_progress.avatar END,
-                               college = CASE WHEN excluded.college != '' THEN excluded.college ELSE arena_monthly_progress.college END,
-                               monthly_xp = excluded.monthly_xp,
-                               monthly_solved_ids = excluded.monthly_solved_ids,
-                               updated_at = datetime('now')`
-                        ).bind(monthKey, user.uid, user.email, name, avatar, college, nextMonthXp, JSON.stringify(mergedSolved)).run();
-                    }
+                    const existingMonth = await env.DB.prepare(
+                        `SELECT monthly_xp, monthly_solved_ids FROM arena_monthly_progress WHERE month_key = ? AND user_id = ?`
+                    ).bind(monthKey, user.uid).first();
+                    let mSolved = [];
+                    try { mSolved = JSON.parse(existingMonth?.monthly_solved_ids || '[]'); } catch (_) {}
+                    const mergedSolved = Array.from(new Set([...(Array.isArray(mSolved) ? mSolved : []), ...monthlySolvedList]));
+                    const nextMonthXp = (existingMonth?.monthly_xp || 0) + monthlyDelta;
+                    await env.DB.prepare(
+                        `INSERT INTO arena_monthly_progress (month_key, user_id, email, name, avatar, college, monthly_xp, monthly_solved_ids, updated_at)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                         ON CONFLICT(month_key, user_id) DO UPDATE SET
+                           email = excluded.email,
+                           name = excluded.name,
+                           avatar = CASE WHEN excluded.avatar != '' THEN excluded.avatar ELSE arena_monthly_progress.avatar END,
+                           college = CASE WHEN excluded.college != '' THEN excluded.college ELSE arena_monthly_progress.college END,
+                           monthly_xp = excluded.monthly_xp,
+                           monthly_solved_ids = excluded.monthly_solved_ids,
+                           updated_at = datetime('now')`
+                    ).bind(monthKey, user.uid, user.email, name, avatar, college, nextMonthXp, JSON.stringify(mergedSolved)).run();
                 } catch (_) {}
 
                 _arenaLbMemCache.clear();
