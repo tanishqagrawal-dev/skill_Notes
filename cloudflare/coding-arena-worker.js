@@ -408,12 +408,23 @@ export default {
                        updated_at = datetime('now')`
                 ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, easyCount, mediumCount, hardCount, streak, maxStreak, lastCodingDate).run();
 
+                const oldXp = existing?.xp || 0;
+                const isExplicitSolvePayload = (body.last_coding_date !== undefined && body.easy_count !== undefined);
+                let oldSolvedArr = [];
+                let newSolvedArr = [];
+                try { oldSolvedArr = JSON.parse(existing?.solved_ids || '[]'); } catch (_) {}
+                try { newSolvedArr = JSON.parse(solvedIds || '[]'); } catch (_) {}
+                const oldSolvedSet = new Set(Array.isArray(oldSolvedArr) ? oldSolvedArr : []);
+                const newlySolved = (Array.isArray(newSolvedArr) ? newSolvedArr : []).filter(id => !oldSolvedSet.has(id));
+
                 const monthlyDelta = typeof body.monthlyXpGain === 'number'
                     ? Math.max(0, body.monthlyXpGain)
-                    : (typeof body.addXp === 'number' ? Math.max(0, body.addXp) : 0);
+                    : (typeof body.addXp === 'number'
+                        ? Math.max(0, body.addXp)
+                        : (isExplicitSolvePayload ? Math.max(0, xp - oldXp) : 0));
                 const monthlySolvedList = (body.monthlySolvedId !== undefined && body.monthlySolvedId !== null && Number(body.monthlySolvedId) >= 0)
                     ? [Number(body.monthlySolvedId)]
-                    : [];
+                    : (isExplicitSolvePayload ? newlySolved : []);
 
                 try {
                     const { monthKey } = getIstMonthMeta();

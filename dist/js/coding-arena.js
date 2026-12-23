@@ -1,4 +1,4 @@
-import { codingProblems } from './data/coding-problems.js?v=my0i2fe5-5u5b';
+import { codingProblems } from './data/coding-problems.js?v=my0ihi5z-j69f';
 window.caCodingProblems = codingProblems;
 
 // ── Coding Arena Cloudflare D1 Client (0% Supabase) ──────────────────────────
@@ -6960,7 +6960,7 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
         let newXP = awardedXp;
         let newLevel = 2;
 
-        if (!isPractice && window.currentUser && window.currentUser.id && awardedXp >= 0) {
+        if (!isPractice && window.currentUser && (window.currentUser.id || window.currentUser.uid) && awardedXp >= 0) {
             const d1Progress = await caCloudFetch('/api/arena/progress', { method: 'GET' }).catch(() => null);
             const userStats = d1Progress?.progress || null;
             

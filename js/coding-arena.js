@@ -6960,7 +6960,7 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
         let newXP = awardedXp;
         let newLevel = 2;
 
-        if (!isPractice && window.currentUser && window.currentUser.id && awardedXp >= 0) {
+        if (!isPractice && window.currentUser && (window.currentUser.id || window.currentUser.uid) && awardedXp >= 0) {
             const d1Progress = await caCloudFetch('/api/arena/progress', { method: 'GET' }).catch(() => null);
             const userStats = d1Progress?.progress || null;
             
