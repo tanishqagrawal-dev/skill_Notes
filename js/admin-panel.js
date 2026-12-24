@@ -967,7 +967,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                     <select id="tl-offer-target" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .9rem;font-size:.85rem;outline:none;">
                       <option value="all" style="background:#09090b;">All Paid Plans</option>
                       <option value="pro" style="background:#09090b;">Premium Scholar Only</option>
-                      <option value="codetantra" style="background:#09090b;">CodeTantra Hub Only</option>
+                      <option value="coding_arena" style="background:#09090b;">Coding Arena Premium Only</option>
                     </select>
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;align-items:end;">
@@ -1019,7 +1019,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                         <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:0.35rem;">Target Plan</div>
                         <select id="gp-target" onchange="window._apPreviewGlobalPromo()" style="width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:.55rem .85rem;font-size:.84rem;outline:none;">
                           <option value="pro" style="background:#09090b;">Scholar PRO (All Features)</option>
-                          <option value="codetantra" style="background:#09090b;">CodeTantra Hub</option>
+                          <option value="coding_arena" style="background:#09090b;">Coding Arena Premium</option>
                           <option value="all" style="background:#09090b;">All Plans (Discount Mode)</option>
                         </select>
                       </div>
@@ -1279,7 +1279,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <option value="coupon">100% Coupons</option>
                       <option value="grant">Active Grants</option>
                       <option value="pro">Pro Plan Tier</option>
-                      <option value="codetantra">CodeTantra Tier</option>
+                      <option value="coding_arena">Coding Arena Tier</option>
                     </select>
                     <button type="button" class="ap-sub-btn-pri" onclick="window._apOpenSubModal()">+ Grant / Manage</button>
                     <button type="button" class="ap-sub-btn-sec" onclick="window._apExportSubsCsv()">⬇ Export CSV</button>
@@ -1325,7 +1325,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                         <label for="ap-sub-m-plan">Membership Plan</label>
                         <select id="ap-sub-m-plan">
                           <option value="pro">Premium Scholar (pro)</option>
-                          <option value="codetantra">CodeTantra Hub (codetantra)</option>
+                          <option value="coding_arena">Coding Arena Premium (coding_arena)</option>
                         </select>
                       </div>
                     </div>
@@ -4382,7 +4382,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       <div class="ap-sub-kpi">
         <span class="ap-sub-kpi-lbl">Active Members</span>
         <span class="ap-sub-kpi-val" style="color:#c4b5fd;">${activeCnt}</span>
-        <span class="ap-sub-kpi-sub">Pro: ${s.proActive ?? '—'} · CodeTantra: ${s.codetantraActive ?? '—'}</span>
+        <span class="ap-sub-kpi-sub">Pro: ${s.proActive ?? '—'} · Arena: ${s.arenaActive ?? '—'}</span>
       </div>
       <div class="ap-sub-kpi">
         <span class="ap-sub-kpi-lbl">Expiring ≤ 7 Days</span>
@@ -4415,7 +4415,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       if (filter === 'coupon' && !hasCoupon) return false;
       if (filter === 'grant' && r.type !== 'grant') return false;
       if (filter === 'pro' && !String(r.active_plan_id || r.plan_id || '').toLowerCase().startsWith('pro')) return false;
-      if (filter === 'codetantra' && !String(r.active_plan_id || r.plan_id || '').toLowerCase().startsWith('codetantra')) return false;
+      if (filter === 'coding_arena' && !String(r.active_plan_id || r.plan_id || '').toLowerCase().startsWith('coding_arena')) return false;
 
       if (!q) return true;
       const txParts = txs.flatMap(t => [
@@ -4614,14 +4614,14 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
     let activeSubscriptions = 0;
     let proActive = 0;
-    let codetantraActive = 0;
+    let arenaActive = 0;
     let expiringSoon = 0;
     rows.forEach(r => {
       const st = _getSubActiveState(r);
       if (st.isActive) {
         activeSubscriptions++;
         if (st.planId.startsWith('pro')) proActive++;
-        else if (st.planId.startsWith('codetantra')) codetantraActive++;
+        else if (st.planId.startsWith('coding_arena')) arenaActive++;
         if (st.isExpiringSoon) expiringSoon++;
       }
     });
@@ -4635,7 +4635,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         grantCount,
         activeSubscriptions,
         proActive,
-        codetantraActive,
+        arenaActive,
         expiringSoon
       }
     };
@@ -4917,7 +4917,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     const title = document.getElementById('ap-sub-modal-title');
     if (fb) fb.textContent = '';
 
-    const normalizedPlan = String(defaultPlan || '').startsWith('codetantra') ? 'codetantra' : 'pro';
+    const normalizedPlan = String(defaultPlan || '').startsWith('coding_arena') ? 'coding_arena' : 'pro';
     if (targetInp) targetInp.value = uid || '';
     if (actionSel) actionSel.value = defaultAction || 'grant';
     if (planSel) planSel.value = normalizedPlan;
@@ -4981,7 +4981,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   };
 
   window._apQuickExtendSub = async function (uid, planId, days) {
-    const normalizedPlan = String(planId || '').startsWith('codetantra') ? 'codetantra' : 'pro';
+    const normalizedPlan = String(planId || '').startsWith('coding_arena') ? 'coding_arena' : 'pro';
     if (!confirm(`Extend ${normalizedPlan.toUpperCase()} by +${days} days for UID ${uid}?`)) return;
     await _executeSubUpdate({ targetUid: uid, action: 'extend', planId: normalizedPlan, durationDays: days });
   };
@@ -5120,7 +5120,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         } else {
           const action = payload.action;
           const nowIso = new Date().toISOString();
-          const normPlan = String(payload.planId || 'pro').trim().toLowerCase().startsWith('codetantra') ? 'codetantra' : 'pro';
+          const normPlan = String(payload.planId || 'pro').trim().toLowerCase().startsWith('coding_arena') ? 'coding_arena' : 'pro';
           const days = Number(payload.durationDays || 30);
           let updateObj;
           if (action === 'cancel') {

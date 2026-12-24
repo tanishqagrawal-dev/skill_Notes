@@ -91,7 +91,6 @@
     <link rel="stylesheet" href="/css/profile.css?v=6.0">
     <link rel="stylesheet" href="/css/attendance-pro.css?v=6.0">
     <link rel="stylesheet" href="/css/tour.css?v=1.0">
-    <link rel="stylesheet" href="/css/codetantra.css?v=2.2">
     <link rel="stylesheet" href="/css/qr-generator.css">
 
     <!-- KaTeX for Math Equations (Deferred - Non-blocking) -->
@@ -276,9 +275,6 @@
                 <a href="/coding-arena" class="nav-item" data-tab="coding-arena">
                     <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span> Coding Arena
                 </a>
-                <a href="#" class="nav-item" data-tab="codetantra">
-                    <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span> CodeTantra
-                </a>
                 <a href="#" class="nav-item" data-tab="notes">
                     <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span> Notes Hub
                 </a>
@@ -357,7 +353,7 @@
                     }
                     if (isPaid) {
                         sidebar.classList.add('has-subscription');
-                        sidebar.classList.add(normalized === 'codetantra' ? 'sub-plan-ct' : 'sub-plan-pro');
+                        sidebar.classList.add(normalized === 'coding_arena' ? 'sub-plan-ct' : 'sub-plan-pro');
                     }
                 };
 
@@ -605,9 +601,6 @@
                         </div>
                     </div>
                 </div>
-                <div id="codetantra" class="tab-pane fade-in tab-content-hidden">
-                    <div id="ct-app-root"></div>
-                </div>
 
                 <!-- Handled by Unified Hydration Script in Sidebar Section -->
             </div>
@@ -681,7 +674,6 @@
     <script src="/js/ai-client.js?v=9.1" defer></script>
     <script src="/js/settings.js?v=6.0" defer></script>
     <script src="/js/upload-helper.js?v=6.0" defer></script>
-    <script type="module" src="/js/codetantra.js?v=1.4" defer></script>
     <script type="module">
         import { initRealtimeStats } from '/js/stats.js?v=6.0';
         initRealtimeStats();

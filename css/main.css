@@ -5004,6 +5004,10 @@ div[style*="background-color: rgb(7, 204, 137)"],
 }
 
 @media (max-width: 640px) {
+    #ai-node-3 {
+        display: none;
+    }
+
     .ai-ecosystem-wrapper {
         grid-template-columns: repeat(2, 1fr);
         gap: 0.5rem;
@@ -5792,7 +5796,7 @@ div[style*="background-color: rgb(7, 204, 137)"],
     color: #cffafe;
 }
 
-.pricing-tab[data-plan="codetantra"].active {
+.pricing-tab[data-plan="coding-arena"].active {
     background: rgba(214, 184, 124, 0.18);
     border-color: rgba(214, 184, 124, 0.45);
     color: #f5e6c4;

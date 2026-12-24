@@ -70,12 +70,6 @@ function renderNavbar() {
                                         <div class="dropdown-desc">Instant academic explanations & exam guidance</div>
                                     </div>
                                 </a>
-                                <a href="${getLinkPath('pages/dashboard')}?tab=codetantra" class="dropdown-item">
-                                    <div class="dropdown-text">
-                                        <div class="dropdown-title">CodeTantra</div>
-                                        <div class="dropdown-desc">Access lab solutions and programming tools</div>
-                                    </div>
-                                </a>
                                 <a href="${getLinkPath('pages/dashboard')}?tab=cgpa-analyzer" class="dropdown-item">
                                     <div class="dropdown-text">
                                         <div class="dropdown-title">CGPA Analyzer</div>

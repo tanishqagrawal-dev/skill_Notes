@@ -1946,7 +1946,7 @@ export const globalNotes = {
                 type: "practicals",
                 status: "approved",
                 unit: "Practical",
-                title: "DBMS Codetantra File",
+                title: "DBMS Practical File",
                 url: "https://drive.google.com/file/d/13fyZDNSbZKqGoTT1P7CsbEYfwU7PNPGP/view"
             }
         ],

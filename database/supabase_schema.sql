@@ -4,7 +4,7 @@
 CREATE TABLE IF NOT EXISTS user_plans (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   firebase_uid TEXT UNIQUE NOT NULL,
-  plan_id TEXT NOT NULL DEFAULT 'free', -- 'free', 'codetantra', 'pro'
+  plan_id TEXT NOT NULL DEFAULT 'free', -- 'free', 'coding_arena', 'pro'
   plan_expiry TIMESTAMP WITH TIME ZONE, -- Null for 'free' or unlimited. Otherwise expiration date.
   ai_coach_count INT DEFAULT 0,
   ai_coach_last_reset TIMESTAMP WITH TIME ZONE DEFAULT NOW(),

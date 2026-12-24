@@ -866,8 +866,8 @@
         const defaultTitle = isPaidPro && !opts.preview
             ? `Flash Offer Live — Share with Friends!`
             : (isFreeMode
-                ? `Free ${(promo.targetPlan === 'codetantra' ? 'CodeTantra Hub' : 'Scholar PRO')} Access Active!`
-                : `Flat ${promo.discountPercent || 0}% OFF on ${(promo.targetPlan === 'all' ? 'All Plans' : (promo.targetPlan === 'codetantra' ? 'CodeTantra' : 'Scholar PRO'))}!`);
+                ? `Free ${(promo.targetPlan === 'coding_arena' ? 'Coding Arena Premium' : 'Scholar PRO')} Access Active!`
+                : `Flat ${promo.discountPercent || 0}% OFF on ${(promo.targetPlan === 'all' ? 'All Plans' : (promo.targetPlan === 'coding_arena' ? 'Coding Arena' : 'Scholar PRO'))}!`);
         const defaultSub = isPaidPro && !opts.preview
             ? `You already have Scholar PRO! Invite classmates to claim this limited-time offer.`
             : (isFreeMode

@@ -37,10 +37,6 @@
                 "destination": "/pages/auth.html"
             },
             {
-                "source": "/pages/codetantra/**",
-                "destination": "/pages/dashboard.html"
-            },
-            {
                 "source": "/notes/**",
                 "destination": "/pages/notes.html"
             },

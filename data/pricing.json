@@ -1,13 +1,13 @@
 {
   "plans": {
-    "codetantra_1mo": {
+    "coding_arena_1mo": {
       "amount": 3000,
-      "name": "CodeTantra Solutions - 1 Month",
+      "name": "Coding Arena Premium - 1 Month",
       "durationDays": 30
     },
-    "codetantra_6mo": {
+    "coding_arena_6mo": {
       "amount": 15000,
-      "name": "CodeTantra Solutions - 6 Months",
+      "name": "Coding Arena Premium - 6 Months",
       "durationDays": 180
     },
     "pro_1mo": {

@@ -11,7 +11,7 @@
 |-------|-------|--------|------------------|
 | **Phase 6** | Normalized Academic Hierarchy | **Code & DB Schema Ready** (applied on `begbdglouistmaughmot`) | `database/phase6_academic_schema.sql`: `academic_streams`, `academic_branches`, `global_stream_templates`, `global_branch_templates`, `academic_audit_logs`, transactional RPCs, and `copy_global_templates_to_college`. |
 | **Phase 7** | Super Admin UI & Backend Academic Endpoints | **Complete & Working Locally** | `js/admin-panel.js` (Streams & Branches tab, Global Copy-Only Templates), `server/server.js` (`/api/academic/*`, `requireSuperAdmin` with Firebase ID token + `SUPER_ADMIN_EMAILS` fallback, auto-seeding default blueprints on **Copy Global Template**). |
-| **Phase 8** | Notes Hub Stream/Branch Routing & Checkout Hardening | **Complete & Verified** | `js/dashboard.js`, `js/notes-hub.js`, `js/routing.js`, `js/codetantra.js` (`tests/phase89_tests.js`: **24 PASS**, `tests/checkout_tests.js`: **66 PASS**). |
+| **Phase 8** | Notes Hub Stream/Branch Routing & Checkout Hardening | **Complete & Verified** | `js/dashboard.js`, `js/notes-hub.js`, `js/routing.js` (`tests/phase89_tests.js`: **24 PASS**, `tests/checkout_tests.js`: **66 PASS**). |
 | **Phase 9** | 3-Provider Storage Failover & Backend Integration | **Complete & Verified** | `server/storage-config.js` & `js/upload-helper.js` (`supabase_primary → cloudflare_r2 → supabase_2`), `tests/storage_failover_tests.js` (**12 PASS**), `tests/backend_integration_tests.js` (**17 PASS**). |
 | **Phase 10** | Payment & Coupon Integrity Migration | **Verified Locally; External Execution BLOCKED** | `database/phase10_payment_integrity.sql` (SHA-256 `DDC7C163E550DBBC9BF05628DD153E07EE706CAE995771EB1D2B33A005957295`) verified on local PostgreSQL 16 & 17.6 + `tests/security_review_tests.js` (**61 PASS**). Runbook & preflight in `docs/phase10/`. |
 | **Cleanup** | Repo Organization & Bug Fixes | **Complete** | Fixed CDGI/DAVV logo & name mismatch, fixed Notes Hub stream-skip race, moved tests to `tests/`, docs to `docs/`, archived legacy scripts to `scripts/archive/`, cleaned `dist/` & updated `scripts/build.js`. |
@@ -39,7 +39,7 @@
   * Dynamic academic tree loading (`/api/academic/tree`), fallback to default streams (`B.Tech`, `M.Tech`, `MBA`) when a college has no custom DB streams, stream-filtered branch fallback in `getBranchesForContext()`, and CDGI/DAVV name & logo normalization/deduplication.
 * **`js/notes-hub.js`**
   * Added `streams`, `getStreamsForCollege`, and `getBranchesForContext` to `LocalData`; added `academicDataUpdated` listener on `BRANCH_STEP` so deep links (e.g. `#/notes/medicaps`) upgrade to the Stream step once data loads.
-* **`js/codetantra.js`, `js/note-actions.js`, `js/profile.js`, `js/routing.js`, `js/upload-helper.js`**
+* **`js/note-actions.js`, `js/profile.js`, `js/routing.js`, `js/upload-helper.js`**
   * Phase 6–9 hardening (checkout verification/idempotency, stream routing, 3-provider storage failover, profile & note actions).
 
 ### Database & Security (`database/` & `firestore.rules`)

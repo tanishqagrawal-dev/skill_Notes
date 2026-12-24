@@ -89,7 +89,7 @@ During a deep architectural scan of the codebase, 5 primary bottlenecks were ide
    }
    ```
 2. **Trigger-based Loading:**
-   - **Prism & CodeMirror:** Load only when user clicks the "Coding Arena" or "CodeTantra" tab.
+   - **Prism & CodeMirror:** Load only when user clicks the "Coding Arena" tab.
    - **Chart.js:** Load only when opening "CGPA Analyzer" or "Attendance Pro" graphs.
    - **html2pdf:** Load only when the user clicks "Download Report / Summary PDF".
    - **KaTeX:** Load with `defer` only when math formulas are rendered.

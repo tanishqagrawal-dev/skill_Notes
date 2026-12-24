@@ -1,4 +1,4 @@
-import { codingProblems } from './data/coding-problems.js?v=my0ihi5z-j69f';
+import { codingProblems } from './data/coding-problems.js?v=my1y31a2-4nfa';
 window.caCodingProblems = codingProblems;
 
 // ── Coding Arena Cloudflare D1 Client (0% Supabase) ──────────────────────────
@@ -369,7 +369,11 @@ window.caRedirectToSubscription = function() {
 window.checkCaIsPremium = function() {
     const now = Date.now();
     const isExp = (exp) => Boolean(exp && Number.isFinite(new Date(exp).getTime()) && new Date(exp).getTime() <= now);
-    if (window._activeUserPlan === 'pro') {
+    const isArenaPlan = (p) => {
+        const s = String(p || '').toLowerCase();
+        return s === 'pro' || s === 'coding_arena' || s.startsWith('coding_arena_');
+    };
+    if (isArenaPlan(window._activeUserPlan)) {
         if (!isExp(window._activeUserExpiry)) return true;
         window._activeUserPlan = 'free';
         window._activeUserExpiry = null;
@@ -381,9 +385,10 @@ window.checkCaIsPremium = function() {
         if (cuRole === 'admin' || cuRole === 'superadmin' || cuEmail === 'skilmatrix3@gmail.com' || cuEmail === 'tanishqagrawal1103@gmail.com') {
             return true;
         }
-        if ((cu.plan === 'pro' || cu.isPremium) && !isExp(cu.planExpiry)) {
-            window._activeUserPlan = 'pro';
-            window._activeUserExpiry = cu.planExpiry || null;
+        const cuPlan = cu.plan || cu.plan_id;
+        if ((isArenaPlan(cuPlan) || cu.isPremium) && !isExp(cu.planExpiry || cu.plan_expiry)) {
+            window._activeUserPlan = isArenaPlan(cuPlan) ? (String(cuPlan).toLowerCase().startsWith('coding_arena') ? 'coding_arena' : 'pro') : 'pro';
+            window._activeUserExpiry = cu.planExpiry || cu.plan_expiry || null;
             return true;
         }
     }
@@ -392,10 +397,11 @@ window.checkCaIsPremium = function() {
         if (u && u.role === 'admin') {
             return true;
         }
-        if (u && (u.plan === 'pro' || u.role === 'pro' || u.isPremium)) {
-            if (isExp(u.planExpiry)) return false;
-            window._activeUserPlan = 'pro'; // Sync back
-            window._activeUserExpiry = u.planExpiry || null;
+        const uPlan = u && (u.plan || u.plan_id);
+        if (u && (isArenaPlan(uPlan) || u.role === 'pro' || u.isPremium)) {
+            if (isExp(u.planExpiry || u.plan_expiry)) return false;
+            window._activeUserPlan = isArenaPlan(uPlan) ? (String(uPlan).toLowerCase().startsWith('coding_arena') ? 'coding_arena' : 'pro') : 'pro'; // Sync back
+            window._activeUserExpiry = u.planExpiry || u.plan_expiry || null;
             return true;
         }
     } catch(e) {}
@@ -797,7 +803,7 @@ window.showCaVoucherUnlockedModal = function(res) {
     const old = document.getElementById('ca-voucher-modal');
     if (old) old.remove();
     const expStr = res.planExpiry ? new Date(res.planExpiry).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : `${res.reward?.days || 7} Days`;
-    const planLabel = (res.planId === 'pro_1mo' || res.planId === 'pro_6mo' || res.planId === 'premium_scholar') ? 'Premium Scholar' : 'CodeTantra Hub';
+    const planLabel = (res.planId === 'pro_1mo' || res.planId === 'pro_6mo' || res.planId === 'premium_scholar') ? 'Premium Scholar' : 'Coding Arena Premium';
     const modal = document.createElement('div');
     modal.id = 'ca-voucher-modal';
     modal.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(3,5,10,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;';
@@ -914,7 +920,7 @@ window.setCaFilterCategory = function(cat) {
 };
 window.setCaFilterCompany = function(comp) {
     if (comp !== 'All' && !window.checkCaIsPremium()) {
-        alert("Company-wise filtering is a Premium Scholar feature. Please upgrade to unlock!");
+        alert("Company-wise filtering is a Coding Arena Premium / Premium Scholar feature. Please upgrade to unlock!");
         window.caRedirectToSubscription();
         return;
     }
@@ -5187,7 +5193,7 @@ window.restoreDraftBeforeSolution = function() {
 
 window.loadSolutionTemplate = async function(options = {}) {
     if (!window.checkCaIsPremium()) {
-        alert("Loading optimal solutions is a Premium Scholar feature. Please upgrade to unlock!");
+        alert("Loading optimal solutions is a Coding Arena Premium / Premium Scholar feature. Please upgrade to unlock!");
         window.caRedirectToSubscription();
         return;
     }

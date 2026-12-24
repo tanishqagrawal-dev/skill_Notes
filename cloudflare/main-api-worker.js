@@ -779,7 +779,7 @@ export default {
         let promoExpiresAt = null;
         if (activePromo && activePromo.mode === 'free_plan') {
           const target = activePromo.targetPlan || 'pro';
-          if (target === 'pro' || (target === 'codetantra' && planId === 'free')) {
+          if (target === 'pro' || (target === 'coding_arena' && planId === 'free')) {
             planId = target;
             isGlobalPromo = true;
             promoExpiresAt = activePromo.expiresAt || null;

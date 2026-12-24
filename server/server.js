@@ -547,8 +547,8 @@ app.get('/api/compile/status', async (req, res) => {
 // Pricing & Coupons Configuration
 let pricingConfig = {
     plans: {
-        'codetantra_1mo': { amount: 1900, name: 'CodeTantra Solutions - 1 Month', durationDays: 30 },
-        'codetantra_6mo': { amount: 8900, name: 'CodeTantra Solutions - 6 Months', durationDays: 180 },
+        'coding_arena_1mo': { amount: 1900, name: 'Coding Arena Premium - 1 Month', durationDays: 30 },
+        'coding_arena_6mo': { amount: 8900, name: 'Coding Arena Premium - 6 Months', durationDays: 180 },
         'pro_1mo': { amount: 4900, name: 'Premium Scholar - 1 Month', durationDays: 30 },
         'pro_6mo': { amount: 14900, name: 'Premium Scholar - 6 Months', durationDays: 180 }
     },
@@ -690,7 +690,7 @@ function isTimelineOfferActiveForPlan(planId) {
     if (offer.endAt && new Date(offer.endAt).getTime() <= now) return null;
     const target = offer.targetPlan || 'all';
     if (target === 'pro' && !planId.startsWith('pro')) return null;
-    if (target === 'codetantra' && !planId.startsWith('codetantra')) return null;
+    if (target === 'coding_arena' && !planId.startsWith('coding_arena')) return null;
     return offer;
 }
 
@@ -712,7 +712,7 @@ function computePlanCheckoutAmount(plan, planId, couponCode) {
     const gPromo = getActiveGlobalPromo();
     if (gPromo && gPromo.mode === 'discount' && Number(gPromo.discountPercent) > 0) {
         const gTarget = gPromo.targetPlan || 'all';
-        const matches = gTarget === 'all' || (gTarget === 'pro' && planId.startsWith('pro')) || (gTarget === 'codetantra' && planId.startsWith('codetantra'));
+        const matches = gTarget === 'all' || (gTarget === 'pro' && planId.startsWith('pro')) || (gTarget === 'coding_arena' && planId.startsWith('coding_arena'));
         if (matches) {
             const pct = Math.min(100, Math.max(0, Number(gPromo.discountPercent)));
             rupees = Math.max(0, Math.round(rupees * (1 - pct / 100)));
@@ -791,7 +791,7 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
             const durDays = Number(plan.durationDays) || (planId.includes('6mo') ? 180 : 30);
             const expiryDate = new Date();
             expiryDate.setDate(expiryDate.getDate() + durDays);
-            const basePlanId = planId.startsWith('codetantra') ? 'codetantra' : 'pro';
+            const basePlanId = planId.startsWith('coding_arena') ? 'coding_arena' : 'pro';
             
             // 1. Log Payment (0 amount)
             const freeOrderId = `free_order_${Date.now()}`;
@@ -893,8 +893,8 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
         const expiryDate = new Date();
         expiryDate.setDate(expiryDate.getDate() + durDays);
 
-        // Normalize plan base ID (codetantra or pro)
-        const basePlanId = planId.startsWith('codetantra') ? 'codetantra' : 'pro';
+        // Normalize plan base ID (coding_arena or pro)
+        const basePlanId = planId.startsWith('coding_arena') ? 'coding_arena' : 'pro';
         const normalizedCoupon = couponCode ? String(couponCode).trim().toUpperCase() : null;
         const verifiedPricing = computePlanCheckoutAmount(plan, planId, normalizedCoupon);
         const loggedRupees = verifiedPricing.error ? (plan.amount / 100) : verifiedPricing.amountRupees;
@@ -1070,7 +1070,7 @@ app.get('/api/user-plan', async (req, res) => {
         let promoExpiresAt = null;
         if (!isGuestUid && gPromo && gPromo.mode === 'free_plan') {
             const target = gPromo.targetPlan || 'pro';
-            if (target === 'pro' || (target === 'codetantra' && resolvedPlan === 'free')) {
+            if (target === 'pro' || (target === 'coding_arena' && resolvedPlan === 'free')) {
                 resolvedPlan = target;
                 resolvedExpiry = gPromo.expiresAt || null;
                 isGlobalPromo = true;
@@ -1183,10 +1183,10 @@ function buildPaymentInvoiceMeta(paymentRow = {}, authUser = {}, gatewayDetails 
     const planLabelMap = {
         pro_1mo: 'Premium Scholar · 1 Month',
         pro_6mo: 'Premium Scholar · 6 Months',
-        codetantra_1mo: 'CodeTantra Hub · 1 Month',
-        codetantra_6mo: 'CodeTantra Hub · 6 Months',
+        coding_arena_1mo: 'Coding Arena Premium · 1 Month',
+        coding_arena_6mo: 'Coding Arena Premium · 6 Months',
         pro: 'Premium Scholar',
-        codetantra: 'CodeTantra Hub'
+        coding_arena: 'Coding Arena Premium'
     };
     const planLabel = planLabelMap[planId] || (planId ? planId.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Membership Activation');
     const validityDays = planId.includes('6mo') ? 180 : (planId.includes('1mo') ? 30 : 30);
@@ -1595,7 +1595,7 @@ app.get('/api/admin/subscriptions', academicRateLimit, requireAdminOrSuperAdmin,
         const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
         let activeSubscriptions = 0;
         let proActive = 0;
-        let codetantraActive = 0;
+        let arenaActive = 0;
         let expiringSoon = 0;
 
         (plansData || []).forEach(p => {
@@ -1606,7 +1606,7 @@ app.get('/api/admin/subscriptions', academicRateLimit, requireAdminOrSuperAdmin,
             if (!isActive) return;
             activeSubscriptions++;
             if (pid.startsWith('pro')) proActive++;
-            else if (pid.startsWith('codetantra')) codetantraActive++;
+            else if (pid.startsWith('coding_arena')) arenaActive++;
             if (expMs && (expMs - nowMs) <= sevenDaysMs) expiringSoon++;
         });
 
@@ -1621,7 +1621,7 @@ app.get('/api/admin/subscriptions', academicRateLimit, requireAdminOrSuperAdmin,
                 grantCount,
                 activeSubscriptions,
                 proActive,
-                codetantraActive,
+                arenaActive,
                 expiringSoon
             }
         });
@@ -1687,7 +1687,7 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
         }
 
         const normalizedPlan = planId ? String(planId).trim().toLowerCase() : '';
-        const allowedPlans = ['pro', 'codetantra'];
+        const allowedPlans = ['pro', 'coding_arena'];
         const nowIso = new Date().toISOString();
 
         let nextPlanId = 'free';
@@ -1705,7 +1705,7 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
             if (error) throw error;
         } else if (action === 'grant') {
             if (!allowedPlans.includes(normalizedPlan)) {
-                return res.status(400).json({ error: "planId must be 'pro' or 'codetantra'" });
+                return res.status(400).json({ error: "planId must be 'pro' or 'coding_arena'" });
             }
             const daysNum = parseInt(durationDays, 10);
             if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 3650) {
@@ -1738,7 +1738,7 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
                 ? existingPlan.plan_id
                 : (allowedPlans.includes(normalizedPlan) ? normalizedPlan : null);
             if (!currentPlan) {
-                return res.status(400).json({ error: "User has no active paid plan to extend — select a plan ('pro' or 'codetantra')." });
+                return res.status(400).json({ error: "User has no active paid plan to extend — select a plan ('pro' or 'coding_arena')." });
             }
             const baseMs = (existingPlan && existingPlan.plan_expiry && new Date(existingPlan.plan_expiry).getTime() > Date.now())
                 ? new Date(existingPlan.plan_expiry).getTime()
@@ -1756,7 +1756,7 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
             if (error) throw error;
         } else if (action === 'set_expiry') {
             if (!allowedPlans.includes(normalizedPlan)) {
-                return res.status(400).json({ error: "planId must be 'pro' or 'codetantra'" });
+                return res.status(400).json({ error: "planId must be 'pro' or 'coding_arena'" });
             }
             const parsedExp = new Date(expiryIso);
             if (!expiryIso || isNaN(parsedExp.getTime())) {
@@ -2151,7 +2151,7 @@ app.get([
 const serveSubscriptionSeo = (req, res) => {
     try {
         const title = "SKiL MATRiX Premium Membership";
-        const description = "Unlock Unlimited AI, 65+ Company Prep, Lab Solutions & 2x Arena XP.";
+        const description = "Unlock Unlimited AI, Company-wise coding questions & 2x Arena XP.";
         const image = "https://skilmatrix.site/assets/plan_subscription_compressed.jpg?v=4";
         const canonicalUrl = "https://skilmatrix.site/subscription";
 

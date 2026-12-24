@@ -21,7 +21,7 @@ const COLLEGE_NAMES = {
 const RESERVED_PATHS = new Set([
     'pages', 'dashboard', 'notes', 'auth', 'login', 'about', 'terms', 'privacy',
     'contact', 'api', 'assets', 'css', 'js', 'data', 'dist', 'scripts',
-    'server', 'subscription', 'share', 'codetantra', 'coding-arena', 'ping', 'index.html', '404.html',
+    'server', 'subscription', 'share', 'coding-arena', 'ping', 'index.html', '404.html',
     'timetable', 'reviews'
 ]);
 

@@ -48,9 +48,6 @@
   * Dynamic academic tree sync (`/api/academic/tree`), fallback to default `B.Tech` / `M.Tech` / `MBA` streams when a college has no custom DB rows, stream-filtered branch fallback (`getBranchesForContext`), and CDGI/DAVV normalization & deduplication.
 * **[`js/notes-hub.js`](../js/notes-hub.js)**
   * Added `streams`, `getStreamsForCollege`, and `getBranchesForContext` to `LocalData`, plus `academicDataUpdated` listener on `BRANCH_STEP` so deep links (`#/notes/medicaps`) upgrade to the Stream step once data loads.
-* **[`js/codetantra.js`](../js/codetantra.js)** (synced to `dist/js/codetantra.js`)
-  * Preserved frontend checkout UX safeguards: Firebase ID token `Authorization` header, double-submit guard (`isCheckoutInProgress`, `setCheckoutBusy`), `AbortController` timeout, `ct_pending_verify` refresh recovery, `modal.ondismiss`, and `payment.failed` inline error feedback.
-  * Removed Phase 10 `releaseReservedCoupon()` / `/api/release-coupon` calls.
 * **[`js/routing.js`](../js/routing.js), [`js/upload-helper.js`](../js/upload-helper.js), [`js/note-actions.js`](../js/note-actions.js), [`js/profile.js`](../js/profile.js)**
   * Stream routing support, 3-provider storage failover (`supabase_primary → cloudflare_r2 → supabase_2`), and note/profile hardening.
 

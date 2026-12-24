@@ -318,11 +318,6 @@
   force = true
 
 [[redirects]]
-  from = "/pages/codetantra/*"
-  to = "/pages/dashboard.html"
-  status = 200
-
-[[redirects]]
   from = "/notes/*"
   to = "/pages/notes.html"
   status = 200

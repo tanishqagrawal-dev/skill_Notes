@@ -153,8 +153,8 @@ function showCouponModal(planId, planLabel) {
 }
 
 const PLAN_LABELS = {
-    'codetantra_1mo': 'CodeTantra Hub — 1 Month',
-    'codetantra_6mo': 'CodeTantra Hub — 6 Months',
+    'coding_arena_1mo': 'Coding Arena Premium — 1 Month',
+    'coding_arena_6mo': 'Coding Arena Premium — 6 Months',
     'pro_1mo': 'Premium Scholar — 1 Month',
     'pro_6mo': 'Premium Scholar — 6 Months',
 };
@@ -230,7 +230,7 @@ window.handlePayment = async function(planId) {
         };
 
         if (data.zeroAmount) {
-            _completePlanActivationUI(data.plan || (planId.startsWith('codetantra') ? 'codetantra' : 'pro'), data.expiry || null);
+            _completePlanActivationUI(data.plan || (planId.startsWith('coding_arena') ? 'coding_arena' : 'pro'), data.expiry || null);
             alert(`✅ Activated! Welcome to ${PLAN_LABELS[planId] || data.plan} plan.`);
             window.location.reload();
             return;
@@ -285,7 +285,7 @@ window.handlePayment = async function(planId) {
                     const verifyData = await verifyRes.json();
                     
                     if (verifyData.success) {
-                        _completePlanActivationUI(verifyData.plan || (planId.startsWith('codetantra') ? 'codetantra' : 'pro'), verifyData.expiry || null);
+                        _completePlanActivationUI(verifyData.plan || (planId.startsWith('coding_arena') ? 'coding_arena' : 'pro'), verifyData.expiry || null);
                         // GA4: Track Successful Purchase
                         if (typeof gtag === 'function') {
                             gtag('event', 'purchase', {
@@ -363,8 +363,8 @@ function _getLpApiBase() {
     const _lpState = {
         dur: '1mo',
         plans: {
-            codetantra_1mo: { amount: 1900 },
-            codetantra_6mo: { amount: 8900 },
+            coding_arena_1mo: { amount: 1900 },
+            coding_arena_6mo: { amount: 8900 },
             pro_1mo: { amount: 4900 },
             pro_6mo: { amount: 14900 }
         },
@@ -435,7 +435,7 @@ function _getLpApiBase() {
         }
 
         bar.style.display = 'inline-flex';
-        const targetTag = offer.targetPlan === 'pro' ? 'Scholar' : (offer.targetPlan === 'codetantra' ? 'CodeTantra' : 'All Plans');
+        const targetTag = offer.targetPlan === 'pro' ? 'Scholar' : (offer.targetPlan === 'coding_arena' ? 'Coding Arena' : 'All Plans');
         if (titleEl) {
             titleEl.innerHTML = `<span class="lp-tl-pill">✦ ${Number(offer.discountPercent)}% OFF</span><span>${_escHtml(offer.title || 'Flash Offer')} &middot; ${targetTag}</span>`;
         }
@@ -482,7 +482,7 @@ function _getLpApiBase() {
     }
 
     function _renderLpPricing() {
-        const isPricingDomPresent = document.getElementById('price-codetantra') || document.getElementById('price-pro');
+        const isPricingDomPresent = document.getElementById('price-coding-arena') || document.getElementById('price-pro');
         if (!isPricingDomPresent) return;
 
         document.getElementById('lp-dur-1mo')?.classList.toggle('active', _lpState.dur === '1mo');
@@ -493,22 +493,23 @@ function _getLpApiBase() {
         const owned = (_lpState.activePlan && _lpState.activePlan !== 'free') ? _lpState.activePlan : null;
         const expiryStr = owned ? _formatExpiryStr(_lpState.activeExpiry) : '';
 
-        ['codetantra', 'pro'].forEach((planKey) => {
+        ['coding_arena', 'pro'].forEach((planKey) => {
             const pr = _getLpSale(planKey, _lpState.dur);
             const pr1mo = _getLpSale(planKey, '1mo').sale;
             const pr6mo = _getLpSale(planKey, '6mo').sale;
             const totalNormal6 = pr1mo * 6;
             const savePct6 = totalNormal6 > 0 ? Math.max(0, Math.round(((totalNormal6 - pr6mo) / totalNormal6) * 100)) : 0;
 
-            const priceEl = document.getElementById(`price-${planKey === 'pro' ? 'pro' : 'codetantra'}`);
-            const badgeEl = document.getElementById(`lp-badge-${planKey}`);
-            const wrapperEl = document.getElementById(planKey === 'pro' ? 'mobile-plan-scholar' : 'mobile-plan-codetantra');
+            const domSlug = planKey === 'pro' ? 'pro' : 'coding-arena';
+            const priceEl = document.getElementById(`price-${domSlug}`);
+            const badgeEl = document.getElementById(`lp-badge-${domSlug}`);
+            const wrapperEl = document.getElementById(planKey === 'pro' ? 'mobile-plan-scholar' : 'mobile-plan-coding-arena');
             const cardEl = wrapperEl?.querySelector('.premium-pricing-card');
-            const ctaEl = document.getElementById(`lp-cta-${planKey}`);
+            const ctaEl = document.getElementById(`lp-cta-${domSlug}`);
 
-            const isThisOwned = (planKey === 'pro' && owned === 'pro') || (planKey === 'codetantra' && owned === 'codetantra');
-            const isIncludedByPro = (planKey === 'codetantra' && owned === 'pro');
-            const isUpgradeTarget = (planKey === 'pro' && owned === 'codetantra');
+            const isThisOwned = (planKey === 'pro' && owned === 'pro') || (planKey === 'coding_arena' && owned === 'coding_arena');
+            const isIncludedByPro = (planKey === 'coding_arena' && owned === 'pro');
+            const isUpgradeTarget = (planKey === 'pro' && owned === 'coding_arena');
 
             if (priceEl) {
                 const strikeHtml = pr.hasOffer ? `<span class="lp-price-strike">₹${pr.base}</span>` : '';
@@ -545,7 +546,7 @@ function _getLpApiBase() {
                     badgeEl.textContent = `-${pr.offerPct}% OFF`;
                     badgeEl.classList.add('lp-badge-offer');
                 } else {
-                    badgeEl.textContent = planKey === 'pro' ? 'POPULAR' : 'LABS';
+                    badgeEl.textContent = planKey === 'pro' ? 'POPULAR' : 'ARENA';
                 }
             }
 
@@ -564,10 +565,10 @@ function _getLpApiBase() {
                     };
                 } else if (isIncludedByPro) {
                     ctaEl.classList.add('lp-cta-included');
-                    ctaEl.innerHTML = '<span>✓ Included in Scholar &bull; Open Labs &rarr;</span>';
+                    ctaEl.innerHTML = '<span>✓ Included in Scholar &bull; Open Arena &rarr;</span>';
                     ctaEl.onclick = (e) => {
                         if (e) e.stopPropagation();
-                        window.location.href = '/pages/dashboard#/codetantra';
+                        window.location.href = '/coding-arena';
                     };
                 } else if (isUpgradeTarget) {
                     ctaEl.innerHTML = `<span>Upgrade for ₹${pr.sale} &rarr;</span>`;
@@ -578,7 +579,7 @@ function _getLpApiBase() {
                 } else {
                     ctaEl.innerHTML = planKey === 'pro'
                         ? `<span>Unlock Premium Scholar &rarr;</span>`
-                        : `<span>Unlock CodeTantra Hub &rarr;</span>`;
+                        : `<span>Unlock Coding Arena &rarr;</span>`;
                     ctaEl.onclick = (e) => {
                         if (e) e.stopPropagation();
                         window.location.href = '/pages/dashboard.html?tab=subscription';
@@ -588,7 +589,7 @@ function _getLpApiBase() {
 
             if (wrapperEl) {
                 wrapperEl.onclick = () => {
-                    window.location.href = isIncludedByPro ? '/pages/dashboard#/codetantra' : '/pages/dashboard.html?tab=subscription';
+                    window.location.href = isIncludedByPro ? '/coding-arena' : '/pages/dashboard.html?tab=subscription';
                 };
             }
         });
@@ -601,7 +602,7 @@ function _getLpApiBase() {
 
     function _applyPricingPayload(plans) {
         if (!plans || typeof plans !== 'object') return;
-        ['codetantra_1mo', 'codetantra_6mo', 'pro_1mo', 'pro_6mo'].forEach(k => {
+        ['coding_arena_1mo', 'coding_arena_6mo', 'pro_1mo', 'pro_6mo'].forEach(k => {
             if (plans[k] && plans[k].amount !== undefined) {
                 _lpState.plans[k] = { ..._lpState.plans[k], amount: Number(plans[k].amount) };
             }
@@ -695,7 +696,7 @@ function _getLpApiBase() {
     }
 
     function _bootLandingPricing() {
-        if (!document.getElementById('price-codetantra') && !document.getElementById('price-pro')) return;
+        if (!document.getElementById('price-coding-arena') && !document.getElementById('price-pro')) return;
 
         _renderLpPricing();
         _loadLandingPricingConfig();

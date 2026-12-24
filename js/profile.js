@@ -52,7 +52,7 @@ class ProfileManager {
 
         let normalized = 'free';
         if (rawPlan.startsWith('pro') || isAdmin) normalized = 'pro';
-        else if (rawPlan.startsWith('codetantra')) normalized = 'codetantra';
+        else if (rawPlan.startsWith('coding_arena')) normalized = 'coding_arena';
 
         const isActive = (normalized !== 'free' && !isExpired) || isAdmin;
         return { planId: isActive ? normalized : 'free', rawPlanId: rawPlan, expiry, isExpired, isActive, isAdmin };
@@ -97,8 +97,8 @@ class ProfileManager {
 
         const u = this.userData;
         const planInfo = this._getResolvedPlanInfo();
-        const tierPillClass = planInfo.planId === 'pro' ? 'tier-pro' : (planInfo.planId === 'codetantra' ? 'tier-ct' : 'tier-free');
-        const tierPillLabel = planInfo.planId === 'pro' ? '✦ Scholar PRO' : (planInfo.planId === 'codetantra' ? '⚡ CodeTantra' : 'Free Tier');
+        const tierPillClass = planInfo.planId === 'pro' ? 'tier-pro' : (planInfo.planId === 'coding_arena' ? 'tier-ct' : 'tier-free');
+        const tierPillLabel = planInfo.planId === 'pro' ? '✦ Scholar PRO' : (planInfo.planId === 'coding_arena' ? '💻 Arena PRO' : 'Free Tier');
         const xp = Number(u.xp || 0);
         const level = Math.floor(xp / 100) + 1;
         const rankLabel = level > 10 ? 'Elite Scholar' : (level > 5 ? 'Pro Scholar' : 'Scholar Rank');
@@ -404,10 +404,10 @@ class ProfileManager {
 
         const planNames = {
             'pro': 'Scholar PRO',
-            'codetantra': 'CodeTantra Solutions',
+            'coding_arena': 'Coding Arena Premium',
             'free': 'Free Tier'
         };
-        const planIcons = { 'pro': 'fa-crown', 'codetantra': 'fa-code', 'free': 'fa-layer-group' };
+        const planIcons = { 'pro': 'fa-crown', 'coding_arena': 'fa-code', 'free': 'fa-layer-group' };
         const planName = planNames[planId] || planId;
         const planIcon = planIcons[planId] || 'fa-crown';
 
@@ -444,7 +444,7 @@ class ProfileManager {
                         </div>
                     </div>
                     <div class="sub-card-actions">
-                        ${planId === 'codetantra' ? `<button type="button" class="pf-btn pf-btn-primary sub-card-btn" onclick="window.handlePayment ? window.handlePayment('pro_1mo') : (${openSubTab})"><i class="fas fa-arrow-up"></i> Upgrade to PRO</button>` : ''}
+                        ${planId === 'coding_arena' ? `<button type="button" class="pf-btn pf-btn-primary sub-card-btn" onclick="window.handlePayment ? window.handlePayment('pro_1mo') : (${openSubTab})"><i class="fas fa-arrow-up"></i> Upgrade to PRO</button>` : ''}
                         <button type="button" class="pf-btn pf-btn-ghost sub-card-btn" onclick="${openSubTab}">
                             <i class="fas fa-file-invoice"></i> Manage &amp; Invoices
                         </button>
@@ -466,7 +466,7 @@ class ProfileManager {
                             ${isExpired ? `<span class="pf-sub-days-pill" style="color:#fca5a5;border-color:rgba(248,113,113,0.35);background:rgba(248,113,113,0.1);">EXPIRED</span>` : ''}
                         </div>
                         <h3 class="sub-title">Free Tier</h3>
-                        <p class="sub-expiry">${isExpired ? `<span style="color:#fca5a5;">Your ${this._esc(planName)} plan expired on ${formatDate(expiry)}.</span>` : 'Unlock unlimited AI Coach, Coding Arena Pro, and CodeTantra lab solutions.'}</p>
+                        <p class="sub-expiry">${isExpired ? `<span style="color:#fca5a5;">Your ${this._esc(planName)} plan expired on ${formatDate(expiry)}.</span>` : 'Unlock unlimited AI Coach and Coding Arena Pro.'}</p>
                     </div>
                 </div>
                 <div class="sub-card-actions">
@@ -560,7 +560,7 @@ class ProfileManager {
         }
 
         if (isActive) {
-            const planLabels = { 'pro': 'PRO', 'codetantra': 'CT' };
+            const planLabels = { 'pro': 'PRO', 'coding_arena': 'CA' };
             const label = planLabels[planId] || 'PRO';
 
             const badge = document.createElement('span');
@@ -1790,8 +1790,8 @@ class ProfileManager {
         const tierPillEl = document.getElementById('pf-hero-tier-pill');
         if (tierPillEl) {
             const pInfo = this._getResolvedPlanInfo();
-            tierPillEl.className = `pf-tier-pill ${pInfo.planId === 'pro' ? 'tier-pro' : (pInfo.planId === 'codetantra' ? 'tier-ct' : 'tier-free')}`;
-            tierPillEl.textContent = pInfo.planId === 'pro' ? '✦ Scholar PRO' : (pInfo.planId === 'codetantra' ? '⚡ CodeTantra' : 'Free Tier');
+            tierPillEl.className = `pf-tier-pill ${pInfo.planId === 'pro' ? 'tier-pro' : (pInfo.planId === 'coding_arena' ? 'tier-ct' : 'tier-free')}`;
+            tierPillEl.textContent = pInfo.planId === 'pro' ? '✦ Scholar PRO' : (pInfo.planId === 'coding_arena' ? '💻 Arena PRO' : 'Free Tier');
         }
 
         // Form Fields
@@ -2020,8 +2020,8 @@ class ProfileManager {
         }
         if (tierPillEl) {
             const pInfo = this._getResolvedPlanInfo();
-            tierPillEl.className = `pf-tier-pill ${pInfo.planId === 'pro' ? 'tier-pro' : (pInfo.planId === 'codetantra' ? 'tier-ct' : 'tier-free')}`;
-            tierPillEl.textContent = pInfo.planId === 'pro' ? '✦ Scholar PRO' : (pInfo.planId === 'codetantra' ? '⚡ CodeTantra' : 'Free Tier');
+            tierPillEl.className = `pf-tier-pill ${pInfo.planId === 'pro' ? 'tier-pro' : (pInfo.planId === 'coding_arena' ? 'tier-ct' : 'tier-free')}`;
+            tierPillEl.textContent = pInfo.planId === 'pro' ? '✦ Scholar PRO' : (pInfo.planId === 'coding_arena' ? '💻 Arena PRO' : 'Free Tier');
         }
 
         const xp = Number(this.userData.xp || 0);

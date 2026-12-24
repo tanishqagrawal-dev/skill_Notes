@@ -267,11 +267,11 @@
             if (!data.success || !data.config) return;
             const plans = data.config.plans;
 
-            // Update CodeTantra price display
-            const ctEl = document.getElementById('price-codetantra');
-            if (ctEl && plans.codetantra_1mo && plans.codetantra_6mo) {
-                ctEl.innerHTML = `&#8377;${plans.codetantra_1mo.amount/100} <span>/ 1mo</span>
-                    <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or &#8377;${plans.codetantra_6mo.amount/100} / 6mo</div>`;
+            // Update Coding Arena Premium price display
+            const caEl = document.getElementById('price-coding-arena');
+            if (caEl && plans.coding_arena_1mo && plans.coding_arena_6mo) {
+                caEl.innerHTML = `&#8377;${plans.coding_arena_1mo.amount/100} <span>/ 1mo</span>
+                    <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or &#8377;${plans.coding_arena_6mo.amount/100} / 6mo</div>`;
             }
 
             // Update Premium Scholar price display
@@ -456,15 +456,6 @@
             </div>
 
             <!-- Left Side Nodes -->
-            <div class="ai-node-card ai-color-blue node-left pos-4" id="ai-node-4" data-color="blue">
-                <div class="ai-node-icon"><i data-lucide="code"></i></div>
-                <div class="ai-node-info">
-                    <h4>CodeTantra</h4>
-                    <p>Access lab solutions and practical codes</p>
-                    <span class="ai-node-badge">Lab Support</span>
-                </div>
-            </div>
-
             <div class="ai-node-card ai-color-purple node-left pos-5" id="ai-node-5" data-color="purple">
                 <div class="ai-node-icon"><i data-lucide="bot"></i></div>
                 <div class="ai-node-info">
@@ -796,7 +787,7 @@
         </div>
         <div class="mobile-pricing-tabs" style="display: none;">
             <button class="pricing-tab active" data-plan="free">Free</button>
-            <button class="pricing-tab" data-plan="codetantra">CodeTantra</button>
+            <button class="pricing-tab" data-plan="coding-arena">Arena</button>
             <button class="pricing-tab" data-plan="scholar">Scholar</button>
         </div>
 
@@ -819,7 +810,6 @@
                                 <li><i data-lucide="zap" class="icon-zap"></i> AI Coach (5/day)</li>
                                 <li><i data-lucide="zap" class="icon-zap"></i> 3 AI Model Papers / mo</li>
                                 <li><i data-lucide="zap" class="icon-zap"></i> 5 AI Summaries / mo</li>
-                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> CodeTantra Solutions</li>
                             </div>
                         </ul>
                     </div>
@@ -832,25 +822,25 @@
                 </div>
             </div>
 
-            <!-- CodeTantra Plan -->
-            <div class="pricing-card-wrapper" id="mobile-plan-codetantra" data-aos="zoom-in" data-aos-delay="150" onclick="window.location.href='/pages/dashboard.html?tab=subscription'" style="cursor:pointer;">
+            <!-- Coding Arena Premium Plan -->
+            <div class="pricing-card-wrapper" id="mobile-plan-coding-arena" data-aos="zoom-in" data-aos-delay="150" onclick="window.location.href='/pages/dashboard.html?tab=subscription'" style="cursor:pointer;">
                 <div class="premium-pricing-card">
                     <div>
                         <div class="plan-header">
-                            <h3>CodeTantra <span style="color: var(--secondary)">Hub</span></h3>
-                            <p>Unlock premium lab solutions.</p>
+                            <h3>Coding Arena <span style="color: var(--secondary)">Premium</span></h3>
+                            <p>Company prep + Solutions + 2x XP.</p>
                         </div>
-                        <div class="price" id="price-codetantra">₹19 <span>/ 1mo</span>
+                        <div class="price" id="price-coding-arena">₹19 <span>/ 1mo</span>
                             <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or ₹89 / 6mo</div>
                         </div>
                         <ul class="plan-features">
                             <li><i data-lucide="sparkles" class="icon-pro"></i> <strong>Everything in Free</strong></li>
-                            <li><i data-lucide="check" class="icon-check" style="color: var(--secondary)"></i> CodeTantra Solutions</li>
-                            <li><i data-lucide="zap" class="icon-zap"></i> AI Coach (5/day)</li>
-                            <li><i data-lucide="zap" class="icon-zap"></i> 3 AI Model Papers / mo</li>
-                            <div class="plan-features-more" id="more-features-codetantra">
-                                <li><i data-lucide="zap" class="icon-zap"></i> 5 AI Summaries / mo</li>
-                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> Verified Badge</li>
+                            <li><i data-lucide="check" class="icon-check" style="color: var(--secondary)"></i> Company-wise coding questions</li>
+                            <li><i data-lucide="check" class="icon-check" style="color: var(--secondary)"></i> All Hints, Complexity &amp; Optimal Solutions</li>
+                            <li><i data-lucide="zap" class="icon-zap"></i> 2x Coding Arena XP Multiplier</li>
+                            <div class="plan-features-more" id="more-features-coding-arena">
+                                <li><i data-lucide="shield-check" class="icon-check"></i> Arena PRO Crown Badge</li>
+                                <li class="disabled"><i data-lucide="x" class="icon-x"></i> Unlimited AI Coach</li>
                                 <li class="disabled"><i data-lucide="x" class="icon-x"></i> Ad-free Experience</li>
                             </div>
                         </ul>
@@ -877,8 +867,8 @@
                             <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 5px;">or ₹149 / 6mo</div>
                         </div>
                         <ul class="plan-features">
-                            <li><i data-lucide="sparkles" class="icon-pro"></i> <strong>Everything in CodeTantra Hub</strong></li>
-                            <li><i data-lucide="check" class="icon-check"></i> Company-Wise Practice (Google, Amazon, Meta)</li>
+                            <li><i data-lucide="sparkles" class="icon-pro"></i> <strong>Everything in Free</strong></li>
+                            <li><i data-lucide="check" class="icon-check"></i> Company-wise coding questions</li>
                             <li><i data-lucide="check" class="icon-check"></i> Full Optimal Solutions & Code</li>
                             <li><i data-lucide="check" class="icon-check"></i> Unlimited 24/7 AI Doubt Solver</li>
                             <div class="plan-features-more" id="more-features-scholar">
@@ -927,7 +917,7 @@
             const tabs = document.querySelectorAll('.pricing-tab');
             const plans = {
                 'free': document.getElementById('mobile-plan-free'),
-                'codetantra': document.getElementById('mobile-plan-codetantra'),
+                'coding-arena': document.getElementById('mobile-plan-coding-arena'),
                 'scholar': document.getElementById('mobile-plan-scholar')
             };
             
@@ -979,7 +969,7 @@
                             <span class="faq-toggle">+</span>
                         </div>
                         <div class="faq-body">
-                            <p>Yes! Our "Free Tier" plan is completely free and gives you access to unlimited note viewing, basic dashboard features, the free Coding Arena, and limited AI queries. For advanced features, we offer the "CodeTantra Hub" and "Premium Scholar" plans.</p>
+                            <p>Yes! Our "Free Tier" plan is completely free and gives you access to unlimited note viewing, basic dashboard features, the free Coding Arena, and limited AI queries. For advanced features, we offer the "Premium Scholar" plan.</p>
                         </div>
                     </div>
 
@@ -1004,18 +994,6 @@
                         </div>
                         <div class="faq-body">
                             <p>Our AI Coach is a specialized language model trained on engineering curricula. It provides instant, step-by-step explanations for complex doubts, making it feel like you have a personal tutor available 24/7.</p>
-                        </div>
-                    </div>
-
-                    <div class="faq-item">
-                        <div class="faq-header">
-                            <div class="faq-q-wrapper">
-                                <h3>What is the CodeTantra Hub?</h3>
-                            </div>
-                            <span class="faq-toggle">+</span>
-                        </div>
-                        <div class="faq-body">
-                            <p>CodeTantra Hub is a premium subscription tier that unlocks exclusive, detailed lab solutions and study guides. It's tailored specifically to help you ace your CodeTantra assignments with ease.</p>
                         </div>
                     </div>
 

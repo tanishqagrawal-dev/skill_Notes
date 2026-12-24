@@ -6,8 +6,8 @@
  *   1. Restored pre-Phase-10 /api/create-order and /api/verify-payment flow in server/server.js
  *   2. Absence of Phase 10 reservation/webhook/reconciliation dependencies in active routes
  *   3. Preservation of Phase 6-9 academic & storage endpoints in server/server.js
- *   4. Frontend checkout safeguards in js/codetantra.js (AST parse, double-submit guard,
- *      AbortController timeout, refresh recovery, modal.ondismiss, no /api/release-coupon call)
+ *   4. Frontend checkout safeguards in js/payment.js (AST parse, Firebase ID token,
+ *      no /api/release-coupon call, coding_arena plan IDs)
  *   5. Simulated checkout & HMAC-SHA256 verification behavior (zero external network/DB calls)
  */
 
@@ -33,7 +33,7 @@ function test(name, fn) {
 
 const ROOT = path.resolve(__dirname, '..');
 const serverSrc = fs.readFileSync(path.join(ROOT, 'server', 'server.js'), 'utf8');
-const codetantraSrc = fs.readFileSync(path.join(ROOT, 'js', 'codetantra.js'), 'utf8');
+const paymentSrc = fs.readFileSync(path.join(ROOT, 'js', 'payment.js'), 'utf8');
 
 console.log('\n[ 1 — Restored Pre-Phase-10 Server Payment Flow ]');
 
@@ -76,41 +76,35 @@ test('server/server.js preserves Phase 6-9 academic & storage endpoints', () => 
     }
 });
 
-console.log('\n[ 2 — Frontend Checkout Safeguards (js/codetantra.js) ]');
+console.log('\n[ 2 — Frontend Checkout Safeguards (js/payment.js) ]');
 
-test('js/codetantra.js parses cleanly as ES module AST', () => {
-    acorn.parse(codetantraSrc, { ecmaVersion: 2022, sourceType: 'module' });
+test('js/payment.js parses cleanly as script AST', () => {
+    acorn.parse(paymentSrc, { ecmaVersion: 2022, sourceType: 'script' });
 });
 
-test('js/codetantra.js retrieves Firebase ID token and sends Authorization header', () => {
-    assert.ok(codetantraSrc.includes('getIdToken'));
-    assert.ok(codetantraSrc.includes('Authorization'));
+test('js/payment.js retrieves Firebase ID token and sends Authorization header', () => {
+    assert.ok(paymentSrc.includes('getIdToken'));
+    assert.ok(paymentSrc.includes('Authorization'));
 });
 
-test('js/codetantra.js prevents double-submit via isCheckoutInProgress + setCheckoutBusy', () => {
-    assert.ok(codetantraSrc.includes('isCheckoutInProgress'));
-    assert.ok(codetantraSrc.includes('setCheckoutBusy'));
+test('js/payment.js has no /api/release-coupon or releaseReservedCoupon call', () => {
+    assert.ok(!paymentSrc.includes('/api/release-coupon'));
+    assert.ok(!paymentSrc.includes('releaseReservedCoupon'));
 });
 
-test('js/codetantra.js handles modal.ondismiss and payment.failed without /api/release-coupon', () => {
-    assert.ok(codetantraSrc.includes('ondismiss'));
-    assert.ok(codetantraSrc.includes('payment.failed'));
-    assert.ok(!codetantraSrc.includes('/api/release-coupon'));
-    assert.ok(!codetantraSrc.includes('releaseReservedCoupon'));
-});
-
-test('js/codetantra.js handles AbortController timeout & pending verification recovery cleanly', () => {
-    assert.ok(codetantraSrc.includes('AbortController'));
-    assert.ok(codetantraSrc.includes('ct_pending_verify'));
-    assert.ok(codetantraSrc.includes('paymentHandled'));
+test('js/payment.js uses coding_arena plan IDs and keeps is_premium pro-only', () => {
+    assert.ok(paymentSrc.includes('coding_arena_1mo'));
+    assert.ok(paymentSrc.includes('coding_arena_6mo'));
+    assert.ok(!paymentSrc.includes('codetantra'));
+    assert.ok(paymentSrc.includes("activatedPlan === 'pro' ? 'true' : 'false'"));
 });
 
 console.log('\n[ 3 — Simulated Pre-Phase-10 Checkout & Signature Logic ]');
 
 function simulatePrePhase10Checkout() {
     const plans = {
-        codetantra_1mo: { amount: 9900, durationDays: 30 },
-        codetantra_6mo: { amount: 49900, durationDays: 180 }
+        coding_arena_1mo: { amount: 9900, durationDays: 30 },
+        coding_arena_6mo: { amount: 49900, durationDays: 180 }
     };
     const coupons = {
         HALF50: { discount: 50, maxUses: 5, uses: 0 },
@@ -137,7 +131,7 @@ function simulatePrePhase10Checkout() {
         }
 
         if (finalAmount === 0) {
-            const basePlanId = planId.startsWith('codetantra') ? 'codetantra' : 'pro';
+            const basePlanId = planId.startsWith('coding_arena') ? 'coding_arena' : 'pro';
             paymentLogs.push({ firebase_uid: uid, razorpay_payment_id: `coupon_${couponCode}`, plan_id: planId, amount_paid: 0, status: 'success' });
             userPlans.set(uid, { firebase_uid: uid, plan_id: basePlanId });
             if (couponCode) coupons[couponCode].uses += 1;
@@ -152,7 +146,7 @@ function simulatePrePhase10Checkout() {
         if (expected !== razorpay_signature) return { status: 400, success: false, error: 'Invalid payment signature' };
         const plan = plans[planId];
         if (!plan) return { status: 400, error: 'Invalid plan' };
-        const basePlanId = planId.startsWith('codetantra') ? 'codetantra' : 'pro';
+        const basePlanId = planId.startsWith('coding_arena') ? 'coding_arena' : 'pro';
         paymentLogs.push({ firebase_uid: uid, razorpay_order_id, razorpay_payment_id, plan_id: planId, amount_paid: plan.amount / 100, status: 'success' });
         userPlans.set(uid, { firebase_uid: uid, plan_id: basePlanId });
         if (couponCode && coupons[couponCode]) coupons[couponCode].uses += 1;
@@ -165,22 +159,22 @@ function simulatePrePhase10Checkout() {
 test('rejects invalid planId and invalid or maxed-out coupons', () => {
     const sim = simulatePrePhase10Checkout();
     assert.strictEqual(sim.createOrder({ planId: 'bad_plan', uid: 'u1' }).status, 400);
-    assert.strictEqual(sim.createOrder({ planId: 'codetantra_1mo', uid: 'u1', couponCode: 'NOPE' }).status, 400);
-    assert.strictEqual(sim.createOrder({ planId: 'codetantra_1mo', uid: 'u1', couponCode: 'MAXED' }).status, 400);
+    assert.strictEqual(sim.createOrder({ planId: 'coding_arena_1mo', uid: 'u1', couponCode: 'NOPE' }).status, 400);
+    assert.strictEqual(sim.createOrder({ planId: 'coding_arena_1mo', uid: 'u1', couponCode: 'MAXED' }).status, 400);
 });
 
 test('100%-off coupon activates plan directly and increments coupon uses', () => {
     const sim = simulatePrePhase10Checkout();
-    const res = sim.createOrder({ planId: 'codetantra_1mo', uid: 'u1', couponCode: 'FREE100' });
+    const res = sim.createOrder({ planId: 'coding_arena_1mo', uid: 'u1', couponCode: 'FREE100' });
     assert.strictEqual(res.zeroAmount, true);
-    assert.strictEqual(res.plan, 'codetantra');
+    assert.strictEqual(res.plan, 'coding_arena');
     assert.strictEqual(sim.coupons.FREE100.uses, 1);
-    assert.strictEqual(sim.userPlans.get('u1').plan_id, 'codetantra');
+    assert.strictEqual(sim.userPlans.get('u1').plan_id, 'coding_arena');
 });
 
 test('partial-discount order computes discounted paise and verifies HMAC-SHA256 signature', () => {
     const sim = simulatePrePhase10Checkout();
-    const ord = sim.createOrder({ planId: 'codetantra_1mo', uid: 'u2', couponCode: 'HALF50' });
+    const ord = sim.createOrder({ planId: 'coding_arena_1mo', uid: 'u2', couponCode: 'HALF50' });
     assert.strictEqual(ord.order.amount, 4950);
 
     const secret = 'test_secret_123';
@@ -190,7 +184,7 @@ test('partial-discount order computes discounted paise and verifies HMAC-SHA256 
         razorpay_order_id: ord.order.id,
         razorpay_payment_id: 'pay_123',
         razorpay_signature: 'tampered',
-        planId: 'codetantra_1mo',
+        planId: 'coding_arena_1mo',
         uid: 'u2',
         couponCode: 'HALF50',
         secret
@@ -201,14 +195,14 @@ test('partial-discount order computes discounted paise and verifies HMAC-SHA256 
         razorpay_order_id: ord.order.id,
         razorpay_payment_id: 'pay_123',
         razorpay_signature: sig,
-        planId: 'codetantra_1mo',
+        planId: 'coding_arena_1mo',
         uid: 'u2',
         couponCode: 'HALF50',
         secret
     });
     assert.strictEqual(okVerify.success, true);
     assert.strictEqual(sim.coupons.HALF50.uses, 1);
-    assert.strictEqual(sim.userPlans.get('u2').plan_id, 'codetantra');
+    assert.strictEqual(sim.userPlans.get('u2').plan_id, 'coding_arena');
 });
 
 console.log(`\nCHECKOUT TESTS RESULT: ${passed} PASS, ${failed} FAIL`);

@@ -1031,7 +1031,6 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             if (_syncedAssistantPlan) {
                 if (_isPlanExpired(window._activeUserExpiry)) return 'free';
                 if (_syncedAssistantPlan === 'pro') return 'pro';
-                if (_syncedAssistantPlan === 'codetantra') return 'codetantra';
                 return 'free';
             }
             let cachedUser = user;
@@ -1045,13 +1044,11 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             const activePlan = (window._activeUserPlan || cachedUser.plan || user.plan || user.plan_id || '').toLowerCase();
             if (activePlan === 'free') return 'free';
             if (activePlan === 'pro' || user.isPremium || role === 'scholar') return 'pro';
-            if (activePlan === 'codetantra') return 'codetantra';
             return 'free';
         }
 
         function getAiDailyLimit(tier) {
             if (tier === 'pro') return Infinity;
-            if (tier === 'codetantra') return 15;
             return 3;
         }
 
@@ -1093,7 +1090,7 @@ Always sketch clear cloud layered architecture diagrams (Infrastructure -> Platf
             }
             const used = getAiDailyUsage();
             const left = Math.max(0, limit - used);
-            const label = tier === 'codetantra' ? 'CodeTantra Hub' : 'Free Plan';
+            const label = 'Free Plan';
             wm.innerHTML = `SKiL Assistant &bull; ${label} (${left}/${limit}) &bull; Designed &amp; Developed by <span style="color:#d4d4d8;font-weight:600;">Tanishq Agrawal</span>`;
         }
 
@@ -1485,19 +1482,15 @@ Credit-weighted SGPA/CGPA computation with semester target predictor.
 40+ company-wise interview problems (Google, Amazon, Meta) with in-browser compiler.
 [💻 Open Coding Arena](/coding-arena)
 
-#### 5. ⚡ CodeTantra Lab Assistant
-Automated programming lab practicals, testcase explanations & optimal code solutions.
-[⚡ Open CodeTantra](pages/dashboard.html?tab=codetantra)
-
-#### 6. 🤖 24/7 AI Coach & Model Paper Generator
+#### 5. 🤖 24/7 AI Coach & Model Paper Generator
 Instant step-by-step doubt solving & AI university exam question prediction.
 [🤖 Open AI Coach](pages/dashboard.html?tab=ai-tools)
 
-#### 7. ⌚ NeuroSprint FocusFlow
+#### 6. ⌚ NeuroSprint FocusFlow
 Distraction-free Pomodoro study timer with ambient soundscapes & study streak logging.
 [⌚ Open FocusFlow Pomodoro](pages/dashboard.html?tab=focusflow)
 
-#### 8. ⏰ Exam Timetable & Schedule Manager
+#### 7. ⏰ Exam Timetable & Schedule Manager
 Personalized subject examination countdowns & study schedule planner.
 [⏰ Open Exam Timetable](pages/dashboard.html?tab=timetable)
 
@@ -1572,19 +1565,6 @@ Practice coding problems directly with the in-browser compiler:
 [💻 Launch Coding Arena](/coding-arena)`;
             }
 
-            // 6. CodeTantra & Tool Link
-            if (lowerText.includes('codetantra') || lowerText.includes('lab code') || lowerText.includes('lab practical')) {
-                return `### ⚡ CodeTantra Lab Practical Assistant
-
-#### 1. 📌 Core Capabilities
-• **Lab Problem Solutions**: Automated explanations and clean code for college lab assignments in C, C++, Java, Python, and SQL.
-• **Testcase Verification**: Step-by-step logic breakdown with edge case handling.
-
-#### 2. 🎓 Direct Tool Access
-Explore verified CodeTantra lab programming solutions:
-[⚡ Open CodeTantra Assistant](pages/dashboard.html?tab=codetantra)`;
-            }
-
             // 7. AI Coach & Model Paper Generator Tool Link
             if (lowerText.includes('ai coach') || lowerText.includes('model paper') || lowerText.includes('doubt solver') || lowerText.includes('question paper generator')) {
                 return `### 🤖 24/7 AI Coach & Model Question Paper Generator
@@ -1655,15 +1635,9 @@ Check your current rank on the global leaderboard:
             if (lowerText.includes('premium') || lowerText.includes('subscription') || lowerText.includes('pricing') || lowerText.includes('upgrade') || lowerText.includes('scholar plan')) {
                 return `### 👑 SKiL MATRiX Membership Tiers
 
-#### 1. ⚡ CodeTantra Hub:
-• **All CodeTantra Lab Practicals & Theory Solutions**
-• **AI Assistant on Every Page (15 queries / day)** vs 3 Free
-• **AI Coach (5 / day), 3 Model Papers & 5 AI Summaries / month**
-
-#### 2. 🌟 Premium Scholar (Unlimited):
-• **Everything in CodeTantra Hub**
+#### 🌟 Premium Scholar (Unlimited):
 • **Unlimited AI Assistant on Every Page & Unlimited AI Coach**
-• **65+ Company Prep Filters, Hints, Complexity & Optimal Solutions**
+• **Company-wise coding questions, Hints, Complexity & Optimal Solutions**
 • **30 AI Model Papers & 30 AI Summaries / month + 2x Coding XP**
 
 [👑 View Plans / Upgrade](pages/dashboard.html?tab=subscription)`;
@@ -1912,7 +1886,7 @@ All system architectures, backend configurations, security tokens, and API crede
                 return;
             }
 
-            // 0.5 Daily Rate Limiting across every page (Free: 3/day, CodeTantra Hub: 15/day, Premium Scholar: Unlimited)
+            // 0.5 Daily Rate Limiting across every page (Free / Coding Arena: 3/day, Premium Scholar: Unlimited)
             const isSmalltalkGreeting = (
                 lower === 'hi' || lower === 'hello' || lower === 'hey' || lower === 'ty' ||
                 lower === 'thank you' || lower === 'thanks' || lower === 'bye' || lower === 'goodbye' ||
@@ -1985,24 +1959,23 @@ All system architectures, backend configurations, security tokens, and API crede
             const msgDiv = document.createElement('div');
             msgDiv.className = 'skil-ai-msg bot';
             const subUrl = getLinkPath('pages/dashboard.html?tab=subscription');
-            const isCt = tier === 'codetantra';
 
             msgDiv.innerHTML = `
                 <div class="skil-ai-msg-bubble" style="padding: 2px; background: transparent; border: none; box-shadow: none;">
                     <div class="skil-ai-limit-card">
                         <div class="skil-ai-limit-badge"><i class="fas fa-crown"></i> DAILY LIMIT REACHED (${limit}/${limit} QUERIES)</div>
-                        <div class="skil-ai-limit-title">${isCt ? 'Upgrade to Premium Scholar for Unlimited AI' : 'Upgrade for Higher &amp; Unlimited AI Access'}</div>
+                        <div class="skil-ai-limit-title">Upgrade to Premium Scholar for Unlimited AI</div>
                         <div class="skil-ai-limit-desc">
-                            You have used all <strong>${limit} ${isCt ? 'CodeTantra Hub' : 'free'} AI Assistant queries</strong> for today. Upgrade to unlock:
+                            You have used all <strong>${limit} free AI Assistant queries</strong> for today. Upgrade to unlock:
                             <div style="margin: 6px 0 4px; display: flex; flex-direction: column; gap: 4px; color: #E2E8F0; font-size: 0.72rem;">
-                                <div>✨ <strong>On-Page AI Assistant on Every Page</strong> (${isCt ? 'Unlimited with Scholar' : '15/day Hub · Unlimited Scholar'})</div>
+                                <div>✨ <strong>Unlimited On-Page AI Assistant on Every Page</strong></div>
                                 <div>✨ <strong>Unlimited 24/7 AI Coach</strong> &amp; 30 Model Papers / Summaries / mo</div>
-                                <div>✨ <strong>65+ Company Prep Filters</strong>, Hints, Complexity &amp; Optimal Code</div>
+                                <div>✨ <strong>Company-wise coding questions</strong>, Hints, Complexity &amp; Optimal Code</div>
                                 <div>✨ <strong>2x Coding Arena XP</strong> &amp; Official PRO Crown Badge</div>
                             </div>
                         </div>
                         <a href="${subUrl}" class="skil-ai-limit-btn" style="text-decoration:none;">
-                            <i class="fas fa-crown"></i> <span>${isCt ? 'Upgrade to Premium Scholar' : 'View Plans &amp; Unlock AI'}</span>
+                            <i class="fas fa-crown"></i> <span>Upgrade to Premium Scholar</span>
                         </a>
                     </div>
                 </div>

@@ -2514,10 +2514,6 @@ function renderTabContent(tabId) {
             title: 'My Bookmarks | SKiL MATRiX Notes',
             desc: 'Access all your saved study materials, notes, and specific AI doubts instantly before your exams.'
         },
-        'codetantra': {
-            title: 'CodeTantra Solutions | SKiL MATRiX Notes',
-            desc: 'Unlock detailed solutions and explanations for all your CodeTantra lab assignments and practicals.'
-        },
         'ai-tools': {
             title: 'AI Coach | SKiL MATRiX Notes',
             desc: 'Get instant, step-by-step explanations for complex engineering concepts using our AI Doubt Solver.'
@@ -2791,16 +2787,6 @@ function renderTabContent(tabId) {
                     }
                 }
             }
-        } else if (tabId === 'codetantra') {
-            contentArea.innerHTML = '<div id="codetantra" class="tab-pane fade-in"><div id="ct-app-root"></div></div>';
-            if (window.renderCodeTantraApp) {
-                window.renderCodeTantraApp();
-            } else {
-                setTimeout(() => {
-                    if (window.renderCodeTantraApp) window.renderCodeTantraApp();
-                }, 500); // Wait for the module to load just in case
-            }
-
         } else if (tabId === 'timetable') {
             contentArea.innerHTML = renderTimetable();
 
@@ -4626,10 +4612,13 @@ function renderTabContent(tabId) {
                     border: 1.5px solid var(--sub-card-border);
                     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), 0 0 18px var(--sub-glow-1), inset 0 1px 0 rgba(255, 255, 255, 0.09);
                 }
-                .sub-tile-top { margin-bottom: 0.28rem; gap: 0.28rem; }
+                .sub-tile-top { margin-bottom: 0.28rem; gap: 0.28rem; align-items: flex-start; min-width: 0; }
                 .sub-tile-name {
                     font-size: 0.74rem;
-                    white-space: nowrap;
+                    line-height: 1.15;
+                    white-space: normal;
+                    min-width: 0;
+                    flex: 1;
                 }
                 .sub-tile-badge {
                     display: inline-flex;
@@ -5223,17 +5212,17 @@ function renderTabContent(tabId) {
                             </div>
 
                             <div class="sub-plan-tiles">
-                                <button type="button" class="sub-plan-tile" id="sub-tile-codetantra" onclick="subPickPlan('codetantra')">
+                                <button type="button" class="sub-plan-tile" id="sub-tile-coding_arena" onclick="subPickPlan('coding_arena')">
                                     <div class="sub-tile-top">
-                                        <span class="sub-tile-name">CodeTantra Hub</span>
-                                        <span class="sub-tile-badge" id="sub-badge-codetantra">LABS</span>
+                                        <span class="sub-tile-name">Coding Arena Premium</span>
+                                        <span class="sub-tile-badge" id="sub-badge-coding_arena">ARENA</span>
                                     </div>
                                     <div class="sub-tile-price-row">
-                                        <span class="sub-tile-strike" id="sub-tile-strike-codetantra" style="display:none;"></span>
-                                        <span class="sub-tile-price" id="sub-tile-price-codetantra">₹19</span>
-                                        <span class="sub-tile-period" id="sub-tile-period-codetantra">/ mo</span>
+                                        <span class="sub-tile-strike" id="sub-tile-strike-coding_arena" style="display:none;"></span>
+                                        <span class="sub-tile-price" id="sub-tile-price-coding_arena">₹19</span>
+                                        <span class="sub-tile-period" id="sub-tile-period-coding_arena">/ mo</span>
                                     </div>
-                                    <div class="sub-tile-sub">All lab practicals + theory solutions</div>
+                                    <div class="sub-tile-sub">Company prep + Solutions + 2x XP</div>
                                 </button>
 
                                 <button type="button" class="sub-plan-tile active" id="sub-tile-pro" onclick="subPickPlan('pro')">
@@ -5461,10 +5450,10 @@ function renderTabContent(tabId) {
                 const id = String(planId).toLowerCase();
                 if (id === 'pro_1mo') return 'Premium Scholar · 1 Month';
                 if (id === 'pro_6mo') return 'Premium Scholar · 6 Months';
-                if (id === 'codetantra_1mo') return 'CodeTantra Hub · 1 Month';
-                if (id === 'codetantra_6mo') return 'CodeTantra Hub · 6 Months';
+                if (id === 'coding_arena_1mo') return 'Coding Arena Premium · 1 Month';
+                if (id === 'coding_arena_6mo') return 'Coding Arena Premium · 6 Months';
                 if (id === 'pro') return 'Premium Scholar';
-                if (id === 'codetantra') return 'CodeTantra Hub';
+                if (id === 'coding_arena') return 'Coding Arena Premium';
                 return String(planId).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
             }
 
@@ -6241,7 +6230,7 @@ function renderTabContent(tabId) {
 
                 const nodes = [];
                 if (isActive) {
-                    const pKey = activePlanObj.plan === 'pro' ? 'pro' : 'codetantra';
+                    const pKey = activePlanObj.plan === 'pro' ? 'pro' : 'coding_arena';
                     const pInfo = PLAN_DATA[pKey];
                     const exp = _formatSubExpiry(activePlanObj.expiry);
                     nodes.push(`
@@ -6383,7 +6372,7 @@ function renderTabContent(tabId) {
 
                     if (dataPlan.plan && dataPlan.plan !== 'free') {
                         if (!_userPickedSubPlan) {
-                            _subPlan = dataPlan.plan === 'pro' ? 'pro' : 'codetantra';
+                            _subPlan = dataPlan.plan === 'pro' ? 'pro' : 'coding_arena';
                         }
                         if (typeof window._syncGlobalUserPlanState === 'function') {
                             window._syncGlobalUserPlanState(dataPlan.plan, dataPlan.expiry);
@@ -6406,9 +6395,9 @@ function renderTabContent(tabId) {
             };
 
             const SUB_P = {
-                codetantra: {
-                    '1mo': { amount:19, planId:'codetantra_1mo' },
-                    '6mo': { amount:89, planId:'codetantra_6mo' }
+                coding_arena: {
+                    '1mo': { amount:19, planId:'coding_arena_1mo' },
+                    '6mo': { amount:89, planId:'coding_arena_6mo' }
                 },
                 pro: {
                     '1mo': { amount:49, planId:'pro_1mo' },
@@ -6416,9 +6405,9 @@ function renderTabContent(tabId) {
                 }
             };
             const PLAN_DATA = {
-                codetantra: {
-                    name: 'CodeTantra Hub',
-                    sub: 'Verified Lab Solutions',
+                coding_arena: {
+                    name: 'Coding Arena Premium',
+                    sub: 'Company Prep & Optimal Solutions',
                     badge: 'ACTIVE',
                     theme: {
                         bg: '#060504',
@@ -6442,12 +6431,12 @@ function renderTabContent(tabId) {
                         rzpColor: '#d6b87c'
                     },
                     feats: [
-                        'All locked CodeTantra lab weeks & units',
-                        'Verified CodeTantra code & theory solutions',
-                        'AI Assistant on every page (15 queries / day)',
-                        'AI Coach & Doubt Solver (5 queries / day)',
-                        '3 AI Model Papers & 5 AI Summaries / mo',
-                        'Standard Coding Arena + CT Crown badge'
+                        'Company-wise coding questions',
+                        'All Hints & Optimal Approach step breakdowns',
+                        'Time & Space Complexity analysis unlocked',
+                        '1-click Load Optimal Solution into editor',
+                        '2x Coding Arena XP multiplier on all solves',
+                        'Arena PRO Crown badge on Leaderboard'
                     ]
                 },
                 pro: {
@@ -6476,9 +6465,9 @@ function renderTabContent(tabId) {
                         rzpColor: '#93c5fd'
                     },
                     feats: [
-                        'Everything unlocked in CodeTantra Hub',
+                        'Everything unlocked in Coding Arena Premium',
                         'AI Assistant on every page (Unlimited)',
-                        '65+ Tech Company interview problem filters',
+                        'Company-wise coding questions',
                         'Full Hints, Complexity & Optimal Code Loader',
                         'Unlimited AI Coach & 30 Model Papers / mo',
                         '2x Coding Arena XP & PRO Crown badge'
@@ -6568,7 +6557,7 @@ function renderTabContent(tabId) {
                 }
 
                 bar.style.display = 'flex';
-                const targetTag = offer.targetPlan === 'pro' ? 'Scholar' : (offer.targetPlan === 'codetantra' ? 'CodeTantra' : 'All Plans');
+                const targetTag = offer.targetPlan === 'pro' ? 'Scholar' : (offer.targetPlan === 'coding_arena' ? 'Coding Arena' : 'All Plans');
                 const safeOfferTitle = String(offer.title || 'Flash Offer').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
                 if (titleEl) {
                     titleEl.innerHTML = `<span class="sub-tl-pill">✦ ${Number(offer.discountPercent)}% OFF</span><span class="sub-tl-text">${safeOfferTitle} &middot; ${targetTag}</span>`;
@@ -6684,8 +6673,8 @@ function renderTabContent(tabId) {
             function _applyLoadedPricingConfig(plans, coupons) {
                 if (_subRenderSeq !== window._subRenderSeq) return;
                 if (plans && typeof plans === 'object') {
-                    if (plans.codetantra_1mo && plans.codetantra_1mo.amount !== undefined) SUB_P.codetantra['1mo'].amount = Math.round(Number(plans.codetantra_1mo.amount) / 100);
-                    if (plans.codetantra_6mo && plans.codetantra_6mo.amount !== undefined) SUB_P.codetantra['6mo'].amount = Math.round(Number(plans.codetantra_6mo.amount) / 100);
+                    if (plans.coding_arena_1mo && plans.coding_arena_1mo.amount !== undefined) SUB_P.coding_arena['1mo'].amount = Math.round(Number(plans.coding_arena_1mo.amount) / 100);
+                    if (plans.coding_arena_6mo && plans.coding_arena_6mo.amount !== undefined) SUB_P.coding_arena['6mo'].amount = Math.round(Number(plans.coding_arena_6mo.amount) / 100);
                     if (plans.pro_1mo && plans.pro_1mo.amount !== undefined)        SUB_P.pro['1mo'].amount        = Math.round(Number(plans.pro_1mo.amount) / 100);
                     if (plans.pro_6mo && plans.pro_6mo.amount !== undefined)        SUB_P.pro['6mo'].amount        = Math.round(Number(plans.pro_6mo.amount) / 100);
                     _subTimelineOffer = plans._timelineOffer || null;
@@ -6795,7 +6784,7 @@ function renderTabContent(tabId) {
                 const activeBannerMeta = document.getElementById('sub-active-banner-meta');
                 if (activeBanner) {
                     if (activePlan) {
-                        const ownedInfo = PLAN_DATA[activePlan === 'pro' ? 'pro' : 'codetantra'];
+                        const ownedInfo = PLAN_DATA[activePlan === 'pro' ? 'pro' : 'coding_arena'];
                         activeBanner.style.display = 'flex';
                         if (activeBannerText) activeBannerText.textContent = ownedInfo.name;
                         if (activeBannerMeta) activeBannerMeta.textContent = exp.isLifetime ? 'ACTIVE · LIFETIME' : `Active · ${exp.daysLabel} Left · ${exp.expiryStr}`;
@@ -6808,7 +6797,7 @@ function renderTabContent(tabId) {
                 _renderSeasonalOffers();
 
                 // Sync active tile selection & live discounted prices for both plans
-                ['codetantra', 'pro'].forEach(key => {
+                ['coding_arena', 'pro'].forEach(key => {
                     const tile = document.getElementById(`sub-tile-${key}`);
                     if (tile) tile.classList.toggle('active', key === _subPlan);
                     const pr = _getSalePrice(key, _subDur);
@@ -6823,19 +6812,19 @@ function renderTabContent(tabId) {
                     if (periodEl) periodEl.textContent = _subDur === '1mo' ? '/ mo' : '/ 6 mo';
                 });
 
-                const badgeCt = document.getElementById('sub-badge-codetantra');
+                const badgeCt = document.getElementById('sub-badge-coding_arena');
                 const badgePro = document.getElementById('sub-badge-pro');
-                const offerCt = _getActiveTimelineOffer('codetantra');
+                const offerCt = _getActiveTimelineOffer('coding_arena');
                 const offerPro = _getActiveTimelineOffer('pro');
                 if (badgeCt) {
                     badgeCt.textContent = activePlan === 'pro'
                         ? 'INCLUDED'
-                        : (activePlan === 'codetantra' ? 'ACTIVE' : (offerCt ? `-${offerCt.discountPercent}%` : (_subPlan === 'codetantra' ? 'SELECTED' : 'LABS')));
+                        : (activePlan === 'coding_arena' ? 'ACTIVE' : (offerCt ? `-${offerCt.discountPercent}%` : (_subPlan === 'coding_arena' ? 'SELECTED' : 'ARENA')));
                 }
                 if (badgePro) {
                     badgePro.textContent = activePlan === 'pro'
                         ? 'ACTIVE'
-                        : (offerPro ? `-${offerPro.discountPercent}%` : (activePlan === 'codetantra' ? 'UPGRADE' : 'POPULAR'));
+                        : (offerPro ? `-${offerPro.discountPercent}%` : (activePlan === 'coding_arena' ? 'UPGRADE' : 'POPULAR'));
                 }
 
                 const featsHdr = document.getElementById('sub-feats-hdr');
@@ -6947,7 +6936,7 @@ function renderTabContent(tabId) {
                     btn.style.background = '';
                     btn.style.color = '';
                     btn.style.boxShadow = '';
-                    btn.textContent = (activePlan === 'codetantra' && _subPlan === 'pro')
+                    btn.textContent = (activePlan === 'coding_arena' && _subPlan === 'pro')
                         ? `Upgrade for ₹${final} →`
                         : `Pay ₹${final} Securely →`;
                 }
@@ -6962,7 +6951,7 @@ function renderTabContent(tabId) {
 
                 // Active Plan State: keep page visible, render animated check box + lock CTA non-clickable
                 if (activePlan) {
-                    const isSameLocked = (activePlan === 'pro') || (activePlan === 'codetantra' && _subPlan === 'codetantra');
+                    const isSameLocked = (activePlan === 'pro') || (activePlan === 'coding_arena' && _subPlan === 'coding_arena');
                     if (isSameLocked) {
                         if (osSub) osSub.textContent = `${data.name} • Active Membership`;
                         if (priceRow) priceRow.style.display = 'none';
@@ -6980,7 +6969,7 @@ function renderTabContent(tabId) {
                             const acExp = document.getElementById('sub-ac-exp');
                             const acDays = document.getElementById('sub-ac-days');
                             const acFill = document.getElementById('sub-ac-fill');
-                            const isIncludedTier = (activePlan === 'pro' && _subPlan === 'codetantra');
+                            const isIncludedTier = (activePlan === 'pro' && _subPlan === 'coding_arena');
                             if (acBadge) acBadge.textContent = isIncludedTier ? 'INCLUDED IN SCHOLAR' : 'ACTIVE MEMBERSHIP';
                             if (acName) acName.textContent = data.name;
                             if (acExp) acExp.textContent = exp.isLifetime ? 'Lifetime Access Unlocked' : `Valid until ${exp.expiryStr}`;
@@ -6993,7 +6982,7 @@ function renderTabContent(tabId) {
                         }
 
                         if (btn) {
-                            const lockLabel = (activePlan === 'pro' && _subPlan === 'codetantra')
+                            const lockLabel = (activePlan === 'pro' && _subPlan === 'coding_arena')
                                 ? 'Included in Premium Scholar'
                                 : `${data.name} Active`;
                             btn.innerHTML = `<svg class="sub-btn-tick-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" opacity="0.45"></circle><path d="M8.2 12.4l2.5 2.5 5.1-5.4"></path></svg><span>${lockLabel}</span>`;
@@ -7004,10 +6993,10 @@ function renderTabContent(tabId) {
                         if (trustLine) {
                             trustLine.textContent = activePlan === 'pro'
                                 ? 'All Premium Scholar perks unlocked on your account'
-                                : 'Need 65+ company filters, hints, optimal solutions & unlimited AI? Select Premium Scholar';
+                                : 'Need company-wise coding questions, hints, optimal solutions & unlimited AI? Select Premium Scholar';
                         }
-                    } else if (activePlan === 'codetantra' && _subPlan === 'pro') {
-                        if (noteEl) noteEl.textContent = 'Upgrade from CodeTantra Hub';
+                    } else if (activePlan === 'coding_arena' && _subPlan === 'pro') {
+                        if (noteEl) noteEl.textContent = 'Upgrade from Coding Arena Premium';
                     }
                 }
                 _subFitMobileViewport();
@@ -7358,7 +7347,7 @@ function renderTabContent(tabId) {
 
                 await checkActiveSub();
 
-                const alreadyOwned = (window._activeUserPlan === 'pro') || (window._activeUserPlan === 'codetantra' && _subPlan === 'codetantra');
+                const alreadyOwned = (window._activeUserPlan === 'pro') || (window._activeUserPlan === 'coding_arena' && _subPlan === 'coding_arena');
                 if (resumePay && !alreadyOwned) {
                     window.subProceedToPay();
                 }
@@ -9903,15 +9892,6 @@ function renderOverview() {
                     <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
                 </div>
 
-                <div class="dash-v2-qa-card dash-v2-qa-cyan" onclick="renderTabContent('codetantra')">
-                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-terminal"></i></div>
-                    <div class="dash-v2-qa-info">
-                        <div class="dash-v2-qa-title">CodeTantra</div>
-                        <div class="dash-v2-qa-desc">Verified lab & SQL solutions</div>
-                    </div>
-                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
-                </div>
-
                 <div class="dash-v2-qa-card dash-v2-qa-emerald" onclick="renderTabContent('exam-timetable')">
                     <div class="dash-v2-qa-icon"><i class="fa-solid fa-calendar-days"></i></div>
                     <div class="dash-v2-qa-info">
@@ -9935,6 +9915,15 @@ function renderOverview() {
                     <div class="dash-v2-qa-info">
                         <div class="dash-v2-qa-title">NeuroSprint Pro</div>
                         <div class="dash-v2-qa-desc">Deep focus timer & study tasks</div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
+                </div>
+
+                <div class="dash-v2-qa-card dash-v2-qa-cyan" onclick="renderTabContent('leaderboard')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-trophy"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">Leaderboard</div>
+                        <div class="dash-v2-qa-desc">Top scholars, XP rankings & streaks</div>
                     </div>
                     <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
                 </div>
