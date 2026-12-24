@@ -9806,20 +9806,14 @@ function renderOverview() {
 
     return `
         <div class="tab-pane active dash-v2-root" style="padding: 0;">
-            <!-- 1. Welcome Hero Card (Animated Obsidian & Champagne Wallpaper) -->
-            <div class="dash-v2-welcome">
+            <!-- 1. Compact Welcome Hero Card -->
+            <div class="dash-v2-welcome dash-v2-welcome--compact">
                 <div class="dash-v2-welcome-wallpaper" aria-hidden="true"></div>
                 <div class="dash-v2-welcome-scrim" aria-hidden="true"></div>
                 <div class="dash-v2-welcome-sheen" aria-hidden="true"></div>
                 <div class="dash-v2-welcome-inner">
                     <div class="dash-v2-welcome-text">
-                        <div class="dash-v2-kicker-row">
-                            <div class="dash-v2-kicker">
-                                <span class="dash-v2-pulse-dot"></span>
-                                <span>SKiL MATRiX WORKSPACE</span>
-                            </div>
-                            ${inlineProfilePillHtml}
-                        </div>
+                        ${inlineProfilePillHtml ? `<div class="dash-v2-kicker-row">${inlineProfilePillHtml}</div>` : ''}
                         <h1 class="font-heading dash-v2-title">
                             Welcome back, <span class="dash-v2-name-grad">${userName}</span>
                         </h1>
@@ -9839,27 +9833,44 @@ function renderOverview() {
                 </div>
             </div>
 
-            <!-- 2. Live Platform Metrics (Color-Coded Obsidian Cards) -->
-            <div class="dash-v2-stats-grid">
-                <div class="dash-v2-stat-card dash-v2-stat-emerald">
-                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
-                    <div class="dash-v2-stat-body">
-                        <div id="display-students" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalStudents || 0)}</div>
-                        <div class="dash-v2-stat-label">ACTIVE SCHOLARS</div>
-                    </div>
+            <!-- 2. Above-the-Fold Showcase Screen + Live Platform Metrics -->
+            <div class="dash-v2-above-fold">
+                <div class="dash-v2-showcase-wrap">
+                    <video
+                        id="dash-showcase-video"
+                        src="/assets/skilmatrix-showcase.mp4"
+                        autoplay
+                        muted
+                        loop
+                        playsinline
+                        preload="metadata"
+                        disablepictureinpicture
+                        onclick="this.muted = !this.muted; if (!this.muted && this.paused) { this.play().catch(function(){}); }"
+                        onloadedmetadata="if (!this._obsInit && 'IntersectionObserver' in window) { this._obsInit = true; var v = this; var io = new IntersectionObserver(function(entries) { if (!document.body.contains(v)) { io.disconnect(); return; } if (entries[0].isIntersecting) { v.play().catch(function(){}); } else { v.pause(); } }, { threshold: 0.15 }); io.observe(v); }"
+                    ></video>
                 </div>
-                <div class="dash-v2-stat-card dash-v2-stat-sky">
-                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-eye"></i></div>
-                    <div class="dash-v2-stat-body">
-                        <div id="total-views-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalViews || 0)}</div>
-                        <div class="dash-v2-stat-label">TOTAL REACH</div>
+
+                <div class="dash-v2-stats-grid">
+                    <div class="dash-v2-stat-card dash-v2-stat-emerald">
+                        <div class="dash-v2-stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                        <div class="dash-v2-stat-body">
+                            <div id="display-students" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalStudents || 0)}</div>
+                            <div class="dash-v2-stat-label">ACTIVE SCHOLARS</div>
+                        </div>
                     </div>
-                </div>
-                <div class="dash-v2-stat-card dash-v2-stat-amber">
-                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-layer-group"></i></div>
-                    <div class="dash-v2-stat-body">
-                        <div id="total-resources-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalResources || 0)}</div>
-                        <div class="dash-v2-stat-label">STUDY RESOURCES</div>
+                    <div class="dash-v2-stat-card dash-v2-stat-sky">
+                        <div class="dash-v2-stat-icon"><i class="fa-solid fa-eye"></i></div>
+                        <div class="dash-v2-stat-body">
+                            <div id="total-views-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalViews || 0)}</div>
+                            <div class="dash-v2-stat-label">TOTAL REACH</div>
+                        </div>
+                    </div>
+                    <div class="dash-v2-stat-card dash-v2-stat-amber">
+                        <div class="dash-v2-stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+                        <div class="dash-v2-stat-body">
+                            <div id="total-resources-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalResources || 0)}</div>
+                            <div class="dash-v2-stat-label">STUDY RESOURCES</div>
+                        </div>
                     </div>
                 </div>
             </div>
