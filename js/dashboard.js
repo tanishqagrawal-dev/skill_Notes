@@ -9801,6 +9801,26 @@ function renderOverview() {
         </button>
     ` : "";
 
+    // Hydrate instant cached analytics from localStorage so first paint never shows 0 or stale fallback
+    try {
+        const cachedStatsRaw = localStorage.getItem('skm_dash_stats_sync');
+        if (cachedStatsRaw) {
+            const cachedStats = JSON.parse(cachedStatsRaw);
+            if (cachedStats) {
+                if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
+                if (cachedStats.students !== undefined && !window.globalAnalyticsData.adminTotalStudents) {
+                    window.globalAnalyticsData.adminTotalStudents = cachedStats.students;
+                }
+                if (cachedStats.views !== undefined && !window.globalAnalyticsData.adminTotalViews) {
+                    window.globalAnalyticsData.adminTotalViews = cachedStats.views;
+                }
+                if (cachedStats.resources !== undefined && !window.globalAnalyticsData.adminTotalResources) {
+                    window.globalAnalyticsData.adminTotalResources = cachedStats.resources;
+                }
+            }
+        }
+    } catch (_) {}
+
     const userStreak = currentUser.coding_streak || 0;
     const streakText = userStreak === 1 ? "1 Day" : `${userStreak} Days`;
 
@@ -10007,49 +10027,51 @@ async function fetchAndPopulateLiveStats() {
         }
         if (!sb) return;
 
-        // 0. Fetch Admin-configured dashboard_stats from Cloudflare D1 (instant, 0 fallback until loaded)
-        try {
-            const { data: dashStats } = await sb.from('dashboard_stats').select('students, views, resources').eq('id', 1).maybeSingle();
-            if (dashStats) {
-                if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
-                window.globalAnalyticsData.adminTotalStudents = dashStats.students || 0;
-                window.globalAnalyticsData.adminTotalViews = dashStats.views || 0;
-                window.globalAnalyticsData.adminTotalResources = dashStats.resources || 0;
-                const elStudents = document.getElementById('display-students');
-                const elViews = document.getElementById('total-views-count');
-                const elResources = document.getElementById('total-resources-count');
-                if (elStudents) elStudents.innerText = window.formatNumber(dashStats.students || 0);
-                if (elViews) elViews.innerText = window.formatNumber(dashStats.views || 0);
-                if (elResources) elResources.innerText = window.formatNumber(dashStats.resources || 0);
+        // 0. Fetch Admin-configured dashboard_stats from Cloudflare D1 and refresh instant cache
+        const applyStatsSync = (d, persistCache = false) => {
+            if (!d) return;
+            if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
+            window.globalAnalyticsData.adminTotalStudents = d.students || 0;
+            window.globalAnalyticsData.adminTotalViews = d.views || 0;
+            window.globalAnalyticsData.adminTotalResources = d.resources || 0;
+            const elS = document.getElementById('display-students');
+            const elV = document.getElementById('total-views-count');
+            const elR = document.getElementById('total-resources-count');
+            if (elS) elS.innerText = window.formatNumber(d.students || 0);
+            if (elV) elV.innerText = window.formatNumber(d.views || 0);
+            if (elR) elR.innerText = window.formatNumber(d.resources || 0);
+            if (persistCache) {
+                try {
+                    localStorage.setItem('skm_dash_stats_sync', JSON.stringify({
+                        students: d.students || 0,
+                        views: d.views || 0,
+                        resources: d.resources || 0,
+                        ts: Date.now()
+                    }));
+                } catch (_) {}
             }
-        } catch (_) {}
+        };
 
         if (!window._skmDashStatsSyncBound) {
             window._skmDashStatsSyncBound = true;
-            const applyStatsSync = (d) => {
-                if (!d) return;
-                if (!window.globalAnalyticsData) window.globalAnalyticsData = {};
-                window.globalAnalyticsData.adminTotalStudents = d.students || 0;
-                window.globalAnalyticsData.adminTotalViews = d.views || 0;
-                window.globalAnalyticsData.adminTotalResources = d.resources || 0;
-                const elS = document.getElementById('display-students');
-                const elV = document.getElementById('total-views-count');
-                const elR = document.getElementById('total-resources-count');
-                if (elS) elS.innerText = window.formatNumber(d.students || 0);
-                if (elV) elV.innerText = window.formatNumber(d.views || 0);
-                if (elR) elR.innerText = window.formatNumber(d.resources || 0);
-            };
             if (typeof BroadcastChannel !== 'undefined') {
                 const ch = new BroadcastChannel('skm_stats_sync');
-                ch.onmessage = (ev) => applyStatsSync(ev?.data);
+                ch.onmessage = (ev) => applyStatsSync(ev?.data, true);
             }
             window.addEventListener('storage', (e) => {
                 if (e.key === 'skm_dash_stats_sync' && e.newValue) {
-                    try { applyStatsSync(JSON.parse(e.newValue)); } catch (_) {}
+                    try { applyStatsSync(JSON.parse(e.newValue), false); } catch (_) {}
                 }
             });
-            window.addEventListener('dashboard-stats-updated', (e) => applyStatsSync(e?.detail));
+            window.addEventListener('dashboard-stats-updated', (e) => applyStatsSync(e?.detail, true));
         }
+
+        try {
+            const { data: dashStats } = await sb.from('dashboard_stats').select('students, views, resources').eq('id', 1).maybeSingle();
+            if (dashStats) {
+                applyStatsSync(dashStats, true);
+            }
+        } catch (_) {}
 
         // 1. Fetch User Data to update Your Progress from Supabase (querying both users & profiles tables in parallel to get full stats)
         const myId = window.currentUser?.uid || window.currentUser?.id;
@@ -12969,9 +12991,14 @@ function initRealTimeDB() {
         const trendingEl = document.getElementById('trending-notes');
         if (trendingEl) trendingEl.innerText = `${NotesDB.length} Approved Notes`;
 
-        // Update Total Resources Count dynamically (preserve Admin override if configured)
+        // Update Total Resources Count dynamically (preserve Admin override or cached D1 value)
         const totalResourcesEl = document.getElementById('total-resources-count');
-        if (totalResourcesEl && !window.globalAnalyticsData?.adminTotalResources) {
+        let hasCachedResources = false;
+        try {
+            const c = JSON.parse(localStorage.getItem('skm_dash_stats_sync') || 'null');
+            if (c && c.resources) hasCachedResources = true;
+        } catch (_) {}
+        if (totalResourcesEl && !window.globalAnalyticsData?.adminTotalResources && !hasCachedResources) {
             let allGlobalCount = 0;
             if (typeof globalNotes !== 'undefined') {
                 for (const col in globalNotes) {
