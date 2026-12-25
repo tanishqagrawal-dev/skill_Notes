@@ -82,6 +82,58 @@ try {
 const storage = getStorage(app);
 const functions = getFunctions(app);
 
+/**
+ * Triggers the standard SKiL MATRiX welcome / welcome-back email whenever a user
+ * completes a login or signup action from any page or modal across the site.
+ */
+function triggerWelcomeEmailOnAuth(user, forceFirstTime = false) {
+    try {
+        if (!user || !user.email) return;
+        const email = String(user.email).trim();
+        if (!email) return;
+        const dedupeKey = `skm_welcome_sent_${email.toLowerCase()}`;
+        const lastSent = Number(sessionStorage.getItem(dedupeKey) || 0);
+        if (Date.now() - lastSent < 5 * 60 * 1000) return;
+        sessionStorage.setItem(dedupeKey, String(Date.now()));
+
+        const createdMs = user.metadata?.creationTime ? Date.parse(user.metadata.creationTime) : 0;
+        const lastSignMs = user.metadata?.lastSignInTime ? Date.parse(user.metadata.lastSignInTime) : 0;
+        const isFirstTime = forceFirstTime || (createdMs > 0 && Math.abs(lastSignMs - createdMs) < 120000);
+        const displayName = user.displayName || email.split('@')[0] || 'Scholar';
+
+        fetch('https://skil-matrix-server.onrender.com/api/email/welcome', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ name: displayName, email, isFirstTime })
+        }).catch(() => {});
+    } catch (_) {}
+}
+
+const wrappedSignInWithPopup = async (...args) => {
+    const res = await signInWithPopup(...args);
+    triggerWelcomeEmailOnAuth(res?.user, false);
+    return res;
+};
+
+const wrappedGetRedirectResult = async (...args) => {
+    const res = await getRedirectResult(...args);
+    if (res?.user) triggerWelcomeEmailOnAuth(res.user, false);
+    return res;
+};
+
+const wrappedSignInWithEmailAndPassword = async (...args) => {
+    const res = await signInWithEmailAndPassword(...args);
+    triggerWelcomeEmailOnAuth(res?.user, false);
+    return res;
+};
+
+const wrappedCreateUserWithEmailAndPassword = async (...args) => {
+    const res = await createUserWithEmailAndPassword(...args);
+    triggerWelcomeEmailOnAuth(res?.user, true);
+    return res;
+};
+
 // Expose services to window (for legacy compatibility)
 window.firebaseServices = {
     // Core
@@ -94,13 +146,13 @@ window.firebaseServices = {
     functions,
 
     // Auth Functions
-    signInWithPopup,
+    signInWithPopup: wrappedSignInWithPopup,
     signInWithRedirect,
-    getRedirectResult,
+    getRedirectResult: wrappedGetRedirectResult,
     signOut,
     onAuthStateChanged,
-    signInWithEmailAndPassword,
-    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword: wrappedSignInWithEmailAndPassword,
+    createUserWithEmailAndPassword: wrappedCreateUserWithEmailAndPassword,
     setPersistence,
     browserLocalPersistence,
     sendPasswordResetEmail,
@@ -163,13 +215,13 @@ export {
     functions,
     provider,
     githubProvider,
-    signInWithPopup,
+    wrappedSignInWithPopup as signInWithPopup,
     signInWithRedirect,
-    getRedirectResult,
+    wrappedGetRedirectResult as getRedirectResult,
     signOut,
     onAuthStateChanged,
-    signInWithEmailAndPassword,
-    createUserWithEmailAndPassword,
+    wrappedSignInWithEmailAndPassword as signInWithEmailAndPassword,
+    wrappedCreateUserWithEmailAndPassword as createUserWithEmailAndPassword,
     setPersistence,
     browserLocalPersistence,
     sendPasswordResetEmail,
