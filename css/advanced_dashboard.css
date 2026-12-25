@@ -917,7 +917,7 @@ body.light-mode .skeleton {
 
 #premium-leaderboard-wrapper .mentions-table-header {
     display: grid;
-    grid-template-columns: 80px 2.5fr 120px 100px 100px 100px;
+    grid-template-columns: 80px 2.5fr 120px 100px 100px;
     padding: 0 2rem 1rem 2rem;
     color: #6b7280;
     font-size: 0.85rem;
@@ -936,7 +936,7 @@ body.light-mode .skeleton {
 
 #premium-leaderboard-wrapper .mention-table-row {
     display: grid;
-    grid-template-columns: 80px 2.5fr 120px 100px 100px 100px;
+    grid-template-columns: 80px 2.5fr 120px 100px 100px;
     align-items: center;
     padding: 1rem 2rem;
     background: #0a0a0a;

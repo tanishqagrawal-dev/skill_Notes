@@ -10087,8 +10087,8 @@ async function fetchAndPopulateLiveStats() {
 
                 // Merge values seamlessly from both sources to guarantee absolute accuracy
                 const uploads = dbUser.uploads || 0;
-                // Ensure overall XP matches leaderboard calculation perfectly (20 per upload, 50 per referral, + coding XP)
-                const trueXp = (uploads * 20) + (referralCount * 50) + codingXp;
+                // Ensure overall XP matches leaderboard calculation perfectly (20 per upload, 50 per referral)
+                const trueXp = (uploads * 20) + (referralCount * 50);
                 if (Number(dbUser.xp || 0) !== trueXp) {
                     sb.from('users').update({ xp: trueXp }).eq('id', myId).then(() => {}).catch(() => {});
                 }
@@ -13316,9 +13316,9 @@ function updateLeaderboardUI() {
                 }
             }
 
-            // Recalculate true XP from components (20 per upload, 50 per referral, + coding XP)
+            // Recalculate true XP from components (20 per upload, 50 per referral)
             mergedUsers.forEach(u => {
-                u.xp = ((u.uploads || 0) * 20) + ((u.referral_count || 0) * 50) + (u.coding_xp || 0);
+                u.xp = ((u.uploads || 0) * 20) + ((u.referral_count || 0) * 50);
             });
 
             // Sort ALL data by calculated XP for unified leaderboard to find true global rank
@@ -13455,7 +13455,6 @@ function generateUnifiedLeaderboard(data) {
                 <div class="stat-pill active" onclick="updateMobilePodium('xp', this)"><i class="fas fa-star"></i> Total XP</div>
                 <div class="stat-pill" onclick="updateMobilePodium('uploads', this)"><i class="fas fa-arrow-trend-up"></i> Uploads</div>
                 <div class="stat-pill" onclick="updateMobilePodium('referral_count', this)"><i class="fas fa-user-plus"></i> Referrals</div>
-                <div class="stat-pill" onclick="updateMobilePodium('coding_xp', this)"><i class="fas fa-code"></i> Coding XP</div>
             </div>
             <div id="leaderboard-list-wrapper">
             <div class="mentions-table-container">
@@ -13468,7 +13467,6 @@ function generateUnifiedLeaderboard(data) {
                     </div>
                     <div class="col-stat">Uploads</div>
                     <div class="col-stat">Referrals</div>
-                    <div class="col-stat">Coding XP</div>
                 </div>
                 <div class="mentions-table-body">
         `;
@@ -13480,7 +13478,6 @@ function generateUnifiedLeaderboard(data) {
             const scoreVal = item.xp || 0;
             const uploads = item.uploads || 0;
             const referrals = item.referral_count || 0;
-            const codingXp = item.coding_xp || 0;
             const college = item.college || '';
             const avatar = item.logo || item.avatar;
             
@@ -13522,7 +13519,6 @@ function generateUnifiedLeaderboard(data) {
                     </div>
                     <div class="col-stat">${uploads.toLocaleString()}</div>
                     <div class="col-stat">${referrals.toLocaleString()}</div>
-                    <div class="col-stat">${codingXp.toLocaleString()}</div>
                 </div>
             `;
         });
@@ -13534,7 +13530,6 @@ function generateUnifiedLeaderboard(data) {
             const scoreVal = myItem.xp || 0;
             const uploads = myItem.uploads || 0;
             const referrals = myItem.referral_count || 0;
-            const codingXp = myItem.coding_xp || 0;
             const college = myItem.college || '';
             const avatar = myItem.logo || myItem.avatar;
             
@@ -13567,7 +13562,6 @@ function generateUnifiedLeaderboard(data) {
                         </div>
                         <div class="col-stat">${uploads.toLocaleString()}</div>
                         <div class="col-stat">${referrals.toLocaleString()}</div>
-                        <div class="col-stat">${codingXp.toLocaleString()}</div>
                     </div>
                 </div>
             `;
@@ -13602,7 +13596,6 @@ window.updateMobilePodium = function(statType, el) {
     let podiumMetricPrefix = 'Total ';
     if (statType === 'uploads') { mobileHeaderLabel = 'Uploads'; podiumMetricSuffix = 'Uploads'; podiumMetricPrefix = ''; }
     if (statType === 'referral_count') { mobileHeaderLabel = 'Referrals'; podiumMetricSuffix = 'Referrals'; podiumMetricPrefix = ''; }
-    if (statType === 'coding_xp') { mobileHeaderLabel = 'Coding XP'; podiumMetricSuffix = 'XP'; podiumMetricPrefix = 'Coding '; }
 
     // Update mobile podium top 3 to reflect active metric
     const podiumContainerEl = document.getElementById('podium-container');
@@ -13666,7 +13659,6 @@ window.updateMobilePodium = function(statType, el) {
                     </div>
                     <div class="col-stat">Uploads</div>
                     <div class="col-stat">Referrals</div>
-                    <div class="col-stat">Coding XP</div>
                 </div>
                 <div class="mentions-table-body">
         `;
@@ -13677,7 +13669,6 @@ window.updateMobilePodium = function(statType, el) {
             const activeVal = item[statType] || 0;
             const uploads = item.uploads || 0;
             const referrals = item.referral_count || 0;
-            const codingXp = item.coding_xp || 0;
             const college = item.college || '';
             const avatar = item.logo || item.avatar;
             
@@ -13718,7 +13709,6 @@ window.updateMobilePodium = function(statType, el) {
                     </div>
                     <div class="col-stat">${uploads.toLocaleString()}</div>
                     <div class="col-stat">${referrals.toLocaleString()}</div>
-                    <div class="col-stat">${codingXp.toLocaleString()}</div>
                 </div>
             `;
         });
@@ -13730,7 +13720,6 @@ window.updateMobilePodium = function(statType, el) {
             const activeVal = myItem[statType] || 0;
             const uploads = myItem.uploads || 0;
             const referrals = myItem.referral_count || 0;
-            const codingXp = myItem.coding_xp || 0;
             const college = myItem.college || '';
             const avatar = myItem.logo || myItem.avatar;
             let resolvedAvatar = avatar;
@@ -13760,7 +13749,6 @@ window.updateMobilePodium = function(statType, el) {
                         </div>
                         <div class="col-stat">${uploads.toLocaleString()}</div>
                         <div class="col-stat">${referrals.toLocaleString()}</div>
-                        <div class="col-stat">${codingXp.toLocaleString()}</div>
                     </div>
                 </div>
             `;

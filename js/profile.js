@@ -1560,10 +1560,10 @@ class ProfileManager {
         const mergedCodingXp = Math.max(Number(d1Data?.coding_xp || 0), Number(fsData?.coding_xp || 0));
         const mergedFocus = Math.max(Number(d1Data?.focusminutes || 0), Number(fsData?.focusminutes || 0));
         const refCount = Math.max(Number(d1Data?.referral_count || 0), Number(fsData?.referral_count || 0));
-        const computedXp = (mergedUploads * 20) + (refCount * 50) + mergedCodingXp;
-        const trueXp = Math.max(Number(d1Data?.xp || 0), Number(fsData?.xp || 0), computedXp);
+        const computedXp = (mergedUploads * 20) + (refCount * 50);
+        const trueXp = computedXp;
 
-        if (d1Data?.uid && Number(d1Data.xp || 0) !== trueXp && trueXp > Number(d1Data.xp || 0)) {
+        if (d1Data?.uid && Number(d1Data.xp || 0) !== trueXp) {
             import('./supabase-config.js?v=1.0')
                 .then(({ supabase }) => supabase.from('users').update({ xp: trueXp }).eq('uid', uid))
                 .catch(() => {});
