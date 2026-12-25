@@ -7055,12 +7055,10 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
                     })
                 }).catch(() => {});
             }
-            const contestBaseXp = Math.max(0, Number(contestInfo?.baseXp || 0));
-            const contestProblemId = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1)
-                ? window.caActiveProblemIndex
-                : undefined;
-            if (window.currentUser && (window.currentUser.id || window.currentUser.uid) && !contestInfo?.alreadySolved && (contestProblemId !== undefined || contestBaseXp > 0)) {
-                const myName = window.currentUser?.name || window.currentUser?.displayName || window.currentUser?.user_metadata?.full_name || window.currentUser?.email?.split('@')[0] || 'Scholar';
+            window._caLastUserFetchAt = 0;
+            if (window.fetchCaLeaderboard) window.fetchCaLeaderboard(true);
+        }
+
         // Party Popper using Canvas Confetti
         try {
             const fireConfetti = () => {
