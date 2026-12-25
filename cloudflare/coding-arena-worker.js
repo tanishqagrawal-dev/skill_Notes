@@ -408,46 +408,44 @@ export default {
                        updated_at = datetime('now')`
                 ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, easyCount, mediumCount, hardCount, streak, maxStreak, lastCodingDate).run();
 
-                const oldXp = existing?.xp || 0;
-                const isExplicitSolvePayload = (body.last_coding_date !== undefined && body.easy_count !== undefined);
-                let oldSolvedArr = [];
-                let newSolvedArr = [];
-                try { oldSolvedArr = JSON.parse(existing?.solved_ids || '[]'); } catch (_) {}
-                try { newSolvedArr = JSON.parse(solvedIds || '[]'); } catch (_) {}
-                const oldSolvedSet = new Set(Array.isArray(oldSolvedArr) ? oldSolvedArr : []);
-                const newlySolved = (Array.isArray(newSolvedArr) ? newSolvedArr : []).filter(id => !oldSolvedSet.has(id));
-
-                const monthlyDelta = typeof body.monthlyXpGain === 'number'
+                const hasExplicitMonthlySolve = (
+                    body.monthlySolvedId !== undefined &&
+                    body.monthlySolvedId !== null &&
+                    Number.isFinite(Number(body.monthlySolvedId)) &&
+                    Number(body.monthlySolvedId) >= 0
+                );
+                const monthlySolvedIdNum = hasExplicitMonthlySolve ? Number(body.monthlySolvedId) : null;
+                const monthlyDelta = hasExplicitMonthlySolve && typeof body.monthlyXpGain === 'number'
                     ? Math.max(0, body.monthlyXpGain)
-                    : (typeof body.addXp === 'number'
-                        ? Math.max(0, body.addXp)
-                        : (isExplicitSolvePayload ? Math.max(0, xp - oldXp) : 0));
-                const monthlySolvedList = (body.monthlySolvedId !== undefined && body.monthlySolvedId !== null && Number(body.monthlySolvedId) >= 0)
-                    ? [Number(body.monthlySolvedId)]
-                    : (isExplicitSolvePayload ? newlySolved : []);
+                    : 0;
 
-                try {
-                    const { monthKey } = getIstMonthMeta();
-                    const existingMonth = await env.DB.prepare(
-                        `SELECT monthly_xp, monthly_solved_ids FROM arena_monthly_progress WHERE month_key = ? AND user_id = ?`
-                    ).bind(monthKey, user.uid).first();
-                    let mSolved = [];
-                    try { mSolved = JSON.parse(existingMonth?.monthly_solved_ids || '[]'); } catch (_) {}
-                    const mergedSolved = Array.from(new Set([...(Array.isArray(mSolved) ? mSolved : []), ...monthlySolvedList]));
-                    const nextMonthXp = (existingMonth?.monthly_xp || 0) + monthlyDelta;
-                    await env.DB.prepare(
-                        `INSERT INTO arena_monthly_progress (month_key, user_id, email, name, avatar, college, monthly_xp, monthly_solved_ids, updated_at)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-                         ON CONFLICT(month_key, user_id) DO UPDATE SET
-                           email = excluded.email,
-                           name = excluded.name,
-                           avatar = CASE WHEN excluded.avatar != '' THEN excluded.avatar ELSE arena_monthly_progress.avatar END,
-                           college = CASE WHEN excluded.college != '' THEN excluded.college ELSE arena_monthly_progress.college END,
-                           monthly_xp = excluded.monthly_xp,
-                           monthly_solved_ids = excluded.monthly_solved_ids,
-                           updated_at = datetime('now')`
-                    ).bind(monthKey, user.uid, user.email, name, avatar, college, nextMonthXp, JSON.stringify(mergedSolved)).run();
-                } catch (_) {}
+                if (hasExplicitMonthlySolve) {
+                    try {
+                        const { monthKey } = getIstMonthMeta();
+                        const existingMonth = await env.DB.prepare(
+                            `SELECT monthly_xp, monthly_solved_ids FROM arena_monthly_progress WHERE month_key = ? AND user_id = ?`
+                        ).bind(monthKey, user.uid).first();
+                        let mSolved = [];
+                        try { mSolved = JSON.parse(existingMonth?.monthly_solved_ids || '[]'); } catch (_) {}
+                        const prevSet = new Set(Array.isArray(mSolved) ? mSolved.map(Number) : []);
+                        const isNewMonthlySolve = !prevSet.has(monthlySolvedIdNum);
+                        if (isNewMonthlySolve) prevSet.add(monthlySolvedIdNum);
+                        const mergedSolved = Array.from(prevSet);
+                        const nextMonthXp = (existingMonth?.monthly_xp || 0) + (isNewMonthlySolve ? monthlyDelta : 0);
+                        await env.DB.prepare(
+                            `INSERT INTO arena_monthly_progress (month_key, user_id, email, name, avatar, college, monthly_xp, monthly_solved_ids, updated_at)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                             ON CONFLICT(month_key, user_id) DO UPDATE SET
+                               email = excluded.email,
+                               name = excluded.name,
+                               avatar = CASE WHEN excluded.avatar != '' THEN excluded.avatar ELSE arena_monthly_progress.avatar END,
+                               college = CASE WHEN excluded.college != '' THEN excluded.college ELSE arena_monthly_progress.college END,
+                               monthly_xp = excluded.monthly_xp,
+                               monthly_solved_ids = excluded.monthly_solved_ids,
+                               updated_at = datetime('now')`
+                        ).bind(monthKey, user.uid, user.email, name, avatar, college, nextMonthXp, JSON.stringify(mergedSolved)).run();
+                    } catch (_) {}
+                }
 
                 _arenaLbMemCache.clear();
                 return jsonResponse({ success: true, xp, streak, current_level: currentLevel }, 200, reqOrigin);

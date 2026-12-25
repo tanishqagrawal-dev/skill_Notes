@@ -1,4 +1,4 @@
-import { codingProblems } from './data/coding-problems.js?v=my2jzf6k-mrfy';
+import { codingProblems } from './data/coding-problems.js?v=my2s013h-vqno';
 window.caCodingProblems = codingProblems;
 
 // ── Coding Arena Cloudflare D1 Client (0% Supabase) ──────────────────────────
@@ -6926,6 +6926,7 @@ window.runUserCode = async function(isSubmit) {
 async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInfo = null) {
     try {
         const isContest = !!(contestInfo && contestInfo.isContest);
+        const baseAwardedXp = Math.max(0, Number(awardedXp || 0));
         if (!isContest && window.checkCaIsPremium() && awardedXp > 0) {
             awardedXp = awardedXp * 2;
         }
@@ -7007,7 +7008,7 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
                     college: myCollege,
                     current_level: newLevel,
                     xp: newXP,
-                    monthlyXpGain: Math.max(0, Number(awardedXp || 0)),
+                    monthlyXpGain: baseAwardedXp,
                     monthlySolvedId: (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1) ? window.caActiveProblemIndex : undefined,
                     streak: newStreak,
                     max_streak: newMax,
