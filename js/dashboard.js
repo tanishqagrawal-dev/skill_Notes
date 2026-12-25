@@ -9838,7 +9838,7 @@ function renderOverview() {
                 <div class="dash-v2-showcase-wrap">
                     <video
                         id="dash-showcase-video"
-                        src="/assets/skilmatrix-showcase.mp4"
+                        src="/assets/skilmatrix-showcase.mp4?v=orus1"
                         autoplay
                         muted
                         loop

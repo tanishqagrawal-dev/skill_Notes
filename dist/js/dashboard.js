@@ -1,7 +1,7 @@
 window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=my2jigbn-fuf9';
-import { RoutingSystem } from './routing.js?v=my2jigbn-fuf9';
-import { initGlobalAnalytics } from './analytics.js?v=my2jigbn-fuf9';
+import { globalNotes } from '../data/globalNotes.js?v=my2jrk1c-7anr';
+import { RoutingSystem } from './routing.js?v=my2jrk1c-7anr';
+import { initGlobalAnalytics } from './analytics.js?v=my2jrk1c-7anr';
 
 // Capture landing-page subject search query (?q=<subjectId>) before any pushState/replaceState runs
 const _initialLandingSearchQ = new URLSearchParams(window.location.search).get('q');
@@ -1099,7 +1099,7 @@ async function initDynamicAcademicData(forceReload = false) {
 }
 window.refreshAcademicData = () => initDynamicAcademicData(true);
 
-import { supabase } from './supabase-config.js?v=my2jigbn-fuf9';
+import { supabase } from './supabase-config.js?v=my2jrk1c-7anr';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -9838,7 +9838,7 @@ function renderOverview() {
                 <div class="dash-v2-showcase-wrap">
                     <video
                         id="dash-showcase-video"
-                        src="/assets/skilmatrix-showcase.mp4"
+                        src="/assets/skilmatrix-showcase.mp4?v=orus1"
                         autoplay
                         muted
                         loop
