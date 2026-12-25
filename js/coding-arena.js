@@ -7037,20 +7037,30 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
         } else if (isContest) {
             newStreak = Number(window.currentUser?.coding_streak || 0);
             newXP = Number(window.currentUser?.coding_xp || 0);
-            window._caLastUserFetchAt = 0;
-            if (window.fetchCaLeaderboard) window.fetchCaLeaderboard(true);
-        }
-
-        if (typeof gtag === 'function') {
-            const solvedProb = (typeof codingProblems !== 'undefined' && window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1) ? codingProblems[window.caActiveProblemIndex] : null;
-            gtag('event', 'coding_problem_solved', {
-                problem_id: solvedProb ? (solvedProb.id || (window.caActiveProblemIndex + 1)) : window.caActiveProblemIndex,
-                problem_title: solvedProb ? solvedProb.title : 'Problem',
-                awarded_xp: awardedXp,
-                streak: newStreak
-            });
-        }
-
+            const contestBaseXp = Math.max(0, Number(contestInfo?.baseXp || 0));
+            const contestProblemId = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1)
+                ? window.caActiveProblemIndex
+                : undefined;
+            if (window.currentUser && (window.currentUser.id || window.currentUser.uid) && !contestInfo?.alreadySolved && (contestProblemId !== undefined || contestBaseXp > 0)) {
+                const myName = window.currentUser?.name || window.currentUser?.displayName || window.currentUser?.user_metadata?.full_name || window.currentUser?.email?.split('@')[0] || 'Scholar';
+                const myCollege = window.currentUser?.user_metadata?.college || window.currentUser?.collegeName || window.currentUser?.college || '';
+                await caCloudFetch('/api/arena/sync-state', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        name: myName,
+                        avatar: window.currentUser.photo || '',
+                        college: myCollege,
+                        monthlyXpGain: contestBaseXp,
+                        monthlySolvedId: contestProblemId
+                    })
+                }).catch(() => {});
+            }
+            const contestBaseXp = Math.max(0, Number(contestInfo?.baseXp || 0));
+            const contestProblemId = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1)
+                ? window.caActiveProblemIndex
+                : undefined;
+            if (window.currentUser && (window.currentUser.id || window.currentUser.uid) && !contestInfo?.alreadySolved && (contestProblemId !== undefined || contestBaseXp > 0)) {
+                const myName = window.currentUser?.name || window.currentUser?.displayName || window.currentUser?.user_metadata?.full_name || window.currentUser?.email?.split('@')[0] || 'Scholar';
         // Party Popper using Canvas Confetti
         try {
             const fireConfetti = () => {
