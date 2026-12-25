@@ -2373,6 +2373,7 @@ export async function renderCodingArena() {
                             <div style="font-size: 0.6rem; color: #71717a; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Rank</div>
                         </div>
                     </div>
+                    <a href="https://chat.whatsapp.com/FLeQ5BQ310wAmW952BjG8o" target="_blank" rel="noopener noreferrer" title="Join Coding Arena WhatsApp Group for Latest Updates" style="background: rgba(37, 211, 102, 0.12); border: 1px solid rgba(37, 211, 102, 0.35); color: #4ade80; padding: 8px 13px; border-radius: 9px; font-weight: 600; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(37, 211, 102, 0.2)'" onmouseout="this.style.background='rgba(37, 211, 102, 0.12)'"><i class="fa-brands fa-whatsapp" style="font-size: 0.92rem;"></i> Join Group</a>
                     <button onclick="window.openCaSupportModal()" title="Need Help? Contact Support" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7; padding: 8px 13px; border-radius: 9px; font-weight: 600; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="fa-solid fa-headset" style="color: #fbbf24;"></i> Support</button>
                     <button onclick="window.startSpecificProblem(-1)" style="background: #f4f4f5; border: 1px solid #f4f4f5; color: #09090b; padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);" onmouseover="this.style.background='#ffffff'; this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#f4f4f5'; this.style.transform='translateY(0)'"><i class="fa-solid fa-code"></i> Sandbox</button>
                 </div>
@@ -2417,6 +2418,10 @@ export async function renderCodingArena() {
                             <div class="ca-side-item" onclick="window.openCaSupportModal();">
                                 <span style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-headset" style="width: 16px; color: #94a3b8;"></i> Support &amp; Help</span>
                             </div>
+                            <a href="https://chat.whatsapp.com/FLeQ5BQ310wAmW952BjG8o" target="_blank" rel="noopener noreferrer" title="Join Coding Arena WhatsApp Group for Latest Updates" class="ca-side-item" style="text-decoration: none; color: inherit; white-space: nowrap; gap: 6px;">
+                                <span style="display: flex; align-items: center; gap: 8px; white-space: nowrap;"><i class="fa-brands fa-whatsapp" style="width: 16px; color: #25d366; font-size: 0.95rem; flex-shrink: 0;"></i> WhatsApp Group</span>
+                                <span style="background: rgba(37, 211, 102, 0.14); color: #4ade80; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: 100px; border: 1px solid rgba(37, 211, 102, 0.3); flex-shrink: 0;">Updates</span>
+                            </a>
                         </div>
                     </div>
 
@@ -2524,15 +2529,32 @@ export async function renderCodingArena() {
                         return `
                         <style>
                             @keyframes rotate-border {
+                                0% { transform: rotate(0deg); }
                                 100% { transform: rotate(360deg); }
                             }
-                            @keyframes pulse-fire {
-                                0% { filter: drop-shadow(0 0 1px rgba(249, 115, 22, 0.15)); }
-                                50% { filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.5)); }
-                                100% { filter: drop-shadow(0 0 1px rgba(249, 115, 22, 0.15)); }
+                            @keyframes caCardReveal {
+                                0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+                                100% { opacity: 1; transform: translateY(0) scale(1); }
+                            }
+                            @keyframes caSlideUp {
+                                0% { opacity: 0; transform: translateY(8px); }
+                                100% { opacity: 1; transform: translateY(0); }
+                            }
+                            @keyframes caSheenSweep {
+                                0% { transform: translateX(-140%) skewX(-18deg); }
+                                45%, 100% { transform: translateX(240%) skewX(-18deg); }
+                            }
+                            @keyframes caCheckPop {
+                                0% { opacity: 0; transform: scale(0.65); }
+                                70% { transform: scale(1.08); }
+                                100% { opacity: 1; transform: scale(1); }
+                            }
+                            @keyframes caSubtleFloat {
+                                0%, 100% { transform: translateY(0); }
+                                50% { transform: translateY(-2px); }
                             }
                             .ca-fire-pulse {
-                                animation: pulse-fire 2s infinite ease-in-out;
+                                animation: caSubtleFloat 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
                                 display: inline-block;
                             }
                             .ca-daily-premium-card {
@@ -2540,19 +2562,20 @@ export async function renderCodingArena() {
                                 z-index: 1;
                                 border-radius: 20px;
                                 overflow: hidden;
-                                padding: 1.5px;
-                                background: transparent;
-                                transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
-                                box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+                                padding: 1.25px;
+                                background: rgba(255, 255, 255, 0.06);
+                                transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+                                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+                                animation: caCardReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
                             }
                             .ca-daily-premium-card::after {
                                 content: '';
                                 position: absolute;
-                                inset: 1.5px;
+                                inset: 1.25px;
                                 z-index: -1;
-                                background: linear-gradient(155deg, #0e1015 0%, #060709 100%);
-                                border-radius: 18.5px;
-                                transition: background 0.4s ease;
+                                background: linear-gradient(155deg, #0d1016 0%, #07090d 100%);
+                                border-radius: 18.75px;
+                                transition: background 0.35s ease;
                             }
                             .ca-daily-premium-card::before {
                                 content: '';
@@ -2564,32 +2587,99 @@ export async function renderCodingArena() {
                                 height: 200%;
                                 background: conic-gradient(
                                     from 0deg,
-                                    transparent 15%,
-                                    rgba(245, 158, 11, 0.35) 35%,
-                                    rgba(255, 255, 255, 0.38) 50%,
-                                    rgba(245, 158, 11, 0.35) 65%,
-                                    transparent 85%
+                                    transparent 0deg,
+                                    transparent 265deg,
+                                    rgba(148, 163, 184, 0.22) 295deg,
+                                    rgba(244, 244, 245, 0.72) 325deg,
+                                    rgba(212, 175, 55, 0.42) 345deg,
+                                    transparent 360deg
                                 );
-                                animation: rotate-border 9s linear infinite;
+                                animation: rotate-border 6.5s linear infinite;
                                 pointer-events: none;
-                                transition: background 0.4s ease;
+                                will-change: transform;
                             }
                             .ca-daily-premium-card:hover {
-                                box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8) !important;
+                                transform: translateY(-2px);
+                                box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72);
                             }
                             .ca-daily-premium-card:hover::after {
-                                background: linear-gradient(155deg, #12151c 0%, #08090c 100%);
+                                background: linear-gradient(155deg, #10141c 0%, #080a0f 100%);
                             }
                             .ca-daily-premium-card:hover::before {
-                                background: conic-gradient(
-                                    from 0deg,
-                                    transparent 10%,
-                                    rgba(245, 158, 11, 0.55) 30%,
-                                    rgba(255, 255, 255, 0.55) 50%,
-                                    rgba(245, 158, 11, 0.55) 70%,
-                                    transparent 90%
-                                );
-                                animation: rotate-border 5s linear infinite;
+                                animation-duration: 4s;
+                            }
+                            .ca-daily-stagger-1 { animation: caSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+                            .ca-daily-stagger-2 { animation: caSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.11s both; }
+                            .ca-daily-stagger-3 { animation: caSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.17s both; }
+                            .ca-daily-stagger-4 { animation: caSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+                            .ca-daily-completed-box {
+                                position: relative;
+                                overflow: hidden;
+                                flex: 1;
+                                background: linear-gradient(145deg, rgba(16, 185, 129, 0.10) 0%, rgba(16, 185, 129, 0.03) 100%);
+                                border: 1px solid rgba(52, 211, 153, 0.26);
+                                border-radius: 12px;
+                                padding: 11px 14px;
+                                display: flex;
+                                align-items: center;
+                                gap: 11px;
+                                text-align: left;
+                                transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+                            }
+                            .ca-daily-completed-box:hover {
+                                border-color: rgba(52, 211, 153, 0.42);
+                                transform: translateY(-1px);
+                            }
+                            .ca-daily-completed-box::after {
+                                content: '';
+                                position: absolute;
+                                top: 0;
+                                left: 0;
+                                width: 42%;
+                                height: 100%;
+                                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+                                animation: caSheenSweep 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+                                pointer-events: none;
+                            }
+                            .ca-daily-completed-icon {
+                                width: 28px;
+                                height: 28px;
+                                border-radius: 50%;
+                                background: rgba(16, 185, 129, 0.16);
+                                border: 1px solid rgba(52, 211, 153, 0.32);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                flex-shrink: 0;
+                                animation: caCheckPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+                            }
+                            .ca-daily-retry-btn {
+                                padding: 10px;
+                                border-radius: 12px;
+                                background: rgba(255, 255, 255, 0.04);
+                                color: #e4e4e7;
+                                border: 1px solid rgba(255, 255, 255, 0.11);
+                                cursor: pointer;
+                                font-size: 0.78rem;
+                                font-weight: 600;
+                                transition: background 0.2s ease, border-color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+                                flex-shrink: 0;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                height: 44px;
+                                width: 44px;
+                            }
+                            .ca-daily-retry-btn:hover {
+                                background: rgba(255, 255, 255, 0.10);
+                                border-color: rgba(255, 255, 255, 0.24);
+                                transform: translateY(-1px);
+                            }
+                            .ca-daily-retry-btn i {
+                                transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+                            }
+                            .ca-daily-retry-btn:hover i {
+                                transform: rotate(180deg);
                             }
                             .ca-daily-btn-dark {
                                 position: relative;
@@ -2608,25 +2698,25 @@ export async function renderCodingArena() {
                                 justify-content: center;
                                 gap: 8px;
                                 letter-spacing: 0.3px;
-                                transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-                                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+                                transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+                                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
                             }
                             .ca-daily-btn-dark:hover {
                                 background: #ffffff;
                                 color: #000000;
                                 transform: translateY(-1px);
-                                box-shadow: 0 10px 26px rgba(255, 255, 255, 0.12);
+                                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
                             }
                             .ca-daily-btn-dark::after {
                                 content: '';
                                 position: absolute;
                                 top: 0; left: -100%;
-                                width: 100%; height: 100%;
-                                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
-                                transition: all 0.4s ease;
+                                width: 60%; height: 100%;
+                                background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.08), transparent);
+                                transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
                             }
                             .ca-daily-btn-dark:hover::after {
-                                left: 100%;
+                                left: 130%;
                             }
                             @media (max-width: 768px) {
                                 .ca-daily-split-layout {
@@ -2654,7 +2744,7 @@ export async function renderCodingArena() {
                                             <div style="flex: 1.3; display: flex; flex-direction: column; justify-content: space-between; text-align: left; min-height: 180px;">
 
                                                 <!-- TOP: Badge + ID + Status -->
-                                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.9rem;">
+                                                <div class="ca-daily-stagger-1" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.9rem;">
                                                     <span style="font-size: 0.58rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #e4e4e7; padding: 4px 12px; border-radius: 6px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px;">
                                                         <span style="width: 6px; height: 6px; background: #fbbf24; border-radius: 50%; display: inline-block;"></span>
                                                         Daily Problem
@@ -2667,10 +2757,10 @@ export async function renderCodingArena() {
                                                 </div>
 
                                                 <!-- MID: Title -->
-                                                <h2 style="font-size: 1.35rem; background: linear-gradient(135deg, #ffffff 60%, #d4d4d8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Outfit', sans-serif; font-weight: 800; margin: 0 0 1.1rem 0; line-height: 1.2; letter-spacing: -0.3px;">${tp.title}</h2>
+                                                <h2 class="ca-daily-stagger-2" style="font-size: 1.35rem; background: linear-gradient(135deg, #ffffff 60%, #d4d4d8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Outfit', sans-serif; font-weight: 800; margin: 0 0 1.1rem 0; line-height: 1.2; letter-spacing: -0.3px;">${tp.title}</h2>
 
                                                 <!-- Info Stats Strip: Time + Approach + XP -->
-                                                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.1rem;">
+                                                <div class="ca-daily-stagger-3" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.1rem;">
                                                     ${(() => {
                                                         const timeMap = { 'Easy': '~15 min', 'Medium': '~30 min', 'Hard': '~45 min', 'Very Hard': '~60 min', 'Mega Hard': '~60 min' };
                                                         const estTime = timeMap[tp.difficulty] || '~30 min';
@@ -2690,7 +2780,7 @@ export async function renderCodingArena() {
                                                 </div>
 
                                                 <!-- BOTTOM: Tags row -->
-                                                <div style="padding-top: 0.85rem; border-top: 1px solid rgba(255,255,255,0.06);">
+                                                <div class="ca-daily-stagger-4" style="padding-top: 0.85rem; border-top: 1px solid rgba(255,255,255,0.06);">
                                                     <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px;">
                                                         ${tpDiffBadge}
                                                         <span style="background:rgba(255,255,255,0.04);color:#e4e4e7;font-size:0.63rem;padding:3px 10px;border-radius:100px;border:1px solid rgba(255,255,255,0.1);font-weight:500;"><i class="fa-solid fa-brain" style="margin-right:5px;color:#fbbf24;font-size:0.55rem;"></i>${tp.category}</span>
@@ -2706,32 +2796,31 @@ export async function renderCodingArena() {
                                             <div class="ca-daily-right-panel" style="flex: 1; max-width: 260px; display: flex; flex-direction: column; justify-content: center; align-items: stretch; border-left: 1px solid rgba(255, 255, 255, 0.08); padding-left: 2.5rem;">
                                                 
                                                 <!-- Reward Details -->
-                                                <div style="background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 1.2rem; margin-bottom: 1.5rem; text-align: center; backdrop-filter: blur(10px);">
-                                                    <i class="fa-solid fa-fire ca-fire-pulse" style="color: #f97316; font-size: 1.4rem; margin-bottom: 5px;"></i>
+                                                <div class="ca-daily-stagger-2" style="background: linear-gradient(160deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.015) 100%); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 1.2rem; margin-bottom: 1.5rem; text-align: center;">
+                                                    <i class="fa-solid fa-fire ca-fire-pulse" style="color: #f59e0b; font-size: 1.35rem; margin-bottom: 5px;"></i>
                                                     <div style="font-size: 0.6rem; color: #71717a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;">CHALLENGE REWARD</div>
-                                                    <div style="font-size: 1.15rem; color: #fbbf24; font-weight: 800; margin-top: 4px; font-family: 'JetBrains Mono', monospace; text-shadow: 0 2px 10px rgba(251, 191, 36, 0.15);">+${displayXp} XP</div>
+                                                    <div style="font-size: 1.18rem; color: #f4f4f5; font-weight: 800; margin-top: 4px; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.3px;">+${displayXp} <span style="color: #fbbf24;">XP</span></div>
                                                 </div>
 
                                                 <!-- Countdown Status -->
-                                                <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.67rem; color: #71717a; margin-bottom: 1.5rem; font-weight: 500;">
+                                                <div class="ca-daily-stagger-3" style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.67rem; color: #71717a; margin-bottom: 1.5rem; font-weight: 500;">
                                                     <i class="fa-regular fa-clock" style="color: #71717a;"></i>
                                                     Time Remaining: <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #d4d4d8;">${countdown}</span>
                                                 </div>
 
                                                 <!-- CTA Button -->
                                                 ${isDoneToday ? `
-                                                <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
-                                                    <div style="flex: 1; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; text-align: left; box-shadow: inset 0 1px 4px rgba(16,185,129,0.05);">
-                                                        <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.25rem; flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(16,185,129,0.2));"></i>
+                                                <div class="ca-daily-stagger-4" style="display: flex; align-items: center; gap: 10px; width: 100%;">
+                                                    <div class="ca-daily-completed-box">
+                                                        <div class="ca-daily-completed-icon">
+                                                            <i class="fa-solid fa-check" style="color: #34d399; font-size: 0.8rem;"></i>
+                                                        </div>
                                                         <div>
-                                                            <div style="color: #34d399; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.2px;">Completed!</div>
-                                                            <span style="color: #71717a; font-size: 0.6rem; font-weight: 500;">Challenge solved</span>
+                                                            <div style="color: #e4e4e7; font-weight: 700; font-size: 0.76rem; letter-spacing: 0.2px;">Completed!</div>
+                                                            <span style="color: #34d399; font-size: 0.6rem; font-weight: 600; opacity: 0.9;">Challenge solved</span>
                                                         </div>
                                                     </div>
-                                                    <button onclick="window.startSpecificProblem(${todayIdx})"
-                                                        onmouseover="this.style.background='rgba(255,255,255,0.12)'; this.style.borderColor='rgba(255,255,255,0.28)';"
-                                                        onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.borderColor='rgba(255,255,255,0.12)';"
-                                                        style="padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.12); cursor: pointer; font-size: 0.72rem; font-weight: 600; transition: all 0.2s; white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; justify-content: center; height: 40px; width: 40px;">
+                                                    <button onclick="window.startSpecificProblem(${todayIdx})" title="Practice Again" class="ca-daily-retry-btn">
                                                         <i class="fa-solid fa-rotate-right"></i>
                                                     </button>
                                                 </div>
@@ -2894,40 +2983,232 @@ export async function renderCodingArena() {
                         const totalEarnedWithBonus = earnedXP + (contestFullDone ? BONUS_XP : 0);
 
                         return `
-                        <div class="fade-in" style="display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; gap: 0.72rem; overflow: hidden;">
+                        <style>
+                            @keyframes caContestBorder {
+                                0% { transform: rotate(0deg); }
+                                100% { transform: rotate(360deg); }
+                            }
+                            @keyframes caContestReveal {
+                                0% { opacity: 0; transform: translateY(8px); }
+                                100% { opacity: 1; transform: translateY(0); }
+                            }
+                            @keyframes caContestSlideUp {
+                                0% { opacity: 0; transform: translateY(6px); }
+                                100% { opacity: 1; transform: translateY(0); }
+                            }
+                            @keyframes caBarFill {
+                                0% { transform: scaleX(0); }
+                                100% { transform: scaleX(1); }
+                            }
+                            @keyframes caProgressSweep {
+                                0% { transform: translateX(-120%); }
+                                60%, 100% { transform: translateX(260%); }
+                            }
+                            @keyframes caCheckPopIn {
+                                0% { opacity: 0; transform: scale(0.75); }
+                                100% { opacity: 1; transform: scale(1); }
+                            }
+                            .ca-contest-hero {
+                                position: relative;
+                                z-index: 1;
+                                flex-shrink: 0;
+                                border-radius: 14px;
+                                padding: 1.25px;
+                                overflow: hidden;
+                                background: rgba(255, 255, 255, 0.07);
+                                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44);
+                                animation: caContestReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+                            }
+                            .ca-contest-hero::before {
+                                content: '';
+                                position: absolute;
+                                z-index: -2;
+                                left: -50%;
+                                top: -150%;
+                                width: 200%;
+                                height: 400%;
+                                background: conic-gradient(
+                                    from 0deg,
+                                    transparent 0deg,
+                                    transparent 265deg,
+                                    rgba(245, 158, 11, 0.28) 295deg,
+                                    rgba(255, 255, 255, 0.42) 328deg,
+                                    rgba(245, 158, 11, 0.22) 348deg,
+                                    transparent 360deg
+                                );
+                                animation: caContestBorder 7.5s linear infinite;
+                                pointer-events: none;
+                                will-change: transform;
+                            }
+                            .ca-contest-hero-inner {
+                                border-radius: 12.75px;
+                                background: linear-gradient(155deg, #101218 0%, #090b0f 100%);
+                                padding: 1rem 1.3rem;
+                                display: flex;
+                                align-items: center;
+                                justify-content: space-between;
+                                gap: 1.5rem;
+                                flex-wrap: wrap;
+                            }
+                            .ca-contest-stat-box {
+                                background: #07090d;
+                                border: 1px solid rgba(255, 255, 255, 0.08);
+                                border-radius: 10px;
+                                padding: 0.52rem 0.95rem;
+                                text-align: center;
+                            }
+                            .ca-contest-progress-block {
+                                flex: 1;
+                                min-width: 210px;
+                                max-width: 300px;
+                            }
+                            .ca-contest-progress-track {
+                                position: relative;
+                                height: 8px;
+                                background: rgba(255, 255, 255, 0.07);
+                                border: 1px solid rgba(255, 255, 255, 0.06);
+                                border-radius: 99px;
+                                overflow: hidden;
+                            }
+                            .ca-contest-progress-fill {
+                                position: relative;
+                                overflow: hidden;
+                                height: 100%;
+                                border-radius: 99px;
+                                background: linear-gradient(90deg, #f59e0b 0%, #10b981 100%);
+                                transform-origin: left center;
+                                animation: caBarFill 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+                            }
+                            .ca-contest-progress-fill::after {
+                                content: '';
+                                position: absolute;
+                                top: 0;
+                                left: 0;
+                                width: 35%;
+                                height: 100%;
+                                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+                                animation: caProgressSweep 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+                            }
+                            .ca-contest-panel {
+                                flex: 1;
+                                min-height: 0;
+                                background: #0b0d11;
+                                border: 1px solid rgba(255, 255, 255, 0.085);
+                                border-radius: 14px;
+                                display: flex;
+                                flex-direction: column;
+                                overflow: hidden;
+                                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+                                animation: caContestSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+                            }
+                            .ca-contest-row {
+                                position: relative;
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                padding: 0 1.25rem;
+                                gap: 12px;
+                            }
+                            .ca-contest-check-badge {
+                                width: 30px;
+                                height: 30px;
+                                border-radius: 8px;
+                                background: rgba(16, 185, 129, 0.10);
+                                border: 1px solid rgba(16, 185, 129, 0.25);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                flex-shrink: 0;
+                            }
+                            .ca-contest-check-inner {
+                                width: 17px;
+                                height: 17px;
+                                border-radius: 50%;
+                                background: #10b981;
+                                color: #052e16;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                font-size: 0.58rem;
+                                font-weight: 900;
+                                animation: caCheckPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+                            }
+                            .ca-contest-solved-pill {
+                                background: rgba(16, 185, 129, 0.08);
+                                color: #e4e4e7;
+                                border: 1px solid rgba(16, 185, 129, 0.22);
+                                padding: 5px 12px;
+                                border-radius: 8px;
+                                font-weight: 600;
+                                font-size: 0.75rem;
+                                min-width: 86px;
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                                gap: 6px;
+                            }
+                            .ca-contest-solved-dot {
+                                width: 13px;
+                                height: 13px;
+                                border-radius: 50%;
+                                background: #10b981;
+                                color: #052e16;
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                                font-size: 0.48rem;
+                                flex-shrink: 0;
+                            }
+                            .ca-contest-solve-btn {
+                                background: #f4f4f5;
+                                color: #09090b;
+                                border: none;
+                                padding: 6px 14px;
+                                border-radius: 8px;
+                                font-weight: 700;
+                                cursor: pointer;
+                                font-size: 0.78rem;
+                                min-width: 86px;
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                                gap: 5px;
+                            }
+                        </style>
+                        <div style="display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; gap: 0.85rem; overflow: hidden;">
                             <!-- COMPACT UNIFIED CONTEST HEADER + PROGRESS + TIMER -->
-                            <div style="flex-shrink: 0; background: linear-gradient(135deg, rgba(18, 20, 27, 0.96), #0b0d11); border: 1px solid rgba(255,255,255,0.085); border-radius: 13px; padding: 0.85rem 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);">
-                                <div style="min-width: 220px;">
-                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                                        <span style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; font-size: 0.66rem; font-weight: 800; padding: 2px 9px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.9px;">🏆 MONTHLY CONTEST</span>
-                                        ${contestFullDone ? `<span style="background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: #34d399; font-size: 0.66rem; font-weight: 800; padding: 2px 9px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.6px;">✓ COMPLETE</span>` : ''}
+                            <div class="ca-contest-hero">
+                                <div class="ca-contest-hero-inner">
+                                    <div style="min-width: 220px;">
+                                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                            <span style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.28); color: #fbbf24; font-size: 0.63rem; font-weight: 700; padding: 2px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.9px; display: inline-flex; align-items: center; gap: 5px;"><i class="fa-solid fa-trophy" style="font-size: 0.6rem;"></i> Monthly Contest</span>
+                                            ${contestFullDone ? `<span style="background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(16, 185, 129, 0.26); color: #34d399; font-size: 0.63rem; font-weight: 700; padding: 2px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.6px; display: inline-flex; align-items: center; gap: 5px;"><span class="ca-contest-solved-dot" style="width: 11px; height: 11px; font-size: 0.44rem;"><i class="fa-solid fa-check"></i></span> Completed</span>` : ''}
+                                        </div>
+                                        <h2 style="font-size: 1.24rem; margin: 0; color: #f4f4f5; font-weight: 800; letter-spacing: -0.3px;">${contestTitle}</h2>
                                     </div>
-                                    <h2 style="font-size: 1.22rem; margin: 0 0 2px 0; color: #f4f4f5; font-weight: 800; letter-spacing: -0.3px;">${contestTitle}</h2>
-                                    <p style="color: #71717a; font-size: 0.76rem; margin: 0;">5 monthly problems · 300 XP + 200 Bonus XP · Resets 1st of month</p>
-                                </div>
 
-                                <div style="flex: 1; min-width: 190px; max-width: 300px;">
-                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.78rem;">
-                                        <span style="color: #a1a1aa; font-weight: 600;">Monthly Progress</span>
-                                        <span style="color: #fbbf24; font-weight: 800; font-family: 'JetBrains Mono', monospace;">${solvedCount}/5 Solved</span>
+                                    <div class="ca-contest-progress-block">
+                                        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 0.76rem;">
+                                            <span style="color: #a1a1aa; font-weight: 600;">Monthly Progress</span>
+                                            <span style="color: ${contestFullDone ? '#34d399' : '#fbbf24'}; font-weight: 700; font-family: 'JetBrains Mono', monospace;">${solvedCount}/5 Solved <span style="color: #71717a; font-weight: 500;">· ${progressPct}%</span></span>
+                                        </div>
+                                        <div class="ca-contest-progress-track">
+                                            <div class="ca-contest-progress-fill" style="width: ${progressPct}%;"></div>
+                                        </div>
                                     </div>
-                                    <div style="height: 7px; background: rgba(255,255,255,0.07); border-radius: 100px; overflow: hidden;">
-                                        <div style="height: 100%; width: ${progressPct}%; background: linear-gradient(90deg, #f59e0b, #10b981); border-radius: 100px; transition: width 0.4s ease;"></div>
-                                    </div>
-                                </div>
 
-                                <div style="display: flex; align-items: center; gap: 0.65rem; flex-shrink: 0;">
-                                    <div style="background: #07090d; border: 1px solid rgba(255,255,255,0.075); border-radius: 10px; padding: 0.5rem 0.85rem; text-align: center; min-width: 78px;">
-                                        <div style="color: #34d399; font-size: 1.05rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">+${totalEarnedWithBonus}</div>
-                                        <div style="color: #71717a; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Earned XP</div>
-                                    </div>
-                                    <div style="background: #07090d; border: 1px solid rgba(255,255,255,0.075); border-radius: 10px; padding: 0.5rem 0.85rem; text-align: center; min-width: 78px;">
-                                        <div style="color: #fbbf24; font-size: 1.05rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">${contestFullDone ? '✓ +200' : '+200'}</div>
-                                        <div style="color: #71717a; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">${contestFullDone ? 'Claimed' : 'Bonus XP'}</div>
-                                    </div>
-                                    <div style="background: #07090d; border: 1px solid rgba(245,158,11,0.22); border-radius: 10px; padding: 0.5rem 0.9rem; text-align: center; min-width: 148px;">
-                                        <div id="ca-contest-timer" style="color: #fbbf24; font-size: 1rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.8px; line-height: 1.15;">${timerStr}</div>
-                                        <div style="color: #71717a; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Resets In</div>
+                                    <div style="display: flex; align-items: center; gap: 0.65rem; flex-shrink: 0;">
+                                        <div class="ca-contest-stat-box" style="min-width: 126px;">
+                                            <div style="color: #34d399; font-size: 1.04rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1.1;">+${totalEarnedWithBonus} <span style="font-size: 0.72rem; color: #71717a; font-weight: 600;">/ 500</span></div>
+                                            <div style="color: #71717a; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px;">${contestFullDone ? 'XP · Bonus Claimed' : 'XP · +200 Bonus'}</div>
+                                        </div>
+                                        <div class="ca-contest-stat-box" style="border-color: rgba(245, 158, 11, 0.22); min-width: 148px;">
+                                            <div style="display: inline-flex; align-items: center; gap: 6px; justify-content: center;">
+                                                <i class="fa-regular fa-clock" style="color: #fbbf24; font-size: 0.74rem;"></i>
+                                                <div id="ca-contest-timer" style="color: #fbbf24; font-size: 0.98rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.7px; line-height: 1.15;">${timerStr}</div>
+                                            </div>
+                                            <div style="color: #71717a; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px;">Resets In</div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -2939,21 +3220,21 @@ export async function renderCodingArena() {
                                     {icon:'fa-lock', text:'Locked till end of month', color:'#a1a1aa'},
                                     {icon:'fa-shield-halved', text:'Counts toward Leaderboard XP', color:'#34d399'},
                                     {icon:'fa-gift', text:'+200 Bonus XP when all 5 solved', color:'#fbbf24'}
-                                ].map(r => `
-                                <div style="display: flex; align-items: center; gap: 7px; background: #0b0d11; border: 1px solid rgba(255,255,255,0.07); border-radius: 9px; padding: 6px 10px; font-size: 0.74rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    <i class="fa-solid ${r.icon}" style="color:${r.color}; flex-shrink: 0; font-size: 0.76rem;"></i>
+                                ].map((r, ri) => `
+                                <div style="display: flex; align-items: center; gap: 7px; background: #0b0d11; border: 1px solid rgba(255,255,255,0.075); border-radius: 9px; padding: 6px 10px; font-size: 0.74rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: caContestSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) ${(0.04 + ri * 0.04).toFixed(3)}s both;">
+                                    <i class="fa-solid ${r.icon}" style="color:${r.color}; flex-shrink: 0; font-size: 0.74rem;"></i>
                                     <span style="overflow: hidden; text-overflow: ellipsis;">${r.text}</span>
                                 </div>`).join('')}
                             </div>
 
                             <!-- SINGLE-VIEW CONTEST PROBLEM SET PANEL -->
-                            <div style="flex: 1; min-height: 0; background: #0b0d11; border: 1px solid rgba(255,255,255,0.08); border-radius: 13px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.45);">
-                                <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1.15rem; background: #101319; border-bottom: 1px solid rgba(255,255,255,0.07);">
-                                    <div style="display: flex; align-items: center; gap: 8px; color: #f4f4f5; font-weight: 700; font-size: 0.86rem;">
-                                        <i class="fa-solid fa-list-check" style="color:#fbbf24;"></i>
+                            <div class="ca-contest-panel">
+                                <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 0.68rem 1.25rem; background: #101319; border-bottom: 1px solid rgba(255,255,255,0.07);">
+                                    <div style="display: flex; align-items: center; gap: 8px; color: #f4f4f5; font-weight: 700; font-size: 0.85rem;">
+                                        <i class="fa-solid fa-list-check" style="color:#fbbf24; font-size: 0.8rem;"></i>
                                         <span>Contest Problem Set — ${monthNames[now.getMonth()]} ${now.getFullYear()}</span>
                                     </div>
-                                    <span style="font-size: 0.74rem; color: #a1a1aa; font-family: 'JetBrains Mono', monospace;">
+                                    <span style="font-size: 0.73rem; color: #a1a1aa; font-family: 'JetBrains Mono', monospace;">
                                         Total Possible: <strong style="color:#fbbf24;">500 XP</strong>
                                     </span>
                                 </div>
@@ -2962,23 +3243,25 @@ export async function renderCodingArena() {
                                     ${contestProblems.map((p, qi) => {
                                         const solved = !!contestSolved[qi];
                                         const xp = XP_DIST[qi];
+                                        const rowDelay = (0.06 + qi * 0.045).toFixed(3);
                                         return `
-                                        <div onclick="${solved ? '' : `window.caContestSolve(${qi})`}" style="display: flex; justify-content: space-between; align-items: center; padding: 0 1.15rem; background: ${solved ? 'rgba(255,255,255,0.015)' : 'transparent'}; border-bottom: ${qi < 4 ? '1px solid rgba(255,255,255,0.055)' : 'none'}; transition: background 0.16s ease; gap: 12px; cursor: ${solved ? 'default' : 'pointer'};" onmouseover="if(!${solved})this.style.background='rgba(255,255,255,0.035)'" onmouseout="if(!${solved})this.style.background='transparent'">
+                                        <div onclick="${solved ? '' : `window.caContestSolve(${qi})`}" class="ca-contest-row" style="background: ${solved ? 'rgba(255,255,255,0.012)' : 'transparent'}; border-bottom: ${qi < 4 ? '1px solid rgba(255,255,255,0.055)' : 'none'}; cursor: ${solved ? 'default' : 'pointer'}; animation: caContestSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) ${rowDelay}s both;">
                                             <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;">
-                                                <div style="width: 32px; height: 32px; border-radius: 8px; background: ${solved ? 'rgba(16,185,129,0.10)' : 'rgba(255,255,255,0.05)'}; border: 1px solid ${solved ? 'rgba(16,185,129,0.28)' : 'rgba(255,255,255,0.08)'}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: ${solved ? '#34d399' : '#94a3b8'}; font-size: 0.8rem; flex-shrink: 0;">
-                                                    ${solved ? '<i class="fa-solid fa-check"></i>' : `Q${qi+1}`}
-                                                </div>
+                                                ${solved
+                                                    ? `<div class="ca-contest-check-badge"><div class="ca-contest-check-inner"><i class="fa-solid fa-check"></i></div></div>`
+                                                    : `<div style="width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: #a1a1aa; font-size: 0.78rem; flex-shrink: 0;">Q${qi+1}</div>`
+                                                }
                                                 <div style="min-width: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                                    <span style="color: ${solved ? '#e4e4e7' : '#f4f4f5'}; font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.title}</span>
-                                                    <span style="color: #71717a; font-size: 0.72rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 5px;">${p.category || 'Algorithm'}</span>
+                                                    <span style="color: ${solved ? '#e4e4e7' : '#f4f4f5'}; font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.title}</span>
+                                                    <span style="color: #71717a; font-size: 0.71rem; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 5px;">${p.category || 'Algorithm'}</span>
                                                 </div>
                                             </div>
                                             <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-                                                <span style="color: ${diffColor(p.difficulty)}; background: ${diffBg(p.difficulty)}; border: 1px solid ${diffColor(p.difficulty)}40; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; min-width: 68px; text-align: center;">${diffLabel(p.difficulty)}</span>
-                                                <span style="color: ${solved ? '#cbd5e1' : '#e4e4e7'}; font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; min-width: 58px; text-align: right;">+${xp} XP</span>
+                                                <span style="color: ${diffColor(p.difficulty)}; background: ${diffBg(p.difficulty)}; border: 1px solid ${diffColor(p.difficulty)}33; font-size: 0.71rem; font-weight: 600; padding: 3px 10px; border-radius: 6px; min-width: 68px; text-align: center;">${diffLabel(p.difficulty)}</span>
+                                                <span style="color: #e4e4e7; font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 0.81rem; min-width: 58px; text-align: right;">+${xp} XP</span>
                                                 ${solved
-                                                    ? `<span style="background: rgba(255,255,255,0.04); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.12); padding: 5px 13px; border-radius: 7px; font-weight: 600; font-size: 0.78rem; min-width: 84px; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 5px;"><i class="fa-solid fa-check" style="color: #34d399; font-size: 0.72rem;"></i>Solved</span>`
-                                                    : `<button onclick="event.stopPropagation(); window.caContestSolve(${qi})" style="background: #f4f4f5; color:#09090b; border:none; padding: 6px 14px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.78rem; min-width: 84px; transition: opacity 0.18s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Solve →</button>`
+                                                    ? `<span class="ca-contest-solved-pill"><span class="ca-contest-solved-dot"><i class="fa-solid fa-check"></i></span>Solved</span>`
+                                                    : `<button onclick="event.stopPropagation(); window.caContestSolve(${qi})" class="ca-contest-solve-btn">Solve →</button>`
                                                 }
                                             </div>
                                         </div>`;
@@ -2986,17 +3269,17 @@ export async function renderCodingArena() {
                                 </div>
 
                                 <!-- SLIM XP BREAKDOWN FOOTER -->
-                                <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0.52rem 1.15rem; background: #0e1117; border-top: 1px solid rgba(255,255,255,0.065); font-size: 0.72rem;">
+                                <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0.58rem 1.25rem; background: #0e1117; border-top: 1px solid rgba(255,255,255,0.065); font-size: 0.72rem; animation: caContestSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;">
                                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                                         <span style="color: #71717a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-right: 4px;"><i class="fa-solid fa-star" style="color:#fbbf24;margin-right:4px;"></i>XP:</span>
                                         ${contestProblems.map((p, qi) => {
                                             const s = !!contestSolved[qi];
-                                            return `<span style="padding: 2px 8px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-weight: 700; background: ${s ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.03)'}; color: ${s ? '#e4e4e7' : '#71717a'}; border: 1px solid ${s ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.06)'};">Q${qi+1} ${s ? '<span style="color:#34d399;">✓</span> ' : ''}+${XP_DIST[qi]}</span>`;
+                                            return `<span style="padding: 2px 8px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.035); color: ${s ? '#e4e4e7' : '#71717a'}; border: 1px solid ${s ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.06)'};">Q${qi+1} ${s ? '<i class="fa-solid fa-check" style="color:#10b981;font-size:0.58rem;"></i>' : ''}+${XP_DIST[qi]}</span>`;
                                         }).join('')}
-                                        <span style="padding: 2px 8px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-weight: 700; background: ${contestFullDone ? 'rgba(245,158,11,0.16)' : 'rgba(255,255,255,0.04)'}; color: ${contestFullDone ? '#fbbf24' : '#71717a'}; border: 1px solid ${contestFullDone ? 'rgba(245,158,11,0.35)' : 'rgba(255,255,255,0.06)'};">Bonus +200</span>
+                                        <span style="padding: 2px 8px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-weight: 600; background: ${contestFullDone ? 'rgba(245,158,11,0.12)' : 'rgba(255,255,255,0.03)'}; color: ${contestFullDone ? '#fbbf24' : '#71717a'}; border: 1px solid ${contestFullDone ? 'rgba(245,158,11,0.28)' : 'rgba(255,255,255,0.06)'};">Bonus +200</span>
                                     </div>
-                                    <div style="color: #94a3b8; font-family: 'JetBrains Mono', monospace; font-weight: 700;">
-                                        Month Total: <span style="color: #fbbf24;">+${totalEarnedWithBonus}</span> / 500 XP
+                                    <div style="color: #94a3b8; font-family: 'JetBrains Mono', monospace; font-weight: 600;">
+                                        Month Total: <span style="color: #34d399; font-weight: 700;">+${totalEarnedWithBonus}</span> / 500 XP
                                     </div>
                                 </div>
                             </div>
