@@ -236,6 +236,9 @@ export const dbClient = {
       on() { return this; },
       subscribe() { return { unsubscribe() {} }; }
     };
+  },
+  removeChannel() {
+    return Promise.resolve('ok');
   }
 };
 

@@ -4,19 +4,6 @@
  * backward-compatible Hash Routing (#/notes/...), and deep state resolution.
  */
 
-// Known mapping of college IDs to preferred clean slugs
-const COLLEGE_SLUG_MAP = {
-    'medicaps': 'medicaps-university',
-    'cdgi': 'cdgi-university',
-    'ips': 'ips-academy'
-};
-
-const COLLEGE_NAMES = {
-    'medicaps': 'Medicaps University',
-    'cdgi': 'CDGI University',
-    'ips': 'IPS Academy'
-};
-
 // Reserved paths that should never be parsed as a college slug
 const RESERVED_PATHS = new Set([
     'pages', 'dashboard', 'notes', 'auth', 'login', 'about', 'terms', 'privacy',
@@ -42,16 +29,22 @@ export const RoutingSystem = {
     },
 
     /**
-     * Resolves the canonical clean slug for a college.
+     * Resolves the canonical clean slug for a college dynamically from its name/id.
      */
     getCollegeSlug(college) {
         if (!college) return '';
         const id = (college.id || college).toString().toLowerCase();
-        if (COLLEGE_SLUG_MAP[id]) return COLLEGE_SLUG_MAP[id];
-
         // If college has a display name, derive slug from it
         if (college.name) {
             const derived = this.slugify(college.name);
+            if (derived) return derived;
+        }
+        // Look up live GlobalData.colleges if only an id string was passed
+        const live = (typeof window !== 'undefined' && window.GlobalData?.colleges)
+            ? window.GlobalData.colleges.find(c => String(c.id || '').toLowerCase() === id)
+            : null;
+        if (live?.name) {
+            const derived = this.slugify(live.name);
             if (derived) return derived;
         }
         return this.slugify(id);
@@ -80,16 +73,15 @@ export const RoutingSystem = {
     },
 
     /**
-     * Matches branch from URL segment.
+     * Matches branch from URL segment dynamically against live branches.
      */
     matchBranch(segment, branches = []) {
         if (!segment) return null;
         const normalized = this.slugify(segment);
-        if (normalized === 'cs') return { id: 'cse', name: 'Computer Science' };
-        if (normalized === 'computer-science') return { id: 'cse', name: 'Computer Science' };
 
         for (const b of branches) {
-            if (b.id && (b.id.toLowerCase() === normalized || this.slugify(b.id) === normalized)) {
+            const key = b.branch_key || b.id || '';
+            if (key && (key.toLowerCase() === normalized || this.slugify(key) === normalized)) {
                 return b;
             }
             if (b.name && this.slugify(b.name) === normalized) {
@@ -97,38 +89,21 @@ export const RoutingSystem = {
             }
         }
 
-        const DEFAULT_BRANCHES = [
-            { id: 'cse', name: 'Computer Science' },
-            { id: 'csbs', name: 'Computer Science & Business Systems' },
-            { id: 'ece', name: 'Electronics' },
-            { id: 'ee', name: 'Electrical Engineering' },
-            { id: 'me', name: 'Mechanical' },
-            { id: 'aiml', name: 'AI & Machine Learning' },
-            { id: 'advanced-ai-ibm', name: 'ADVANCED AI-IBM' },
-            { id: 'vlsi', name: 'VLSI Design' },
-            { id: 'finance', name: 'Finance' },
-            { id: 'marketing', name: 'Marketing' }
-        ];
-
-        return DEFAULT_BRANCHES.find(b => b.id === normalized || this.slugify(b.id) === normalized) || null;
+        // Common short alias fallback (cs -> cse)
+        if (normalized === 'cs' || normalized === 'computer-science') {
+            return branches.find(b => (b.branch_key || b.id) === 'cse') || { id: 'cse', name: 'Computer Science' };
+        }
+        return null;
     },
 
     /**
-     * Determines whether a path segment matches a college.
+     * Determines whether a path segment matches a college dynamically.
      */
     matchCollege(segment, colleges = []) {
         if (!segment) return null;
         const normalized = this.slugify(segment);
 
-        // 1. Check known reverse mapping
-        for (const [id, slug] of Object.entries(COLLEGE_SLUG_MAP)) {
-            if (normalized === slug || normalized === id) {
-                const found = colleges.find(c => c.id === id);
-                return found || { id, name: COLLEGE_NAMES[id] || id.toUpperCase() };
-            }
-        }
-
-        // 2. Check against passed colleges array
+        // 1. Check against live passed colleges array
         for (const c of colleges) {
             if (c.id && (c.id.toLowerCase() === normalized || this.slugify(c.id) === normalized)) {
                 return c;
@@ -138,7 +113,7 @@ export const RoutingSystem = {
             }
         }
 
-        // 3. Resilient fallback for any college slug
+        // 2. Resilient fallback for any college slug
         return {
             id: normalized,
             name: normalized.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
@@ -579,8 +554,8 @@ export const RoutingSystem = {
             const normCol = this.slugify(colSlug);
             if (normCol === 'mu' || normCol === 'medicaps' || normCol === 'medicaps-university') {
                 college = 'medicaps';
-            } else if (normCol === 'cdgi' || normCol === 'cdgi-university') {
-                college = 'cdgi';
+            } else if (normCol === 'svvv' || normCol === 'svvv-indore') {
+                college = 'svvv-indore';
             } else if (normCol === 'ips' || normCol === 'ips-academy') {
                 college = 'ips';
             } else {

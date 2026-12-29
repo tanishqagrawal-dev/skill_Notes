@@ -148,6 +148,7 @@ CREATE TABLE IF NOT EXISTS academic_branches (
   name TEXT NOT NULL,
   icon TEXT NOT NULL DEFAULT '💻',
   sort_order INTEGER NOT NULL DEFAULT 0,
+  total_semesters INTEGER NOT NULL DEFAULT 8,
   is_active INTEGER NOT NULL DEFAULT 1,
   version INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

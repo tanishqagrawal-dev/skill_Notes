@@ -7,9 +7,9 @@ import { RoutingSystem } from "./routing.js?v=6.0";
 // --- GLOBAL CONSTANTS ---
 const LocalData = {
     colleges: [
-        { id: 'medicaps', name: 'Medicaps University', logo: 'assets/logos/medicaps.png' },
         { id: 'ips', name: 'IPS Academy', logo: 'assets/logos/ips.png' },
-        { id: 'cdgi', name: 'CDGI University', logo: 'assets/logos/cdgi.png' }
+        { id: 'medicaps', name: 'Medicaps University', logo: 'assets/logos/medicaps.png' },
+        { id: 'svvv-indore', name: 'SVVV Indore', logo: '' }
     ],
     branches: [
         { id: 'cse', name: 'Computer Science', icon: '💻' },

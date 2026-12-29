@@ -721,7 +721,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <input type="text" id="cm-new-subject-code" placeholder="Code (e.g. CS301)" />
                     </div>
                     <div class="cm-row-grid">
-                      <select id="cm-new-subject-college" ${!superAdmin ? 'disabled' : ''}>
+                      <select id="cm-new-subject-college" ${!superAdmin ? 'disabled' : ''} onchange="window._apRefreshBranchDropdowns?.()">
                         ${superAdmin ? `<option value="">Select College</option><option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}` : `<option value="${assignedCollege}">${assignedCollegeName}</option>`}
                       </select>
                       <select id="cm-new-subject-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''}>
@@ -747,7 +747,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                 <div class="cm-panel" id="cm-syllabus">
                   <div style="font-size:.82rem;color:rgba(255,255,255,.4);margin-bottom:.5rem">Select college, branch and semester to view or edit syllabus</div>
                   <div class="cm-filter">
-                    ${superAdmin ? `<select id="cm-syl-college" onchange="window._cmLoadSyllabusList()">
+                    ${superAdmin ? `<select id="cm-syl-college" onchange="window._apRefreshBranchDropdowns?.();window._cmLoadSyllabusList()">
                       <option value="">Select College</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>
                       ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
@@ -796,7 +796,13 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <i class="fas fa-plus"></i> Add College
                     </button>
                   </div>
-                  <div style="font-size:.82rem;color:rgba(255,255,255,.4);margin-top:1rem;margin-bottom:.5rem">Existing Colleges</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;margin-bottom:.5rem;gap:.75rem;flex-wrap:wrap;">
+                    <div style="font-size:.82rem;color:rgba(255,255,255,.4)">Existing Colleges</div>
+                    <label style="display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:rgba(255,255,255,.65);cursor:pointer;">
+                      <input type="checkbox" id="cm-colleges-show-archived" onchange="window._cmLoadColleges()" />
+                      Show Archived
+                    </label>
+                  </div>
                   <div id="cm-colleges-list" style="display:flex;flex-direction:column;gap:.5rem;max-height:400px;overflow-y:auto;padding-right:.25rem">
                     <div class="ap-loader"><div class="ap-spin"></div><p>Loading colleges…</p></div>
                   </div>
@@ -847,8 +853,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                         <input type="text" id="cm-sb-branch-key" placeholder="Key (e.g. cse, immutable)" />
                         <input type="text" id="cm-sb-branch-name" placeholder="Name (e.g. Computer Science)" />
                       </div>
-                      <div class="cm-row-grid" style="margin-top:.4rem;">
+                      <div class="cm-row-grid" style="margin-top:.4rem;grid-template-columns:1fr 1fr auto;">
                         <input type="text" id="cm-sb-branch-icon" placeholder="Icon (e.g. 💻)" value="💻" />
+                        <input type="number" id="cm-sb-branch-semesters" min="1" max="12" value="8" placeholder="Semesters (1-12)" title="Total Semesters (1-12)" />
                         <button class="apb apb-ok" onclick="window._cmAddBranch()">+ Add Branch</button>
                       </div>
                       <div id="cm-sb-branches-list" style="display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem;max-height:320px;overflow-y:auto;"></div>
@@ -2310,17 +2317,35 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
   }
 
   // ── Colleges (Super Admin Only) ───────────────────────────────────────────
-  window._cmLoadColleges = function () {
+  window._cmLoadColleges = async function () {
     const list = document.getElementById('cm-colleges-list');
     if (!list) return;
 
-    const colleges = window.GlobalData?.colleges || [];
-    if (colleges.length === 0) {
+    const showArchived = !!document.getElementById('cm-colleges-show-archived')?.checked;
+    let colleges = window.GlobalData?.colleges || [];
+    try {
+      const sb = await getSB();
+      const { data, error } = await sb.from('colleges').select('id, name, logo, status, is_active').order('name');
+      if (!error && Array.isArray(data)) {
+        colleges = data;
+      }
+    } catch (_) {}
+
+    const visible = colleges.filter(c => {
+      const status = String(c.status || 'active').toLowerCase();
+      const isArchived = c.is_active === false || c.is_active === 0 || status === 'archived';
+      return showArchived ? true : !isArchived;
+    });
+
+    if (visible.length === 0) {
       list.innerHTML = `<div style="color:rgba(255,255,255,.4);padding:1.5rem;text-align:center">No colleges found.</div>`;
       return;
     }
 
-    list.innerHTML = colleges.map(c => {
+    list.innerHTML = visible.map(c => {
+      const status = String(c.status || 'active').toLowerCase();
+      const isArchived = c.is_active === false || c.is_active === 0 || status === 'archived';
+      const archivedBadge = isArchived ? `<span style="font-size:.68rem;color:#f87171;margin-left:.35rem;">[ARCHIVED]</span>` : '';
       const safeLogo = String(c.logo || '').trim();
       const isSafeImg = /^(https?:\/\/|assets\/|\.\.\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(safeLogo);
       const logoHtml = safeLogo
@@ -2330,19 +2355,144 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         : `<span style="font-size: 1.5rem; margin-right: 12px;">🏛️</span>`;
 
       return `
-            <div class="cm-row" id="cm-col-${escapeHtml(c.id)}">
+            <div class="cm-row" id="cm-col-${escapeHtml(c.id)}" style="opacity:${isArchived ? '0.55' : '1'};">
                 <div style="display: flex; align-items: center;">
                   ${logoHtml}
                   <div>
-                    <div class="cm-name">${escapeHtml(c.name)}</div>
+                    <div class="cm-name">${escapeHtml(c.name)} ${archivedBadge}</div>
                     <div class="cm-meta">ID: ${escapeHtml(c.id)}</div>
                   </div>
                 </div>
-                <div class="cm-actions">
-                  <!-- Delete option removed by request -->
+                <div class="cm-actions" style="display:flex;gap:.3rem;flex-wrap:wrap;">
+                  <button class="apb apb-no" style="padding:.3rem .55rem;font-size:.72rem" data-action="toggle-college" data-id="${escapeHtml(c.id)}" data-archived="${isArchived ? '1' : '0'}" title="${isArchived ? 'Restore' : 'Archive'}">${isArchived ? '♻️' : '📦'}</button>
+                  <button class="apb apb-no" style="padding:.3rem .55rem;font-size:.72rem;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5;" data-action="delete-college" data-id="${escapeHtml(c.id)}" data-name="${escapeHtml(c.name)}" title="Delete Permanently">🗑️</button>
                 </div>
             </div>
         `}).join('');
+
+    list.onclick = async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === 'toggle-college') {
+        const isArchived = btn.dataset.archived === '1';
+        await window._cmToggleArchiveCollege(id, isArchived);
+      } else if (action === 'delete-college') {
+        await window._cmDeleteCollege(id, btn.dataset.name || id, btn);
+      }
+    };
+  };
+
+  window._cmToggleArchiveCollege = async function (id, currentlyArchived) {
+    const label = currentlyArchived ? 'Restore' : 'Archive';
+    if (!confirm(`${label} college "${id}"?\n\n${currentlyArchived ? 'It will reappear in Notes Hub.' : 'It will be hidden from Notes Hub while keeping all existing data safe.'}`)) return;
+    try {
+      const sb = await getSB();
+      const { error } = await sb.from('colleges').update({
+        is_active: currentlyArchived ? true : false,
+        status: currentlyArchived ? 'active' : 'archived'
+      }).eq('id', id);
+      if (error) throw new Error(error.message || `Failed to ${label.toLowerCase()} college.`);
+      try {
+        sessionStorage.removeItem('skilmatrix_cached_colleges');
+        sessionStorage.removeItem('skilmatrix_cached_colleges_time');
+      } catch (_) {}
+      window.showToast?.(currentlyArchived ? '♻️ College restored!' : '📦 College archived!', 'success');
+      if (typeof window.refreshAcademicData === 'function') await window.refreshAcademicData();
+      if (window._cmLoadColleges) await window._cmLoadColleges();
+    } catch (err) {
+      window.showToast?.('❌ ' + err.message, 'error');
+    }
+  };
+
+  window._cmDeleteCollege = async function (id, name, triggerBtn = null) {
+    if (!window._cmDeletingColleges) window._cmDeletingColleges = new Set();
+    if (window._cmDeletingColleges.has(id)) {
+      window.showToast?.('⏳ Deletion already in progress for this college…', 'error');
+      return;
+    }
+    const safeFolder = String(name || id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || id;
+    if (!confirm(`PERMANENTLY DELETE college "${name}" (${id})?\n\n• Deletes its streams & branches from the database\n• Removes its logo(s) from R2 storage\n• Moves any uploaded notes into R2 folder: deleted-colleges/${safeFolder}/\n\nThis action cannot be undone.`)) return;
+
+    window._cmDeletingColleges.add(id);
+    const btn = triggerBtn || document.querySelector(`#cm-col-${CSS?.escape ? CSS.escape(id) : id} button[data-action="delete-college"]`);
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳'; }
+
+    try {
+      const token = await window.firebaseServices?.auth?.currentUser?.getIdToken();
+      if (!token) throw new Error('Super Admin authentication token required.');
+      const cfApiBase = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+
+      let totalMoved = 0;
+      let totalSkippedMissing = 0;
+      let skipMissing = false;
+      let lastResult = null;
+      const MAX_BATCHES = 30;
+      for (let batch = 0; batch < MAX_BATCHES; batch++) {
+        const resp = await fetch(`${cfApiBase}/api/admin/colleges/archive-storage`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ college_id: id, college_name: name, skip_missing: skipMissing })
+        });
+        const result = await resp.json().catch(() => ({}));
+        lastResult = result;
+        totalMoved += Number(result.moved_notes || 0);
+        totalSkippedMissing += Number(result.skipped_missing || 0);
+        if (btn && result.remaining_notes > 0) {
+          const doneCount = totalMoved + totalSkippedMissing;
+          btn.innerHTML = `⏳ ${doneCount}/${doneCount + Number(result.remaining_notes || 0)}`;
+        }
+
+        if (result.failed_moves > 0) {
+          const missingCount = Array.isArray(result.missing_notes) ? result.missing_notes.length : 0;
+          if (!skipMissing && missingCount > 0 && missingCount === result.failed_moves) {
+            const sample = result.missing_notes.slice(0, 5).map(m => `• ${m.r2_key}`).join('\n');
+            if (confirm(`${missingCount} note record(s) point to missing files in R2:\n${sample}\n\nSkip these missing R2 object(s) and continue deleting "${name}"?`)) {
+              skipMissing = true;
+              continue;
+            }
+          }
+          throw new Error(result.error || `Aborted: ${result.failed_moves} note file(s) failed to move (${totalMoved} moved, ${result.remaining_notes || 0} remaining). College was NOT deleted.`);
+        }
+        if (!resp.ok) {
+          throw new Error(result.error || `Failed to delete college (HTTP ${resp.status}).`);
+        }
+        if (!result.remaining_notes || result.deleted_college) {
+          break;
+        }
+      }
+
+      if (!lastResult?.deleted_college) {
+        throw new Error(`Archive incomplete: ${lastResult?.remaining_notes || 'unknown'} note(s) still remaining. Click Delete again to continue.`);
+      }
+
+      try {
+        sessionStorage.removeItem('skilmatrix_cached_colleges');
+        sessionStorage.removeItem('skilmatrix_cached_colleges_time');
+      } catch (_) {}
+      const parts = [];
+      if (totalMoved) parts.push(`${totalMoved} note(s) moved to ${lastResult.archive_folder}/`);
+      if (totalSkippedMissing) parts.push(`${totalSkippedMissing} missing R2 ref(s) skipped`);
+      if (lastResult.deleted_logos) parts.push(`${lastResult.deleted_logos} logo(s) deleted`);
+      if (lastResult.deleted_streams || lastResult.deleted_branches) parts.push(`${lastResult.deleted_streams || 0} stream(s) & ${lastResult.deleted_branches || 0} branch(es) removed`);
+      if (lastResult.deleted_subjects) parts.push(`${lastResult.deleted_subjects} subject(s) removed`);
+      if (lastResult.deleted_co_admins) parts.push(`${lastResult.deleted_co_admins} co-admin(s) removed`);
+      if (lastResult.deleted_timetable) parts.push(`${lastResult.deleted_timetable} timetable row(s) removed`);
+      const detail = parts.length ? ` (${parts.join(', ')})` : '';
+      window.showToast?.(`🗑️ College deleted${detail}.`, 'success');
+      if (typeof window.refreshAcademicData === 'function') await window.refreshAcademicData();
+      if (window._cmLoadColleges) await window._cmLoadColleges();
+    } catch (err) {
+      window.showToast?.('❌ ' + err.message, 'error');
+    } finally {
+      window._cmDeletingColleges.delete(id);
+      if (btn) { btn.disabled = false; btn.innerHTML = origHtml || '🗑️'; }
+    }
   };
 
   let pendingLogoFile = null;
@@ -2441,6 +2591,10 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       if (!resp.ok) throw new Error(payload.error || 'Failed to save college.');
 
       if (window.showToast) window.showToast('✅ College saved canonically!', 'success');
+      try {
+        sessionStorage.removeItem('skilmatrix_cached_colleges');
+        sessionStorage.removeItem('skilmatrix_cached_colleges_time');
+      } catch (_) {}
       if (typeof window.refreshAcademicData === 'function') await window.refreshAcademicData();
 
       if (idInput) idInput.value = '';
@@ -2451,8 +2605,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       const preview = document.getElementById('cm-logo-preview');
       if (preview) preview.innerHTML = '🖼️';
 
-      // GlobalData updates automatically via onSnapshot, reload UI after delay
-      setTimeout(() => { if (window._cmLoadColleges) window._cmLoadColleges(); }, 800);
+      if (window._cmLoadColleges) window._cmLoadColleges();
     } catch (e) {
       console.error(e);
       if (window.showToast) window.showToast('❌ Failed: ' + e.message, 'error');
@@ -2464,8 +2617,55 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
   };
 
+  function getLiveAdminBranches(collegeId) {
+    const academic = window.GlobalData?.academic;
+    if (academic?.loaded && Array.isArray(academic.branches) && academic.branches.length > 0) {
+      const targetCol = collegeId && collegeId !== 'global' ? String(collegeId) : '';
+      const filtered = academic.branches.filter(b =>
+        b && b.is_active !== false && b.is_active !== 0 &&
+        (!targetCol || b.college_id === targetCol)
+      );
+      const seen = new Map();
+      for (const b of filtered) {
+        const key = String(b.branch_key || b.id || '').trim();
+        if (!key) continue;
+        if (!seen.has(key)) seen.set(key, { id: key, name: b.name || key.toUpperCase() });
+      }
+      return Array.from(seen.values()).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    }
+    return (window.GlobalData?.branches || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+  }
+
+  window._apRefreshBranchDropdowns = function () {
+    const targets = [
+      { id: 'cm-s-branch', collegeId: document.getElementById('cm-s-college')?.value || '', placeholder: 'All Branches', includeGlobal: true },
+      { id: 'cm-new-subject-branch', collegeId: document.getElementById('cm-new-subject-college')?.value || '', placeholder: 'Select Branch', includeGlobal: true },
+      { id: 'cm-syl-branch', collegeId: document.getElementById('cm-syl-college')?.value || '', placeholder: 'Select Branch', includeGlobal: true },
+      { id: 'ca-branch-select', collegeId: document.getElementById('ca-college-select')?.value || '', placeholder: 'All Branches (Full College)', includeGlobal: false },
+      { id: 'tt-branch', collegeId: document.getElementById('tt-college')?.value || '', placeholder: 'Select Branch', includeGlobal: false }
+    ];
+    for (const t of targets) {
+      const el = document.getElementById(t.id);
+      if (!el || el.disabled) continue;
+      const prev = el.value;
+      const branches = getLiveAdminBranches(t.collegeId);
+      const globalOpt = t.includeGlobal ? `<option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>` : '';
+      el.innerHTML = `<option value="">${escapeHtml(t.placeholder)}</option>` +
+        globalOpt +
+        branches.map(b => `<option value="${escapeHtml(b.id)}" data-name="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+      if (prev && Array.from(el.options).some(o => o.value === prev)) {
+        el.value = prev;
+      }
+    }
+  };
+
+  window.addEventListener('academicDataUpdated', () => {
+    window._apRefreshBranchDropdowns?.();
+  });
+
   // Listen for colleges update to refresh UI automatically
   window.addEventListener('collegesUpdated', () => {
+    window._apRefreshBranchDropdowns?.();
     if (document.getElementById('cm-colleges')?.classList.contains('active')) {
       if (window._cmLoadColleges) window._cmLoadColleges();
     }
@@ -2560,15 +2760,18 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     branchesList.innerHTML = list.map(b => {
       const archivedBadge = b.is_active ? '' : `<span style="font-size:.68rem;color:#f87171;margin-left:.35rem;">[ARCHIVED]</span>`;
       const stName = streamNameById.get(b.stream_id) || 'Unknown Stream';
+      const totalSems = Math.min(12, Math.max(1, parseInt(b.total_semesters, 10) || 8));
       return `
             <div class="cm-row" style="opacity:${b.is_active ? '1' : '0.55'};">
               <div>
                 <div class="cm-name">${escapeHtml(b.icon)} ${escapeHtml(b.name)} ${archivedBadge}</div>
-                <div class="cm-meta">Key: ${escapeHtml(b.branch_key)} · Stream: ${escapeHtml(stName)} · v${Number(b.version || 1)}</div>
+                <div class="cm-meta">Key: ${escapeHtml(b.branch_key)} · Stream: ${escapeHtml(stName)} · ${totalSems} sem(s) · v${Number(b.version || 1)}</div>
               </div>
               <div class="cm-actions" style="display:flex;gap:.3rem;">
+                <button class="apb apb-ok" style="padding:.3rem .55rem;font-size:.72rem" data-action="edit-branch-semesters" data-id="${escapeHtml(b.id)}" title="Set Semesters (${totalSems})">📅</button>
                 <button class="apb apb-ok" style="padding:.3rem .55rem;font-size:.72rem" data-action="edit-branch" data-id="${escapeHtml(b.id)}" title="Rename">✏️</button>
                 <button class="apb apb-no" style="padding:.3rem .55rem;font-size:.72rem" data-action="toggle-branch" data-id="${escapeHtml(b.id)}" title="${b.is_active ? 'Archive' : 'Restore'}">${b.is_active ? '📦' : '♻️'}</button>
+                <button class="apb apb-no" style="padding:.3rem .55rem;font-size:.72rem;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5;" data-action="delete-branch" data-id="${escapeHtml(b.id)}" title="Delete Permanently">🗑️</button>
               </div>
             </div>`;
     }).join('');
@@ -2579,15 +2782,24 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     if (collegeSel) {
       let cols = window.GlobalData?.colleges || [];
       try {
-        const treeRes = await fetch(`${AP_API_BASE}/api/academic/tree`);
-        if (treeRes.ok) {
-          const treeData = await treeRes.json();
-          if (treeData.success && Array.isArray(treeData.colleges) && treeData.colleges.length > 0) {
-            cols = treeData.colleges;
-            if (window.GlobalData) window.GlobalData.colleges = cols;
-          }
+        const sb = await getSB();
+        const colRes = await sb.from('colleges').select('id, name, logo, status').order('name');
+        if (!colRes.error && Array.isArray(colRes.data) && colRes.data.length > 0) {
+          cols = colRes.data;
+          if (window.GlobalData) window.GlobalData.colleges = cols;
         }
-      } catch (_) { }
+      } catch (_) {
+        try {
+          const treeRes = await fetch(`${AP_API_BASE}/api/academic/tree`);
+          if (treeRes.ok) {
+            const treeData = await treeRes.json();
+            if (treeData.success && Array.isArray(treeData.colleges) && treeData.colleges.length > 0) {
+              cols = treeData.colleges;
+              if (window.GlobalData) window.GlobalData.colleges = cols;
+            }
+          }
+        } catch (__) { }
+      }
       const prevCol = collegeSel.value;
       collegeSel.innerHTML = `<option value="">— Select College to Manage —</option>` +
         cols.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
@@ -2620,12 +2832,6 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     try {
       let data = null;
       try {
-        const q = `${AP_API_BASE}/api/academic/tree?college_id=${encodeURIComponent(collegeId)}${showArchived ? '&include_archived=true' : ''}`;
-        const res = await fetch(q);
-        if (res.ok) data = await parseJsonResponse(res);
-      } catch (_) {}
-
-      if (!data || !data.success) {
         const sb = await getSB();
         let sQ = sb.from('academic_streams').select('*').eq('college_id', collegeId).order('sort_order').order('name');
         let bQ = sb.from('academic_branches').select('*').eq('college_id', collegeId).order('sort_order').order('name');
@@ -2634,9 +2840,19 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           bQ = bQ.eq('is_active', true);
         }
         const [sRes, bRes] = await Promise.all([sQ, bQ]);
-        if (sRes.error) throw new Error(sRes.error.message || 'Failed to load streams');
-        if (bRes.error) throw new Error(bRes.error.message || 'Failed to load branches');
-        data = { success: true, streams: sRes.data || [], branches: bRes.data || [] };
+        if (!sRes.error && !bRes.error) {
+          data = { success: true, streams: sRes.data || [], branches: bRes.data || [] };
+        }
+      } catch (_) {}
+
+      if (!data || !data.success) {
+        const q = `${AP_API_BASE}/api/academic/tree?college_id=${encodeURIComponent(collegeId)}${showArchived ? '&include_archived=true' : ''}`;
+        const res = await fetch(q);
+        if (res.ok) data = await parseJsonResponse(res);
+      }
+
+      if (!data || !data.success) {
+        throw new Error('Failed to load streams and branches from database.');
       }
 
       _cmAcademicCache = {
@@ -2674,6 +2890,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <div class="cm-actions" style="display:flex;gap:.3rem;flex-wrap:wrap;">
                         <button class="apb apb-ok" style="padding:.3rem .55rem;font-size:.72rem" data-action="edit-stream" data-id="${escapeHtml(s.id)}" title="Rename">✏️</button>
                         <button class="apb apb-no" style="padding:.3rem .55rem;font-size:.72rem" data-action="toggle-stream" data-id="${escapeHtml(s.id)}" title="${s.is_active ? 'Archive' : 'Restore'}">${s.is_active ? '📦' : '♻️'}</button>
+                        <button class="apb apb-no" style="padding:.3rem .55rem;font-size:.72rem;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5;" data-action="delete-stream" data-id="${escapeHtml(s.id)}" title="Delete Permanently">🗑️</button>
                       </div>
                     </div>`;
         }).join('');
@@ -2703,18 +2920,47 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
             if (err.status === 409) await window._cmLoadStreamsBranches();
           }
         } else if (btn.dataset.action === 'toggle-stream') {
-          if (!(await confirmArchiveWithDependencies('stream', st))) return;
+          if (!confirm(`${st.is_active ? 'Archive' : 'Restore'} stream "${st.name}"?`)) return;
           try {
-            await academicFetch(`/api/academic/streams/${encodeURIComponent(id)}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ is_active: !st.is_active, expected_version: st.version })
-            });
+            const sb = await getSB();
+            const { error } = await sb.from('academic_streams').update({ is_active: !st.is_active }).eq('id', id);
+            if (error) throw new Error(error.message || 'Failed to update stream.');
             window.showToast?.(st.is_active ? '📦 Stream archived.' : '♻️ Stream restored.', 'success');
             await window._cmLoadStreamsBranches();
             window.refreshAcademicData?.();
           } catch (err) {
             window.showToast?.('❌ ' + err.message, 'error');
-            if (err.status === 409) await window._cmLoadStreamsBranches();
+          }
+        } else if (btn.dataset.action === 'delete-stream') {
+          try {
+            const sb = await getSB();
+            const { data: childRows, error: childErr } = await sb.from('academic_branches').select('id').eq('stream_id', id);
+            if (childErr) throw new Error(childErr.message || 'Failed to check child branches.');
+            const childCount = Array.isArray(childRows) ? childRows.length : 0;
+            const extra = childCount > 0 ? `\n\nThis will also permanently delete ${childCount} child branch(es) (including any archived ones) linked to this stream.` : '';
+            if (!confirm(`PERMANENTLY DELETE stream "${st.name}"?${extra}\n\nThis action cannot be undone.`)) return;
+
+            const token = await window.firebaseServices?.auth?.currentUser?.getIdToken();
+            if (!token) throw new Error('Super Admin authentication token required.');
+            const cfApiBase = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+            const resp = await fetch(`${cfApiBase}/api/admin/streams/delete`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({ stream_id: id })
+            });
+            const result = await resp.json().catch(() => ({}));
+            if (!resp.ok || !result.success) {
+              throw new Error(result.error || `Failed to delete stream (HTTP ${resp.status}).`);
+            }
+            const removed = Number(result.deleted_branches || 0);
+            window.showToast?.(`🗑️ Stream deleted atomically${removed > 0 ? ` (${removed} child branch(es) removed)` : ''}.`, 'success');
+            await window._cmLoadStreamsBranches();
+            window.refreshAcademicData?.();
+          } catch (err) {
+            window.showToast?.('❌ ' + err.message, 'error');
           }
         }
       };
@@ -2725,7 +2971,26 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         const id = btn.dataset.id;
         const br = _cmAcademicCache.branches.find(x => x.id === id);
         if (!br) return;
-        if (btn.dataset.action === 'edit-branch') {
+        if (btn.dataset.action === 'edit-branch-semesters') {
+          const curSems = Math.min(12, Math.max(1, parseInt(br.total_semesters, 10) || 8));
+          const input = prompt(`Set number of semesters for "${br.name}" (1 to 12):`, String(curSems));
+          if (input === null) return;
+          const nextSems = parseInt(input.trim(), 10);
+          if (!Number.isInteger(nextSems) || nextSems < 1 || nextSems > 12) {
+            window.showToast?.('❌ Please enter a valid number between 1 and 12.', 'error');
+            return;
+          }
+          try {
+            const sb = await getSB();
+            const { error } = await sb.from('academic_branches').update({ total_semesters: nextSems }).eq('id', id);
+            if (error) throw new Error(error.message || 'Failed to update semesters.');
+            window.showToast?.(`✅ "${br.name}" updated to ${nextSems} semester(s)!`, 'success');
+            await window._cmLoadStreamsBranches();
+            window.refreshAcademicData?.();
+          } catch (err) {
+            window.showToast?.('❌ ' + err.message, 'error');
+          }
+        } else if (btn.dataset.action === 'edit-branch') {
           const newName = prompt('Rename branch (key stays permanent):', br.name);
           if (!newName || newName.trim() === br.name) return;
           try {
@@ -2741,18 +3006,28 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
             if (err.status === 409) await window._cmLoadStreamsBranches();
           }
         } else if (btn.dataset.action === 'toggle-branch') {
-          if (!(await confirmArchiveWithDependencies('branch', br))) return;
+          if (!confirm(`${br.is_active ? 'Archive' : 'Restore'} branch "${br.name}"?`)) return;
           try {
-            await academicFetch(`/api/academic/branches/${encodeURIComponent(id)}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ is_active: !br.is_active, expected_version: br.version })
-            });
+            const sb = await getSB();
+            const { error } = await sb.from('academic_branches').update({ is_active: !br.is_active }).eq('id', id);
+            if (error) throw new Error(error.message || 'Failed to update branch.');
             window.showToast?.(br.is_active ? '📦 Branch archived.' : '♻️ Branch restored.', 'success');
             await window._cmLoadStreamsBranches();
             window.refreshAcademicData?.();
           } catch (err) {
             window.showToast?.('❌ ' + err.message, 'error');
-            if (err.status === 409) await window._cmLoadStreamsBranches();
+          }
+        } else if (btn.dataset.action === 'delete-branch') {
+          if (!confirm(`PERMANENTLY DELETE branch "${br.name}"?\n\nThis action cannot be undone.`)) return;
+          try {
+            const sb = await getSB();
+            const { error } = await sb.from('academic_branches').delete().eq('id', id);
+            if (error) throw new Error(error.message || 'Failed to delete branch.');
+            window.showToast?.('🗑️ Branch deleted permanently.', 'success');
+            await window._cmLoadStreamsBranches();
+            window.refreshAcademicData?.();
+          } catch (err) {
+            window.showToast?.('❌ ' + err.message, 'error');
           }
         }
       };
@@ -2789,18 +3064,28 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     const branch_key = document.getElementById('cm-sb-branch-key')?.value?.trim().toLowerCase();
     const name = document.getElementById('cm-sb-branch-name')?.value?.trim();
     const icon = document.getElementById('cm-sb-branch-icon')?.value?.trim() || '💻';
+    const rawSems = parseInt(document.getElementById('cm-sb-branch-semesters')?.value, 10);
+    const total_semesters = Number.isInteger(rawSems) ? Math.min(12, Math.max(1, rawSems)) : 8;
     if (!stream_id || !branch_key || !name) {
       window.showToast?.('❌ Parent Stream, Branch Key, and Name are required.', 'error');
       return;
     }
     try {
-      await academicFetch('/api/academic/branches', {
+      const created = await academicFetch('/api/academic/branches', {
         method: 'POST',
-        body: JSON.stringify({ stream_id, branch_key, name, icon })
+        body: JSON.stringify({ stream_id, branch_key, name, icon, total_semesters })
       });
+      const persistedSems = Number(created?.branch?.total_semesters || 8);
+      if (persistedSems !== total_semesters) {
+        const createdId = created?.branch?.id || created?.id;
+        if (!createdId) throw new Error(`Branch created, but could not verify semesters (got ${persistedSems}).`);
+        const sb = await getSB();
+        const { error: semErr } = await sb.from('academic_branches').update({ total_semesters }).eq('id', createdId);
+        if (semErr) throw new Error(`Branch created with ${persistedSems} sem(s), but updating to ${total_semesters} failed: ${semErr.message}`);
+      }
       document.getElementById('cm-sb-branch-key').value = '';
       document.getElementById('cm-sb-branch-name').value = '';
-      window.showToast?.('✅ Branch added!', 'success');
+      window.showToast?.(`✅ Branch added (${total_semesters} semesters)!`, 'success');
       await window._cmLoadStreamsBranches();
       window.refreshAcademicData?.();
     } catch (err) { window.showToast?.('❌ ' + err.message, 'error'); }
@@ -2838,17 +3123,23 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       listEl.innerHTML = `<div style="color:rgba(255,255,255,.35);font-size:.8rem;padding:.75rem;">No global branch templates.</div>`;
       return;
     }
-    listEl.innerHTML = list.map(b => `
+    const streamNameById = new Map((_cmGlobalCache.streams || []).map(s => [s.id, s.name]));
+    listEl.innerHTML = list.map(b => {
+      const parentName = streamNameById.get(b.stream_template_id) || 'Unknown Stream';
+      const archivedBadge = b.is_active ? '' : `<span style="font-size:.68rem;color:#f87171;margin-left:.35rem;">[ARCHIVED]</span>`;
+      return `
           <div class="cm-row" style="opacity:${b.is_active ? '1' : '0.55'};">
             <div>
-              <div class="cm-name">${escapeHtml(b.icon)} ${escapeHtml(b.name)}</div>
-              <div class="cm-meta">Key: ${escapeHtml(b.branch_key)} · v${Number(b.version || 1)}</div>
+              <div class="cm-name">${escapeHtml(b.icon)} ${escapeHtml(b.name)} ${archivedBadge}</div>
+              <div class="cm-meta">Key: ${escapeHtml(b.branch_key)} · Stream: ${escapeHtml(parentName)} · v${Number(b.version || 1)}</div>
             </div>
             <div class="cm-actions" style="display:flex;gap:.3rem;">
               <button class="apb apb-ok" style="padding:.25rem .5rem;font-size:.7rem" data-gt-action="edit-br" data-id="${escapeHtml(b.id)}">✏️</button>
               <button class="apb apb-no" style="padding:.25rem .5rem;font-size:.7rem" data-gt-action="toggle-br" data-id="${escapeHtml(b.id)}">${b.is_active ? '📦' : '♻️'}</button>
+              <button class="apb apb-no" style="padding:.25rem .5rem;font-size:.7rem;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5;" data-gt-action="delete-br" data-id="${escapeHtml(b.id)}" title="Delete Permanently">🗑️</button>
             </div>
-          </div>`).join('');
+          </div>`;
+    }).join('');
   };
 
   window._cmLoadGlobalTemplates = async function () {
@@ -2884,17 +3175,21 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
       strEl.innerHTML = _cmGlobalCache.streams.length === 0
         ? `<div style="color:rgba(255,255,255,.35);font-size:.8rem;padding:.75rem;">No global stream templates yet.</div>`
-        : _cmGlobalCache.streams.map(s => `
-                  <div class="cm-row">
+        : _cmGlobalCache.streams.map(s => {
+            const archivedBadge = s.is_active ? '' : `<span style="font-size:.68rem;color:#f87171;margin-left:.35rem;">[ARCHIVED]</span>`;
+            return `
+                  <div class="cm-row" style="opacity:${s.is_active ? '1' : '0.55'};">
                     <div>
-                      <div class="cm-name">${escapeHtml(s.icon)} ${escapeHtml(s.name)}</div>
+                      <div class="cm-name">${escapeHtml(s.icon)} ${escapeHtml(s.name)} ${archivedBadge}</div>
                       <div class="cm-meta">Key: ${escapeHtml(s.stream_key)} · v${Number(s.version || 1)}</div>
                     </div>
                     <div class="cm-actions" style="display:flex;gap:.3rem;">
                       <button class="apb apb-ok" style="padding:.25rem .5rem;font-size:.7rem" data-gt-action="edit-st" data-id="${escapeHtml(s.id)}">✏️</button>
                       <button class="apb apb-no" style="padding:.25rem .5rem;font-size:.7rem" data-gt-action="toggle-st" data-id="${escapeHtml(s.id)}">${s.is_active ? '📦' : '♻️'}</button>
+                      <button class="apb apb-no" style="padding:.25rem .5rem;font-size:.7rem;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5;" data-gt-action="delete-st" data-id="${escapeHtml(s.id)}" title="Delete Permanently">🗑️</button>
                     </div>
-                  </div>`).join('');
+                  </div>`;
+          }).join('');
 
       window._cmRenderGlobalBranches();
 
@@ -2921,6 +3216,19 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
             window.showToast?.('📦 Global stream template updated.', 'success');
             await window._cmLoadGlobalTemplates();
           } catch (err) { window.showToast?.('❌ ' + err.message, 'error'); if (err.status === 409) await window._cmLoadGlobalTemplates(); }
+        } else if (btn.dataset.gtAction === 'delete-st') {
+          const childCount = _cmGlobalCache.branches.filter(b => b.stream_template_id === s.id).length;
+          const extra = childCount > 0 ? `\n\nThis will also delete ${childCount} linked global branch template(s).` : '';
+          if (!confirm(`PERMANENTLY DELETE global stream template "${s.name}"?${extra}\n\nExisting colleges are NOT affected.`)) return;
+          try {
+            const sb = await getSB();
+            const { error: brErr } = await sb.from('global_branch_templates').delete().eq('stream_template_id', s.id);
+            if (brErr) throw new Error(brErr.message || 'Failed to delete child global branch templates.');
+            const { error } = await sb.from('global_stream_templates').delete().eq('id', s.id);
+            if (error) throw new Error(error.message || 'Failed to delete global stream template.');
+            window.showToast?.('🗑️ Global stream template deleted.', 'success');
+            await window._cmLoadGlobalTemplates();
+          } catch (err) { window.showToast?.('❌ ' + err.message, 'error'); }
         }
       };
 
@@ -2947,6 +3255,15 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
             window.showToast?.('📦 Global branch template updated.', 'success');
             await window._cmLoadGlobalTemplates();
           } catch (err) { window.showToast?.('❌ ' + err.message, 'error'); if (err.status === 409) await window._cmLoadGlobalTemplates(); }
+        } else if (btn.dataset.gtAction === 'delete-br') {
+          if (!confirm(`PERMANENTLY DELETE global branch template "${b.name}"?\n\nExisting colleges are NOT affected.`)) return;
+          try {
+            const sb = await getSB();
+            const { error } = await sb.from('global_branch_templates').delete().eq('id', b.id);
+            if (error) throw new Error(error.message || 'Failed to delete global branch template.');
+            window.showToast?.('🗑️ Global branch template deleted.', 'success');
+            await window._cmLoadGlobalTemplates();
+          } catch (err) { window.showToast?.('❌ ' + err.message, 'error'); }
         }
       };
     } catch (err) {

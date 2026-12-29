@@ -43,9 +43,6 @@ const PUBLIC_READ_TABLES = new Set([
 ]);
 
 const CACHEABLE_CATALOG_TABLES = new Set([
-  'colleges',
-  'academic_streams',
-  'academic_branches',
   'college_subjects',
   'approved_notes'
 ]);
@@ -136,6 +133,11 @@ const ADMIN_WRITE_TABLES = new Set([
 ]);
 
 const SUPER_ADMIN_ONLY_WRITE_TABLES = new Set([
+  'colleges',
+  'academic_streams',
+  'academic_branches',
+  'global_stream_templates',
+  'global_branch_templates',
   'pricing_config',
   'co_admins',
   'dashboard_stats'
@@ -169,7 +171,7 @@ const TABLE_COLUMNS = {
   referral_visits: new Set(['id', 'referral_code', 'referrer_uid', 'visitor_id', 'visitor_email', 'converted', 'created_at']),
   colleges: new Set(['id', 'name', 'logo', 'status', 'is_active', 'sort_order', 'version', 'created_at', 'updated_at']),
   academic_streams: new Set(['id', 'college_id', 'stream_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
-  academic_branches: new Set(['id', 'stream_id', 'college_id', 'branch_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
+  academic_branches: new Set(['id', 'stream_id', 'college_id', 'branch_key', 'name', 'icon', 'sort_order', 'total_semesters', 'is_active', 'version', 'created_at', 'updated_at']),
   college_subjects: new Set([
     'id', 'college_id', 'stream_key', 'branch_id', 'semester', 'subject_name',
     'subject_code', 'description', 'syllabus', 'created_by', 'icon',
@@ -445,6 +447,7 @@ function normalizeRowForClient(table, row, internal = false) {
     };
   }
   if (
+    table === 'colleges' ||
     table === 'academic_streams' ||
     table === 'academic_branches' ||
     table === 'global_stream_templates' ||
@@ -609,6 +612,11 @@ export default {
         const bucket = (url.searchParams.get('bucket') || 'uploads').replace(/[^a-zA-Z0-9_-]/g, '');
         const rawPath = (url.searchParams.get('path') || `${user.uid}_${Date.now()}`).replace(/^\/+/, '').replace(/\.\./g, '');
         const key = rawPath.startsWith(`${bucket}/`) ? rawPath : `${bucket}/${rawPath}`;
+        if (key.startsWith('deleted-colleges/') || key.startsWith('logos/')) {
+          if (!isInternalCall(request, env) && !SUPER_ADMIN_EMAILS.has(String(user?.email || '').toLowerCase())) {
+            return jsonResponse({ error: 'Super Admin access required for this storage path' }, 403, reqOrigin);
+          }
+        }
         const contentType = request.headers.get('Content-Type') || 'application/octet-stream';
         const buf = await request.arrayBuffer();
         if (!buf || buf.byteLength === 0 || buf.byteLength > 25 * 1024 * 1024) {
@@ -618,9 +626,219 @@ export default {
         return jsonResponse({ success: true, key, publicUrl: `https://api.skilmatrix.site/api/assets/${key}` }, 200, reqOrigin);
       }
 
+      // 1.6 Super Admin: Delete college + cascade streams/branches + move notes into R2 folder + remove logo(s)
+      if (request.method === 'POST' && path === '/api/admin/colleges/archive-storage') {
+        const internal = isInternalCall(request, env);
+        let user = null;
+        if (!internal) {
+          user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+          if (!SUPER_ADMIN_EMAILS.has(String(user?.email || '').toLowerCase())) {
+            return jsonResponse({ error: 'Super Admin access required' }, 403, reqOrigin);
+          }
+        }
+        const body = await request.json().catch(() => ({}));
+        const collegeId = String(body.college_id || '').trim().toLowerCase();
+        const rawCollegeName = String(body.college_name || collegeId).trim();
+        const skipMissing = body.skip_missing === true;
+        if (!collegeId) return jsonResponse({ error: 'college_id is required' }, 400, reqOrigin);
+
+        const safeFolderName = (rawCollegeName || collegeId)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || collegeId;
+        const archiveFolder = `deleted-colleges/${safeFolderName}`;
+
+        let movedNotes = 0;
+        let failedMoves = 0;
+        let skippedMissing = 0;
+        const missingNotes = [];
+        const failedKeys = [];
+        let remainingNotes = 0;
+        let deletedLogos = 0;
+        let deletedBranches = 0;
+        let deletedStreams = 0;
+        let deletedCollege = false;
+        const BATCH_LIMIT = 50;
+
+        // A. Move up to BATCH_LIMIT R2 note files for this college into deleted-colleges/<college-name>/
+        //    Uses strict college_id match, collision-safe <noteId>_<filename> key, streaming obj.body, and rollback on DB error
+        if (env.NOTES_BUCKET) {
+          const { results: collegeNotes } = await env.DB.prepare(
+            `SELECT id, r2_key, file_url FROM notes
+             WHERE LOWER(college_id) = LOWER(?)
+               AND r2_key IS NOT NULL AND TRIM(r2_key) != ''
+               AND r2_key NOT LIKE ?
+             LIMIT ?`
+          ).bind(collegeId, `${archiveFolder}/%`, BATCH_LIMIT).all();
+
+          for (const note of (collegeNotes || [])) {
+            const oldKey = String(note.r2_key || '').trim();
+            if (!oldKey || oldKey.startsWith(`${archiveFolder}/`)) continue;
+            let putDone = false;
+            let newKey = '';
+            try {
+              const obj = await env.NOTES_BUCKET.get(oldKey);
+              if (!obj) {
+                if (skipMissing) {
+                  // Mark stale missing key with archived prefix so it no longer deadlocks deletion
+                  await env.DB.prepare(
+                    `UPDATE notes SET r2_key = ?, file_url = NULL WHERE id = ?`
+                  ).bind(`${archiveFolder}/missing_${String(note.id).replace(/[^a-zA-Z0-9_-]/g, '_')}`, note.id).run();
+                  skippedMissing += 1;
+                } else {
+                  missingNotes.push({ id: note.id, r2_key: oldKey });
+                  failedKeys.push(oldKey);
+                  failedMoves += 1;
+                }
+                continue;
+              }
+              const baseName = (oldKey.split('/').pop() || 'file.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+              const safeNoteId = String(note.id || crypto.randomUUID()).replace(/[^a-zA-Z0-9_-]/g, '_');
+              newKey = `${archiveFolder}/${safeNoteId}_${baseName}`;
+              await env.NOTES_BUCKET.put(newKey, obj.body, {
+                httpMetadata: obj.httpMetadata || undefined,
+                customMetadata: {
+                  ...(obj.customMetadata || {}),
+                  archived_from_college_id: collegeId,
+                  archived_from_college_name: rawCollegeName,
+                  original_key: oldKey
+                }
+              });
+              putDone = true;
+              const updatedUrl = note.file_url && String(note.file_url).includes('/api/assets/')
+                ? `https://api.skilmatrix.site/api/assets/${newKey}`
+                : note.file_url;
+              await env.DB.prepare(
+                `UPDATE notes SET r2_key = ?, file_url = ? WHERE id = ?`
+              ).bind(newKey, updatedUrl ?? null, note.id).run();
+              await env.NOTES_BUCKET.delete(oldKey);
+              movedNotes += 1;
+            } catch (moveErr) {
+              if (putDone && newKey) {
+                await env.NOTES_BUCKET.delete(newKey).catch(() => {});
+              }
+              console.warn(`Failed moving R2 object ${oldKey}:`, moveErr?.message || moveErr);
+              failedKeys.push(oldKey);
+              failedMoves += 1;
+            }
+          }
+
+          const remRow = await env.DB.prepare(
+            `SELECT COUNT(*) AS cnt FROM notes
+             WHERE LOWER(college_id) = LOWER(?)
+               AND r2_key IS NOT NULL AND TRIM(r2_key) != ''
+               AND r2_key NOT LIKE ?`
+          ).bind(collegeId, `${archiveFolder}/%`).first();
+          remainingNotes = Number(remRow?.cnt || 0);
+
+          // B. Only finalize logo + DB deletion once every note has been moved cleanly
+          if (remainingNotes === 0 && failedMoves === 0) {
+            try {
+              let cursor = undefined;
+              do {
+                const listed = await env.NOTES_BUCKET.list({ prefix: `logos/${collegeId}_`, cursor });
+                for (const obj of (listed?.objects || [])) {
+                  await env.NOTES_BUCKET.delete(obj.key);
+                  deletedLogos += 1;
+                }
+                cursor = listed?.truncated ? listed.cursor : undefined;
+              } while (cursor);
+            } catch (logoErr) {
+              console.warn(`Failed cleaning logos for ${collegeId}:`, logoErr?.message || logoErr);
+            }
+          }
+        }
+
+        // C. Cascade-delete dependent rows and college row atomically once archive is complete
+        let deletedSubjects = 0;
+        let deletedCoAdmins = 0;
+        let deletedTimetable = 0;
+        if (remainingNotes === 0 && failedMoves === 0) {
+          const batchRes = await env.DB.batch([
+            env.DB.prepare('DELETE FROM academic_branches WHERE LOWER(college_id) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM academic_streams WHERE LOWER(college_id) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM college_subjects WHERE LOWER(college_id) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM co_admins WHERE LOWER(college_id) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM exam_timetable WHERE LOWER(college) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM colleges WHERE LOWER(id) = LOWER(?)').bind(collegeId)
+          ]);
+          deletedBranches = Number(batchRes?.[0]?.meta?.changes || 0);
+          deletedStreams = Number(batchRes?.[1]?.meta?.changes || 0);
+          deletedSubjects = Number(batchRes?.[2]?.meta?.changes || 0);
+          deletedCoAdmins = Number(batchRes?.[3]?.meta?.changes || 0);
+          deletedTimetable = Number(batchRes?.[4]?.meta?.changes || 0);
+          deletedCollege = true;
+        }
+
+        await invalidateCatalogCache(env, 'colleges');
+        await invalidateCatalogCache(env, 'academic_streams');
+        await invalidateCatalogCache(env, 'academic_branches');
+        await invalidateCatalogCache(env, 'college_subjects');
+        await invalidateCatalogCache(env, 'notes');
+
+        const errorMsg = failedMoves > 0
+          ? `${failedMoves} note file(s) failed to move (${missingNotes.length} missing in R2).`
+          : null;
+
+        return jsonResponse({
+          success: failedMoves === 0,
+          error: errorMsg,
+          archive_folder: archiveFolder,
+          moved_notes: movedNotes,
+          skipped_missing: skippedMissing,
+          failed_moves: failedMoves,
+          missing_notes: missingNotes,
+          failed_keys: failedKeys,
+          remaining_notes: remainingNotes,
+          deleted_logos: deletedLogos,
+          deleted_branches: deletedBranches,
+          deleted_streams: deletedStreams,
+          deleted_subjects: deletedSubjects,
+          deleted_co_admins: deletedCoAdmins,
+          deleted_timetable: deletedTimetable,
+          deleted_college: deletedCollege
+        }, failedMoves > 0 && movedNotes === 0 ? 409 : 200, reqOrigin);
+      }
+
+      // 1.7 Super Admin: Atomic stream delete (deletes all child branches + stream in one D1 batch)
+      if (request.method === 'POST' && path === '/api/admin/streams/delete') {
+        const internal = isInternalCall(request, env);
+        if (!internal) {
+          const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+          if (!SUPER_ADMIN_EMAILS.has(String(user?.email || '').toLowerCase())) {
+            return jsonResponse({ error: 'Super Admin access required' }, 403, reqOrigin);
+          }
+        }
+        const body = await request.json().catch(() => ({}));
+        const streamId = String(body.stream_id || '').trim();
+        if (!streamId) return jsonResponse({ error: 'stream_id is required' }, 400, reqOrigin);
+        const batchRes = await env.DB.batch([
+          env.DB.prepare('DELETE FROM academic_branches WHERE stream_id = ?').bind(streamId),
+          env.DB.prepare('DELETE FROM academic_streams WHERE id = ?').bind(streamId)
+        ]);
+        const deletedBranches = Number(batchRes?.[0]?.meta?.changes || 0);
+        const deletedStreams = Number(batchRes?.[1]?.meta?.changes || 0);
+        await invalidateCatalogCache(env, 'academic_branches');
+        await invalidateCatalogCache(env, 'academic_streams');
+        return jsonResponse({
+          success: true,
+          deleted_branches: deletedBranches,
+          deleted_streams: deletedStreams
+        }, 200, reqOrigin);
+      }
+
       const assetMatch = path.match(/^\/api\/assets\/(.+)$/);
       if ((request.method === 'GET' || request.method === 'HEAD') && assetMatch) {
         const key = decodeURIComponent(assetMatch[1]).replace(/\.\./g, '');
+        if (key.startsWith('deleted-colleges/')) {
+          const internal = isInternalCall(request, env);
+          if (!internal) {
+            const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+            if (!SUPER_ADMIN_EMAILS.has(String(user?.email || '').toLowerCase())) {
+              return jsonResponse({ error: 'Archived college assets require Super Admin access' }, 403, reqOrigin);
+            }
+          }
+        }
         if (!env.NOTES_BUCKET) return jsonResponse({ error: 'R2 bucket not bound' }, 500, reqOrigin);
         const obj = await env.NOTES_BUCKET.get(key);
         if (!obj) return jsonResponse({ error: 'Asset not found' }, 404, reqOrigin);
@@ -858,17 +1076,35 @@ export default {
 
         if (rpcName === 'academic_create_stream_with_audit') {
           const id = body.p_id || body.id || crypto.randomUUID();
+          const collegeId = body.p_college_id || body.college_id;
+          const streamKey = body.p_stream_key || body.stream_key;
+          const name = body.p_name || body.name;
+          const icon = body.p_icon || body.icon || '🎓';
+          const sortOrder = Number(body.p_sort_order ?? body.sort_order ?? 0);
+          const isActive = (body.p_is_active ?? body.is_active) === false ? 0 : 1;
           await env.DB.prepare(
             `INSERT INTO academic_streams (id, college_id, stream_key, name, icon, sort_order, is_active, version)
              VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
           )
-            .bind(id, body.p_college_id || body.college_id, body.p_stream_key || body.stream_key, body.p_name || body.name, body.p_icon || body.icon || '🎓', Number(body.p_sort_order ?? body.sort_order ?? 0), (body.p_is_active ?? body.is_active) === false ? 0 : 1)
+            .bind(id, collegeId, streamKey, name, icon, sortOrder, isActive)
             .run();
+          const created = await env.DB.prepare('SELECT * FROM academic_streams WHERE id = ?').bind(id).first();
           await invalidateCatalogCache(env, 'academic_streams');
-          return jsonResponse({ success: true, id }, 200, reqOrigin);
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            id,
+            stream: created ? normalizeRowForClient('academic_streams', created, true) : { id, college_id: collegeId, stream_key: streamKey, name, icon, sort_order: sortOrder, is_active: isActive === 1, version: 1 },
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         if (rpcName === 'academic_update_stream_with_audit') {
+          const targetId = body.p_id || body.id;
+          const existing = await env.DB.prepare('SELECT * FROM academic_streams WHERE id = ?').bind(targetId).first();
+          if (!existing) {
+            return jsonResponse({ status: 'not_found', error: 'Stream not found.' }, 200, reqOrigin);
+          }
           const activeFlag = body.p_is_active ?? body.is_active;
           await env.DB.prepare(
             `UPDATE academic_streams
@@ -877,37 +1113,87 @@ export default {
                  version = version + 1, updated_at = datetime('now')
              WHERE id = ?`
           )
-            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, activeFlag === undefined ? null : (activeFlag ? 1 : 0), body.p_id || body.id)
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, activeFlag === undefined ? null : (activeFlag ? 1 : 0), targetId)
             .run();
+          const updated = await env.DB.prepare('SELECT * FROM academic_streams WHERE id = ?').bind(targetId).first();
           await invalidateCatalogCache(env, 'academic_streams');
-          return jsonResponse({ success: true }, 200, reqOrigin);
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            stream: updated ? normalizeRowForClient('academic_streams', updated, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         if (rpcName === 'academic_create_branch_with_audit') {
           const id = body.p_id || body.id || crypto.randomUUID();
+          const streamId = body.p_stream_id || body.stream_id || null;
+          let collegeId = body.p_college_id || body.college_id || null;
+          if (!collegeId && streamId) {
+            const parentStream = await env.DB.prepare('SELECT id, college_id, is_active FROM academic_streams WHERE id = ?').bind(streamId).first();
+            if (!parentStream) {
+              return jsonResponse({ status: 'not_found', error: 'Parent stream not found.' }, 200, reqOrigin);
+            }
+            if (parentStream.is_active === 0) {
+              return jsonResponse({ status: 'archived_parent', error: 'Parent stream is archived.' }, 200, reqOrigin);
+            }
+            collegeId = parentStream.college_id;
+          }
+          if (!collegeId) {
+            return jsonResponse({ status: 'error', error: 'college_id or valid stream_id is required.' }, 200, reqOrigin);
+          }
+          const branchKey = body.p_branch_key || body.branch_key;
+          const name = body.p_name || body.name;
+          const icon = body.p_icon || body.icon || '💻';
+          const sortOrder = Number(body.p_sort_order ?? body.sort_order ?? 0);
+          const totalSemesters = Math.min(12, Math.max(1, parseInt(body.p_total_semesters ?? body.total_semesters ?? 8, 10) || 8));
+          const isActive = (body.p_is_active ?? body.is_active) === false ? 0 : 1;
           await env.DB.prepare(
-            `INSERT INTO academic_branches (id, stream_id, college_id, branch_key, name, icon, sort_order, is_active, version)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`
+            `INSERT INTO academic_branches (id, stream_id, college_id, branch_key, name, icon, sort_order, total_semesters, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
           )
-            .bind(id, body.p_stream_id || body.stream_id || null, body.p_college_id || body.college_id, body.p_branch_key || body.branch_key, body.p_name || body.name, body.p_icon || body.icon || '💻', Number(body.p_sort_order ?? body.sort_order ?? 0), (body.p_is_active ?? body.is_active) === false ? 0 : 1)
+            .bind(id, streamId, collegeId, branchKey, name, icon, sortOrder, totalSemesters, isActive)
             .run();
+          const created = await env.DB.prepare('SELECT * FROM academic_branches WHERE id = ?').bind(id).first();
           await invalidateCatalogCache(env, 'academic_branches');
-          return jsonResponse({ success: true, id }, 200, reqOrigin);
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            id,
+            branch: created ? normalizeRowForClient('academic_branches', created, true) : { id, stream_id: streamId, college_id: collegeId, branch_key: branchKey, name, icon, sort_order: sortOrder, total_semesters: totalSemesters, is_active: isActive === 1, version: 1 },
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         if (rpcName === 'academic_update_branch_with_audit') {
+          const targetId = body.p_id || body.id;
+          const existing = await env.DB.prepare('SELECT * FROM academic_branches WHERE id = ?').bind(targetId).first();
+          if (!existing) {
+            return jsonResponse({ status: 'not_found', error: 'Branch not found.' }, 200, reqOrigin);
+          }
           const activeFlag = body.p_is_active ?? body.is_active;
+          const rawSems = body.p_total_semesters ?? body.total_semesters;
+          const totalSemesters = rawSems !== undefined && rawSems !== null
+            ? Math.min(12, Math.max(1, parseInt(rawSems, 10) || 8))
+            : null;
           await env.DB.prepare(
             `UPDATE academic_branches
              SET name = COALESCE(?, name), icon = COALESCE(?, icon),
-                 sort_order = COALESCE(?, sort_order), is_active = COALESCE(?, is_active),
+                 sort_order = COALESCE(?, sort_order), total_semesters = COALESCE(?, total_semesters),
+                 is_active = COALESCE(?, is_active),
                  version = version + 1, updated_at = datetime('now')
              WHERE id = ?`
           )
-            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, activeFlag === undefined ? null : (activeFlag ? 1 : 0), body.p_id || body.id)
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, totalSemesters, activeFlag === undefined ? null : (activeFlag ? 1 : 0), targetId)
             .run();
+          const updated = await env.DB.prepare('SELECT * FROM academic_branches WHERE id = ?').bind(targetId).first();
           await invalidateCatalogCache(env, 'academic_branches');
-          return jsonResponse({ success: true }, 200, reqOrigin);
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            branch: updated ? normalizeRowForClient('academic_branches', updated, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         if (rpcName === 'copy_global_templates_to_college') {
@@ -941,6 +1227,10 @@ export default {
         }
 
         if (rpcName === 'academic_upsert_college_with_audit') {
+          const collegeId = body.p_id || body.id;
+          const collegeName = body.p_name || body.name;
+          const collegeLogo = body.p_logo ?? body.logo ?? null;
+          const collegeStatus = body.p_status || body.status || 'active';
           await env.DB.prepare(
             `INSERT INTO colleges (id, name, logo, status, version, created_at, updated_at)
              VALUES (?, ?, ?, ?, 1, datetime('now'), datetime('now'))
@@ -951,10 +1241,16 @@ export default {
                version = colleges.version + 1,
                updated_at = datetime('now')`
           )
-            .bind(body.p_id || body.id, body.p_name || body.name, body.p_logo ?? body.logo ?? null, body.p_status || body.status || 'active')
+            .bind(collegeId, collegeName, collegeLogo, collegeStatus)
             .run();
+          const saved = await env.DB.prepare('SELECT * FROM colleges WHERE id = ?').bind(collegeId).first();
           await invalidateCatalogCache(env, 'colleges');
-          return jsonResponse({ success: true }, 200, reqOrigin);
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            college: saved || { id: collegeId, name: collegeName, logo: collegeLogo, status: collegeStatus },
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         if (rpcName === 'academic_create_global_stream_template_with_audit') {
@@ -965,10 +1261,22 @@ export default {
           )
             .bind(id, body.p_stream_key || body.stream_key, body.p_name || body.name, body.p_icon || body.icon || '🎓', Number(body.p_sort_order ?? body.sort_order ?? 0), body.p_is_active === false ? 0 : 1)
             .run();
-          return jsonResponse({ success: true, id }, 200, reqOrigin);
+          const created = await env.DB.prepare('SELECT * FROM global_stream_templates WHERE id = ?').bind(id).first();
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            id,
+            stream: created ? normalizeRowForClient('global_stream_templates', created, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         if (rpcName === 'academic_update_global_stream_template_with_audit') {
+          const targetId = body.p_id || body.id;
+          const existing = await env.DB.prepare('SELECT * FROM global_stream_templates WHERE id = ?').bind(targetId).first();
+          if (!existing) {
+            return jsonResponse({ status: 'not_found', error: 'Global stream template not found.' }, 200, reqOrigin);
+          }
           await env.DB.prepare(
             `UPDATE global_stream_templates
              SET name = COALESCE(?, name), icon = COALESCE(?, icon),
@@ -976,9 +1284,15 @@ export default {
                  version = version + 1, updated_at = datetime('now')
              WHERE id = ?`
           )
-            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, body.p_is_active === undefined ? null : (body.p_is_active ? 1 : 0), body.p_id || body.id)
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, body.p_is_active === undefined ? null : (body.p_is_active ? 1 : 0), targetId)
             .run();
-          return jsonResponse({ success: true }, 200, reqOrigin);
+          const updated = await env.DB.prepare('SELECT * FROM global_stream_templates WHERE id = ?').bind(targetId).first();
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            stream: updated ? normalizeRowForClient('global_stream_templates', updated, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         if (rpcName === 'academic_create_global_branch_template_with_audit') {
@@ -989,10 +1303,22 @@ export default {
           )
             .bind(id, body.p_stream_template_id || body.stream_template_id || null, body.p_branch_key || body.branch_key, body.p_name || body.name, body.p_icon || body.icon || '💻', Number(body.p_sort_order ?? body.sort_order ?? 0), body.p_is_active === false ? 0 : 1)
             .run();
-          return jsonResponse({ success: true, id }, 200, reqOrigin);
+          const created = await env.DB.prepare('SELECT * FROM global_branch_templates WHERE id = ?').bind(id).first();
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            id,
+            branch: created ? normalizeRowForClient('global_branch_templates', created, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         if (rpcName === 'academic_update_global_branch_template_with_audit') {
+          const targetId = body.p_id || body.id;
+          const existing = await env.DB.prepare('SELECT * FROM global_branch_templates WHERE id = ?').bind(targetId).first();
+          if (!existing) {
+            return jsonResponse({ status: 'not_found', error: 'Global branch template not found.' }, 200, reqOrigin);
+          }
           await env.DB.prepare(
             `UPDATE global_branch_templates
              SET name = COALESCE(?, name), icon = COALESCE(?, icon),
@@ -1000,9 +1326,15 @@ export default {
                  version = version + 1, updated_at = datetime('now')
              WHERE id = ?`
           )
-            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, body.p_is_active === undefined ? null : (body.p_is_active ? 1 : 0), body.p_id || body.id)
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, body.p_is_active === undefined ? null : (body.p_is_active ? 1 : 0), targetId)
             .run();
-          return jsonResponse({ success: true }, 200, reqOrigin);
+          const updated = await env.DB.prepare('SELECT * FROM global_branch_templates WHERE id = ?').bind(targetId).first();
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            branch: updated ? normalizeRowForClient('global_branch_templates', updated, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
         }
 
         return jsonResponse({ error: `Unknown RPC: ${rpcName}` }, 404, reqOrigin);
@@ -1362,9 +1694,21 @@ export default {
             if (v !== null && typeof v === 'object') return JSON.stringify(v);
             return v;
           });
+          const setClauses = keys.map((k) => `${k} = ?`);
+          if (
+            (table === 'colleges' || table === 'academic_streams' || table === 'academic_branches' ||
+             table === 'global_stream_templates' || table === 'global_branch_templates')
+          ) {
+            if (!keys.includes('version') && allowedCols.has('version')) {
+              setClauses.push('version = version + 1');
+            }
+            if (!keys.includes('updated_at') && allowedCols.has('updated_at')) {
+              setClauses.push("updated_at = datetime('now')");
+            }
+          }
           const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
           if (!whereSql) return jsonResponse({ error: 'Update requires a filter' }, 400, reqOrigin);
-          await env.DB.prepare(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(', ')} ${whereSql}`)
+          await env.DB.prepare(`UPDATE ${table} SET ${setClauses.join(', ')} ${whereSql}`)
             .bind(...setVals, ...params)
             .run();
           if (table === 'pricing_config') {

@@ -258,10 +258,10 @@ const Roles = {
 // --- GLOBAL STATE ---
 const GlobalData = {
     colleges: [
+        { id: 'ips', name: 'IPS Academy', status: 'active', logo: '../assets/logos/ips.png?v=6.0' },
         { id: 'medicaps', name: 'Medicaps University', status: 'active', logo: '../assets/logos/medicaps.png?v=6.0' },
-        { id: 'cdgi', name: 'CDGI University', status: 'active', logo: '../assets/logos/cdgi.png?v=6.0' },
-        { id: 'ips', name: 'IPS Academy', status: 'active', logo: '../assets/logos/ips.png?v=6.0' }
-    ], // Now fetched dynamically from Firestore, seeded with defaults for refresh reliability
+        { id: 'svvv-indore', name: 'SVVV Indore', status: 'active', logo: '' }
+    ], // Now fetched dynamically from Cloudflare D1, seeded with active defaults
     branches: [
         { id: 'cse', name: 'Computer Science', icon: '💻' },
         { id: 'csbs', name: 'Computer Science & Business Systems', icon: '💼' },
@@ -319,7 +319,7 @@ const GlobalData = {
         // If custom streams/branches exist in DB for this college, use them
         if (collegeStreams.length > 0 || collegeBranches.length > 0) {
             if (!streamKey) {
-                return sortAsc(collegeBranches.map(b => ({ id: b.branch_key, uuid: b.id, stream_id: b.stream_id, name: b.name, icon: b.icon || '💻' })));
+                return sortAsc(collegeBranches.map(b => ({ id: b.branch_key, uuid: b.id, stream_id: b.stream_id, name: b.name, icon: b.icon || '💻', total_semesters: Math.min(12, Math.max(1, parseInt(b.total_semesters, 10) || 8)) })));
             }
             const streamObj = collegeStreams.find(
                 s => s.stream_key === streamKey || s.id === streamKey
@@ -327,7 +327,7 @@ const GlobalData = {
             if (!streamObj) return [];
             return sortAsc(collegeBranches
                 .filter(b => b.stream_id === streamObj.id)
-                .map(b => ({ id: b.branch_key, uuid: b.id, stream_id: b.stream_id, name: b.name, icon: b.icon || '💻' })));
+                .map(b => ({ id: b.branch_key, uuid: b.id, stream_id: b.stream_id, name: b.name, icon: b.icon || '💻', total_semesters: Math.min(12, Math.max(1, parseInt(b.total_semesters, 10) || 8)) })));
         }
 
         // Default stream-to-branch filtering fallback
@@ -341,6 +341,22 @@ const GlobalData = {
             return sortAsc(this.branches);
         }
         return [];
+    },
+    getSemesterCountForBranch(collegeId, streamKey, branchKey) {
+        if (this.academic.loaded && collegeId && branchKey) {
+            const branches = this.getBranchesForContext(collegeId, streamKey || null);
+            const match = branches.find(b => b.id === branchKey || b.uuid === branchKey);
+            if (match && match.total_semesters) {
+                return Math.min(12, Math.max(1, parseInt(match.total_semesters, 10) || 8));
+            }
+            const anyMatch = this.academic.branches.find(
+                b => b.college_id === collegeId && b.branch_key === branchKey && b.is_active !== false
+            );
+            if (anyMatch && anyMatch.total_semesters) {
+                return Math.min(12, Math.max(1, parseInt(anyMatch.total_semesters, 10) || 8));
+            }
+        }
+        return 8;
     },
     years: ['1st Year', '2nd Year', '3rd Year', '4th Year'],
     subjects: {
@@ -991,113 +1007,106 @@ window.viewNote = function (id) {
 window.incrementNoteView = window.viewNote;
 
 function initDynamicColleges() {
-    initDynamicAcademicData();
-    if (isCollegesInit && GlobalData.colleges && GlobalData.colleges.length > 0) return Promise.resolve(GlobalData.colleges);
-
-    // Fast Session Cache (TTL 1 Hour) to eliminate redundant network hits and avoid dangling WebSocket listeners
+    // Hydrate from sessionStorage only for instant first paint (never blocks fresh D1 sync)
     try {
         const cached = sessionStorage.getItem('skilmatrix_cached_colleges');
-        const cacheTime = sessionStorage.getItem('skilmatrix_cached_colleges_time');
-        if (cached && cacheTime && (Date.now() - parseInt(cacheTime)) < 3600000) {
-            GlobalData.colleges = JSON.parse(cached);
-            window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
-            isCollegesInit = true;
-            return Promise.resolve(GlobalData.colleges);
-        }
-    } catch(e) {}
-
-    const { db, collection, getDocs } = getFirebase();
-    if (!db) return Promise.resolve(GlobalData.colleges);
-
-    isCollegesInit = true;
-    if (typeof getDocs === 'function') {
-        return getDocs(collection(db, 'colleges')).then(snap => {
-            if (!snap.empty) {
-                GlobalData.colleges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                try {
-                    sessionStorage.setItem('skilmatrix_cached_colleges', JSON.stringify(GlobalData.colleges));
-                    sessionStorage.setItem('skilmatrix_cached_colleges_time', Date.now().toString());
-                } catch(e) {}
-                console.log("🏫 Dynamic Colleges Synced:", GlobalData.colleges.length);
+        if (cached && (!isCollegesInit || !GlobalData.colleges?.length)) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                GlobalData.colleges = parsed;
+                window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
             }
-            window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
-            return GlobalData.colleges;
-        }).catch(err => {
-            console.warn("Colleges fetch error:", err);
-            return GlobalData.colleges;
-        });
+        }
+    } catch (e) {}
+
+    if (isCollegesInit && GlobalData.academic?.loaded) {
+        return Promise.resolve(GlobalData.colleges);
     }
 
-    return Promise.resolve(GlobalData.colleges);
+    isCollegesInit = true;
+    return initDynamicAcademicData().then(() => GlobalData.colleges);
 }
 
 let isAcademicInit = false;
 async function initDynamicAcademicData(forceReload = false) {
-    if (isAcademicInit && !forceReload) return;
+    if (isAcademicInit && !forceReload) return GlobalData.colleges;
     isAcademicInit = true;
+
+    const filterColleges = (list) => (list || []).filter(c => {
+        const status = String(c.status || 'active').toLowerCase();
+        const isArchived = c.is_active === false || c.is_active === 0 || status === 'archived';
+        return !isArchived;
+    });
+
+    const applyColleges = (list) => {
+        const filtered = filterColleges(list);
+        if (filtered.length > 0) {
+            GlobalData.colleges = filtered;
+            try {
+                sessionStorage.setItem('skilmatrix_cached_colleges', JSON.stringify(filtered));
+                sessionStorage.setItem('skilmatrix_cached_colleges_time', Date.now().toString());
+            } catch (e) {}
+            window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
+        }
+    };
 
     const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
         ? ''
         : 'https://skil-matrix-server.onrender.com';
 
     async function fetchTree() {
-        try {
-            const res = await fetch(`${apiBase}/api/academic/tree`);
-            if (res.ok) {
-                const payload = await res.json();
-                if (payload.success) {
-                    if (Array.isArray(payload.colleges) && payload.colleges.length > 0) {
-                        GlobalData.colleges = payload.colleges.filter(c => {
-                            const id = String(c.id || '').toLowerCase();
-                            const name = String(c.name || '').toLowerCase();
-                            return !id.includes('davv') && !name.includes('davv');
-                        });
-                        window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
-                    }
-                    GlobalData.academic.streams = payload.streams || [];
-                    GlobalData.academic.branches = payload.branches || [];
-                    GlobalData.academic.mappings = payload.mappings || [];
-                    GlobalData.academic.loaded = true;
-                    window.dispatchEvent(new CustomEvent('academicDataUpdated', { detail: GlobalData.academic }));
-                    return;
-                }
-            }
-        } catch (err) {
-            console.warn('Academic tree API fetch failed, trying Supabase direct read:', err.message);
-        }
-
+        // 1. Primary source of truth: Cloudflare D1 directly via db-client (fast, zero Render cold start)
         try {
             const [colRes, strRes, brRes] = await Promise.all([
-                supabase.from('colleges').select('id, name, logo, status').order('name'),
+                supabase.from('colleges').select('id, name, logo, status, is_active').order('name'),
                 supabase.from('academic_streams').select('*').eq('is_active', true).order('sort_order').order('name'),
                 supabase.from('academic_branches').select('*').eq('is_active', true).order('sort_order').order('name')
             ]);
-            if (!colRes.error && colRes.data?.length) {
-                GlobalData.colleges = colRes.data;
-                window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
+            if (!colRes.error && Array.isArray(colRes.data) && colRes.data.length > 0) {
+                applyColleges(colRes.data);
             }
             if (!strRes.error && !brRes.error) {
                 GlobalData.academic.streams = strRes.data || [];
                 GlobalData.academic.branches = brRes.data || [];
                 GlobalData.academic.loaded = true;
                 window.dispatchEvent(new CustomEvent('academicDataUpdated', { detail: GlobalData.academic }));
+                if (!colRes.error) return;
             }
         } catch (e) {
-            console.error('Supabase direct academic read failed:', e);
+            console.warn('Direct D1 academic read failed, trying API tree fallback:', e?.message || e);
+        }
+
+        // 2. Fallback: backend /api/academic/tree
+        try {
+            const res = await fetch(`${apiBase}/api/academic/tree`);
+            if (res.ok) {
+                const payload = await res.json();
+                if (payload.success) {
+                    if (Array.isArray(payload.colleges) && payload.colleges.length > 0) {
+                        applyColleges(payload.colleges);
+                    }
+                    GlobalData.academic.streams = payload.streams || [];
+                    GlobalData.academic.branches = payload.branches || [];
+                    GlobalData.academic.mappings = payload.mappings || [];
+                    GlobalData.academic.loaded = true;
+                    window.dispatchEvent(new CustomEvent('academicDataUpdated', { detail: GlobalData.academic }));
+                }
+            }
+        } catch (err) {
+            console.warn('Academic tree API fallback failed:', err.message);
         }
     }
 
     await fetchTree();
-
-    if (!forceReload && supabase?.channel) {
-        supabase.channel('public:academic_taxonomy')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'colleges' }, () => fetchTree())
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'academic_streams' }, () => fetchTree())
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'academic_branches' }, () => fetchTree())
-            .subscribe();
-    }
+    return GlobalData.colleges;
 }
-window.refreshAcademicData = () => initDynamicAcademicData(true);
+window.refreshAcademicData = () => {
+    try {
+        sessionStorage.removeItem('skilmatrix_cached_colleges');
+        sessionStorage.removeItem('skilmatrix_cached_colleges_time');
+    } catch (e) {}
+    return initDynamicAcademicData(true);
+};
 
 import { supabase } from './supabase-config.js?v=mxwcvrvx-x6y2';
 
@@ -1405,18 +1414,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const college = window.GlobalData.colleges.find(c => c.id === collegeId) || { id: collegeId, name: 'University' };
             const branch = window.GlobalData.branches.find(b => b.id === branchId) || { id: branchId, name: branchId.toUpperCase() };
 
-            const semToYear = {
-                'Semester 1': '1st Year', 'Semester 2': '1st Year',
-                'Semester 3': '2nd Year', 'Semester 4': '2nd Year',
-                'Semester 5': '3rd Year', 'Semester 6': '3rd Year',
-                'Semester 7': '4th Year', 'Semester 8': '4th Year'
+            const getYearForSemester = (semStr) => {
+                const m = String(semStr || '').match(/\d+/);
+                if (!m) return 'Scholar';
+                const num = parseInt(m[0], 10);
+                if (!num || num < 1) return 'Scholar';
+                const yr = Math.ceil(num / 2);
+                const ord = yr === 1 ? '1st' : yr === 2 ? '2nd' : yr === 3 ? '3rd' : `${yr}th`;
+                return `${ord} Year`;
             };
 
             // Fully synchronize state
             window.selState.college = college;
             window.selState.branch = branch;
             window.selState.semester = sem;
-            window.selState.year = semToYear[sem] || 'Scholar';
+            window.selState.year = getYearForSemester(sem);
             window.selState.subject = foundSubject;
 
             // Trigger navigation
@@ -1683,14 +1695,10 @@ window.openUploadModal = async function () {
                     <!-- COLLEGE (SELECT) -->
                     <div class="form-group full">
                     <label for="college">College Name</label>
-                    <select id="college" onchange="const nc = document.getElementById('college-new-wrapper'); if(this.value==='new_college'){nc.style.display='block';} else {nc.style.display='none';} if(window.updateUploadStreams) window.updateUploadStreams();">
+                    <select id="college" onchange="if(window.updateUploadStreams) window.updateUploadStreams();">
                         <option value="">Select college</option>
                         ${GlobalData.colleges.map(c => `<option value="${GlobalData.escapeHtml(c.id)}">${GlobalData.escapeHtml(c.name)}</option>`).join('')}
-                        <option value="new_college">+ Other (Add New Institution)</option>
                     </select>
-                    <div id="college-new-wrapper" style="display: none; margin-top: 8px;">
-                        <input type="text" id="college-new-name" placeholder="Enter Full Institution Name" style="width: 100%; padding: 8px 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--primary); border-radius: 8px; color: white;">
-                    </div>
                     </div>
 
                     <div class="form-group">
@@ -1702,7 +1710,7 @@ window.openUploadModal = async function () {
 
                     <div class="form-group">
                     <label for="branch">Branch</label>
-                    <select id="branch" onchange="updateUploadSubjects()">
+                    <select id="branch" onchange="if(window.updateUploadSemesters) window.updateUploadSemesters();">
                         <option value="">Select branch</option>
                     </select>
                     </div>
@@ -1711,14 +1719,6 @@ window.openUploadModal = async function () {
                     <label for="semester">Semester</label>
                     <select id="semester" onchange="updateUploadSubjects()">
                         <option value="">Select semester</option>
-                        <option value="Semester 1">1st Semester</option>
-                        <option value="Semester 2">2nd Semester</option>
-                        <option value="Semester 3">3rd Semester</option>
-                        <option value="Semester 4">4th Semester</option>
-                        <option value="Semester 5">5th Semester</option>
-                        <option value="Semester 6">6th Semester</option>
-                        <option value="Semester 7">7th Semester</option>
-                        <option value="Semester 8">8th Semester</option>
                     </select>
                     </div>
 
@@ -1726,10 +1726,6 @@ window.openUploadModal = async function () {
                     <label for="subject">Subject</label>
                     <select id="subject">
                         <option value="">Select subject</option>
-                        <option value="os">Operating Systems</option>
-                        <option value="dbms">DBMS</option>
-                        <option value="cn">Computer Networks</option>
-                        <option value="coa">COA</option>
                     </select>
                     </div>
 
@@ -1907,16 +1903,14 @@ window.openUploadModal = async function () {
 
     window._saveUploadSelectionDraft = function () {
         const college = document.getElementById('college')?.value || '';
-        const collegeNewName = college === 'new_college' ? (document.getElementById('college-new-name')?.value?.trim() || '') : '';
         const stream = document.getElementById('stream')?.value || '';
         const branch = document.getElementById('branch')?.value || '';
         const semester = document.getElementById('semester')?.value || '';
         const subject = document.getElementById('subject')?.value || '';
         const noteType = document.getElementById('note-type')?.value || 'notes';
         if (!college && !stream && !branch && !semester && !subject) return;
-        const payload = { college, collegeNewName, stream, branch, semester, subject, noteType };
+        const payload = { college, stream, branch, semester, subject, noteType };
         window.lastUploadSelection = payload;
-        try { localStorage.setItem(_getUploadSelKey(), JSON.stringify(payload)); } catch (_) {}
     };
 
     // Reset form & file UI cleanly
@@ -1942,41 +1936,43 @@ window.openUploadModal = async function () {
         document.getElementById('college-new-name')?.addEventListener('input', () => window._saveUploadSelectionDraft());
     }
 
-    // Load last selection from memory or localStorage
-    if (!window.lastUploadSelection) {
-        try {
-            const rawSaved = localStorage.getItem(_getUploadSelKey());
-            if (rawSaved) window.lastUploadSelection = JSON.parse(rawSaved);
-        } catch (_) {}
+    // Always reset stale localStorage selection on page refresh (keep clean College -> Stream -> Branch -> Semester -> Subject flow)
+    if (!window._uploadSelResetOnBoot) {
+        window._uploadSelResetOnBoot = true;
+        window.lastUploadSelection = null;
+        try { localStorage.removeItem(_getUploadSelKey()); } catch (_) {}
     }
 
-    // Pre-populate selections from last upload if available (College -> Streams -> Branch -> Semester -> Subjects)
+    // Rebuild #college options from live GlobalData.colleges so deleted/stale colleges never render blank
+    const collegeSel = document.getElementById('college');
+    if (collegeSel) {
+        const curCollege = collegeSel.value;
+        collegeSel.innerHTML = `<option value="">Select college</option>` +
+            (GlobalData.colleges || []).map(c => `<option value="${GlobalData.escapeHtml(c.id)}">${GlobalData.escapeHtml(c.name)}</option>`).join('');
+        collegeSel.value = (curCollege && Array.from(collegeSel.options).some(o => o.value === curCollege)) ? curCollege : '';
+    }
+
+    // Pre-populate selections only from current in-memory session (never from stale localStorage after refresh)
     let pendingSubjectsPromise = null;
-    if (window.lastUploadSelection) {
+    if (window.lastUploadSelection && collegeSel) {
         const lastSel = window.lastUploadSelection;
-        if (lastSel.college) {
-            const collegeSel = document.getElementById('college');
-            if (collegeSel) {
-                collegeSel.value = lastSel.college;
-                if (lastSel.college === 'new_college') {
-                    const nc = document.getElementById('college-new-wrapper');
-                    if (nc) nc.style.display = 'block';
-                    const ncn = document.getElementById('college-new-name');
-                    if (ncn && lastSel.collegeNewName) ncn.value = lastSel.collegeNewName;
-                }
+        if (lastSel.college && Array.from(collegeSel.options).some(o => o.value === lastSel.college)) {
+            collegeSel.value = lastSel.college;
+            if (lastSel.noteType) {
+                const typeSel = document.getElementById('note-type');
+                if (typeSel) typeSel.value = lastSel.noteType;
+            }
+            if (typeof window.updateUploadStreams === 'function') {
+                pendingSubjectsPromise = window.updateUploadStreams(lastSel.stream, lastSel.branch, lastSel.subject, lastSel.semester);
+            }
+        } else {
+            window.lastUploadSelection = null;
+            if (typeof window.updateUploadStreams === 'function') {
+                window.updateUploadStreams('', '', '', '');
             }
         }
-        if (lastSel.semester) {
-            const semSel = document.getElementById('semester');
-            if (semSel) semSel.value = lastSel.semester;
-        }
-        if (lastSel.noteType) {
-            const typeSel = document.getElementById('note-type');
-            if (typeSel) typeSel.value = lastSel.noteType;
-        }
-        if (lastSel.college && typeof window.updateUploadStreams === 'function') {
-            pendingSubjectsPromise = window.updateUploadStreams(lastSel.stream, lastSel.branch, lastSel.subject);
-        }
+    } else if (typeof window.updateUploadStreams === 'function') {
+        window.updateUploadStreams('', '', '', '');
     }
 
     // Show immediately so slow subject fetches never freeze/hang the modal
@@ -2025,9 +2021,6 @@ async function handleDashboardNoteSubmit(e) {
 
     // Validation checks
     if (!collegeId) return alert("Please select a college.");
-    if (collegeId === 'new_college' && !document.getElementById('college-new-name')?.value?.trim()) {
-        return alert("Please enter the new college name.");
-    }
     if (!stream) return alert("Please select a stream.");
     if (!branch) return alert("Please select a branch.");
     if (!semester) return alert("Please select a semester.");
@@ -2064,36 +2057,18 @@ async function handleDashboardNoteSubmit(e) {
     let finalCollegeId = collegeId;
     let finalCollegeName = getSelectText('college');
 
-    if (collegeId === 'new_college') {
-        const newName = document.getElementById('college-new-name').value.trim();
-        finalCollegeId = newName.toLowerCase().replace(/\s+/g, '-');
-        finalCollegeName = newName;
-
-        const { db, doc, setDoc, serverTimestamp } = getFirebase();
-        await setDoc(doc(db, 'colleges', finalCollegeId), {
-            id: finalCollegeId,
-            name: finalCollegeName,
-            status: 'active',
-            createdAt: serverTimestamp()
-        }, { merge: true });
-    }
-
     const isAdmin = ['admin', 'superadmin', 'super-admin', 'coadmin', 'college-admin'].includes(currentUser.role?.toLowerCase()) ||
         currentUser.email === 'skilmatrix3@gmail.com';
     console.log("👤 Current User Role/Email for Upload:", currentUser.role, currentUser.email, "isAdmin:", isAdmin);
-    // Save selections for next upload (memory + localStorage)
+    // Save selections for current session only (resets cleanly on page refresh)
     window.lastUploadSelection = {
         college: collegeId,
-        collegeNewName: collegeId === 'new_college' ? document.getElementById('college-new-name')?.value?.trim() : '',
         stream: stream,
         branch: branch,
         semester: semester,
         subject: subject,
         noteType: noteType
     };
-    try {
-        localStorage.setItem(`skm_last_upload_selection_${currentUser?.id || currentUser?.uid || 'user'}`, JSON.stringify(window.lastUploadSelection));
-    } catch (_) {}
 
     const metadata = {
         title: title,
@@ -2193,7 +2168,7 @@ window.updateUploadSubjects = async function (preferredSubject) {
         }
 
         // Fetch subjects added by admin for this specific college/branch/sem with timeout guard so UI never hangs
-        if (sb && college && college !== 'new_college') {
+        if (sb && college) {
             const queryPromise = sb.from('college_subjects')
                 .select('id, subject_name, subject_code')
                 .eq('college_id', college)
@@ -2225,8 +2200,7 @@ window.updateUploadSubjects = async function (preferredSubject) {
     });
 
     subjectSelect.innerHTML = `<option value="">Select subject</option>` +
-        combined.map(s => `<option value="${GlobalData.escapeHtml(s.id || s.name)}">${GlobalData.escapeHtml(s.name)}</option>`).join('') +
-        `<option value="other">Other</option>`;
+        combined.map(s => `<option value="${GlobalData.escapeHtml(s.id || s.name)}">${GlobalData.escapeHtml(s.name)}</option>`).join('');
 
     if (targetSubject && Array.from(subjectSelect.options).some(o => o.value === targetSubject)) {
         subjectSelect.value = targetSubject;
@@ -10476,12 +10450,10 @@ function renderVerificationHub() {
 
                     <!-- Metadata Form -->
                     <div class="upload-meta-form" style="display: flex; flex-direction: column; gap: 1rem;">
-                        <select id="up-college" class="search-input" style="width: 100%;" onchange="const nc = document.getElementById('up-college-new'); if(this.value==='new_college'){nc.style.display='block'; nc.focus();} else {nc.style.display='none';} if(window.updateUpStreams) window.updateUpStreams();">
+                        <select id="up-college" class="search-input" style="width: 100%;" onchange="if(window.updateUpStreams) window.updateUpStreams();">
                             <option value="">Select College</option>
                             ${GlobalData.colleges.map(c => `<option value="${GlobalData.escapeHtml(c.id)}">${GlobalData.escapeHtml(c.name)}</option>`).join('')}
-                            <option value="new_college">+ Add New College...</option>
                         </select>
-                        <input type="text" id="up-college-new" class="search-input" placeholder="Enter New College Name" style="width: 100%; display: none; margin-top: 5px; border-color: var(--primary);">
                         <div style="display: flex; gap: 1rem;">
                             <select id="up-stream" class="search-input" style="width: 100%;" onchange="updateUpBranches()">
                                 <option value="">Select Stream</option>
@@ -10611,22 +10583,7 @@ window.executeAdminUpload = async function () {
 
     let finalCollegeId = document.getElementById('up-college').value;
     let finalCollegeName = document.getElementById('up-college').options[document.getElementById('up-college').selectedIndex].text;
-
-    if (finalCollegeId === 'new_college') {
-        const newName = document.getElementById('up-college-new').value;
-        if (!newName) return alert("Please enter the new college name.");
-
-        finalCollegeId = newName.toLowerCase().trim().replace(/\s+/g, '-');
-        finalCollegeName = newName;
-
-        const { db, doc, setDoc, serverTimestamp } = getFirebase();
-        await setDoc(doc(db, 'colleges', finalCollegeId), {
-            id: finalCollegeId,
-            name: finalCollegeName,
-            status: 'active',
-            createdAt: serverTimestamp()
-        }, { merge: true });
-    }
+    if (!finalCollegeId) return alert("Please select a college.");
 
     const metadata = {
         title: document.getElementById('up-title').value || selectedAdminFile.name.replace(/\.[^/.]+$/, ""),
@@ -10728,76 +10685,133 @@ window.updateUpBranches = function () {
         branches.map(b => `<option value="${GlobalData.escapeHtml(b.id)}">${GlobalData.escapeHtml(b.name)}</option>`).join('');
 };
 
-window.updateUploadStreams = function (preferredStream, preferredBranch, preferredSubject) {
+window.updateUploadStreams = function (preferredStream, preferredBranch, preferredSubject, preferredSemester) {
     const collegeId = document.getElementById('college')?.value || '';
     const streamSelect = document.getElementById('stream');
     if (!streamSelect) return;
 
-    const targetStream = preferredStream !== undefined ? preferredStream : streamSelect.value;
+    if (!collegeId) {
+        streamSelect.innerHTML = `<option value="">Select stream</option>`;
+        return window.updateUploadBranches('', '', '');
+    }
+
     const streams = GlobalData.getStreamsForCollege(collegeId);
     streamSelect.innerHTML = `<option value="">Select stream</option>` +
         streams.map(s => `<option value="${GlobalData.escapeHtml(s.id)}">${GlobalData.escapeHtml(s.name)}</option>`).join('');
 
-    if (targetStream && Array.from(streamSelect.options).some(o => o.value === targetStream)) {
-        streamSelect.value = targetStream;
-    } else if (preferredStream === undefined && window.lastUploadSelection?.college === collegeId && window.lastUploadSelection?.stream) {
-        const savedStream = window.lastUploadSelection.stream;
-        if (Array.from(streamSelect.options).some(o => o.value === savedStream)) {
-            streamSelect.value = savedStream;
-        }
+    if (preferredStream && Array.from(streamSelect.options).some(o => o.value === preferredStream)) {
+        streamSelect.value = preferredStream;
+    } else {
+        streamSelect.value = '';
     }
 
-    const effectiveBranchPref = preferredBranch !== undefined
-        ? preferredBranch
-        : (streamSelect.value && window.lastUploadSelection?.college === collegeId && window.lastUploadSelection?.stream === streamSelect.value
-            ? window.lastUploadSelection.branch
-            : undefined);
-
-    return window.updateUploadBranches(effectiveBranchPref, preferredSubject);
+    return window.updateUploadBranches(preferredBranch || '', preferredSubject || '', preferredSemester || '');
 };
 
-window.updateUploadBranches = function (preferredBranch, preferredSubject) {
+window.updateUploadBranches = function (preferredBranch, preferredSubject, preferredSemester) {
     const collegeId = document.getElementById('college')?.value || '';
     const stream = document.getElementById('stream')?.value || '';
     const branchSelect = document.getElementById('branch');
     if (!branchSelect) return;
 
-    const targetBranch = preferredBranch !== undefined ? preferredBranch : branchSelect.value;
+    if (!collegeId || !stream) {
+        branchSelect.innerHTML = `<option value="">Select branch</option>`;
+        return window.updateUploadSemesters('', '');
+    }
+
     const branches = GlobalData.getBranchesForContext(collegeId, stream);
     branchSelect.innerHTML = `<option value="">Select branch</option>` +
         branches.map(b => `<option value="${GlobalData.escapeHtml(b.id)}">${GlobalData.escapeHtml(b.name)}</option>`).join('');
 
-    if (targetBranch && Array.from(branchSelect.options).some(o => o.value === targetBranch)) {
-        branchSelect.value = targetBranch;
-    } else if (preferredBranch === undefined && window.lastUploadSelection?.college === collegeId && window.lastUploadSelection?.stream === stream && window.lastUploadSelection?.branch) {
-        const savedBranch = window.lastUploadSelection.branch;
-        if (Array.from(branchSelect.options).some(o => o.value === savedBranch)) {
-            branchSelect.value = savedBranch;
-        }
+    if (preferredBranch && Array.from(branchSelect.options).some(o => o.value === preferredBranch)) {
+        branchSelect.value = preferredBranch;
+    } else {
+        branchSelect.value = '';
     }
 
-    const effectiveSubjectPref = preferredSubject !== undefined
-        ? preferredSubject
-        : (branchSelect.value && window.lastUploadSelection?.branch === branchSelect.value
-            ? window.lastUploadSelection.subject
-            : undefined);
+    return window.updateUploadSemesters(preferredSemester || '', preferredSubject || '');
+};
+
+window.updateUploadSemesters = function (preferredSemester, preferredSubject) {
+    const collegeId = document.getElementById('college')?.value || '';
+    const stream = document.getElementById('stream')?.value || '';
+    const branch = document.getElementById('branch')?.value || '';
+    const semSelect = document.getElementById('semester');
+    if (!semSelect) return;
+
+    if (!collegeId || !stream || !branch) {
+        semSelect.innerHTML = `<option value="">Select semester</option>`;
+        if (typeof window.updateUploadSubjects === 'function') {
+            return window.updateUploadSubjects('');
+        }
+        return;
+    }
+
+    const totalSems = GlobalData.getSemesterCountForBranch
+        ? GlobalData.getSemesterCountForBranch(collegeId, stream, branch)
+        : 8;
+    const ordinal = (n) => {
+        if (n === 1) return '1st';
+        if (n === 2) return '2nd';
+        if (n === 3) return '3rd';
+        return `${n}th`;
+    };
+    let opts = `<option value="">Select semester</option>`;
+    for (let i = 1; i <= totalSems; i++) {
+        opts += `<option value="Semester ${i}">${ordinal(i)} Semester</option>`;
+    }
+    semSelect.innerHTML = opts;
+
+    if (preferredSemester && Array.from(semSelect.options).some(o => o.value === preferredSemester)) {
+        semSelect.value = preferredSemester;
+    } else {
+        semSelect.value = '';
+    }
 
     if (typeof window.updateUploadSubjects === 'function') {
-        return window.updateUploadSubjects(effectiveSubjectPref);
+        return window.updateUploadSubjects(preferredSubject || '');
     }
 };
 
+function _refreshCollegeStepIfVisible() {
+    const grid = document.getElementById('college-list-grid');
+    if (!grid || selState.college || typeof renderCollegeStep !== 'function') return false;
+    const searchInput = document.querySelector('#explorer-content input[placeholder*="Search for your university"]');
+    const activeQuery = searchInput ? searchInput.value : '';
+    if (activeQuery) return false; // Don't wipe user's active search query mid-typing
+    renderCollegeStep();
+    return true;
+}
+
+window.addEventListener('collegesUpdated', () => {
+    _refreshCollegeStepIfVisible();
+});
+
 window.addEventListener('academicDataUpdated', () => {
     const modal = document.getElementById('dashboard-upload-modal');
-    if (modal && document.getElementById('stream')) {
-        const saved = window.lastUploadSelection || {};
-        const curCollege = document.getElementById('college')?.value || '';
-        const prefStream = document.getElementById('stream')?.value || (curCollege === saved.college ? saved.stream : undefined);
-        const prefBranch = document.getElementById('branch')?.value || (curCollege === saved.college ? saved.branch : undefined);
-        const prefSub = document.getElementById('subject')?.value || (curCollege === saved.college ? saved.subject : undefined);
-        window.updateUploadStreams(prefStream, prefBranch, prefSub);
+    const collegeSel = document.getElementById('college');
+    if (modal && collegeSel) {
+        const curCollege = collegeSel.value;
+        collegeSel.innerHTML = `<option value="">Select college</option>` +
+            (GlobalData.colleges || []).map(c => `<option value="${GlobalData.escapeHtml(c.id)}">${GlobalData.escapeHtml(c.name)}</option>`).join('');
+        collegeSel.value = (curCollege && Array.from(collegeSel.options).some(o => o.value === curCollege)) ? curCollege : '';
+        if (document.getElementById('stream')) {
+            const curStream = document.getElementById('stream')?.value || '';
+            const curBranch = document.getElementById('branch')?.value || '';
+            const curSem = document.getElementById('semester')?.value || '';
+            const curSub = document.getElementById('subject')?.value || '';
+            window.updateUploadStreams(curStream, curBranch, curSub, curSem);
+        }
     }
     if (document.getElementById('up-stream')) window.updateUpStreams();
+
+    // Live-refresh Notes Hub explorer if user is currently on College/Stream/Branch step
+    if (_refreshCollegeStepIfVisible()) return;
+    if (selState.college && !selState.stream && !selState.branch && document.querySelector('#explorer-content [data-stream-id]') && typeof renderStreamStep === 'function') {
+        renderStreamStep();
+    } else if (selState.college && !selState.branch && document.querySelector('#explorer-content [data-branch-id]') && typeof renderBranchStep === 'function') {
+        renderBranchStep();
+    }
 });
 
 
@@ -10946,9 +10960,9 @@ function renderCollegeStep() {
     // Helper to generate HTML for cards
     const getCardsHTML = (items) => {
         const filteredItems = (items || []).filter(c => {
-            const id = String(c.id || '').toLowerCase();
-            const name = String(c.name || '').toLowerCase();
-            return !id.includes('davv') && !name.includes('davv');
+            const status = String(c.status || 'active').toLowerCase();
+            const isArchived = c.is_active === false || c.is_active === 0 || status === 'archived';
+            return !isArchived;
         });
 
         // Sort: active colleges first (A-Z), then locked colleges (A-Z)
@@ -11169,16 +11183,30 @@ function renderCombinedSemesterStep() {
     }
 
     document.getElementById('explorer-main-title').innerHTML = `Select your <span class="gradient-text">Semester</span>`;
+    const subTitleEl = document.getElementById('explorer-sub-title');
+    if (subTitleEl) {
+        subTitleEl.innerText = `Which semester are you looking for in ${selState.branch?.name || 'your branch'}?`;
+    }
 
     const container = document.getElementById('explorer-content');
 
-    // Group Semesters by Year
-    const yearGroups = [
-        { year: '1st Year', semesters: ['Semester 1', 'Semester 2'], icon: '1️⃣' },
-        { year: '2nd Year', semesters: ['Semester 3', 'Semester 4'], icon: '2️⃣' },
-        { year: '3rd Year', semesters: ['Semester 5', 'Semester 6'], icon: '3️⃣' },
-        { year: '4th Year', semesters: ['Semester 7', 'Semester 8'], icon: '4️⃣' }
-    ];
+    // Group Semesters dynamically by Year based on branch's total_semesters (1-12, default 8)
+    const totalSemesters = GlobalData.getSemesterCountForBranch
+        ? GlobalData.getSemesterCountForBranch(selState.college?.id, selState.stream?.id, selState.branch?.id)
+        : 8;
+    const yearLabels = ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year', '6th Year'];
+    const yearIcons = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'];
+    const yearGroups = [];
+    for (let s = 1; s <= totalSemesters; s += 2) {
+        const yIdx = Math.floor((s - 1) / 2);
+        const sems = [`Semester ${s}`];
+        if (s + 1 <= totalSemesters) sems.push(`Semester ${s + 1}`);
+        yearGroups.push({
+            year: yearLabels[yIdx] || `${yIdx + 1}th Year`,
+            semesters: sems,
+            icon: yearIcons[yIdx] || '📘'
+        });
+    }
 
     container.innerHTML = yearGroups.map(group => `
         <div style="grid-column: 1 / -1; margin-top: 2rem; margin-bottom: 1rem;">
@@ -13051,23 +13079,9 @@ window.toggleTheme = function (forceLight) {
 // --- ADVANCED LEADERBOARD SYSTEM ---
 
 const LeaderboardData = {
-    student: [
-        { id: 'l1', name: 'Tanishq', views: 856, score: 2400, rank: 1, avatar: 'assets/avatars/1.png?v=6.0' },
-        { id: 'l2', name: 'Ankit Sharma', views: 720, score: 2100, rank: 2, avatar: null },
-        { id: 'l3', name: 'Riya Patel', views: 690, score: 1950, rank: 3, avatar: null },
-        { id: 'l4', name: 'Sneha Gupta', views: 540, score: 1400, rank: 4, avatar: null },
-        { id: 'l5', name: 'Rahul Verma', views: 430, score: 1100, rank: 5, avatar: null },
-    ],
-    contributor: [
-        { id: 'c1', name: 'Ankit Sharma', uploads: 12, downloads: 8400, score: 5600, rank: 1, avatar: null },
-        { id: 'c2', name: 'Prof. Mehta', uploads: 8, downloads: 6100, score: 4200, rank: 2, avatar: null },
-        { id: 'c3', name: 'Rahul Verma', uploads: 5, downloads: 3200, score: 2800, rank: 3, avatar: null },
-    ],
-    college: [
-        { id: 'u1', name: 'Medi-Caps University', views: 42000, students: 3400, score: 9800, rank: 1, logo: '🏛️' },
-        { id: 'u2', name: 'SGSITS Indore', views: 31000, students: 2100, score: 8500, rank: 2, logo: '🎓' },
-        { id: 'u3', name: 'CDGI University', views: 18000, students: 1500, score: 6200, rank: 3, logo: '📚' },
-    ]
+    student: [],
+    contributor: [],
+    college: []
 };
 
 window.buildLbAvatarHtml = function(item, fallbackClass = '') {

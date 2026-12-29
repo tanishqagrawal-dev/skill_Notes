@@ -563,7 +563,7 @@ let pricingConfigLastError = null;
 function _safeParseConfigObj(val, fallback = {}) {
     if (val && typeof val === 'object') return val;
     if (typeof val === 'string' && val.trim()) {
-        try { return JSON.parse(val); } catch (_) {}
+        try { return JSON.parse(val); } catch (_) { }
     }
     return fallback;
 }
@@ -792,7 +792,7 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
             const expiryDate = new Date();
             expiryDate.setDate(expiryDate.getDate() + durDays);
             const basePlanId = planId.startsWith('coding_arena') ? 'coding_arena' : 'pro';
-            
+
             // 1. Log Payment (0 amount)
             const freeOrderId = `free_order_${Date.now()}`;
             const freePaymentId = normalizedCoupon ? `coupon_${normalizedCoupon}` : `global_promo_${Date.now()}`;
@@ -818,13 +818,13 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
                 throw new Error("Failed to activate free plan in database");
             }
             userPlanMemoryCache.delete(uid);
-            
+
             // 3. Increment Coupon Uses (if object)
             if (normalizedCoupon && typeof pricingConfig.coupons[normalizedCoupon] === 'object') {
                 pricingConfig.coupons[normalizedCoupon].uses = (pricingConfig.coupons[normalizedCoupon].uses || 0) + 1;
                 await supabase.from('pricing_config').upsert({ id: 1, plans: pricingConfig.plans, coupons: pricingConfig.coupons });
             }
-            
+
             const freeInvoice = buildPaymentInvoiceMeta(insertedFreePay || {
                 firebase_uid: uid,
                 razorpay_order_id: freeOrderId,
@@ -865,7 +865,7 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
             return res.status(403).json({ error: "User mismatch" });
         }
         const uid = req.authUser.uid;
-        
+
         if (!process.env.RAZORPAY_KEY_SECRET) {
             return res.status(500).json({ error: "Razorpay Secret not configured" });
         }
@@ -1657,7 +1657,7 @@ async function resolveTargetUidForAdminSub(identifier) {
         try {
             const userRecord = await getAuth().getUserByEmail(emailLower);
             if (userRecord && userRecord.uid) return userRecord.uid;
-        } catch (_) {}
+        } catch (_) { }
     }
     if (supabase) {
         try {
@@ -1665,7 +1665,7 @@ async function resolveTargetUidForAdminSub(identifier) {
             if (uData && uData.id) return uData.id;
             const { data: pData } = await supabase.from('profiles').select('id').ilike('email', emailLower).limit(1).maybeSingle();
             if (pData && pData.id) return pData.id;
-        } catch (_) {}
+        } catch (_) { }
     }
     return null;
 }
@@ -2118,7 +2118,7 @@ const serveDynamicView = async (req, res, next) => {
     </script>
 `;
             finalHtml = template.replace(/(<head[^>]*>)/i, `$1\n${injection}`);
-        } catch(e) {
+        } catch (e) {
             console.error(e);
             finalHtml = `<html><body>Redirecting... <script>window.location.replace("https://skilmatrix.site/pages/view.html?id=${noteId}");</script></body></html>`;
         }
@@ -2196,7 +2196,7 @@ const serveSubscriptionSeo = (req, res) => {
         template = template.replace(/<title>[\s\S]*?<\/title>/gi, `<title>${title}</title>`);
         template = template.replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, '');
         template = template.replace(/<meta\s+[^>]*(property|name)=["'](og:|twitter:)[^"']*["'][^>]*>/gi, '');
-        
+
         const injection = `
     <!-- Dynamic Subscription Meta Tags -->
     <meta name="description" content="${description}">
@@ -2354,17 +2354,17 @@ function formatSlugToTitle(slug) {
 const serveDynamicDashboard = (req, res, next) => {
     try {
         const reserved = [
-            'assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 
+            'assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth',
             'about', 'contact', 'privacy', 'terms', 'ping', 'subscription', 'reviews', 'timetable',
-            'coding-arena', 'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt', 
+            'coding-arena', 'share', 'dist', 'scripts', 'server', 'favicon.ico', 'robots.txt',
             'sitemap.xml', 'ads.txt'
         ];
-        
+
         // Ignore static asset requests, file extensions, or reserved endpoints
         if (/\.[a-zA-Z0-9]+$/.test(req.path)) {
             return next();
         }
-        
+
         let pathParts = req.path.split('/').filter(Boolean).map(p => p.toLowerCase());
         if (pathParts[0] === 'share-clean' || (pathParts[0] === 'api' && pathParts[1] === 'share-clean')) {
             pathParts = pathParts.slice(pathParts[0] === 'api' ? 2 : 1);
@@ -2708,7 +2708,7 @@ const serveDynamicTimetable = (req, res) => {
 
 app.get(['/timetable', '/timetable/*', '/api/timetable/*'], serveDynamicTimetable);
 app.get([
-    '/notes', '/dashboard', '/dashboard.html', 
+    '/notes', '/dashboard', '/dashboard.html',
     '/pages/dashboard', '/pages/dashboard.html',
     '/coding-arena', '/coding-arena/*', '/coding-arena.html',
     '/pages/coding-arena', '/pages/coding-arena.html',
@@ -3069,7 +3069,7 @@ app.get('/api/academic/tree', async (req, res) => {
         const collegeId = req.query.college_id ? String(req.query.college_id).trim() : null;
         const includeArchived = req.query.include_archived === 'true';
 
-        let colQ = supabase.from('colleges').select('id, name, logo, status').order('name');
+        let colQ = supabase.from('colleges').select('id, name, logo, status, is_active').order('name');
         let strQ = supabase.from('academic_streams').select('*').order('sort_order').order('name');
         // branches carry stream_id -- callers group by stream_id client-side (sorted A-Z by default)
         let brQ = supabase.from('academic_branches').select('*').order('name', { ascending: true });
@@ -3090,9 +3090,9 @@ app.get('/api/academic/tree', async (req, res) => {
         if (brRes.error) throw brRes.error;
 
         const collegesData = (colRes.data || []).filter(c => {
-            const id = String(c.id || '').toLowerCase();
-            const name = String(c.name || '').toLowerCase();
-            return !id.includes('davv') && !name.includes('davv');
+            const status = String(c.status || 'active').toLowerCase();
+            const isArchived = c.is_active === false || c.is_active === 0 || status === 'archived';
+            return includeArchived ? true : !isArchived;
         });
 
         res.json({
@@ -3614,6 +3614,8 @@ app.post('/api/academic/branches', academicRateLimit, requireSuperAdmin, async (
         const name = cleanText((req.body && req.body.name) || '', 80);
         const icon = cleanText((req.body && req.body.icon) || '\u{1F4BB}', 12) || '\u{1F4BB}';
         const sort_order = Number.isInteger(req.body && req.body.sort_order) ? req.body.sort_order : 0;
+        const rawSems = parseInt(req.body && req.body.total_semesters, 10);
+        const total_semesters = Number.isInteger(rawSems) ? Math.min(12, Math.max(1, rawSems)) : 8;
 
         if (!stream_id) return res.status(400).json({ error: 'stream_id is required.' });
         if (!isValidSlug(branch_key, 40)) return res.status(400).json({ error: 'Invalid branch_key slug (lowercase letters, numbers, hyphens).' });
@@ -3625,6 +3627,7 @@ app.post('/api/academic/branches', academicRateLimit, requireSuperAdmin, async (
             p_name: name,
             p_icon: icon,
             p_sort_order: sort_order,
+            p_total_semesters: total_semesters,
             p_actor_uid: req.superAdmin.uid,
             p_actor_email: req.superAdmin.email || null,
             p_request_id: getAcademicRequestId(req)
@@ -3655,6 +3658,14 @@ app.patch('/api/academic/branches/:id', academicRateLimit, requireSuperAdmin, as
         const pIcon = (req.body && req.body.icon !== undefined) ? (cleanText(req.body.icon, 12) || '\u{1F4BB}') : null;
         const pIsActive = (req.body && typeof req.body.is_active === 'boolean') ? req.body.is_active : null;
         const pSortOrder = (req.body && Number.isInteger(req.body.sort_order)) ? req.body.sort_order : null;
+        let pTotalSemesters = null;
+        if (req.body && req.body.total_semesters !== undefined && req.body.total_semesters !== null) {
+            const parsedSems = parseInt(req.body.total_semesters, 10);
+            if (!Number.isInteger(parsedSems) || parsedSems < 1 || parsedSems > 12) {
+                return res.status(400).json({ error: 'total_semesters must be an integer between 1 and 12.' });
+            }
+            pTotalSemesters = parsedSems;
+        }
 
         if (pIsActive === false) {
             const dep = await computeAcademicDependencies('branch', id);
@@ -3674,6 +3685,7 @@ app.patch('/api/academic/branches/:id', academicRateLimit, requireSuperAdmin, as
             p_icon: pIcon,
             p_is_active: pIsActive,
             p_sort_order: pSortOrder,
+            p_total_semesters: pTotalSemesters,
             p_actor_uid: req.superAdmin.uid,
             p_actor_email: req.superAdmin.email || null,
             p_request_id: getAcademicRequestId(req)
@@ -4379,8 +4391,8 @@ app.use(express.static(path.join(__dirname, '../'), { extensions: ['html'] }));
 
 // Clean URLs and WhatsApp/Social Preview Proxies for College, Branch, and Subject deep-links
 app.get([
-    '/:college', '/:college/', 
-    '/:college/:branch', '/:college/:branch/', 
+    '/:college', '/:college/',
+    '/:college/:branch', '/:college/:branch/',
     '/:college/:branch/:subject', '/:college/:branch/:subject/',
     '/api/share-clean/*', '/share-clean/*'
 ], serveDynamicDashboard);
