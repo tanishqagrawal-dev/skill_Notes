@@ -1300,3 +1300,351 @@
 }
 
 
+
+
+/* ==========================================================================
+   LANDING PAGE THEME SYNC FOR KALUA AI ASSISTANT (DARK & LIGHT, ZERO GLOW)
+   Scoped to body.lp-page so other pages remain untouched.
+   ========================================================================== */
+body.lp-page #skil-ai-widget-container {
+    font-family: var(--lp-font-sans, 'Plus Jakarta Sans', 'Inter', sans-serif);
+}
+
+/* Front Launcher (Locked Dark Mode — Zero Theme Flip, Zero Neon Glow) */
+body.lp-page .skil-ai-trigger-btn {
+    background: #141210 !important;
+    border: 1px solid rgba(214, 196, 172, 0.35) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+    color: #f5f1eb !important;
+}
+
+body.lp-page .skil-ai-trigger-btn:hover {
+    border-color: #d6c4ac !important;
+    background: #1d1a16 !important;
+}
+
+body.lp-page .skil-ai-launcher-text {
+    color: #f5f1eb !important;
+    font-weight: 600 !important;
+}
+
+body.lp-page .skil-ai-face-visor {
+    background: #1c1915 !important;
+    border: 1px solid rgba(214, 196, 172, 0.28) !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-eye {
+    background: #f7f3ec !important;
+    box-shadow: none !important;
+    animation: faceBlink 4.2s infinite ease-in-out !important;
+}
+
+body.lp-page .skil-ai-pupil {
+    background: #0a0a0a !important;
+}
+
+body.lp-page .skil-ai-mouth {
+    border-bottom-color: #e5d4ba !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-tooltip {
+    background: #141210 !important;
+    border: 1px solid rgba(214, 196, 172, 0.35) !important;
+    color: #f5f1eb !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.lp-page .skil-ai-tooltip span {
+    color: #d6c4ac !important;
+}
+
+/* Inside Chat Drawer — Independent Simple Executive Graphite Theme */
+body.lp-page .skil-ai-card {
+    background: #111318 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.62) !important;
+}
+
+body.lp-page .skil-ai-card-top-line {
+    background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.55), transparent) !important;
+    box-shadow: none !important;
+    height: 1.5px;
+    opacity: 0.9;
+}
+
+body.lp-page .skil-ai-header {
+    background: #161922 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+body.lp-page .skil-ai-avatar {
+    background: #1c212c !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-title {
+    color: #f8fafc !important;
+}
+
+body.lp-page .skil-ai-badge {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #cbd5e1 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.lp-page .skil-ai-status-text,
+body.lp-page .skil-ai-watermark,
+body.lp-page .skil-ai-msg-time {
+    color: #94a3b8 !important;
+}
+
+body.lp-page .skil-ai-status-dot {
+    background: #10b981 !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-action-btn {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #cbd5e1 !important;
+}
+
+body.lp-page .skil-ai-action-btn:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+}
+
+body.lp-page .skil-ai-welcome-card {
+    background: #161922 !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-welcome-title {
+    color: #f8fafc !important;
+}
+
+body.lp-page .skil-ai-welcome-desc {
+    color: #94a3b8 !important;
+}
+
+body.lp-page .skil-ai-prompt-chip {
+    background: #1a1e28 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #e2e8f0 !important;
+}
+
+body.lp-page .skil-ai-prompt-chip:hover {
+    background: #232836 !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-prompt-chip i {
+    color: #94a3b8 !important;
+}
+
+body.lp-page .skil-ai-msg.bot .skil-ai-msg-bubble {
+    background: #191d27 !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+    color: #e5e7eb !important;
+}
+
+body.lp-page .skil-ai-msg.user .skil-ai-msg-bubble {
+    background: #f8fafc !important;
+    color: #0b0f19 !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-msg-bubble code {
+    background: #0d1016 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #e2e8f0 !important;
+}
+
+body.lp-page .skil-ai-msg-bubble pre {
+    background: #0d1016 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.lp-page .skil-ai-typing {
+    background: #191d27 !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+body.lp-page .skil-ai-typing-dot {
+    background: #94a3b8 !important;
+}
+
+body.lp-page .skil-ai-footer {
+    background: #161922 !important;
+    border-top-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+body.lp-page .skil-ai-input-bar {
+    background: #0e1117 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.lp-page .skil-ai-input-bar:focus-within {
+    border-color: rgba(248, 250, 252, 0.45) !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-input-field {
+    color: #f8fafc !important;
+}
+
+body.lp-page .skil-ai-input-field::placeholder {
+    color: #64748b !important;
+}
+
+body.lp-page .skil-ai-btn-icon {
+    color: #94a3b8 !important;
+}
+
+body.lp-page .skil-ai-btn-icon:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.lp-page .skil-ai-send-btn {
+    background: #f8fafc !important;
+    color: #0b0f19 !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-limit-card {
+    background: #191d27 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-limit-title {
+    color: #f8fafc !important;
+}
+
+body.lp-page .skil-ai-limit-desc {
+    color: #94a3b8 !important;
+}
+
+body.lp-page .skil-ai-limit-badge {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+body.lp-page .skil-ai-limit-btn {
+    background: #f8fafc !important;
+    color: #0b0f19 !important;
+    box-shadow: none !important;
+}
+
+/* Kalua Launcher — Crisp Circular Champagne-Titanium Ring + Clear Ivory Eyes & Smile */
+body.lp-page #skil-ai-trigger-btn,
+body.lp-page .skil-ai-trigger-btn {
+    position: relative !important;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    max-width: 56px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    background: #141210 !important;
+    border: 2px solid #d6c4ac !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62) !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-launcher-text-wrapper,
+body.lp-page #skil-ai-text-wrapper,
+body.lp-page .skil-ai-trigger-btn .skil-ai-rgb-ring {
+    display: none !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-launcher-icon-box,
+body.lp-page #skil-ai-launcher-icon-box {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50% !important;
+    background: radial-gradient(circle at 35% 30%, #24201a 0%, #0e0d0c 85%) !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-face-visor {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-eye {
+    background: #f7f3ec !important;
+    box-shadow: 0 0 8px rgba(247, 243, 236, 0.45) !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-pupil {
+    background: #0a0a0a !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-mouth {
+    background: transparent !important;
+    border-color: #e5d4ba !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-launcher-text {
+    color: #f5f1eb !important;
+    font-family: var(--lp-font-sans) !important;
+    font-weight: 600 !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-launcher-dot {
+    background: #d6c4ac !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-tooltip {
+    background: #141210 !important;
+    border: 1px solid rgba(194, 166, 132, 0.45) !important;
+    color: #f5f1eb !important;
+}
+
+body.lp-page .skil-ai-trigger-btn .skil-ai-tooltip span {
+    color: #d6c4ac !important;
+}
+
+@media (max-width: 768px) {
+    body.lp-page #skil-ai-trigger-btn,
+    body.lp-page .skil-ai-trigger-btn {
+        width: 48px !important;
+        height: 48px !important;
+        min-width: 48px !important;
+        max-width: 48px !important;
+    }
+
+    body.lp-page .skil-ai-card {
+        width: calc(100vw - 24px) !important;
+        max-width: 390px !important;
+        height: 76vh !important;
+        max-height: 540px !important;
+        border-radius: 16px !important;
+    }
+}

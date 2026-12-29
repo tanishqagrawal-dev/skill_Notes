@@ -38,18 +38,26 @@ function renderNavbar() {
         return basePath + page;
     };
 
+    const isLandingPage = document.documentElement.getAttribute('data-page') === 'landing';
+
     container.innerHTML = `
         <nav class="glass-nav">
             <div class="container nav-content">
                 <!-- LEFT ZONE: Logo pinned to left corner -->
                 <div class="logo" onclick="window.location.href='${basePath}'"
                     style="cursor: pointer; display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
-                    <div style="position: relative; display: flex; align-items: center; justify-content: center; padding: 2px; border-radius: 50%; background: linear-gradient(135deg, #7b61ff, #00f2ff); box-shadow: 0 0 15px rgba(123, 97, 255, 0.4);">
-                        <img src="${basePath}assets/logo.jpg?v=7.0" alt="SKiL MATRiX" style="height: 40px; width: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #0b0f19; display: block;">
+                    ${isLandingPage ? `
+                    <div class="lp-nav-monogram lp-logo-wrap" aria-hidden="true">
+                        <img src="${basePath}assets/logo_transparent.png?v=7.0" alt="SKiL MATRiX" class="lp-brand-logo-img">
                     </div>
+                    ` : `
+                    <div class="nav-logo-ring" style="position: relative; display: flex; align-items: center; justify-content: center; padding: 2px; border-radius: 50%; background: linear-gradient(135deg, #7b61ff, #00f2ff); box-shadow: 0 0 15px rgba(123, 97, 255, 0.4);">
+                        <img src="${basePath}assets/logo.jpg?v=7.0" alt="SKiL MATRiX" style="height: 38px; width: 38px; border-radius: 50%; object-fit: cover; display: block;">
+                    </div>
+                    `}
                     <div class="logo-text-wrapper" style="display: flex; align-items: center; gap: 6px;">
-                        <span class="logo-text" style="font-size: 1.3rem; font-weight: 800; line-height: 1; color: #ffffff; letter-spacing: -0.5px;">SKiL MATRiX</span>
-                        <span class="highlight-badge" style="font-size: 0.62rem; font-weight: 800; background: linear-gradient(135deg, #a78bfa, #00f2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.8px; padding: 1.5px 5px; border-radius: 4px; background-color: rgba(167, 139, 250, 0.08); border: 1px solid rgba(167, 139, 250, 0.25); text-transform: uppercase; margin-left: 1px;">NOTES</span>
+                        <span class="logo-text" style="font-size: 1.25rem; font-weight: 800; line-height: 1; color: #ffffff; letter-spacing: -0.5px;">SKiL MATRiX</span>
+                        ${isLandingPage ? '' : `<span class="highlight-badge" style="font-size: 0.62rem; font-weight: 800; background: linear-gradient(135deg, #a78bfa, #00f2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.8px; padding: 1.5px 5px; border-radius: 4px; background-color: rgba(167, 139, 250, 0.08); border: 1px solid rgba(167, 139, 250, 0.25); text-transform: uppercase; margin-left: 1px;">NOTES</span>`}
                     </div>
                 </div>
                 <!-- CENTER ZONE: Nav links truly centered -->
@@ -114,17 +122,26 @@ function renderNavbar() {
                 </div>
                 <!-- RIGHT ZONE: Actions pinned to right corner -->
                 <div class="nav-actions" id="nav-actions">
+                    ${isLandingPage ? `
+                    <button type="button" class="lp-nav-icon-btn lp-theme-toggle" id="lp-theme-toggle-btn" onclick="window.toggleLandingTheme && window.toggleLandingTheme()" aria-label="Switch between Light and Dark mode" title="Switch Light / Dark Mode">
+                        <span class="lp-theme-thumb" aria-hidden="true"></span>
+                        <span class="lp-theme-track" aria-hidden="true">
+                            <i class="fa-solid fa-sun lp-ico-sun"></i>
+                            <i class="fa-solid fa-moon lp-ico-moon"></i>
+                        </span>
+                    </button>
+                    ` : ''}
                     <a href="/subscription" id="nav-subscription-link" class="btn-go-premium">
-                        <span style="color: #ffd700; font-size: 1.1em; margin-right: 4px;">👑</span> <span class="premium-text">Go Premium</span>
+                        ${isLandingPage ? `<i class="fa-solid fa-crown lp-crown-ico"></i>` : `<span style="color: #ffd700; font-size: 1.1em; margin-right: 4px;">👑</span>`} <span class="premium-text">Go Premium</span>
                     </a>
                     
                     <!-- Profile Icon Dropdown -->
                     <div class="profile-dropdown-container" id="profile-dropdown-container" style="position: relative;">
-                        <!-- Premium gradient ring wrapper -->
-                        <div id="profile-ring" style="display: inline-flex; padding: 2.5px; border-radius: 50%; background: linear-gradient(135deg, #7b61ff, #a855f7, #00f2ff); box-shadow: 0 0 6px rgba(123, 97, 255, 0.2), 0 0 12px rgba(0, 242, 255, 0.08); transition: box-shadow 0.35s ease, background 0.35s ease; cursor: pointer;">
-                            <button class="profile-icon-btn" id="profile-icon-btn" aria-label="User Profile" style="width: 38px; height: 38px; border-radius: 50%; background: #0b0f19; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); padding: 0; overflow: hidden; position: relative;">
+                        <!-- Premium ring wrapper -->
+                        <div id="profile-ring" style="display: inline-flex; padding: ${isLandingPage ? '1.5px' : '2.5px'}; border-radius: 50%; background: ${isLandingPage ? 'linear-gradient(135deg, #6e5b46, #d6c4ac, #8b755b)' : 'linear-gradient(135deg, #7b61ff, #a855f7, #00f2ff)'}; box-shadow: ${isLandingPage ? 'none' : '0 0 6px rgba(123, 97, 255, 0.2), 0 0 12px rgba(0, 242, 255, 0.08)'}; transition: box-shadow 0.3s ease, background 0.3s ease, transform 0.2s ease; cursor: pointer;">
+                            <button class="profile-icon-btn" id="profile-icon-btn" aria-label="User Profile" style="width: ${isLandingPage ? '34px' : '38px'}; height: ${isLandingPage ? '34px' : '38px'}; border-radius: 50%; background: ${isLandingPage ? '#121110' : '#0b0f19'}; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.25s ease; padding: 0; overflow: hidden; position: relative;">
                                 <span id="profile-avatar-icon" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#default-avatar-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="default-avatar-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a78bfa" /><stop offset="100%" stop-color="#00f2ff" /></linearGradient></defs><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${isLandingPage ? '#d6c4ac' : 'url(#default-avatar-grad)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="default-avatar-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a78bfa" /><stop offset="100%" stop-color="#00f2ff" /></linearGradient></defs><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                                 </span>
                             </button>
                         </div>

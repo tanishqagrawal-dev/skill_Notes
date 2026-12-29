@@ -1,6 +1,6 @@
 /* ==========================================================================
    SKiL MATRiX - Ultra-Premium Dark Student Reviews & Ratings System
-   Deep Obsidian & Indigo Luxury Theme • Seamless Infinite Looping Track
+   Deep Obsidian & Indigo Luxury Theme â€¢ Seamless Infinite Looping Track
    ========================================================================== */
 
 :root {
@@ -539,7 +539,7 @@
     border-color: rgba(99, 102, 241, 0.4);
 }
 
-/* Horizontal Track Container — Edge fade active only when overflowing */
+/* Horizontal Track Container â€” Edge fade active only when overflowing */
 .reviews-horizontal-track-container {
     position: relative;
     overflow: hidden;
@@ -1024,4 +1024,811 @@
     .review-card-h-v2.is-expanded {
         height: auto !important;
     }
+}
+
+
+/* ==========================================================================
+   LANDING PAGE THEME SYNC — PROFESSIONAL REVIEWS & FEEDBACK (DARK & LIGHT)
+   ========================================================================== */
+body.lp-page .reviews-section-v2 {
+    padding: 4.5rem 0 !important;
+    max-width: 100% !important;
+}
+
+body.lp-page .live-pill-badge {
+    background: var(--lp-accent-soft) !important;
+    border-color: var(--lp-border) !important;
+    color: var(--lp-accent) !important;
+    border-radius: 999px !important;
+}
+
+body.lp-page .reviews-main-title {
+    font-family: var(--lp-font-display) !important;
+    font-size: clamp(1.95rem, 3.6vw, 2.7rem) !important;
+    font-weight: 600 !important;
+    color: var(--lp-text) !important;
+}
+
+body.lp-page .reviews-main-title em {
+    font-style: italic;
+    color: var(--lp-accent);
+}
+
+body.lp-page .reviews-subtitle-v2 { color: var(--lp-muted) !important; }
+
+body.lp-page .reviews-metrics-ribbon {
+    background: var(--lp-surface) !important;
+    border: 1px solid var(--lp-border) !important;
+    color: var(--lp-muted) !important;
+    box-shadow: var(--lp-shadow-sm) !important;
+    padding: 0.5rem 1.25rem !important;
+}
+
+body.lp-page .ribbon-item strong { color: var(--lp-text) !important; }
+body.lp-page .ribbon-stars { color: var(--lp-accent) !important; }
+body.lp-page .ribbon-item i.fa-users,
+body.lp-page .ribbon-item i.fa-shield-alt { color: var(--lp-accent) !important; }
+
+body.lp-page .review-box-card-v2 {
+    background: var(--lp-surface) !important;
+    border: 1px solid var(--lp-border) !important;
+    border-radius: 18px !important;
+    padding: 1.4rem 1.5rem !important;
+    box-shadow: var(--lp-shadow-md) !important;
+}
+
+body.lp-page .rb-top-bar { border-bottom-color: var(--lp-border-subtle) !important; }
+body.lp-page .rb-title-group i, body.lp-page .reviews-wall-title i { color: var(--lp-accent) !important; }
+body.lp-page .rb-heading, body.lp-page .auth-user-name-compact, body.lp-page .reviews-wall-title { color: var(--lp-text) !important; }
+body.lp-page .rb-subheading, body.lp-page .rc-sub-compact, body.lp-page .rb-label, body.lp-page .rb-star-badge, body.lp-page .rb-textarea-footer, body.lp-page .filter-status-text-v2 { color: var(--lp-muted) !important; }
+
+body.lp-page .rb-controls-row,
+body.lp-page .rb-input-v2,
+body.lp-page .rb-textarea-v2,
+body.lp-page .reviews-horizontal-header-bar {
+    background: var(--lp-surface-2) !important;
+    border: 1px solid var(--lp-border-subtle) !important;
+    color: var(--lp-text) !important;
+    border-radius: 10px !important;
+}
+
+body.lp-page .rb-input-v2::placeholder,
+body.lp-page .rb-textarea-v2::placeholder { color: var(--lp-dim) !important; }
+
+body.lp-page .rb-input-v2:focus,
+body.lp-page .rb-textarea-v2:focus {
+    border-color: var(--lp-accent) !important;
+    box-shadow: none !important;
+}
+
+body.lp-page .interactive-star-v2 { color: var(--lp-dim) !important; }
+body.lp-page .interactive-star-v2.active,
+body.lp-page .interactive-star-v2.hovered {
+    color: var(--lp-accent) !important;
+    text-shadow: none !important;
+}
+
+body.lp-page .btn-submit-review-v2 {
+    background: var(--lp-accent) !important;
+    color: var(--lp-on-accent) !important;
+    border-color: transparent !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+}
+
+body.lp-page .btn-submit-review-v2:hover { background: var(--lp-accent-hover) !important; }
+
+body.lp-page .btn-carousel-arrow {
+    background: var(--lp-surface) !important;
+    border: 1px solid var(--lp-border) !important;
+    color: var(--lp-text) !important;
+    border-radius: 999px !important;
+}
+
+body.lp-page .review-card-v2,
+body.lp-page .rv-card-v2 {
+    background: var(--lp-surface) !important;
+    border: 1px solid var(--lp-border) !important;
+    border-radius: 16px !important;
+    color: var(--lp-text) !important;
+    box-shadow: var(--lp-shadow-sm) !important;
+}
+
+body.lp-page .review-card-v2 p,
+body.lp-page .rv-card-v2 p { color: var(--lp-muted) !important; }
+
+/* --- Luxury Split Reviews Layout + Hidden Review Modal (Landing Page) --- */
+body.lp-page #reviews.reviews-section-v2 {
+    padding: 4.5rem 0 !important;
+    background: var(--lp-c-bg) !important;
+    border-top: 1px solid var(--lp-border) !important;
+    border-bottom: 1px solid var(--lp-border) !important;
+}
+
+body.lp-page .lp-rv-split {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+}
+
+body.lp-page .lp-rv-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+body.lp-page .lp-rv-left .lp-section-lead {
+    margin-bottom: 1rem;
+}
+
+body.lp-page .lp-rv-stat-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--lp-font-sans);
+    font-size: 0.84rem;
+    color: var(--lp-muted);
+    margin-bottom: 1.35rem;
+}
+
+body.lp-page .lp-rv-stat-line strong {
+    color: var(--lp-text);
+}
+
+body.lp-page .lp-rv-sep {
+    opacity: 0.45;
+}
+
+body.lp-page .lp-rv-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+}
+
+body.lp-page .lp-rv-right {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 20px;
+    padding: 0.9rem;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-right {
+    background: #FFFFFF !important;
+    border: 1.5px solid rgba(23, 21, 18, 0.18) !important;
+    box-shadow: 0 10px 28px rgba(23, 21, 18, 0.08) !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-inner-frame {
+    background: #ECE4D7 !important;
+    border: 1px solid rgba(23, 21, 18, 0.14) !important;
+}
+
+html[data-theme="light"] body.lp-page .review-card-h-v2 {
+    background: #FFFFFF !important;
+    border: 1.5px solid rgba(23, 21, 18, 0.16) !important;
+    box-shadow: 0 6px 18px rgba(23, 21, 18, 0.07) !important;
+}
+
+body.lp-page .lp-rv-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.1rem 0.25rem 0.75rem;
+}
+
+body.lp-page .lp-rv-box-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--lp-font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lp-muted);
+}
+
+body.lp-page .lp-rv-box-head .btn-carousel-arrow {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    background: var(--lp-surface-2) !important;
+    border: 1px solid var(--lp-border) !important;
+    color: var(--lp-text) !important;
+    font-size: 0.72rem !important;
+}
+
+body.lp-page .lp-rv-box-head .btn-carousel-arrow:hover {
+    border-color: #c2a684 !important;
+    color: #d6c4ac !important;
+}
+
+/* Inner recessed showcase box — fixed comfortable height, crisp, zero blur/fade mask */
+body.lp-page .lp-rv-inner-frame {
+    width: 100%;
+    height: 288px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 0.85rem;
+    display: flex;
+    align-items: stretch;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-inner-frame {
+    background: #F2ECE2;
+    border-color: rgba(23, 21, 18, 0.08);
+}
+
+body.lp-page .lp-rv-right .reviews-horizontal-track-container {
+    width: 100%;
+    height: 100%;
+    overflow: hidden !important;
+    padding: 0;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    scroll-snap-type: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+
+body.lp-page .lp-rv-right .reviews-horizontal-track-container::-webkit-scrollbar,
+body.lp-page .lp-rv-right .reviews-horizontal-track::-webkit-scrollbar,
+body.lp-page .review-card-h-v2 .rc-text-wrapper::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Gap MUST be 0 on outer track — each .lp-rv-half carries trailing padding-right: 16px for 0.00px loop drift */
+body.lp-page .lp-rv-right .reviews-horizontal-track {
+    display: flex !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: max-content !important;
+    height: 100% !important;
+    transition: none !important;
+    scroll-snap-type: none !important;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform;
+}
+
+body.lp-page .lp-rv-half {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    padding-right: 16px;
+    height: 100%;
+    flex-shrink: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+body.lp-page .lp-rv-right .reviews-horizontal-track.is-marquee-active {
+    animation: lpReviewsMarquee var(--rv-loop-dur, 24s) linear infinite;
+}
+
+body.lp-page .lp-rv-right:hover .reviews-horizontal-track.is-marquee-active,
+body.lp-page .lp-rv-right .reviews-horizontal-track.is-paused-manual,
+body.lp-page .lp-rv-right .reviews-horizontal-track:has(.is-expanded) {
+    animation-play-state: paused !important;
+}
+
+@keyframes lpReviewsMarquee {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.lp-page .lp-rv-right .reviews-horizontal-track.is-marquee-active {
+        animation: none !important;
+    }
+    body.lp-page .lp-rv-right .reviews-horizontal-track-container {
+        overflow-x: auto;
+    }
+}
+
+/* --- Landing Page Theme Matched Review Cards (Zero Blue/Navy, Fixed Uniform Height) --- */
+body.lp-page .review-card-h-v2 {
+    flex: 0 0 300px !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    box-sizing: border-box !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    background: var(--lp-surface) !important;
+    border: 1px solid var(--lp-border) !important;
+    border-radius: 16px !important;
+    padding: 1rem 1.05rem 0.9rem !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    transition: border-color 0.22s ease !important;
+}
+
+body.lp-page .review-card-h-v2 .rc-text-wrapper {
+    max-height: 88px;
+    overflow-y: auto;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+body.lp-page .review-card-h-v2:hover {
+    border-color: rgba(194, 166, 132, 0.45) !important;
+}
+
+html[data-theme="light"] body.lp-page .review-card-h-v2 {
+    background: #FFFFFF !important;
+    box-shadow: 0 8px 20px rgba(23, 21, 18, 0.06) !important;
+}
+
+body.lp-page .rc-avatar-initial-v2 {
+    background: linear-gradient(135deg, #2d261e 0%, #1a1714 100%) !important;
+    color: #d6c4ac !important;
+    border: 1px solid rgba(194, 166, 132, 0.32) !important;
+}
+
+body.lp-page .rc-name-v2 {
+    color: var(--lp-text) !important;
+    font-family: var(--lp-font-sans) !important;
+}
+
+body.lp-page .rc-sub-v2 {
+    color: var(--lp-muted) !important;
+    font-family: var(--lp-font-mono) !important;
+    font-size: 0.7rem !important;
+}
+
+body.lp-page .rc-score-badge-v2 {
+    background: rgba(251, 191, 36, 0.14) !important;
+    border: 1px solid rgba(251, 191, 36, 0.4) !important;
+    color: #fde68a !important;
+    font-family: var(--lp-font-mono) !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    padding: 0.18rem 0.58rem !important;
+}
+
+body.lp-page .rc-score-badge-v2 i {
+    color: #fbbf24 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-score-badge-v2 {
+    color: #92400e !important;
+    background: rgba(251, 191, 36, 0.18) !important;
+    border-color: rgba(217, 119, 6, 0.35) !important;
+}
+
+body.lp-page .rc-stars-v2 i {
+    color: #fbbf24 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-stars-v2 i {
+    color: #d97706 !important;
+}
+
+body.lp-page .rc-text-v2 {
+    color: #f5f1eb !important;
+    opacity: 1 !important;
+    font-family: var(--lp-font-sans) !important;
+    font-size: 0.85rem !important;
+    line-height: 1.55 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-text-v2 {
+    color: #171512 !important;
+}
+
+body.lp-page .rc-see-more-btn {
+    background: rgba(194, 166, 132, 0.14) !important;
+    border: 1px solid rgba(194, 166, 132, 0.38) !important;
+    color: #e5d4ba !important;
+    border-radius: 999px !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    padding: 0.24rem 0.7rem !important;
+}
+
+body.lp-page .rc-see-more-btn:hover {
+    background: rgba(194, 166, 132, 0.25) !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-see-more-btn {
+    color: #7b6247 !important;
+}
+
+body.lp-page .rc-footer-v2 {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+    padding-top: 0.65rem !important;
+    margin-top: 0.6rem !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-footer-v2 {
+    border-top-color: rgba(23, 21, 18, 0.12) !important;
+}
+
+body.lp-page .rc-time-v2 {
+    color: #9e9b95 !important;
+    font-family: var(--lp-font-mono) !important;
+    font-size: 0.7rem !important;
+}
+
+/* Default (not liked): clean neutral subtle pill — red outline ONLY on .liked / hover */
+body.lp-page .rc-like-btn-v2 {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.38rem !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #f5f1eb !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    border-radius: 999px !important;
+    padding: 0.28rem 0.72rem !important;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+body.lp-page .rc-like-btn-v2 i {
+    color: #9e9b95 !important;
+    font-size: 0.8rem !important;
+    transition: color 0.2s ease;
+}
+
+body.lp-page .rc-like-btn-v2 .like-count {
+    color: #f5f1eb !important;
+}
+
+body.lp-page .rc-like-btn-v2.liked,
+body.lp-page .rc-like-btn-v2:hover {
+    background: rgba(244, 63, 94, 0.14) !important;
+    border-color: rgba(244, 63, 94, 0.75) !important;
+    color: #ffe4e6 !important;
+}
+
+body.lp-page .rc-like-btn-v2.liked i,
+body.lp-page .rc-like-btn-v2:hover i {
+    color: #ef4444 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-like-btn-v2 {
+    background: rgba(23, 21, 18, 0.04) !important;
+    border-color: rgba(23, 21, 18, 0.14) !important;
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-like-btn-v2 .like-count {
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-like-btn-v2 i {
+    color: #7b756d !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-like-btn-v2.liked,
+html[data-theme="light"] body.lp-page .rc-like-btn-v2:hover {
+    background: rgba(244, 63, 94, 0.1) !important;
+    border-color: rgba(225, 29, 72, 0.65) !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-like-btn-v2.liked i,
+html[data-theme="light"] body.lp-page .rc-like-btn-v2:hover i {
+    color: #e11d48 !important;
+}
+
+body.lp-page .rc-delete-btn-v2 {
+    color: #8e8c88 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+body.lp-page .rc-delete-btn-v2:hover {
+    color: #f5f1eb !important;
+}
+
+/* Modal Wrapper (Closed by default) */
+body.lp-page .lp-rv-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgba(0, 0, 0, 0.72);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+body.lp-page .lp-rv-modal-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+}
+
+body.lp-page .lp-rv-modal-dialog .review-box-card-v2 {
+    margin: 0 !important;
+    width: 100% !important;
+    border-radius: 20px !important;
+    padding-top: 2.2rem !important;
+}
+
+body.lp-page .lp-rv-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 5;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--lp-border);
+    background: var(--lp-surface-2);
+    color: var(--lp-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+body.lp-page .lp-rv-modal-close:hover {
+    border-color: var(--lp-accent);
+    transform: rotate(90deg);
+}
+
+@media (max-width: 960px) {
+    body.lp-page .lp-rv-split {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    body.lp-page #reviews.reviews-section-v2 {
+        padding: 2.25rem 0 !important;
+    }
+
+    body.lp-page .lp-rv-left {
+        align-items: flex-start !important;
+        text-align: left !important;
+    }
+
+    body.lp-page .lp-rv-left .lp-section-lead {
+        font-size: 0.8rem !important;
+        margin-bottom: 0.6rem !important;
+    }
+
+    body.lp-page .lp-rv-stat-line {
+        font-size: 0.78rem !important;
+        margin-bottom: 0.8rem !important;
+    }
+
+    body.lp-page .lp-rv-stat-line .ribbon-stars i.fas,
+    body.lp-page .lp-rv-stat-line .ribbon-stars i {
+        color: #fbbf24 !important;
+    }
+
+    body.lp-page .lp-rv-actions .lp-btn {
+        padding: 0.54rem 1.05rem !important;
+        font-size: 0.76rem !important;
+    }
+
+    body.lp-page .lp-rv-right {
+        width: 100% !important;
+        padding: 0.55rem !important;
+        border-radius: 15px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+
+    body.lp-page .lp-rv-box-head {
+        padding: 0.05rem 0.2rem 0.5rem !important;
+    }
+
+    body.lp-page .lp-rv-inner-frame {
+        height: 248px !important;
+        padding: 0.55rem !important;
+        border-radius: 11px !important;
+        box-sizing: border-box !important;
+    }
+
+    body.lp-page .lp-rv-half {
+        gap: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    body.lp-page .review-card-h-v2 {
+        flex: 0 0 242px !important;
+        width: 242px !important;
+        min-width: 242px !important;
+        max-width: 242px !important;
+        height: 100% !important;
+        padding: 0.72rem 0.78rem 0.62rem !important;
+        border-radius: 12px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-header-v2 {
+        margin-bottom: 0.35rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-avatar-v2,
+    body.lp-page .review-card-h-v2 .rc-avatar-initial-v2 {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 0.74rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-name-v2 {
+        font-size: 0.78rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-sub-v2 {
+        font-size: 0.62rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-score-badge-v2 {
+        font-size: 0.64rem !important;
+        padding: 0.14rem 0.46rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-stars-v2 {
+        margin-bottom: 0.35rem !important;
+        font-size: 0.7rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-text-wrapper {
+        max-height: 76px !important;
+        overflow-y: auto !important;
+        margin-bottom: 0.15rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-text-v2 {
+        font-size: 0.72rem !important;
+        line-height: 1.38 !important;
+        margin: 0 0 0.25rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-see-more-btn {
+        font-size: 0.64rem !important;
+        padding: 0.16rem 0.54rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-footer-v2 {
+        padding-top: 0.42rem !important;
+        margin-top: 0.32rem !important;
+        min-height: 28px !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-time-v2 {
+        font-size: 0.62rem !important;
+    }
+
+    body.lp-page .review-card-h-v2 .rc-like-btn-v2 {
+        font-size: 0.68rem !important;
+        padding: 0.2rem 0.56rem !important;
+    }
+
+    body.lp-page .lp-rv-modal {
+        padding: 0.85rem;
+    }
+}
+
+/* =====================================================================
+   COMPLETE LIGHT MODE POLISH FOR REVIEWS & MODAL (Landing Page Only)
+   ===================================================================== */
+html[data-theme="light"] body.lp-page .lp-rv-stat-line {
+    color: #5C564D !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-stat-line strong {
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-box-label {
+    color: #5C564D !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-box-head .btn-carousel-arrow {
+    background: #FFFFFF !important;
+    border-color: rgba(23, 21, 18, 0.14) !important;
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-name-v2 {
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-sub-v2,
+html[data-theme="light"] body.lp-page .rc-time-v2 {
+    color: #6B6358 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-avatar-initial-v2 {
+    background: linear-gradient(135deg, #EFE9DF 0%, #DFD5C5 100%) !important;
+    color: #5C4935 !important;
+    border-color: rgba(156, 121, 84, 0.35) !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-delete-btn-v2 {
+    color: #8A8277 !important;
+}
+
+html[data-theme="light"] body.lp-page .rc-delete-btn-v2:hover {
+    color: #dc2626 !important;
+}
+
+/* Review Submission Modal in Light Mode */
+html[data-theme="light"] body.lp-page .lp-rv-modal {
+    background: rgba(23, 21, 18, 0.45) !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .review-box-card-v2 {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(23, 21, 18, 0.12) !important;
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .rb-heading {
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .rb-subheading,
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .rb-label,
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .rb-hint {
+    color: #5C564D !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .rb-input-v2,
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .rb-textarea-v2 {
+    background: #F6F2EB !important;
+    border: 1px solid rgba(23, 21, 18, 0.14) !important;
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .rb-input-v2::placeholder,
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .rb-textarea-v2::placeholder {
+    color: #8A8277 !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .user-auth-state-bar-v2 {
+    background: #F6F2EB !important;
+    border: 1px solid rgba(23, 21, 18, 0.1) !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .auth-user-name-compact {
+    color: #171512 !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-dialog .btn-submit-review-v2 {
+    background: #171512 !important;
+    color: #F6F2EB !important;
+}
+
+html[data-theme="light"] body.lp-page .lp-rv-modal-close {
+    background: #F4EFE7 !important;
+    border-color: rgba(23, 21, 18, 0.14) !important;
+    color: #171512 !important;
 }

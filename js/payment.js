@@ -535,6 +535,7 @@ function _getLpApiBase() {
                 `;
             }
 
+            const offerEl = document.getElementById(`lp-offer-${planKey === 'pro' ? 'pro' : 'coding-arena'}`);
             if (badgeEl) {
                 badgeEl.classList.remove('lp-badge-offer', 'lp-badge-active');
                 if (isThisOwned) {
@@ -542,11 +543,17 @@ function _getLpApiBase() {
                     badgeEl.classList.add('lp-badge-active');
                 } else if (isIncludedByPro) {
                     badgeEl.textContent = 'INCLUDED';
-                } else if (pr.hasOffer) {
-                    badgeEl.textContent = `-${pr.offerPct}% OFF`;
-                    badgeEl.classList.add('lp-badge-offer');
                 } else {
-                    badgeEl.textContent = planKey === 'pro' ? 'POPULAR' : 'ARENA';
+                    badgeEl.textContent = planKey === 'pro' ? 'COMPLETE' : 'ARENA';
+                }
+            }
+            if (offerEl) {
+                if (pr.hasOffer) {
+                    offerEl.textContent = `-${pr.offerPct}% OFF`;
+                    offerEl.classList.add('lp-badge-offer');
+                } else {
+                    offerEl.textContent = planKey === 'pro' ? 'Popular' : 'Coding';
+                    offerEl.classList.remove('lp-badge-offer');
                 }
             }
 
@@ -558,14 +565,14 @@ function _getLpApiBase() {
                 ctaEl.classList.remove('lp-cta-active', 'lp-cta-included');
                 if (isThisOwned) {
                     ctaEl.classList.add('lp-cta-active');
-                    ctaEl.innerHTML = '<span>✓ Active Pass &bull; Manage Subscription &rarr;</span>';
+                    ctaEl.innerHTML = '<span>Manage Subscription &rarr;</span>';
                     ctaEl.onclick = (e) => {
                         if (e) e.stopPropagation();
                         window.location.href = '/pages/dashboard.html?tab=subscription';
                     };
                 } else if (isIncludedByPro) {
                     ctaEl.classList.add('lp-cta-included');
-                    ctaEl.innerHTML = '<span>✓ Included in Scholar &bull; Open Arena &rarr;</span>';
+                    ctaEl.innerHTML = '<span>Open Arena &rarr;</span>';
                     ctaEl.onclick = (e) => {
                         if (e) e.stopPropagation();
                         window.location.href = '/coding-arena';
