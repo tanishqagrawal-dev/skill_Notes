@@ -167,6 +167,9 @@ app.post('/api/email/contact', async (req, res) => {
     }
 });
 
+const _welcomeEmailDedup = new Map(); // normalized email -> timestamp
+const WELCOME_DEDUP_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+
 app.post('/api/email/welcome', async (req, res) => {
     try {
         if (!checkEmailRateLimit(req.ip, 10, 15 * 60 * 1000)) {
@@ -176,14 +179,30 @@ app.post('/api/email/welcome', async (req, res) => {
         if (!isValidEmail(email)) {
             return res.status(400).json({ success: false, error: 'Valid email is required.' });
         }
-        const data = await sendWelcomeEmail({
-            name: name ? String(name).slice(0, 120) : 'Scholar',
-            email: email.trim(),
-            isFirstTime: isFirstTime !== false,
-            college: college ? String(college).slice(0, 120) : '',
-            branch: branch ? String(branch).slice(0, 60) : '',
-            plan: plan ? String(plan).slice(0, 30) : ''
-        });
+
+        const cleanEmail = email.trim().toLowerCase();
+        const now = Date.now();
+        const prevSentAt = _welcomeEmailDedup.get(cleanEmail) || 0;
+        if (now - prevSentAt < WELCOME_DEDUP_WINDOW_MS) {
+            return res.json({ success: true, deduplicated: true, id: null });
+        }
+        // Reserve slot before calling Resend to block concurrent duplicate requests
+        _welcomeEmailDedup.set(cleanEmail, now);
+
+        let data;
+        try {
+            data = await sendWelcomeEmail({
+                name: name ? String(name).slice(0, 120) : 'Scholar',
+                email: email.trim(),
+                isFirstTime: isFirstTime !== false,
+                college: college ? String(college).slice(0, 120) : '',
+                branch: branch ? String(branch).slice(0, 60) : '',
+                plan: plan ? String(plan).slice(0, 30) : ''
+            });
+        } catch (sendErr) {
+            _welcomeEmailDedup.delete(cleanEmail);
+            throw sendErr;
+        }
         res.json({ success: true, id: data?.id || null });
     } catch (e) {
         console.error('Welcome email error:', e);

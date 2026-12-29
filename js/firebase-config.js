@@ -91,14 +91,31 @@ function triggerWelcomeEmailOnAuth(user, forceFirstTime = false) {
         if (!user || !user.email) return;
         const email = String(user.email).trim();
         if (!email) return;
-        const dedupeKey = `skm_welcome_sent_${email.toLowerCase()}`;
-        const lastSent = Number(sessionStorage.getItem(dedupeKey) || 0);
-        if (Date.now() - lastSent < 5 * 60 * 1000) return;
-        sessionStorage.setItem(dedupeKey, String(Date.now()));
+
+        // Shared dedupe keys with welcome.html so login never sends duplicate mails
+        const safeEmailKey = email.replace(/[^a-zA-Z0-9]/g, '_');
+        const lastSentKey = `last_mail_sent_${safeEmailKey}`;
+        const sessionSentKey = `session_mail_sent_${safeEmailKey}`;
+        const legacyKey = `skm_welcome_sent_${email.toLowerCase()}`;
+        const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
         const createdMs = user.metadata?.creationTime ? Date.parse(user.metadata.creationTime) : 0;
         const lastSignMs = user.metadata?.lastSignInTime ? Date.parse(user.metadata.lastSignInTime) : 0;
         const isFirstTime = forceFirstTime || (createdMs > 0 && Math.abs(lastSignMs - createdMs) < 120000);
+
+        const lastSent = Number(localStorage.getItem(lastSentKey) || 0);
+        const sessionSent = sessionStorage.getItem(sessionSentKey) === 'true';
+        const legacySent = Number(sessionStorage.getItem(legacyKey) || 0);
+
+        if (sessionSent || (Date.now() - legacySent < 10 * 60 * 1000)) return;
+        if (!isFirstTime && lastSent && (Date.now() - lastSent < COOLDOWN_MS)) return;
+
+        // Mark sent immediately before fetch to prevent race conditions with welcome.html
+        const nowStr = String(Date.now());
+        sessionStorage.setItem(sessionSentKey, 'true');
+        sessionStorage.setItem(legacyKey, nowStr);
+        localStorage.setItem(lastSentKey, nowStr);
+
         const displayName = user.displayName || email.split('@')[0] || 'Scholar';
 
         fetch('https://skil-matrix-server.onrender.com/api/email/welcome', {
