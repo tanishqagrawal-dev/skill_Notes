@@ -308,10 +308,13 @@ export const RoutingSystem = {
 
         const collegeId = state.college ? (state.college.id || state.college) : null;
         if (!collegeId) {
-            // No college selected: Keep on notes hub
+            // No college selected: Keep on notes hub and reset document title
             const isLegacyPages = window.location.pathname.startsWith('/pages/dashboard');
             const cleanBase = isLegacyPages ? '/pages/dashboard#/notes' : '/notes';
             const current = window.location.pathname + (window.location.hash || '');
+            if (typeof document !== 'undefined') {
+                document.title = 'Notes Hub | SKiL MATRiX Notes';
+            }
             if (current !== cleanBase) {
                 if (usePush) {
                     window.history.pushState(state, '', cleanBase);

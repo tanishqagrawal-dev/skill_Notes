@@ -39,7 +39,8 @@ import {
     where,
     orderBy,
     deleteDoc,
-    enableIndexedDbPersistence,
+    persistentLocalCache,
+    persistentMultipleTabManager,
     enableNetwork,
     disableNetwork,
     terminate,
@@ -71,13 +72,13 @@ const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 const githubProvider = new GithubAuthProvider();
 
-// EAGER INIT (Standard for shared usage)
-const db = initializeFirestore(app, { experimentalForceLongPolling: true });
-try {
-    enableIndexedDbPersistence(db).catch(err => {
-        console.warn("IndexedDB persistence failed (usually multiple tabs open):", err.code);
-    });
-} catch (e) {}
+// EAGER INIT (Standard for shared usage — modern FirestoreSettings.cache API)
+const db = initializeFirestore(app, {
+    experimentalForceLongPolling: true,
+    localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager()
+    })
+});
 
 const storage = getStorage(app);
 const functions = getFunctions(app);

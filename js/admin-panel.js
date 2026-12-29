@@ -696,12 +696,12 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                 <!-- Subjects Panel -->
                 <div class="cm-panel active" id="cm-subjects">
                   <div class="cm-filter">
-                    ${superAdmin ? `<select id="cm-s-college" onchange="window._cmLoadSubjects()">
+                    ${superAdmin ? `<select id="cm-s-college" onchange="window._apRefreshBranchDropdowns?.();window._apRefreshSemesterDropdowns?.();window._cmLoadSubjects()">
                       <option value="">All Colleges</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>
                       ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>` : `<input type="text" value="${assignedCollegeName || assignedCollege}" disabled style="opacity:.6" />`}
-                    <select id="cm-s-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="window._cmLoadSubjects()">
+                    <select id="cm-s-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSubjects()">
                       ${!superAdmin && assignedBranch ? `<option value="${assignedBranch}">${assignedBranchName || assignedBranch.toUpperCase()}</option>` : `
                       <option value="">All Branches</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
@@ -721,10 +721,10 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <input type="text" id="cm-new-subject-code" placeholder="Code (e.g. CS301)" />
                     </div>
                     <div class="cm-row-grid">
-                      <select id="cm-new-subject-college" ${!superAdmin ? 'disabled' : ''} onchange="window._apRefreshBranchDropdowns?.()">
+                      <select id="cm-new-subject-college" ${!superAdmin ? 'disabled' : ''} onchange="window._apRefreshBranchDropdowns?.();window._apRefreshSemesterDropdowns?.()">
                         ${superAdmin ? `<option value="">Select College</option><option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}` : `<option value="${assignedCollege}">${assignedCollegeName}</option>`}
                       </select>
-                      <select id="cm-new-subject-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''}>
+                      <select id="cm-new-subject-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.()">
                         ${!superAdmin && assignedBranch ? `<option value="${assignedBranch}">${assignedBranchName || assignedBranch.toUpperCase()}</option>` : `
                         <option value="">Select Branch</option>
                         <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
@@ -747,12 +747,12 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                 <div class="cm-panel" id="cm-syllabus">
                   <div style="font-size:.82rem;color:rgba(255,255,255,.4);margin-bottom:.5rem">Select college, branch and semester to view or edit syllabus</div>
                   <div class="cm-filter">
-                    ${superAdmin ? `<select id="cm-syl-college" onchange="window._apRefreshBranchDropdowns?.();window._cmLoadSyllabusList()">
+                    ${superAdmin ? `<select id="cm-syl-college" onchange="window._apRefreshBranchDropdowns?.();window._apRefreshSemesterDropdowns?.();window._cmLoadSyllabusList()">
                       <option value="">Select College</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>
                       ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>` : `<input type="text" value="${assignedCollegeName || assignedCollege}" disabled style="opacity:.6" />`}
-                    <select id="cm-syl-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="window._cmLoadSyllabusList()">
+                    <select id="cm-syl-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSyllabusList()">
                       ${!superAdmin && assignedBranch ? `<option value="${assignedBranch}">${assignedBranchName || assignedBranch.toUpperCase()}</option>` : `
                       <option value="">Select Branch</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
@@ -838,7 +838,15 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       </div>
                       <div class="cm-row-grid" style="margin-top:.4rem;">
                         <input type="text" id="cm-sb-stream-icon" placeholder="Icon (e.g. 🎓)" value="🎓" />
-                        <button class="apb apb-ok" onclick="window._cmAddStream()">+ Add Stream</button>
+                        <select id="cm-sb-stream-mode" title="Delivery Mode">
+                          <option value="on-campus">🏫 On-Campus</option>
+                          <option value="online-hybrid">🌐 Online / Hybrid</option>
+                          <option value="online">💻 Online</option>
+                          <option value="hybrid">🔀 Hybrid</option>
+                        </select>
+                      </div>
+                      <div style="margin-top:.4rem;">
+                        <button class="apb apb-ok" style="width:100%;" onclick="window._cmAddStream()">+ Add Stream</button>
                       </div>
                       <div id="cm-sb-streams-list" style="display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem;max-height:360px;overflow-y:auto;"></div>
                     </div>
@@ -2659,22 +2667,115 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
   };
 
+  window._apRefreshCollegeDropdowns = function () {
+    const colleges = window.GlobalData?.colleges || [];
+    const targets = [
+      { id: 'cm-s-college', placeholder: 'All Colleges', includeGlobal: true },
+      { id: 'cm-new-subject-college', placeholder: 'Select College', includeGlobal: true },
+      { id: 'cm-syl-college', placeholder: 'Select College', includeGlobal: true },
+      { id: 'cm-sb-college', placeholder: '— Select College to Manage —', includeGlobal: false }
+    ];
+    for (const t of targets) {
+      const el = document.getElementById(t.id);
+      if (!el || el.disabled) continue;
+      const prev = el.value;
+      const globalOpt = t.includeGlobal ? `<option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>` : '';
+      el.innerHTML = `<option value="">${escapeHtml(t.placeholder)}</option>` +
+        globalOpt +
+        colleges.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      if (prev && Array.from(el.options).some(o => o.value === prev)) {
+        el.value = prev;
+      }
+    }
+  };
+
+  window._apRefreshSemesterDropdowns = function () {
+    const getSemCount = (collegeId, branchId) => {
+      if (!collegeId || collegeId === 'global' || !branchId || branchId === 'global') return 8;
+      if (typeof window.GlobalData?.getSemesterCountForBranch === 'function') {
+        const count = window.GlobalData.getSemesterCountForBranch(collegeId, null, branchId);
+        if (count >= 1 && count <= 12) return count;
+      }
+      const match = (window.GlobalData?.academic?.branches || []).find(
+        b => b.college_id === collegeId && (b.branch_key === branchId || b.id === branchId) && b.is_active !== false
+      );
+      if (match && match.total_semesters) {
+        return Math.min(12, Math.max(1, parseInt(match.total_semesters, 10) || 8));
+      }
+      return 8;
+    };
+
+    const targets = [
+      {
+        id: 'cm-s-sem',
+        collegeId: document.getElementById('cm-s-college')?.value || '',
+        branchId: document.getElementById('cm-s-branch')?.value || '',
+        placeholder: 'All Semesters',
+        includeGlobal: true,
+        autoSelectSingle: false
+      },
+      {
+        id: 'cm-new-subject-sem',
+        collegeId: document.getElementById('cm-new-subject-college')?.value || '',
+        branchId: document.getElementById('cm-new-subject-branch')?.value || '',
+        placeholder: 'Select Semester',
+        includeGlobal: true,
+        autoSelectSingle: true
+      },
+      {
+        id: 'cm-syl-sem',
+        collegeId: document.getElementById('cm-syl-college')?.value || '',
+        branchId: document.getElementById('cm-syl-branch')?.value || '',
+        placeholder: 'Select Semester',
+        includeGlobal: true,
+        autoSelectSingle: true
+      }
+    ];
+
+    for (const t of targets) {
+      const el = document.getElementById(t.id);
+      if (!el || el.disabled) continue;
+      const prev = el.value;
+      const count = getSemCount(t.collegeId, t.branchId);
+      const isLevel = typeof window.GlobalData?.isLevelBasedBranch === 'function'
+        && t.collegeId && t.collegeId !== 'global'
+        && t.branchId && t.branchId !== 'global'
+        && window.GlobalData.isLevelBasedBranch(t.collegeId, null, t.branchId);
+
+      const globalOpt = t.includeGlobal ? `<option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Semesters</option>` : '';
+      let semOpts = '';
+      if (count === 1) {
+        const label = isLevel ? 'Level / Default (Semester 1)' : 'Semester 1';
+        semOpts = `<option value="Semester 1">${label}</option>`;
+      } else {
+        semOpts = Array.from({ length: count }, (_, i) => {
+          const n = i + 1;
+          return `<option value="Semester ${n}">Semester ${n}</option>`;
+        }).join('');
+      }
+
+      el.innerHTML = `<option value="">${escapeHtml(t.placeholder)}</option>${globalOpt}${semOpts}`;
+      if (prev && Array.from(el.options).some(o => o.value === prev)) {
+        el.value = prev;
+      } else if (t.autoSelectSingle && count === 1) {
+        el.value = 'Semester 1';
+      }
+    }
+  };
+
   window.addEventListener('academicDataUpdated', () => {
+    window._apRefreshCollegeDropdowns?.();
     window._apRefreshBranchDropdowns?.();
+    window._apRefreshSemesterDropdowns?.();
   });
 
   // Listen for colleges update to refresh UI automatically
   window.addEventListener('collegesUpdated', () => {
+    window._apRefreshCollegeDropdowns?.();
     window._apRefreshBranchDropdowns?.();
+    window._apRefreshSemesterDropdowns?.();
     if (document.getElementById('cm-colleges')?.classList.contains('active')) {
       if (window._cmLoadColleges) window._cmLoadColleges();
-    }
-    const sbCol = document.getElementById('cm-sb-college');
-    if (sbCol && window.GlobalData?.colleges) {
-      const cur = sbCol.value;
-      sbCol.innerHTML = `<option value="">— Select College to Manage —</option>` +
-        window.GlobalData.colleges.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
-      if (cur) sbCol.value = cur;
     }
   });
 
@@ -2881,13 +2982,17 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         streamsList.innerHTML = _cmAcademicCache.streams.map(s => {
           const childCount = _cmAcademicCache.branches.filter(b => b.stream_id === s.id && b.is_active).length;
           const archivedBadge = s.is_active ? '' : `<span style="font-size:.68rem;color:#f87171;margin-left:.35rem;">[ARCHIVED]</span>`;
+          const modeVal = String(s.delivery_mode || 'on-campus').toLowerCase();
+          const modeLabel = modeVal === 'online' ? 'Online' : modeVal === 'hybrid' ? 'Hybrid' : modeVal === 'online-hybrid' ? 'Online / Hybrid' : 'On-Campus';
+          const modeBadgeColor = modeVal === 'on-campus' ? 'rgba(255,255,255,0.45)' : '#22d3ee';
           return `
                     <div class="cm-row" style="opacity:${s.is_active ? '1' : '0.55'};">
                       <div>
                         <div class="cm-name">${escapeHtml(s.icon)} ${escapeHtml(s.name)} ${archivedBadge}</div>
-                        <div class="cm-meta">Key: ${escapeHtml(s.stream_key)} · ${childCount} branch(es) · v${Number(s.version || 1)}</div>
+                        <div class="cm-meta">Key: ${escapeHtml(s.stream_key)} · <span style="color:${modeBadgeColor};font-weight:600;">${escapeHtml(modeLabel)}</span> · ${childCount} branch(es) · v${Number(s.version || 1)}</div>
                       </div>
                       <div class="cm-actions" style="display:flex;gap:.3rem;flex-wrap:wrap;">
+                        <button class="apb apb-ok" style="padding:.3rem .55rem;font-size:.72rem" data-action="edit-stream-mode" data-id="${escapeHtml(s.id)}" title="Set Mode (${escapeHtml(modeLabel)})">🌐</button>
                         <button class="apb apb-ok" style="padding:.3rem .55rem;font-size:.72rem" data-action="edit-stream" data-id="${escapeHtml(s.id)}" title="Rename">✏️</button>
                         <button class="apb apb-no" style="padding:.3rem .55rem;font-size:.72rem" data-action="toggle-stream" data-id="${escapeHtml(s.id)}" title="${s.is_active ? 'Archive' : 'Restore'}">${s.is_active ? '📦' : '♻️'}</button>
                         <button class="apb apb-no" style="padding:.3rem .55rem;font-size:.72rem;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5;" data-action="delete-stream" data-id="${escapeHtml(s.id)}" title="Delete Permanently">🗑️</button>
@@ -2904,6 +3009,27 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         const id = btn.dataset.id;
         const st = _cmAcademicCache.streams.find(x => x.id === id);
         if (!st) return;
+        if (btn.dataset.action === 'edit-stream-mode') {
+          const curMode = String(st.delivery_mode || 'on-campus').toLowerCase();
+          const input = prompt(`Set delivery mode for "${st.name}":\nType one of: on-campus, online-hybrid, online, hybrid`, curMode);
+          if (input === null) return;
+          const nextMode = input.trim().toLowerCase();
+          if (!['on-campus', 'online-hybrid', 'online', 'hybrid'].includes(nextMode)) {
+            window.showToast?.('❌ Valid modes: on-campus, online-hybrid, online, hybrid', 'error');
+            return;
+          }
+          try {
+            const sb = await getSB();
+            const { error } = await sb.from('academic_streams').update({ delivery_mode: nextMode }).eq('id', id);
+            if (error) throw new Error(error.message || 'Could not update delivery_mode (run database/add_stream_delivery_mode.sql first).');
+            window.showToast?.(`✅ Mode updated to "${nextMode}"!`, 'success');
+            await window._cmLoadStreamsBranches();
+            window.refreshAcademicData?.();
+          } catch (err) {
+            window.showToast?.('❌ ' + err.message, 'error');
+          }
+          return;
+        }
         if (btn.dataset.action === 'edit-stream') {
           const newName = prompt('Rename stream (key stays permanent):', st.name);
           if (!newName || newName.trim() === st.name) return;
@@ -3042,18 +3168,28 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     const stream_key = document.getElementById('cm-sb-stream-key')?.value?.trim().toLowerCase();
     const name = document.getElementById('cm-sb-stream-name')?.value?.trim();
     const icon = document.getElementById('cm-sb-stream-icon')?.value?.trim() || '🎓';
+    const delivery_mode = document.getElementById('cm-sb-stream-mode')?.value || 'on-campus';
     if (!college_id || !stream_key || !name) {
       window.showToast?.('❌ College, Stream Key, and Name are required.', 'error');
       return;
     }
     try {
-      await academicFetch('/api/academic/streams', {
+      const created = await academicFetch('/api/academic/streams', {
         method: 'POST',
-        body: JSON.stringify({ college_id, stream_key, name, icon })
+        body: JSON.stringify({ college_id, stream_key, name, icon, delivery_mode })
       });
+      const createdId = created?.stream?.id || created?.id;
+      const persistedMode = created?.stream?.delivery_mode;
+      if (createdId && delivery_mode !== 'on-campus' && persistedMode !== delivery_mode) {
+        try {
+          const sb = await getSB();
+          const { error: modeErr } = await sb.from('academic_streams').update({ delivery_mode }).eq('id', createdId);
+          if (modeErr) console.warn('Could not save delivery_mode:', modeErr.message);
+        } catch (e) { console.warn('delivery_mode fallback skipped:', e?.message); }
+      }
       document.getElementById('cm-sb-stream-key').value = '';
       document.getElementById('cm-sb-stream-name').value = '';
-      window.showToast?.('✅ Stream added!', 'success');
+      window.showToast?.(`✅ Stream added (${delivery_mode})!`, 'success');
       await window._cmLoadStreamsBranches();
       window.refreshAcademicData?.();
     } catch (err) { window.showToast?.('❌ ' + err.message, 'error'); }

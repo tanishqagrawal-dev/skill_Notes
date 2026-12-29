@@ -295,14 +295,16 @@ const GlobalData = {
     },
     getStreamsForCollege(collegeId) {
         if (!collegeId) return [];
+        const cid = String(collegeId).toLowerCase();
+        const isLegacyCollege = cid === 'ips' || cid === 'medicaps' || cid === 'svvv-indore' || cid.includes('medicaps');
         if (this.academic.loaded) {
-            const customStreams = this.academic.streams
-                .filter(s => s.college_id === collegeId && s.is_active !== false)
-                .map(s => ({ id: s.stream_key, uuid: s.id, name: s.name, icon: s.icon || '🎓' }));
-            if (customStreams.length > 0) return customStreams;
+            const collegeStreamRows = this.academic.streams.filter(s => s.college_id === collegeId);
+            const customStreams = collegeStreamRows
+                .filter(s => s.is_active !== false)
+                .map(s => ({ id: s.stream_key, uuid: s.id, name: s.name, icon: s.icon || '🎓', delivery_mode: s.delivery_mode || null }));
+            if (collegeStreamRows.length > 0) return customStreams;
+            if (!isLegacyCollege) return [];
         }
-        // Fallback to default streams so colleges without specific academic_streams DB rows
-        // preserve the Stream step (B.Tech, M.Tech, MBA)
         return (this.streams || []).map(s => ({ id: s.id, name: s.name, icon: s.icon || '🎓' }));
     },
     getBranchesForContext(collegeId, streamKey) {
@@ -330,7 +332,12 @@ const GlobalData = {
                 .map(b => ({ id: b.branch_key, uuid: b.id, stream_id: b.stream_id, name: b.name, icon: b.icon || '💻', total_semesters: Math.min(12, Math.max(1, parseInt(b.total_semesters, 10) || 8)) })));
         }
 
-        // Default stream-to-branch filtering fallback
+        // Default stream-to-branch filtering fallback (legacy colleges only)
+        const cid = String(collegeId).toLowerCase();
+        const isLegacyCollege = cid === 'ips' || cid === 'medicaps' || cid === 'svvv-indore' || cid.includes('medicaps');
+        if (this.academic.loaded && !isLegacyCollege) {
+            return [];
+        }
         if (Array.isArray(this.branches)) {
             if (streamKey) {
                 const defaultStream = (this.streams || []).find(s => s.id === streamKey);
@@ -357,6 +364,33 @@ const GlobalData = {
             }
         }
         return 8;
+    },
+    isLevelBasedContext(collegeId, streamKey) {
+        const cid = String(collegeId || '').toLowerCase();
+        const sid = String(streamKey || '').toLowerCase();
+        if (!cid || !sid) return false;
+        const isIitCollege = cid === 'iitm' || cid.startsWith('iitm') || cid.startsWith('iit-') || cid.includes('iit-');
+        if (!isIitCollege) return false;
+        const levelStreamMatch = sid.includes('bs-data-science') || sid.includes('bsc-data-science') || sid.includes('data-science-and-applications') || sid.includes('programming-and-data-science');
+        if (levelStreamMatch) return true;
+        if (this.academic?.loaded && collegeId) {
+            const streams = this.getStreamsForCollege ? this.getStreamsForCollege(collegeId) : [];
+            const st = streams.find(s => s.id === streamKey || s.uuid === streamKey || s.stream_key === streamKey);
+            if (st && (st.structure_type === 'level' || st.skip_semester === true)) return true;
+        }
+        return false;
+    },
+    isLevelBasedBranch(collegeId, streamKey, branchKey) {
+        if (this.isLevelBasedContext(collegeId, streamKey)) return true;
+        if (branchKey && this.academic?.loaded && collegeId) {
+            const branches = this.getBranchesForContext(collegeId, streamKey || null);
+            const match = branches.find(b => b.id === branchKey || b.uuid === branchKey);
+            if (match && (match.structure_type === 'level' || match.skip_semester === true)) return true;
+        }
+        if (branchKey && this.getSemesterCountForBranch(collegeId, streamKey, branchKey) === 1) {
+            return true;
+        }
+        return false;
     },
     years: ['1st Year', '2nd Year', '3rd Year', '4th Year'],
     subjects: {
@@ -2959,16 +2993,26 @@ function renderTabContent(tabId) {
                 contentArea.innerHTML = '<div style="padding:2rem;color:#ef4444;font-weight:600;">⛔ Access Denied</div>';
                 return;
             }
-            contentArea.innerHTML = '<div id="ap-content" class="tab-pane active fade-in" style="min-height: 80vh; width: 100%;"></div>';
+            contentArea.innerHTML = '<div id="ap-content" class="tab-pane active fade-in" style="min-height: 80vh; width: 100%;"><div class="ap-loader" style="margin:4rem auto;text-align:center;"><div class="ap-spin"></div><p style="color:var(--text-dim);margin-top:1rem;">Loading Admin Panel...</p></div></div>';
             if (typeof window.initAdminPanel === 'function') {
                 window.initAdminPanel(document.getElementById('ap-content'));
             } else {
-                // Retry after scripts load
-                setTimeout(() => {
-                    if (typeof window.initAdminPanel === 'function') {
-                        window.initAdminPanel(document.getElementById('ap-content'));
-                    }
-                }, 1000);
+                const loadAdmin = window.loadResource
+                    ? window.loadResource('/js/admin-panel.js?v=2.7', 'script')
+                    : Promise.resolve();
+                loadAdmin
+                    .then(() => {
+                        const target = document.getElementById('ap-content');
+                        if (target && typeof window.initAdminPanel === 'function') {
+                            window.initAdminPanel(target);
+                        }
+                    })
+                    .catch(err => {
+                        const target = document.getElementById('ap-content');
+                        if (target) {
+                            target.innerHTML = `<div style="padding:2rem;color:#ef4444;font-weight:600;">Failed to load Admin Panel: ${err?.message || 'Network error'}</div>`;
+                        }
+                    });
             }
         } else if (tabId === 'subscription') {
             setTimeout(mountDashPromoIfEligible, 0);
@@ -10060,7 +10104,10 @@ async function fetchAndPopulateLiveStats() {
                 const dbProfile = profileRes?.data || {};
 
                 // Merge values seamlessly from both sources to guarantee absolute accuracy
-                const uploads = dbUser.uploads || 0;
+                const uploads = Number(dbUser.uploads || 0);
+                const referralCount = Number(dbProfile.referral_count || 0);
+                const focusMinutes = Number(dbUser.focusminutes || 0);
+                const codingXp = Number(dbUser.coding_xp || 0);
                 // Ensure overall XP matches leaderboard calculation perfectly (20 per upload, 50 per referral)
                 const trueXp = (uploads * 20) + (referralCount * 50);
                 if (Number(dbUser.xp || 0) !== trueXp) {
@@ -10906,11 +10953,21 @@ function renderNotesHub() {
 }
 
 function updateStepUI(activeIdx) {
+    const isLevelView = GlobalData.isLevelBasedContext
+        ? GlobalData.isLevelBasedContext(selState.college?.id, selState.stream?.id)
+        : false;
     const nodes = document.querySelectorAll('.step-node');
     nodes.forEach((node, i) => {
         node.classList.remove('active', 'completed');
         if (i < activeIdx) node.classList.add('completed');
         if (i === activeIdx) node.classList.add('active');
+        const label = node.querySelector('.step-label') || node.lastElementChild;
+        if (i === 2 && label) {
+            label.textContent = isLevelView ? 'LEVEL' : 'BRANCH';
+        }
+        if (i === 3) {
+            node.style.display = isLevelView ? 'none' : '';
+        }
     });
 }
 
@@ -10950,6 +11007,11 @@ function renderCollegeStep() {
     updateStepUI(0);
     const backBtn = document.getElementById('explorer-back-btn');
     if (backBtn) backBtn.style.display = 'none';
+
+    const mainTitleEl = document.getElementById('explorer-main-title');
+    if (mainTitleEl) mainTitleEl.innerHTML = `Select your <span class="gradient-text">University</span>`;
+    const subTitleEl = document.getElementById('explorer-sub-title');
+    if (subTitleEl) subTitleEl.innerText = `Choose your college or university to explore curated notes & PYQs.`;
 
     // Hide steps indicator for the first step to match user design preference
     const stepsContainer = document.getElementById('explorer-steps-container');
@@ -11046,11 +11108,13 @@ window.selectCollege = function (id, name) {
     trackAnalytics('select_college', { id, name });
     const collegeStreams = GlobalData.getStreamsForCollege ? GlobalData.getStreamsForCollege(id) : [];
     if (collegeStreams.length === 0) {
-        // Legacy college with no configured streams -> retain legacy branch navigation
-        renderBranchStep();
-    } else if (collegeStreams.length === 1) {
-        // Single-stream college -> auto-resolve stream and proceed to branches
-        selectStream(collegeStreams[0].id, collegeStreams[0].name);
+        const cid = String(id || '').toLowerCase();
+        const isLegacyCollege = cid === 'ips' || cid === 'medicaps' || cid === 'svvv-indore' || cid.includes('medicaps');
+        if (GlobalData.academic?.loaded && !isLegacyCollege) {
+            renderStreamStep();
+        } else {
+            renderBranchStep();
+        }
     } else {
         renderStreamStep();
     }
@@ -11092,12 +11156,29 @@ function renderStreamStep() {
         </div>`;
         return;
     }
-    container.innerHTML = collegeStreams.map(s => `
+    container.innerHTML = collegeStreams.map(s => {
+        const explicitMode = s.delivery_mode ? String(s.delivery_mode).toLowerCase() : null;
+        const isOnlineLevel = GlobalData.isLevelBasedContext
+            ? GlobalData.isLevelBasedContext(selState.college?.id, s.id)
+            : false;
+        const effectiveMode = explicitMode || (isOnlineLevel ? 'online-hybrid' : 'on-campus');
+        const modeLabelMap = {
+            'online': 'Online',
+            'hybrid': 'Hybrid',
+            'online-hybrid': 'Online / Hybrid'
+        };
+        const modeLabel = modeLabelMap[effectiveMode] || null;
+        const modeBadge = modeLabel
+            ? `<div style="margin-top:0.65rem;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:0.65rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;background:rgba(0,229,255,0.12);color:#22d3ee;border:1px solid rgba(34,211,238,0.35);">${modeLabel}</div>${isOnlineLevel ? `<p style="font-size:0.72rem;color:var(--text-dim);margin:0.45rem 0 0;line-height:1.35;">Level-based · Includes BSc &amp; BS</p>` : ''}`
+            : '';
+        return `
         <div class="selection-card glass-card fade-in" data-stream-id="${GlobalData.escapeHtml(s.id)}" data-stream-name="${GlobalData.escapeHtml(s.name)}">
             <div class="card-icon" style="background: rgba(108, 99, 255, 0.1); color: var(--primary); width: 60px; height: 60px; display: flex; align-items:center; justify-content:center; border-radius: 12px; margin: 0 auto; font-size: 1.5rem;">${GlobalData.escapeHtml(s.icon)}</div>
             <h3 class="font-heading" style="margin-top: 1.5rem;">${GlobalData.escapeHtml(s.name)}</h3>
+            ${modeBadge}
         </div>
-    `).join('');
+    `;
+    }).join('');
     container.onclick = (e) => {
         const card = e.target.closest('[data-stream-id]');
         if (card) selectStream(card.dataset.streamId, card.dataset.streamName);
@@ -11127,15 +11208,34 @@ function renderBranchStep() {
     if (backBtn) {
         backBtn.style.display = 'flex';
         const collegeStreams = GlobalData.getStreamsForCollege ? GlobalData.getStreamsForCollege(selState.college?.id) : [];
-        backBtn.onclick = collegeStreams.length > 1 ? renderStreamStep : renderCollegeStep;
+        backBtn.onclick = collegeStreams.length >= 1 ? renderStreamStep : renderCollegeStep;
     }
 
-    document.getElementById('explorer-main-title').innerHTML = `Select your <span class="gradient-text">Branch</span>`;
-    document.getElementById('explorer-sub-title').innerText = `What's your field of study at ${selState.college.name}?`;
+    const isLevelView = GlobalData.isLevelBasedContext
+        ? GlobalData.isLevelBasedContext(selState.college?.id, selState.stream?.id)
+        : false;
+    document.getElementById('explorer-main-title').innerHTML = isLevelView
+        ? `Select your <span class="gradient-text">Level</span>`
+        : `Select your <span class="gradient-text">Branch</span>`;
+    document.getElementById('explorer-sub-title').innerText = isLevelView
+        ? `Choose your program level at ${selState.college.name}`
+        : `What's your field of study at ${selState.college.name}?`;
 
     const container = document.getElementById('explorer-content');
     const currentStreamId = selState.stream ? selState.stream.id : null;
     const flowBranches = GlobalData.getBranchesForContext(selState.college?.id, currentStreamId);
+    if (isLevelView) {
+        const levelRank = (b) => {
+            const key = String(b.id || b.name || '').toLowerCase();
+            if (key.includes('foundation')) return 1;
+            if (key.includes('diploma-prog') || key.includes('diploma in prog')) return 2;
+            if (key.includes('diploma-data') || key.includes('diploma in data')) return 3;
+            if (key.includes('bsc')) return 4;
+            if (key.includes('bs-level') || key === 'bs' || key.includes('bs level')) return 5;
+            return 99;
+        };
+        flowBranches.sort((a, b) => levelRank(a) - levelRank(b));
+    }
 
     if (flowBranches.length === 0) {
         container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--text-dim);">
@@ -11162,12 +11262,24 @@ window.selectBranch = function (id, name) {
     selState.branch = { id, name };
     if (typeof RoutingSystem !== 'undefined') RoutingSystem.updateURL(selState);
     trackAnalytics('select_branch', { id, name });
+    if (GlobalData.isLevelBasedBranch && GlobalData.isLevelBasedBranch(selState.college?.id, selState.stream?.id, id)) {
+        selState.year = null;
+        selState.semester = 'Semester 1';
+        renderSubjectStep();
+        return;
+    }
     renderCombinedSemesterStep();
 };
 
 window.renderBranchStep = renderBranchStep;
 
 function renderCombinedSemesterStep() {
+    if (GlobalData.isLevelBasedBranch && GlobalData.isLevelBasedBranch(selState.college?.id, selState.stream?.id, selState.branch?.id)) {
+        selState.year = null;
+        selState.semester = 'Semester 1';
+        renderSubjectStep();
+        return;
+    }
     window.scrollToTop();
     // Reset subsequent state
     selState.semester = null;
@@ -11241,14 +11353,21 @@ async function renderSubjectStep() {
     selState.subject = null;
     if (typeof RoutingSystem !== 'undefined') RoutingSystem.updateURL(selState);
 
+    const isLevelBased = GlobalData.isLevelBasedBranch
+        ? GlobalData.isLevelBasedBranch(selState.college?.id, selState.stream?.id, selState.branch?.id)
+        : false;
     updateStepUI(4);
     const backBtn = document.getElementById('explorer-back-btn');
     if (backBtn) {
         backBtn.style.display = 'flex';
-        backBtn.onclick = renderCombinedSemesterStep;
+        backBtn.onclick = isLevelBased ? renderBranchStep : renderCombinedSemesterStep;
     }
 
     document.getElementById('explorer-main-title').innerHTML = `Select your <span class="gradient-text">Subject</span>`;
+    const subTitleEl = document.getElementById('explorer-sub-title');
+    if (subTitleEl && isLevelBased && selState.branch?.name) {
+        subTitleEl.innerText = `Subjects in ${selState.branch.name}`;
+    }
 
     const container = document.getElementById('explorer-content');
     container.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
@@ -11354,14 +11473,17 @@ function showNotes(activeTab = 'notes') {
         return match?.code || selState.subject.code || selState.subject.id.toUpperCase();
     })();
 
+    const isLevelBased = GlobalData.isLevelBasedBranch
+        ? GlobalData.isLevelBasedBranch(selState.college?.id, selState.stream?.id, selState.branch?.id)
+        : false;
     view.innerHTML = `
         <div class="subject-page-container">
              <div class="breadcrumb-pro" style="display: flex; flex-wrap: nowrap; gap: 0.45rem; align-items: center; font-size: 0.76rem; margin-bottom: 0.75rem; color: #94a3b8; background: #0b0c12; padding: 0.38rem 0.8rem; border-radius: 9px; width: fit-content; border: 1px solid rgba(255,255,255,0.08); position: relative; z-index: 10; max-width: 100%; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -ms-overflow-style: none;">
                 <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCollegeStep')" style="cursor:pointer; display:flex; align-items:center; gap:5px; -webkit-tap-highlight-color: transparent;"><i class="fa-solid fa-house" style="font-size:0.7rem; color:#a5b4fc;"></i> Home</span>
                 <span style="opacity:0.35; font-size: 0.7rem;">/</span>
                 <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderBranchStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${branchName}</span>
-                <span style="opacity:0.35; font-size: 0.7rem;">/</span>
-                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCombinedSemesterStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${semesterStr}</span>
+                ${isLevelBased ? '' : `<span style="opacity:0.35; font-size: 0.7rem;">/</span>
+                <span class="breadcrumb-item" onclick="window.jumpToExplorerStep('renderCombinedSemesterStep')" style="cursor:pointer; -webkit-tap-highlight-color: transparent;">${semesterStr}</span>`}
                 <span style="opacity:0.35; font-size: 0.7rem;">/</span>
                 <span class="breadcrumb-item active" style="color: #f8fafc; font-weight: 600;">${subjectName}</span>
             </div>
@@ -11378,7 +11500,7 @@ function showNotes(activeTab = 'notes') {
                             </span>
                             <span class="meta-badge" style="background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${collegeName}</span>
                             <span class="meta-badge" style="background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.08); font-weight: 600;">${branchIdStr}</span>
-                            <span class="meta-badge" style="background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.08); font-weight: 600;">${yearStr}</span>
+                            ${isLevelBased ? '' : `<span class="meta-badge" style="background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 7px; font-size: 0.72rem; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.08); font-weight: 600;">${yearStr}</span>`}
                         </div>
 
                         <h1 class="font-heading subject-title-pro">${selState.subject.name}</h1>
