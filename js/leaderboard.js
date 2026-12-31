@@ -374,7 +374,7 @@ function updateLeaderboardUI(type, timeframe = 'all') {
                 if (type === 'referral') {
                     const { data, error } = await dbClient
                         .from('users')
-                        .select('uid, full_name, avatar_url, college_name, referral_count, referral_points, xp')
+                        .select('uid, full_name, avatar_url, college_name, referral_count')
                         .gt('referral_count', 0)
                         .order('referral_count', { ascending: false })
                         .limit(20);
@@ -400,7 +400,7 @@ function updateLeaderboardUI(type, timeframe = 'all') {
                     ...u,
                     xp: Number(u.xp || 0) > 0
                         ? Number(u.xp)
-                        : ((Number(u.uploads || 0) * 20) + (Number(u.referral_count || 0) * 50) + Number(u.coding_xp || 0))
+                        : ((Number(u.uploads || 0) * 20) + Number(u.coding_xp || 0))
                 }));
                 const sorted = rows
                     .filter((u) => Number(u[orderField] || 0) > 0)

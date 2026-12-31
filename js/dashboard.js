@@ -1,4 +1,4 @@
-window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
+window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch (e) { return url; } };
 import { globalNotes } from '../data/globalNotes.js?v=mxwcvrvx-x6y2';
 import { RoutingSystem } from './routing.js?v=mxwcvrvx-x6y2';
 import { initGlobalAnalytics } from './analytics.js?v=mxwcvrvx-x6y2';
@@ -21,9 +21,9 @@ async function getRenderCodingArena() {
 initGlobalAnalytics();
 
 // ── DYNAMIC ASSET LAZY-LOADER (PERFORMANCE OPTIMIZATION PHASE 2) ──
-window.loadResource = (function() {
+window.loadResource = (function () {
     const loaded = new Map();
-    return function(url, type = 'script') {
+    return function (url, type = 'script') {
         const cleanUrl = url.split('?')[0];
         if (loaded.has(cleanUrl)) return loaded.get(cleanUrl);
         const promise = new Promise((resolve, reject) => {
@@ -76,22 +76,22 @@ window.loadResource = (function() {
     };
 })();
 
-window.loadChartJs = function() {
+window.loadChartJs = function () {
     if (window.Chart) return Promise.resolve();
     return window.loadResource('https://cdn.jsdelivr.net/npm/chart.js', 'script');
 };
 
-window.loadHtml2Pdf = function() {
+window.loadHtml2Pdf = function () {
     if (window.html2pdf) return Promise.resolve();
     return window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', 'script');
 };
 
-window.loadQrCodeStyling = function() {
+window.loadQrCodeStyling = function () {
     if (window.QRCodeStyling) return Promise.resolve();
     return window.loadResource('https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js', 'script');
 };
 
-window.loadCodeMirror = function() {
+window.loadCodeMirror = function () {
     if (window.CodeMirror) return Promise.resolve();
     return Promise.all([
         window.loadResource('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css', 'style'),
@@ -106,7 +106,7 @@ window.loadCodeMirror = function() {
     });
 };
 
-window.loadKaTeX = function() {
+window.loadKaTeX = function () {
     if (typeof window.renderMathInElement === 'function') return Promise.resolve();
     return Promise.all([
         window.loadResource('https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css', 'style'),
@@ -118,12 +118,12 @@ window.loadKaTeX = function() {
 
 // ── TAB LISTENER LIFECYCLE REGISTRY (PERFORMANCE OPTIMIZATION PHASE 3) ──
 window._tabUnsubscribers = [];
-window.registerTabListener = function(unsubFn) {
+window.registerTabListener = function (unsubFn) {
     if (typeof unsubFn === 'function') {
         window._tabUnsubscribers.push(unsubFn);
     }
 };
-window.cleanupTabListeners = function() {
+window.cleanupTabListeners = function () {
     if (Array.isArray(window._tabUnsubscribers) && window._tabUnsubscribers.length > 0) {
         window._tabUnsubscribers.forEach(fn => {
             try { fn(); } catch (e) { console.debug("Error unsubscribing listener:", e); }
@@ -132,7 +132,7 @@ window.cleanupTabListeners = function() {
     }
     // Clean up per-card note listeners and lingering tab intervals when switching tabs
     if (typeof window.cleanupNoteRealtimeListeners === 'function') {
-        try { window.cleanupNoteRealtimeListeners(); } catch(e) {}
+        try { window.cleanupNoteRealtimeListeners(); } catch (e) { }
     }
     if (window._caContestTimerInterval) {
         clearInterval(window._caContestTimerInterval);
@@ -147,12 +147,12 @@ window.cleanupTabListeners = function() {
         window._profileWaitTimer = null;
     }
     if (window.bookmarksUnsubscribe) {
-        try { window.bookmarksUnsubscribe(); } catch(e) {}
+        try { window.bookmarksUnsubscribe(); } catch (e) { }
         window.bookmarksUnsubscribe = null;
     }
 };
 
-window.openCodingArena = async function(container) {
+window.openCodingArena = async function (container) {
     const mainContent = container || document.getElementById('tab-content');
     if (!mainContent) return;
 
@@ -185,7 +185,7 @@ window.openCodingArena = async function(container) {
             }
         } else if (typeof window.loadCodeMirror === 'function' && !window.CodeMirror) {
             // Preload CodeMirror silently in background while user browses problems
-            window.loadCodeMirror().catch(() => {});
+            window.loadCodeMirror().catch(() => { });
         }
 
         const renderArenaFn = await getRenderCodingArena();
@@ -654,7 +654,7 @@ function handleAuthReady(data) {
             const apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
                 ? ((location.port === '5500' || location.port === '5501' || location.port === '3005') ? 'https://skil-matrix-server.onrender.com' : location.origin)
                 : 'https://skil-matrix-server.onrender.com';
-            
+
             const isAdminAccount = (currentUser?.role === 'admin') || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(String(currentUser?.email || '').toLowerCase());
 
             // Try loading cached plan from localStorage immediately to prevent layout lock flashes
@@ -676,7 +676,7 @@ function handleAuthReady(data) {
                 if (window._activeUserPlan && typeof window.updateSidebarSubscriptionBranding === 'function') {
                     window.updateSidebarSubscriptionBranding(window._activeUserPlan, window._activeUserExpiry);
                 }
-            } catch(e) {}
+            } catch (e) { }
 
             // Fetch latest plan directly from Cloudflare Worker (wait for Firebase authStateReady so token is never null on boot)
             (async () => {
@@ -707,7 +707,7 @@ function handleAuthReady(data) {
                         cached.plan = fetchedPlan;
                         cached.planExpiry = fetchedExpiry;
                         localStorage.setItem('auth_user_full', JSON.stringify(cached));
-                    } catch (_) {}
+                    } catch (_) { }
                     if (typeof window._syncGlobalUserPlanState === 'function') {
                         window._syncGlobalUserPlanState(fetchedPlan, fetchedExpiry, { skipProfileFetch: true });
                     }
@@ -814,8 +814,8 @@ function handleAuthReady(data) {
 
                 // Deep Link Restoration
                 if (tabParam === 'notes' && (
-                    (detectedRoute && detectedRoute.college) || 
-                    window.location.hash.includes('#/notes') || 
+                    (detectedRoute && detectedRoute.college) ||
+                    window.location.hash.includes('#/notes') ||
                     window.location.pathname.includes('/notes') ||
                     (window.location.pathname.split('/').filter(Boolean).length >= 1 && !['pages', 'dashboard'].includes(window.location.pathname.split('/').filter(Boolean)[0]))
                 )) {
@@ -854,10 +854,10 @@ function handleAuthReady(data) {
                                     const { data } = await sb.from('college_subjects')
                                         .select('id, subject_name, subject_code')
                                         .eq('college_id', selState.college.id);
-                                    
+
                                     if (data) {
-                                        const match = data.find(cs => 
-                                            cs.id === route.subject || 
+                                        const match = data.find(cs =>
+                                            cs.id === route.subject ||
                                             cs.subject_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') === route.subject
                                         );
                                         if (match) {
@@ -1051,7 +1051,7 @@ function initDynamicColleges() {
                 window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
             }
         }
-    } catch (e) {}
+    } catch (e) { }
 
     if (isCollegesInit && GlobalData.academic?.loaded) {
         return Promise.resolve(GlobalData.colleges);
@@ -1079,7 +1079,7 @@ async function initDynamicAcademicData(forceReload = false) {
             try {
                 sessionStorage.setItem('skilmatrix_cached_colleges', JSON.stringify(filtered));
                 sessionStorage.setItem('skilmatrix_cached_colleges_time', Date.now().toString());
-            } catch (e) {}
+            } catch (e) { }
             window.dispatchEvent(new CustomEvent('collegesUpdated', { detail: GlobalData.colleges }));
         }
     };
@@ -1138,7 +1138,7 @@ window.refreshAcademicData = () => {
     try {
         sessionStorage.removeItem('skilmatrix_cached_colleges');
         sessionStorage.removeItem('skilmatrix_cached_colleges_time');
-    } catch (e) {}
+    } catch (e) { }
     return initDynamicAcademicData(true);
 };
 
@@ -1161,7 +1161,7 @@ async function initNotesSync() {
 
     const fetchApprovedNotes = async () => {
         try {
-            const promises = federatedClients.map(client => 
+            const promises = federatedClients.map(client =>
                 client.from('approved_notes')
                     .select('*')
                     .order('created_at', { ascending: false })
@@ -1183,7 +1183,7 @@ async function initNotesSync() {
             allData.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
             // Limit overall
             const data = allData.slice(0, 500);
-            
+
             const nextSig = data.map(d => `${d.id || d.title || ''}:${d.created_at || ''}:${d.views || 0}:${d.likes || 0}`).join('|');
             if (!window._lastNotesSyncSig || window._lastNotesSyncSig !== nextSig) {
                 window._lastNotesSyncSig = nextSig;
@@ -1197,7 +1197,7 @@ async function initNotesSync() {
                 }));
                 window.NotesDB = NotesDB;
                 console.log(`📦 Notes Hub Updated: ${NotesDB.length} records in cache from ${federatedClients.length} databases.`);
-                
+
                 // Note: The UI updates based on NotesDB in the notes tab
                 if (window.selState && window.selState.subject && document.getElementById('final-notes-view')?.style.display === 'block') {
                     if (typeof window.showNotes === 'function') {
@@ -1220,7 +1220,7 @@ async function initNotesSync() {
 
     fetchApprovedNotes();
 
-    unsubscribeNotes = federatedClients.map(client => 
+    unsubscribeNotes = federatedClients.map(client =>
         client.channel('public:approved_notes')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'approved_notes' }, fetchApprovedNotes)
             .subscribe()
@@ -1304,9 +1304,9 @@ document.addEventListener('DOMContentLoaded', () => {
             list.forEach(s => {
                 if (s.name.toLowerCase().includes(lowQuery) || (s.code && s.code.toLowerCase().includes(lowQuery))) {
                     if (!matches.find(m => m.id === s.id)) {
-                        matches.push({ 
-                            ...s, 
-                            type: 'subject', 
+                        matches.push({
+                            ...s,
+                            type: 'subject',
                             branchId: branchId,
                             semester: semester,
                             collegeId: collegeId,
@@ -1320,12 +1320,12 @@ document.addEventListener('DOMContentLoaded', () => {
         // 2. Search Dynamic Custom Subjects
         dbCustomSubjects.forEach(cs => {
             if (cs.subject_name.toLowerCase().includes(lowQuery) || (cs.subject_code && cs.subject_code.toLowerCase().includes(lowQuery))) {
-                const hasDuplicate = matches.some(m => 
-                    m.id === cs.id || 
-                    (m.name.toLowerCase() === cs.subject_name.toLowerCase() && 
-                     m.collegeId === cs.college_id &&
-                     m.branchId === cs.branch_id &&
-                     m.semester === cs.semester)
+                const hasDuplicate = matches.some(m =>
+                    m.id === cs.id ||
+                    (m.name.toLowerCase() === cs.subject_name.toLowerCase() &&
+                        m.collegeId === cs.college_id &&
+                        m.branchId === cs.branch_id &&
+                        m.semester === cs.semester)
                 );
                 if (!hasDuplicate) {
                     const colObj = GlobalData.colleges.find(c => c.id === cs.college_id) || { name: cs.college_id.toUpperCase() };
@@ -1554,7 +1554,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- DEEP LINKING SUPPORT ---
     const urlParams = new URLSearchParams(window.location.search);
     let tabParam = urlParams.get('tab');
-    
+
     // Support clean URL /subscription and /coding-arena
     if (!tabParam && window.location.pathname.replace(/\/$/, '').endsWith('/subscription')) {
         tabParam = 'subscription';
@@ -1974,7 +1974,7 @@ window.openUploadModal = async function () {
     if (!window._uploadSelResetOnBoot) {
         window._uploadSelResetOnBoot = true;
         window.lastUploadSelection = null;
-        try { localStorage.removeItem(_getUploadSelKey()); } catch (_) {}
+        try { localStorage.removeItem(_getUploadSelKey()); } catch (_) { }
     }
 
     // Rebuild #college options from live GlobalData.colleges so deleted/stale colleges never render blank
@@ -2320,14 +2320,14 @@ function initTabs() {
     if (!initialTab && (window.location.pathname === '/notes' || window.location.pathname.startsWith('/notes/'))) {
         initialTab = 'notes';
     }
-    
+
     if (!initialTab && window.location.hash.startsWith('#/')) {
         const hashParts = window.location.hash.split('/');
         if (hashParts[1]) {
             initialTab = hashParts[1];
         }
     }
-    
+
     initialTab = initialTab || 'overview';
 
     document.querySelectorAll('.nav-item').forEach(item => {
@@ -2471,11 +2471,11 @@ function renderTabContent(tabId) {
         window._subCouponExpTimer = null;
     }
     if (!isSubTab && window._subPricingChannel && window.supabase) {
-        try { window.supabase.removeChannel(window._subPricingChannel); } catch(e) {}
+        try { window.supabase.removeChannel(window._subPricingChannel); } catch (e) { }
         window._subPricingChannel = null;
     }
     if (!isSubTab && window._subSyncCleanup) {
-        try { window._subSyncCleanup(); } catch(e) {}
+        try { window._subSyncCleanup(); } catch (e) { }
         window._subSyncCleanup = null;
     }
 
@@ -2579,10 +2579,10 @@ function renderTabContent(tabId) {
             desc: 'Manage your SKiL MATRiX workspace preferences and account settings.'
         }
     };
-    
+
     const currentTabData = tabData[tabId] || tabData['overview'];
     document.title = currentTabData.title;
-    
+
     const metaDesc = document.getElementById('meta-description');
     if (metaDesc) metaDesc.setAttribute('content', currentTabData.desc);
     if (tabId === 'coding-arena') {
@@ -2648,7 +2648,7 @@ function renderTabContent(tabId) {
         // Defensive: remove any stray public host inside sidebar
         const straySidebarHost = document.querySelector('.sidebar #skm-global-promo-host');
         if (straySidebarHost) {
-            if (typeof straySidebarHost._skmPromoCleanup === 'function') try { straySidebarHost._skmPromoCleanup(); } catch (_) {}
+            if (typeof straySidebarHost._skmPromoCleanup === 'function') try { straySidebarHost._skmPromoCleanup(); } catch (_) { }
             straySidebarHost.remove();
         }
 
@@ -2657,7 +2657,7 @@ function renderTabContent(tabId) {
             if (tabId === 'subscription' && window.innerWidth <= 768) {
                 const oldHost = document.getElementById('skm-dash-promo-host');
                 if (oldHost) {
-                    if (typeof oldHost._skmPromoCleanup === 'function') try { oldHost._skmPromoCleanup(); } catch (_) {}
+                    if (typeof oldHost._skmPromoCleanup === 'function') try { oldHost._skmPromoCleanup(); } catch (_) { }
                     oldHost.remove();
                 }
                 return;
@@ -2687,12 +2687,12 @@ function renderTabContent(tabId) {
             console.log("➡️ Rendering Overview...");
             contentArea.innerHTML = renderOverview();
             mountDashPromoIfEligible();
-            
+
             // Asynchronously fetch and populate live stats from Supabase
             if (typeof fetchAndPopulateLiveStats === 'function') {
                 fetchAndPopulateLiveStats();
             }
-            
+
             // Live fetch true Coding Streak from Supabase
             if (window.currentUser && window.currentUser.id && window.supabase) {
                 window.supabase.from('users').select('coding_streak').eq('id', window.currentUser.id).single()
@@ -2765,10 +2765,10 @@ function renderTabContent(tabId) {
                                         const { data } = await sb.from('college_subjects')
                                             .select('id, subject_name, subject_code')
                                             .eq('college_id', window.selState.college.id);
-                                        
+
                                         if (data) {
-                                            const match = data.find(cs => 
-                                                cs.id === route.subject || 
+                                            const match = data.find(cs =>
+                                                cs.id === route.subject ||
                                                 cs.subject_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') === route.subject
                                             );
                                             if (match) {
@@ -3057,7 +3057,7 @@ function renderTabContent(tabId) {
                     radial-gradient(circle at 26% 30%, var(--sub-glow-2), transparent 44%),
                     var(--sub-bg);
                 color: #f1f5f9;
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
                 transition: background 0.35s ease;
                 overflow-x: hidden;
                 overflow-y: auto;
@@ -3108,9 +3108,9 @@ function renderTabContent(tabId) {
             .sub-back-btn .sub-back-short { display: none; }
 
             .sub-brand-center {
-                font-family: 'Poppins', sans-serif;
-                font-size: 0.74rem;
-                font-weight: 700;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.72rem;
+                font-weight: 600;
                 letter-spacing: 0.22em;
                 color: rgba(255, 255, 255, 0.52);
                 text-transform: uppercase;
@@ -3155,9 +3155,9 @@ function renderTabContent(tabId) {
 
             .sub-container {
                 width: 100%;
-                max-width: 1080px;
+                max-width: 1140px;
                 display: grid;
-                grid-template-columns: minmax(0, 1.28fr) 406px;
+                grid-template-columns: minmax(0, 1.38fr) 396px;
                 gap: 2rem;
                 align-items: center;
                 animation: subFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
@@ -3176,11 +3176,11 @@ function renderTabContent(tabId) {
             }
 
             .sub-left-hdr h2 {
-                font-family: 'Poppins', sans-serif;
-                font-size: clamp(1.65rem, 2.6vw, 2.15rem);
-                font-weight: 700;
-                line-height: 1.15;
-                letter-spacing: -0.025em;
+                font-family: 'Playfair Display', Georgia, serif;
+                font-size: clamp(1.85rem, 2.9vw, 2.4rem);
+                font-weight: 600;
+                line-height: 1.12;
+                letter-spacing: -0.015em;
                 color: #f8fafc;
                 margin: 0 0 0.45rem 0;
                 -webkit-font-smoothing: antialiased;
@@ -3196,6 +3196,8 @@ function renderTabContent(tabId) {
                 opacity: 0.78;
             }
             .sub-hdr-accent {
+                font-style: italic;
+                font-weight: 600;
                 background: linear-gradient(125deg, #ffffff 8%, var(--sub-accent) 62%, #ffffff 100%);
                 -webkit-background-clip: text;
                 background-clip: text;
@@ -3209,112 +3211,210 @@ function renderTabContent(tabId) {
                 line-height: 1.48;
             }
 
-            /* Dual Plan Selector Tiles */
+            /* Triple Plan Selector Tiles — each card always shows its own theme color */
             .sub-plan-tiles {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 0.9rem;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.78rem;
             }
 
             .sub-plan-tile {
+                --tile-bg: #090b11;
+                --tile-accent: rgba(255, 255, 255, 0.75);
+                --tile-border: rgba(255, 255, 255, 0.14);
+                --tile-border-active: rgba(255, 255, 255, 0.55);
+                --tile-rim: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+                --tile-pill-bg: rgba(255, 255, 255, 0.08);
+                --tile-pill-border: rgba(255, 255, 255, 0.18);
+                --tile-pill-text: rgba(255, 255, 255, 0.85);
+                --tile-glow: rgba(255, 255, 255, 0.08);
                 position: relative;
                 text-align: left;
-                padding: 1.1rem 1.2rem;
+                padding: 1rem 1rem;
                 border-radius: 16px;
-                background: #090b11;
-                border: 1px solid rgba(255, 255, 255, 0.09);
+                background: linear-gradient(165deg, var(--tile-bg), #06080d);
+                border: 1px solid var(--tile-border);
                 cursor: pointer;
                 transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
                 font-family: inherit;
                 overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
             }
-            .sub-plan-tile:hover {
-                border-color: rgba(255, 255, 255, 0.2);
-                transform: translateY(-1px);
-            }
-            .sub-plan-tile.active {
-                background: var(--sub-card-bg);
-                border: 1.5px solid var(--sub-card-border);
-                box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-            }
-            .sub-plan-tile.active::before {
+            .sub-plan-tile::before {
                 content: '';
                 position: absolute;
                 top: -1px;
+                left: 16%;
+                right: 16%;
+                height: 2px;
+                background: var(--tile-rim);
+                opacity: 0.45;
+                transition: opacity 0.25s ease, left 0.25s ease, right 0.25s ease;
+            }
+            .sub-plan-tile:hover {
+                border-color: var(--tile-border-active);
+                transform: translateY(-1px);
+            }
+            .sub-plan-tile:hover::before {
+                opacity: 0.82;
+            }
+            .sub-plan-tile.active {
+                background: linear-gradient(165deg, var(--tile-bg), var(--sub-bg));
+                border: 1.5px solid var(--tile-border-active);
+                box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48), 0 0 24px var(--tile-glow);
+            }
+            .sub-plan-tile.active::before {
+                left: 10%;
+                right: 10%;
+                opacity: 1;
+            }
+
+            /* Individual Plan Theme Hints (always visible even when another plan is selected) */
+            #sub-tile-coding_arena {
+                --tile-bg: #120f0a;
+                --tile-accent: #ebd5a7;
+                --tile-border: rgba(214, 184, 124, 0.28);
+                --tile-border-active: rgba(214, 184, 124, 0.72);
+                --tile-rim: linear-gradient(90deg, transparent, #ebd5a7, transparent);
+                --tile-pill-bg: rgba(214, 184, 124, 0.14);
+                --tile-pill-border: rgba(214, 184, 124, 0.36);
+                --tile-pill-text: #f5e6c4;
+                --tile-glow: rgba(214, 184, 124, 0.16);
+            }
+            #sub-tile-pro {
+                --tile-bg: #0c101b;
+                --tile-accent: #bfdbfe;
+                --tile-border: rgba(147, 197, 253, 0.26);
+                --tile-border-active: rgba(147, 197, 253, 0.65);
+                --tile-rim: linear-gradient(90deg, transparent, #bfdbfe, transparent);
+                --tile-pill-bg: rgba(147, 197, 253, 0.14);
+                --tile-pill-border: rgba(147, 197, 253, 0.34);
+                --tile-pill-text: #e0f2fe;
+                --tile-glow: rgba(147, 197, 253, 0.15);
+            }
+            #sub-tile-referral {
+                --tile-bg: #100b1a;
+                --tile-accent: #d8b4fe;
+                --tile-border: rgba(192, 132, 252, 0.28);
+                --tile-border-active: rgba(192, 132, 252, 0.68);
+                --tile-rim: linear-gradient(90deg, transparent, #d8b4fe, transparent);
+                --tile-pill-bg: rgba(167, 139, 250, 0.14);
+                --tile-pill-border: rgba(192, 132, 252, 0.36);
+                --tile-pill-text: #f3e8ff;
+                --tile-glow: rgba(167, 139, 250, 0.18);
+            }
+
+            /* ── Calm Matte Luxury Tiles — zero loud glow, crisp hairline polish ── */
+            .sub-plan-tile {
+                contain: paint;
+                isolation: isolate;
+                box-shadow: none;
+            }
+            .sub-plan-tile > * {
+                position: relative;
+                z-index: 1;
+            }
+            .sub-plan-tile:hover {
+                border-color: var(--tile-border-active);
+                transform: translateY(-2px);
+            }
+            .sub-plan-tile.active {
+                background: linear-gradient(170deg, var(--tile-bg), var(--sub-bg));
+                border: 1.5px solid var(--tile-border-active);
+                box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+            }
+            .sub-plan-tile.active .sub-tile-badge {
+                box-shadow: none;
+            }
+            .sub-plan-tile.active::before {
                 left: 12%;
                 right: 12%;
-                height: 2px;
-                background: var(--sub-rim);
+                height: 1.5px;
+                opacity: 0.9;
             }
 
             .sub-tile-top {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 0.5rem;
-                margin-bottom: 0.7rem;
+                gap: 0.4rem;
+                margin-bottom: 0.65rem;
             }
             .sub-tile-name {
-                font-size: 0.84rem;
+                font-size: 0.8rem;
                 font-weight: 700;
-                color: rgba(255, 255, 255, 0.65);
-                transition: color 0.25s;
+                color: var(--tile-accent);
+                opacity: 0.88;
+                transition: opacity 0.25s, color 0.25s;
             }
             .sub-plan-tile.active .sub-tile-name {
-                color: var(--sub-accent);
+                opacity: 1;
             }
 
             .sub-tile-badge {
-                font-size: 0.62rem;
-                font-weight: 800;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.56rem;
+                font-weight: 700;
                 letter-spacing: 0.06em;
-                padding: 0.18rem 0.55rem;
+                padding: 0.18rem 0.5rem;
                 border-radius: 999px;
-                background: rgba(255, 255, 255, 0.06);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                color: rgba(255, 255, 255, 0.55);
+                background: var(--tile-pill-bg);
+                border: 1px solid var(--tile-pill-border);
+                color: var(--tile-pill-text);
                 text-transform: uppercase;
+                white-space: nowrap;
+                flex-shrink: 0;
             }
             .sub-plan-tile.active .sub-tile-badge {
-                background: var(--sub-pill-bg);
-                border-color: var(--sub-pill-border);
-                color: var(--sub-pill-text);
+                box-shadow: 0 0 12px var(--tile-glow);
             }
 
             .sub-tile-price-row {
                 display: flex;
                 align-items: baseline;
-                gap: 0.3rem;
+                gap: 0.28rem;
                 margin-bottom: 0.35rem;
             }
             .sub-tile-price {
-                font-family: 'Poppins', sans-serif;
-                font-size: 1.95rem;
-                font-weight: 800;
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+                font-size: 1.75rem;
+                font-weight: 700;
+                letter-spacing: -0.02em;
                 line-height: 1;
                 color: #ffffff;
                 font-variant-numeric: tabular-nums;
             }
             .sub-tile-period {
-                font-size: 0.78rem;
-                color: rgba(255, 255, 255, 0.42);
+                font-size: 0.74rem;
+                color: rgba(255, 255, 255, 0.45);
             }
             .sub-tile-sub {
-                font-size: 0.76rem;
-                color: rgba(255, 255, 255, 0.45);
+                font-size: 0.73rem;
+                color: rgba(255, 255, 255, 0.52);
                 line-height: 1.35;
+                margin-top: auto;
             }
             .sub-plan-tile.active .sub-tile-sub {
-                color: rgba(255, 255, 255, 0.76);
+                color: rgba(255, 255, 255, 0.78);
             }
 
             /* Included Features Panel */
             .sub-feats-box {
+                position: relative;
+                overflow: hidden;
+                isolation: isolate;
+                contain: paint;
                 background: var(--sub-capsule-bg);
                 border: 1px solid rgba(255, 255, 255, 0.075);
                 border-radius: 18px;
                 padding: 1.15rem 1.3rem;
-                transition: background 0.35s ease;
+                transition: background 0.35s ease, border-color 0.35s ease;
+            }
+            .sub-feats-box > * {
+                position: relative;
+                z-index: 1;
             }
             .sub-feats-hdr {
                 font-size: 0.68rem;
@@ -3360,35 +3460,43 @@ function renderTabContent(tabId) {
                 height: 11px;
             }
 
-            /* ── Right Order Summary Capsule ── */
+            /* ── Right Order Summary Capsule (Clean matte luxury — zero heavy glow/animation) ── */
             .sub-right-card {
                 position: relative;
-                background: var(--sub-capsule-bg);
+                overflow: hidden;
+                background: linear-gradient(175deg, var(--sub-capsule-bg), rgba(6, 7, 11, 0.96));
                 border: 1px solid var(--sub-capsule-border);
                 border-radius: 22px;
                 padding: 1.6rem;
-                box-shadow: 0 36px 80px rgba(0, 0, 0, 0.55);
+                box-shadow: 0 28px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.04);
                 display: flex;
                 flex-direction: column;
-                transition: background 0.35s ease, border-color 0.35s ease;
+                transition: background 0.3s ease, border-color 0.3s ease;
+            }
+            .sub-right-card > * {
+                position: relative;
+                z-index: 1;
             }
             .sub-right-card::before {
                 content: '';
                 position: absolute;
-                top: -1px;
-                left: 12%;
-                right: 12%;
-                height: 2px;
+                top: 0;
+                left: 14%;
+                right: 14%;
+                height: 1.5px;
                 background: var(--sub-rim);
+                opacity: 0.85;
+                z-index: 2;
             }
 
             .sub-os-head {
                 margin-bottom: 1rem;
             }
             .sub-os-title {
-                font-family: 'Poppins', sans-serif;
-                font-size: 1.2rem;
-                font-weight: 700;
+                font-family: 'Playfair Display', Georgia, serif;
+                font-size: 1.32rem;
+                font-weight: 600;
+                letter-spacing: -0.01em;
                 color: #f8fafc;
                 margin: 0 0 0.2rem 0;
             }
@@ -3827,9 +3935,9 @@ function renderTabContent(tabId) {
                 margin-bottom: 0.18rem;
             }
             .sub-ac-name {
-                font-family: 'Poppins', sans-serif;
-                font-size: 1.05rem;
-                font-weight: 700;
+                font-family: 'Playfair Display', Georgia, serif;
+                font-size: 1.15rem;
+                font-weight: 600;
                 color: #ffffff;
                 line-height: 1.2;
             }
@@ -4114,9 +4222,10 @@ function renderTabContent(tabId) {
             }
             .sub-history-title-wrap h3 {
                 margin: 0 0 0.2rem;
-                font-family: 'Poppins', sans-serif;
-                font-size: 1.08rem;
-                font-weight: 700;
+                font-family: 'Playfair Display', Georgia, serif;
+                font-size: 1.22rem;
+                font-weight: 600;
+                letter-spacing: -0.01em;
                 color: #f8fafc;
             }
             .sub-history-title-wrap p {
@@ -4549,11 +4658,11 @@ function renderTabContent(tabId) {
                 .sub-container {
                     flex: 1;
                     min-height: 0;
-                    height: 100%;
+                    height: auto;
                     display: flex;
                     flex-direction: column;
-                    justify-content: space-between;
-                    gap: 0.52rem;
+                    justify-content: flex-start;
+                    gap: 0.72rem;
                     max-width: 440px;
                     width: 100%;
                     margin: 0 auto;
@@ -4566,69 +4675,134 @@ function renderTabContent(tabId) {
                 .sub-right-card::after {
                     display: none;
                 }
-                .sub-left-hdr { order: 1; width: 100%; flex-shrink: 0; }
-                .sub-left-hdr h2 { font-size: 1.3rem; line-height: 1.14; margin: 0; letter-spacing: -0.025em; }
-                .sub-left-hdr h2::after { width: 38px; margin-top: 0.24rem; }
-                .sub-left-hdr p { display: block; font-size: 0.73rem; line-height: 1.28; margin: 0.22rem 0 0; color: rgba(226, 232, 240, 0.6); }
+                .sub-left-hdr { order: 1; width: 100%; flex-shrink: 0; text-align: center; padding: 0.1rem 0 0; }
+                .sub-left-hdr h2 { font-size: 1.42rem; line-height: 1.12; margin: 0; letter-spacing: -0.015em; }
+                .sub-left-hdr h2::after { width: 38px; margin: 0.24rem auto 0; background: linear-gradient(90deg, transparent, var(--sub-accent), transparent); }
+                .sub-left-hdr p { display: none; }
 
                 .sub-active-banner {
                     order: 2;
                     width: 100%;
                     flex-shrink: 0;
-                    padding: 0.38rem 0.72rem;
+                    padding: 0.42rem 0.78rem;
                     gap: 0.42rem;
-                    border-radius: 10px;
+                    border-radius: 12px;
                     flex-wrap: nowrap;
-                    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                    box-shadow: none;
                 }
-                .sub-active-banner-left { font-size: 0.68rem; gap: 0.38rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+                .sub-active-banner-left { font-size: 0.7rem; gap: 0.38rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
                 #sub-active-banner-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
                 .sub-active-dot { width: 6px; height: 6px; }
-                .sub-active-banner-meta { font-size: 0.59rem; padding: 0.14rem 0.46rem; white-space: nowrap; flex-shrink: 0; }
+                .sub-active-banner-meta { font-size: 0.6rem; padding: 0.14rem 0.46rem; white-space: nowrap; flex-shrink: 0; }
 
                 .sub-timeline-bar {
                     order: 3;
                     width: 100%;
                     flex-shrink: 0;
-                    padding: 0.4rem 0.68rem;
+                    padding: 0.42rem 0.72rem;
                     gap: 0.42rem;
-                    border-radius: 11px;
+                    border-radius: 999px;
                     font-size: 0.68rem;
                     flex-wrap: nowrap;
-                    box-shadow: 0 10px 24px rgba(245, 158, 11, 0.1), inset 0 1px 0 rgba(254, 243, 199, 0.16);
+                    box-shadow: none;
                 }
-                .sub-timeline-left { gap: 0.36rem; min-width: 0; flex: 1; overflow: hidden; }
-                .sub-tl-pill { font-size: 0.57rem; padding: 0.13rem 0.42rem; }
-                .sub-tl-text { font-size: 0.68rem; }
-                .sub-timeline-timer { font-size: 0.58rem; padding: 0.14rem 0.42rem; white-space: nowrap; flex-shrink: 0; }
+                .sub-timeline-left { gap: 0.3rem; min-width: 0; flex: 1; overflow: hidden; }
+                .sub-tl-pill { font-size: 0.54rem; padding: 0.12rem 0.38rem; flex-shrink: 0; }
+                .sub-tl-text { font-size: 0.62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .sub-timeline-timer { font-size: 0.55rem; padding: 0.12rem 0.38rem; white-space: nowrap; flex-shrink: 0; }
+
+                /* Clean 3-column horizontal plan selector bar on mobile */
+                .sub-plan-tiles {
+                    order: 4;
+                    width: 100%;
+                    flex-shrink: 0;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 0.42rem;
+                    padding: 4px;
+                    border-radius: 14px;
+                    background: rgba(255, 255, 255, 0.03);
+                    border: 1px solid rgba(255, 255, 255, 0.08);
+                }
+                .sub-plan-tile {
+                    padding: 0.58rem 0.45rem;
+                    border-radius: 11px;
+                    min-width: 0;
+                    text-align: center;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 0.18rem;
+                    background: linear-gradient(170deg, var(--tile-bg), rgba(6, 8, 13, 0.92));
+                    border: 1px solid var(--tile-border);
+                    box-shadow: none;
+                }
+                .sub-plan-tile::before { display: none; }
+                .sub-plan-tile.active {
+                    background: var(--tile-bg);
+                    border: 1.5px solid var(--tile-border-active);
+                    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+                }
+                .sub-tile-top {
+                    margin-bottom: 0;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 0.22rem;
+                    width: 100%;
+                }
+                .sub-tile-name {
+                    font-size: 0.72rem;
+                    line-height: 1.15;
+                    text-align: center;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    max-width: 100%;
+                }
+                .sub-tile-badge { font-size: 0.5rem; padding: 0.1rem 0.36rem; letter-spacing: 0.05em; }
+                .sub-tile-price-row { justify-content: center; margin-bottom: 0; gap: 0.2rem; }
+                .sub-tile-price { font-size: 1.08rem; }
+                .sub-tile-period { font-size: 0.58rem; }
+                .sub-tile-strike { font-size: 0.62rem; }
+                #sub-tile-referral {
+                    grid-column: auto;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 0.58rem 0.45rem;
+                    border-radius: 11px;
+                    gap: 0.18rem;
+                }
+                #sub-tile-referral .sub-tile-top { margin-bottom: 0; gap: 0.22rem; flex: none; }
+                #sub-tile-referral .sub-tile-name { font-size: 0.72rem; }
+                #sub-tile-referral .sub-tile-price { font-size: 1.08rem; }
+                #sub-tile-referral .sub-tile-period { font-size: 0.58rem; }
 
                 .sub-dur-toggle {
-                    order: 4;
+                    order: 5;
                     width: 100%;
                     flex-shrink: 0;
                     margin-bottom: 0;
                     padding: 3px;
-                    border-radius: 11px;
+                    border-radius: 999px;
                     background: rgba(255, 255, 255, 0.035);
                     border: 1px solid rgba(255, 255, 255, 0.08);
-                    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+                    box-shadow: none;
                 }
-                .sub-dur-opt { padding: 0.44rem 0.55rem; font-size: 0.74rem; border-radius: 8px; }
-                .sub-dur-opt.active { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+                .sub-dur-opt { padding: 0.46rem 0.6rem; font-size: 0.75rem; border-radius: 999px; }
+                .sub-dur-opt.active { box-shadow: none; }
 
-                .sub-plan-tiles { order: 5; width: 100%; flex-shrink: 0; gap: 0.55rem; }
+                .sub-ref-summary-box { order: 7; width: 100%; flex-shrink: 0; margin-bottom: 0; padding: 0.85rem 0.92rem; gap: 0.6rem; }
                 .sub-plan-tile {
                     padding: 0.68rem 0.78rem;
                     border-radius: 15px;
                     min-width: 0;
-                    background: linear-gradient(165deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
-                    border: 1px solid rgba(255, 255, 255, 0.09);
-                    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                    background: linear-gradient(165deg, var(--tile-bg), #06080d);
+                    border: 1px solid var(--tile-border);
+                    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
                 }
                 .sub-plan-tile.active {
-                    background: linear-gradient(160deg, var(--sub-card-bg), #06080e);
-                    border: 1.5px solid var(--sub-card-border);
-                    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), 0 0 18px var(--sub-glow-1), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+                    background: linear-gradient(160deg, var(--tile-bg), #06080e);
+                    border: 1.5px solid var(--tile-border-active);
+                    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), 0 0 18px var(--tile-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
                 }
                 .sub-tile-top { margin-bottom: 0.28rem; gap: 0.28rem; align-items: flex-start; min-width: 0; }
                 .sub-tile-name {
@@ -4657,16 +4831,16 @@ function renderTabContent(tabId) {
                     width: 100%;
                     flex: 1 1 auto;
                     min-height: 0;
-                    max-height: 255px;
+                    max-height: 210px;
                     display: flex;
                     flex-direction: column;
-                    justify-content: space-between;
-                    padding: 0.74rem 0.88rem;
-                    border-radius: 16px;
-                    background: linear-gradient(180deg, rgba(255, 255, 255, 0.028), var(--sub-capsule-bg));
-                    border: 1px solid rgba(255, 255, 255, 0.09);
-                    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-                    overflow: hidden;
+                    justify-content: flex-start;
+                    padding: 0.66rem 0.82rem;
+                    border-radius: 15px;
+                    background: linear-gradient(180deg, rgba(255, 255, 255, 0.024), var(--sub-capsule-bg));
+                    border: 1px solid rgba(255, 255, 255, 0.08);
+                    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+                    overflow-y: auto;
                 }
                 .sub-feats-box::before {
                     content: '';
@@ -4695,8 +4869,10 @@ function renderTabContent(tabId) {
                 .sub-price-row { display: none; }
 
                 .sub-seasonal-box { order: 7; width: 100%; flex-shrink: 0; margin-bottom: 0; }
-                .sub-seasonal-hdr { font-size: 0.58rem; margin-bottom: 0.24rem; }
-                .sub-seasonal-chip { padding: 0.26rem 0.54rem; font-size: 0.66rem; border-radius: 8px; }
+                .sub-seasonal-hdr { display: none; }
+                .sub-seasonal-list { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 0.4rem; scrollbar-width: none; }
+                .sub-seasonal-list::-webkit-scrollbar { display: none; }
+                .sub-seasonal-chip { padding: 0.3rem 0.62rem; font-size: 0.68rem; border-radius: 9px; white-space: nowrap; flex-shrink: 0; }
 
                 .sub-coupon-box { order: 8; width: 100%; flex-shrink: 0; margin-bottom: 0; }
                 .sub-coupon-row {
@@ -5042,9 +5218,10 @@ function renderTabContent(tabId) {
                 margin-bottom: 0.65rem;
             }
             .sub-auth-title {
-                font-family: 'Poppins', sans-serif;
-                font-size: 1.25rem;
-                font-weight: 700;
+                font-family: 'Playfair Display', Georgia, serif;
+                font-size: 1.38rem;
+                font-weight: 600;
+                letter-spacing: -0.01em;
                 color: #ffffff;
                 margin: 0 0 0.25rem;
             }
@@ -5192,6 +5369,337 @@ function renderTabContent(tabId) {
                 text-decoration: none;
                 font-weight: 600;
             }
+            /* ── Referral Progress Card (inside Right Summary when Refer & Earn is selected) ── */
+            .sub-ref-summary-box {
+                display: none;
+                flex-direction: column;
+                gap: 0.72rem;
+                padding: 1rem;
+                border-radius: 14px;
+                background: rgba(167, 139, 250, 0.06);
+                border: 1px solid rgba(192, 132, 252, 0.26);
+                margin-bottom: 0.9rem;
+            }
+            .sub-ref-prog-head {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 0.5rem;
+            }
+            .sub-ref-prog-title {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.64rem;
+                font-weight: 600;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: rgba(243, 232, 255, 0.68);
+            }
+            .sub-ref-prog-count {
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: #f3e8ff;
+                font-variant-numeric: tabular-nums;
+            }
+            .sub-ref-prog-track {
+                height: 7px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.08);
+                overflow: hidden;
+            }
+            .sub-ref-prog-fill {
+                height: 100%;
+                width: 0%;
+                border-radius: 999px;
+                background: linear-gradient(90deg, #a78bfa, #e9d5ff);
+                transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .sub-ref-prog-note {
+                font-size: 0.74rem;
+                color: rgba(243, 232, 255, 0.68);
+                line-height: 1.4;
+            }
+            .sub-ref-summary-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                padding: 0.58rem 0.72rem;
+                border-radius: 10px;
+                background: rgba(0, 0, 0, 0.28);
+                border: 1px solid rgba(216, 180, 254, 0.18);
+            }
+            .sub-ref-summary-lbl {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.62rem;
+                font-weight: 600;
+                letter-spacing: 0.09em;
+                text-transform: uppercase;
+                color: rgba(243, 232, 255, 0.62);
+            }
+            .sub-ref-summary-val {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.8rem;
+                font-weight: 700;
+                color: #f3e8ff;
+                letter-spacing: 0.04em;
+            }
+            .sub-ref-copy-btn {
+                appearance: none;
+                border: 1px solid rgba(192, 132, 252, 0.42);
+                background: rgba(167, 139, 250, 0.16);
+                color: #f3e8ff;
+                font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+                font-size: 0.72rem;
+                font-weight: 600;
+                padding: 0.34rem 0.7rem;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: transform 0.18s ease, background 0.18s ease;
+            }
+            .sub-ref-copy-btn:hover {
+                background: rgba(167, 139, 250, 0.28);
+                transform: translateY(-1px);
+            }
+            /* Desktop: hide mobile coupon toggle; show coupon input normally */
+            .sub-coupon-mob-toggle { display: none; }
+
+            @media (max-width: 960px) {
+                .sub-coupon-mob-toggle { display: none; }
+                .sub-coupon-box .sub-coupon-row { display: flex; margin-top: 0; }
+
+                /* Seamless single unified matte card below offer banner — fills mobile screen cleanly */
+                .sub-topbar {
+                    position: sticky;
+                    top: 0;
+                    z-index: 40;
+                    background: rgba(6, 7, 11, 0.92);
+                    backdrop-filter: blur(14px);
+                    -webkit-backdrop-filter: blur(14px);
+                }
+                .sub-stage {
+                    min-height: 0;
+                    justify-content: flex-start;
+                    padding: 0.42rem 0.72rem 0.6rem;
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+                .sub-container {
+                    flex: 0 0 auto;
+                    min-height: 0;
+                    width: 100%;
+                    max-width: 100%;
+                    gap: 0.48rem;
+                    box-sizing: border-box;
+                }
+                .sub-plan-tiles {
+                    order: 4;
+                    width: 100%;
+                    flex-shrink: 0;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    align-items: stretch;
+                    gap: 0.42rem;
+                    padding: 0.65rem 0.75rem 0.5rem;
+                    margin-bottom: -0.48rem;
+                    border-radius: 20px 20px 0 0;
+                    background: var(--sub-capsule-bg);
+                    border: 1px solid var(--sub-capsule-border);
+                    border-bottom: none;
+                    box-sizing: border-box;
+                }
+                /* Clean minimal selector tabs on mobile (prices & offer badges move inside main card below) */
+                .sub-plan-tile {
+                    height: 100%;
+                    padding: 0.6rem 0.4rem;
+                    justify-content: center;
+                    align-items: center;
+                    border-radius: 12px;
+                }
+                .sub-tile-top {
+                    margin-bottom: 0;
+                    justify-content: center;
+                    align-items: center;
+                }
+                .sub-tile-name {
+                    font-size: 0.84rem;
+                    font-weight: 700;
+                    white-space: nowrap;
+                    letter-spacing: -0.01em;
+                }
+                .sub-tile-badge,
+                .sub-tile-price-row,
+                .sub-tile-sub {
+                    display: none !important;
+                }
+                #sub-tile-referral {
+                    padding: 0.6rem 0.4rem;
+                    border-radius: 12px;
+                }
+                #sub-tile-referral .sub-tile-name { font-size: 0.84rem; }
+
+                .sub-dur-toggle {
+                    order: 5;
+                    width: 100%;
+                    flex-shrink: 0;
+                    margin: 0 0 -0.48rem;
+                    padding: 0.1rem 0.75rem 0.5rem;
+                    border-radius: 0;
+                    background: var(--sub-capsule-bg);
+                    border: none;
+                    border-left: 1px solid var(--sub-capsule-border);
+                    border-right: 1px solid var(--sub-capsule-border);
+                    box-shadow: none;
+                    box-sizing: border-box;
+                }
+                .sub-dur-opt { padding: 0.46rem 0.55rem; font-size: 0.78rem; border-radius: 999px; white-space: nowrap; }
+
+                /* Show clean hero price + strike + offer note right under Duration Toggle (HIDDEN on Refer!) */
+                #sub-root[data-sub-plan="referral"] .sub-price-row { display: none !important; }
+                .sub-price-row {
+                    display: flex;
+                    flex-wrap: wrap;
+                    flex-wrap: wrap;
+                    order: 6;
+                    width: 100%;
+                    margin: 0 0 -0.48rem;
+                    padding: 0.48rem 0.88rem 0.52rem;
+                    background: var(--sub-capsule-bg);
+                    border-left: 1px solid var(--sub-capsule-border);
+                    border-right: 1px solid var(--sub-capsule-border);
+                    border-top: 1px solid rgba(255, 255, 255, 0.06);
+                    align-items: baseline;
+                    justify-content: space-between;
+                    gap: 0.32rem 0.5rem;
+                    box-sizing: border-box;
+                }
+                .sub-price-row .sub-price-left { display: flex; align-items: baseline; gap: 0.3rem; flex-shrink: 0; }
+                .sub-price-row .sub-tile-strike { display: inline; font-size: 0.88rem; color: rgba(255, 255, 255, 0.38); text-decoration: line-through; }
+                .sub-price-row .sub-price-big { font-size: 1.85rem; font-weight: 700; line-height: 1; color: #ffffff; }
+                .sub-price-row .sub-price-period { font-size: 0.78rem; color: rgba(255, 255, 255, 0.5); }
+                .sub-price-row .sub-billed-note {
+                    font-size: 0.7rem;
+                    line-height: 1.25;
+                    color: var(--sub-accent);
+                    font-weight: 600;
+                    text-align: right;
+                    max-width: 100%;
+                    white-space: normal;
+                    overflow-wrap: anywhere;
+                }
+                .sub-price-row .sub-billed-note .sub-price-strike {
+                    display: inline;
+                    margin-right: 0.25rem;
+                    font-size: 0.68rem;
+                    color: rgba(255, 255, 255, 0.4);
+                    text-decoration: line-through;
+                }
+
+                .sub-feats-box {
+                    order: 7;
+                    width: 100%;
+                    flex: 0 0 auto;
+                    max-height: none;
+                    margin: 0 0 -0.48rem;
+                    padding: 0.58rem 0.88rem 0.62rem;
+                    border-radius: 0;
+                    background: var(--sub-capsule-bg);
+                    border: none;
+                    border-left: 1px solid var(--sub-capsule-border);
+                    border-right: 1px solid var(--sub-capsule-border);
+                    border-top: 1px solid rgba(255, 255, 255, 0.06);
+                    box-shadow: none;
+                    overflow: visible;
+                    justify-content: flex-start;
+                    box-sizing: border-box;
+                }
+                .sub-feats-box::before { display: none; }
+                .sub-feats-hdr { font-size: 0.6rem; letter-spacing: 0.12em; margin-bottom: 0.42rem; }
+                .sub-feats-list { gap: 0.38rem; justify-content: flex-start; flex: 0 0 auto; }
+                .sub-feats-list li { font-size: 0.79rem; line-height: 1.24; gap: 0.52rem; }
+                .sub-feat-icon { width: 17px; height: 17px; flex-shrink: 0; }
+                .sub-feat-icon svg { width: 10px; height: 10px; }
+
+                .sub-ref-summary-box {
+                    order: 8;
+                    width: 100%;
+                    margin: 0 0 -0.48rem;
+                    padding: 0.58rem 0.88rem;
+                    border-radius: 0;
+                    background: var(--sub-capsule-bg);
+                    border: none;
+                    border-left: 1px solid var(--sub-capsule-border);
+                    border-right: 1px solid var(--sub-capsule-border);
+                    border-top: 1px solid rgba(255, 255, 255, 0.06);
+                    gap: 0.42rem;
+                    box-sizing: border-box;
+                }
+                .sub-ref-summary-row { padding: 0.46rem 0.65rem; }
+                .sub-ref-prog-note { font-size: 0.7rem; line-height: 1.3; }
+                .sub-seasonal-box {
+                    order: 8;
+                    width: 100%;
+                    margin: 0 0 -0.48rem;
+                    padding: 0.46rem 0.88rem 0.16rem;
+                    background: var(--sub-capsule-bg);
+                    border-left: 1px solid var(--sub-capsule-border);
+                    border-right: 1px solid var(--sub-capsule-border);
+                    border-top: 1px solid rgba(255, 255, 255, 0.06);
+                    box-sizing: border-box;
+                }
+                .sub-coupon-box {
+                    order: 9;
+                    width: 100%;
+                    margin: 0 0 -0.48rem;
+                    padding: 0.28rem 0.88rem 0.42rem;
+                    background: var(--sub-capsule-bg);
+                    border-left: 1px solid var(--sub-capsule-border);
+                    border-right: 1px solid var(--sub-capsule-border);
+                    box-sizing: border-box;
+                }
+                .sub-os-totals {
+                    order: 10;
+                    width: 100%;
+                    margin: 0 0 -0.48rem;
+                    padding: 0.5rem 0.88rem 0.54rem;
+                    border-radius: 0;
+                    background: var(--sub-capsule-bg);
+                    border: none;
+                    border-left: 1px solid var(--sub-capsule-border);
+                    border-right: 1px solid var(--sub-capsule-border);
+                    border-top: 1px solid rgba(255, 255, 255, 0.06);
+                    box-sizing: border-box;
+                }
+                .sub-active-card-box {
+                    order: 10;
+                    width: 100%;
+                    margin: 0 0 -0.48rem;
+                    padding: 0.58rem 0.88rem;
+                    border-radius: 0;
+                    background: var(--sub-capsule-bg);
+                    border: none;
+                    border-left: 1px solid var(--sub-capsule-border);
+                    border-right: 1px solid var(--sub-capsule-border);
+                    border-top: 1px solid rgba(255, 255, 255, 0.06);
+                    box-shadow: none;
+                    box-sizing: border-box;
+                }
+                #sub-pay-btn {
+                    position: relative;
+                    order: 11;
+                    width: 100%;
+                    margin: 0;
+                    padding: 0.82rem 1rem;
+                    border-radius: 0 0 20px 20px;
+                    border: 1px solid var(--sub-capsule-border);
+                    border-top: none;
+                    outline: none;
+                    box-shadow: none;
+                    font-size: 0.9rem;
+                    box-sizing: border-box;
+                }
+                #sub-pay-btn::before { display: none; }
+                .sub-trust-line { order: 12; padding-top: 0.25rem; text-align: center; font-size: 0.68rem; }
+            }
             </style>
 
             <div id="sub-root">
@@ -5255,6 +5763,18 @@ function renderTabContent(tabId) {
                                     </div>
                                     <div class="sub-tile-sub">Unlimited AI + Company prep + 2x XP</div>
                                 </button>
+
+                                <button type="button" class="sub-plan-tile" id="sub-tile-referral" onclick="subPickPlan('referral')">
+                                    <div class="sub-tile-top">
+                                        <span class="sub-tile-name">Refer &amp; Earn</span>
+                                        <span class="sub-tile-badge" id="sub-badge-referral">FREE PRO</span>
+                                    </div>
+                                    <div class="sub-tile-price-row">
+                                        <span class="sub-tile-price" id="sub-tile-price-referral">15</span>
+                                        <span class="sub-tile-period" id="sub-tile-period-referral">invites</span>
+                                    </div>
+                                    <div class="sub-tile-sub">Unlock 1 mo Scholar Pro free</div>
+                                </button>
                             </div>
 
                             <div class="sub-feats-box">
@@ -5309,12 +5829,39 @@ function renderTabContent(tabId) {
                                 </div>
                             </div>
 
+                            <div class="sub-ref-summary-box" id="sub-ref-summary-box">
+                                <div class="sub-ref-prog-head">
+                                    <span class="sub-ref-prog-title">Verified Unique Invites</span>
+                                    <span class="sub-ref-prog-count" id="sub-ref-count-txt">0 / 15</span>
+                                </div>
+                                <div class="sub-ref-prog-track">
+                                    <div class="sub-ref-prog-fill" id="sub-ref-prog-fill"></div>
+                                </div>
+                                <div class="sub-ref-prog-note" id="sub-ref-prog-note">Only verified unique invites count. Reach 15 to unlock 1 Month Scholar Pro automatically.</div>
+                                <div class="sub-ref-summary-row">
+                                    <div>
+                                        <div class="sub-ref-summary-lbl">Your Referral Code</div>
+                                        <div class="sub-ref-summary-val" id="sub-ref-code-txt">Sign in to view</div>
+                                    </div>
+                                    <button type="button" class="sub-ref-copy-btn" id="sub-ref-copy-code-btn" onclick="window._subCopyRefCode && window._subCopyRefCode()">Copy</button>
+                                </div>
+                                <div class="sub-ref-summary-row">
+                                    <span class="sub-ref-summary-lbl">Reward Rule</span>
+                                    <span class="sub-ref-summary-val">15 Invites → 1 Mo Pro</span>
+                                </div>
+                            </div>
+
                             <div class="sub-seasonal-box" id="sub-seasonal-box">
                                 <div class="sub-seasonal-hdr">Seasonal Offers</div>
                                 <div class="sub-seasonal-list" id="sub-seasonal-list"></div>
                             </div>
 
                             <div class="sub-coupon-box" id="sub-coupon-box">
+                                <button type="button" class="sub-coupon-mob-toggle" id="sub-coupon-mob-toggle" onclick="document.getElementById('sub-coupon-box')?.classList.toggle('is-open')">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                    <span>Have a coupon?</span>
+                                    <span class="sub-cm-plus">+</span>
+                                </button>
                                 <div class="sub-coupon-row">
                                     <input type="text" id="sub-coupon-inp" placeholder="Coupon code (optional)" maxlength="30" />
                                     <button type="button" id="sub-coupon-apply" onclick="subApplyCoupon()">Apply</button>
@@ -5433,7 +5980,7 @@ function renderTabContent(tabId) {
                         const tok = await fbUser.getIdToken();
                         if (tok) headers['Authorization'] = `Bearer ${tok}`;
                     }
-                } catch (e) {}
+                } catch (e) { }
                 return headers;
             }
 
@@ -5577,7 +6124,7 @@ function renderTabContent(tabId) {
                 const normalized = _buildClientInvoiceRecord(entry);
                 const inv = normalized.invoice;
                 let cachedUser = {};
-                try { cachedUser = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {}; } catch (_) {}
+                try { cachedUser = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {}; } catch (_) { }
                 const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
                 const customerName = inv.customerName || cachedUser.name || cachedUser.displayName || fbUser?.displayName || 'SKiL MATRiX Scholar';
                 const customerEmail = inv.customerEmail || cachedUser.email || fbUser?.email || '—';
@@ -5641,7 +6188,7 @@ function renderTabContent(tabId) {
                             window._smInvoiceLogoDataUrl = dataUrl;
                             return dataUrl;
                         }
-                    } catch (_) {}
+                    } catch (_) { }
                 }
                 return `${window.location.origin}/assets/logo_transparent.png`;
             }
@@ -5848,11 +6395,11 @@ function renderTabContent(tabId) {
                                     pdfLogoData = cvs.toDataURL('image/png');
                                     imgFmt = 'PNG';
                                 }
-                            } catch (_) {}
+                            } catch (_) { }
                         }
                         doc.addImage(pdfLogoData, imgFmt, margin + 6, 16, 18, 18);
                         logoAdded = true;
-                    } catch (_) {}
+                    } catch (_) { }
                 }
 
                 const brandX = logoAdded ? (margin + 28) : (margin + 6);
@@ -6347,7 +6894,7 @@ function renderTabContent(tabId) {
                 try {
                     const raw = localStorage.getItem('auth_user_full');
                     const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
-                    const u = fbUser || (raw ? (() => { try { return JSON.parse(raw); } catch(e) { return null; } })() : null);
+                    const u = fbUser || (raw ? (() => { try { return JSON.parse(raw); } catch (e) { return null; } })() : null);
                     if (!u || u.isGuest) return;
                     const uid = u.uid || u.id;
 
@@ -6358,7 +6905,7 @@ function renderTabContent(tabId) {
                             const parsed = await resPlan.json();
                             if (parsed && parsed.plan) dataPlan = parsed;
                         }
-                    } catch(e) { console.warn('Plan fetch fallback:', e); }
+                    } catch (e) { console.warn('Plan fetch fallback:', e); }
 
                     // Guard against expired client timestamp
                     if (dataPlan.expiry && new Date(dataPlan.expiry).getTime() <= Date.now()) {
@@ -6384,7 +6931,7 @@ function renderTabContent(tabId) {
                                 }
                             }
                         }
-                    } catch(e) { console.warn('Failed to fetch payments', e); }
+                    } catch (e) { console.warn('Failed to fetch payments', e); }
 
                     if (_subRenderSeq !== window._subRenderSeq) return;
 
@@ -6409,17 +6956,17 @@ function renderTabContent(tabId) {
 
                     _renderPaymentTimeline(payments, dataPlan);
                     _subRefreshUI();
-                } catch(e) { console.warn('Check sub error', e); }
+                } catch (e) { console.warn('Check sub error', e); }
             };
 
             const SUB_P = {
                 coding_arena: {
-                    '1mo': { amount:19, planId:'coding_arena_1mo' },
-                    '6mo': { amount:89, planId:'coding_arena_6mo' }
+                    '1mo': { amount: 19, planId: 'coding_arena_1mo' },
+                    '6mo': { amount: 89, planId: 'coding_arena_6mo' }
                 },
                 pro: {
-                    '1mo': { amount:49, planId:'pro_1mo' },
-                    '6mo': { amount:149, planId:'pro_6mo' }
+                    '1mo': { amount: 49, planId: 'pro_1mo' },
+                    '6mo': { amount: 149, planId: 'pro_6mo' }
                 }
             };
             const PLAN_DATA = {
@@ -6455,6 +7002,13 @@ function renderTabContent(tabId) {
                         '1-click Load Optimal Solution into editor',
                         '2x Coding Arena XP multiplier on all solves',
                         'Arena PRO Crown badge on Leaderboard'
+                    ],
+                    shortFeats: [
+                        'Company-wise coding questions',
+                        'Hints & optimal approaches',
+                        'Time & space complexity',
+                        '1-click optimal code loader',
+                        '2x Arena XP & PRO badge'
                     ]
                 },
                 pro: {
@@ -6489,6 +7043,53 @@ function renderTabContent(tabId) {
                         'Full Hints, Complexity & Optimal Code Loader',
                         'Unlimited AI Coach & 30 Model Papers / mo',
                         '2x Coding Arena XP & PRO Crown badge'
+                    ],
+                    shortFeats: [
+                        'Everything in Coding Arena',
+                        'Unlimited AI on every page',
+                        'Unlimited AI Coach',
+                        '30 Model Papers / month',
+                        '2x Arena XP & PRO badge'
+                    ]
+                },
+                referral: {
+                    name: 'Refer & Earn',
+                    sub: '15 Unique Invites → 1 Month Scholar Pro',
+                    badge: 'FREE PRO',
+                    theme: {
+                        bg: '#06040b',
+                        glow1: 'rgba(167, 139, 250, 0.14)',
+                        glow2: 'rgba(216, 180, 254, 0.06)',
+                        accent: '#d8b4fe',
+                        cardBg: '#100b1a',
+                        cardBorder: 'rgba(192, 132, 252, 0.65)',
+                        capsuleBg: '#0c0814',
+                        capsuleBorder: 'rgba(192, 132, 252, 0.30)',
+                        rim: 'linear-gradient(90deg, transparent, #d8b4fe, transparent)',
+                        pillBg: 'rgba(167, 139, 250, 0.16)',
+                        pillBorder: 'rgba(192, 132, 252, 0.38)',
+                        pillText: '#f3e8ff',
+                        checkBg: 'rgba(167, 139, 250, 0.13)',
+                        checkBorder: 'rgba(192, 132, 252, 0.38)',
+                        checkColor: '#d8b4fe',
+                        ctaBg: 'linear-gradient(135deg, #ede9fe, #a78bfa)',
+                        ctaText: '#0b0614',
+                        ctaGlow: '0 10px 30px rgba(167, 139, 250, 0.22)',
+                        rzpColor: '#a78bfa'
+                    },
+                    feats: [
+                        'Invite 15 unique friends with your Profile referral link',
+                        'Only verified unique invites are counted',
+                        'Self-referrals & duplicate invites are auto-blocked',
+                        'No XP/SP is added — only verified invite count tracks here',
+                        'On 15 verified invites: 1 Month Scholar Pro auto-activates',
+                        'Live progress syncs directly from your Profile account'
+                    ],
+                    shortFeats: [
+                        'Share your Profile invite link',
+                        'Unique invites only',
+                        '15 invites → 1 Mo Scholar Pro',
+                        'No XP/SP — pure Pro reward'
                     ]
                 }
             };
@@ -6500,24 +7101,24 @@ function renderTabContent(tabId) {
 
             function _applyPlanTheme(t) {
                 const root = document.documentElement;
-                root.style.setProperty('--sub-bg',             t.bg);
-                root.style.setProperty('--sub-glow-1',         t.glow1);
-                root.style.setProperty('--sub-glow-2',         t.glow2);
-                root.style.setProperty('--sub-accent',         t.accent);
-                root.style.setProperty('--sub-card-bg',        t.cardBg);
-                root.style.setProperty('--sub-card-border',    t.cardBorder);
-                root.style.setProperty('--sub-capsule-bg',     t.capsuleBg);
+                root.style.setProperty('--sub-bg', t.bg);
+                root.style.setProperty('--sub-glow-1', t.glow1);
+                root.style.setProperty('--sub-glow-2', t.glow2);
+                root.style.setProperty('--sub-accent', t.accent);
+                root.style.setProperty('--sub-card-bg', t.cardBg);
+                root.style.setProperty('--sub-card-border', t.cardBorder);
+                root.style.setProperty('--sub-capsule-bg', t.capsuleBg);
                 root.style.setProperty('--sub-capsule-border', t.capsuleBorder);
-                root.style.setProperty('--sub-rim',            t.rim);
-                root.style.setProperty('--sub-pill-bg',        t.pillBg);
-                root.style.setProperty('--sub-pill-border',    t.pillBorder);
-                root.style.setProperty('--sub-pill-text',      t.pillText);
-                root.style.setProperty('--sub-check-bg',       t.checkBg);
-                root.style.setProperty('--sub-check-border',   t.checkBorder);
-                root.style.setProperty('--sub-check-color',    t.checkColor);
-                root.style.setProperty('--sub-cta-bg',         t.ctaBg);
-                root.style.setProperty('--sub-cta-text',       t.ctaText);
-                root.style.setProperty('--sub-cta-glow',       t.ctaGlow);
+                root.style.setProperty('--sub-rim', t.rim);
+                root.style.setProperty('--sub-pill-bg', t.pillBg);
+                root.style.setProperty('--sub-pill-border', t.pillBorder);
+                root.style.setProperty('--sub-pill-text', t.pillText);
+                root.style.setProperty('--sub-check-bg', t.checkBg);
+                root.style.setProperty('--sub-check-border', t.checkBorder);
+                root.style.setProperty('--sub-check-color', t.checkColor);
+                root.style.setProperty('--sub-cta-bg', t.ctaBg);
+                root.style.setProperty('--sub-cta-text', t.ctaText);
+                root.style.setProperty('--sub-cta-glow', t.ctaGlow);
             }
 
             function _getActiveTimelineOffer(planKey) {
@@ -6672,7 +7273,7 @@ function renderTabContent(tabId) {
                 _subDisc = 0;
                 _subAppliedCouponMeta = null;
                 const inp = document.getElementById('sub-coupon-inp');
-                const fb  = document.getElementById('sub-coupon-fb');
+                const fb = document.getElementById('sub-coupon-fb');
                 if (inp) { inp.value = ''; inp.classList.remove('is-applied'); }
                 if (fb) { fb.innerHTML = ''; fb.className = ''; }
                 if (refresh && typeof _subRefreshUI === 'function') _subRefreshUI();
@@ -6693,8 +7294,8 @@ function renderTabContent(tabId) {
                 if (plans && typeof plans === 'object') {
                     if (plans.coding_arena_1mo && plans.coding_arena_1mo.amount !== undefined) SUB_P.coding_arena['1mo'].amount = Math.round(Number(plans.coding_arena_1mo.amount) / 100);
                     if (plans.coding_arena_6mo && plans.coding_arena_6mo.amount !== undefined) SUB_P.coding_arena['6mo'].amount = Math.round(Number(plans.coding_arena_6mo.amount) / 100);
-                    if (plans.pro_1mo && plans.pro_1mo.amount !== undefined)        SUB_P.pro['1mo'].amount        = Math.round(Number(plans.pro_1mo.amount) / 100);
-                    if (plans.pro_6mo && plans.pro_6mo.amount !== undefined)        SUB_P.pro['6mo'].amount        = Math.round(Number(plans.pro_6mo.amount) / 100);
+                    if (plans.pro_1mo && plans.pro_1mo.amount !== undefined) SUB_P.pro['1mo'].amount = Math.round(Number(plans.pro_1mo.amount) / 100);
+                    if (plans.pro_6mo && plans.pro_6mo.amount !== undefined) SUB_P.pro['6mo'].amount = Math.round(Number(plans.pro_6mo.amount) / 100);
                     _subTimelineOffer = plans._timelineOffer || null;
                 }
                 if (coupons && typeof coupons === 'object') {
@@ -6718,24 +7319,24 @@ function renderTabContent(tabId) {
                                 coupons = d.coupons || d.config?.coupons || null;
                             }
                         }
-                    } catch(e) {}
+                    } catch (e) { }
 
                     if (!plans) {
                         try {
                             const { supabase } = window.supabase ? window : await import('./supabase-config.js');
                             const { data } = await supabase.from('pricing_config').select('*').eq('id', 1).single();
                             if (data) { plans = data.plans; coupons = data.coupons; }
-                        } catch(e) {}
+                        } catch (e) { }
                     }
 
                     _applyLoadedPricingConfig(plans, coupons);
-                } catch(e) { console.warn('Pricing sync error:', e); }
+                } catch (e) { console.warn('Pricing sync error:', e); }
             };
             _loadPricingFromSupabase();
 
             // Subscribe to Supabase Realtime + same-tab/cross-tab Admin Panel save events
             if (window._subSyncCleanup) {
-                try { window._subSyncCleanup(); } catch(e) {}
+                try { window._subSyncCleanup(); } catch (e) { }
             }
             const _onLocalPricingUpdated = (ev) => {
                 if (_subRenderSeq !== window._subRenderSeq) return;
@@ -6770,7 +7371,7 @@ function renderTabContent(tabId) {
                 try {
                     const { supabase } = window.supabase ? window : await import('./supabase-config.js');
                     if (window._subPricingChannel) {
-                        try { supabase.removeChannel(window._subPricingChannel); } catch(e) {}
+                        try { supabase.removeChannel(window._subPricingChannel); } catch (e) { }
                     }
                     window._subPricingChannel = supabase.channel(`pricing_config_changes_${_subRenderSeq}`)
                         .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_config' }, (payload) => {
@@ -6781,12 +7382,14 @@ function renderTabContent(tabId) {
                                 _loadPricingFromSupabase();
                             }
                         }).subscribe();
-                } catch(e){}
+                } catch (e) { }
             })();
 
             function _subRefreshUI() {
                 if (_subRenderSeq !== window._subRenderSeq) return;
-                if (!document.getElementById('sub-root') || !document.getElementById('sub-pay-btn')) return;
+                const subRootEl = document.getElementById('sub-root');
+                if (!subRootEl || !document.getElementById('sub-pay-btn')) return;
+                subRootEl.setAttribute('data-sub-plan', _subPlan);
                 const data = PLAN_DATA[_subPlan];
                 _applyPlanTheme(data.theme);
 
@@ -6814,7 +7417,7 @@ function renderTabContent(tabId) {
                 _syncTimelineBanner();
                 _renderSeasonalOffers();
 
-                // Sync active tile selection & live discounted prices for both plans
+                // Sync active tile selection & live discounted prices for paid plans (+ referral tile active state)
                 ['coding_arena', 'pro'].forEach(key => {
                     const tile = document.getElementById(`sub-tile-${key}`);
                     if (tile) tile.classList.toggle('active', key === _subPlan);
@@ -6829,6 +7432,16 @@ function renderTabContent(tabId) {
                     if (priceEl) priceEl.textContent = `₹${pr.sale}`;
                     if (periodEl) periodEl.textContent = _subDur === '1mo' ? '/ mo' : '/ 6 mo';
                 });
+                const refTileEl = document.getElementById('sub-tile-referral');
+                if (refTileEl) refTileEl.classList.toggle('active', _subPlan === 'referral');
+
+                const isMobLabels = window.innerWidth <= 960;
+                const nameCtEl = document.querySelector('#sub-tile-coding_arena .sub-tile-name');
+                const nameProEl = document.querySelector('#sub-tile-pro .sub-tile-name');
+                const nameRefEl = document.querySelector('#sub-tile-referral .sub-tile-name');
+                if (nameCtEl) nameCtEl.textContent = isMobLabels ? 'Arena' : 'Coding Arena Premium';
+                if (nameProEl) nameProEl.textContent = isMobLabels ? 'Scholar' : 'Premium Scholar';
+                if (nameRefEl) nameRefEl.textContent = isMobLabels ? 'Refer' : 'Refer & Earn';
 
                 const badgeCt = document.getElementById('sub-badge-coding_arena');
                 const badgePro = document.getElementById('sub-badge-pro');
@@ -6849,9 +7462,12 @@ function renderTabContent(tabId) {
                 if (featsHdr) featsHdr.textContent = `INCLUDED IN ${data.name.toUpperCase()}`;
 
                 const featList = document.getElementById('sub-feats-list');
-                if (featList && featList.dataset.renderedPlan !== _subPlan) {
-                    featList.dataset.renderedPlan = _subPlan;
-                    featList.innerHTML = data.feats.map((text, idx) => `
+                const isMobFeats = window.innerWidth <= 960;
+                const activeFeatsKey = `${_subPlan}:${isMobFeats ? 'm' : 'd'}`;
+                if (featList && featList.dataset.renderedPlan !== activeFeatsKey) {
+                    featList.dataset.renderedPlan = activeFeatsKey;
+                    const listArr = (isMobFeats && Array.isArray(data.shortFeats)) ? data.shortFeats : data.feats;
+                    featList.innerHTML = listArr.map((text, idx) => `
                         <li>
                             <span class="sub-feat-icon" style="animation-delay: ${idx * 110}ms;">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" style="animation-delay: ${idx * 110}ms;"></polyline></svg>
@@ -6864,10 +7480,124 @@ function renderTabContent(tabId) {
                 const osSub = document.getElementById('sub-os-subtitle');
                 if (osSub) osSub.textContent = `${data.name} • ${data.sub}`;
 
+                // Handle Referral tab live progress & share UI
+                const refSummaryBox = document.getElementById('sub-ref-summary-box');
+                const osTitleEl = document.querySelector('.sub-os-title');
+                if (_subPlan === 'referral') {
+                    const priceRowR = document.getElementById('sub-price-row');
+                    const activeCardBoxR = document.getElementById('sub-active-card-box');
+                    const durOptionsR = document.querySelector('.sub-dur-toggle');
+                    const couponBoxR = document.getElementById('sub-coupon-box');
+                    const seasonalBoxR = document.getElementById('sub-seasonal-box');
+                    const totalRowR = document.getElementById('sub-os-total-row');
+                    const discRowR = document.getElementById('sub-os-disc-row');
+                    const totalsWrapR = document.querySelector('.sub-os-totals');
+                    const trustLineR = document.getElementById('sub-trust-line');
+                    const btnR = document.getElementById('sub-pay-btn');
+
+                    if (osTitleEl) osTitleEl.textContent = 'Referral Reward Tracker';
+                    if (priceRowR) priceRowR.style.display = 'none';
+                    if (activeCardBoxR) activeCardBoxR.style.display = 'none';
+                    if (durOptionsR) durOptionsR.style.display = 'none';
+                    if (couponBoxR) couponBoxR.style.display = 'none';
+                    if (seasonalBoxR) seasonalBoxR.style.display = 'none';
+                    if (discRowR) discRowR.style.display = 'none';
+                    if (totalRowR) totalRowR.style.display = 'none';
+                    if (totalsWrapR) totalsWrapR.style.display = 'none';
+                    if (refSummaryBox) refSummaryBox.style.display = 'flex';
+                    if (trustLineR) trustLineR.textContent = 'Verified unique invites only';
+
+                    const REF_GOAL = 15;
+                    const loadSubRef = async () => {
+                        let code = '', count = 0;
+                        const u = window.currentUser || null;
+                        if (u && u.email) {
+                            code = (typeof window.generateReferralCode === 'function') ? window.generateReferralCode(u.email) : '';
+                        }
+                        try {
+                            const sb = window.skilDb || (await import('./db-client.js?v=1.0')).dbClient;
+                            if (u && (u.uid || u.id)) {
+                                const { data: prof } = await sb.from('profiles')
+                                    .select('referral_code, referral_count')
+                                    .eq('id', u.uid || u.id)
+                                    .maybeSingle();
+                                if (prof) {
+                                    if (prof.referral_code) code = prof.referral_code;
+                                    count = Number(prof.referral_count || 0);
+                                }
+                            }
+                        } catch (_) { }
+
+                        window._subRefCode = code;
+                        window._subRefLink = code ? `${window.location.origin}/?ref=${encodeURIComponent(code)}` : '';
+                        const pct = Math.min(100, Math.round((count / REF_GOAL) * 100));
+                        const rem = Math.max(0, REF_GOAL - count);
+
+                        const cTxt = document.getElementById('sub-ref-count-txt');
+                        const fEl = document.getElementById('sub-ref-prog-fill');
+                        const nEl = document.getElementById('sub-ref-prog-note');
+                        const cdEl = document.getElementById('sub-ref-code-txt');
+                        if (cTxt) cTxt.textContent = `${count} / ${REF_GOAL}`;
+                        if (fEl) fEl.style.width = `${pct}%`;
+                        if (cdEl) cdEl.textContent = code || 'Sign in to view';
+                        if (nEl) {
+                            nEl.textContent = rem === 0
+                                ? 'Goal reached! 15 verified unique invites completed for 1 Month Scholar Pro.'
+                                : `${rem} more unique invite${rem === 1 ? '' : 's'} to unlock 1 Month Scholar Pro free.`;
+                        }
+                        if (btnR) {
+                            btnR.style.background = '';
+                            btnR.style.color = '';
+                            btnR.style.boxShadow = '';
+                            if (!code) {
+                                btnR.disabled = false;
+                                btnR.classList.remove('sub-btn-active-locked');
+                                btnR.removeAttribute('aria-disabled');
+                                btnR.textContent = 'Sign In to Get Referral Link →';
+                                btnR.onclick = () => { if (typeof window._subOpenAuthModal === 'function') window._subOpenAuthModal('login'); };
+                            } else if (rem === 0) {
+                                btnR.disabled = true;
+                                btnR.classList.add('sub-btn-active-locked');
+                                btnR.setAttribute('aria-disabled', 'true');
+                                btnR.textContent = '15 / 15 Completed • Pro Reward Unlocked';
+                            } else {
+                                btnR.disabled = false;
+                                btnR.classList.remove('sub-btn-active-locked');
+                                btnR.removeAttribute('aria-disabled');
+                                btnR.textContent = 'Copy Referral Invite Link →';
+                                btnR.onclick = () => window._subCopyRefLink && window._subCopyRefLink();
+                            }
+                        }
+                    };
+                    window._subCopyRefCode = () => {
+                        if (!window._subRefCode) return;
+                        navigator.clipboard?.writeText(window._subRefCode).catch(() => { });
+                        const b = document.getElementById('sub-ref-copy-code-btn');
+                        if (b) { b.textContent = 'Copied!'; setTimeout(() => { b.textContent = 'Copy'; }, 1800); }
+                    };
+                    window._subCopyRefLink = () => {
+                        if (!window._subRefLink) return;
+                        navigator.clipboard?.writeText(window._subRefLink).catch(() => { });
+                        if (btnR) { btnR.textContent = 'Invite Link Copied!'; setTimeout(() => { if (_subPlan === 'referral') btnR.textContent = 'Copy Referral Invite Link →'; }, 2000); }
+                    };
+                    if (btnR) {
+                        btnR.disabled = true;
+                        btnR.classList.add('sub-btn-active-locked');
+                        btnR.textContent = 'Loading referral progress…';
+                    }
+                    loadSubRef();
+                    _subFitMobileViewport();
+                    return;
+                }
+                if (osTitleEl) osTitleEl.textContent = 'Order Summary';
+                if (refSummaryBox) refSummaryBox.style.display = 'none';
+                const payBtnReset = document.getElementById('sub-pay-btn');
+                if (payBtnReset) payBtnReset.onclick = () => window.subProceedToPay && window.subProceedToPay();
+
                 // Update Prices & Savings safely
                 const prInfo = _getSalePrice(_subPlan, _subDur);
-                const pr1mo  = _getSalePrice(_subPlan, '1mo').sale;
-                const pr6mo  = _getSalePrice(_subPlan, '6mo').sale;
+                const pr1mo = _getSalePrice(_subPlan, '1mo').sale;
+                const pr6mo = _getSalePrice(_subPlan, '6mo').sale;
                 const totalNormal6 = pr1mo * 6;
                 const savePct6 = totalNormal6 > 0 ? Math.max(0, Math.round(((totalNormal6 - pr6mo) / totalNormal6) * 100)) : 0;
 
@@ -6887,9 +7617,9 @@ function renderTabContent(tabId) {
                 }
 
                 const priceStrikeEl = document.getElementById('sub-price-strike');
-                const priceValEl    = document.getElementById('sub-price-val');
-                const periodEl      = document.getElementById('sub-price-period');
-                const noteEl        = document.getElementById('sub-billed-note');
+                const priceValEl = document.getElementById('sub-price-val');
+                const periodEl = document.getElementById('sub-price-period');
+                const noteEl = document.getElementById('sub-billed-note');
 
                 if (priceStrikeEl) {
                     priceStrikeEl.style.display = prInfo.hasOffer ? 'inline' : 'none';
@@ -7022,7 +7752,7 @@ function renderTabContent(tabId) {
 
             checkActiveSub();
 
-            window.subPickPlan = function(plan) {
+            window.subPickPlan = function (plan) {
                 _userPickedSubPlan = true;
                 _subPlan = plan;
                 window._subClearCouponState(false);
@@ -7030,7 +7760,7 @@ function renderTabContent(tabId) {
             };
             window.subSelectPlan = window.subPickPlan;
 
-            window.subSetDuration = function(dur) {
+            window.subSetDuration = function (dur) {
                 _subDur = dur;
                 document.querySelectorAll('.sub-dur-opt').forEach(b => b.classList.remove('active'));
                 document.getElementById(`sub-dur-${dur}`)?.classList.add('active');
@@ -7038,11 +7768,11 @@ function renderTabContent(tabId) {
                 _subRefreshUI();
             };
 
-            window.subApplyCoupon = async function() {
+            window.subApplyCoupon = async function () {
                 const inp = document.getElementById('sub-coupon-inp');
-                const fb  = document.getElementById('sub-coupon-fb');
+                const fb = document.getElementById('sub-coupon-fb');
                 const code = inp ? inp.value.trim().toUpperCase() : '';
-                if (!code) { if (fb) { fb.textContent='Enter a coupon code.'; fb.className='err'; } _subFitMobileViewport(); return; }
+                if (!code) { if (fb) { fb.textContent = 'Enter a coupon code.'; fb.className = 'err'; } _subFitMobileViewport(); return; }
                 const btn = document.getElementById('sub-coupon-apply');
                 if (btn) { btn.disabled = true; btn.textContent = '...'; }
                 try {
@@ -7064,7 +7794,7 @@ function renderTabContent(tabId) {
                         } else if (res.status >= 400 && res.status < 500) {
                             errorMsg = d.error || 'Invalid or expired coupon code.';
                         }
-                    } catch (e) {}
+                    } catch (e) { }
 
                     if (!applied && !errorMsg && _subCouponsMap && _subCouponsMap[code] !== undefined) {
                         const couponVal = _subCouponsMap[code];
@@ -7093,7 +7823,7 @@ function renderTabContent(tabId) {
                         if (fb) { fb.textContent = '❌ ' + (errorMsg || 'Invalid or expired coupon code.'); fb.className = 'err'; }
                         _subRefreshUI();
                     }
-                } catch(e) { if (fb) { fb.textContent='Could not verify. Try again.'; fb.className='err'; } }
+                } catch (e) { if (fb) { fb.textContent = 'Could not verify. Try again.'; fb.className = 'err'; } }
                 if (btn) { btn.disabled = false; btn.textContent = 'Apply'; }
                 _subFitMobileViewport();
             };
@@ -7118,14 +7848,14 @@ function renderTabContent(tabId) {
                     originX = (rect.left + rect.width / 2) / window.innerWidth;
                     originY = (rect.top + rect.height / 2) / window.innerHeight;
                 }
-                const colors = ['#a78bfa','#7b61ff','#60a5fa','#34d399','#fbbf24','#f472b6','#fff'];
+                const colors = ['#a78bfa', '#7b61ff', '#60a5fa', '#34d399', '#fbbf24', '#f472b6', '#fff'];
                 const base = { colors, zIndex: 9999, disableForReducedMotion: true };
                 // Left burst
-                confetti({ ...base, particleCount:80, startVelocity:40, spread:55, angle:60,  origin:{x: originX - 0.12, y: originY} });
+                confetti({ ...base, particleCount: 80, startVelocity: 40, spread: 55, angle: 60, origin: { x: originX - 0.12, y: originY } });
                 // Right burst
-                confetti({ ...base, particleCount:80, startVelocity:40, spread:55, angle:120, origin:{x: originX + 0.12, y: originY} });
+                confetti({ ...base, particleCount: 80, startVelocity: 40, spread: 55, angle: 120, origin: { x: originX + 0.12, y: originY } });
                 // Up burst
-                confetti({ ...base, particleCount:40, startVelocity:30, spread:80, angle:90,  origin:{x: originX, y: originY + 0.04} });
+                confetti({ ...base, particleCount: 40, startVelocity: 30, spread: 80, angle: 90, origin: { x: originX, y: originY + 0.04 } });
             }
             function _triggerDualConfetti() {
                 // For payment success: full screen dual cannons from edges
@@ -7138,13 +7868,13 @@ function renderTabContent(tabId) {
             }
             function _doFullConfetti() {
                 const count = 250;
-                const colors = ['#a78bfa','#7b61ff','#60a5fa','#34d399','#fbbf24','#f472b6','#fff'];
-                const fire = (ratio, opts) => confetti({ particleCount: Math.floor(count * ratio), colors, zIndex:9999, ...opts });
-                fire(0.3,  { spread: 26, startVelocity: 65, angle: 60,  origin: { x: 0,   y: 0.9 } });
-                fire(0.25, { spread: 70, startVelocity: 45, angle: 60,  origin: { x: 0,   y: 0.9 } });
-                fire(0.3,  { spread: 26, startVelocity: 65, angle: 120, origin: { x: 1,   y: 0.9 } });
-                fire(0.25, { spread: 70, startVelocity: 45, angle: 120, origin: { x: 1,   y: 0.9 } });
-                fire(0.15, { spread: 90, startVelocity: 30, angle: 90,  origin: { x: 0.5, y: 1   } });
+                const colors = ['#a78bfa', '#7b61ff', '#60a5fa', '#34d399', '#fbbf24', '#f472b6', '#fff'];
+                const fire = (ratio, opts) => confetti({ particleCount: Math.floor(count * ratio), colors, zIndex: 9999, ...opts });
+                fire(0.3, { spread: 26, startVelocity: 65, angle: 60, origin: { x: 0, y: 0.9 } });
+                fire(0.25, { spread: 70, startVelocity: 45, angle: 60, origin: { x: 0, y: 0.9 } });
+                fire(0.3, { spread: 26, startVelocity: 65, angle: 120, origin: { x: 1, y: 0.9 } });
+                fire(0.25, { spread: 70, startVelocity: 45, angle: 120, origin: { x: 1, y: 0.9 } });
+                fire(0.15, { spread: 90, startVelocity: 30, angle: 90, origin: { x: 0.5, y: 1 } });
             }
 
             // ── Premium Popup ──
@@ -7266,14 +7996,14 @@ function renderTabContent(tabId) {
                 try {
                     const { db, doc, getDoc, setDoc, updateProfile, serverTimestamp } = await import('./firebase-config.js?v=6.0');
                     if (cleanCustom && !fbUser.displayName && typeof updateProfile === 'function') {
-                        try { await updateProfile(fbUser, { displayName: cleanCustom }); } catch (_) {}
+                        try { await updateProfile(fbUser, { displayName: cleanCustom }); } catch (_) { }
                     }
                     const snap = await getDoc(doc(db, 'users', fbUser.uid));
                     if (snap && snap.exists()) {
                         existingProfile = snap.data() || {};
                         if (cleanCustom && _isWeakName(existingProfile.name, fbUser.email)) {
                             existingProfile.name = cleanCustom;
-                            try { await setDoc(doc(db, 'users', fbUser.uid), { name: cleanCustom }, { merge: true }); } catch (_) {}
+                            try { await setDoc(doc(db, 'users', fbUser.uid), { name: cleanCustom }, { merge: true }); } catch (_) { }
                         }
                     } else {
                         const fallbackDoc = {
@@ -7287,7 +8017,7 @@ function renderTabContent(tabId) {
                         await setDoc(doc(db, 'users', fbUser.uid), fallbackDoc, { merge: true });
                         existingProfile = fallbackDoc;
                     }
-                } catch (e) {}
+                } catch (e) { }
 
                 let sbExistingName = '';
                 let sbCollege = '';
@@ -7304,7 +8034,7 @@ function renderTabContent(tabId) {
                         sbCollege = sbP?.college || sbU?.collegename || '';
                         sbAvatar = sbP?.avatar || sbU?.avatar || '';
                     }
-                } catch (e) {}
+                } catch (e) { }
 
                 const resolvedName = _pickName(fbUser.email, cleanCustom, existingProfile.name, fbUser.displayName, sbExistingName);
 
@@ -7332,7 +8062,7 @@ function renderTabContent(tabId) {
                 try {
                     localStorage.removeItem('guest_session');
                     localStorage.setItem('auth_user_full', JSON.stringify(userData));
-                } catch (e) {}
+                } catch (e) { }
 
                 window.currentUser = userData;
                 window.authStatus = {
@@ -7342,7 +8072,7 @@ function renderTabContent(tabId) {
                 try {
                     window.dispatchEvent(new CustomEvent('auth-ready', { detail: window.authStatus.data }));
                     if (typeof updateUserProfileUI === 'function') updateUserProfileUI();
-                } catch (e) {}
+                } catch (e) { }
 
                 // Ensure Supabase users row exists cleanly without clobbering existing avatar
                 try {
@@ -7357,7 +8087,7 @@ function renderTabContent(tabId) {
                         if (userData.photo) sbPayload.avatar = userData.photo;
                         await supabase.from('users').upsert(sbPayload, { onConflict: 'id' });
                     }
-                } catch (e) {}
+                } catch (e) { }
 
                 const resumePay = !!window._subPendingCheckoutAfterAuth;
                 window._subPendingCheckoutAfterAuth = false;
@@ -7408,7 +8138,7 @@ function renderTabContent(tabId) {
                     if (_subAuthMode === 'signup') {
                         const res = await createUserWithEmailAndPassword(auth, email, pass);
                         if (name && typeof updateProfile === 'function') {
-                            try { await updateProfile(res.user, { displayName: name }); } catch (_) {}
+                            try { await updateProfile(res.user, { displayName: name }); } catch (_) { }
                         }
                         await _subCompleteInlineAuth(res.user, name);
                     } else {
@@ -7446,13 +8176,13 @@ function renderTabContent(tabId) {
                 }
             };
 
-            window.subProceedToPay = async function() {
-                if (!_subPlan) return;
+            window.subProceedToPay = async function () {
+                if (!_subPlan || _subPlan === 'referral') return;
                 const btn = document.getElementById('sub-pay-btn');
                 if (!btn || btn.disabled || btn.classList.contains('sub-btn-active-locked')) return;
                 const raw = localStorage.getItem('auth_user_full');
                 const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
-                const cachedU = raw ? (() => { try { return JSON.parse(raw); } catch(e) { return null; } })() : null;
+                const cachedU = raw ? (() => { try { return JSON.parse(raw); } catch (e) { return null; } })() : null;
                 const u = fbUser || (cachedU && !cachedU.isGuest ? cachedU : null);
                 if (!u || u.isGuest) {
                     window._subPendingCheckoutAfterAuth = true;
@@ -7474,12 +8204,12 @@ function renderTabContent(tabId) {
                         throw new Error('Session expired. Please sign in again to continue.');
                     }
                     const res = await _subFetchWithTimeout(`${_apiUrlSub}/api/create-order`, {
-                        method:'POST', headers: orderHeaders,
+                        method: 'POST', headers: orderHeaders,
                         body: JSON.stringify({ planId: p.planId, uid, couponCode: _subCoupon || null })
                     }, 25000);
                     const data = await res.json();
                     if (!data.success) throw new Error(data.error || 'Failed to create order');
-                    
+
                     if (data.zeroAmount) {
                         // 100% discount applied and plan activated successfully on backend!
                         await _onSubPurchaseSuccess(data.plan, data.expiry, planName, data.invoice);
@@ -7495,13 +8225,13 @@ function renderTabContent(tabId) {
                         amount: data.order.amount,
                         currency: 'INR',
                         name: 'SKiL MATRiX Notes',
-                        description: `${planName} — ${_subDur === '1mo'?'1 Month':'6 Months'}${_subCoupon ? ` (${_subCoupon})` : ''}`,
+                        description: `${planName} — ${_subDur === '1mo' ? '1 Month' : '6 Months'}${_subCoupon ? ` (${_subCoupon})` : ''}`,
                         order_id: data.order.id,
-                        handler: async function(r) {
+                        handler: async function (r) {
                             try {
                                 const verifyHeaders = await _getSubAuthHeaders(true);
                                 const vr = await _subFetchWithTimeout(`${_apiUrlSub}/api/verify-payment`, {
-                                    method:'POST', headers: verifyHeaders,
+                                    method: 'POST', headers: verifyHeaders,
                                     body: JSON.stringify({
                                         razorpay_order_id: r.razorpay_order_id,
                                         razorpay_payment_id: r.razorpay_payment_id,
@@ -7518,7 +8248,7 @@ function renderTabContent(tabId) {
                                     btn.textContent = originalText;
                                     _subShowPopup(false);
                                 }
-                            } catch(err) {
+                            } catch (err) {
                                 btn.disabled = false;
                                 btn.textContent = originalText;
                                 _subShowPopup(false);
@@ -7531,19 +8261,19 @@ function renderTabContent(tabId) {
                         },
                         theme: { color: PLAN_DATA[_subPlan].theme.rzpColor || '#93c5fd' },
                         modal: {
-                            ondismiss: function() {
+                            ondismiss: function () {
                                 btn.disabled = false;
                                 btn.textContent = originalText;
                             }
                         }
                     });
-                    rzp.on('payment.failed', function() {
+                    rzp.on('payment.failed', function () {
                         _subShowPopup(false);
                         btn.disabled = false;
                         btn.textContent = originalText;
                     });
                     rzp.open();
-                } catch(e) {
+                } catch (e) {
                     alert(e.message || 'Something went wrong.');
                     btn.disabled = false;
                     btn.textContent = originalText;
@@ -7554,7 +8284,7 @@ function renderTabContent(tabId) {
             _subRefreshUI();
 
             // Enter key on coupon
-            document.getElementById('sub-coupon-inp')?.addEventListener('keydown', e => { if(e.key==='Enter') subApplyCoupon(); });
+            document.getElementById('sub-coupon-inp')?.addEventListener('keydown', e => { if (e.key === 'Enter') subApplyCoupon(); });
 
 
         } else {
@@ -7583,7 +8313,7 @@ function renderTabContent(tabId) {
 }
 
 
-window.addCustomTopic = function() {
+window.addCustomTopic = function () {
     const input = document.getElementById('p-custom-topic');
     const val = input.value.trim();
     if (!val) return;
@@ -7592,16 +8322,16 @@ window.addCustomTopic = function() {
     chip.className = 'chip active';
     chip.dataset.val = val;
     chip.style.cssText = "padding: 0.5rem 1rem; border: 1px solid var(--primary); background: var(--primary); color: #fff; border-radius: 20px; cursor: pointer; font-size: 0.8rem; transition: all 0.3s ease;";
-    chip.onclick = function() {
+    chip.onclick = function () {
         this.classList.toggle('active');
-        if(this.classList.contains('active')) {
-            this.style.background='var(--primary)';
-            this.style.color='#fff';
-            this.style.borderColor='var(--primary)';
+        if (this.classList.contains('active')) {
+            this.style.background = 'var(--primary)';
+            this.style.color = '#fff';
+            this.style.borderColor = 'var(--primary)';
         } else {
-            this.style.background='transparent';
-            this.style.color='var(--text-bright)';
-            this.style.borderColor='var(--border-glass)';
+            this.style.background = 'transparent';
+            this.style.color = 'var(--text-bright)';
+            this.style.borderColor = 'var(--border-glass)';
         }
     };
     chip.innerText = val;
@@ -7696,7 +8426,7 @@ window.handleGeneratePlan = async function () {
     // Premium Loading UI
     btn.disabled = true;
     btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Initializing Engine...`;
-    
+
     // Step 1: Initializing
     container.innerHTML = `
         <div style="text-align: center; padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
@@ -7713,11 +8443,11 @@ window.handleGeneratePlan = async function () {
     try {
         // Fake AI Processing Delays
         await new Promise(r => setTimeout(r, 1200));
-        if(document.getElementById('ai-loading-text')) document.getElementById('ai-loading-text').innerText = "Analyzing Weak Topics...";
+        if (document.getElementById('ai-loading-text')) document.getElementById('ai-loading-text').innerText = "Analyzing Weak Topics...";
         await new Promise(r => setTimeout(r, 1500));
-        if(document.getElementById('ai-loading-text')) document.getElementById('ai-loading-text').innerText = "Optimizing Cognitive Load...";
+        if (document.getElementById('ai-loading-text')) document.getElementById('ai-loading-text').innerText = "Optimizing Cognitive Load...";
         await new Promise(r => setTimeout(r, 1200));
-        if(document.getElementById('ai-loading-text')) document.getElementById('ai-loading-text').innerText = "Generating Final Blueprint...";
+        if (document.getElementById('ai-loading-text')) document.getElementById('ai-loading-text').innerText = "Generating Final Blueprint...";
         await new Promise(r => setTimeout(r, 800));
 
         // Generate Advanced Pomodoro Plan
@@ -7735,9 +8465,9 @@ window.handleGeneratePlan = async function () {
 
         let topicsPool = [...weakTopics];
         if (topicsPool.length === 0) topicsPool = ["Core Syllabus", "Previous Year Papers", "Formula Revision"];
-        
+
         let topicIdx = 0;
-        
+
         // Block 0: Setup
         plan.push({
             type: 'Revise',
@@ -7748,14 +8478,14 @@ window.handleGeneratePlan = async function () {
         });
         currentHour += 0.5;
         rem -= 0.5;
-        
+
         let sessionCount = 1;
         while (rem >= 1.5) {
             let currentTopic = topicsPool[topicIdx % topicsPool.length];
-            
+
             const studyMethods = ['Feynman Technique', 'Spaced Repetition', 'Deep Concept Mapping', 'Core Principle Breakdown'];
             const method = studyMethods[topicIdx % studyMethods.length];
-            
+
             plan.push({
                 type: 'Learn',
                 time: `${formatTime(currentHour)} - ${formatTime(currentHour + 1)}`,
@@ -7765,7 +8495,7 @@ window.handleGeneratePlan = async function () {
             });
             currentHour += 1;
             rem -= 1;
-            
+
             plan.push({
                 type: 'Practice',
                 time: `${formatTime(currentHour)} - ${formatTime(currentHour + 0.5)}`,
@@ -7775,10 +8505,10 @@ window.handleGeneratePlan = async function () {
             });
             currentHour += 0.5;
             rem -= 0.5;
-            
+
             topicIdx++;
             sessionCount++;
-            
+
             // Add a 30 min break
             if (rem > 0) {
                 plan.push({
@@ -7791,7 +8521,7 @@ window.handleGeneratePlan = async function () {
                 currentHour += 0.5;
             }
         }
-        
+
         if (rem > 0) {
             plan.push({
                 type: 'Revise',
@@ -8252,7 +8982,7 @@ function renderTimetable() {
                     <label style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem; display: block; text-transform: uppercase; letter-spacing: 0.08em;">Current Semester</label>
                     <select id="user-tt-sem" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Semester --</option>
-                        ${[1,2,3,4,5,6,7,8].map(s => `<option value="Semester ${s}">Semester ${s}</option>`).join('')}
+                        ${[1, 2, 3, 4, 5, 6, 7, 8].map(s => `<option value="Semester ${s}">Semester ${s}</option>`).join('')}
                     </select>
                 </div>
                 <div class="tt-share-group" style="display: flex; align-items: flex-end;">
@@ -8274,32 +9004,32 @@ function renderTimetable() {
 }
 
 // Global Helper Scripts for Timetable Integrations
-window.goToPlannerForExam = function(subject, dateStr) {
+window.goToPlannerForExam = function (subject, dateStr) {
     localStorage.setItem('tt_planner_subject', subject);
     localStorage.setItem('tt_planner_date', dateStr);
-    
+
     const sidebarLinks = document.querySelectorAll('.nav-item');
     sidebarLinks.forEach(l => l.classList.remove('active'));
     const plannerLink = Array.from(sidebarLinks).find(l => l.dataset?.tab === 'planner' || l.getAttribute('onclick')?.includes('planner'));
-    if(plannerLink) plannerLink.classList.add('active');
-    
-    if(window.renderTabContent) window.renderTabContent('planner');
+    if (plannerLink) plannerLink.classList.add('active');
+
+    if (window.renderTabContent) window.renderTabContent('planner');
 };
 
-window.goToNotesForExam = function(subject, college, branch, semester) {
+window.goToNotesForExam = function (subject, college, branch, semester) {
     let cleanSubject = subject.split(' (')[0].trim().toLowerCase();
     let foundSubjectObj = null;
 
     if (college && branch && semester && window.GlobalData && window.GlobalData.subjects) {
         const key = `${branch}-${semester}`;
         if (window.GlobalData.subjects[key]) {
-            foundSubjectObj = window.GlobalData.subjects[key].find(s => 
-                s.name.toLowerCase() === cleanSubject || 
+            foundSubjectObj = window.GlobalData.subjects[key].find(s =>
+                s.name.toLowerCase() === cleanSubject ||
                 (s.code && s.code.toLowerCase() === cleanSubject)
             );
         }
     }
-    
+
     // If it's a custom subject, create a dynamic object for it!
     if (!foundSubjectObj && college && branch && semester) {
         foundSubjectObj = {
@@ -8307,11 +9037,11 @@ window.goToNotesForExam = function(subject, college, branch, semester) {
             name: subject.split(' (')[0].trim()
         };
     }
-    
+
     if (foundSubjectObj && college && branch && semester) {
-        const collegeObj = (window.GlobalData?.colleges || []).find(c => c.id === college) || {id: college, name: college};
-        const branchObj = (window.GlobalData?.branches || []).find(b => b.id === branch) || {id: branch, name: branch};
-        
+        const collegeObj = (window.GlobalData?.colleges || []).find(c => c.id === college) || { id: college, name: college };
+        const branchObj = (window.GlobalData?.branches || []).find(b => b.id === branch) || { id: branch, name: branch };
+
         window.selState = {
             college: collegeObj,
             branch: branchObj,
@@ -8319,14 +9049,14 @@ window.goToNotesForExam = function(subject, college, branch, semester) {
             year: null,
             subject: foundSubjectObj
         };
-        
+
         const sidebarLinks = document.querySelectorAll('.nav-item');
         sidebarLinks.forEach(l => l.classList.remove('active'));
         const notesLink = Array.from(sidebarLinks).find(l => l.dataset?.tab === 'notes' || l.getAttribute('onclick')?.includes('notes'));
-        if(notesLink) notesLink.classList.add('active');
-        
-        if(window.renderTabContent) window.renderTabContent('notes');
-        
+        if (notesLink) notesLink.classList.add('active');
+
+        if (window.renderTabContent) window.renderTabContent('notes');
+
         // Visually update the URL hash
         const semFormatted = semester.toLowerCase().replace(/\s+/g, '-');
         window.history.replaceState(null, '', `#/notes/${college}/${branch}/year/${semFormatted}/${foundSubjectObj.id}`);
@@ -8335,33 +9065,33 @@ window.goToNotesForExam = function(subject, college, branch, semester) {
 
     // Fallback to global search
     localStorage.setItem('searchQuery', subject);
-    
+
     const sidebarLinks = document.querySelectorAll('.nav-item');
     sidebarLinks.forEach(l => l.classList.remove('active'));
     const homeLink = Array.from(sidebarLinks).find(l => l.getAttribute('onclick')?.includes('home'));
-    if(homeLink) homeLink.classList.add('active');
-    
-    if(window.renderTabContent) window.renderTabContent('home');
-    
+    if (homeLink) homeLink.classList.add('active');
+
+    if (window.renderTabContent) window.renderTabContent('home');
+
     setTimeout(() => {
         const searchBox = document.getElementById('global-search');
-        if(searchBox) {
+        if (searchBox) {
             searchBox.value = subject;
-            if(window.filterGlobalSearch) window.filterGlobalSearch();
+            if (window.filterGlobalSearch) window.filterGlobalSearch();
         }
     }, 300);
 };
 
-window.downloadICS = function(subject, dateStr) {
+window.downloadICS = function (subject, dateStr) {
     const d = new Date(dateStr);
-    const endD = new Date(d.getTime() + 2 * 60 * 60 * 1000); 
-    
+    const endD = new Date(d.getTime() + 2 * 60 * 60 * 1000);
+
     const fmt = date => {
         return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
     };
-    
-    const icsContent = 
-`BEGIN:VCALENDAR
+
+    const icsContent =
+        `BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//SkillNotes//ExamTimetable//EN
 CALSCALE:GREGORIAN
@@ -8389,7 +9119,7 @@ END:VCALENDAR`;
     document.body.removeChild(link);
 };
 
-window.copyTimetableLink = function() {
+window.copyTimetableLink = function () {
     const col = document.getElementById('user-tt-college')?.value;
     const br = document.getElementById('user-tt-branch')?.value;
     const sem = document.getElementById('user-tt-sem')?.value;
@@ -8415,15 +9145,15 @@ window.copyTimetableLink = function() {
     });
 };
 
-window.initTimetable = async function() {
+window.initTimetable = async function () {
     const col = document.getElementById('user-tt-college').value;
     const br = document.getElementById('user-tt-branch').value;
     const sem = document.getElementById('user-tt-sem').value;
     const list = document.getElementById('tt-user-list');
     const shareBtn = document.getElementById('tt-share-link-btn');
     if (shareBtn) shareBtn.style.display = (col && br && sem) ? 'inline-flex' : 'none';
-    
-    if(!col || !br || !sem) return;
+
+    if (!col || !br || !sem) return;
 
     // Update browser URL seamlessly to /timetable/:college/:branch/:sem
     try {
@@ -8439,7 +9169,7 @@ window.initTimetable = async function() {
     } catch (err) {
         console.warn('URL sync error:', err);
     }
-    
+
     const cacheKey = `skm_tt_cache_${col}_${br}_${sem}`;
     let renderedSig = '';
     try {
@@ -8452,7 +9182,7 @@ window.initTimetable = async function() {
                 renderTimetableCards();
             }
         }
-    } catch (_) {}
+    } catch (_) { }
 
     if (!renderedSig) {
         list.innerHTML = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
@@ -8471,10 +9201,10 @@ window.initTimetable = async function() {
                 </div>
             </div>`;
     }
-    
+
     // Stop any existing intervals
-    if(window._ttInterval) clearInterval(window._ttInterval);
-    
+    if (window._ttInterval) clearInterval(window._ttInterval);
+
     try {
         const { supabase } = await import('./supabase-config.js?v=1.0');
         const { data, error } = await supabase.from('exam_timetable')
@@ -8483,11 +9213,11 @@ window.initTimetable = async function() {
             .eq('branch', br)
             .eq('semester', sem)
             .order('exam_date', { ascending: true });
-            
-        if(error) throw error;
-        
-        if(!data || data.length === 0) {
-            try { localStorage.removeItem(cacheKey); } catch (_) {}
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            try { localStorage.removeItem(cacheKey); } catch (_) { }
             window._ttCurrentExams = [];
             list.innerHTML = `<div style="text-align: center; padding: 3.5rem 1.5rem; opacity: 0.7;">
                 <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🎉</div>
@@ -8496,16 +9226,16 @@ window.initTimetable = async function() {
             </div>`;
             return;
         }
-        
+
         const liveSig = JSON.stringify(data);
-        try { localStorage.setItem(cacheKey, liveSig); } catch (_) {}
+        try { localStorage.setItem(cacheKey, liveSig); } catch (_) { }
         window._ttCurrentExams = data;
         if (liveSig !== renderedSig) {
             renderTimetableCards();
         }
         window._ttInterval = setInterval(renderTimetableCards, 60000); // Update every minute
-        
-    } catch(e) {
+
+    } catch (e) {
         if (!renderedSig) {
             list.innerHTML = `<div style="text-align:center; color:#ff4757; padding:3rem;">Error: ${e.message}</div>`;
         }
@@ -8514,8 +9244,8 @@ window.initTimetable = async function() {
 
 function renderTimetableCards() {
     const list = document.getElementById('tt-user-list');
-    if(!list || !window._ttCurrentExams) return;
-    
+    if (!list || !window._ttCurrentExams) return;
+
     const now = new Date();
     const sortedExams = [...window._ttCurrentExams].sort((a, b) => {
         const tA = new Date(a.exam_date).getTime();
@@ -8526,24 +9256,24 @@ function renderTimetableCards() {
         if (aCompleted !== bCompleted) return aCompleted ? 1 : -1;
         return aCompleted ? (tB - tA) : (tA - tB);
     });
-    
+
     list.innerHTML = sortedExams.map((ex, index) => {
         const examDate = new Date(ex.exam_date);
         const diffMs = examDate - now;
-        
+
         // Consistent Pseudo-random number for live studying based on subject hash
-        const hash = ex.subject.split('').reduce((a,b)=>{a=((a<<5)-a)+b.charCodeAt(0);return a&a},0);
-        const liveCount = Math.abs(hash % 45) + 12; 
+        const hash = ex.subject.split('').reduce((a, b) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a }, 0);
+        const liveCount = Math.abs(hash % 45) + 12;
 
         const dayNum = examDate.getDate();
         const dayStr = dayNum < 10 ? '0' + dayNum : '' + dayNum;
         const monthShort = examDate.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-        
+
         let statusHtml = '';
         let cardStyle = '';
         let iconHtml = '';
-        
-        if(diffMs < 0) {
+
+        if (diffMs < 0) {
             statusHtml = `<span class="tt-completed-badge" style="background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; color: rgba(255,255,255,0.5); font-weight: 600; border: 1px solid rgba(255,255,255,0.1); letter-spacing: 0.5px;">✓ COMPLETED</span>`;
             cardStyle = 'background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 1px solid rgba(255, 255, 255, 0.05); opacity: 0.65;';
             iconHtml = `
@@ -8557,7 +9287,7 @@ function renderTimetableCards() {
             const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
             const mins = Math.floor((diffMs / 1000 / 60) % 60);
-            
+
             // Single premium style for all upcoming exams
             cardStyle = 'background: #000000; border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 10px 40px rgba(0,0,0,0.6);';
             iconHtml = `
@@ -8567,7 +9297,7 @@ function renderTimetableCards() {
                     <div class="tt-dcb-glow"></div>
                 </div>
             `;
-            
+
             statusHtml = `
                 <div class="tt-countdown-wrapper" style="display: flex; gap: 0.6rem; margin-top: 0;">
                     <div class="tt-countdown-box">
@@ -8585,9 +9315,9 @@ function renderTimetableCards() {
                 </div>
             `;
         }
-        
+
         const animDelay = index * 0.1;
-        
+
         return `
             <div class="tt-premium-card tt-exam-card" style="padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.8rem; ${cardStyle} animation: slideUp 0.3s ease ${animDelay}s both; position: relative; border-radius: 16px;">
                 
@@ -8634,13 +9364,13 @@ function renderAITools() {
         try {
             const raw = localStorage.getItem('auth_user_full');
             const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
-            const u = fbUser || (raw ? (() => { try { return JSON.parse(raw); } catch(e) { return null; } })() : null);
+            const u = fbUser || (raw ? (() => { try { return JSON.parse(raw); } catch (e) { return null; } })() : null);
             if (!u) return;
             const uid = u.uid || u.id;
             const apiUrl = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? ((location.port === '5500' || location.port === '5501') ? 'http://localhost:3000' : location.origin) : 'https://skil-matrix-server.onrender.com';
             const res = await fetch(`${apiUrl}/api/user-plan?uid=${uid}&_t=${Date.now()}`);
             let data = await res.json();
-            
+
             // Admin override for premium AI coach
             try {
                 const u = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
@@ -8649,7 +9379,7 @@ function renderAITools() {
                 if (adminEmails.includes(email)) {
                     data = { success: true, plan: 'pro', expiry: '2099-12-31T23:59:59Z' };
                 }
-            } catch(e) {}
+            } catch (e) { }
             const isPlanExpiredNow = !!(data.expiry && Number.isFinite(new Date(data.expiry).getTime()) && new Date(data.expiry).getTime() <= Date.now());
             const resolvedAiPlan = (!data.plan || data.plan === 'free' || isPlanExpiredNow) ? 'free' : data.plan;
             if (typeof window._syncGlobalUserPlanState === 'function') {
@@ -8663,19 +9393,19 @@ function renderAITools() {
                     if (window.unlockPremiumAI) window.unlockPremiumAI();
                 }
             }
-        } catch(e) { console.warn("AI Coach Backend Sync Error:", e); }
+        } catch (e) { console.warn("AI Coach Backend Sync Error:", e); }
     }, 50);
 
     const rawUser = localStorage.getItem('auth_user_full');
     let aiUid = 'guest';
     let cachedAiObj = null;
-    if (rawUser) { try { cachedAiObj = JSON.parse(rawUser); aiUid = cachedAiObj.uid || cachedAiObj.id || 'guest'; } catch(e) {} }
+    if (rawUser) { try { cachedAiObj = JSON.parse(rawUser); aiUid = cachedAiObj.uid || cachedAiObj.id || 'guest'; } catch (e) { } }
     const knownAiExpiry = window._activeUserExpiry || (cachedAiObj && cachedAiObj.planExpiry) || null;
     const isAiExpiryPast = !!(knownAiExpiry && Number.isFinite(new Date(knownAiExpiry).getTime()) && new Date(knownAiExpiry).getTime() <= Date.now());
     if (isAiExpiryPast) {
         window._activeUserPlan = 'free';
         window._activeUserExpiry = null;
-        try { localStorage.setItem('is_premium_' + aiUid, 'false'); } catch(_) {}
+        try { localStorage.setItem('is_premium_' + aiUid, 'false'); } catch (_) { }
     }
 
     let todayDate = new Date().toDateString();
@@ -9310,7 +10040,7 @@ function renderAITools() {
     `;
 }
 
-window._syncGlobalUserPlanState = function(planKey, expiryIso, opts = {}) {
+window._syncGlobalUserPlanState = function (planKey, expiryIso, opts = {}) {
     const normalized = String(planKey || 'free').toLowerCase();
     const isPaid = normalized && normalized !== 'free';
     window._activeUserPlan = isPaid ? normalized : null;
@@ -9326,18 +10056,18 @@ window._syncGlobalUserPlanState = function(planKey, expiryIso, opts = {}) {
             cached.planExpiry = expiryIso || null;
             localStorage.setItem('auth_user_full', JSON.stringify(cached));
         }
-    } catch (e) {}
+    } catch (e) { }
 
     if (uid && uid !== 'guest') {
         if (normalized === 'pro') {
             if (typeof window.unlockPremiumAI === 'function') window.unlockPremiumAI();
-            else try { localStorage.setItem('is_premium_' + uid, 'true'); } catch (_) {}
+            else try { localStorage.setItem('is_premium_' + uid, 'true'); } catch (_) { }
         } else {
             if (typeof window.revertToFreeAI === 'function') window.revertToFreeAI();
-            else try { localStorage.setItem('is_premium_' + uid, 'false'); } catch (_) {}
+            else try { localStorage.setItem('is_premium_' + uid, 'false'); } catch (_) { }
         }
         if (!opts.skipProfileFetch && window.profileManager && typeof window.profileManager.fetchUserPlan === 'function') {
-            window.profileManager.fetchUserPlan(uid).catch(() => {});
+            window.profileManager.fetchUserPlan(uid).catch(() => { });
         }
     }
 
@@ -9348,50 +10078,50 @@ window._syncGlobalUserPlanState = function(planKey, expiryIso, opts = {}) {
         window.dispatchEvent(new CustomEvent('user-plan-updated', {
             detail: { plan: normalized, expiry: expiryIso || null, uid }
         }));
-    } catch (_) {}
+    } catch (_) { }
 };
 
-window.unlockPremiumAI = function() {
+window.unlockPremiumAI = function () {
     const rawUser = localStorage.getItem('auth_user_full');
     let aiUid = 'guest';
-    if (rawUser) { try { const u = JSON.parse(rawUser); aiUid = u.uid || u.id || 'guest'; } catch(e) {} }
+    if (rawUser) { try { const u = JSON.parse(rawUser); aiUid = u.uid || u.id || 'guest'; } catch (e) { } }
     localStorage.setItem('is_premium_' + aiUid, 'true');
-    
+
     // Remove overlay
     const overlay = document.getElementById('premium-lock-overlay');
     if (overlay) overlay.remove();
-    
+
     // Upgrade header instantly
     const icon = document.getElementById('ai-header-icon');
     const title = document.getElementById('ai-header-title');
     const badge = document.getElementById('ai-pro-badge');
-    
+
     if (icon) { icon.classList.remove('free-tier'); icon.classList.add('premium-tier'); }
     if (title) { title.classList.remove('free-tier'); title.classList.add('premium-tier'); }
-    if (badge) { 
-        badge.classList.remove('free-tier'); 
-        badge.classList.add('premium-tier'); 
-        badge.textContent = 'PRO'; 
+    if (badge) {
+        badge.classList.remove('free-tier');
+        badge.classList.add('premium-tier');
+        badge.textContent = 'PRO';
     }
 };
 
-window.revertToFreeAI = function() {
+window.revertToFreeAI = function () {
     const rawUser = localStorage.getItem('auth_user_full');
     let aiUid = 'guest';
-    if (rawUser) { try { const u = JSON.parse(rawUser); aiUid = u.uid || u.id || 'guest'; } catch(e) {} }
+    if (rawUser) { try { const u = JSON.parse(rawUser); aiUid = u.uid || u.id || 'guest'; } catch (e) { } }
     localStorage.setItem('is_premium_' + aiUid, 'false');
-    
+
     // Downgrade header instantly
     const icon = document.getElementById('ai-header-icon');
     const title = document.getElementById('ai-header-title');
     const badge = document.getElementById('ai-pro-badge');
-    
+
     if (icon) { icon.classList.remove('premium-tier'); icon.classList.add('free-tier'); }
     if (title) { title.classList.remove('premium-tier'); title.classList.add('free-tier'); }
-    if (badge) { 
-        badge.classList.remove('premium-tier'); 
-        badge.classList.add('free-tier'); 
-        badge.textContent = 'FREE'; 
+    if (badge) {
+        badge.classList.remove('premium-tier');
+        badge.classList.add('free-tier');
+        badge.textContent = 'FREE';
     }
 
     // Immediately show lock if usage is already >= MAX_FREE_USAGE
@@ -9401,7 +10131,7 @@ window.revertToFreeAI = function() {
     }
 };
 
-window.showPremiumLockOverlay = function() {
+window.showPremiumLockOverlay = function () {
     const container = document.querySelector('.ai-premium-container');
     if (container && !document.getElementById('premium-lock-overlay')) {
         const overlay = document.createElement('div');
@@ -9419,7 +10149,7 @@ window.showPremiumLockOverlay = function() {
     }
 };
 
-window.useQuickPrompt = function(promptText) {
+window.useQuickPrompt = function (promptText) {
     const input = document.getElementById('ai-chat-input');
     if (input) {
         input.value = promptText;
@@ -9427,37 +10157,37 @@ window.useQuickPrompt = function(promptText) {
     }
 };
 
-window.startAIVoiceInput = function() {
+window.startAIVoiceInput = function () {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
         alert("Your browser does not support Voice Input. Please use Chrome or Edge.");
         return;
     }
-    
+
     const micBtn = document.getElementById('ai-mic-btn');
     if (micBtn) {
         micBtn.style.color = '#ff4757';
         micBtn.style.background = 'rgba(255,71,87,0.1)';
         micBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
     }
-    
+
     const recognition = new SpeechRecognition();
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
-    
-    recognition.onresult = async function(event) {
+
+    recognition.onresult = async function (event) {
         const text = event.results[0][0].transcript;
-        
+
         try {
             const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(text)}`);
             const data = await res.json();
             const translatedText = data[0][0][0];
-            
+
             const input = document.getElementById('ai-chat-input');
             if (input) {
                 input.value = input.value + (input.value ? ' ' : '') + translatedText;
             }
-        } catch(e) {
+        } catch (e) {
             console.error("Translation failed, using original text", e);
             const input = document.getElementById('ai-chat-input');
             if (input) {
@@ -9466,8 +10196,8 @@ window.startAIVoiceInput = function() {
         }
         resetMicBtn();
     };
-    
-    recognition.onerror = function(event) {
+
+    recognition.onerror = function (event) {
         console.error('Speech recognition error:', event.error);
         if (event.error === 'not-allowed') {
             alert("Microphone access was denied. Please allow microphone permissions in your browser settings.");
@@ -9476,11 +10206,11 @@ window.startAIVoiceInput = function() {
         }
         resetMicBtn();
     };
-    
-    recognition.onend = function() {
+
+    recognition.onend = function () {
         resetMicBtn();
     };
-    
+
     function resetMicBtn() {
         if (micBtn) {
             micBtn.style.color = '#71717a';
@@ -9488,7 +10218,7 @@ window.startAIVoiceInput = function() {
             micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
         }
     }
-    
+
     try {
         recognition.start();
     } catch (e) {
@@ -9497,13 +10227,13 @@ window.startAIVoiceInput = function() {
     }
 };
 
-window.handleAIChatSubmit = async function(e) {
+window.handleAIChatSubmit = async function (e) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     if (window._aiChatInFlight) return;
 
     const rawUser = localStorage.getItem('auth_user_full');
     let aiUid = 'guest';
-    if (rawUser) { try { const u = JSON.parse(rawUser); aiUid = u.uid || u.id || 'guest'; } catch(e) {} }
+    if (rawUser) { try { const u = JSON.parse(rawUser); aiUid = u.uid || u.id || 'guest'; } catch (e) { } }
 
     let todayDate = new Date().toDateString();
     let storedDate = localStorage.getItem('ai_usage_date_' + aiUid);
@@ -9513,19 +10243,19 @@ window.handleAIChatSubmit = async function(e) {
     }
 
     let cachedSubObj = null;
-    if (rawUser) { try { cachedSubObj = JSON.parse(rawUser); } catch(_) {} }
+    if (rawUser) { try { cachedSubObj = JSON.parse(rawUser); } catch (_) { } }
     const knownSubExpiry = window._activeUserExpiry || (cachedSubObj && cachedSubObj.planExpiry) || null;
     const isSubExpiryPast = !!(knownSubExpiry && Number.isFinite(new Date(knownSubExpiry).getTime()) && new Date(knownSubExpiry).getTime() <= Date.now());
     if (isSubExpiryPast) {
         window._activeUserPlan = 'free';
         window._activeUserExpiry = null;
-        try { localStorage.setItem('is_premium_' + aiUid, 'false'); } catch(_) {}
+        try { localStorage.setItem('is_premium_' + aiUid, 'false'); } catch (_) { }
     }
 
     let isPremium = !isSubExpiryPast && ((window._activeUserPlan === 'pro') || (localStorage.getItem('is_premium_' + aiUid) === 'true'));
     let aiUsage = parseInt(localStorage.getItem('ai_usage_count_' + aiUid) || '0');
     const MAX_FREE_USAGE = 5;
-    
+
     if (!isPremium && aiUsage >= MAX_FREE_USAGE) {
         window.showPremiumLockOverlay();
         return;
@@ -9538,7 +10268,7 @@ window.handleAIChatSubmit = async function(e) {
     if (!isPremium) {
         aiUsage++;
         localStorage.setItem('ai_usage_count_' + aiUid, aiUsage);
-        
+
         if (aiUsage >= MAX_FREE_USAGE) {
             setTimeout(() => {
                 window.showPremiumLockOverlay();
@@ -9547,7 +10277,7 @@ window.handleAIChatSubmit = async function(e) {
     }
 
     input.value = '';
-    input.style.height = ''; 
+    input.style.height = '';
     const historyBox = document.getElementById('ai-chat-history');
 
     const quickPrompts = document.getElementById('ai-quick-prompts');
@@ -9588,7 +10318,7 @@ window.handleAIChatSubmit = async function(e) {
         }
 
         document.getElementById(loaderId)?.remove();
-        
+
         let mathBlocks = [];
         let codeBlocks = [];
         let processedAnswer = String(answer || '');
@@ -9597,7 +10327,7 @@ window.handleAIChatSubmit = async function(e) {
         processedAnswer = processedAnswer.replace(/```[\s\S]*?```|`[^`\n]+`/g, match => {
             codeBlocks.push(match); return `@@@CODE_${codeBlocks.length - 1}@@@`;
         });
-        
+
         processedAnswer = processedAnswer.replace(/\$\$[\s\S]*?\$\$/g, match => {
             mathBlocks.push(match); return `@@@MATH_${mathBlocks.length - 1}@@@`;
         });
@@ -9618,7 +10348,7 @@ window.handleAIChatSubmit = async function(e) {
         });
 
         let finalHtml = window.marked && window.marked.parse ? marked.parse(processedAnswer) : processedAnswer.replace(/\n/g, '<br>');
-        
+
         mathBlocks.forEach((block, index) => {
             finalHtml = finalHtml.replace(`@@@MATH_${index}@@@`, () => block);
         });
@@ -9632,7 +10362,7 @@ window.handleAIChatSubmit = async function(e) {
                 </div>
             </div>
         `);
-        
+
         const renderMath = () => {
             const targetEl = document.getElementById(msgId);
             if (!targetEl) return;
@@ -9641,14 +10371,14 @@ window.handleAIChatSubmit = async function(e) {
                 try {
                     renderFn(targetEl, {
                         delimiters: [
-                            {left: '$$', right: '$$', display: true},
-                            {left: '$', right: '$', display: false},
-                            {left: '\\(', right: '\\)', display: false},
-                            {left: '\\[', right: '\\]', display: true}
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false },
+                            { left: '\\(', right: '\\)', display: false },
+                            { left: '\\[', right: '\\]', display: true }
                         ],
                         throwOnError: false
                     });
-                } catch(e) {
+                } catch (e) {
                     console.debug("KaTeX parse warning:", e);
                 }
             }
@@ -9658,7 +10388,7 @@ window.handleAIChatSubmit = async function(e) {
         if (hasRenderMath) {
             renderMath();
         } else if (window.loadKaTeX) {
-            window.loadKaTeX().then(renderMath).catch(() => {});
+            window.loadKaTeX().then(renderMath).catch(() => { });
         }
     } catch (err) {
         document.getElementById(loaderId)?.remove();
@@ -9676,7 +10406,7 @@ window.handleAIChatSubmit = async function(e) {
     historyBox.scrollTop = historyBox.scrollHeight;
 }
 
-window.copyAIBubbleText = function(btn) {
+window.copyAIBubbleText = function (btn) {
     try {
         const bubble = btn.closest('.chat-message').querySelector('.msg-bubble');
         if (bubble) {
@@ -9837,7 +10567,7 @@ function renderOverview() {
                 }
             }
         }
-    } catch (_) {}
+    } catch (_) { }
 
     const userStreak = currentUser.coding_streak || 0;
     const streakText = userStreak === 1 ? "1 Day" : `${userStreak} Days`;
@@ -10066,7 +10796,7 @@ async function fetchAndPopulateLiveStats() {
                         resources: d.resources || 0,
                         ts: Date.now()
                     }));
-                } catch (_) {}
+                } catch (_) { }
             }
         };
 
@@ -10078,7 +10808,7 @@ async function fetchAndPopulateLiveStats() {
             }
             window.addEventListener('storage', (e) => {
                 if (e.key === 'skm_dash_stats_sync' && e.newValue) {
-                    try { applyStatsSync(JSON.parse(e.newValue), false); } catch (_) {}
+                    try { applyStatsSync(JSON.parse(e.newValue), false); } catch (_) { }
                 }
             });
             window.addEventListener('dashboard-stats-updated', (e) => applyStatsSync(e?.detail, true));
@@ -10089,7 +10819,7 @@ async function fetchAndPopulateLiveStats() {
             if (dashStats) {
                 applyStatsSync(dashStats, true);
             }
-        } catch (_) {}
+        } catch (_) { }
 
         // 1. Fetch User Data to update Your Progress from Supabase (querying both users & profiles tables in parallel to get full stats)
         const myId = window.currentUser?.uid || window.currentUser?.id;
@@ -10108,10 +10838,10 @@ async function fetchAndPopulateLiveStats() {
                 const referralCount = Number(dbProfile.referral_count || 0);
                 const focusMinutes = Number(dbUser.focusminutes || 0);
                 const codingXp = Number(dbUser.coding_xp || 0);
-                // Ensure overall XP matches leaderboard calculation perfectly (20 per upload, 50 per referral)
-                const trueXp = (uploads * 20) + (referralCount * 50);
+                // Overall XP excludes referrals (referrals unlock 1-Month Scholar Pro, no XP/SP)
+                const trueXp = uploads * 20;
                 if (Number(dbUser.xp || 0) !== trueXp) {
-                    sb.from('users').update({ xp: trueXp }).eq('id', myId).then(() => {}).catch(() => {});
+                    sb.from('users').update({ xp: trueXp }).eq('id', myId).then(() => { }).catch(() => { });
                 }
 
                 // Update global currentUser context
@@ -10154,7 +10884,7 @@ async function fetchAndPopulateLiveStats() {
         }
 
         const subjectStats = {};
-        
+
         // Add DB notes stats
         dbNotesViews.forEach(n => {
             const sub = n.subject;
@@ -11380,7 +12110,7 @@ async function renderSubjectStep() {
     // Try College-Specific Key first, then fallback to Common Key
     const collegeKey = `${selState.college.id}-${selState.branch.id}-${selState.semester}`;
     const commonKey = `${selState.branch.id}-${selState.semester}`;
-    
+
     // Only use the global/common fallback if the college is Medicaps
     const globalSubjects = selState.college.id === 'medicaps' || selState.college.id.includes('medicaps')
         ? (GlobalData.subjects[collegeKey] || GlobalData.subjects[commonKey] || [])
@@ -11394,26 +12124,26 @@ async function renderSubjectStep() {
             sb = module.supabase;
             window.supabase = sb;
         }
-        
+
         // Fetch subjects added by admin for this specific college/branch/sem
         const { data } = await sb.from('college_subjects')
             .select('id, subject_name, subject_code')
             .eq('college_id', selState.college.id)
             .eq('branch_id', selState.branch.id)
             .eq('semester', selState.semester);
-            
+
         if (data) customSubjects = data;
-    } catch(e) { 
-        console.error('Error fetching custom subjects:', e); 
+    } catch (e) {
+        console.error('Error fetching custom subjects:', e);
     }
 
     // Combine global subjects with custom subjects, avoiding duplicates by name
     const combined = [...globalSubjects];
     customSubjects.forEach(cs => {
         if (!combined.find(s => s.name.toLowerCase() === cs.subject_name.toLowerCase())) {
-            combined.push({ 
-                id: cs.id, 
-                name: cs.subject_name, 
+            combined.push({
+                id: cs.id,
+                name: cs.subject_name,
                 code: cs.subject_code || 'SUB',
                 icon: '📚'
             });
@@ -11566,7 +12296,7 @@ function showNotes(activeTab = 'notes') {
 };
 
 // ── SKiL MATRiX AERODYNAMIC JET TURBINE LOADER (MATCHING CODING ARENA) ───
-window.getSmTurbineLoaderHtml = function(options = {}) {
+window.getSmTurbineLoaderHtml = function (options = {}) {
     const title = options.title || 'SKiL MATRiX';
     const badge = options.badge || 'WORKSPACE';
     const message = options.message || 'Synchronizing your educational workspace';
@@ -11633,7 +12363,7 @@ window.getSmTurbineLoaderHtml = function(options = {}) {
 };
 
 // ── AUTHENTIC FILE FORMAT DETECTOR & ICONS ──────────────────────────────
-window.getNoteFormatInfo = function(note) {
+window.getNoteFormatInfo = function (note) {
     if (!note) note = {};
     const title = (note.title || note.name || '').toLowerCase();
     const url = (note.url || note.fileUrl || note.driveLink || '').toLowerCase();
@@ -11683,7 +12413,7 @@ window.getNoteFormatInfo = function(note) {
 };
 
 // ── RELIABLE AUTHOR AVATAR BUILDER ──────────────────────────────────────
-window.getNoteAuthorAvatarHtml = function(note) {
+window.getNoteAuthorAvatarHtml = function (note) {
     if (!note) note = {};
     const uploader = (note.uploaderName || note.uploader || '').trim();
     const isSkilMatrix = !uploader || uploader.toLowerCase().includes('skil matrix');
@@ -11691,7 +12421,7 @@ window.getNoteAuthorAvatarHtml = function(note) {
     if (isSkilMatrix) {
         return `<img src="/assets/logo.jpg?v=7.0" onerror="this.onerror=null; this.src='/assets/logo_transparent.png';" alt="SKiL MATRiX" style="width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid rgba(0,242,255,0.3);flex-shrink:0;vertical-align:middle;display:inline-block;">`;
     }
-    
+
     if (note.uploaderAvatar || note.avatar) {
         return `<img src="${note.uploaderAvatar || note.avatar}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" alt="${uploader}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.1);flex-shrink:0;vertical-align:middle;display:inline-block;"><span class="sm-fallback-avatar" style="display:none;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.1);align-items:center;justify-content:center;font-size:9px;font-weight:bold;color:#fff;vertical-align:middle;">${(uploader.charAt(0) || 'U').toUpperCase()}</span>`;
     }
@@ -11832,7 +12562,7 @@ window.renderMyUploads = function () {
 
     // --- FETCH FROM SUPABASE ---
     const cacheKey = `my_uploads_${currentUser.id}`;
-    
+
     // Quick load from cache
     const myUploadsLoader = window.getSmTurbineLoaderHtml ? window.getSmTurbineLoaderHtml({
         title: 'SKiL MATRiX',
@@ -11872,23 +12602,23 @@ window.renderMyUploads = function () {
 
             for (let i = 0; i < results.length; i += 2) {
                 const pendingRes = results[i];
-                const approvedRes = results[i+1];
+                const approvedRes = results[i + 1];
                 if (pendingRes.data) {
-                    allUploads.push(...pendingRes.data.map(d => ({...d, status: 'pending'})));
+                    allUploads.push(...pendingRes.data.map(d => ({ ...d, status: 'pending' })));
                 }
                 if (approvedRes.data) {
-                    allUploads.push(...approvedRes.data.map(d => ({...d, status: 'approved'})));
+                    allUploads.push(...approvedRes.data.map(d => ({ ...d, status: 'approved' })));
                 }
             }
-            
+
             // Sort by creation date descending
-            allUploads.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-            
+            allUploads.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
             // Cache it
-            try { localStorage.setItem(cacheKey, JSON.stringify(allUploads)); } catch(e) {}
-            
+            try { localStorage.setItem(cacheKey, JSON.stringify(allUploads)); } catch (e) { }
+
             render(allUploads);
-            
+
         } catch (err) {
             console.error("Supabase My Uploads Error:", err);
             const hasCachedContent = container.querySelector('.glass-card');
@@ -11919,7 +12649,7 @@ window.deleteUploadedNote = async function (noteId) {
         try {
             // Only attempt to delete from pending_notes. Users cannot delete approved notes.
             const { error } = await supabase.from('pending_notes').delete().eq('id', noteId);
-            
+
             if (error) {
                 console.error("Delete failed:", error);
                 if (window.showToast) window.showToast("Failed to delete note.", "error");
@@ -11930,7 +12660,7 @@ window.deleteUploadedNote = async function (noteId) {
                 }
                 return;
             }
-            
+
             if (window.showToast) window.showToast("Note deleted successfully!", "success");
 
             // Remove from DOM immediately
@@ -11966,7 +12696,7 @@ window.deleteUploadedNote = async function (noteId) {
 };
 
 window._avatarCache = {};
-window.loadUserAvatar = async function(uid, imgElement, fallbackName) {
+window.loadUserAvatar = async function (uid, imgElement, fallbackName) {
     if (!uid) return;
     if (window._avatarCache[uid]) {
         if (window._avatarCache[uid] !== 'none') imgElement.src = window._avatarCache[uid];
@@ -12070,7 +12800,7 @@ function getUnitNumber(n) {
     if (!n) return Infinity;
     const rawUnit = n.unit || n.unit_number || n.unitTag || n.unit_tag;
     let str = '';
-    
+
     if (rawUnit !== undefined && rawUnit !== null && rawUnit !== '') {
         str = String(rawUnit).trim().toLowerCase();
     } else {
@@ -12089,7 +12819,7 @@ function getUnitNumber(n) {
     if (unitDigitMatch) {
         return parseInt(unitDigitMatch[1], 10);
     }
-    
+
     const digitMatch = str.match(/\b\d+\b/) || str.match(/\d+/);
     if (digitMatch) {
         return parseInt(digitMatch[0], 10);
@@ -12116,11 +12846,11 @@ function getUnitNumber(n) {
 
 function getPyqPriority(title) {
     const titleLower = title.toLowerCase();
-    
+
     // Extract 4-digit year (usually starts with 20 or 19)
     const yearMatch = titleLower.match(/\b(19\d{2}|20\d{2})\b/);
     const year = yearMatch ? parseInt(yearMatch[1], 10) : 0;
-    
+
     // Determine month/term score
     let monthScore = 0;
     if (titleLower.includes('dec') || titleLower.includes('winter')) {
@@ -12152,7 +12882,7 @@ function getPyqPriority(title) {
     } else if (titleLower.includes('mid sem')) {
         monthScore = 3;
     }
-    
+
     return { year, monthScore };
 }
 
@@ -12161,18 +12891,18 @@ function sortNotesByLatest(notesList) {
         // First try to sort by year & month extracted from title
         const priorityA = getPyqPriority(a.title || a.name || '');
         const priorityB = getPyqPriority(b.title || b.name || '');
-        
+
         if (priorityA.year !== priorityB.year) {
             return priorityB.year - priorityA.year; // latest year first
         }
         if (priorityA.monthScore !== priorityB.monthScore) {
             return priorityB.monthScore - priorityA.monthScore; // latest month first
         }
-        
+
         // If no year/month in title, or they are equal, sort by upload/creation date
         const timeA = a.createdAt || a.created_at || 0;
         const timeB = b.createdAt || b.created_at || 0;
-        
+
         const getMs = (val) => {
             if (!val) return 0;
             if (typeof val.toMillis === 'function') return val.toMillis();
@@ -12181,14 +12911,14 @@ function sortNotesByLatest(notesList) {
             const parsed = Date.parse(val);
             return isNaN(parsed) ? 0 : parsed;
         };
-        
+
         const msA = getMs(timeA);
         const msB = getMs(timeB);
-        
+
         if (msA !== msB) {
             return msB - msA; // latest first
         }
-        
+
         // Fallback to alphabetical title
         return (a.title || a.name || '').localeCompare(b.title || b.name || '');
     });
@@ -12198,11 +12928,11 @@ function sortNotesUnitWise(notesList) {
     return [...notesList].sort((a, b) => {
         const unitA = getUnitNumber(a);
         const unitB = getUnitNumber(b);
-        
+
         if (unitA !== unitB) {
             return unitA - unitB;
         }
-        
+
         const titleA = (a.title || a.subjectName || '').toLowerCase();
         const titleB = (b.title || b.subjectName || '').toLowerCase();
         return titleA.localeCompare(titleB);
@@ -12229,7 +12959,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
 
                 const colId = selState.college?.id;
                 const branchId = selState.branch?.id;
-                const semName = selState.semester; 
+                const semName = selState.semester;
 
                 let { data, error } = await sb.from('college_subjects')
                     .select('syllabus, description')
@@ -12243,7 +12973,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                 if (data && (data.syllabus || data.description)) {
                     syllabusText = data.syllabus || data.description;
                 }
-                
+
                 // Fallback to global syllabus if custom one is not found
                 if (!syllabusText) {
                     const { data: globalData, error: globalErr } = await sb.from('college_subjects')
@@ -12251,7 +12981,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                         .eq('college_id', 'global')
                         .eq('subject_name', subjectName)
                         .single();
-                        
+
                     if (globalData && (globalData.syllabus || globalData.description)) {
                         syllabusText = globalData.syllabus || globalData.description;
                     }
@@ -12262,13 +12992,13 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                     const unitRegex = /(Unit\s*[-–: ]*\s*[0-9IVX]+[\s\S]*?(?=(?:Unit\s*[-–: ]*\s*[0-9IVX]+)|$))/gi;
                     let units = [];
                     let match;
-                    
+
                     while ((match = unitRegex.exec(cleanText)) !== null) {
                         let block = match[1].trim();
                         // Extract Unit number + up to the first comma or period as the descriptive title
                         let titleMatch = block.match(/^(Unit\s*[-–: ]*\s*[0-9IVX]+(?:[^,.\n]+)?)/i);
                         let title = titleMatch ? titleMatch[1].trim().toUpperCase() : 'UNIT';
-                        
+
                         // Fallback if title gets absurdly long
                         if (title.length > 80) {
                             let fallback = block.match(/^(Unit\s*[-–: ]*\s*[0-9IVX]+)/i);
@@ -12276,7 +13006,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                         }
 
                         let desc = block.substring(titleMatch ? titleMatch[0].length : 0).replace(/^[,.\-–:\s]+/, '').trim();
-                        
+
                         units.push({ title: title, desc: desc });
                     }
 
@@ -12374,7 +13104,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                 }
 
                 query = query.limit(100);
-                
+
                 const { data, error } = await query;
                 if (error) {
                     console.error('dashboard: Supabase fetch error:', error);
@@ -12390,7 +13120,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                     }));
                 }
             }
-        } catch(e) {
+        } catch (e) {
             console.error('dashboard: Direct fetch failed:', e);
         }
 
@@ -12402,7 +13132,7 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                 staticNotes = globalNotes['global']?.[selState.subject.name] || [];
             }
         }
-        
+
         // Merge with window.NotesDB cache strictly for active college & branch
         let cachedNotes = [];
         if (window.NotesDB) {
@@ -12443,12 +13173,12 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
         const filtered = deduplicatedNotes.filter(n => {
             const noteSem = n.semester || n.semesterId;
             const semMatch = !querySem || !noteSem || noteSem === querySem || (altSem && noteSem === altSem) || noteSem === 'Unknown';
-            
+
             // Strict Subject Match
             const isCorrectSubject = (
-                (n.subjectId === subjectId) || 
-                (n.subject === subjectId) || 
-                (n.subject === selState.subject.name) || 
+                (n.subjectId === subjectId) ||
+                (n.subject === subjectId) ||
+                (n.subject === selState.subject.name) ||
                 (n.subjectName === selState.subject.name) ||
                 (n.name === selState.subject.name)
             );
@@ -12462,8 +13192,8 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
             const branchMatch = !noteBranch || noteBranch === activeBranchId || (activeBranchName && noteBranch === activeBranchName);
 
             const isCorrectType = (
-                n.type === tabType || 
-                !n.type || 
+                n.type === tabType ||
+                !n.type ||
                 (tabType === 'notes' && n.type === undefined)
             );
 
@@ -12936,7 +13666,7 @@ window.uploadNote = async function (formData) {
             try {
                 const incXp = increment ? increment(20) : (window.firebaseServices.increment ? window.firebaseServices.increment(20) : null);
                 const incUploads = increment ? increment(1) : (window.firebaseServices.increment ? window.firebaseServices.increment(1) : null);
-                
+
                 if (incXp && incUploads) {
                     const userRef = doc(db, 'users', currentUser.id);
                     await updateDoc(userRef, {
@@ -13147,7 +13877,7 @@ function initRealTimeDB() {
         try {
             const c = JSON.parse(localStorage.getItem('skm_dash_stats_sync') || 'null');
             if (c && c.resources) hasCachedResources = true;
-        } catch (_) {}
+        } catch (_) { }
         if (totalResourcesEl && !window.globalAnalyticsData?.adminTotalResources && !hasCachedResources) {
             let allGlobalCount = 0;
             if (typeof globalNotes !== 'undefined') {
@@ -13206,7 +13936,7 @@ const LeaderboardData = {
     college: []
 };
 
-window.buildLbAvatarHtml = function(item, fallbackClass = '') {
+window.buildLbAvatarHtml = function (item, fallbackClass = '') {
     const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const raw = (item && (item.logo || item.avatar || item.photo || item.photoURL)) || '';
     let resolved = typeof raw === 'string' ? raw.trim() : '';
@@ -13230,7 +13960,7 @@ window.buildLbAvatarHtml = function(item, fallbackClass = '') {
     return `<span${clsAttr}>${initial}</span>`;
 };
 
-window.hydrateMissingLbAvatars = function() {
+window.hydrateMissingLbAvatars = function () {
     const els = Array.from(document.querySelectorAll('img[data-lb-uid]'));
     if (!els.length) return;
     window._lbPhotoCache = window._lbPhotoCache || {};
@@ -13452,9 +14182,9 @@ function updateLeaderboardUI() {
                 }
             }
 
-            // Recalculate true XP from components (20 per upload, 50 per referral)
+            // Recalculate true XP (referrals do NOT add XP/SP — referral_count shown separately)
             mergedUsers.forEach(u => {
-                u.xp = ((u.uploads || 0) * 20) + ((u.referral_count || 0) * 50);
+                u.xp = (u.uploads || 0) * 20;
             });
 
             // Sort ALL data by calculated XP for unified leaderboard to find true global rank
@@ -13492,7 +14222,7 @@ function generateUnifiedLeaderboard(data) {
     let myRank = '-';
     let myIndex = -1;
     let myItem = null;
-    
+
     if (u) {
         const uid = u.id || u.uid;
         myIndex = data.findIndex(x => x.id === uid || x.uid === uid);
@@ -13500,20 +14230,20 @@ function generateUnifiedLeaderboard(data) {
         const myScore = myIndex !== -1 ? (data[myIndex].xp || 0) : (u.xp || 0);
         myRank = myIndex !== -1 ? (myIndex + 1) : '-';
         const myPrize = myScore * 10;
-        
+
         // We no longer display the userStatsBanner box, but we keep the variable empty.
-        
+
         // --- REAL-TIME SIDEBAR CROWN SYNC ---
         const isRank1 = (myRank === 1);
         try {
             const cache = JSON.parse(localStorage.getItem('auth_user_full')) || {};
             cache.isRank1 = isRank1;
             localStorage.setItem('auth_user_full', JSON.stringify(cache));
-        } catch(e) {}
-        
+        } catch (e) { }
+
         const wrapperEl = document.getElementById('sidebar-avatar-wrapper');
         const avEl = document.getElementById('instant-avatar');
-        
+
         if (isRank1) {
             if (wrapperEl && !wrapperEl.querySelector('.sidebar-crown')) {
                 const crownEl = document.createElement('div');
@@ -13546,13 +14276,13 @@ function generateUnifiedLeaderboard(data) {
     if (spotlightData[2]) visualSpotlight.push({ ...spotlightData[2], rank: 3 });
 
     let spotlightHtml = '<div id="podium-container"><div class="lb-spotlight-3d">';
-    
+
     visualSpotlight.forEach(item => {
         const scoreVal = item.xp || 0;
         const prizeVal = scoreVal * 10;
         const avatar = item.logo || item.avatar || '';
         const crown = item.rank === 1 ? '<div class="spotlight-crown-3d">👑</div>' : '';
-        
+
         let resolvedAvatar = avatar;
         if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
 
@@ -13583,7 +14313,7 @@ function generateUnifiedLeaderboard(data) {
     // Ranks 1 to 10
     const listData = data.slice(0, 10);
     let listHtml = '';
-    
+
     // Always render table if there's someone to show OR if current user needs a row
     if (listData.length > 0 || (myIndex >= 10)) {
         listHtml += `
@@ -13616,7 +14346,7 @@ function generateUnifiedLeaderboard(data) {
             const referrals = item.referral_count || 0;
             const college = item.college || '';
             const avatar = item.logo || item.avatar;
-            
+
             let resolvedAvatar = avatar;
             if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
 
@@ -13627,7 +14357,7 @@ function generateUnifiedLeaderboard(data) {
             const isMe = currUid && (item.id === currUid || item.uid === currUid);
             const highlightStyle = isMe ? 'border: 1px solid rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.15);' : '';
             const youBadge = isMe ? '<span style="font-size:0.7rem; background:#fbbf24; color:#000; padding:2px 6px; border-radius:10px; margin-left:8px; font-weight:bold;">YOU</span>' : '';
-            
+
             const collegeHtml = college ? `<div style="font-size: 0.7rem; color: #a1a1aa; margin-top: 2px;">${college}</div>` : '';
 
             // For top 3, use a different color trophy icon
@@ -13658,7 +14388,7 @@ function generateUnifiedLeaderboard(data) {
                 </div>
             `;
         });
-        
+
         listHtml += `</div>`; // close table body
 
         // If current user is not in top 10, append them at the bottom OUTSIDE the main box visually
@@ -13668,7 +14398,7 @@ function generateUnifiedLeaderboard(data) {
             const referrals = myItem.referral_count || 0;
             const college = myItem.college || '';
             const avatar = myItem.logo || myItem.avatar;
-            
+
             let resolvedAvatar = avatar;
             if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
 
@@ -13702,7 +14432,7 @@ function generateUnifiedLeaderboard(data) {
                 </div>
             `;
         }
-        
+
         listHtml += `</div></div>`;
     }
 
@@ -13715,15 +14445,15 @@ function generateUnifiedLeaderboard(data) {
     `;
 }
 
-window.updateMobilePodium = function(statType, el) {
+window.updateMobilePodium = function (statType, el) {
     if (!window.currentLeaderboardData) return;
-    
+
     // update tabs active state
     if (el) {
         document.querySelectorAll('#mobile-podium-tabs .stat-pill').forEach(pill => pill.classList.remove('active'));
         el.classList.add('active');
     }
-    
+
     // Sort data by statType
     const sortedData = [...window.currentLeaderboardData].sort((a, b) => (b[statType] || 0) - (a[statType] || 0));
 
@@ -13807,7 +14537,7 @@ window.updateMobilePodium = function(statType, el) {
             const referrals = item.referral_count || 0;
             const college = item.college || '';
             const avatar = item.logo || item.avatar;
-            
+
             let resolvedAvatar = avatar;
             if (resolvedAvatar && resolvedAvatar.startsWith('assets/')) resolvedAvatar = '../' + resolvedAvatar;
 
@@ -13818,7 +14548,7 @@ window.updateMobilePodium = function(statType, el) {
             const isMe = currUid && (item.id === currUid || item.uid === currUid);
             const highlightStyle = isMe ? 'border: 1px solid rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.15);' : '';
             const youBadge = isMe ? '<span style="font-size:0.65rem; background:#fbbf24; color:#000; padding:1.5px 6px; border-radius:10px; font-weight:bold; flex-shrink:0;">YOU</span>' : '';
-            
+
             const collegeHtml = college ? `<div style="font-size: 0.7rem; color: #a1a1aa; margin-top: 2px;">${college}</div>` : '';
 
             let rankIconColor = '#6b7280';
@@ -13848,7 +14578,7 @@ window.updateMobilePodium = function(statType, el) {
                 </div>
             `;
         });
-        
+
         listHtml += `</div>`;
 
         if (myIndex >= 10 && myItem) {
@@ -13898,11 +14628,11 @@ window.updateMobilePodium = function(statType, el) {
         listContainer.innerHTML = listHtml;
         if (typeof window.hydrateMissingLbAvatars === 'function') window.hydrateMissingLbAvatars();
     }
-    
+
     // Retrigger animations for both podium and list
     setTimeout(() => {
         const fullWrapper = document.getElementById('premium-leaderboard-wrapper');
-        if(fullWrapper) {
+        if (fullWrapper) {
             fullWrapper.querySelectorAll('.count-up').forEach(counterEl => {
                 const target = parseInt(counterEl.dataset.value);
                 if (isNaN(target)) return;
@@ -13910,7 +14640,7 @@ window.updateMobilePodium = function(statType, el) {
             });
             // Re-animate the podium specifically
             const podiumContainer = document.getElementById('podium-container');
-            if(podiumContainer) {
+            if (podiumContainer) {
                 podiumContainer.querySelectorAll('.count-up').forEach(counterEl => {
                     const target = parseInt(counterEl.dataset.value);
                     if (isNaN(target)) return;
@@ -13999,7 +14729,7 @@ window.renderBookmarks = function () {
     if (!contentArea) return;
 
     if (window.bookmarksUnsubscribe) {
-        try { window.bookmarksUnsubscribe(); } catch (_) {}
+        try { window.bookmarksUnsubscribe(); } catch (_) { }
         window.bookmarksUnsubscribe = null;
     }
 
@@ -14088,7 +14818,7 @@ window.renderBookmarks = function () {
                     if (nid && !localMap.has(nid)) localMap.set(nid, buildNoteObj(nid));
                 });
             }
-        } catch (_) {}
+        } catch (_) { }
     };
 
     const renderMergedBookmarks = () => {
@@ -14204,8 +14934,8 @@ window.renderBookmarks = function () {
                 });
                 renderMergedBookmarks();
             }
-        } catch (_) {}
-    }).catch(() => {});
+        } catch (_) { }
+    }).catch(() => { });
 
     // 3. Listen to Firestore privateDrive (non-fatal if permission denied for non-admins)
     const fsUnsub = onSnapshot(qSaved, (savedSnap) => {
@@ -14216,7 +14946,7 @@ window.renderBookmarks = function () {
             fsMap.set(noteId, buildNoteObj(noteId, data));
         });
         renderMergedBookmarks();
-    }, () => {});
+    }, () => { });
 
     const onBmUpdated = () => {
         loadLocalBookmarks();
@@ -14224,7 +14954,7 @@ window.renderBookmarks = function () {
     };
     window.addEventListener('bookmarks-updated', onBmUpdated);
     window.bookmarksUnsubscribe = () => {
-        try { fsUnsub(); } catch (_) {}
+        try { fsUnsub(); } catch (_) { }
         window.removeEventListener('bookmarks-updated', onBmUpdated);
     };
 
@@ -15006,14 +15736,14 @@ window.selectExamType = function (el, type) {
     });
     el.classList.add('active');
     window.selectedExamType = type;
-    
+
     const btn = document.getElementById('ai-generate-btn');
     btn.disabled = false;
     btn.style.setProperty('background', '#ffffff', 'important');
     btn.style.setProperty('color', '#050505', 'important');
     btn.style.setProperty('cursor', 'pointer', 'important');
     btn.style.setProperty('border-color', '#ffffff', 'important');
-    
+
     btn.onmouseenter = () => {
         if (!btn.disabled) {
             btn.style.setProperty('background', 'rgba(255,255,255,0.9)', 'important');
@@ -15028,7 +15758,7 @@ window.selectExamType = function (el, type) {
             btn.style.setProperty('box-shadow', 'none', 'important');
         }
     };
-    
+
     document.getElementById('ai-credits-left').innerText = `Ready to generate ${type} paper.`;
 };
 
@@ -15045,7 +15775,7 @@ window.handleAIGeneration = async function (subject) {
         btn.style.setProperty('border-color', 'rgba(255,255,255,0.08)', 'important');
         btn.style.setProperty('cursor', 'not-allowed', 'important');
         btn.innerHTML = `<span class="loader-pro" style="width: 14px; height: 14px; border-width: 2px; border-color: rgba(255,255,255,0.4) transparent transparent transparent;"></span> Processing...`;
-        
+
         statusMsg.innerText = "Processing High-Quality Model Paper...";
         statusMsg.style.color = "var(--secondary)";
 
@@ -15076,7 +15806,7 @@ window.handleAIGeneration = async function (subject) {
                         });
                         break;
                     }
-                } catch (_) {}
+                } catch (_) { }
             }
         }
 
@@ -15177,10 +15907,10 @@ window.selectSummaryType = function (el, type) {
     });
     el.classList.add('active');
     window.selectedSummaryType = type;
-    
+
     const unitContainer = document.getElementById('unit-pills-container');
     const btn = document.getElementById('ai-summary-generate-btn');
-    
+
     if (type === 'single-unit') {
         unitContainer.style.display = 'flex';
         window.selectedUnitNumber = null;
@@ -15189,7 +15919,7 @@ window.selectSummaryType = function (el, type) {
             p.style.color = 'rgba(255,255,255,0.7)';
             p.style.borderColor = 'rgba(255,255,255,0.08)';
         });
-        
+
         btn.disabled = true;
         btn.style.setProperty('background', 'rgba(255,255,255,0.02)', 'important');
         btn.style.setProperty('color', 'rgba(255,255,255,0.2)', 'important');
@@ -15199,7 +15929,7 @@ window.selectSummaryType = function (el, type) {
     } else {
         unitContainer.style.display = 'none';
         window.selectedUnitNumber = null;
-        
+
         btn.disabled = false;
         btn.style.setProperty('background', '#ffffff', 'important');
         btn.style.setProperty('color', '#050505', 'important');
@@ -15207,7 +15937,7 @@ window.selectSummaryType = function (el, type) {
         btn.style.setProperty('border-color', '#ffffff', 'important');
         document.getElementById('ai-summary-credits-left').innerText = "Ready to summarize using Full Unit-wise Summary mode.";
     }
-    
+
     btn.onmouseenter = () => {
         if (!btn.disabled) {
             btn.style.setProperty('background', 'rgba(255,255,255,0.9)', 'important');
@@ -15236,7 +15966,7 @@ window.selectUnitNumber = function (el, unitNum) {
         el.style.color = '#a18eff';
         el.style.borderColor = '#a18eff';
     }
-    
+
     const btn = document.getElementById('ai-summary-generate-btn');
     btn.disabled = false;
     btn.style.setProperty('background', '#ffffff', 'important');
@@ -15246,7 +15976,7 @@ window.selectUnitNumber = function (el, unitNum) {
     document.getElementById('ai-summary-credits-left').innerText = `Ready to summarize Unit ${unitNum} only.`;
 };
 
-window.fetchSubjectSyllabusText = async function(subjectName) {
+window.fetchSubjectSyllabusText = async function (subjectName) {
     try {
         let sb = window.supabase;
         if (!sb) {
@@ -15331,7 +16061,7 @@ window.handleAISummaryGeneration = async function (subject) {
         btn.style.setProperty('border-color', 'rgba(255,255,255,0.08)', 'important');
         btn.style.setProperty('cursor', 'not-allowed', 'important');
         btn.innerHTML = `<span class="loader-pro" style="width: 14px; height: 14px; border-width: 2px; border-color: rgba(255,255,255,0.4) transparent transparent transparent;"></span> Processing...`;
-        
+
         statusMsg.innerText = "Checking usage limits...";
         statusMsg.style.color = "var(--secondary)";
 
@@ -15364,7 +16094,7 @@ window.handleAISummaryGeneration = async function (subject) {
                         return;
                     }
                     break;
-                } catch (_) {}
+                } catch (_) { }
             }
         }
 
@@ -15385,18 +16115,18 @@ window.handleAISummaryGeneration = async function (subject) {
         // 3. Simple elegant local Markdown parser
         const parseMarkdownToHTML = (md) => {
             if (!md) return "";
-            
+
             const lines = md.split(/\r?\n/);
             const parsedLines = [];
             let inTable = false;
             let tableRows = [];
             let inCodeBlock = false;
             let codeContent = [];
-            
+
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i];
                 const trimmed = line.trim();
-                
+
                 // 1. Handle Fenced Code Blocks (ASCII diagrams / code)
                 if (trimmed.startsWith('```')) {
                     if (inCodeBlock) {
@@ -15408,7 +16138,7 @@ window.handleAISummaryGeneration = async function (subject) {
                     }
                     continue;
                 }
-                
+
                 if (inCodeBlock) {
                     const escapedLine = line
                         .replace(/&/g, '&amp;')
@@ -15417,7 +16147,7 @@ window.handleAISummaryGeneration = async function (subject) {
                     codeContent.push(escapedLine);
                     continue;
                 }
-                
+
                 // 2. Handle Markdown Tables
                 if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
                     inTable = true;
@@ -15430,31 +16160,31 @@ window.handleAISummaryGeneration = async function (subject) {
                         tableRows = [];
                     }
                 }
-                
+
                 // 3. Horizontal Rules
                 if (trimmed === '---') {
                     parsedLines.push('<hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 1.5rem 0;">');
                     continue;
                 }
-                
+
                 parsedLines.push(line);
             }
-            
+
             if (inTable && tableRows.length > 0) {
                 parsedLines.push(renderHTMLTable(tableRows));
             }
-            
+
             // Helper to render HTML table inside the parser scope
             function renderHTMLTable(rows) {
                 if (rows.length < 2) return rows.join('\n');
                 let tableHtml = '<div style="overflow-x: auto; margin: 1.5rem 0; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;"><table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">';
                 let isFirstRow = true;
-                
+
                 rows.forEach(row => {
                     if (row.includes('---')) return; // skip divider
                     const cells = row.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
                     if (cells.length === 0) return;
-                    
+
                     tableHtml += '<tr style="' + (isFirstRow ? 'background: rgba(255,255,255,0.04); border-bottom: 1.5px solid rgba(255,255,255,0.12);' : 'border-bottom: 1px solid rgba(255,255,255,0.06);') + '">';
                     cells.forEach(cell => {
                         const cellTag = isFirstRow ? 'th' : 'td';
@@ -15462,19 +16192,19 @@ window.handleAISummaryGeneration = async function (subject) {
                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                             .replace(/\*(.*?)\*/g, '<em>$1</em>')
                             .replace(/`([^`]+)`/g, '<code>$1</code>');
-                        const cellStyle = isFirstRow 
-                            ? 'padding: 0.8rem 1rem; font-weight: 700; color: white;' 
+                        const cellStyle = isFirstRow
+                            ? 'padding: 0.8rem 1rem; font-weight: 700; color: white;'
                             : 'padding: 0.8rem 1rem; color: rgba(255,255,255,0.75);';
                         tableHtml += `<${cellTag} style="${cellStyle}">${parsedCell}</${cellTag}>`;
                     });
                     tableHtml += '</tr>';
                     isFirstRow = false;
                 });
-                
+
                 tableHtml += '</table></div>';
                 return tableHtml;
             }
-            
+
             // 4. Do inline regex replaces (anchored at line start so #### doesn't break into #<h4>)
             let htmlContent = parsedLines.join('\n');
             htmlContent = htmlContent
@@ -15487,9 +16217,9 @@ window.handleAISummaryGeneration = async function (subject) {
                 .replace(/`([^`]+)`/g, '<code>$1</code>')
                 .replace(/^>\s?(.*)$/gm, '<blockquote>$1</blockquote>')
                 .replace(/^\s*[-*]\s+(.*)$/gm, '<li>$1</li>');
-                
+
             htmlContent = htmlContent.replace(/(<li.*?>.*?<\/li>)+/g, '<ul>$&</ul>');
-            
+
             const finalLines = htmlContent.split('\n');
             const finalParsed = finalLines.map(line => {
                 const trimmed = line.trim();
@@ -15499,7 +16229,7 @@ window.handleAISummaryGeneration = async function (subject) {
                 }
                 return `<p>${line}</p>`;
             });
-            
+
             return finalParsed.join('\n');
         };
 
@@ -15525,7 +16255,7 @@ window.handleAISummaryGeneration = async function (subject) {
                         window._smInvoiceLogoDataUrl = logoUrl;
                         break;
                     }
-                } catch (_) {}
+                } catch (_) { }
             }
         }
 
@@ -16017,7 +16747,7 @@ window.handleAISummaryGeneration = async function (subject) {
         statusMsg.innerText = "Error: " + e.message;
         btn.disabled = false;
         btn.innerHTML = `Generate AI Summary`;
-        
+
         // Restore button styling
         btn.style.setProperty('background', '#ffffff', 'important');
         btn.style.setProperty('color', '#050505', 'important');

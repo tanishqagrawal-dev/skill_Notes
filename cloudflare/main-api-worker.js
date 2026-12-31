@@ -1341,6 +1341,83 @@ export default {
       }
 
       // 7. Generic Compatibility Query Route (Used by js/db-client.js & server.js)
+      // ─── Public Referral Code Lookup (safe — no email/uid exposed) ───
+      if (path === '/api/referral/lookup' && request.method === 'GET') {
+        const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+        if (!code || code.length < 4 || code.length > 20) {
+          return jsonResponse({ valid: false }, 200, reqOrigin);
+        }
+        try {
+          const row = await env.DB.prepare(
+            'SELECT full_name, referral_code FROM users WHERE UPPER(referral_code) = ? LIMIT 1'
+          ).bind(code).first();
+          if (!row) return jsonResponse({ valid: false }, 200, reqOrigin);
+          const firstName = String(row.full_name || 'Member').trim().split(/\s+/)[0];
+          return jsonResponse({ valid: true, referral_code: row.referral_code, name: firstName }, 200, reqOrigin);
+        } catch (err) {
+          return jsonResponse({ valid: false, error: err.message }, 500, reqOrigin);
+        }
+      }
+
+      // ─── Authenticated Atomic Referral Claim (NO XP/SP · 15 unique email => 1 Mo Scholar Pro) ───
+      if (path === '/api/referral/claim' && request.method === 'POST') {
+        const user = await verifyFirebaseAuth(request, env);
+        if (!user || !user.uid || !user.email) {
+          return jsonResponse({ success: false, error: 'Unauthorized' }, 401, reqOrigin);
+        }
+        let body = {};
+        try { body = await request.json(); } catch (_) {}
+        const code = String(body.referral_code || '').trim().toUpperCase();
+        const visitorEmail = String(user.email).trim().toLowerCase();
+        if (!code) return jsonResponse({ success: false, skipped: true, reason: 'missing_code' }, 200, reqOrigin);
+
+        try {
+          const owner = await env.DB.prepare(
+            'SELECT uid, email, full_name, referral_count, plan_id, plan_expiry FROM users WHERE UPPER(referral_code) = ? LIMIT 1'
+          ).bind(code).first();
+          if (!owner) return jsonResponse({ success: false, skipped: true, reason: 'invalid_code' }, 200, reqOrigin);
+          if (owner.uid === user.uid || String(owner.email || '').toLowerCase() === visitorEmail) {
+            return jsonResponse({ success: false, skipped: true, reason: 'self_referral' }, 200, reqOrigin);
+          }
+
+          const priorEmail = await env.DB.prepare(
+            'SELECT id FROM referral_visits WHERE LOWER(visitor_email) = ? LIMIT 1'
+          ).bind(visitorEmail).first();
+          if (priorEmail) {
+            return jsonResponse({ success: false, skipped: true, reason: 'email_already_referred' }, 200, reqOrigin);
+          }
+
+          const visitId = crypto.randomUUID();
+          const nowIso = new Date().toISOString();
+          await env.DB.prepare(
+            'INSERT INTO referral_visits (id, referral_code, referrer_uid, visitor_id, visitor_email, converted, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)'
+          ).bind(visitId, code, owner.uid, user.uid, visitorEmail, nowIso).run();
+
+          const newCount = Number(owner.referral_count || 0) + 1;
+          let proUnlocked = false;
+          if (newCount >= 15 && (!owner.plan_expiry || new Date(owner.plan_expiry).getTime() < Date.now() || owner.plan_id !== 'pro')) {
+            const expIso = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+            await env.DB.prepare(
+              'UPDATE users SET referral_count = ?, plan_id = ?, plan_status = ?, plan_expiry = ?, updated_at = ? WHERE uid = ?'
+            ).bind(newCount, 'pro', 'active', expIso, nowIso, owner.uid).run();
+            proUnlocked = true;
+          } else {
+            await env.DB.prepare(
+              'UPDATE users SET referral_count = ?, updated_at = ? WHERE uid = ?'
+            ).bind(newCount, nowIso, owner.uid).run();
+          }
+
+          return jsonResponse({
+            success: true,
+            referral_count: newCount,
+            goal: 15,
+            pro_unlocked: proUnlocked
+          }, 200, reqOrigin);
+        } catch (err) {
+          return jsonResponse({ success: false, error: err.message }, 500, reqOrigin);
+        }
+      }
+
       if (request.method === 'POST' && path === '/api/db/query') {
         const rl = await checkRateLimit(request, env, 'query', 300);
         if (!rl.allowed) return jsonResponse({ error: 'Too many requests. Please slow down a moment.' }, 429, reqOrigin);

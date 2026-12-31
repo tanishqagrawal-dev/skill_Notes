@@ -19,15 +19,16 @@
  *      (e) one referral bonus per email ever (visitor can't be referred twice)
  *
  *   4) On success:
- *      → referral_visits row saved with visitor email + uid + referrer id
- *      → +50 XP to referrer | +20 XP welcome bonus to new user
+ *      → referral_visits row saved with visitor email + uid + referrer uid
+ *      → +1 referral_count ONLY (NO XP/SP added anywhere)
+ *      → At 15 verified unique email invites → 1 Month Scholar Pro auto-activates (server-side)
  */
 (function () {
     'use strict';
 
-    const REFERRAL_XP       = 50;
-    const WELCOME_XP        = 20;
+    const REFERRAL_PRO_GOAL = 15;
     const PENDING_REF_KEY   = 'skilmatrix_pending_ref';
+    const CF_API_BASE       = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
 
     // ─────────────────────────────────────────────
     //  Cloudflare DB client (lazy, singleton)
@@ -86,120 +87,212 @@
     };
 
     // ─────────────────────────────────────────────
-    //  Welcome Toast (shown when ?ref= link opened)
+    //  Luxury Editorial Toast Styles (Obsidian + Imperial Amethyst-Silver)
     // ─────────────────────────────────────────────
-    function showWelcomeToast(referrerName) {
-        if (!document.getElementById('ref-toast-style')) {
-            const s = document.createElement('style');
-            s.id = 'ref-toast-style';
-            s.textContent = `
-            #ref-welcome-toast {
-                position:fixed;bottom:2rem;left:50%;
-                transform:translateX(-50%) translateY(120px);
-                background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);
-                border:1px solid rgba(0,210,255,0.4);
-                box-shadow:0 8px 32px rgba(0,0,0,0.5),0 0 40px rgba(0,210,255,0.15);
-                color:#fff;padding:1rem 1.5rem;border-radius:16px;
-                font-family:'Inter',sans-serif;font-size:0.9rem;
-                display:flex;align-items:center;gap:0.75rem;
-                z-index:99999;min-width:280px;max-width:420px;
-                transition:transform 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
-            }
-            #ref-welcome-toast.show{transform:translateX(-50%) translateY(0);}
-            .ref-toast-icon{font-size:1.8rem;flex-shrink:0;}
-            .ref-toast-text strong{color:#00d2ff;display:block;font-size:1rem;margin-bottom:0.15rem;}
-            .ref-toast-text span{color:rgba(255,255,255,0.65);font-size:0.82rem;}
-            `;
-            document.head.appendChild(s);
-        }
-        const existing = document.getElementById('ref-welcome-toast');
-        if (existing) existing.remove();
-
-        const toast = document.createElement('div');
-        toast.id = 'ref-welcome-toast';
-        const byName = referrerName ? ` by <strong style="color:#9d50bb">${referrerName}</strong>` : '';
-        toast.innerHTML = `
-            <div class="ref-toast-icon">🎉</div>
-            <div class="ref-toast-text">
-                <strong>Welcome to SKiL MATRiX!</strong>
-                <span>Invited${byName}. Sign up to get +${WELCOME_XP} XP welcome bonus!</span>
-            </div>
-        `;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.classList.add('show'), 100);
-        setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 600); }, 8000);
-    }
-
-    // ─────────────────────────────────────────────
-    //  Award Toast (shown after XP is awarded)
-    // ─────────────────────────────────────────────
-    function showReferralAwardedToast() {
+    function ensureRefToastStyles() {
+        if (document.getElementById('ref-toast-style')) return;
         const s = document.createElement('style');
+        s.id = 'ref-toast-style';
         s.textContent = `
-        #ref-awarded-toast{
-            position:fixed;bottom:2rem;right:2rem;
-            background:linear-gradient(135deg,rgba(0,210,255,0.15),rgba(157,80,187,0.15));
-            border:1px solid rgba(0,210,255,0.5);
-            box-shadow:0 8px 32px rgba(0,0,0,0.5),0 0 30px rgba(0,210,255,0.2);
-            color:#fff;padding:1rem 1.5rem;border-radius:16px;
-            font-family:'Inter',sans-serif;font-size:0.88rem;
-            display:flex;align-items:center;gap:0.75rem;
-            z-index:99999;min-width:260px;
-            animation:refAwardIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+        .skm-ref-toast {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: min(390px, calc(100vw - 32px));
+            padding: 15px 18px;
+            border-radius: 16px;
+            background: rgba(12, 8, 20, 0.96);
+            border: 1px solid rgba(192, 132, 252, 0.34);
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: #F5F1EB;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            z-index: 99999;
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        @keyframes refAwardIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+        .skm-ref-toast.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .skm-ref-toast-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(167, 139, 250, 0.14);
+            border: 1px solid rgba(192, 132, 252, 0.32);
+            color: #d8b4fe;
+        }
+        .skm-ref-toast-eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #d8b4fe;
+            margin-bottom: 2px;
+        }
+        .skm-ref-toast-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #F5F1EB;
+            line-height: 1.25;
+            margin-bottom: 3px;
+        }
+        .skm-ref-toast-desc {
+            font-size: 0.78rem;
+            line-height: 1.45;
+            color: rgba(245, 241, 235, 0.7);
+        }
+        .skm-ref-toast-close {
+            appearance: none;
+            background: transparent;
+            border: none;
+            color: rgba(245, 241, 235, 0.5);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+            margin-left: auto;
+        }
+        .skm-ref-toast-close:hover { color: #F5F1EB; }
         `;
         document.head.appendChild(s);
+    }
+
+    function showLuxuryRefToast(eyebrow, title, desc, ms = 7000) {
+        ensureRefToastStyles();
+        const prev = document.getElementById('skm-ref-active-toast');
+        if (prev) prev.remove();
         const toast = document.createElement('div');
-        toast.id = 'ref-awarded-toast';
+        toast.id = 'skm-ref-active-toast';
+        toast.className = 'skm-ref-toast';
         toast.innerHTML = `
-            <div style="font-size:1.5rem">🏆</div>
-            <div>
-                <strong style="color:#00d2ff;display:block">Referral Activated!</strong>
-                <span style="color:rgba(255,255,255,0.6)">Your referrer earned +${REFERRAL_XP} XP · You earned +${WELCOME_XP} XP welcome bonus!</span>
+            <div class="skm-ref-toast-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
             </div>
+            <div style="min-width:0;flex:1;">
+                <div class="skm-ref-toast-eyebrow">${eyebrow}</div>
+                <div class="skm-ref-toast-title">${title}</div>
+                <div class="skm-ref-toast-desc">${desc}</div>
+            </div>
+            <button type="button" class="skm-ref-toast-close" aria-label="Dismiss">&times;</button>
         `;
+        toast.querySelector('.skm-ref-toast-close').onclick = () => {
+            toast.classList.remove('is-visible');
+            setTimeout(() => toast.remove(), 350);
+        };
         document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 6000);
+        requestAnimationFrame(() => toast.classList.add('is-visible'));
+        setTimeout(() => {
+            if (!toast.parentNode) return;
+            toast.classList.remove('is-visible');
+            setTimeout(() => toast.remove(), 350);
+        }, ms);
+    }
+
+    function showWelcomeToast(referrerName) {
+        const safeName = referrerName ? String(referrerName).replace(/[<>]/g, '') : '';
+        showLuxuryRefToast(
+            'Invitation Verified',
+            safeName ? `Invited by ${safeName}` : 'You Were Invited',
+            'Create a new account to count toward their 1-Month Scholar Pro reward.'
+        );
+    }
+
+    function showReferralAwardedToast(count, proUnlocked) {
+        if (proUnlocked) {
+            showLuxuryRefToast(
+                'Reward Unlocked',
+                '1 Month Scholar Pro Activated',
+                '15 verified unique invites reached. Enjoy full platform access.',
+                9000
+            );
+            return;
+        }
+        const meta = Number(count) > 0 ? `Progress updated to ${count} / ${REFERRAL_PRO_GOAL} verified invites.` : 'Verified invite recorded successfully.';
+        showLuxuryRefToast(
+            'Referral Recorded',
+            'Unique Invite Verified',
+            `${meta} Reach 15 to unlock 1 Month Scholar Pro.`,
+            7000
+        );
     }
 
     // ─────────────────────────────────────────────
-    //  STEP 1: Handle ?ref= on page visit
+    //  STEP 1: Handle ?ref= on page visit (uses safe public lookup endpoint)
     // ─────────────────────────────────────────────
     async function handleRefVisit(refCode) {
         try {
-            const sb = await getSB();
-
-            // Don't overwrite if same code already pending
             const existing = loadPending();
             if (existing && existing.code === refCode) {
                 showWelcomeToast(existing.name);
                 return;
             }
 
-            // Validate code in DB
-            const { data: owner, error } = await sb
-                .from('profiles')
-                .select('id, name, email, referral_code')
-                .eq('referral_code', refCode)
-                .single();
+            let ownerName = '';
+            let referrerEmail = '';
+            let referrerId = '';
+            let valid = false;
 
-            if (error || !owner) {
-                console.warn('[Referral] Code not found:', refCode);
-                return;
+            // Preferred: safe public Worker lookup (never exposes emails/uids)
+            try {
+                const res = await fetch(`${CF_API_BASE}/api/referral/lookup?code=${encodeURIComponent(refCode)}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json && json.valid) {
+                        valid = true;
+                        ownerName = json.name || '';
+                    }
+                }
+            } catch (_) {}
+
+            // Fallback: DB lookup when logged in or before Worker deploy
+            if (!valid) {
+                try {
+                    const sb = await getSB();
+                    const { data: owner } = await sb
+                        .from('profiles')
+                        .select('id, name, email, referral_code')
+                        .eq('referral_code', refCode)
+                        .maybeSingle();
+                    if (owner) {
+                        valid = true;
+                        ownerName = owner.name || '';
+                        referrerEmail = owner.email || '';
+                        referrerId = owner.id || '';
+                    }
+                } catch (_) {}
             }
 
-            // Dual-save
+            // Always persist valid ref code; even if lookup unavailable while offline, store code for claim verification at signup
             savePending({
                 code:          refCode,
-                name:          owner.name,
-                referrerEmail: owner.email,
-                referrerId:    owner.id,
+                name:          ownerName,
+                referrerEmail: referrerEmail,
+                referrerId:    referrerId,
                 savedAt:       Date.now()
             });
 
-            console.log(`[Referral] 📌 Saved pending ref from: ${owner.name} (${refCode})`);
-            showWelcomeToast(owner.name);
+            if (valid) {
+                console.log(`[Referral] Verified invite code ${refCode} (${ownerName || 'member'})`);
+            } else {
+                console.log(`[Referral] Saved invite code ${refCode} for signup verification`);
+            }
+            showWelcomeToast(ownerName);
 
             // Clean ?ref= from URL
             const url = new URL(window.location.href);
@@ -262,7 +355,43 @@
                 return;
             }
 
-            // ── GUARD 4: This visitor email hasn't been referred before (by anyone) ─
+            // ── PREFERRED: Atomic server-side claim (NO XP/SP, unique email only, grants 1-mo Pro at 15) ──
+            try {
+                let idToken = '';
+                try {
+                    if (window.firebaseAuth?.currentUser?.getIdToken) {
+                        idToken = await window.firebaseAuth.currentUser.getIdToken();
+                    }
+                } catch (_) {}
+                if (idToken) {
+                    const claimRes = await fetch(`${CF_API_BASE}/api/referral/claim`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${idToken}`
+                        },
+                        body: JSON.stringify({ referral_code: code })
+                    });
+                    if (claimRes.ok) {
+                        const result = await claimRes.json();
+                        if (result && result.success) {
+                            clearPending();
+                            if (typeof gtag === 'function') {
+                                gtag('event', 'referral_converted', { referral_code: code });
+                            }
+                            showReferralAwardedToast(result.referral_count, Boolean(result.pro_unlocked));
+                            return;
+                        }
+                        if (result && result.skipped) {
+                            console.log('[Referral] Skipping (server):', result.reason);
+                            clearPending();
+                            return;
+                        }
+                    }
+                }
+            } catch (_) {}
+
+            // ── FALLBACK: Direct DB insert (NO XP/SP added!) ──
             const { data: anyPriorVisit } = await sb
                 .from('referral_visits')
                 .select('id')
@@ -275,10 +404,9 @@
                 return;
             }
 
-            // ── Get referrer's latest stats ───────────────────────────────────
             const { data: owner, error: ownerErr } = await sb
                 .from('profiles')
-                .select('id, name, email, xp, referral_count, referral_points')
+                .select('id, name, email, referral_count')
                 .eq('referral_code', code)
                 .single();
 
@@ -288,7 +416,6 @@
                 return;
             }
 
-            // ── INSERT into referral_visits (mapped to Cloudflare D1 schema) ──
             const { error: insertErr } = await sb.from('referral_visits').insert([{
                 referral_code: code,
                 visitor_email: visitorEmail.toLowerCase(),
@@ -309,51 +436,18 @@
                 return;
             }
 
-            // ── Award +50 XP to referrer ──────────────────────────────────────
-            const ownerId   = owner.uid || owner.id;
-            const newCount  = (owner.referral_count  || 0) + 1;
-            const newPoints = (owner.referral_points || 0) + REFERRAL_XP;
-            const newXp     = (owner.xp              || 0) + REFERRAL_XP;
-
-            await sb.from('users').update({
-                referral_count:  newCount,
-                referral_points: newPoints,
-                xp:              newXp
-            }).eq('uid', ownerId);
-
-            // ── Award +20 XP welcome bonus to new user ────────────────────────
-            try {
-                if (visitorUid) {
-                    const { data: vProfile } = await sb
-                        .from('profiles')
-                        .select('id, xp')
-                        .eq('id', visitorUid)
-                        .maybeSingle();
-
-                    if (vProfile) {
-                        const vNewXp = (vProfile.xp || 0) + WELCOME_XP;
-                        await sb.from('profiles').update({ xp: vNewXp }).eq('id', visitorUid);
-                        try { await sb.from('users').update({ xp: vNewXp }).eq('id', visitorUid); } catch (_) {}
-                    } else {
-                        // Profile not created in Supabase yet — store for profile.js to pick up
-                        try { sessionStorage.setItem('skilmatrix_welcome_xp', String(WELCOME_XP)); } catch (_) {}
-                        try { localStorage.setItem('skilmatrix_welcome_xp',   String(WELCOME_XP)); } catch (_) {}
-                    }
-                }
-            } catch (e) {
-                console.warn('[Referral] Welcome XP award failed (non-critical):', e);
-            }
+            // Increment ONLY referral_count (NO XP / SP)
+            const ownerId  = owner.uid || owner.id;
+            const newCount = (owner.referral_count || 0) + 1;
+            await sb.from('users').update({ referral_count: newCount }).eq('uid', ownerId);
 
             if (typeof gtag === 'function') {
-                gtag('event', 'referral_converted', {
-                    referral_code: code,
-                    referrer_id: owner.id
-                });
+                gtag('event', 'referral_converted', { referral_code: code, referrer_id: owner.id });
             }
 
-            console.log(`[Referral] ✅ ${visitorEmail} via ${code} → +${REFERRAL_XP}XP to ${owner.name}, +${WELCOME_XP}XP to visitor`);
+            console.log(`[Referral] ✅ ${visitorEmail} via ${code} → referral_count=${newCount} (NO XP/SP)`);
             clearPending();
-            showReferralAwardedToast();
+            showReferralAwardedToast(newCount, newCount >= REFERRAL_PRO_GOAL);
 
         } catch (e) {
             console.warn('[Referral] Login award error:', e);

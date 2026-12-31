@@ -538,6 +538,9 @@ export async function initAuth() {
                                 userUpsertPayload.college_id = finalCollege;
                             }
                             if (finalAvatar) userUpsertPayload.avatar_url = finalAvatar;
+                            if (userData.email && typeof window.generateReferralCode === 'function') {
+                                userUpsertPayload.referral_code = window.generateReferralCode(userData.email);
+                            }
 
                             sb.from('users').upsert(userUpsertPayload, { onConflict: 'uid' }).then().catch(e => console.warn("Supabase auto-sync failed:", e));
                         }).catch(() => {});

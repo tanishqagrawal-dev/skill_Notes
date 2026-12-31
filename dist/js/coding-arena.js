@@ -1,4 +1,4 @@
-import { codingProblems } from './data/coding-problems.js?v=mybng2uj-m4yl';
+import { codingProblems } from './data/coding-problems.js?v=mybt6y1v-0224';
 window.caCodingProblems = codingProblems;
 
 // ── Coding Arena Cloudflare D1 Client (0% Supabase) ──────────────────────────

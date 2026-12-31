@@ -674,13 +674,14 @@ class ProfileManager {
         const code = this.userData?.referral_code || '—';
         const link = this.getReferralLink();
         const count = this.userData?.referral_count || 0;
-        const pts = this.userData?.referral_points || 0;
-        const msg = encodeURIComponent('🎓 Join me on SKiL MATRiX — the ultimate student study hub! Use my referral link to get started: ' + link);
+        const goal = 15;
+        const remaining = Math.max(0, goal - count);
+        const msg = encodeURIComponent('Join me on SKiL MATRiX — the student study hub! Use my referral link to get started: ' + link);
         const waLink = `https://wa.me/?text=${msg}`;
-        const tgLink = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('🎓 Join me on SKiL MATRiX — the ultimate student study hub!')}`;
-        const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent('📚 Studying smarter with SKiL MATRiX! Join using my link and unlock exclusive resources 🚀')}&url=${encodeURIComponent(link)}`;
+        const tgLink = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Join me on SKiL MATRiX — the student study hub!')}`;
+        const twLink = `https://twitter.com/intent/tweet?text=${encodeURIComponent('Studying smarter with SKiL MATRiX! Join using my invite link:')}&url=${encodeURIComponent(link)}`;
         const liLink = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`;
-        const mailLink = `mailto:?subject=${encodeURIComponent('Join me on SKiL MATRiX!')}&body=${encodeURIComponent('Hey! 👋\n\nI\'ve been using SKiL MATRiX for my studies and it\'s amazing! Sign up using my referral link and we both earn bonus XP:\n\n' + link + '\n\nSee you inside! 🚀')}`;
+        const mailLink = `mailto:?subject=${encodeURIComponent('Join me on SKiL MATRiX!')}&body=${encodeURIComponent('Hey!\n\nI\'ve been using SKiL MATRiX for my studies. Sign up using my referral link:\n\n' + link + '\n\nSee you inside!')}`;
 
         return `
         <div class="referral-card pf-span-2">
@@ -693,24 +694,24 @@ class ProfileManager {
                         </div>
                         <div>
                             <div class="section-title" style="margin-bottom:0.15rem">Referral Lounge</div>
-                            <p style="color:var(--pf-muted);font-size:0.78rem;margin:0">Invite peers &amp; earn <strong style="color:var(--pf-gold);">+50 XP</strong> per verified referral</p>
+                            <p style="color:var(--pf-muted);font-size:0.78rem;margin:0">Invite 15 unique peers to unlock <strong style="color:var(--pf-gold);">1 Month Scholar Pro</strong></p>
                         </div>
                     </div>
-                    <span class="pf-lock-badge">+50 XP / Invite</span>
+                    <span class="pf-lock-badge">15 Invites → 1 Mo Pro</span>
                 </div>
 
                 <div class="referral-stats-row">
                     <div class="ref-stat-pill">
                         <span class="ref-stat-num" style="color:var(--pf-platinum)">${count}</span>
-                        <span class="ref-stat-lbl">Friends Referred</span>
+                        <span class="ref-stat-lbl">Verified Invites</span>
                     </div>
                     <div class="ref-stat-pill">
-                        <span class="ref-stat-num" style="color:var(--pf-emerald)">+${pts}</span>
-                        <span class="ref-stat-lbl">Referral XP</span>
+                        <span class="ref-stat-num" style="color:var(--pf-emerald)">${Math.min(count, goal)} / ${goal}</span>
+                        <span class="ref-stat-lbl">Pro Progress</span>
                     </div>
                     <div class="ref-stat-pill">
-                        <span class="ref-stat-num" style="color:var(--pf-gold)">${count < 1 ? `${count}/1` : (count < 5 ? `${count}/5` : (count < 10 ? `${count}/10` : 'MAX ✓'))}</span>
-                        <span class="ref-stat-lbl">${count < 1 ? 'Connector Goal' : (count < 5 ? 'Recruiter Goal' : (count < 10 ? 'Ambassador Goal' : 'Ambassador Tier'))}</span>
+                        <span class="ref-stat-num" style="color:var(--pf-gold)">${remaining === 0 ? 'UNLOCKED' : `${remaining} Left`}</span>
+                        <span class="ref-stat-lbl">${remaining === 0 ? '1 Mo Scholar Pro' : 'Until Free Pro'}</span>
                     </div>
                 </div>
 
