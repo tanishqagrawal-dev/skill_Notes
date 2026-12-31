@@ -31,6 +31,25 @@
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
+        (function () {
+            var a = 'denied', d = 'denied';
+            try {
+                var c = JSON.parse(localStorage.getItem('skm_cookie_consent_v1') || 'null');
+                if (c && c.v === 1 && c.ts && (Date.now() - c.ts <= 180 * 24 * 60 * 60 * 1000)) {
+                    a = c.analytics ? 'granted' : 'denied';
+                    d = c.ads ? 'granted' : 'denied';
+                }
+            } catch (e) {}
+            gtag('consent', 'default', {
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+                analytics_storage: a,
+                ad_storage: d,
+                ad_user_data: d,
+                ad_personalization: d,
+                wait_for_update: 500
+            });
+        })();
         gtag('js', new Date());
         gtag('config', 'G-KSCJTPP875', {
             page_title: 'Home | SKiL MATRiX',
@@ -91,6 +110,7 @@
     <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script src="js/payment.js?v=2.2" defer></script>
     <link rel="canonical" href="https://skilmatrix.site/">
+    <link rel="stylesheet" href="css/cookie-consent.css?v=1.0">
 </head>
 
 <body class="lp-page">
@@ -1253,6 +1273,7 @@
                     <a href="pages/contact">Contact</a>
                     <a href="pages/privacy">Privacy</a>
                     <a href="pages/terms">Terms</a>
+                    <a href="#" data-cookie-preferences>Cookies</a>
                 </nav>
 
                 <div class="social-links lp-social-links">
@@ -1999,6 +2020,7 @@
             }
         })();
     </script>
+    <script src="js/cookie-consent.js?v=1.0" defer></script>
 </body>
 
 </html>
