@@ -687,6 +687,20 @@ body.light-mode .skeleton {
         color: rgba(255,255,255,0.16);
         z-index: 0;
     }
+
+    /* Light Mode Mobile — Razor-sharp visible 1st / 2nd / 3rd rank badges */
+    html body.dashboard-body.dash-light-mode #premium-leaderboard-wrapper .rank-1 .podium-block::before {
+        color: #8a5a10 !important;
+        opacity: 1 !important;
+    }
+    html body.dashboard-body.dash-light-mode #premium-leaderboard-wrapper .rank-2 .podium-block::before {
+        color: #475569 !important;
+        opacity: 1 !important;
+    }
+    html body.dashboard-body.dash-light-mode #premium-leaderboard-wrapper .rank-3 .podium-block::before {
+        color: #9a3412 !important;
+        opacity: 1 !important;
+    }
     
     #premium-leaderboard-wrapper .podium-top {
         display: none !important;

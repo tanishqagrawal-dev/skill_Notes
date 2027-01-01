@@ -1,4 +1,4 @@
-import { codingProblems } from './data/coding-problems.js';
+import { codingProblems } from './data/coding-problems.js?v=myd9ezs8-ghak';
 window.caCodingProblems = codingProblems;
 
 // ── Coding Arena Cloudflare D1 Client (0% Supabase) ──────────────────────────
@@ -1843,16 +1843,8 @@ export async function renderCodingArena() {
             }
             const winnersEl = document.getElementById('ca-lb-last-winners');
             if (winnersEl) {
-                const lw = window.caLbMeta?.lastMonthWinners || [];
-                if (lw.length > 0 && isMonthly) {
-                    const medals = ['🥇', '🥈', '🥉'];
-                    const mLbl = window.formatCaMonthLabel(window.caLbMeta?.latestWinnersMonth);
-                    winnersEl.style.display = 'flex';
-                    winnersEl.innerHTML = `<span style="color:#fbbf24;font-weight:700;font-size:0.74rem;white-space:nowrap;">🏆 ${mLbl} Winners (Free Pro):</span>` +
-                        lw.map((w, idx) => `<span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);padding:2px 10px;border-radius:999px;font-size:0.73rem;color:#e4e4e7;">${medals[idx] || '#' + w.rank} ${w.name} <strong style="color:#34d399;">${w.monthly_xp} XP</strong></span>`).join('');
-                } else {
-                    winnersEl.style.display = 'none';
-                }
+                winnersEl.style.display = 'none';
+                winnersEl.innerHTML = '';
             }
             const countdownEl = document.getElementById('ca-lb-countdown');
             if (countdownEl) {
@@ -1880,41 +1872,82 @@ export async function renderCodingArena() {
         window.getCaPastWinnersHTML = function() {
             const list = window.caLbMeta?.pastWinners || [];
             if (!list.length) {
-                return `<div style="padding:3rem 1.5rem;text-align:center;color:#94a3b8;">
-                    <div style="font-size:2rem;margin-bottom:0.5rem;">🏆</div>
-                    <div style="font-size:1rem;font-weight:700;color:#f4f4f5;margin-bottom:4px;">First Monthly Season in Progress!</div>
-                    <div style="font-size:0.82rem;color:#71717a;">Month-end ke baad Top 3 coders ko automatically <strong>1 Month Free Premium Scholar</strong> milega aur unke naam yahan month-wise show honge.</div>
+                return `<div style="padding:3.5rem 1.5rem;text-align:center;color:#94a3b8;">
+                    <div style="width:56px;height:56px;margin:0 auto 0.9rem;border-radius:16px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);display:flex;align-items:center;justify-content:center;font-size:1.6rem;">🏆</div>
+                    <div style="font-size:1.05rem;font-weight:800;color:#f4f4f5;margin-bottom:6px;">First Monthly Season in Progress</div>
+                    <div style="font-size:0.82rem;color:#71717a;max-width:440px;margin:0 auto;line-height:1.55;">At month-end, the Top 3 coders automatically receive <strong style="color:#34d399;">1 Month Free Premium Scholar</strong> and appear here in the Hall of Fame.</div>
                 </div>`;
             }
+            const escW = (v) => String(v || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
             const grouped = new Map();
             for (const w of list) {
                 if (!grouped.has(w.month_key)) grouped.set(w.month_key, []);
                 grouped.get(w.month_key).push(w);
             }
-            const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
-            const accents = {
-                1: 'rgba(245,158,11,0.14);border-color:rgba(245,158,11,0.4);color:#fbbf24;',
-                2: 'rgba(148,163,184,0.14);border-color:rgba(148,163,184,0.35);color:#e2e8f0;',
-                3: 'rgba(217,119,6,0.14);border-color:rgba(217,119,6,0.35);color:#fdba74;'
+            const totalSeasons = grouped.size;
+            const totalWinners = list.length;
+            const tierMeta = {
+                1: { order: 2, label: '#1 CHAMPION', icon: '👑', color: '#fbbf24', border: 'rgba(251,191,36,0.42)', bg: 'linear-gradient(165deg, rgba(245,158,11,0.16) 0%, #0b0d11 72%)', avatarBg: 'rgba(245,158,11,0.2)', pad: '1.1rem 1rem' },
+                2: { order: 1, label: '#2 SILVER', icon: '🥈', color: '#cbd5e1', border: 'rgba(203,213,225,0.28)', bg: 'linear-gradient(165deg, rgba(203,213,225,0.09) 0%, #0b0d11 72%)', avatarBg: 'rgba(148,163,184,0.18)', pad: '0.95rem 0.95rem' },
+                3: { order: 3, label: '#3 BRONZE', icon: '🥉', color: '#fb923c', border: 'rgba(251,146,60,0.28)', bg: 'linear-gradient(165deg, rgba(249,115,22,0.09) 0%, #0b0d11 72%)', avatarBg: 'rgba(249,115,22,0.18)', pad: '0.95rem 0.95rem' }
             };
-            let html = `<div style="display:flex;flex-direction:column;gap:1rem;padding:1rem 1.15rem;">`;
-            for (const [mk, winners] of grouped.entries()) {
-                html += `<div style="background:#0e1117;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:0.9rem 1.1rem;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-                        <span style="font-size:0.9rem;font-weight:800;color:#f4f4f5;">📅 ${window.formatCaMonthLabel(mk)} Champions</span>
-                        <span style="font-size:0.7rem;font-weight:700;color:#34d399;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);padding:2px 9px;border-radius:999px;">1 Month Free Premium Awarded</span>
+
+            let html = `<div style="display:flex;flex-direction:column;gap:1.1rem;padding:1.15rem 1.25rem;">
+                <!-- HALL OF FAME SUMMARY BAR -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem;">
+                    <div style="background:#101319;border:1px solid rgba(255,255,255,0.07);border-radius:11px;padding:0.75rem 0.95rem;">
+                        <div style="font-size:0.62rem;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;">Seasons Crowned</div>
+                        <div style="font-size:1.15rem;font-weight:800;color:#f4f4f5;font-family:'JetBrains Mono',monospace;margin-top:2px;">${totalSeasons}</div>
                     </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.65rem;">
-                        ${winners.map(w => `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.65rem 0.85rem;border-radius:9px;border:1px solid;background:${accents[w.rank] || 'rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1);color:#e4e4e7;'}">
-                            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                                <span style="font-size:1.15rem;">${medals[w.rank] || '#' + w.rank}</span>
-                                <div style="min-width:0;">
-                                    <div style="font-size:0.82rem;font-weight:700;color:#f4f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w.name}</div>
-                                    <div style="font-size:0.68rem;color:#94a3b8;">Rank #${w.rank}</div>
-                                </div>
+                    <div style="background:#101319;border:1px solid rgba(255,255,255,0.07);border-radius:11px;padding:0.75rem 0.95rem;">
+                        <div style="font-size:0.62rem;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;">Champions Awarded</div>
+                        <div style="font-size:1.15rem;font-weight:800;color:#fbbf24;font-family:'JetBrains Mono',monospace;margin-top:2px;">${totalWinners}</div>
+                    </div>
+                    <div style="background:#101319;border:1px solid rgba(255,255,255,0.07);border-radius:11px;padding:0.75rem 0.95rem;">
+                        <div style="font-size:0.62rem;color:#71717a;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;">Monthly Reward</div>
+                        <div style="font-size:0.92rem;font-weight:800;color:#34d399;margin-top:4px;">1 Mo Free Scholar Pro</div>
+                    </div>
+                </div>`;
+
+            for (const [mk, winners] of grouped.entries()) {
+                const sorted = [...winners].sort((a, b) => Number(a.rank) - Number(b.rank));
+                const awardedAtRaw = sorted[0]?.granted_at;
+                const awardedDate = awardedAtRaw ? new Date(awardedAtRaw).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                html += `<div style="background:#0e1117;border:1px solid rgba(255,255,255,0.085);border-radius:14px;padding:1rem 1.15rem;box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:0.85rem;margin-bottom:0.95rem;border-bottom:1px solid rgba(255,255,255,0.06);">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span style="width:32px;height:32px;border-radius:9px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.28);display:flex;align-items:center;justify-content:center;font-size:0.95rem;">🏆</span>
+                            <div>
+                                <div style="font-size:0.96rem;font-weight:800;color:#f4f4f5;letter-spacing:-0.2px;">${escW(window.formatCaMonthLabel(mk))} Champions</div>
+                                <div style="font-size:0.68rem;color:#71717a;">Top 3 Monthly Season Finalists${awardedDate ? ` · Awarded ${escW(awardedDate)}` : ''}</div>
                             </div>
-                            <span style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:800;color:#34d399;">${w.monthly_xp} XP</span>
-                        </div>`).join('')}
+                        </div>
+                        <span style="font-size:0.68rem;font-weight:700;color:#34d399;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);padding:4px 10px;border-radius:999px;">✓ Rewards Granted</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.8rem;align-items:end;">
+                        ${sorted.map(w => {
+                            const rk = Number(w.rank) || 0;
+                            const m = tierMeta[rk] || { order: rk + 3, label: `RANK #${rk}`, icon: '🏅', color: '#94a3b8', border: 'rgba(255,255,255,0.1)', bg: '#101319', avatarBg: 'rgba(255,255,255,0.08)', pad: '0.9rem' };
+                            const initial = escW((String(w.name || 'S').trim()[0] || 'S').toUpperCase());
+                            const xpFormatted = Number(w.monthly_xp || 0).toLocaleString();
+                            return `<div style="order:${m.order};background:${m.bg};border:1px solid ${m.border};border-radius:12px;padding:${m.pad};display:flex;flex-direction:column;gap:0.75rem;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                    <span style="font-size:0.62rem;font-weight:800;letter-spacing:0.7px;color:${m.color};background:rgba(255,255,255,0.05);border:1px solid ${m.border};padding:2px 8px;border-radius:999px;">${m.icon} ${m.label}</span>
+                                    <span style="font-size:0.62rem;font-weight:700;color:#34d399;">🎁 1 Mo Pro</span>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                                    <div style="width:${rk === 1 ? 42 : 36}px;height:${rk === 1 ? 42 : 36}px;border-radius:50%;background:${m.avatarBg};border:1.5px solid ${m.color};color:${m.color};font-weight:800;font-size:${rk === 1 ? '1rem' : '0.88rem'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">${initial}</div>
+                                    <div style="min-width:0;flex:1;">
+                                        <div style="font-size:${rk === 1 ? '0.95rem' : '0.86rem'};font-weight:800;color:#f4f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escW(w.name)}</div>
+                                        <div style="font-size:0.68rem;color:#8e95a2;margin-top:1px;">Official Certificate Issued</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:0.55rem;border-top:1px solid rgba(255,255,255,0.06);">
+                                    <span style="font-size:0.65rem;color:#71717a;text-transform:uppercase;font-weight:700;">Season Score</span>
+                                    <span style="font-family:'JetBrains Mono',monospace;font-size:0.86rem;font-weight:800;color:${m.color};">${xpFormatted} XP</span>
+                                </div>
+                            </div>`;
+                        }).join('')}
                     </div>
                 </div>`;
             }
@@ -1925,7 +1958,9 @@ export async function renderCodingArena() {
             const nextMode = mode === 'global' ? 'global' : (mode === 'winners' ? 'winners' : 'monthly');
             if (window.caLbMode === nextMode && document.getElementById('ca-lb-tab-' + nextMode)?.dataset?.active === '1') return;
             window.caLbMode = nextMode;
-            const seq = (window._caLbSwitchSeq = (window._caLbSwitchSeq || 0) + 1);
+            window._caLbSwitchSeq = (window._caLbSwitchSeq || 0) + 1;
+            window.caLbVisibleLimit = 25;
+            const seq = window._caLbSwitchSeq;
 
             const btns = [
                 { id: 'ca-lb-tab-monthly', active: nextMode === 'monthly', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24', border: 'rgba(245,158,11,0.48)' },
@@ -1994,7 +2029,7 @@ export async function renderCodingArena() {
             window._caLbModeFetching = mode;
             window._caLbPromise = (async () => {
                 let lbData = [];
-                const parseSolvedCount = (caSolvedField, levelField) => {
+                const parseSolvedCount = (caSolvedField, levelField, isMonthlyMode) => {
                     let parsedCount = 0;
                     try {
                         if (caSolvedField) {
@@ -2002,6 +2037,7 @@ export async function renderCodingArena() {
                             if (Array.isArray(arr)) parsedCount = new Set(arr).size;
                         }
                     } catch(e) {}
+                    if (isMonthlyMode) return parsedCount;
                     if (parsedCount > 0) return parsedCount;
                     return Math.max(0, (levelField || 1) - 1);
                 };
@@ -2041,9 +2077,9 @@ export async function renderCodingArena() {
                     const topCoders = lbRes?.leaderboard || [];
                     if (topCoders.length > 0) {
                         lbData = topCoders.map(u => {
-                            const rawSolved = parseSolvedCount(u.solved_ids, u.current_level);
+                            const rawSolved = parseSolvedCount(u.solved_ids, u.current_level, mode === 'monthly');
                             const xpNum = Number(u.xp) || 0;
-                            const resolvedSolved = rawSolved > 0 ? rawSolved : (xpNum > 0 ? Math.max(1, Math.floor(xpNum / 25)) : 0);
+                            const resolvedSolved = rawSolved;
                             return {
                                 id: u.user_id,
                                 name: pickCoderDisplayName('', u.name),
@@ -2075,7 +2111,7 @@ export async function renderCodingArena() {
                                     name: pickCoderDisplayName('', u.full_name || u.name),
                                     avatar: u.avatar_url || u.avatar || '',
                                     college: u.college_name || u.collegename || '',
-                                    solved: xpNum > 0 ? Math.max(1, Math.floor(xpNum / 25)) : 0,
+                                    solved: 0,
                                     streak: Number(u.coding_streak) || 0,
                                     xp: xpNum
                                 };
@@ -3480,6 +3516,10 @@ export async function renderCodingArena() {
                             if (myIdx >= 20) {
                                 html += renderRow(lb[myIdx], myIdx + 1, true);
                             }
+                            const countEl = document.getElementById('ca-lb-count-label');
+                            if (countEl) {
+                                countEl.textContent = `Top ${Math.min(20, lb.length)} out of ${lb.length}`;
+                            }
                             return html;
                         };
 
@@ -3536,7 +3576,7 @@ export async function renderCodingArena() {
                                 </div>
                                 <div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:0.5rem 1.15rem;background:#0e1117;border-top:1px solid rgba(255,255,255,0.06);font-size:0.72rem;color:#71717a;">
                                     <span id="ca-lb-footer-note">${(window.caLbMode || 'monthly') === 'monthly' ? '<i class="fa-solid fa-crown" style="color:#fbbf24;margin-right:6px;"></i>Monthly Season · Top 3 coders automatically win <strong style="color:#fbbf24;">1 Month Free Premium Scholar</strong> at month-end' : '<i class="fa-solid fa-globe" style="color:#38bdf8;margin-right:6px;"></i>Global All-Time Hall · Showing the <strong style="color:#e4e4e7;">Top 20</strong> lifetime coders'}</span>
-                                    <span style="font-family:'JetBrains Mono',monospace;color:#94a3b8;">Max 20 Ranks</span>
+                                    <span id="ca-lb-count-label" style="font-family:'JetBrains Mono',monospace;color:#94a3b8;">Top 20</span>
                                 </div>
                             </div>
                             </div>
@@ -7311,25 +7351,19 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
                 }
             }
 
+            const activeProbDiff = (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1 && typeof codingProblems !== 'undefined' && codingProblems[window.caActiveProblemIndex])
+                ? String(codingProblems[window.caActiveProblemIndex].difficulty || 'medium').toLowerCase()
+                : 'medium';
             await caCloudFetch('/api/arena/sync-state', {
                 method: 'POST',
                 body: JSON.stringify({
                     name: myName,
                     avatar: window.currentUser.photo || '',
                     college: myCollege,
-                    current_level: newLevel,
-                    xp: newXP,
-                    monthlyXpGain: baseAwardedXp,
-                    monthlySolvedId: (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1) ? window.caActiveProblemIndex : undefined,
-                    streak: newStreak,
-                    max_streak: newMax,
-                    last_coding_date: todayStr,
-                    solved_ids: solvedList,
-                    easy_count: easyCnt,
-                    medium_count: medCnt,
-                    hard_count: hardCnt
+                    difficulty: activeProbDiff,
+                    monthlySolvedId: (window.caActiveProblemIndex !== null && window.caActiveProblemIndex !== -1) ? window.caActiveProblemIndex : undefined
                 })
-            }).catch(() => {});
+            }).catch((err) => { console.warn('Arena sync-state warning:', err?.message || err); });
             syncCodingStatsToMainDb(newXP, newStreak, newLevel);
             // Update global state locally so UI stays in sync
             if (window.currentUser) {
@@ -7355,16 +7389,19 @@ async function handleProblemSolved(isPractice = false, awardedXp = 0, contestInf
             if (window.currentUser && (window.currentUser.id || window.currentUser.uid) && !contestInfo?.alreadySolved && (contestProblemId !== undefined || contestBaseXp > 0)) {
                 const myName = window.currentUser?.name || window.currentUser?.displayName || window.currentUser?.user_metadata?.full_name || window.currentUser?.email?.split('@')[0] || 'Scholar';
                 const myCollege = window.currentUser?.user_metadata?.college || window.currentUser?.collegeName || window.currentUser?.college || '';
+                const contestProbDiff = (contestProblemId !== undefined && typeof codingProblems !== 'undefined' && codingProblems[contestProblemId])
+                    ? String(codingProblems[contestProblemId].difficulty || 'medium').toLowerCase()
+                    : 'medium';
                 await caCloudFetch('/api/arena/sync-state', {
                     method: 'POST',
                     body: JSON.stringify({
                         name: myName,
                         avatar: window.currentUser.photo || '',
                         college: myCollege,
-                        monthlyXpGain: contestBaseXp,
+                        difficulty: contestProbDiff,
                         monthlySolvedId: contestProblemId
                     })
-                }).catch(() => {});
+                }).catch((err) => { console.warn('Contest sync-state warning:', err?.message || err); });
             }
             window._caLastUserFetchAt = 0;
             if (window.fetchCaLeaderboard) window.fetchCaLeaderboard(true);

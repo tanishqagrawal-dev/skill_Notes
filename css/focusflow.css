@@ -1102,18 +1102,21 @@
     }
 
     .custom-time-input-card {
-        padding: 4px 4px 4px 8px !important;
-        gap: 4px !important;
+        padding: 4px 4px 4px 10px !important;
+        gap: 6px !important;
         border-radius: 14px !important;
         width: 100% !important;
+        max-width: 100% !important;
         box-sizing: border-box !important;
         justify-content: space-between !important;
+        overflow: hidden !important;
     }
 
     .custom-input-wrapper {
-        gap: 4px !important;
+        gap: 6px !important;
         min-width: 0 !important;
-        flex: 1 !important;
+        flex: 1 1 0 !important;
+        overflow: hidden !important;
     }
 
     .custom-input-icon {
@@ -1122,10 +1125,14 @@
     }
 
     .custom-input-wrapper input {
-        font-size: 0.78rem !important;
+        font-size: 0.8rem !important;
         min-width: 0 !important;
+        max-width: 100% !important;
         width: 100% !important;
-        padding: 0 !important;
+        padding: 6px 2px !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
     }
 
     .custom-input-wrapper input::placeholder {
@@ -1578,8 +1585,16 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflo
 html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .custom-time-input-card {
     background: #EFE7D8 !important;
     border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    overflow: hidden !important;
 }
-html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container #custom-min-input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container #custom-min-input {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #16120D !important;
+    min-width: 0 !important;
+    width: 100% !important;
+}
 html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-input {
     background: #FAF6EE !important;
     border: 1px solid rgba(20, 24, 33, 0.18) !important;
@@ -1861,6 +1876,53 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .session-
 }
 html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .session-modal .btn-stop-alarm i {
     color: #FFFFFF !important;
+}
+
+/* Light Mode — FocusFlow Settings Modal (Fix dark-on-dark unreadable card) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-overlay {
+    background: rgba(22, 18, 13, 0.35) !important;
+    backdrop-filter: blur(8px) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-card {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #16120D !important;
+    box-shadow: 0 24px 60px rgba(22, 18, 13, 0.18) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-card .settings-header h4 {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-card .close-settings {
+    color: #2c241b !important;
+    background: rgba(44, 36, 27, 0.08) !important;
+    border: 1px solid rgba(44, 36, 27, 0.16) !important;
+    border-radius: 8px !important;
+    width: 32px !important;
+    height: 32px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-card .setting-item label {
+    color: #3a3127 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-card .setting-item[style*="rgba(255,255,255,0.03)"] {
+    background: #EFE7D8 !important;
+    border-color: rgba(20, 24, 33, 0.14) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-card #set-alert-sound {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(20, 24, 33, 0.18) !important;
+    color: #16120D !important;
+    color-scheme: light !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-card .btn-ghost {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.18) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focus-settings-card .btn-ghost:hover {
+    background: #E5DAC6 !important;
 }
 
 

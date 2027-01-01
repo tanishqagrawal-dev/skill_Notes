@@ -1,4 +1,7 @@
 window.renderQrGenerator = function() {
+    const _qrIsLight = document.body.classList.contains('dash-light-mode');
+    const _qrDefVal = _qrIsLight ? '#000000' : '#ffffff';
+    const _qrDefLbl = _qrIsLight ? '⚫ Classic Black' : '⚪ Pure White';
     return `
     <div id="qr-generator" class="tab-pane active fade-in qr-page-shell">
         <div class="qr-page-header">
@@ -34,14 +37,15 @@ window.renderQrGenerator = function() {
                 <div class="qr-custom-grid">
                     <div class="qr-option">
                         <label>Color Theme</label>
-                        <div class="custom-select" id="custom-color-select" data-value="#ffffff">
-                            <div class="select-selected">⚪ Pure White</div>
+                        <div class="custom-select" id="custom-color-select" data-value="${_qrDefVal}">
+                            <div class="select-selected">${_qrDefLbl}</div>
                             <div class="select-items select-hide">
-                                <div data-value="#ffffff">⚪ Pure White</div>
+                                <div data-value="#000000"${_qrIsLight ? ' class="same-as-selected"' : ''}>⚫ Classic Black</div>
+                                <div data-value="#ffffff"${!_qrIsLight ? ' class="same-as-selected"' : ''}>⚪ Pure White</div>
                                 <div data-value="#7c6aef">💜 Premium Purple</div>
-                                <div data-value="#4ecdc4">🩵 Glowing Cyan</div>
-                                <div data-value="#ff6b6b">❤️ Neon Pink</div>
-                                <div data-value="#ffd93d">💛 Golden Yellow</div>
+                                <div data-value="#0f766e">🩵 Deep Teal</div>
+                                <div data-value="#e11d48">❤️ Crimson</div>
+                                <div data-value="#b45309">💛 Classic Gold</div>
                             </div>
                         </div>
                     </div>
@@ -257,7 +261,7 @@ window.initQrGenerator = function() {
                         color: dotColor
                     },
                     backgroundOptions: {
-                        color: "#090514",
+                        color: dotColor.toLowerCase() === '#ffffff' ? "#090514" : "#ffffff",
                     },
                     imageOptions: {
                         crossOrigin: "anonymous",
@@ -285,8 +289,9 @@ window.initQrGenerator = function() {
         // Real-time UI updates for styling
         const updateQrStyle = () => {
             if (currentQrCode) {
-                const newColor = customColorSelect ? customColorSelect.getAttribute('data-value') : "#ffffff";
+                const newColor = customColorSelect ? customColorSelect.getAttribute('data-value') : "#000000";
                 const newType = customDotSelect ? customDotSelect.getAttribute('data-value') : "rounded";
+                const newBg = newColor.toLowerCase() === '#ffffff' ? "#090514" : "#ffffff";
                 currentQrCode.update({
                     dotsOptions: {
                         color: newColor,
@@ -297,6 +302,9 @@ window.initQrGenerator = function() {
                     },
                     cornersDotOptions: {
                         color: newColor
+                    },
+                    backgroundOptions: {
+                        color: newBg
                     }
                 });
             }

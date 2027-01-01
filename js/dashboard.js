@@ -3014,7 +3014,28 @@ function renderTabContent(tabId) {
                 contentArea.innerHTML = window.renderQrGenerator();
                 if (window.initQrGenerator) window.initQrGenerator();
             } else {
-                contentArea.innerHTML = `<p>Loading QR Generator...</p>`;
+                contentArea.innerHTML = `<div style="padding:2rem;text-align:center;color:var(--text-dim);">Loading QR Generator...</div>`;
+                let tries = 0;
+                const qrWait = setInterval(() => {
+                    tries++;
+                    if (window.renderQrGenerator) {
+                        clearInterval(qrWait);
+                        if (window.loadQrCodeStyling) window.loadQrCodeStyling();
+                        contentArea.innerHTML = window.renderQrGenerator();
+                        if (window.initQrGenerator) window.initQrGenerator();
+                    } else if (tries >= 30) {
+                        clearInterval(qrWait);
+                        const s = document.createElement('script');
+                        s.src = '/js/qr-generator.js?v=6.1';
+                        s.onload = () => {
+                            if (window.renderQrGenerator) {
+                                contentArea.innerHTML = window.renderQrGenerator();
+                                if (window.initQrGenerator) window.initQrGenerator();
+                            }
+                        };
+                        document.body.appendChild(s);
+                    }
+                }, 100);
             }
         }
         // --- SETTINGS ---
@@ -7747,9 +7768,16 @@ function renderTabContent(tabId) {
                     btn.style.background = '';
                     btn.style.color = '';
                     btn.style.boxShadow = '';
-                    btn.textContent = (activePlan === 'coding_arena' && _subPlan === 'pro')
-                        ? `Upgrade for ₹${final} →`
-                        : `Pay ₹${final} Securely →`;
+                    const addDaysLabel = _subDur === '6mo' ? '+180 Days' : '+30 Days';
+                    if (activePlan === 'coding_arena' && _subPlan === 'pro') {
+                        btn.textContent = `Upgrade for ₹${final} →`;
+                    } else if (activePlan === 'pro' && _subPlan === 'coding_arena') {
+                        btn.textContent = `Queue ${addDaysLabel} · ₹${final} →`;
+                    } else if (activePlan && activePlan === _subPlan) {
+                        btn.textContent = `Extend ${addDaysLabel} · ₹${final} →`;
+                    } else {
+                        btn.textContent = `Pay ₹${final} Securely →`;
+                    }
                 }
                 if (priceRow) priceRow.style.display = '';
                 if (activeCardBox) activeCardBox.style.display = 'none';
@@ -7760,19 +7788,11 @@ function renderTabContent(tabId) {
                 if (totalLabel) totalLabel.textContent = 'Total payable';
                 if (trustLine) trustLine.innerHTML = 'Cancel anytime &bull; Secured by <strong>Razorpay</strong>';
 
-                // Active Plan State: keep page visible, render animated check box + lock CTA non-clickable
+                // Active Plan State: show current membership status card WHILE keeping renewal/stacking/queueing clickable!
                 if (activePlan) {
-                    const isSameLocked = (activePlan === 'pro') || (activePlan === 'coding_arena' && _subPlan === 'coding_arena');
-                    if (isSameLocked) {
-                        if (osSub) osSub.textContent = `${data.name} • Active Membership`;
-                        if (priceRow) priceRow.style.display = 'none';
-                        if (discRow) discRow.style.display = 'none';
-                        if (totalRow) totalRow.style.display = 'none';
-                        if (totalsWrap) totalsWrap.style.display = 'none';
-                        if (durOptions) durOptions.style.display = 'none';
-                        if (couponBox) couponBox.style.display = 'none';
-                        if (seasonalBox) seasonalBox.style.display = 'none';
-
+                    const isSamePlan = (activePlan === _subPlan);
+                    const isQueueArena = (activePlan === 'pro' && _subPlan === 'coding_arena');
+                    if (isSamePlan || isQueueArena) {
                         if (activeCardBox) {
                             activeCardBox.style.display = 'flex';
                             const acBadge = document.getElementById('sub-ac-badge');
@@ -7780,9 +7800,8 @@ function renderTabContent(tabId) {
                             const acExp = document.getElementById('sub-ac-exp');
                             const acDays = document.getElementById('sub-ac-days');
                             const acFill = document.getElementById('sub-ac-fill');
-                            const isIncludedTier = (activePlan === 'pro' && _subPlan === 'coding_arena');
-                            if (acBadge) acBadge.textContent = isIncludedTier ? 'INCLUDED IN SCHOLAR' : 'ACTIVE MEMBERSHIP';
-                            if (acName) acName.textContent = data.name;
+                            if (acBadge) acBadge.textContent = isQueueArena ? 'QUEUES AFTER PRO' : 'ACTIVE MEMBERSHIP';
+                            if (acName) acName.textContent = activePlan === 'pro' ? 'Premium Scholar' : 'Coding Arena Premium';
                             if (acExp) acExp.textContent = exp.isLifetime ? 'Lifetime Access Unlocked' : `Valid until ${exp.expiryStr}`;
                             if (acDays) acDays.textContent = exp.daysLabel;
                             if (acFill) {
@@ -7791,23 +7810,20 @@ function renderTabContent(tabId) {
                                 acFill.style.width = `${pct}%`;
                             }
                         }
-
-                        if (btn) {
-                            const lockLabel = (activePlan === 'pro' && _subPlan === 'coding_arena')
-                                ? 'Included in Premium Scholar'
-                                : `${data.name} Active`;
-                            btn.innerHTML = `<svg class="sub-btn-tick-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" opacity="0.45"></circle><path d="M8.2 12.4l2.5 2.5 5.1-5.4"></path></svg><span>${lockLabel}</span>`;
-                            btn.disabled = true;
-                            btn.classList.add('sub-btn-active-locked');
-                            btn.setAttribute('aria-disabled', 'true');
+                        if (osSub) {
+                            osSub.textContent = isQueueArena
+                                ? 'Starts automatically after your Pro plan ends'
+                                : 'Stacks onto your current remaining validity';
                         }
                         if (trustLine) {
                             trustLine.textContent = activePlan === 'pro'
-                                ? 'All Premium Scholar perks unlocked on your account'
-                                : 'Need company-wise coding questions, hints, optimal solutions & unlimited AI? Select Premium Scholar';
+                                ? (isQueueArena
+                                    ? 'Your active Pro stays untouched — Arena will auto-activate right after Pro expires.'
+                                    : 'Renewing now adds full 30 / 180 days directly onto your existing Pro expiry.')
+                                : 'Need unlimited AI Coach, Model Papers & AI Summaries? Upgrade to Premium Scholar.';
                         }
                     } else if (activePlan === 'coding_arena' && _subPlan === 'pro') {
-                        if (noteEl) noteEl.textContent = 'Upgrade from Coding Arena Premium';
+                        if (noteEl) noteEl.textContent = 'Pro starts now · Unused Arena days queue automatically';
                     }
                 }
                 _subFitMobileViewport();
@@ -8287,7 +8303,7 @@ function renderTabContent(tabId) {
                         key: data.keyId,
                         amount: data.order.amount,
                         currency: 'INR',
-                        name: 'SKiL MATRiX Notes',
+                        name: 'SKiL MATRiX',
                         description: `${planName} — ${_subDur === '1mo' ? '1 Month' : '6 Months'}${_subCoupon ? ` (${_subCoupon})` : ''}`,
                         order_id: data.order.id,
                         handler: async function (r) {
@@ -16044,8 +16060,16 @@ window.handleAIGeneration = async function (subject) {
         .mp-btn { border-radius: 8px; padding: 0.48rem 0.95rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit; }
         .mp-btn-pri { background: #f4f4f5; color: #09090b; border: 1px solid #fff; font-weight: 700; }
         .mp-btn-cls { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-        .mp-wrap { width: 100%; padding: 1.5rem 0.75rem 3rem; overflow-x: auto; }
+        .mp-wrap { width: 100%; padding: 1.5rem 0.75rem 3rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .mp-wrap .exam-container { border-radius: 12px; box-shadow: 0 24px 56px rgba(0,0,0,0.65) !important; }
+        .mp-wrap table th, .mp-wrap table td { word-break: normal !important; overflow-wrap: break-word !important; }
+        @media (max-width: 768px) {
+            .mp-topbar { padding: 0.65rem 0.85rem; }
+            .mp-wrap { padding: 0.85rem 0.5rem 2.25rem; }
+            .mp-wrap .exam-container { min-width: 680px !important; width: 680px !important; margin: 0 auto !important; }
+            .mp-actions { width: 100%; }
+            .mp-actions .mp-btn { flex: 1; text-align: center; }
+        }
         @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             body { background: #fff !important; }

@@ -759,69 +759,77 @@ let focusChartInstance = null;
 
 function initFocusChart() {
     const canvas = document.getElementById('focus-analytics-chart');
-    const ctx = canvas?.getContext('2d');
-    if (!ctx) return;
-    
-    // Destroy previous instance to prevent overlaps
-    if (focusChartInstance) {
-        focusChartInstance.destroy();
+    if (!canvas || !canvas.parentElement) return;
+    const wrapper = canvas.parentElement;
+
+    const isLight = document.body.classList.contains('dash-light-mode');
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const rawHistory = Array.isArray(timerState.weeklyHistory) && timerState.weeklyHistory.length === 7
+        ? timerState.weeklyHistory.map(v => Math.max(0, Number(v) || 0))
+        : [0, 0, 0, 0, 0, 0, 0];
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    const maxVal = Math.max(...rawHistory, 1);
+    const totalWeekHours = rawHistory.reduce((a, b) => a + b, 0);
+
+    // Colors matched to SKiL MATRiX Light & Dark themes
+    const labelCol = isLight ? '#5a4d3f' : '#94a3b8';
+    const todayLabelCol = isLight ? '#0f766e' : '#34d399';
+    const valueCol = isLight ? '#16120d' : '#e4e4e7';
+    const mutedCol = isLight ? '#786b5c' : '#64748b';
+    const trackBg = isLight ? 'rgba(22, 18, 13, 0.08)' : 'rgba(255, 255, 255, 0.07)';
+    const barFill = isLight ? '#0f766e' : '#10b981';
+    const barMutedFill = isLight ? 'rgba(15, 118, 110, 0.35)' : 'rgba(16, 185, 129, 0.38)';
+    const baselineCol = isLight ? 'rgba(22, 18, 13, 0.14)' : 'rgba(255, 255, 255, 0.10)';
+
+    // Destroy any legacy Chart.js instance
+    if (focusChartInstance && typeof focusChartInstance.destroy === 'function') {
+        try { focusChartInstance.destroy(); } catch (_) {}
+        focusChartInstance = null;
     }
-    
-    const chartGradient = ctx.createLinearGradient(0, 0, 0, 160);
-    chartGradient.addColorStop(0, 'rgba(0, 242, 255, 0.25)');
-    chartGradient.addColorStop(1, 'rgba(123, 97, 255, 0.0)');
-    
-    focusChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            datasets: [{
-                label: 'Focus Hours',
-                data: timerState.weeklyHistory,
-                borderColor: '#00F2FF',
-                borderWidth: 2.5,
-                backgroundColor: chartGradient,
-                tension: 0.4,
-                fill: true,
-                pointRadius: 4,
-                pointBackgroundColor: '#00F2FF',
-                pointBorderColor: '#05070A',
-                pointBorderWidth: 2,
-                pointHoverRadius: 6,
-                pointHoverBackgroundColor: '#FFFFFF',
-                pointHoverBorderColor: '#00F2FF'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { 
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                    titleColor: '#fff',
-                    bodyColor: '#00F2FF',
-                    padding: 10,
-                    borderColor: 'rgba(0, 242, 255, 0.3)',
-                    borderWidth: 1,
-                    displayColors: false,
-                    callbacks: {
-                        label: (context) => ` ${context.parsed.y} Hours`
-                    }
-                }
-            },
-            scales: {
-                y: { 
-                    display: false, 
-                    beginAtZero: true,
-                    suggestedMax: Math.max(...timerState.weeklyHistory, 1) + 1
-                },
-                x: {
-                    grid: { display: false },
-                    border: { display: false },
-                    ticks: { color: 'rgba(255,255,255,0.6)', font: { size: 11, family: 'Inter' } }
-                }
-            }
+
+    // Hide raw canvas and render crisp, zero-dependency professional weekly bar chart
+    canvas.style.display = 'none';
+    let host = wrapper.querySelector('.ff-pro-chart');
+    if (!host) {
+        host = document.createElement('div');
+        host.className = 'ff-pro-chart';
+        wrapper.appendChild(host);
+    }
+
+    const barsHtml = days.map((day, i) => {
+        const hrs = rawHistory[i];
+        const isToday = i === todayIdx;
+        const pct = hrs > 0 ? Math.max(10, Math.round((hrs / maxVal) * 100)) : 6;
+        const valText = hrs > 0 ? `${hrs.toFixed(hrs < 1 ? 1 : 1)}h` : '—';
+        return `
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;" title="${day}: ${hrs.toFixed(2)} hours">
+                <div style="font-size:0.62rem;font-weight:${isToday ? '700' : '600'};color:${hrs > 0 ? valueCol : mutedCol};font-variant-numeric:tabular-nums;line-height:1;height:12px;">${valText}</div>
+                <div style="width:100%;max-width:24px;height:78px;background:${trackBg};border-radius:999px;display:flex;align-items:flex-end;overflow:hidden;border:${isToday ? `1px solid ${barFill}` : '1px solid transparent'};">
+                    <div style="width:100%;height:${pct}%;background:${hrs > 0 ? (isToday ? barFill : barMutedFill) : (isToday ? barMutedFill : 'transparent')};border-radius:999px;transition:height 0.35s ease;"></div>
+                </div>
+                <div style="font-size:0.68rem;font-weight:${isToday ? '800' : '600'};color:${isToday ? todayLabelCol : labelCol};letter-spacing:0.2px;line-height:1;">${day}</div>
+            </div>
+        `;
+    }).join('');
+
+    host.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:${labelCol};">Weekly Focus</span>
+            <span style="font-size:0.72rem;font-weight:700;color:${todayLabelCol};font-variant-numeric:tabular-nums;">${totalWeekHours.toFixed(1)}h this week</span>
+        </div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:1px dashed ${baselineCol};">
+            ${barsHtml}
+        </div>
+    `;
+}
+
+// Automatically re-render chart when user toggles Light / Dark mode
+if (!window._focusChartThemeObserverBound && typeof MutationObserver !== 'undefined') {
+    window._focusChartThemeObserverBound = true;
+    const obs = new MutationObserver(() => {
+        if (document.getElementById('focus-analytics-chart')) {
+            initFocusChart();
         }
     });
+    obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 }

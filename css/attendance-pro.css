@@ -4187,13 +4187,17 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .atpro-ca
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 0.65rem !important;
-        margin-bottom: 0.75rem !important;
+        gap: 0.7rem !important;
+        padding: 1rem 0.9rem 0.8rem !important;
+        margin-bottom: 0.7rem !important;
+        overflow: visible !important;
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-title,
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-premium-title {
         font-size: clamp(1.3rem, 5.8vw, 1.65rem) !important;
-        line-height: 1.2 !important;
+        line-height: 1.3 !important;
+        margin: 0 0 0.2rem !important;
+        padding-top: 2px !important;
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-subtitle {
         font-size: 0.78rem !important;
@@ -4201,24 +4205,31 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .atpro-ca
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-header-actions {
         display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 0.45rem !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.6rem !important;
         width: 100% !important;
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-header-actions .atpro-add-sub-btn {
         padding: 0.5rem 0.9rem !important;
         font-size: 0.78rem !important;
         white-space: nowrap !important;
+        flex-shrink: 0 !important;
     }
 
-    /* 3. Nav Tab Bar (Smooth Swipe, Hidden Scrollbar) */
+    /* 3. Nav Tab Bar (5 Tabs — Smooth Horizontal Swipe, Zero Overlap) */
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-nav-wrapper {
         width: 100% !important;
         max-width: 100% !important;
         overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
         scrollbar-width: none !important;
         -ms-overflow-style: none !important;
         margin-bottom: 0.75rem !important;
+        padding: 0 0.75rem 2px !important;
+        box-sizing: border-box !important;
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-nav-wrapper::-webkit-scrollbar {
         display: none !important;
@@ -4226,14 +4237,26 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .atpro-ca
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-nav {
         display: inline-flex !important;
         flex-wrap: nowrap !important;
-        gap: 0.35rem !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: max-content !important;
         min-width: max-content !important;
+        padding: 4px !important;
+        box-sizing: border-box !important;
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-nav-item {
-        padding: 0.44rem 0.8rem !important;
-        font-size: 0.76rem !important;
+        flex: 0 0 auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0.48rem 0.9rem !important;
+        font-size: 0.78rem !important;
+        gap: 0.35rem !important;
         white-space: nowrap !important;
-        flex-shrink: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .atpro-scroll-indicator {
+        display: none !important;
     }
 
     /* 4. Overview Stats Grid (Crisp Equal 2x2) */
@@ -4439,7 +4462,11 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .atpro-ca
         gap: 0.4rem !important;
         flex-wrap: nowrap !important;
         width: 100% !important;
-        padding: 0.6rem 0.65rem !important;
+        height: auto !important;
+        min-height: 62px !important;
+        padding: 1rem 0.75rem 0.85rem !important;
+        margin-top: 0 !important;
+        overflow: visible !important;
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-cal-nav-btn {
         width: 34px !important;
@@ -4449,6 +4476,7 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .atpro-ca
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-month-title {
         font-size: 0.98rem !important;
+        line-height: 1.3 !important;
         white-space: nowrap !important;
     }
     html body.dashboard-body:not(.subscription-fullscreen) .atpro-select-month-btn {

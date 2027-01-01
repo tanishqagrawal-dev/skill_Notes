@@ -827,7 +827,8 @@ function computePlanCheckoutAmount(plan, planId, couponCode) {
     let rupees = Math.round(plan.amount / 100);
     const activeOffer = isTimelineOfferActiveForPlan(planId);
     if (activeOffer) {
-        rupees = Math.max(1, Math.round(rupees * (1 - Number(activeOffer.discountPercent) / 100)));
+        const offerPct = Math.min(100, Math.max(0, Number(activeOffer.discountPercent) || 0));
+        rupees = Math.max(1, Math.round(rupees * (1 - offerPct / 100)));
     }
     const gPromo = getActiveGlobalPromo();
     if (gPromo && gPromo.mode === 'discount' && Number(gPromo.discountPercent) > 0) {
@@ -842,7 +843,8 @@ function computePlanCheckoutAmount(plan, planId, couponCode) {
         const couponVal = pricingConfig.coupons ? pricingConfig.coupons[couponCode] : undefined;
         if (couponVal === undefined) return { error: "Invalid coupon code" };
         const isObject = typeof couponVal === 'object';
-        const discountPercent = isObject ? Number(couponVal.discount || 0) : Number(couponVal || 0);
+        const rawDiscount = isObject ? Number(couponVal.discount || 0) : Number(couponVal || 0);
+        const discountPercent = Math.min(100, Math.max(0, Number.isFinite(rawDiscount) ? rawDiscount : 0));
         if (isObject && couponVal.expiresAt && new Date(couponVal.expiresAt).getTime() <= Date.now()) {
             return { error: "Coupon has expired" };
         }
@@ -864,7 +866,7 @@ function getPublicPricingConfig() {
         if (!val || typeof val !== 'object' || !val.isSeasonal) continue;
         if (val.expiresAt && new Date(val.expiresAt).getTime() <= now) continue;
         if (val.maxUses && (val.uses || 0) >= val.maxUses) continue;
-        if (!(Number(val.discount) > 0)) continue;
+        if (!(Number(val.discount) > 0) || Number(val.discount) >= 100) continue;
         publicSeasonalCoupons[code] = {
             discount: Number(val.discount),
             isSeasonal: true,
@@ -2235,6 +2237,12 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
         if (action === 'cancel') {
             nextPlanId = 'free';
             nextExpiryIso = nowIso;
+            try {
+                await supabase
+                    .from('user_subscriptions')
+                    .update({ status: 'revoked', updated_at: nowIso })
+                    .eq('uid', resolvedUid);
+            } catch (_) { }
             const { error } = await supabase.from('user_plans').upsert({
                 firebase_uid: resolvedUid,
                 plan_id: 'free',
@@ -2250,18 +2258,14 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
             if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 3650) {
                 return res.status(400).json({ error: "durationDays must be between 1 and 3650" });
             }
-            const expiryDate = new Date();
-            expiryDate.setDate(expiryDate.getDate() + daysNum);
-            nextPlanId = normalizedPlan;
-            nextExpiryIso = expiryDate.toISOString();
-
-            const { error } = await supabase.from('user_plans').upsert({
-                firebase_uid: resolvedUid,
-                plan_id: nextPlanId,
-                plan_expiry: nextExpiryIso,
-                updated_at: nowIso
-            }, { onConflict: 'firebase_uid' });
-            if (error) throw error;
+            const schedule = await applyQueuedSubscriptionGrant({
+                uid: resolvedUid,
+                planTier: normalizedPlan,
+                durationDays: daysNum,
+                source: 'admin'
+            });
+            nextPlanId = schedule.plan;
+            nextExpiryIso = schedule.expiry;
         } else if (action === 'extend') {
             const daysNum = parseInt(durationDays, 10);
             if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 3650) {
@@ -2274,25 +2278,19 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
                 .maybeSingle();
 
             const currentPlan = existingPlan && existingPlan.plan_id && existingPlan.plan_id !== 'free'
-                ? existingPlan.plan_id
+                ? normalizeBasePlanId(existingPlan.plan_id)
                 : (allowedPlans.includes(normalizedPlan) ? normalizedPlan : null);
-            if (!currentPlan) {
+            if (!currentPlan || currentPlan === 'free') {
                 return res.status(400).json({ error: "User has no active paid plan to extend — select a plan ('pro' or 'coding_arena')." });
             }
-            const baseMs = (existingPlan && existingPlan.plan_expiry && new Date(existingPlan.plan_expiry).getTime() > Date.now())
-                ? new Date(existingPlan.plan_expiry).getTime()
-                : Date.now();
-            const extendedDate = new Date(baseMs + daysNum * 24 * 60 * 60 * 1000);
-            nextPlanId = allowedPlans.includes(normalizedPlan) ? normalizedPlan : currentPlan;
-            nextExpiryIso = extendedDate.toISOString();
-
-            const { error } = await supabase.from('user_plans').upsert({
-                firebase_uid: resolvedUid,
-                plan_id: nextPlanId,
-                plan_expiry: nextExpiryIso,
-                updated_at: nowIso
-            }, { onConflict: 'firebase_uid' });
-            if (error) throw error;
+            const schedule = await applyQueuedSubscriptionGrant({
+                uid: resolvedUid,
+                planTier: allowedPlans.includes(normalizedPlan) ? normalizedPlan : currentPlan,
+                durationDays: daysNum,
+                source: 'admin'
+            });
+            nextPlanId = schedule.plan;
+            nextExpiryIso = schedule.expiry;
         } else if (action === 'set_expiry') {
             if (!allowedPlans.includes(normalizedPlan)) {
                 return res.status(400).json({ error: "planId must be 'pro' or 'coding_arena'" });
@@ -2303,6 +2301,25 @@ app.post('/api/admin/update-subscription', academicRateLimit, requireAdminOrSupe
             }
             nextPlanId = normalizedPlan;
             nextExpiryIso = parsedExp.toISOString();
+            try {
+                await supabase
+                    .from('user_subscriptions')
+                    .update({ status: 'revoked', updated_at: nowIso })
+                    .eq('uid', resolvedUid);
+                const durDaysSet = Math.max(1, Math.round((parsedExp.getTime() - Date.now()) / EXACT_DAY_MS));
+                await supabase.from('user_subscriptions').insert([{
+                    id: crypto.randomUUID(),
+                    uid: resolvedUid,
+                    plan_tier: nextPlanId,
+                    duration_days: durDaysSet,
+                    starts_at: nowIso,
+                    ends_at: nextExpiryIso,
+                    source: 'admin',
+                    status: parsedExp.getTime() > Date.now() ? 'active' : 'expired',
+                    created_at: nowIso,
+                    updated_at: nowIso
+                }]);
+            } catch (_) { }
             const { error } = await supabase.from('user_plans').upsert({
                 firebase_uid: resolvedUid,
                 plan_id: nextPlanId,

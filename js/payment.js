@@ -256,7 +256,7 @@ window.handlePayment = async function(planId) {
             key: data.keyId,
             amount: data.order.amount,
             currency: "INR",
-            name: "SKiL MATRiX Notes",
+            name: "SKiL MATRiX",
             description: `${PLAN_LABELS[planId] || planId}${discountNote}`,
             order_id: data.order.id,
             handler: async function (response) {

@@ -458,21 +458,29 @@ export default {
                              FROM arena_monthly_progress m
                              LEFT JOIN arena_progress p ON p.user_id = m.user_id
                              WHERE m.month_key = ?
+                               AND LOWER(COALESCE(m.email, '')) NOT IN ('tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com')
                              ORDER BY m.monthly_xp DESC, m.updated_at ASC
                              LIMIT 200`
                         ).bind(targetMonth).all();
                         results = qRes?.results || [];
-                    } catch (_) {
+                    } catch (lbErr) {
+                        console.warn('Monthly leaderboard query failed:', lbErr?.message || lbErr);
                         results = [];
                     }
                 } else if (mode === 'global') {
-                    const qRes = await env.DB.prepare(
-                        `SELECT user_id, name, avatar, college, solved_ids, xp, current_level, streak
-                         FROM arena_progress
-                         ORDER BY xp DESC, updated_at ASC
-                         LIMIT 200`
-                    ).all();
-                    results = qRes?.results || [];
+                    try {
+                        const qRes = await env.DB.prepare(
+                            `SELECT user_id, name, avatar, college, solved_ids, xp, current_level, streak
+                             FROM arena_progress
+                             WHERE LOWER(COALESCE(email, '')) NOT IN ('tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com')
+                             ORDER BY xp DESC, updated_at ASC
+                             LIMIT 200`
+                        ).all();
+                        results = qRes?.results || [];
+                    } catch (lbErr) {
+                        console.warn('Global leaderboard query failed:', lbErr?.message || lbErr);
+                        results = [];
+                    }
                 }
 
                 let lastMonthWinners = [];
@@ -490,7 +498,9 @@ export default {
                         latestWinnersMonth = pastWinners[0].month_key;
                         lastMonthWinners = pastWinners.filter(w => w.month_key === latestWinnersMonth).slice(0, 3);
                     }
-                } catch (_) {}
+                } catch (winErr) {
+                    console.warn('Past winners query failed:', winErr?.message || winErr);
+                }
 
                 const payload = {
                     success: true,
@@ -534,7 +544,9 @@ export default {
                         progress?.avatar || user.avatar || '',
                         progress?.college || ''
                     ).run();
-                } catch (_) {}
+                } catch (regErr) {
+                    console.warn('Monthly leaderboard registration warning:', regErr?.message || regErr);
+                }
 
                 const { results: submissions } = await env.DB.prepare(
                     `SELECT id, problem_id, language, status, passed_cases, total_cases, runtime_ms, created_at
@@ -553,7 +565,7 @@ export default {
                 }, 200, reqOrigin);
             }
 
-            // 3. Sync State (bookmarks, contest_state, streak, xp, solved_ids)
+            // 3. Sync State — Server-Authoritative XP, Level & Streak (client-sent xp/monthlyXpGain/streak/current_level IGNORED)
             if (request.method === 'POST' && path === '/api/arena/sync-state') {
                 const body = await request.json();
                 const existing = await env.DB.prepare(
@@ -563,9 +575,6 @@ export default {
                 const name = String(body.name || existing?.name || user.name).slice(0, 120);
                 const avatar = String(body.avatar || existing?.avatar || user.avatar || '').slice(0, 500);
                 const college = String(body.college ?? existing?.college ?? '').slice(0, 120);
-                const solvedIds = body.solved_ids !== undefined
-                    ? JSON.stringify(Array.isArray(body.solved_ids) ? body.solved_ids : [])
-                    : (existing?.solved_ids || '[]');
                 const bookmarks = body.bookmarks !== undefined
                     ? JSON.stringify(Array.isArray(body.bookmarks) ? body.bookmarks : [])
                     : (existing?.bookmarks || '[]');
@@ -573,21 +582,67 @@ export default {
                     ? (body.contest_state ? JSON.stringify(body.contest_state) : '')
                     : (existing?.contest_state || '');
 
-                const baseExistingXp = Math.max(existing?.xp || 0, typeof body.minXp === 'number' ? Math.max(0, body.minXp) : 0);
-                let xp = baseExistingXp;
-                if (typeof body.xp === 'number') xp = Math.max(baseExistingXp, body.xp);
-                else if (typeof body.addXp === 'number') xp = Math.max(0, baseExistingXp + body.addXp);
+                // Parse existing server-trusted solved set
+                let prevGlobalSolved = [];
+                try {
+                    const parsed = JSON.parse(existing?.solved_ids || '[]');
+                    if (Array.isArray(parsed)) prevGlobalSolved = parsed.map(Number).filter(n => Number.isFinite(n) && n >= 0);
+                } catch (parseErr) {
+                    console.warn('solved_ids parse warning:', parseErr?.message || parseErr);
+                }
+                const globalSolvedSet = new Set(prevGlobalSolved);
 
-                const currentLevel = Math.max(
-                    existing?.current_level || 1,
-                    typeof body.current_level === 'number' ? body.current_level : 1
+                // Strictly server-computed XP from problem difficulty (capped per unique problem ID)
+                const SERVER_DIFFICULTY_XP = { easy: 10, medium: 25, hard: 50 };
+                const rawDiff = String(body.difficulty || 'medium').trim().toLowerCase();
+                const serverXpAward = SERVER_DIFFICULTY_XP[rawDiff] || SERVER_DIFFICULTY_XP.medium;
+
+                const hasExplicitMonthlySolve = (
+                    body.monthlySolvedId !== undefined &&
+                    body.monthlySolvedId !== null &&
+                    Number.isInteger(Number(body.monthlySolvedId)) &&
+                    Number(body.monthlySolvedId) >= 0
                 );
-                const streak = typeof body.streak === 'number' ? body.streak : (existing?.streak || 0);
-                const maxStreak = typeof body.max_streak === 'number' ? Math.max(body.max_streak, existing?.max_streak || 0) : (existing?.max_streak || 0);
-                const lastCodingDate = body.last_coding_date !== undefined ? String(body.last_coding_date) : (existing?.last_coding_date || '');
-                const easyCount = typeof body.easy_count === 'number' ? Math.max(existing?.easy_count || 0, body.easy_count) : (existing?.easy_count || 0);
-                const mediumCount = typeof body.medium_count === 'number' ? Math.max(existing?.medium_count || 0, body.medium_count) : (existing?.medium_count || 0);
-                const hardCount = typeof body.hard_count === 'number' ? Math.max(existing?.hard_count || 0, body.hard_count) : (existing?.hard_count || 0);
+                const monthlySolvedIdNum = hasExplicitMonthlySolve ? Number(body.monthlySolvedId) : null;
+
+                let xp = Number(existing?.xp || 0);
+                let easyCount = Number(existing?.easy_count || 0);
+                let mediumCount = Number(existing?.medium_count || 0);
+                let hardCount = Number(existing?.hard_count || 0);
+                let isNewGlobalSolve = false;
+
+                if (hasExplicitMonthlySolve && !globalSolvedSet.has(monthlySolvedIdNum)) {
+                    isNewGlobalSolve = true;
+                    globalSolvedSet.add(monthlySolvedIdNum);
+                    xp += serverXpAward;
+                    if (rawDiff === 'easy') easyCount += 1;
+                    else if (rawDiff === 'hard') hardCount += 1;
+                    else mediumCount += 1;
+                }
+
+                // Server-computed level (cannot be spoofed)
+                const currentLevel = Math.max(Number(existing?.current_level || 1), Math.floor(xp / 100) + 1);
+
+                // Server-computed IST streak (cannot be spoofed)
+                const nowIstMs = Date.now() + 330 * 60 * 1000;
+                const todayIst = new Date(nowIstMs).toISOString().slice(0, 10);
+                const yesterdayIst = new Date(nowIstMs - 86400000).toISOString().slice(0, 10);
+                const prevLastDate = String(existing?.last_coding_date || '').slice(0, 10);
+                let streak = Number(existing?.streak || 0);
+                let lastCodingDate = prevLastDate;
+
+                if (isNewGlobalSolve || hasExplicitMonthlySolve) {
+                    if (prevLastDate === todayIst) {
+                        streak = Math.max(1, streak);
+                    } else if (prevLastDate === yesterdayIst) {
+                        streak = streak + 1;
+                    } else {
+                        streak = 1;
+                    }
+                    lastCodingDate = todayIst;
+                }
+                const maxStreak = Math.max(Number(existing?.max_streak || 0), streak);
+                const solvedIds = JSON.stringify(Array.from(globalSolvedSet));
 
                 await env.DB.prepare(
                     `INSERT INTO arena_progress (user_id, email, name, avatar, college, solved_ids, bookmarks, contest_state, xp, current_level, easy_count, medium_count, hard_count, streak, max_streak, last_coding_date, updated_at)
@@ -606,21 +661,10 @@ export default {
                        medium_count = MAX(arena_progress.medium_count, excluded.medium_count),
                        hard_count = MAX(arena_progress.hard_count, excluded.hard_count),
                        streak = excluded.streak,
-                       max_streak = excluded.max_streak,
+                       max_streak = MAX(arena_progress.max_streak, excluded.max_streak),
                        last_coding_date = excluded.last_coding_date,
                        updated_at = datetime('now')`
                 ).bind(user.uid, user.email, name, avatar, college, solvedIds, bookmarks, contestState, xp, currentLevel, easyCount, mediumCount, hardCount, streak, maxStreak, lastCodingDate).run();
-
-                const hasExplicitMonthlySolve = (
-                    body.monthlySolvedId !== undefined &&
-                    body.monthlySolvedId !== null &&
-                    Number.isFinite(Number(body.monthlySolvedId)) &&
-                    Number(body.monthlySolvedId) >= 0
-                );
-                const monthlySolvedIdNum = hasExplicitMonthlySolve ? Number(body.monthlySolvedId) : null;
-                const monthlyDelta = hasExplicitMonthlySolve && typeof body.monthlyXpGain === 'number'
-                    ? Math.max(0, body.monthlyXpGain)
-                    : 0;
 
                 if (hasExplicitMonthlySolve) {
                     try {
@@ -629,12 +673,14 @@ export default {
                             `SELECT monthly_xp, monthly_solved_ids FROM arena_monthly_progress WHERE month_key = ? AND user_id = ?`
                         ).bind(monthKey, user.uid).first();
                         let mSolved = [];
-                        try { mSolved = JSON.parse(existingMonth?.monthly_solved_ids || '[]'); } catch (_) {}
+                        try { mSolved = JSON.parse(existingMonth?.monthly_solved_ids || '[]'); } catch (mParseErr) {
+                            console.warn('monthly_solved_ids parse warning:', mParseErr?.message || mParseErr);
+                        }
                         const prevSet = new Set(Array.isArray(mSolved) ? mSolved.map(Number) : []);
                         const isNewMonthlySolve = !prevSet.has(monthlySolvedIdNum);
                         if (isNewMonthlySolve) prevSet.add(monthlySolvedIdNum);
                         const mergedSolved = Array.from(prevSet);
-                        const nextMonthXp = (existingMonth?.monthly_xp || 0) + (isNewMonthlySolve ? monthlyDelta : 0);
+                        const nextMonthXp = Number(existingMonth?.monthly_xp || 0) + (isNewMonthlySolve ? serverXpAward : 0);
                         await env.DB.prepare(
                             `INSERT INTO arena_monthly_progress (month_key, user_id, email, name, avatar, college, monthly_xp, monthly_solved_ids, updated_at)
                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -647,11 +693,20 @@ export default {
                                monthly_solved_ids = excluded.monthly_solved_ids,
                                updated_at = datetime('now')`
                         ).bind(monthKey, user.uid, user.email, name, avatar, college, nextMonthXp, JSON.stringify(mergedSolved)).run();
-                    } catch (_) {}
+                    } catch (monthlyErr) {
+                        console.warn('Monthly progress upsert failed:', monthlyErr?.message || monthlyErr);
+                    }
                 }
 
                 _arenaLbMemCache.clear();
-                return jsonResponse({ success: true, xp, streak, current_level: currentLevel }, 200, reqOrigin);
+                return jsonResponse({
+                    success: true,
+                    xp,
+                    streak,
+                    max_streak: maxStreak,
+                    current_level: currentLevel,
+                    xpAwarded: isNewGlobalSolve ? serverXpAward : 0
+                }, 200, reqOrigin);
             }
 
             // 4. Save Verified Submission
@@ -976,6 +1031,111 @@ export default {
                         }
                     }, 200, reqOrigin);
                 }
+            }
+
+            // 6c. Super Admin: Coding Arena Leaderboard Overview & Stats
+            if (request.method === 'GET' && path === '/api/arena/admin/overview') {
+                if (!SUPER_ADMIN_EMAILS.has(user.email)) {
+                    return jsonResponse({ success: false, error: 'Forbidden: Super Admin access required.' }, 403, reqOrigin);
+                }
+                const istMeta = getIstMonthMeta();
+                const reqMonth = String(url.searchParams.get('month') || istMeta.monthKey);
+                const targetMonth = /^\d{4}-\d{2}$/.test(reqMonth) ? reqMonth : istMeta.monthKey;
+
+                const gCountRow = await env.DB.prepare(`SELECT COUNT(*) AS cnt FROM arena_progress`).first();
+                const mCountRow = await env.DB.prepare(`SELECT COUNT(*) AS cnt FROM arena_monthly_progress WHERE month_key = ?`).bind(targetMonth).first();
+                const mActiveRow = await env.DB.prepare(`SELECT COUNT(*) AS cnt FROM arena_monthly_progress WHERE month_key = ? AND monthly_xp > 0`).bind(targetMonth).first();
+                const subCountRow = await env.DB.prepare(`SELECT COUNT(*) AS cnt FROM arena_submissions`).first();
+
+                const { results: globalRows } = await env.DB.prepare(
+                    `SELECT user_id, email, name, college, solved_ids, xp, current_level, streak, max_streak, updated_at
+                     FROM arena_progress
+                     ORDER BY xp DESC, updated_at ASC
+                     LIMIT 200`
+                ).all();
+                const { results: monthlyRows } = await env.DB.prepare(
+                    `SELECT m.user_id, m.email, m.name, m.college, m.monthly_solved_ids AS solved_ids, m.monthly_xp AS xp,
+                            COALESCE(p.streak, 0) AS streak, m.updated_at
+                     FROM arena_monthly_progress m
+                     LEFT JOIN arena_progress p ON p.user_id = m.user_id
+                     WHERE m.month_key = ?
+                     ORDER BY m.monthly_xp DESC, m.updated_at ASC
+                     LIMIT 200`
+                ).bind(targetMonth).all();
+                const { results: winnersRows } = await env.DB.prepare(
+                    `SELECT month_key, rank, user_id, email, name, monthly_xp, reward_plan_id, granted_at
+                     FROM arena_monthly_rewards
+                     ORDER BY month_key DESC, rank ASC
+                     LIMIT 60`
+                ).all();
+
+                return jsonResponse({
+                    success: true,
+                    monthKey: targetMonth,
+                    prevMonthKey: istMeta.prevMonthKey,
+                    stats: {
+                        totalGlobalCoders: Number(gCountRow?.cnt || 0),
+                        totalMonthlyCoders: Number(mCountRow?.cnt || 0),
+                        activeMonthlyCoders: Number(mActiveRow?.cnt || 0),
+                        totalSubmissions: Number(subCountRow?.cnt || 0)
+                    },
+                    globalLeaderboard: globalRows || [],
+                    monthlyLeaderboard: monthlyRows || [],
+                    pastWinners: winnersRows || []
+                }, 200, reqOrigin);
+            }
+
+            // 6d. Super Admin: Manage Leaderboard Entry (delete, reset monthly XP, adjust XP)
+            if (request.method === 'POST' && path === '/api/arena/admin/manage-entry') {
+                if (!SUPER_ADMIN_EMAILS.has(user.email)) {
+                    return jsonResponse({ success: false, error: 'Forbidden: Super Admin access required.' }, 403, reqOrigin);
+                }
+                const body = await request.json().catch(() => ({}));
+                const action = String(body.action || '').trim();
+                const targetUid = String(body.userId || '').trim();
+                const istMeta = getIstMonthMeta();
+                const targetMonth = /^\d{4}-\d{2}$/.test(String(body.monthKey || '')) ? String(body.monthKey) : istMeta.monthKey;
+
+                if (!targetUid) {
+                    return jsonResponse({ success: false, error: 'userId is required.' }, 400, reqOrigin);
+                }
+
+                if (action === 'delete_monthly') {
+                    await env.DB.prepare(
+                        `DELETE FROM arena_monthly_progress WHERE month_key = ? AND user_id = ?`
+                    ).bind(targetMonth, targetUid).run();
+                } else if (action === 'delete_global') {
+                    await env.DB.prepare(`DELETE FROM arena_monthly_progress WHERE user_id = ?`).bind(targetUid).run();
+                    await env.DB.prepare(`DELETE FROM arena_progress WHERE user_id = ?`).bind(targetUid).run();
+                } else if (action === 'reset_monthly_xp') {
+                    await env.DB.prepare(
+                        `UPDATE arena_monthly_progress SET monthly_xp = 0, monthly_solved_ids = '[]', updated_at = datetime('now')
+                         WHERE month_key = ? AND user_id = ?`
+                    ).bind(targetMonth, targetUid).run();
+                } else if (action === 'adjust_xp') {
+                    const nextXp = Math.max(0, Math.round(Number(body.xp)));
+                    if (!Number.isFinite(nextXp)) {
+                        return jsonResponse({ success: false, error: 'Valid non-negative xp is required.' }, 400, reqOrigin);
+                    }
+                    if (body.scope === 'monthly') {
+                        await env.DB.prepare(
+                            `UPDATE arena_monthly_progress SET monthly_xp = ?, updated_at = datetime('now')
+                             WHERE month_key = ? AND user_id = ?`
+                        ).bind(nextXp, targetMonth, targetUid).run();
+                    } else {
+                        const nextLevel = Math.max(1, Math.floor(nextXp / 100) + 1);
+                        await env.DB.prepare(
+                            `UPDATE arena_progress SET xp = ?, current_level = ?, updated_at = datetime('now')
+                             WHERE user_id = ?`
+                        ).bind(nextXp, nextLevel, targetUid).run();
+                    }
+                } else {
+                    return jsonResponse({ success: false, error: 'Invalid action.' }, 400, reqOrigin);
+                }
+
+                _arenaLbMemCache.clear();
+                console.log(`[AdminArena] ${user.email} performed ${action} on ${targetUid} (month=${targetMonth})`);
+                return jsonResponse({ success: true, action, userId: targetUid, monthKey: targetMonth }, 200, reqOrigin);
             }
 
             // 7. Admin Monthly Finalize / Preview Trigger

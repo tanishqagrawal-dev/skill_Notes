@@ -815,13 +815,34 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-canva
     border-radius: 16px !important;
     box-shadow: 0 8px 20px rgba(42, 32, 16, 0.08) !important;
 }
-html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .custom-select,
-html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-selected,
-html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-items {
-    background: #FAF6EE !important;
-    border: 1px solid rgba(20, 24, 33, 0.22) !important;
-    color: #16120D !important;
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .custom-select {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
     z-index: 40 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-selected {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(20, 24, 33, 0.22) !important;
+    border-radius: 10px !important;
+    color: #16120D !important;
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+    padding: 9px 30px 9px 12px !important;
+    box-shadow: 0 2px 6px rgba(22, 18, 13, 0.05) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-items {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(20, 24, 33, 0.18) !important;
+    border-radius: 10px !important;
+    color: #16120D !important;
+    box-shadow: 0 12px 28px rgba(22, 18, 13, 0.14) !important;
+    z-index: 60 !important;
+    overflow: hidden !important;
 }
 html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-items div {
     background: #FAF6EE !important;
