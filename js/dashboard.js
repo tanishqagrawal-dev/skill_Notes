@@ -6848,60 +6848,74 @@ function renderTabContent(tabId) {
                 if (mobPill) mobPill.textContent = txs.length > 0 ? `${txs.length} · View →` : 'View →';
 
                 const nodes = [];
+                const queuedList = Array.isArray(activePlanObj.queuedPlans)
+                    ? activePlanObj.queuedPlans
+                    : (Array.isArray(activePlanObj.queued_plans) ? activePlanObj.queued_plans : []);
+                const hasSchedule = isActive || queuedList.length > 0;
+
                 if (isActive) {
                     const pKey = activePlanObj.plan === 'pro' ? 'pro' : 'coding_arena';
                     const pInfo = PLAN_DATA[pKey];
                     const exp = _formatSubExpiry(activePlanObj.expiry);
                     nodes.push(`
-                        <div class="sub-ph-item is-current">
-                            <span class="sub-ph-node">✦</span>
-                            <div class="sub-ph-row">
-                                <div class="sub-ph-main">
-                                    <div class="sub-ph-date">CURRENT MEMBERSHIP STATUS</div>
-                                    <div class="sub-ph-plan">${pInfo.name} — Active</div>
-                                    <div class="sub-ph-meta">
-                                        <span>${exp.isLifetime ? 'Admin / Lifetime Privilege' : `Valid until ${exp.expiryStr}`}</span>
-                                        <span class="sub-ph-ref">${exp.daysLabel} Remaining</span>
+                        <div class="sub-ph-item is-current" style="padding:0.65rem 0.95rem;border-color:rgba(251,191,36,0.36);background:linear-gradient(135deg, rgba(251,191,36,0.08) 0%, rgba(16,18,24,0.72) 70%);">
+                            <span class="sub-ph-node" style="width:22px;height:22px;font-size:0.68rem;font-weight:800;color:#fbbf24;border:1.5px solid rgba(251,191,36,0.75);background:#17140d;z-index:2;line-height:1;">1</span>
+                            <div class="sub-ph-row" style="gap:0.75rem;align-items:center;">
+                                <div class="sub-ph-main" style="gap:2px;">
+                                    <div class="sub-ph-date" style="font-size:0.62rem;color:#fbbf24;letter-spacing:0.08em;margin:0;">ACTIVE NOW${queuedList.length ? ' · STEP 1 OF ' + (queuedList.length + 1) : ''}</div>
+                                    <div class="sub-ph-plan" style="font-size:0.94rem;margin:0;line-height:1.25;">${pInfo.name}</div>
+                                    <div class="sub-ph-meta" style="margin-top:3px;font-size:0.74rem;gap:8px;">
+                                        <span>${exp.isLifetime ? 'Admin / Lifetime Privilege' : `Until <strong>${exp.expiryStr}</strong>`}</span>
+                                        <span class="sub-ph-ref" style="font-size:0.68rem;padding:1px 7px;color:#fde68a;border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.1);">${exp.daysLabel} Left</span>
                                     </div>
                                 </div>
-                                <div class="sub-ph-right">
-                                    <span class="sub-ph-amt" style="font-size:0.92rem;">Unlocked</span>
-                                    <span class="sub-ph-status">ACTIVE</span>
+                                <div class="sub-ph-right" style="gap:3px;">
+                                    <span class="sub-ph-amt" style="font-size:0.78rem;color:#34d399;font-weight:700;">All Perks Live</span>
+                                    <span class="sub-ph-status" style="font-size:0.62rem;padding:2px 8px;background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.35);">ACTIVE</span>
                                 </div>
                             </div>
                         </div>
                     `);
                 }
 
-                // Render any queued plans (e.g. paused Coding Arena resuming right after Pro ends)
-                const queuedList = Array.isArray(activePlanObj.queuedPlans)
-                    ? activePlanObj.queuedPlans
-                    : (Array.isArray(activePlanObj.queued_plans) ? activePlanObj.queued_plans : []);
-                queuedList.forEach((q) => {
+                // Render any queued plans (auto-activates right after current plan ends — zero lost days)
+                queuedList.forEach((q, qi) => {
                     const qKey = q.tier === 'pro' ? 'pro' : 'coding_arena';
                     const qInfo = PLAN_DATA[qKey] || { name: q.tier === 'pro' ? 'Premium Scholar' : 'Coding Arena Premium' };
                     const qStart = q.startsAt ? new Date(q.startsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'After current plan';
                     const qEnd = q.endsAt ? new Date(q.endsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                    const stepNum = (isActive ? 2 : 1) + qi;
+                    const totalSteps = (isActive ? 1 : 0) + queuedList.length;
                     nodes.push(`
-                        <div class="sub-ph-item" style="border-color:rgba(96,165,250,0.3);background:rgba(96,165,250,0.04);">
-                            <span class="sub-ph-node" style="color:#60a5fa;border-color:rgba(96,165,250,0.45);">◷</span>
-                            <div class="sub-ph-row">
-                                <div class="sub-ph-main">
-                                    <div class="sub-ph-date" style="color:#60a5fa;">UP NEXT · QUEUED AUTOMATICALLY</div>
-                                    <div class="sub-ph-plan">${qInfo.name}</div>
-                                    <div class="sub-ph-meta">
-                                        <span>Starts ${_subEsc(qStart)}${qEnd ? ` · Ends ${_subEsc(qEnd)}` : ''}</span>
-                                        <span class="sub-ph-ref">${Number(q.durationDays || 0)} Days Queued</span>
+                        <div class="sub-ph-item" style="padding:0.65rem 0.95rem;border-color:rgba(96,165,250,0.32);background:linear-gradient(135deg, rgba(96,165,250,0.07) 0%, rgba(16,18,24,0.72) 70%);">
+                            <span class="sub-ph-node" style="width:22px;height:22px;font-size:0.68rem;font-weight:800;color:#60a5fa;border:1.5px solid rgba(96,165,250,0.75);background:#0d1420;z-index:2;line-height:1;">${stepNum}</span>
+                            <div class="sub-ph-row" style="gap:0.75rem;align-items:center;">
+                                <div class="sub-ph-main" style="gap:2px;">
+                                    <div class="sub-ph-date" style="font-size:0.62rem;color:#60a5fa;letter-spacing:0.08em;margin:0;">UP NEXT · STEP ${stepNum} OF ${totalSteps}</div>
+                                    <div class="sub-ph-plan" style="font-size:0.94rem;margin:0;line-height:1.25;">${qInfo.name}</div>
+                                    <div class="sub-ph-meta" style="margin-top:3px;font-size:0.74rem;gap:8px;flex-wrap:wrap;">
+                                        <span>${_subEsc(qStart)}${qEnd ? ` → <strong>${_subEsc(qEnd)}</strong>` : ''}</span>
+                                        <span class="sub-ph-ref" style="font-size:0.68rem;padding:1px 7px;color:#93c5fd;border-color:rgba(96,165,250,0.3);background:rgba(96,165,250,0.1);">${Number(q.durationDays || 0)}d Saved</span>
+                                        <span style="font-size:0.68rem;color:rgba(255,255,255,0.44);">· Auto-starts, ₹0 extra</span>
                                     </div>
                                 </div>
-                                <div class="sub-ph-right">
-                                    <span class="sub-ph-amt" style="font-size:0.86rem;color:#60a5fa;">Paused</span>
-                                    <span class="sub-ph-status" style="background:rgba(96,165,250,0.15);color:#60a5fa;">QUEUED</span>
+                                <div class="sub-ph-right" style="gap:3px;">
+                                    <span class="sub-ph-amt" style="font-size:0.78rem;color:#93c5fd;font-weight:700;">Starts Next</span>
+                                    <span class="sub-ph-status" style="font-size:0.62rem;padding:2px 8px;background:rgba(96,165,250,0.16);color:#60a5fa;border:1px solid rgba(96,165,250,0.35);">QUEUED</span>
                                 </div>
                             </div>
                         </div>
                     `);
                 });
+
+                if (hasSchedule && txs.length > 0) {
+                    nodes.push(`
+                        <div style="position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:0.55rem 0.25rem 0.25rem;margin-top:0.25rem;background:transparent;">
+                            <span style="font-size:0.64rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.52);white-space:nowrap;">Payment History (${txs.length})</span>
+                            <span style="flex:1;height:1px;background:rgba(255,255,255,0.09);"></span>
+                        </div>
+                    `);
+                }
 
                 txs.forEach((p, idx) => {
                     const invNo = p.invoice?.invoiceNumber || '';
@@ -6916,8 +6930,9 @@ function renderTabContent(tabId) {
                     const payId = String(p.razorpay_payment_id || '');
                     const orderId = String(p.razorpay_order_id || '');
                     const isCouponFree = payId.startsWith('coupon_');
+                    const cleanCouponCode = payId.replace(/^coupon_/, '').replace(/_\d{10,}$/, '');
                     const refLabel = isCouponFree
-                        ? `Coupon Applied: ${_subEsc(payId.replace('coupon_', ''))}`
+                        ? `Coupon: ${_subEsc(cleanCouponCode)}`
                         : (payId ? `Payment ID: ${_subEsc(payId)}` : (orderId ? `Order: ${_subEsc(orderId)}` : 'Verified Transaction'));
                     const gwMethodHint = (!isCouponFree && p.invoice?.paymentMethod && p.invoice.paymentMethod !== 'Razorpay Online')
                         ? _subEsc(p.invoice.paymentMethod)
@@ -7019,6 +7034,9 @@ function renderTabContent(tabId) {
 
                     if (_subRenderSeq !== window._subRenderSeq) return;
 
+                    window._activeUserQueuedPlans = Array.isArray(dataPlan.queuedPlans)
+                        ? dataPlan.queuedPlans
+                        : (Array.isArray(dataPlan.queued_plans) ? dataPlan.queued_plans : []);
                     if (dataPlan.plan && dataPlan.plan !== 'free') {
                         if (!_userPickedSubPlan) {
                             _subPlan = dataPlan.plan === 'pro' ? 'pro' : 'coding_arena';
@@ -7482,16 +7500,32 @@ function renderTabContent(tabId) {
 
                 const activePlan = (window._activeUserPlan && window._activeUserPlan !== 'free' && (!window._activeUserExpiry || new Date(window._activeUserExpiry).getTime() > Date.now())) ? window._activeUserPlan : null;
                 const exp = _formatSubExpiry(window._activeUserExpiry);
+                const queuedPlansAll = Array.isArray(window._activeUserQueuedPlans) ? window._activeUserQueuedPlans : [];
+                const queuedArena = queuedPlansAll.find(q => q && q.tier === 'coding_arena') || null;
+                const queuedArenaDays = queuedArena ? Number(queuedArena.durationDays || 0) : 0;
+                const queuedArenaStartStr = queuedArena?.startsAt ? new Date(queuedArena.startsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                const queuedArenaEndStr = queuedArena?.endsAt ? new Date(queuedArena.endsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
-                // Top active membership status banner
+                // Top active membership status banner — shows ONLY the selected plan's own deadline!
                 const activeBanner = document.getElementById('sub-active-banner');
                 const activeBannerText = document.getElementById('sub-active-banner-text');
                 const activeBannerMeta = document.getElementById('sub-active-banner-meta');
                 if (activeBanner) {
-                    if (activePlan) {
-                        const ownedInfo = PLAN_DATA[activePlan === 'pro' ? 'pro' : 'coding_arena'];
+                    if (_subPlan === 'coding_arena') {
+                        if (activePlan === 'coding_arena') {
+                            activeBanner.style.display = 'flex';
+                            if (activeBannerText) activeBannerText.textContent = 'Coding Arena Premium';
+                            if (activeBannerMeta) activeBannerMeta.textContent = exp.isLifetime ? 'ACTIVE · LIFETIME' : `Active · ${exp.daysLabel} Left · ${exp.expiryStr}`;
+                        } else if (queuedArena) {
+                            activeBanner.style.display = 'flex';
+                            if (activeBannerText) activeBannerText.textContent = 'Coding Arena Premium';
+                            if (activeBannerMeta) activeBannerMeta.textContent = `Queued · ${queuedArenaDays} Days Saved · ${queuedArenaStartStr} → ${queuedArenaEndStr}`;
+                        } else {
+                            activeBanner.style.display = 'none';
+                        }
+                    } else if (_subPlan === 'pro' && activePlan === 'pro') {
                         activeBanner.style.display = 'flex';
-                        if (activeBannerText) activeBannerText.textContent = ownedInfo.name;
+                        if (activeBannerText) activeBannerText.textContent = 'Premium Scholar';
                         if (activeBannerMeta) activeBannerMeta.textContent = exp.isLifetime ? 'ACTIVE · LIFETIME' : `Active · ${exp.daysLabel} Left · ${exp.expiryStr}`;
                     } else {
                         activeBanner.style.display = 'none';
@@ -7794,20 +7828,35 @@ function renderTabContent(tabId) {
                     const isQueueArena = (activePlan === 'pro' && _subPlan === 'coding_arena');
                     if (isSamePlan || isQueueArena) {
                         if (activeCardBox) {
-                            activeCardBox.style.display = 'flex';
-                            const acBadge = document.getElementById('sub-ac-badge');
-                            const acName = document.getElementById('sub-ac-name');
-                            const acExp = document.getElementById('sub-ac-exp');
-                            const acDays = document.getElementById('sub-ac-days');
-                            const acFill = document.getElementById('sub-ac-fill');
-                            if (acBadge) acBadge.textContent = isQueueArena ? 'QUEUES AFTER PRO' : 'ACTIVE MEMBERSHIP';
-                            if (acName) acName.textContent = activePlan === 'pro' ? 'Premium Scholar' : 'Coding Arena Premium';
-                            if (acExp) acExp.textContent = exp.isLifetime ? 'Lifetime Access Unlocked' : `Valid until ${exp.expiryStr}`;
-                            if (acDays) acDays.textContent = exp.daysLabel;
-                            if (acFill) {
-                                const baseDays = exp.daysLeft > 35 ? 180 : 30;
-                                const pct = exp.isLifetime ? 100 : Math.min(100, Math.max(8, Math.round((exp.daysLeft / baseDays) * 100)));
-                                acFill.style.width = `${pct}%`;
+                            if (isQueueArena && !queuedArena) {
+                                activeCardBox.style.display = 'none';
+                            } else {
+                                activeCardBox.style.display = 'flex';
+                                const acBadge = document.getElementById('sub-ac-badge');
+                                const acName = document.getElementById('sub-ac-name');
+                                const acExp = document.getElementById('sub-ac-exp');
+                                const acDays = document.getElementById('sub-ac-days');
+                                const acFill = document.getElementById('sub-ac-fill');
+                                if (isQueueArena && queuedArena) {
+                                    if (acBadge) acBadge.textContent = 'QUEUED · STARTS NEXT';
+                                    if (acName) acName.textContent = 'Coding Arena Premium';
+                                    if (acExp) acExp.textContent = `Starts ${queuedArenaStartStr} · Ends ${queuedArenaEndStr}`;
+                                    if (acDays) acDays.textContent = `${queuedArenaDays} Days`;
+                                    if (acFill) {
+                                        const baseDays = queuedArenaDays > 35 ? 180 : 30;
+                                        acFill.style.width = `${Math.min(100, Math.max(8, Math.round((queuedArenaDays / baseDays) * 100)))}%`;
+                                    }
+                                } else {
+                                    if (acBadge) acBadge.textContent = 'ACTIVE MEMBERSHIP';
+                                    if (acName) acName.textContent = activePlan === 'pro' ? 'Premium Scholar' : 'Coding Arena Premium';
+                                    if (acExp) acExp.textContent = exp.isLifetime ? 'Lifetime Access Unlocked' : `Valid until ${exp.expiryStr}`;
+                                    if (acDays) acDays.textContent = exp.daysLabel;
+                                    if (acFill) {
+                                        const baseDays = exp.daysLeft > 35 ? 180 : 30;
+                                        const pct = exp.isLifetime ? 100 : Math.min(100, Math.max(8, Math.round((exp.daysLeft / baseDays) * 100)));
+                                        acFill.style.width = `${pct}%`;
+                                    }
+                                }
                             }
                         }
                         if (osSub) {

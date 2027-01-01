@@ -232,8 +232,46 @@ body.has-subscription .sidebar-header,
 
 body.has-subscription .sidebar-header img,
 .sidebar.has-subscription .sidebar-header img {
-    border: 1.5px solid rgba(251, 191, 36, 0.78) !important;
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.3) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Paid Plan Profile Avatar — Google-One-Style Champagne Gold Ring (Pro & Coding Arena) */
+body.has-subscription .user-profile-mini img,
+body.has-subscription .user-profile-mini .avatar-circle,
+body.has-subscription .user-profile-mini .profile-avatar,
+body.has-subscription .user-profile-mini .mini-avatar,
+.user-profile-mini.premium-profile-box img,
+.user-profile-mini.premium-profile-box .avatar-circle,
+.user-profile-mini.premium-profile-box .profile-avatar,
+.user-profile-mini.premium-profile-box .mini-avatar {
+    border-radius: 50% !important;
+    padding: 2.5px !important;
+    background: linear-gradient(135deg, #fff3c4 0%, #e6c27a 45%, #b45309 100%) !important;
+    border: none !important;
+    box-shadow: 0 0 12px rgba(230, 194, 122, 0.42) !important;
+    box-sizing: border-box !important;
+}
+html body.dashboard-body.dash-light-mode.has-subscription .user-profile-mini img,
+html body.dashboard-body.dash-light-mode.has-subscription .user-profile-mini .avatar-circle,
+html body.dashboard-body.dash-light-mode.has-subscription .user-profile-mini .profile-avatar,
+html body.dashboard-body.dash-light-mode.has-subscription .user-profile-mini .mini-avatar,
+html body.dashboard-body.dash-light-mode .user-profile-mini.premium-profile-box img,
+html body.dashboard-body.dash-light-mode .user-profile-mini.premium-profile-box .avatar-circle,
+html body.dashboard-body.dash-light-mode .user-profile-mini.premium-profile-box .profile-avatar,
+html body.dashboard-body.dash-light-mode .user-profile-mini.premium-profile-box .mini-avatar {
+    border-radius: 50% !important;
+    padding: 3px !important;
+    background: linear-gradient(135deg, #fde68a 0%, #d97706 50%, #92400e 100%) !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 0 0 1px rgba(146, 64, 14, 0.2), 0 4px 10px rgba(146, 64, 14, 0.22) !important;
+    box-sizing: border-box !important;
+}
+html body.dashboard-body.dash-light-mode .user-profile-mini.premium-profile-box {
+    border: 1.5px solid rgba(180, 130, 50, 0.45) !important;
+    padding-top: 1.05rem !important;
+    box-shadow: 0 4px 14px rgba(146, 64, 14, 0.1) !important;
 }
 
 .sidebar-header .logo-text {
@@ -6173,8 +6211,8 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
     }
 
     body.has-subscription .sidebar-header img {
-        border: 1.5px solid rgba(251, 191, 36, 0.78) !important;
-        box-shadow: 0 0 16px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65) !important;
     }
 
     .logo-text {
