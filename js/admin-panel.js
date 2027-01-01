@@ -1,4 +1,4 @@
-window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch(e) { return url; } };
+window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch (e) { return url; } };
 /**
  * admin-panel.js — Premium Admin Control Center v3
  * - Superadmin: manages everything + assigns Co-Admins per college
@@ -810,15 +810,15 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>` : `<input type="text" value="${assignedCollegeName || assignedCollege}" disabled style="opacity:.6" />`}
                     ${(() => {
-                      const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'All My Branches') : null;
-                      return `<select id="cm-s-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSubjects()">
+        const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'All My Branches') : null;
+        return `<select id="cm-s-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSubjects()">
                         ${bm ? bm.options : `
                         <option value="">All Branches</option>
                         <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
                         ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
                         `}
                       </select>`;
-                    })()}
+      })()}
                     <select id="cm-s-sem" onchange="window._cmLoadSubjects()">
                       <option value="">All Semesters</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Semesters</option>
@@ -836,15 +836,15 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                         ${superAdmin ? `<option value="">Select College</option><option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}` : `<option value="${assignedCollege}">${assignedCollegeName}</option>`}
                       </select>
                       ${(() => {
-                        const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
-                        return `<select id="cm-new-subject-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.()">
+        const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
+        return `<select id="cm-new-subject-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.()">
                           ${bm ? bm.options : `
                           <option value="">Select Branch</option>
                           <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
                           ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
                           `}
                         </select>`;
-                      })()}
+      })()}
                     </div>
                     <select id="cm-new-subject-sem">
                       <option value="">Select Semester</option>
@@ -867,15 +867,15 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>` : `<input type="text" value="${assignedCollegeName || assignedCollege}" disabled style="opacity:.6" />`}
                     ${(() => {
-                      const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
-                      return `<select id="cm-syl-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSyllabusList()">
+        const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
+        return `<select id="cm-syl-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSyllabusList()">
                         ${bm ? bm.options : `
                         <option value="">Select Branch</option>
                         <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
                         ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
                         `}
                       </select>`;
-                    })()}
+      })()}
                     <select id="cm-syl-sem" onchange="window._cmLoadSyllabusList()">
                       <option value="">Select Semester</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Semesters</option>
@@ -1619,15 +1619,15 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                         ${superAdmin ? `<option value="">Select College</option><option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}` : `<option value="${assignedCollege}">${assignedCollegeName}</option>`}
                       </select>
                       ${(() => {
-                        const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
-                        return `<select id="tt-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="if(window._ttUpdateSubjects) window._ttUpdateSubjects()">
+        const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
+        return `<select id="tt-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="if(window._ttUpdateSubjects) window._ttUpdateSubjects()">
                           ${bm ? bm.options : `
                           <option value="">Select Branch</option>
                           <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
                           ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
                           `}
                         </select>`;
-                      })()}
+      })()}
                     </div>
                     <div class="cm-row-grid">
                         <select id="tt-sem" onchange="if(window._ttUpdateSubjects) window._ttUpdateSubjects()">
@@ -1760,7 +1760,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         loadNeuroSprint(sb),
         window._ttLoadExams(),
         superAdmin ? window._apLoadPricing() : Promise.resolve(),
-        superAdmin ? window._apLoadSubscriptions().catch(() => {}) : Promise.resolve()
+        superAdmin ? window._apLoadSubscriptions().catch(() => { }) : Promise.resolve()
       ]);
       if (!superAdmin && assignedBranch && window._ttUpdateSubjects) {
         setTimeout(() => window._ttUpdateSubjects(), 100);
@@ -1876,10 +1876,10 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
       if (!data || data.length === 0) {
         list.innerHTML = `
-                  <div class="ap-empty">
-                    <div class="ap-empty-ico">🎉</div>
-                    <h3>All caught up!</h3>
-                    <p>No pending submissions${college ? ` for ${college}` : ''} right now.</p>
+                  <div class="ap-empty" style="padding:1.65rem 1.25rem;min-height:auto;">
+                    <div class="ap-empty-ico" style="font-size:1.9rem;margin-bottom:0.45rem;">🎉</div>
+                    <h3 style="margin:0 0 0.25rem;font-size:1rem;">All caught up!</h3>
+                    <p style="margin:0;font-size:0.82rem;">No pending submissions${college ? ` for ${college}` : ''} right now.</p>
                   </div>`;
         return;
       }
@@ -2339,7 +2339,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         if (window.showToast) window.showToast(`✅ ${email} assigned as Co-Admin for ${collegeName}${branchName ? ` (${branchName})` : ' (All Branches)'}`);
       }
       // Keep users.role synced for this email
-      sb.from('users').update({ role: 'coadmin' }).ilike('email', email).then(() => {}).catch(() => {});
+      sb.from('users').update({ role: 'coadmin' }).ilike('email', email).then(() => { }).catch(() => { });
 
       emailInput.value = '';
       collegeSelect.value = '';
@@ -2379,7 +2379,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       const { error } = await sb.from('co_admins').delete().eq('id', id);
       if (error) throw error;
       if (email) {
-        sb.from('users').update({ role: 'user' }).ilike('email', email.trim()).then(() => {}).catch(() => {});
+        sb.from('users').update({ role: 'user' }).ilike('email', email.trim()).then(() => { }).catch(() => { });
       }
 
       const el = document.getElementById(`ca-${id}`);
@@ -2519,7 +2519,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       if (!error && Array.isArray(data)) {
         colleges = data;
       }
-    } catch (_) {}
+    } catch (_) { }
 
     const visible = colleges.filter(c => {
       const status = String(c.status || 'active').toLowerCase();
@@ -2587,7 +2587,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       try {
         sessionStorage.removeItem('skilmatrix_cached_colleges');
         sessionStorage.removeItem('skilmatrix_cached_colleges_time');
-      } catch (_) {}
+      } catch (_) { }
       window.showToast?.(currentlyArchived ? '♻️ College restored!' : '📦 College archived!', 'success');
       if (typeof window.refreshAcademicData === 'function') await window.refreshAcademicData();
       if (window._cmLoadColleges) await window._cmLoadColleges();
@@ -2664,7 +2664,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       try {
         sessionStorage.removeItem('skilmatrix_cached_colleges');
         sessionStorage.removeItem('skilmatrix_cached_colleges_time');
-      } catch (_) {}
+      } catch (_) { }
       const parts = [];
       if (totalMoved) parts.push(`${totalMoved} note(s) moved to ${lastResult.archive_folder}/`);
       if (totalSkippedMissing) parts.push(`${totalSkippedMissing} missing R2 ref(s) skipped`);
@@ -2784,7 +2784,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       try {
         sessionStorage.removeItem('skilmatrix_cached_colleges');
         sessionStorage.removeItem('skilmatrix_cached_colleges_time');
-      } catch (_) {}
+      } catch (_) { }
       if (typeof window.refreshAcademicData === 'function') await window.refreshAcademicData();
 
       if (idInput) idInput.value = '';
@@ -3128,7 +3128,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         if (!sRes.error && !bRes.error) {
           data = { success: true, streams: sRes.data || [], branches: bRes.data || [] };
         }
-      } catch (_) {}
+      } catch (_) { }
 
       if (!data || !data.success) {
         const q = `${AP_API_BASE}/api/academic/tree?college_id=${encodeURIComponent(collegeId)}${showArchived ? '&include_archived=true' : ''}`;
@@ -3472,7 +3472,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       try {
         const res = await fetch(`${AP_API_BASE}/api/academic/global-templates`);
         if (res.ok) data = await parseJsonResponse(res);
-      } catch (_) {}
+      } catch (_) { }
 
       if (!data || !data.success) {
         const sb = await getSB();
@@ -3496,8 +3496,8 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       strEl.innerHTML = _cmGlobalCache.streams.length === 0
         ? `<div style="color:rgba(255,255,255,.35);font-size:.8rem;padding:.75rem;">No global stream templates yet.</div>`
         : _cmGlobalCache.streams.map(s => {
-            const archivedBadge = s.is_active ? '' : `<span style="font-size:.68rem;color:#f87171;margin-left:.35rem;">[ARCHIVED]</span>`;
-            return `
+          const archivedBadge = s.is_active ? '' : `<span style="font-size:.68rem;color:#f87171;margin-left:.35rem;">[ARCHIVED]</span>`;
+          return `
                   <div class="cm-row" style="opacity:${s.is_active ? '1' : '0.55'};">
                     <div>
                       <div class="cm-name">${escapeHtml(s.icon)} ${escapeHtml(s.name)} ${archivedBadge}</div>
@@ -3509,7 +3509,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <button class="apb apb-no" style="padding:.25rem .5rem;font-size:.7rem;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5;" data-gt-action="delete-st" data-id="${escapeHtml(s.id)}" title="Delete Permanently">🗑️</button>
                     </div>
                   </div>`;
-          }).join('');
+        }).join('');
 
       window._cmRenderGlobalBranches();
 
@@ -4198,9 +4198,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           cached.assignedBranch = data.branch_id || '';
           cached.assignedBranchName = data.branch_name || '';
           localStorage.setItem('auth_user_full', JSON.stringify(cached));
-        } catch (_) {}
+        } catch (_) { }
         if (typeof window.updateUserProfileUI === 'function') {
-          try { window.updateUserProfileUI(); } catch (_) {}
+          try { window.updateUserProfileUI(); } catch (_) { }
         }
       } else {
         btn.style.setProperty('display', 'none', 'important');
@@ -4211,7 +4211,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           delete window.currentUser.assignedBranch;
           delete window.currentUser.assignedBranchName;
           if (typeof window.updateUserProfileUI === 'function') {
-            try { window.updateUserProfileUI(); } catch (_) {}
+            try { window.updateUserProfileUI(); } catch (_) { }
           }
         }
       }
@@ -4250,7 +4250,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         const token = await fbUser.getIdToken();
         if (token) headers['Authorization'] = `Bearer ${token}`;
       }
-    } catch (e) {}
+    } catch (e) { }
     return headers;
   }
 
@@ -4266,7 +4266,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           plans = data.plans;
           coupons = data.coupons || {};
         }
-      } catch (e) {}
+      } catch (e) { }
 
       // Fallback: Cloudflare Worker /api/pricing-config
       if (!plans) {
@@ -4280,7 +4280,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
               coupons = d.coupons || d.config?.coupons || {};
             }
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       if (plans) {
@@ -4404,7 +4404,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           ? `<span style="background:rgba(214,184,124,0.14);color:#ebd5a7;border:1px solid rgba(214,184,124,0.3);padding:2px 7px;border-radius:6px;font-size:0.66rem;font-weight:700;margin-left:6px;">NON-EXPIRABLE</span>`
           : '';
         const usesStr = isObj && val.maxUses ? ` • Uses: ${val.uses || 0}/${val.maxUses}` : ' • Unlimited uses';
-        const expStr = hasExpiry ? ` • Expires: ${new Date(val.expiresAt).toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}` : '';
+        const expStr = hasExpiry ? ` • Expires: ${new Date(val.expiresAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}` : '';
 
         cHTML += `
                 <div class="ap-item">
@@ -4539,7 +4539,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       } else {
         import('/js/promo-banner.js?v=1.0').then(() => {
           if (window.SKMPromoBanner) window.SKMPromoBanner.renderPromoBanner(box, formPromo, opts);
-        }).catch(() => {});
+        }).catch(() => { });
       }
     };
     if (immediate === true) run();
@@ -4646,7 +4646,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
             ch.postMessage({ type: 'sync', promo: syncedPromo });
             ch.close();
           }
-        } catch (_) {}
+        } catch (_) { }
       }
       window._apPopulateGlobalPromo();
       if (window.showToast) window.showToast(validStart > now ? `🗓️ Offer scheduled for ${promo.durationHours}h!` : `⚡ Global offer active for ${promo.durationHours}h!`, 'success');
@@ -4669,7 +4669,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
             ch.postMessage({ type: 'sync', promo: null });
             ch.close();
           }
-        } catch (_) {}
+        } catch (_) { }
       }
       window._apPopulateGlobalPromo();
       if (window.showToast) window.showToast('Global offer stopped.', 'info');
@@ -4713,16 +4713,16 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                 plans: localPricingConfig.plans,
                 coupons: localPricingConfig.coupons
               })
-            }).catch(() => {});
-          }).catch(() => {});
+            }).catch(() => { });
+          }).catch(() => { });
         }
-      } catch (_) {}
+      } catch (_) { }
 
       // Broadcast instant update across open tabs / dashboard modules
       try {
         localStorage.setItem('skm_pricing_sync_ts', String(Date.now()));
         window.dispatchEvent(new CustomEvent('pricing-config-updated', { detail: localPricingConfig }));
-      } catch (e) {}
+      } catch (e) { }
 
       if (window.showToast) window.showToast('✅ Pricing configuration saved!');
       else alert('✅ Pricing configuration saved!');
@@ -5346,7 +5346,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         btn.textContent = 'Copied';
         setTimeout(() => { btn.textContent = prev; }, 1200);
       }
-    }).catch(() => {});
+    }).catch(() => { });
   };
 
   window._apRenderSubs = function (rows) {
@@ -5424,9 +5424,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
               </thead>
               <tbody>
                 ${txs.map((t, txIdx) => {
-                  const inv = t.invoice || {};
-                  const tMethod = inv.paymentMethod || (t.type === 'coupon' ? '100% Promo Coupon' : 'Razorpay Online');
-                  return `
+          const inv = t.invoice || {};
+          const tMethod = inv.paymentMethod || (t.type === 'coupon' ? '100% Promo Coupon' : 'Razorpay Online');
+          return `
                     <tr>
                       <td style="white-space:nowrap;">${escapeHtml(new Date(t.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }))} <span style="opacity:.6;">${escapeHtml(new Date(t.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }))}</span></td>
                       <td><strong>${escapeHtml(inv.planLabel || String(t.plan_id || '').toUpperCase())}</strong></td>
@@ -5444,7 +5444,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       </td>
                     </tr>
                   `;
-                }).join('')}
+        }).join('')}
               </tbody>
             </table>
           </div>
@@ -5468,11 +5468,11 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                         <div>${planDisplay}</div>
                         ${expiryDisplay}
                         ${(Array.isArray(r.queued_plans) && r.queued_plans.length) ? r.queued_plans.map(q => {
-                            const qLabel = q.tier === 'pro' ? 'PRO' : 'ARENA';
-                            const qStart = q.startsAt ? new Date(q.startsAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
-                            const qEnd = q.endsAt ? new Date(q.endsAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
-                            return `<div style="margin-top:5px;display:inline-flex;align-items:center;gap:4px;font-size:0.66rem;font-weight:700;color:#60a5fa;background:rgba(96,165,250,0.12);border:1px solid rgba(96,165,250,0.3);padding:2px 7px;border-radius:6px;white-space:nowrap;">◷ QUEUED · ${qLabel} · ${Number(q.durationDays || 0)}d${qEnd ? ` (${escapeHtml(qStart)} → ${escapeHtml(qEnd)})` : ''}</div>`;
-                        }).join('') : ''}
+        const qLabel = q.tier === 'pro' ? 'PRO' : 'ARENA';
+        const qStart = q.startsAt ? new Date(q.startsAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
+        const qEnd = q.endsAt ? new Date(q.endsAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        return `<div style="margin-top:5px;display:inline-flex;align-items:center;gap:4px;font-size:0.66rem;font-weight:700;color:#60a5fa;background:rgba(96,165,250,0.12);border:1px solid rgba(96,165,250,0.3);padding:2px 7px;border-radius:6px;white-space:nowrap;">◷ QUEUED · ${qLabel} · ${Number(q.durationDays || 0)}d${qEnd ? ` (${escapeHtml(qStart)} → ${escapeHtml(qEnd)})` : ''}</div>`;
+      }).join('') : ''}
                     </td>
                     <td data-label="Payment &amp; Gateway" style="padding:0.85rem 1rem;">
                         ${transactionText}
@@ -5674,7 +5674,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           if (d.details.bankRef) bankRef = d.details.bankRef;
           renderBody();
         }
-      } catch (_) {}
+      } catch (_) { }
     }
   };
 
@@ -5951,7 +5951,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           ch.close();
         }
         window.dispatchEvent(new CustomEvent('dashboard-stats-updated', { detail: payload }));
-      } catch (_) {}
+      } catch (_) { }
 
       if (window.showToast) window.showToast('✅ Analytics configuration saved! Check your dashboard.');
       else alert('✅ Analytics configuration saved! Check your dashboard.');
@@ -6308,7 +6308,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         const tok = await fbUser.getIdToken();
         if (tok) headers['Authorization'] = `Bearer ${tok}`;
       }
-    } catch (_) {}
+    } catch (_) { }
     return headers;
   }
 
@@ -6502,14 +6502,14 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           </thead>
           <tbody>
             ${filtered.length ? filtered.map((u, idx) => {
-              let solvedCnt = 0;
-              try {
-                const parsed = JSON.parse(u.solved_ids || '[]');
-                if (Array.isArray(parsed)) solvedCnt = new Set(parsed).size;
-              } catch (_) {}
-              const safeLabel = _escArena(u.name || u.user_id).replace(/'/g, '&#39;');
-              const uidEsc = _escArena(u.user_id).replace(/'/g, '&#39;');
-              return `<tr>
+        let solvedCnt = 0;
+        try {
+          const parsed = JSON.parse(u.solved_ids || '[]');
+          if (Array.isArray(parsed)) solvedCnt = new Set(parsed).size;
+        } catch (_) { }
+        const safeLabel = _escArena(u.name || u.user_id).replace(/'/g, '&#39;');
+        const uidEsc = _escArena(u.user_id).replace(/'/g, '&#39;');
+        return `<tr>
                 <td style="font-weight:700;color:#94a3b8;">#${idx + 1}</td>
                 <td style="font-weight:700;color:#fff;">${_escArena(u.name || 'Scholar')}</td>
                 <td style="color:#94a3b8;font-size:0.76rem;">${_escArena(u.email || '(missing)')}</td>
@@ -6520,12 +6520,12 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                 <td style="text-align:right;white-space:nowrap;">
                   <button onclick="window._apArenaAction('adjust_xp','${uidEsc}','${view}','${safeLabel}')" style="background:rgba(96,165,250,0.14);border:1px solid rgba(96,165,250,0.35);color:#60a5fa;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;margin-right:4px;">Edit XP</button>
                   ${view === 'monthly'
-                    ? `<button onclick="window._apArenaAction('reset_monthly_xp','${uidEsc}','monthly','${safeLabel}')" style="background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;margin-right:4px;">Reset</button>
+            ? `<button onclick="window._apArenaAction('reset_monthly_xp','${uidEsc}','monthly','${safeLabel}')" style="background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;margin-right:4px;">Reset</button>
                        <button onclick="window._apArenaAction('delete_monthly','${uidEsc}','monthly','${safeLabel}')" style="background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.35);color:#f87171;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;">Remove</button>`
-                    : `<button onclick="window._apArenaAction('delete_global','${uidEsc}','global','${safeLabel}')" style="background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.35);color:#f87171;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;">Delete</button>`}
+            : `<button onclick="window._apArenaAction('delete_global','${uidEsc}','global','${safeLabel}')" style="background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.35);color:#f87171;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;">Delete</button>`}
                 </td>
               </tr>`;
-            }).join('') : `<tr><td colspan="8" style="text-align:center;color:#71717a;padding:1.5rem;">No coders match your filter.</td></tr>`}
+      }).join('') : `<tr><td colspan="8" style="text-align:center;color:#71717a;padding:1.5rem;">No coders match your filter.</td></tr>`}
           </tbody>
         </table>
       </div>`;

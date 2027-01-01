@@ -9451,5 +9451,114 @@
       ]
     },
     "createdAt": "2026-12-20T08:39:33.634Z"
+  },
+  {
+    "id": 1798825882474,
+    "subjectId": "Software Engineering",
+    "subjectName": "Software Engineering",
+    "examType": "MST 1",
+    "content": {
+      "university": "SKiL MATRiX",
+      "examTitle": "MST 1 2026",
+      "subjectCode": "SKL-MOD",
+      "subjectName": "Software Engineering",
+      "sections": [
+        {
+          "title": "Section A",
+          "questions": [
+            {
+              "id": "1",
+              "text": "Answer all sub-questions:",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Define Software Engineering and state two primary characteristics that distinguish software from hardware.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "01",
+                  "po": "1",
+                  "pso": "1"
+                },
+                {
+                  "id": "ii",
+                  "text": "Explain the concept of software myths with one example of a management myth and one of a customer myth.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "01",
+                  "po": "2",
+                  "pso": "1"
+                },
+                {
+                  "id": "iii",
+                  "text": "Compare and contrast the Incremental Process Model and the Evolutionary Process Model with suitable application scenarios for each.",
+                  "marks": "5",
+                  "bl": "03",
+                  "co": "01",
+                  "po": "3",
+                  "pso": "2"
+                }
+              ],
+              "orQuestion": {
+                "id": "iv",
+                "text": "Discuss the phases of the Rational Unified Process (RUP) and explain how RUP balances agile practices with disciplined software engineering.",
+                "marks": "5",
+                "bl": "03",
+                "co": "01",
+                "po": "4",
+                "pso": "2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Section B",
+          "questions": [
+            {
+              "id": "2",
+              "text": "Answer all sub-questions:",
+              "subQuestions": [
+                {
+                  "id": "i",
+                  "text": "Identify who stakeholders are in the context of requirement engineering and list any two elicitation techniques.",
+                  "marks": "2",
+                  "bl": "01",
+                  "co": "02",
+                  "po": "1",
+                  "pso": "1"
+                },
+                {
+                  "id": "ii",
+                  "text": "Explain the purpose of requirement tracking and describe the significance of a traceability matrix.",
+                  "marks": "3",
+                  "bl": "02",
+                  "co": "02",
+                  "po": "2",
+                  "pso": "1"
+                },
+                {
+                  "id": "iii",
+                  "text": "Construct a Level-0 and Level-1 Data Flow Diagram (DFD) for an Online Bookstore Management System.",
+                  "marks": "5",
+                  "bl": "04",
+                  "co": "02",
+                  "po": "5",
+                  "pso": "3"
+                }
+              ],
+              "orQuestion": {
+                "id": "iv",
+                "text": "Explain requirement modelling by drawing a comprehensive Use Case diagram along with a corresponding Swimlane Activity diagram for an ATM withdrawal transaction.",
+                "marks": "5",
+                "bl": "03",
+                "co": "02",
+                "po": "3",
+                "pso": "2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "createdAt": "2027-01-01T17:51:22.474Z"
   }
 ]
