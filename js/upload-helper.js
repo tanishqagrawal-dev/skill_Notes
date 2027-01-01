@@ -65,7 +65,7 @@ async function uploadToR2(filename, file) {
         body: file
     });
     
-    if (!uploadRes.ok) throw new Error(`R2 Upload failed with status ${uploadRes.status}`);
+    if (!uploadRes.ok) throw new Error('File upload failed. Please try again in a moment.');
 
     return { publicUrl: urlData.publicUrl, storageKey: filename };
 }
@@ -156,8 +156,8 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         const statusEl = document.getElementById('upload-status-text');
         const progressBar = document.getElementById('upload-progress');
         
-        if (statusEl) statusEl.innerText = "🔄 Initializing storage systems...";
-        if (progressBar) progressBar.style.width = '10%';
+        if (statusEl) statusEl.innerText = "Preparing upload...";
+        if (progressBar) progressBar.style.width = '12%';
 
         await getStorageConfig();
 
@@ -172,7 +172,7 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         const filePath = `${metadata.college || 'general'}/${fileName}`;
 
         // ── Duplicate Check (Resilient across healthy/available Databases) ───
-        if (statusEl) statusEl.innerText = "🔍 Checking for duplicates...";
+        if (statusEl) statusEl.innerText = "Verifying note details...";
         const titleNorm = (metadata.title || file.name).trim().toLowerCase();
         
         const duplicateQueries = [];
@@ -198,7 +198,7 @@ window.uploadNoteToFirebase = async function (file, metadata) {
             healthyDuplicateCheckCount++;
             if (data && data.length > 0) {
                 const where = (table === 'approved_notes') ? 'already published' : 'already pending review';
-                throw new Error(`❌ Duplicate detected! A note titled "${metadata.title}" is ${where} for this subject. Please use a unique title.`);
+                throw new Error(`A note titled "${metadata.title}" is ${where} for this subject. Please use a unique title.`);
             }
         }
         if (supabaseClients.length > 0 && healthyDuplicateCheckCount === 0) {
@@ -207,7 +207,7 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         // ───────────────────────────────────────────────────────────────────
 
         // ── 1. FILE STORAGE K-METHOD (Sequential Fallback) ──────────────────
-        if (statusEl) statusEl.innerText = "📤 Uploading note file...";
+        if (statusEl) statusEl.innerText = "Uploading file...";
         if (progressBar) progressBar.style.width = '30%';
 
         // Build priority list: 1. Primary Supabase -> 2. Cloudflare R2 -> 3. Secondary Supabase(s)
@@ -229,7 +229,7 @@ window.uploadNoteToFirebase = async function (file, metadata) {
 
         for (const target of storageTargets) {
             try {
-                if (statusEl) statusEl.innerText = `📤 Uploading securely...`;
+                if (statusEl) statusEl.innerText = "Uploading file...";
                 if (target.type === 'supabase') {
                     const upRes = await uploadToSupabase(target.client, filePath, file);
                     publicUrl = typeof upRes === 'string' ? upRes : upRes.publicUrl;
@@ -250,11 +250,11 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         }
 
         if (!fileSuccess) {
-            throw new Error("All storage systems are offline or full. Please try again later.");
+            throw new Error("Unable to upload your file right now. Please try again later.");
         }
 
-        if (progressBar) progressBar.style.width = '60%';
-        if (statusEl) statusEl.innerText = "⏳ Saving note metadata...";
+        if (progressBar) progressBar.style.width = '65%';
+        if (statusEl) statusEl.innerText = "Finalizing submission...";
 
         // ── 2. DATABASE K-METHOD (Sequential Fallback + Idempotency) ────────
         let dbSuccess = false;
@@ -262,7 +262,7 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         
         for (const sb of supabaseClients) {
             try {
-                if (statusEl) statusEl.innerText = `⏳ Saving note details...`;
+                if (statusEl) statusEl.innerText = "Finalizing submission...";
                 // Idempotency guard: avoid creating duplicate pending_notes for the same storage_key
                 const { data: existingRow, error: idemErr } = await sb.client
                     .from('pending_notes')
@@ -314,20 +314,18 @@ window.uploadNoteToFirebase = async function (file, metadata) {
         }
 
         if (!dbSuccess) {
-            throw new Error("All database systems are offline or full.");
+            throw new Error("Unable to save your note right now. Please try again later.");
         }
 
         if (progressBar) progressBar.style.width = '100%';
-        if (statusEl) statusEl.innerText = "✅ Upload complete!";
-        
-        if (window.showToast) window.showToast("✅ Note uploaded and pending approval!");
+        if (statusEl) statusEl.innerText = "Submitted for review.";
 
         return { success: true, url: publicUrl };
 
     } catch (err) {
         console.error("Upload Error:", err);
         const statusEl = document.getElementById('upload-status-text');
-        if (statusEl) statusEl.innerText = "❌ Upload failed!";
+        if (statusEl) statusEl.innerText = "Upload could not be completed.";
         throw err;
     }
 };

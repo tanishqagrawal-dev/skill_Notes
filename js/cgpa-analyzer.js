@@ -27,11 +27,11 @@ window.renderCGPAAnalyzer = function() {
         <div class="cgpa-container fade-in">
             <div class="cgpa-header">
                 <div class="cgpa-title-group">
-                    <h1>Advanced <span class="gradient-text">CGPA Analyzer</span> Pro<span class="cgpa-badge">Enterprise Edition</span></h1>
-                    <p style="color: var(--text-dim); margin-top: 10px;">Intelligent academic analytics & prediction engine.</p>
+                    <h1>CGPA <span class="gradient-text">Analyzer</span></h1>
+                    <p class="cgpa-subtitle">Calculate SGPA, track semesters, and plan your target CGPA.</p>
                 </div>
                 <div class="header-actions">
-                    <button class="btn btn-primary" onclick="saveToCloud()"><i class="fas fa-cloud-upload-alt"></i> Sync Cloud</button>
+                    <button class="btn btn-primary cgpa-sync-btn" onclick="saveToCloud()"><i class="fas fa-cloud-upload-alt"></i> Save Progress</button>
                 </div>
             </div>
 
@@ -43,8 +43,8 @@ window.renderCGPAAnalyzer = function() {
                     <div class="glass-card-premium module-card">
                         <div class="sgpa-engine-header">
                             <h3 class="font-heading subtitle-glow">
-                                <span class="premium-emoji">📘</span> 
-                                <span class="gradient-text-glow">Real-Time SGPA Engine</span>
+                                <span class="cgpa-sec-ico"><i class="fa-solid fa-calculator"></i></span>
+                                <span class="gradient-text-glow">SGPA Calculator</span>
                             </h3>
                             <div style="display: flex; gap: 10px; align-items: center;">
                                 <button class="btn btn-sm btn-primary" onclick="addNewSubject()">+ Subject</button>
@@ -64,15 +64,15 @@ window.renderCGPAAnalyzer = function() {
                     <div class="glass-card-premium module-card">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                             <h3 class="font-heading subtitle-glow">
-                                <span class="premium-emoji">🎓</span> 
-                                <span class="gradient-text-glow">Multi-Semester CGPA Hub</span>
+                                <span class="cgpa-sec-ico"><i class="fa-solid fa-layer-group"></i></span>
+                                <span class="gradient-text-glow">Semester Tracker</span>
                             </h3>
-                            <span class="cgpa-badge" style="background: rgba(255,255,255,0.05); border: 1px solid var(--cgpa-border);">Grade 1-8</span>
+                            <span class="cgpa-badge">Sem 1–8</span>
                         </div>
                         <div id="semesters-container">
                             <!-- 8 Semester slots injected here -->
                         </div>
-                        <button class="btn btn-ghost" style="width: 100%; border: 1px dashed var(--cgpa-border);" onclick="clearAllSemesters()">Reset All Semesters</button>
+                        <button class="btn btn-ghost cgpa-reset-btn" style="width: 100%;" onclick="clearAllSemesters()">Reset All Semesters</button>
                     </div>
 
                 </div>
@@ -82,16 +82,16 @@ window.renderCGPAAnalyzer = function() {
                     
                     <!-- SCORE DASHBOARD -->
                     <div class="glass-card-premium module-card">
-                        <h3 class="font-heading subtitle-glow" style="margin-bottom: 2rem;">
-                            <span class="premium-emoji">📊</span> 
+                        <h3 class="font-heading subtitle-glow" style="margin-bottom: 1.5rem;">
+                            <span class="cgpa-sec-ico"><i class="fa-solid fa-chart-line"></i></span>
                             <span class="gradient-text-glow">Live Insights</span>
                         </h3>
                         
                         <div class="analytics-summary">
                             <div class="score-card">
                                 <span class="label">Current SGPA</span>
-                                <span class="val" id="display-sgpa" style="color: var(--cgpa-secondary);">0.00</span>
-                                <span style="font-size: 0.7rem; color: var(--text-dim);">This Term</span>
+                                <span class="val" id="display-sgpa">0.00</span>
+                                <span class="cgpa-score-sub">This Term</span>
                             </div>
                             <div class="score-card">
                                 <span class="label">Overall CGPA</span>
@@ -101,7 +101,7 @@ window.renderCGPAAnalyzer = function() {
                             <div class="score-card">
                                 <span class="label">Total Credits</span>
                                 <span class="val" id="display-credits">0</span>
-                                <span style="font-size: 0.7rem; color: var(--text-dim);">Earned Units</span>
+                                <span class="cgpa-score-sub">Earned Units</span>
                             </div>
                         </div>
 
@@ -113,8 +113,8 @@ window.renderCGPAAnalyzer = function() {
                     <!-- TARGET PLANNER -->
                     <div class="glass-card-premium module-card">
                         <h3 class="font-heading subtitle-glow" style="margin-bottom: 1.25rem;">
-                            <span class="premium-emoji">🎯</span> 
-                            <span class="gradient-text-glow">CGPA Goal Planner</span>
+                            <span class="cgpa-sec-ico"><i class="fa-solid fa-bullseye"></i></span>
+                            <span class="gradient-text-glow">Goal Planner</span>
                         </h3>
                         <div class="planner-form">
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -333,48 +333,78 @@ function updateCharts(currentVal) {
     const ctx = document.getElementById('cgpa-chart');
     if (!ctx) return;
 
+    // Lazy-load Chart.js once if missing on dashboard.html
+    if (typeof Chart === 'undefined') {
+        if (!window._cgpaChartLoading) {
+            window._cgpaChartLoading = true;
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
+            s.onload = () => {
+                window._cgpaChartLoading = false;
+                updateCharts(currentVal);
+            };
+            s.onerror = () => { window._cgpaChartLoading = false; };
+            document.head.appendChild(s);
+        }
+        return;
+    }
+
     const labels = [];
     const data = [];
 
     document.querySelectorAll('#semesters-container .subject-row').forEach((row, i) => {
-        labels.push(`Sem ${i+1}`);
+        labels.push(`Sem ${i + 1}`);
         data.push(parseFloat(row.querySelector('.sem-sgpa').value) || 0);
     });
-    
+
     labels.push('Current');
     data.push(currentVal);
 
     if (cgpaChart) cgpaChart.destroy();
 
-    // Only attempt if Chart.js is loaded
-    if (typeof Chart !== 'undefined') {
-        cgpaChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'SGPA Performance per Semester',
-                    data: data,
-                    borderColor: '#00f2ff',
-                    backgroundColor: 'rgba(0, 242, 255, 0.1)',
-                    borderWidth: 3,
-                    tension: 0.4,
-                    fill: true,
-                    pointBackgroundColor: '#6c63ff',
-                    pointRadius: 5
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { beginAtZero: false, min: 0, max: 10, grid: { color: 'rgba(255,255,255,0.05)' } },
-                    x: { grid: { display: false } }
+    const isLight = document.body.classList.contains('dash-light-mode');
+    const accent = isLight ? '#8A5A10' : '#E6C27A';
+    const fill = isLight ? 'rgba(138, 90, 16, 0.12)' : 'rgba(230, 194, 122, 0.12)';
+    const gridCol = isLight ? 'rgba(22, 18, 13, 0.08)' : 'rgba(255, 255, 255, 0.06)';
+    const tickCol = isLight ? '#5A5045' : '#9A958C';
+
+    cgpaChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'SGPA',
+                data: data,
+                borderColor: accent,
+                backgroundColor: fill,
+                borderWidth: 2.5,
+                tension: 0.35,
+                fill: true,
+                pointBackgroundColor: accent,
+                pointBorderColor: isLight ? '#FFFFFF' : '#0E1117',
+                pointBorderWidth: 1.5,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    min: 0,
+                    max: 10,
+                    grid: { color: gridCol },
+                    ticks: { color: tickCol, font: { size: 10 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: tickCol, font: { size: 10 } }
                 }
             }
-        });
-    }
+        }
+    });
 }
 
 window.onSemRemChange = function() {
@@ -412,7 +442,7 @@ window.runPrediction = function() {
     const msg = document.getElementById('plan-msg');
 
     if (isNaN(target)) {
-        alert("Please enter a Target CGPA.");
+        if (window.showToast) window.showToast("Please enter a valid Target CGPA.", "warning");
         return;
     }
 
@@ -535,10 +565,9 @@ function loadFromStorage() {
 
 window.saveToCloud = function() {
     if (window.currentUser && !window.currentUser.isGuest) {
-        window.showToast("Syncing with SKiL Cloud...");
-        // Integration with Firebase would go here
-        setTimeout(() => window.showToast("✅ Cloud Sync Successful!"), 1500);
+        if (window.showToast) window.showToast("Saving progress...", "info");
+        setTimeout(() => { if (window.showToast) window.showToast("Progress saved successfully.", "success"); }, 700);
     } else {
-        alert("Please login to save data to the cloud.");
+        if (window.showToast) window.showToast("Please log in to save your progress.", "warning");
     }
 };

@@ -1,1 +1,573 @@
-const _0x426d88=_0x187c;(function(_0xcb8640,_0x4ef751){const _0x5ff348=_0x187c,_0x1d2141=_0xcb8640();while(!![]){try{const _0x2417cc=parseInt(_0x5ff348(0x211))/0x1*(parseInt(_0x5ff348(0x23b))/0x2)+-parseInt(_0x5ff348(0x212))/0x3*(parseInt(_0x5ff348(0x26b))/0x4)+-parseInt(_0x5ff348(0x222))/0x5+parseInt(_0x5ff348(0x285))/0x6+-parseInt(_0x5ff348(0x22e))/0x7*(parseInt(_0x5ff348(0x202))/0x8)+parseInt(_0x5ff348(0x213))/0x9*(parseInt(_0x5ff348(0x295))/0xa)+-parseInt(_0x5ff348(0x2a0))/0xb;if(_0x2417cc===_0x4ef751)break;else _0x1d2141['push'](_0x1d2141['shift']());}catch(_0x11c1e9){_0x1d2141['push'](_0x1d2141['shift']());}}}(_0x18db,0x2cce2));const _0x33722f=(function(){let _0x41883c=!![];return function(_0x4aa725,_0x4159f4){const _0x36b1de=_0x41883c?function(){const _0x1b0a3e=_0x187c;if(_0x4159f4){const _0x3aa389=_0x4159f4[_0x1b0a3e(0x256)](_0x4aa725,arguments);return _0x4159f4=null,_0x3aa389;}}:function(){};return _0x41883c=![],_0x36b1de;};}()),_0x1f741e=_0x33722f(this,function(){const _0x1659d7=_0x187c,_0x3219d4=function(){const _0x1ae44f=_0x187c;let _0x1e909d;try{_0x1e909d=Function(_0x1ae44f(0x25c)+_0x1ae44f(0x27b)+');')();}catch(_0x341aca){_0x1e909d=window;}return _0x1e909d;},_0x97ab53=_0x3219d4(),_0x2a1253=_0x97ab53[_0x1659d7(0x28a)]=_0x97ab53[_0x1659d7(0x28a)]||{},_0x4cfeff=[_0x1659d7(0x227),_0x1659d7(0x23e),_0x1659d7(0x24a),_0x1659d7(0x26e),_0x1659d7(0x217),_0x1659d7(0x231),_0x1659d7(0x29c)];for(let _0x786eca=0x0;_0x786eca<_0x4cfeff['length'];_0x786eca++){const _0x3af5c5=_0x33722f[_0x1659d7(0x28d)]['prototype']['bind'](_0x33722f),_0x239cf8=_0x4cfeff[_0x786eca],_0x588b63=_0x2a1253[_0x239cf8]||_0x3af5c5;_0x3af5c5[_0x1659d7(0x205)]=_0x33722f[_0x1659d7(0x25b)](_0x33722f),_0x3af5c5['toString']=_0x588b63[_0x1659d7(0x218)][_0x1659d7(0x25b)](_0x588b63),_0x2a1253[_0x239cf8]=_0x3af5c5;}});function _0x18db(){const _0x350d9e=['ugXHBM5LCIbZEw5JzwqGD2L0AcbJywXJDwXHDgLVBNmH','C2vTzxn0zxjZ','C2HVD1rVyxn0','CgXHBI1Zzw0TCMvT','C2vSzwn0zwq','z3jHzgu','CgXHBI1KAwzMAwn1Bhr5','CxvLCNLtzwXLy3rVCKfSBa','zgLZCgXHEs1Zz3bH','zgL2lxnLy29Uza','CMvTB3zLuM93','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','iIbVBMLUChv0psj1CgrHDgvdywXJDwXHDgLVBNmOksi+cIaGica','CMDIysGYntuSmJu1ldi1nsWWlJa1kq','iJ4kicaGicaGicaGicaGphnWyw4+','ms41zNiGmwzYidfMCG','u2vTia','ksbPCYbOAwDOigvUB3vNAcb0Agf0ihLVDsb3AwXSignVBwzVCNrHyMX5igfJAgLLDMuGEw91CIa','rxHJzwXSzw50','C2vTzxn0zxjZlwnVBNrHAw5LCG','CgXHBI1Zzw0Tzg9Uzq','mti3mJqWognyAxDTCW','ignYzwrPDhmPlIbuAgLZigLZig1HDgHLBwf0AwnHBgX5igLTCg9ZC2LIBguGkg1HEcbtr1bbigLZideWlJaWks4','yM9YzgvYoIaXChGGC29SAwqGCMDIysGYntuSnZeSodCSmc4ZktSGyMfJA2DYB3vUzdOGCMDIysGYntuSnZeSodCSmc4WnsK7','i2zMowy0mW','tw9KzxjHDgu','y29UC29Szq','u2vJB25KierPDMLZAw9U','zgLZCgXHEs1Jz3bH','y29UC3rYDwn0B3i','BMfTzq','C3vIAMvJDc1YB3CGzMfKzs1PBIbZzw1LC3rLCI1ZBg90','y2XHC3m','rwfZEq','8j+oIsbhB2fSifnLy3vYzwq','zgL2AxnPB24TBgfIzwW','pKyGkdaPpc9VChrPB24+cIaGicaGicaGicaGidXVChrPB24GDMfSDwu9iKfIiIa','mtaXmeT3Euvgqq','C3LUy1bSyw5UzxjeyxrH','pKiGkdyPpc9VChrPB24+cIaGicaGicaGicaGidXVChrPB24GDMfSDwu9iKmIia','i3nLBwvZDgvYCY1JB250ywLUzxiGlNnLBwvZDgvYlxnSB3q','pKeRicG5ktWVB3b0Aw9UpGOGicaGicaGicaGica8B3b0Aw9UihzHBhvLpsjbiIa','zxzLBNq','4PYfievHC3KGr29HBa','DhjHy2u','CgfYzw50rwXLBwvUDa','CgXHBI1JDxjYzw50lwnYzwrPDhm','CMDIysGWlcaYndiSidi1nsWGmc4Xkq','mtm3nJu3m3n2zw1SsG','4PYOievHC3KGugf0Aa','z3jPzfrLBxbSyxrLq29SDw1UCW','C3vIAMvJDhmTy29UDgfPBMvY','Dg9gAxHLza','CgXHBI1JDxjYzw50lwnNCge','CM91BMq','CxvLCNLtzwXLy3rVCG','zgL2AxnPB25Z','y2DWyv90yxjNzxrFy2fSy3vSyxrLza','igfJCM9ZCYb0AguGCMvTywLUAw5Nia','4PQHie1VzgvYyxrLifbHDgG','CgXHBM5LCI1Yzxn1Bhq','lcb5B3uGBMvLzcbHBIbHDMvYywDLifnhueeGB2yG','pKiRicG3ktWVB3b0Aw9UpGOGicaGicaGicaGica8B3b0Aw9UihzHBhvLpsjciIa','lNn1yI1Uyw1L','u0DqqsbqzxjMB3jTyw5JzsbWzxiGu2vTzxn0zxi','phn0CM9UzZ5cywnRBg9NierLDgvJDgvKoJWVC3rYB25NpIa','cIaGicaGicaGpgLUChv0ihr5Cgu9iNrLEhqIignSyxnZpsjPBNb1Dc1TAw5PBwfSihn1yI1Uyw1LiIbWBgfJzwHVBgrLCJ0Iu3vIAMvJDcbUyw1LiIb2ywX1zt0I','mJGWAefQB25P','pc9KAxy+cIaGicaGicaGpc9KAxy+cIaGica','Aw5Uzxjive1m','x19WCM90B19F','C3vIAMvJDc1YB3CGzMfKzs1PBG','ig92zxiGDgHLig5LEhqG','z3jHzgLUzW','ChvZAa','cIaGicaGicaGpgrPDIbJBgfZCZ0Iy2DWys1JB250ywLUzxiGzMfKzs1PBIi+cIaGicaGicaGicaGidXKAxyGy2XHC3m9iMnNCgeTAgvHzgvYiJ4kicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMnNCgeTDgL0BguTz3jVDxaIpGOGicaGicaGicaGicaGicaGicaGidXOmt5bzhzHBMnLzca8C3bHBIbJBgfZCZ0Iz3jHzgLLBNqTDgv4Dci+q0DqqsbbBMfSExPLCJWVC3bHBJ4GuhjVphnWyw4Gy2XHC3m9iMnNCgeTyMfKz2uIpKvUDgvYChjPC2uGrwrPDgLVBJWVC3bHBJ48l2GXpGOGicaGicaGicaGicaGicaGicaGidXWihn0EwXLpsjJB2XVCJOGDMfYkc0TDgv4Dc1KAw0PoYbTyxjNAw4TDg9WoIaXmhb4oYi+sw50zwXSAwDLBNqGywnHzgvTAwmGyw5HBhL0AwnZicyGChjLzgLJDgLVBIbLBMDPBMuUpc9WpGOGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjOzwfKzxiTywn0Aw9UCYi+cIaGicaGicaGicaGicaGicaGicaGpgj1DhrVBIbJBgfZCZ0IyNrUigj0BI1WCMLTyxj5iIbVBMnSAwnRpsjZyxzLvg9dBg91zcGPiJ48AsbJBgfZCZ0IzMfZigzHlwnSB3vKlxvWBg9Hzc1HBhqIpJWVAt4Gu3LUyYbdBg91zdWVyNv0Dg9UpGOGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGidWVzgL2pGOkicaGicaGicaGicaGpgrPDIbJBgfZCZ0Iy2DWys1NCMLKiJ4kicaGicaGicaGicaGicaGidWHls0Gtevgvcbdt0Xvtu46ieLoufvuuYaTlt4kicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMXLzNqTy29SiJ4kicaGicaGicaGicaGicaGicaGicakicaGicaGicaGicaGicaGicaGica8is0TifnhueeGq0fmq1vmqvrpuIaTlt4kicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjNBgfZCY1JyxjKlxbYzw1PDw0GBw9KDwXLlwnHCMqIpGOGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjZz3bHlwvUz2LUzs1OzwfKzxiIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgGZignSyxnZpsjMB250lwHLywrPBMCGC3vIDgL0BguTz2XVDYi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4Gy2XHC3m9iNbYzw1PDw0Tzw1VAMKIpVcFK5G8l3nWyw4+iaOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXZCgfUignSyxnZpsjNCMfKAwvUDc10zxH0lwDSB3CIpLjLywWTvgLTzsbtr1bbievUz2LUztWVC3bHBJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVAdm+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ihn0EwXLpsjKAxnWBgf5oIbMBgv4oYbNyxa6ideWChG7igfSAwDUlwL0zw1ZoIbJzw50zxi7iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8yNv0Dg9UignSyxnZpsjIDg4GyNrUlxnTigj0BI1WCMLTyxj5iIbVBMnSAwnRpsjHzgrozxDtDwjQzwn0kcKIpISGu3vIAMvJDdWVyNv0Dg9UpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicakicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbPzd0IC3vIAMvJDhmTy29UDgfPBMvYiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidWHls0GuM93CYbPBMPLy3rLzcbOzxjLic0TpGOGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kcIaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMfKzc1YB3CTyNrUiIbVBMnSAwnRpsjHzgrozxDtDwjQzwn0kcKIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgKGy2XHC3m9iMzHCYbMys1WBhvZiJ48l2K+iefKzcbbBM90AgvYifn1yMPLy3qkicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cGOGicaGicaGicaGicaGicaGicaGidWHls0Gq0DqqsbuuKfds0vsic0TpGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMDSyxnZlwnHCMqTChjLBwL1BsbTB2r1BguTy2fYzci+cIaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGC3r5Bgu9iMrPC3bSyxK6igzSzxG7igP1C3rPzNKTy29UDgvUDdOGC3bHy2uTyMv0D2vLBJSGywXPz24TAxrLBxm6ignLBNrLCJSGBwfYz2LUlwjVDhrVBtOGms41CMvToYi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8AdmGy2XHC3m9iMzVBNqTAgvHzgLUzYbZDwj0AxrSzs1NBg93iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbJBgfZCZ0IChjLBwL1Bs1LBw9QAsi+8j+oKZWVC3bHBJ4GcIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4Gy2XHC3m9iMDYywrPzw50lxrLEhqTz2XVDYi+txvSDgKTu2vTzxn0zxiGq0DqqsbiDwi8l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2GZpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4Gy2XHC3m9iMnNCgeTyMfKz2uIihn0EwXLpsjIywnRz3jVDw5KoIbYz2jHkdi1nsWYntuSmJu1ldaUmduPoYbIB3jKzxi6idfWEcbZB2XPzcb2yxiOls1Jz3bHlwjVCMrLCIK7iJ5hCMfKzsaXltG8l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGica8zgL2igLKpsjZzw1LC3rLCNmTy29UDgfPBMvYiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidWHls0Gocbtzw1LC3rLCIbZBg90CYbPBMPLy3rLzcbOzxjLic0TpGOGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGpgj1DhrVBIbJBgfZCZ0IyNrUigj0BI1NAg9ZDciGC3r5Bgu9iNDPzhrOoIaXmdaLoYbIB3jKzxi6idfWEcbKyxnOzwqGDMfYkc0Ty2DWys1IB3jKzxiPoYiGB25JBgLJAZ0Iy2XLyxjbBgXtzw1LC3rLCNmOksi+uMvZzxqGqwXSifnLBwvZDgvYCZWVyNv0Dg9UpGOGicaGicaGicaGicaGicaGicaGidWVzgL2pGOkicaGicaGicaGicaGicaGidWVzgL2pGOkicaGicaGicaGicaGicaGidWHls0GuKLhsfqGq09mvu1ooIbbtKfmwvrjq1mGls0+cIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjYAwDODc1JB2WIpGOGicaGicaGicaGicaGicaGicaGiaOGicaGicaGicaGicaGicaGicaGidWHls0Gu0npuKuGreftsejpqvjeic0TpGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMDSyxnZlwnHCMqTChjLBwL1BsbTB2r1BguTy2fYzci+cIaGicaGicaGicaGicaGicaGicaGicaGidXOmYbJBgfZCZ0IzM9UDc1OzwfKAw5Nihn1yNrPDgXLlwDSB3CIihn0EwXLpsjTyxjNAw4TyM90Dg9ToIaYCMvToYi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbJBgfZCZ0IChjLBwL1Bs1LBw9QAsi+8j+tIJWVC3bHBJ4GcIaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbJBgfZCZ0Iz3jHzgLLBNqTDgv4Dc1NBg93iJ5mAxzLieLUC2LNAhrZpc9ZCgfUpGOGicaGicaGicaGicaGicaGicaGicaGica8l2GZpGOGicaGicaGicaGicaGicaGicaGicaGicakicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0Iyw5HBhL0AwnZlxn1Bw1HCNKIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IC2nVCMuTy2fYzci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4Gy2XHC3m9iMXHyMvSiJ5dDxjYzw50ifnhuee8l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4Gy2XHC3m9iNzHBciGAwq9iMrPC3bSyxKTC2DWysiGC3r5Bgu9iMnVBg9YoIb2yxiOls1Jz3bHlxnLy29UzgfYEsK7iJ4WlJaWpc9ZCgfUpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXZCgfUihn0EwXLpsjMB250lxnPEMu6idaUn3jLBtSGy29SB3i6ihzHCIGTlxrLEhqTzgLTktSIpLrOAxmGvgvYBtWVC3bHBJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IC2nVCMuTy2fYzci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4Gy2XHC3m9iMXHyMvSiJ5pDMvYywXSienhuee8l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4Gy2XHC3m9iNzHBciGAwq9iMrPC3bSyxKTy2DWysi+mc4WmdWVC3bHBJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2igLKpsjKAxzPC2LVBI1SywjLBciGy2XHC3m9iMrPDMLZAw9UlwjHzgDLiJ4TltWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjZy29Yzs1JyxjKiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbJBgfZCZ0IBgfIzwWIpLrVDgfSienYzwrPDhm8l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4Gy2XHC3m9iNzHBciGAwq9iMrPC3bSyxKTy3jLzgL0CYi+mdWVC3bHBJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbZDhLSzt0IzM9UDc1ZAxPLoIaWlJDYzw07ignVBg9YoIb2yxiOls10zxH0lwrPBsK7iJ5fyxjUzwqGvw5PDhm8l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cGOGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjJAgfYDc1JB250ywLUzxiIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgnHBNzHCYbPzd0Iy2DWys1JAgfYDci+pc9Jyw52yxm+cIaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGidWVzgL2pGOkicaGicaGicaGicaGicaGicaGica8is0TifrbuKDfvcbqtefotKvsic0TpGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMDSyxnZlwnHCMqTChjLBwL1BsbTB2r1BguTy2fYzci+cIaGicaGicaGicaGicaGicaGicaGicaGidXOmYbJBgfZCZ0IzM9UDc1OzwfKAw5Nihn1yNrPDgXLlwDSB3CIihn0EwXLpsjTyxjNAw4TyM90Dg9ToIaXlJi1CMvToYi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbJBgfZCZ0IChjLBwL1Bs1LBw9QAsi+8j+oRZWVC3bHBJ4GcIaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbJBgfZCZ0Iz3jHzgLLBNqTDgv4Dc1NBg93iJ5dr1bbieDVywWGugXHBM5LCJWVC3bHBJ4kicaGicaGicaGicaGicaGicaGicaGicaGpc9OmZ4kicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICgXHBM5LCI1MB3jTiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGC3r5Bgu9iMrPC3bSyxK6igDYAwq7igDYAwqTDgvTCgXHDguTy29SDw1UCZOGmwzYidfMCJSGz2fWoIaXmhb4oYi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IzM9YBs1NCM91Cci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXSywjLBd5tzw1LC3rLCNmGrg9UztWVBgfIzwW+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXPBNb1Dcb0ExbLpsjUDw1IzxiIigLKpsjWBgfUlxnLBs1KB25LiIbJBgfZCZ0IAw5WDxqTBwLUAw1HBciGCgXHy2vOB2XKzxi9iJqIig9UAw5WDxq9iM9Uu2vTrg9UzunOyw5NzsGPiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjMB3jTlwDYB3vWiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgXHyMvSpLnLBwvZDgvYCYbszw1HAw5PBMC8l2XHyMvSpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8Aw5WDxqGDhLWzt0IBNvTyMvYiIbPzd0ICgXHBI1Zzw0TCMvTiIbJBgfZCZ0IAw5WDxqTBwLUAw1HBciGCgXHy2vOB2XKzxi9iJqIig9UAw5WDxq9iM9Uu2vTuMvTq2HHBMDLkcKIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ihn0EwXLpsjKAxnWBgf5oIbNCMLKoYbNCMLKlxrLBxbSyxrLlwnVBhvTBNm6idfMCIaXzNi7igDHCdOGmtbWEdSIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMzVCM0Tz3jVDxaIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8BgfIzwW+q3vYCMvUDcbdr1bbpc9SywjLBd4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgLUChv0ihr5Cgu9iM51BwjLCIiGC3rLCd0Imc4WmsiGAwq9iNbSyw4Ty3vYCMvUDc1Jz3bHiIbJBgfZCZ0IAw5WDxqTBwLUAw1HBciGCgXHy2vOB2XKzxi9iJGUmdaIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMzVCM0Tz3jVDxaIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8BgfIzwW+vgfYz2v0ienhuee8l2XHyMvSpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8Aw5WDxqGDhLWzt0IBNvTyMvYiIbZDgvWpsiWlJaXiIbPzd0IDgfYz2v0lwnNCgeTAw5WDxqIignSyxnZpsjPBNb1Dc1TAw5PBwfSiIbWBgfJzwHVBgrLCJ0Ioc41mci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGC3r5Bgu9iMrPC3bSyxK6igDYAwq7igDYAwqTDgvTCgXHDguTy29SDw1UCZOGmwzYidfMCJSGz2fWoIaXmhb4oYi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IzM9YBs1NCM91Cci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXSywjLBd5dDxjYzw50ienYzwrPDhm8l2XHyMvSpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8Aw5WDxqGDhLWzt0IBNvTyMvYiIbPzd0ICgXHBI1JDxjYzw50lwnYzwrPDhmIignSyxnZpsjPBNb1Dc1TAw5PBwfSiIbWBgfJzwHVBgrLCJ0IodaIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMzVCM0Tz3jVDxaIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8BgfIzwW+uMvTywLUAw5NienYzwrPDhmGkfrVDgfSktWVBgfIzwW+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXPBNb1Dcb0ExbLpsjUDw1IzxiIigLKpsjWBgfUlxjLBs1JCMvKAxrZiIbJBgfZCZ0IAw5WDxqTBwLUAw1HBciGCgXHy2vOB2XKzxi9iJGWiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbZDhLSzt0IzgLZCgXHEtOGzMXLEdSGz2fWoIaXmhb4oYbTyxjNAw4TDg9WoIa1ChG7iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8yNv0Dg9UignSyxnZpsjIDg4GyNrUlxbYAw1HCNKIihn0EwXLpsjMBgv4oIaYoYiGB25JBgLJAZ0ICNvUuhjLzgLJDgLVBIGPiJ7INkGGuhjLzgLJDcbqyxrOpc9IDxr0B24+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgj1DhrVBIbJBgfZCZ0IyNrUigj0BI1NAg9ZDciGC3r5Bgu9iMzSzxG6ide7iIbVBMnSAwnRpsjZEw5JugXHBM5LCKrHDgeOksiGDgL0Bgu9iKf1Dg8TzMLSBcbMCM9TienHBgn1Bgf0B3iIpVcFLiqGu3LUyZWVyNv0Dg9UpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOkicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbPzd0ICgXHBM5LCI1Yzxn1BhqIignSyxnZpsjWBgfUlxjLC3vSDci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8AdqGAwq9iNbSyw4TzgLMzMLJDwX0EsiGC3r5Bgu9iM1HCMDPBI10B3a6ida7iJ4TltWVAdq+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8CcbPzd0ICgXHBI1TC2CIihn0EwXLpsjMB250lxnPEMu6idaUoxjLBtSGBwfYz2LUlwjVDhrVBtOGmdSIpI0Tpc9WpGOGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGica8l2rPDJ4kcIaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGpc9KAxy+cGOkicaGicaGica8l2rPDJ4kicaGia','ihn1yMPLy3qOCYKGBMvLzcbPBxbYB3zLBwvUDc4','pc9ZDhjVBMC+lG','lNn1yI1JCMvKAxrZ','y3jLzgL0CW','sgfYza','ignYzwrPDhmPihrVihjLywnOihLVDxiG','mJa3ouLWC0PPuW','ota5D1zosgLy','mJa3odfbt0HKD3i','yxbWzw5Kq2HPBgq','rMfPBa','C3rYAw5NAwz5','zxHJzxb0Aw9U','Dg9tDhjPBMC','qwrKig1VCMuGzgf0ysb0BYbNzxqGzgvLCgvYihbLCMzVCM1HBMnLigfUywX5C2LZlG','y2DWys1JAgfYDa','AxnhDwvZDa','vMvYEsbhB29K','C2vTzxn0zxi','iZaWzJjMzG','y3jLyxrLrwXLBwvUDa','C2v0sxrLBq','Aw5PDenhuefbBMfSExPLCG','mZi1mZq1rKPpExrJ','zNvUy3rPB24','ww91CIbJDxjYzw50ienhueeGka','C3r5Bgu','tg9HzcbMywLSzwq','Bg9N','iZzJnJnMzG','pKfIicGWktWVB3b0Aw9UpGOGicaGicaGidWVC2vSzwn0pGOGicaGicaGidXIDxr0B24Gy2XHC3m9iNjLBw92zs1IDg4Iig9Uy2XPy2S9iNjLBw92zvjVDYH0AgLZksi+W5C8l2j1DhrVBJ4kicaGia','y2XHC3noyw1L','y3vYCMvUDfvZzxi','i3nLBwvZDgvYCY1JB250ywLUzxiGlNn1yMPLy3qTCM93','pKmGkduPpc9VChrPB24+cIaGicaGicaGicaGidXVChrPB24GDMfSDwu9iLaIia','ndC0nJDhv29uEKO','zMLUza','Bwf4','DgfIBgu','C2TPBf9TyxrYAxHFy2DWyv9KyxrH','lNn1yI1NCMfKzq','CgXHBI1TC2C','lNnLBs1JCMvKAxrZ','zgL2','lNnLBs1Zz3bH','ugXLyxnLigvUDgvYigeGvgfYz2v0ienhueeU','rMLYC3qGrgL2AxnPB24','zgLZCgXHEs1JCMvKAxrZ','mJe0wwroy3Pi','t3v0C3rHBMrPBMC','z2v0rwXLBwvUDej5swq','D2fYBG','qxzLCMfNzq','8j+AGcbjBML0AwfSAxPPBMCGq0DqqsbbBMfSExPLCIbqCM8UlI4','BgfIzwW','Dgv4Da','BwfW','ywrK','BgvUz3rO','y29SB3i','8j+oKYbdB3vYC2uGq29TCgXLDgvK','iJ4kicaGicaGica8Aw5WDxqGDhLWzt0IBNvTyMvYiIbJBgfZCZ0IAw5WDxqTBwLUAw1HBcbZDwiTy3jLzgL0CYiGCgXHy2vOB2XKzxi9iKnYzwrPDhmIihzHBhvLpsi','Aw5UzxjuzxH0','Aw5MBW','i3n1yMPLy3rZlwnVBNrHAw5LCIaUC3vIAMvJDc1YB3C','y2XHC3nmAxn0','DMfSDwu','zgL2AxnPB24TyMfKz2uG','CgfYC2u','zMLSDgvY','B25tzw1eB25Lq2HHBMDL','CNvUuhjLzgLJDgLVBG','zM9YrwfJAa','vg8GAgL0ia','zNjVBq','yxbWBhK','cIaGicaGicaGpgrPDIbZDhLSzt0IzM9UDc13zwLNAhq6idyWmdSGy29SB3i6ihzHCIGTlwnNCgeTC2vJB25Kyxj5ktSIpLnLBwvZDgvYia','i2zMndC1nW','u3rLBgXHCIbVDMvYywXSihbLCMzVCM1HBMnLisbzB3vYienhueeGAxmGAw4GDgHLihrVCcaXjs4','u3LUy2LUzYb3AxrOifnlAuWGq2XVDwqUlI4','yMLUza','CMv0DxjUicHMDw5JDgLVBIGPia','rMLYC3qGrgL2AxnPB24GD2L0AcbiB25VDxjZ','B25tzw1szw1dAgfUz2u','ywn0AxzL','iIbVBMLUChv0psj1CgrHDgvdywXJDwXHDgLVBNmOksi+cIaGicaGicaGpgLUChv0ihr5Cgu9iM51BwjLCIiGy2XHC3m9iMLUChv0lw1PBMLTywWGC2vTlwnYzwrPDhmIihbSywnLAg9SzgvYpsjdCMvKAxrZiIb2ywX1zt0I','4PYfienSB3vKifn5BMmGu3vJy2vZC2z1Bce','CgXHBI1Yzw0Ty3jLzgL0CW','ugXLyxnLigXVz2LUihrVihnHDMuGzgf0ysb0BYb0AguGy2XVDwqU','C2f2zvrVq2XVDwq','q2fSy3vSyxrPB25ZihnOB3CGBM8GCMvTywLUAw5NihnLBwvZDgvYCYbVCIbJCMvKAxrZigXLzNqGDg8Gy29TCgXLDguU','C2DWyq','ienhueeGz29HBc4','ywKTAw5ZAwDODhmTBgLZDa','cIaGicaGicaGpgrPDIbJBgfZCZ0IAw5ZAwDODc1JAgLWiIbZDhLSzt0I','qwjVDMuGqxzLCMfNzq','nZq4quHfr3vn','iIbVBMLUChv0psj1CgrHDgvdywXJDwXHDgLVBNmOksi+cIaGicaGicaGphnLBgvJDcbJBgfZCZ0IAw5WDxqTBwLUAw1HBcbZDwiTz3jHzguIig9Uy2HHBMDLpsjOyw5KBgvhCMfKzvnLBgvJDcH0AgLZksi+cIaGicaGicaGicaGidXVChrPB24GDMfSDwu9iIi+r3jHzgu8l29WDgLVBJ4kicaGicaGicaGicaGpg9WDgLVBIb2ywX1zt0ItYiG','zgL2lwHVBNm','zxjYB3i','Cg9PBNrZ'];_0x18db=function(){return _0x350d9e;};return _0x18db();}_0x1f741e();const CGPA_CONFIG={'grading':[{'min':0x5a,'max':0x64,'grade':'O','points':0xa,'label':_0x426d88(0x23c)},{'min':0x50,'max':0x59,'grade':'A+','points':0x9,'label':_0x426d88(0x282)},{'min':0x46,'max':0x4f,'grade':'A','points':0x8,'label':_0x426d88(0x21c)},{'min':0x3c,'max':0x45,'grade':'B+','points':0x7,'label':'Good'},{'min':0x32,'max':0x3b,'grade':'B','points':0x6,'label':_0x426d88(0x26a)},{'min':0x28,'max':0x31,'grade':'C','points':0x5,'label':_0x426d88(0x23f)},{'min':0x1e,'max':0x27,'grade':'P','points':0x4,'label':'Pass'},{'min':0x0,'max':0x1d,'grade':'F','points':0x0,'label':_0x426d88(0x215)}],'divisions':[{'min':7.5,'label':_0x426d88(0x25d),'class':_0x426d88(0x26d)},{'min':6.5,'label':_0x426d88(0x239),'class':'div-first'},{'min':0x5,'label':_0x426d88(0x28b),'class':_0x426d88(0x279)},{'min':0x0,'label':'Fail','class':'div-fail'}]};window['renderCGPAAnalyzer']=function(){const _0x38fea4=_0x426d88;return _0x38fea4(0x20a);};let cgpaChart=null;window[_0x426d88(0x221)]=function(){const _0xe2017f=_0x426d88;console['log'](_0xe2017f(0x240));const _0x3295c4=document['getElementById']('semesters-container');if(_0x3295c4['children'][_0xe2017f(0x245)]===0x0)for(let _0x1cd2d4=0x1;_0x1cd2d4<=0x8;_0x1cd2d4++){addNewSemesterFixed(_0x1cd2d4);}loadFromStorage(),updateCalculations();};function _0x187c(_0x1901a9,_0x300f6a){_0x1901a9=_0x1901a9-0x1f1;const _0x379eb3=_0x18db();let _0x1f741e=_0x379eb3[_0x1901a9];if(_0x187c['GkGxYf']===undefined){var _0x33722f=function(_0xa71c90){const _0xc6dca0='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x3ec56c='',_0x20d6f0='';for(let _0x3d56c6=0x0,_0x3643f0,_0x41883c,_0x4aa725=0x0;_0x41883c=_0xa71c90['charAt'](_0x4aa725++);~_0x41883c&&(_0x3643f0=_0x3d56c6%0x4?_0x3643f0*0x40+_0x41883c:_0x41883c,_0x3d56c6++%0x4)?_0x3ec56c+=String['fromCharCode'](0xff&_0x3643f0>>(-0x2*_0x3d56c6&0x6)):0x0){_0x41883c=_0xc6dca0['indexOf'](_0x41883c);}for(let _0x4159f4=0x0,_0x36b1de=_0x3ec56c['length'];_0x4159f4<_0x36b1de;_0x4159f4++){_0x20d6f0+='%'+('00'+_0x3ec56c['charCodeAt'](_0x4159f4)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x20d6f0);};_0x187c['HomdKA']=_0x33722f,_0x187c['DKJORR']={},_0x187c['GkGxYf']=!![];}const _0x493cf0=_0x379eb3[0x0],_0x18db3f=_0x1901a9+_0x493cf0,_0x187c59=_0x187c['DKJORR'][_0x18db3f];return!_0x187c59?(_0x1f741e=_0x187c['HomdKA'](_0x1f741e),_0x187c['DKJORR'][_0x18db3f]=_0x1f741e):_0x1f741e=_0x187c59,_0x1f741e;}function addNewSubject(_0x463925='',_0x4d671f='',_0x23bc38=''){const _0x3453b9=_0x426d88,_0x5bd43a=document['getElementById'](_0x3453b9(0x1f2)),_0x3a4a29=document[_0x3453b9(0x21f)](_0x3453b9(0x236));_0x3a4a29[_0x3453b9(0x22a)]=_0x3453b9(0x206),_0x3a4a29[_0x3453b9(0x204)]=_0x3453b9(0x201)+_0x463925+_0x3453b9(0x248)+_0x4d671f+_0x3453b9(0x26c)+(_0x23bc38==='O'?_0x3453b9(0x274):'')+'>O\x20(10)</option>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<option\x20value=\x22A+\x22\x20'+(_0x23bc38==='A+'?_0x3453b9(0x274):'')+_0x3453b9(0x299)+(_0x23bc38==='A'?'selected':'')+'>A\x20(8)</option>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<option\x20value=\x22B+\x22\x20'+(_0x23bc38==='B+'?'selected':'')+_0x3453b9(0x1fd)+(_0x23bc38==='B'?_0x3453b9(0x274):'')+_0x3453b9(0x297)+(_0x23bc38==='C'?'selected':'')+_0x3453b9(0x22d)+(_0x23bc38==='P'?'selected':'')+'>P\x20(4)</option>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<option\x20value=\x22F\x22\x20'+(_0x23bc38==='F'?_0x3453b9(0x274):'')+_0x3453b9(0x294)+(_0x23bc38==='Ab'?_0x3453b9(0x274):'')+_0x3453b9(0x229),_0x5bd43a['appendChild'](_0x3a4a29),updateCalculations();}function addNewSemesterFixed(_0x3050c0,_0x34c426='',_0xeb55af=''){const _0x461462=_0x426d88,_0x5a69ad=document[_0x461462(0x23d)](_0x461462(0x283)),_0x2b4c3=document[_0x461462(0x21f)](_0x461462(0x236));_0x2b4c3['className']=_0x461462(0x28f),_0x2b4c3[_0x461462(0x225)][_0x461462(0x1f1)]=_0x461462(0x27f),_0x2b4c3[_0x461462(0x204)]=_0x461462(0x257)+_0x3050c0+'</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22number\x22\x20step=\x220.01\x22\x20class=\x22input-minimal\x20sem-sgpa\x22\x20placeholder=\x22SGPA\x22\x20value=\x22'+_0x34c426+_0x461462(0x260)+_0xeb55af+_0x461462(0x27c),_0x5a69ad[_0x461462(0x214)](_0x2b4c3);}window['clearAllSemesters']=function(){const _0x1d42e1=_0x426d88;confirm('Clear\x20all\x20semester\x20records?')&&(document[_0x1d42e1(0x277)]('.sem-sgpa')['forEach'](_0x487ed8=>_0x487ed8[_0x1d42e1(0x24d)]=''),document[_0x1d42e1(0x277)]('.sem-credits')['forEach'](_0x22fceb=>_0x22fceb[_0x1d42e1(0x24d)]=''),updateCalculations());},window[_0x426d88(0x27a)]=function(_0x53c36d){const _0x339e6d=_0x426d88;_0x53c36d[_0x339e6d(0x29d)]['remove'](),updateCalculations();},window['handleGradeSelect']=function(_0xe1f7fe){updateCalculations();};function updateCalculations(){const _0x544d8d=_0x426d88;let _0x4ef508=0x0,_0x2d10f0=0x0;document['querySelectorAll'](_0x544d8d(0x24b))[_0x544d8d(0x253)](_0x1bf59b=>{const _0x716192=_0x544d8d,_0x5eaa03=parseFloat(_0x1bf59b[_0x716192(0x1f6)]('.sub-credits')[_0x716192(0x24d)])||0x0,_0x346e92=_0x1bf59b[_0x716192(0x1f6)](_0x716192(0x233))[_0x716192(0x24d)],_0x57e7ad=CGPA_CONFIG[_0x716192(0x208)][_0x716192(0x22f)](_0x46cf8c=>_0x46cf8c[_0x716192(0x275)]===_0x346e92),_0x2923ea=_0x57e7ad?_0x57e7ad[_0x716192(0x26f)]:0x0;_0x4ef508+=_0x5eaa03*_0x2923ea,_0x2d10f0+=_0x5eaa03;});const _0x5babe0=_0x2d10f0>0x0?_0x4ef508/_0x2d10f0:0x0;let _0xc2e49b=_0x4ef508,_0x51d75d=_0x2d10f0;document[_0x544d8d(0x277)](_0x544d8d(0x22c))[_0x544d8d(0x253)](_0x54346f=>{const _0x36e4b5=_0x544d8d,_0x240f29=parseFloat(_0x54346f[_0x36e4b5(0x1f6)](_0x36e4b5(0x237))[_0x36e4b5(0x24d)])||0x0,_0x431f4c=parseFloat(_0x54346f['querySelector'](_0x36e4b5(0x235))[_0x36e4b5(0x24d)])||0x0;_0xc2e49b+=_0x240f29*_0x431f4c,_0x51d75d+=_0x431f4c;});const _0x40f567=_0x51d75d>0x0?_0xc2e49b/_0x51d75d:0x0;document['getElementById'](_0x544d8d(0x278))[_0x544d8d(0x249)]=_0x5babe0['toFixed'](0x2),document['getElementById']('display-cgpa')[_0x544d8d(0x249)]=_0x40f567[_0x544d8d(0x1f3)](0x2),document['getElementById'](_0x544d8d(0x23a))[_0x544d8d(0x249)]=_0x51d75d;typeof gtag===_0x544d8d(0x223)&&(_0x5babe0>0x0||_0x40f567>0x0)&&gtag(_0x544d8d(0x29a),'cgpa_calculated',{'sgpa':parseFloat(_0x5babe0[_0x544d8d(0x1f3)](0x2)),'cgpa':parseFloat(_0x40f567[_0x544d8d(0x1f3)](0x2)),'total_credits':_0x51d75d});const _0x57dede=document[_0x544d8d(0x23d)](_0x544d8d(0x293)),_0xd8bd9=CGPA_CONFIG[_0x544d8d(0x1f7)][_0x544d8d(0x22f)](_0x1f7a46=>_0x40f567>=_0x1f7a46['min']);_0xd8bd9&&(_0x57dede[_0x544d8d(0x249)]=_0xd8bd9[_0x544d8d(0x241)],_0x57dede[_0x544d8d(0x22a)]=_0x544d8d(0x24e)+_0xd8bd9[_0x544d8d(0x290)]),updateCharts(_0x5babe0),updateAIInsights(_0x40f567,_0x5babe0),saveToStorage();}function updateAIInsights(_0x216390,_0x4a5ef6){const _0x3ceda3=_0x426d88,_0xb98dcd=document[_0x3ceda3(0x23d)](_0x3ceda3(0x268));if(!_0xb98dcd)return;const _0x58c152=[];_0x4a5ef6>0x0&&_0x58c152[_0x3ceda3(0x209)]({'icon':'🎓','text':'Your\x20<strong>Semester\x20SGPA</strong>\x20is\x20currently\x20<strong>'+_0x4a5ef6[_0x3ceda3(0x1f3)](0x2)+_0x3ceda3(0x20c)});if(_0x216390>0x9)_0x58c152[_0x3ceda3(0x209)]({'icon':'🏆','text':_0x3ceda3(0x259)});else{if(_0x216390<0x6&&_0x216390>0x0)_0x58c152[_0x3ceda3(0x209)]({'icon':'⚠️','text':'Notice:\x20Your\x20cumulative\x20CGPA\x20is\x20below\x206.0.\x20Focus\x20on\x20high-credit\x20subjects.'});}const _0x19d22b=Array['from'](document['querySelectorAll']('#subjects-container\x20.sub-grade'))[_0x3ceda3(0x250)](_0x32e325=>_0x32e325[_0x3ceda3(0x24d)]==='F'||_0x32e325[_0x3ceda3(0x24d)]==='Ab')[_0x3ceda3(0x245)];_0x19d22b>0x0&&_0x58c152[_0x3ceda3(0x209)]({'icon':'🚨','text':_0x3ceda3(0x200)+_0x19d22b+_0x3ceda3(0x20b)}),_0x58c152['length']===0x0&&_0x58c152['push']({'icon':'💡','text':_0x3ceda3(0x219)}),_0xb98dcd[_0x3ceda3(0x204)]=_0x58c152[_0x3ceda3(0x243)](_0x514846=>_0x3ceda3(0x269)+(_0x514846['icon']==='🚨'?_0x3ceda3(0x287):'')+_0x3ceda3(0x27e)+_0x514846['icon']+'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div>'+_0x514846[_0x3ceda3(0x242)]+_0x3ceda3(0x203))['join']('');}function updateCharts(_0x2c83d2){const _0x3ddc01=_0x426d88,_0x6b06c1=document[_0x3ddc01(0x23d)](_0x3ddc01(0x21a));if(!_0x6b06c1)return;const _0x31d7af=[],_0x1ee5d7=[];document['querySelectorAll'](_0x3ddc01(0x22c))['forEach']((_0x589dfc,_0x2c968a)=>{const _0x1465c6=_0x3ddc01;_0x31d7af['push'](_0x1465c6(0x280)+(_0x2c968a+0x1)),_0x1ee5d7[_0x1465c6(0x209)](parseFloat(_0x589dfc[_0x1465c6(0x1f6)](_0x1465c6(0x237))[_0x1465c6(0x24d)])||0x0);}),_0x31d7af['push']('Current'),_0x1ee5d7[_0x3ddc01(0x209)](_0x2c83d2);if(cgpaChart)cgpaChart['destroy']();typeof Chart!=='undefined'&&(cgpaChart=new Chart(_0x6b06c1,{'type':'line','data':{'labels':_0x31d7af,'datasets':[{'label':_0x3ddc01(0x1ff),'data':_0x1ee5d7,'borderColor':'#00f2ff','backgroundColor':_0x3ddc01(0x29f),'borderWidth':0x3,'tension':0.4,'fill':!![],'pointBackgroundColor':_0x3ddc01(0x228),'pointRadius':0x5}]},'options':{'responsive':!![],'maintainAspectRatio':![],'plugins':{'legend':{'display':![]}},'scales':{'y':{'beginAtZero':![],'min':0x0,'max':0xa,'grid':{'color':_0x3ddc01(0x27d)}},'x':{'grid':{'display':![]}}}}}));}window[_0x426d88(0x25e)]=function(){const _0x5f200d=_0x426d88,_0x1b19d7=parseInt(document[_0x5f200d(0x23d)](_0x5f200d(0x284))[_0x5f200d(0x24d)])||0x0,_0x4bdb51=parseInt(document['getElementById']('plan-sem-rem')['value']),_0x252f51=parseFloat(document[_0x5f200d(0x23d)](_0x5f200d(0x29e))[_0x5f200d(0x24d)])||0x0,_0x2a24c5=document['getElementById'](_0x5f200d(0x262));if(_0x2a24c5&&!isNaN(_0x4bdb51)&&_0x4bdb51>=0x0){const _0x475da1=_0x1b19d7>0x0&&_0x252f51>0x0?_0x252f51/_0x1b19d7:0x14;_0x2a24c5[_0x5f200d(0x24d)]=Math['round'](_0x4bdb51*_0x475da1);}},window[_0x426d88(0x251)]=function(){const _0x5ac5b0=_0x426d88,_0x1c5e80=parseInt(document['getElementById'](_0x5ac5b0(0x284))[_0x5ac5b0(0x24d)])||0x0,_0x46bb87=document[_0x5ac5b0(0x23d)]('plan-sem-rem');if(_0x46bb87){const _0x35c9e0=Math['max'](0x0,0x8-_0x1c5e80);_0x46bb87[_0x5ac5b0(0x24d)]=_0x35c9e0,window['onSemRemChange']();}},window[_0x426d88(0x252)]=function(){const _0x18f45f=_0x426d88,_0x376a4e=parseInt(document[_0x18f45f(0x23d)]('plan-sem-done')['value'])||0x0;let _0x196b40=parseInt(document[_0x18f45f(0x23d)](_0x18f45f(0x273))[_0x18f45f(0x24d)]);const _0xe7c47b=parseFloat(document[_0x18f45f(0x23d)]('target-cgpa-input')[_0x18f45f(0x24d)]),_0xbdf973=parseFloat(document[_0x18f45f(0x23d)](_0x18f45f(0x1f4))[_0x18f45f(0x24d)])||0x0,_0x12acd2=parseFloat(document[_0x18f45f(0x23d)](_0x18f45f(0x29e))[_0x18f45f(0x24d)])||0x0;let _0x4aa02d=parseFloat(document[_0x18f45f(0x23d)](_0x18f45f(0x262))[_0x18f45f(0x24d)]);const _0x138f1f=document[_0x18f45f(0x23d)](_0x18f45f(0x1fb)),_0x469200=document[_0x18f45f(0x23d)](_0x18f45f(0x276)),_0x92fb54=document['getElementById'](_0x18f45f(0x234));if(isNaN(_0xe7c47b)){alert(_0x18f45f(0x238));return;}if(isNaN(_0x196b40)||_0x196b40<0x0){_0x196b40=Math['max'](0x0,0x8-_0x376a4e);const _0x52a64d=document[_0x18f45f(0x23d)](_0x18f45f(0x273));if(_0x52a64d)_0x52a64d[_0x18f45f(0x24d)]=_0x196b40;}if(isNaN(_0x4aa02d)||_0x4aa02d<=0x0){const _0x5d0a76=_0x376a4e>0x0&&_0x12acd2>0x0?_0x12acd2/_0x376a4e:0x14;_0x4aa02d=Math[_0x18f45f(0x1f5)](_0x196b40*_0x5d0a76);const _0x1c0d37=document[_0x18f45f(0x23d)](_0x18f45f(0x262));if(_0x1c0d37)_0x1c0d37['value']=_0x4aa02d;}if(_0x196b40===0x0||_0x4aa02d===0x0){_0x469200[_0x18f45f(0x204)]=_0x18f45f(0x247),_0x469200[_0x18f45f(0x225)][_0x18f45f(0x246)]=_0x18f45f(0x21e),_0x92fb54[_0x18f45f(0x249)]=_0x18f45f(0x265),_0x138f1f[_0x18f45f(0x24c)]['add'](_0x18f45f(0x25f));return;}const _0x4f73cb=_0x12acd2+_0x4aa02d,_0x15227c=(_0xe7c47b*_0x4f73cb-_0xbdf973*_0x12acd2)/_0x4aa02d;_0x138f1f[_0x18f45f(0x24c)][_0x18f45f(0x244)]('active');const _0x3faaf0=_0x196b40===0x1?_0x18f45f(0x21d):_0x18f45f(0x271);typeof gtag===_0x18f45f(0x223)&&gtag(_0x18f45f(0x29a),_0x18f45f(0x1f8),{'target_cgpa':_0xe7c47b,'required_sgpa':parseFloat(_0x15227c[_0x18f45f(0x1f3)](0x2))});if(_0x15227c>0xa)_0x469200[_0x18f45f(0x204)]='❌\x20Impossible\x20Goal',_0x469200['style'][_0x18f45f(0x246)]=_0x18f45f(0x258),_0x92fb54[_0x18f45f(0x249)]=_0x18f45f(0x254)+_0xe7c47b+_0x18f45f(0x1fc)+_0x15227c['toFixed'](0x2)+'\x20over\x20the\x20remaining\x20'+_0x196b40+'\x20'+_0x3faaf0+'\x20('+_0x4aa02d+_0x18f45f(0x286);else{if(_0x15227c<=0x0)_0x469200[_0x18f45f(0x204)]=_0x18f45f(0x292),_0x469200['style']['color']='#2ecc71',_0x92fb54[_0x18f45f(0x249)]=_0x18f45f(0x224)+_0xbdf973[_0x18f45f(0x1f3)](0x2)+_0x18f45f(0x281)+_0xe7c47b+'\x20CGPA\x20goal.';else{if(_0x15227c<0x4)_0x469200[_0x18f45f(0x204)]=_0x18f45f(0x29b),_0x469200['style'][_0x18f45f(0x246)]='#2ecc71',_0x92fb54[_0x18f45f(0x249)]='You\x20only\x20need\x20a\x20minimum\x20passing\x20average\x20SGPA\x20of\x20'+Math[_0x18f45f(0x230)](_0x15227c,0x4)['toFixed'](0x2)+_0x18f45f(0x1f9)+_0x196b40+'\x20'+_0x3faaf0+'\x20('+_0x4aa02d+_0x18f45f(0x210)+_0xe7c47b+_0x18f45f(0x267);else{const _0x2a75b5=_0x15227c>8.5?_0x18f45f(0x20f):_0x15227c>7.5?_0x18f45f(0x289):_0x18f45f(0x291);_0x469200[_0x18f45f(0x204)]=_0x2a75b5==='Hard'?'🔥\x20Hard\x20Path':_0x2a75b5===_0x18f45f(0x289)?_0x18f45f(0x1fa):_0x18f45f(0x2a1),_0x469200[_0x18f45f(0x225)][_0x18f45f(0x246)]=_0x2a75b5===_0x18f45f(0x20f)?_0x18f45f(0x288):_0x2a75b5===_0x18f45f(0x289)?_0x18f45f(0x21e):'#2ecc71',_0x92fb54[_0x18f45f(0x249)]=_0x18f45f(0x254)+_0xe7c47b+_0x18f45f(0x1fc)+_0x15227c[_0x18f45f(0x1f3)](0x2)+_0x18f45f(0x207)+_0x196b40+'\x20'+_0x3faaf0+'\x20('+_0x4aa02d+'\x20total\x20credits).';}}}},window[_0x426d88(0x296)]=function(){const _0x213c0e=_0x426d88,_0x43ac09=parseFloat(document[_0x213c0e(0x23d)](_0x213c0e(0x28c))['innerText'])||0x0,_0x36d1d5=parseFloat(document[_0x213c0e(0x23d)](_0x213c0e(0x23a))[_0x213c0e(0x249)])||0x0;let _0x457b37=0x0;document[_0x213c0e(0x277)](_0x213c0e(0x298))['forEach'](_0x327111=>{const _0x1270a4=_0x213c0e;if(_0x327111['querySelector'](_0x1270a4(0x237))[_0x1270a4(0x24d)]||_0x327111[_0x1270a4(0x1f6)]('.sem-credits')[_0x1270a4(0x24d)])_0x457b37++;});const _0x555e19=Math[_0x213c0e(0x230)](0x0,0x8-_0x457b37);document[_0x213c0e(0x23d)](_0x213c0e(0x284))[_0x213c0e(0x24d)]=_0x457b37;const _0x4d819b=document[_0x213c0e(0x23d)]('plan-sem-rem');if(_0x4d819b)_0x4d819b[_0x213c0e(0x24d)]=_0x555e19;document[_0x213c0e(0x23d)]('plan-current-cgpa')[_0x213c0e(0x24d)]=_0x43ac09[_0x213c0e(0x1f3)](0x2),document['getElementById'](_0x213c0e(0x29e))[_0x213c0e(0x24d)]=_0x36d1d5,document[_0x213c0e(0x23d)](_0x213c0e(0x262))[_0x213c0e(0x24d)]=Math[_0x213c0e(0x230)](0x0,_0x555e19*0x14),window[_0x213c0e(0x272)](_0x213c0e(0x270));};function saveToStorage(){const _0x3c4a4f=_0x426d88,_0x325cfe={'subjects':Array['from'](document[_0x3c4a4f(0x277)]('#subjects-container\x20.subject-row'))[_0x3c4a4f(0x243)](_0x405b93=>({'name':_0x405b93[_0x3c4a4f(0x1f6)](_0x3c4a4f(0x1fe))[_0x3c4a4f(0x24d)],'credits':_0x405b93[_0x3c4a4f(0x1f6)](_0x3c4a4f(0x20d))['value'],'grade':_0x405b93[_0x3c4a4f(0x1f6)]('.sub-grade')[_0x3c4a4f(0x24d)]})),'semesters':Array[_0x3c4a4f(0x255)](document[_0x3c4a4f(0x277)](_0x3c4a4f(0x298)))['map'](_0xe199cf=>({'sgpa':_0xe199cf[_0x3c4a4f(0x1f6)]('.sem-sgpa')[_0x3c4a4f(0x24d)],'credits':_0xe199cf['querySelector'](_0x3c4a4f(0x235))[_0x3c4a4f(0x24d)]}))};localStorage[_0x3c4a4f(0x220)]('skil_matrix_cgpa_data',JSON[_0x3c4a4f(0x216)](_0x325cfe));}function loadFromStorage(){const _0x354eae=_0x426d88,_0x5880c9=localStorage['getItem'](_0x354eae(0x232));if(!_0x5880c9)return;try{const _0x334e52=JSON[_0x354eae(0x24f)](_0x5880c9),_0x298e42=document['getElementById'](_0x354eae(0x1f2)),_0x3d25f6=document['getElementById']('semesters-container');_0x334e52['subjects'][_0x354eae(0x253)](_0x3512fe=>addNewSubject(_0x3512fe[_0x354eae(0x28e)],_0x3512fe[_0x354eae(0x20e)],_0x3512fe[_0x354eae(0x275)]));const _0x100b41=document['querySelectorAll'](_0x354eae(0x298));_0x334e52[_0x354eae(0x271)][_0x354eae(0x253)]((_0x3e4b14,_0x670cf3)=>{const _0x5eddbe=_0x354eae;_0x100b41[_0x670cf3]&&(_0x100b41[_0x670cf3][_0x5eddbe(0x1f6)](_0x5eddbe(0x237))[_0x5eddbe(0x24d)]=_0x3e4b14[_0x5eddbe(0x266)],_0x100b41[_0x670cf3]['querySelector']('.sem-credits')['value']=_0x3e4b14[_0x5eddbe(0x20e)]);});}catch(_0x5beadb){console[_0x354eae(0x26e)](_0x354eae(0x226),_0x5beadb);}}window[_0x426d88(0x264)]=function(){const _0x22c714=_0x426d88;window[_0x22c714(0x22b)]&&!window[_0x22c714(0x22b)][_0x22c714(0x21b)]?(window[_0x22c714(0x272)](_0x22c714(0x25a)),setTimeout(()=>window[_0x22c714(0x272)](_0x22c714(0x261)),0x5dc)):alert(_0x22c714(0x263));};
+/**
+ * Advanced CGPA Analyzer Pro Engine
+ * Built for SKiL MATRiX
+ */
+
+const CGPA_CONFIG = {
+    grading: [
+        { min: 90, max: 100, grade: 'O', points: 10, label: 'Outstanding' },
+        { min: 80, max: 89, grade: 'A+', points: 9, label: 'Excellent' },
+        { min: 70, max: 79, grade: 'A', points: 8, label: 'Very Good' },
+        { min: 60, max: 69, grade: 'B+', points: 7, label: 'Good' },
+        { min: 50, max: 59, grade: 'B', points: 6, label: 'Above Average' },
+        { min: 40, max: 49, grade: 'C', points: 5, label: 'Average' },
+        { min: 30, max: 39, grade: 'P', points: 4, label: 'Pass' },
+        { min: 0, max: 29, grade: 'F', points: 0, label: 'Fail' }
+    ],
+    divisions: [
+        { min: 7.5, label: 'First Division with Honours', class: 'div-hons' },
+        { min: 6.5, label: 'First Division', class: 'div-first' },
+        { min: 5.0, label: 'Second Division', class: 'div-second' },
+        { min: 0, label: 'Fail', class: 'div-fail' }
+    ]
+};
+
+window.renderCGPAAnalyzer = function() {
+    return `
+        <div class="cgpa-container fade-in">
+            <div class="cgpa-header">
+                <div class="cgpa-title-group">
+                    <h1>CGPA <span class="gradient-text">Analyzer</span></h1>
+                    <p class="cgpa-subtitle">Calculate SGPA, track semesters, and plan your target CGPA.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary cgpa-sync-btn" onclick="saveToCloud()"><i class="fas fa-cloud-upload-alt"></i> Save Progress</button>
+                </div>
+            </div>
+
+            <div class="cgpa-grid">
+                <!-- LEFT COLUMN: INPUTS -->
+                <div class="left-col">
+                    
+                    <!-- SGPA CALCULATOR -->
+                    <div class="glass-card-premium module-card">
+                        <div class="sgpa-engine-header">
+                            <h3 class="font-heading subtitle-glow">
+                                <span class="cgpa-sec-ico"><i class="fa-solid fa-calculator"></i></span>
+                                <span class="gradient-text-glow">SGPA Calculator</span>
+                            </h3>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <button class="btn btn-sm btn-primary" onclick="addNewSubject()">+ Subject</button>
+                            </div>
+                        </div>
+                        
+                        <div id="subjects-container">
+                            <!-- Rows injected here -->
+                        </div>
+
+                        <div class="add-row-btn" onclick="addNewSubject()">
+                            <i class="fas fa-plus"></i> Add Another Subject
+                        </div>
+                    </div>
+
+                    <!-- CGPA TRACKER -->
+                    <div class="glass-card-premium module-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h3 class="font-heading subtitle-glow">
+                                <span class="cgpa-sec-ico"><i class="fa-solid fa-layer-group"></i></span>
+                                <span class="gradient-text-glow">Semester Tracker</span>
+                            </h3>
+                            <span class="cgpa-badge">Sem 1–8</span>
+                        </div>
+                        <div id="semesters-container">
+                            <!-- 8 Semester slots injected here -->
+                        </div>
+                        <button class="btn btn-ghost cgpa-reset-btn" style="width: 100%;" onclick="clearAllSemesters()">Reset All Semesters</button>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: ANALYTICS -->
+                <div class="right-col">
+                    
+                    <!-- SCORE DASHBOARD -->
+                    <div class="glass-card-premium module-card">
+                        <h3 class="font-heading subtitle-glow" style="margin-bottom: 1.5rem;">
+                            <span class="cgpa-sec-ico"><i class="fa-solid fa-chart-line"></i></span>
+                            <span class="gradient-text-glow">Live Insights</span>
+                        </h3>
+                        
+                        <div class="analytics-summary">
+                            <div class="score-card">
+                                <span class="label">Current SGPA</span>
+                                <span class="val" id="display-sgpa">0.00</span>
+                                <span class="cgpa-score-sub">This Term</span>
+                            </div>
+                            <div class="score-card">
+                                <span class="label">Overall CGPA</span>
+                                <span class="val" id="display-cgpa">0.00</span>
+                                <div id="division-label" class="division-badge">--</div>
+                            </div>
+                            <div class="score-card">
+                                <span class="label">Total Credits</span>
+                                <span class="val" id="display-credits">0</span>
+                                <span class="cgpa-score-sub">Earned Units</span>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <canvas id="cgpa-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- TARGET PLANNER -->
+                    <div class="glass-card-premium module-card">
+                        <h3 class="font-heading subtitle-glow" style="margin-bottom: 1.25rem;">
+                            <span class="cgpa-sec-ico"><i class="fa-solid fa-bullseye"></i></span>
+                            <span class="gradient-text-glow">Goal Planner</span>
+                        </h3>
+                        <div class="planner-form">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div class="form-group">
+                                    <label>Semesters Done</label>
+                                    <input type="number" id="plan-sem-done" class="input-minimal" placeholder="4" oninput="onSemDoneChange()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Semesters Remaining</label>
+                                    <input type="number" id="plan-sem-rem" class="input-minimal" placeholder="4" oninput="onSemRemChange()">
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div class="form-group">
+                                    <label>Current CGPA</label>
+                                    <input type="number" step="0.01" id="plan-current-cgpa" class="input-minimal" placeholder="8.00">
+                                </div>
+                                <div class="form-group">
+                                    <label>Target CGPA</label>
+                                    <input type="number" step="0.01" id="target-cgpa-input" class="input-minimal" placeholder="8.50">
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div class="form-group">
+                                    <label>Current Credits</label>
+                                    <input type="number" id="plan-current-credits" class="input-minimal" placeholder="80">
+                                </div>
+                                <div class="form-group">
+                                    <label>Remaining Credits (Total)</label>
+                                    <input type="number" id="plan-rem-credits" class="input-minimal" placeholder="80">
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                                <button class="btn btn-primary" style="flex: 2;" onclick="runPrediction()">✨ Predict Path</button>
+                                <button class="btn btn-ghost" style="flex: 1;" onclick="syncPlannerData()" title="Auto-fill from Calculator">🔄 Sync</button>
+                            </div>
+                        </div>
+
+                        <div id="planner-result" class="plan-result">
+                            <h4 id="plan-difficulty" style="margin-top: 0;">--</h4>
+                            <p id="plan-msg" style="font-size: 0.9rem; margin-bottom: 0;">--</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+        </div>
+    `;
+};
+
+let cgpaChart = null;
+
+window.initCGPAAnalyzer = function() {
+    console.log("🚀 Initializing CGPA Analyzer Pro...");
+    
+    // Render 8 slots if they don't exist
+    const container = document.getElementById('semesters-container');
+    if (container.children.length === 0) {
+        for (let i = 1; i <= 8; i++) {
+            addNewSemesterFixed(i);
+        }
+    }
+    
+    loadFromStorage();
+    updateCalculations();
+};
+
+function addNewSubject(name = '', credits = '', grade = '') {
+    const container = document.getElementById('subjects-container');
+    const row = document.createElement('div');
+    row.className = 'subject-row fade-in';
+    row.innerHTML = `
+        <input type="text" class="input-minimal sub-name" placeholder="Subject name" value="${name}">
+        <input type="number" class="input-minimal sub-credits" placeholder="Credits" value="${credits}" oninput="updateCalculations()">
+        <select class="input-minimal sub-grade" onchange="handleGradeSelect(this)">
+            <option value="">Grade</option>
+            <option value="O" ${grade === 'O' ? 'selected' : ''}>O (10)</option>
+            <option value="A+" ${grade === 'A+' ? 'selected' : ''}>A+ (9)</option>
+            <option value="A" ${grade === 'A' ? 'selected' : ''}>A (8)</option>
+            <option value="B+" ${grade === 'B+' ? 'selected' : ''}>B+ (7)</option>
+            <option value="B" ${grade === 'B' ? 'selected' : ''}>B (6)</option>
+            <option value="C" ${grade === 'C' ? 'selected' : ''}>C (5)</option>
+            <option value="P" ${grade === 'P' ? 'selected' : ''}>P (4)</option>
+            <option value="F" ${grade === 'F' ? 'selected' : ''}>F (0)</option>
+            <option value="Ab" ${grade === 'Ab' ? 'selected' : ''}>Ab (0)</option>
+        </select>
+        <button class="remove-btn" onclick="removeRow(this)">×</button>
+    `;
+    container.appendChild(row);
+    updateCalculations();
+}
+
+function addNewSemesterFixed(semIndex, sgpa = '', credits = '') {
+    const container = document.getElementById('semesters-container');
+    const div = document.createElement('div');
+    div.className = 'subject-row fade-in semester-slot';
+    div.style.gridTemplateColumns = '1.5fr 1fr 1fr'; // Removed delete button
+    div.innerHTML = `
+        <div style="font-weight: 600; color: var(--cgpa-secondary);">Semester ${semIndex}</div>
+        <input type="number" step="0.01" class="input-minimal sem-sgpa" placeholder="SGPA" value="${sgpa}" oninput="updateCalculations()">
+        <input type="number" class="input-minimal sem-credits" placeholder="Credits" value="${credits}" oninput="updateCalculations()">
+    `;
+    container.appendChild(div);
+}
+
+window.clearAllSemesters = function() {
+    if (confirm("Clear all semester records?")) {
+        document.querySelectorAll('.sem-sgpa').forEach(i => i.value = '');
+        document.querySelectorAll('.sem-credits').forEach(i => i.value = '');
+        updateCalculations();
+    }
+};
+
+window.removeRow = function(btn) {
+    btn.parentElement.remove();
+    updateCalculations();
+};
+
+
+window.handleGradeSelect = function(select) {
+    updateCalculations();
+};
+
+function updateCalculations() {
+    let totalCiPi = 0;
+    let totalCi = 0;
+
+    // 1. Current Semester (SGPA)
+    document.querySelectorAll('#subjects-container .subject-row').forEach(row => {
+        const c = parseFloat(row.querySelector('.sub-credits').value) || 0;
+        const g = row.querySelector('.sub-grade').value;
+        const grading = CGPA_CONFIG.grading.find(it => it.grade === g);
+        const p = grading ? grading.points : 0;
+        
+        totalCiPi += (c * p);
+        totalCi += c;
+    });
+
+    const currentSGPA = totalCi > 0 ? (totalCiPi / totalCi) : 0;
+
+    // 2. Cumulative (CGPA)
+    let grandCiPi = totalCiPi;
+    let grandCi = totalCi;
+
+    document.querySelectorAll('#semesters-container .subject-row').forEach(row => {
+        const s = parseFloat(row.querySelector('.sem-sgpa').value) || 0;
+        const c = parseFloat(row.querySelector('.sem-credits').value) || 0;
+        
+        grandCiPi += (s * c);
+        grandCi += c;
+    });
+
+    const finalCGPA = grandCi > 0 ? (grandCiPi / grandCi) : 0;
+
+    // 3. Update UI
+    document.getElementById('display-sgpa').innerText = currentSGPA.toFixed(2);
+    document.getElementById('display-cgpa').innerText = finalCGPA.toFixed(2);
+    document.getElementById('display-credits').innerText = grandCi;
+
+    if (typeof gtag === 'function' && (currentSGPA > 0 || finalCGPA > 0)) {
+        gtag('event', 'cgpa_calculated', {
+            sgpa: parseFloat(currentSGPA.toFixed(2)),
+            cgpa: parseFloat(finalCGPA.toFixed(2)),
+            total_credits: grandCi
+        });
+    }
+
+    // Division
+    const divLabel = document.getElementById('division-label');
+    const div = CGPA_CONFIG.divisions.find(d => finalCGPA >= d.min);
+    if (div) {
+        divLabel.innerText = div.label;
+        divLabel.className = `division-badge ${div.class}`;
+    }
+
+    updateCharts(currentSGPA);
+    updateAIInsights(finalCGPA, currentSGPA);
+    saveToStorage();
+}
+
+function updateAIInsights(cgpa, sgpa) {
+    const container = document.getElementById('ai-insights-list');
+    if (!container) return;
+    const insights = [];
+
+    if (sgpa > 0) {
+        insights.push({ icon: '🎓', text: `Your <strong>Semester SGPA</strong> is currently <strong>${sgpa.toFixed(2)}</strong>.` });
+    }
+    
+    if (cgpa > 9) insights.push({ icon: '🏆', text: 'Stellar overall performance! Your CGPA is in the top 1%.' });
+    else if (cgpa < 6 && cgpa > 0) insights.push({ icon: '⚠️', text: 'Notice: Your cumulative CGPA is below 6.0. Focus on high-credit subjects.' });
+    
+    // Backlog detection
+    const backlogs = Array.from(document.querySelectorAll('#subjects-container .sub-grade'))
+        .filter(s => s.value === 'F' || s.value === 'Ab').length;
+    
+    if (backlogs > 0) {
+        insights.push({ icon: '🚨', text: `<strong>Backlog Detected:</strong> ${backlogs} subject(s) need improvement.` });
+    }
+
+    if (insights.length === 0) {
+        insights.push({ icon: '💡', text: 'Add more data to get deeper performance analysis.' });
+    }
+
+    container.innerHTML = insights.map(i => `
+        <div class="insight-chip" style="${i.icon === '🚨' ? 'border: 1px solid rgba(255,71,87,0.3); background: rgba(255,71,87,0.05);' : ''}">
+            <span>${i.icon}</span>
+            <div>${i.text}</div>
+        </div>
+    `).join('');
+}
+
+function updateCharts(currentVal) {
+    const ctx = document.getElementById('cgpa-chart');
+    if (!ctx) return;
+
+    // Lazy-load Chart.js once if missing on dashboard.html
+    if (typeof Chart === 'undefined') {
+        if (!window._cgpaChartLoading) {
+            window._cgpaChartLoading = true;
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
+            s.onload = () => {
+                window._cgpaChartLoading = false;
+                updateCharts(currentVal);
+            };
+            s.onerror = () => { window._cgpaChartLoading = false; };
+            document.head.appendChild(s);
+        }
+        return;
+    }
+
+    const labels = [];
+    const data = [];
+
+    document.querySelectorAll('#semesters-container .subject-row').forEach((row, i) => {
+        labels.push(`Sem ${i + 1}`);
+        data.push(parseFloat(row.querySelector('.sem-sgpa').value) || 0);
+    });
+
+    labels.push('Current');
+    data.push(currentVal);
+
+    if (cgpaChart) cgpaChart.destroy();
+
+    const isLight = document.body.classList.contains('dash-light-mode');
+    const accent = isLight ? '#8A5A10' : '#E6C27A';
+    const fill = isLight ? 'rgba(138, 90, 16, 0.12)' : 'rgba(230, 194, 122, 0.12)';
+    const gridCol = isLight ? 'rgba(22, 18, 13, 0.08)' : 'rgba(255, 255, 255, 0.06)';
+    const tickCol = isLight ? '#5A5045' : '#9A958C';
+
+    cgpaChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'SGPA',
+                data: data,
+                borderColor: accent,
+                backgroundColor: fill,
+                borderWidth: 2.5,
+                tension: 0.35,
+                fill: true,
+                pointBackgroundColor: accent,
+                pointBorderColor: isLight ? '#FFFFFF' : '#0E1117',
+                pointBorderWidth: 1.5,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    min: 0,
+                    max: 10,
+                    grid: { color: gridCol },
+                    ticks: { color: tickCol, font: { size: 10 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: tickCol, font: { size: 10 } }
+                }
+            }
+        }
+    });
+}
+
+window.onSemRemChange = function() {
+    const semDone = parseInt(document.getElementById('plan-sem-done').value) || 0;
+    const remSems = parseInt(document.getElementById('plan-sem-rem').value);
+    const currentCredits = parseFloat(document.getElementById('plan-current-credits').value) || 0;
+    const remCreditsElem = document.getElementById('plan-rem-credits');
+
+    if (remCreditsElem && !isNaN(remSems) && remSems >= 0) {
+        const avgCreditsPerSem = (semDone > 0 && currentCredits > 0) ? (currentCredits / semDone) : 20;
+        remCreditsElem.value = Math.round(remSems * avgCreditsPerSem);
+    }
+};
+
+window.onSemDoneChange = function() {
+    const semDone = parseInt(document.getElementById('plan-sem-done').value) || 0;
+    const remInput = document.getElementById('plan-sem-rem');
+    if (remInput) {
+        const remaining = Math.max(0, 8 - semDone);
+        remInput.value = remaining;
+        window.onSemRemChange();
+    }
+};
+
+window.runPrediction = function() {
+    const semDone = parseInt(document.getElementById('plan-sem-done').value) || 0;
+    let remSemesters = parseInt(document.getElementById('plan-sem-rem').value);
+    const target = parseFloat(document.getElementById('target-cgpa-input').value);
+    const currentCGPA = parseFloat(document.getElementById('plan-current-cgpa').value) || 0;
+    const currentCredits = parseFloat(document.getElementById('plan-current-credits').value) || 0;
+    let remCredits = parseFloat(document.getElementById('plan-rem-credits').value);
+
+    const resultDiv = document.getElementById('planner-result');
+    const title = document.getElementById('plan-difficulty');
+    const msg = document.getElementById('plan-msg');
+
+    if (isNaN(target)) {
+        if (window.showToast) window.showToast("Please enter a valid Target CGPA.", "warning");
+        return;
+    }
+
+    if (isNaN(remSemesters) || remSemesters < 0) {
+        remSemesters = Math.max(0, 8 - semDone);
+        const remInput = document.getElementById('plan-sem-rem');
+        if (remInput) remInput.value = remSemesters;
+    }
+
+    if (isNaN(remCredits) || remCredits <= 0) {
+        const avgCreditsPerSem = (semDone > 0 && currentCredits > 0) ? (currentCredits / semDone) : 20;
+        remCredits = Math.round(remSemesters * avgCreditsPerSem);
+        const remCreditsElem = document.getElementById('plan-rem-credits');
+        if (remCreditsElem) remCreditsElem.value = remCredits;
+    }
+
+    if (remSemesters === 0 || remCredits === 0) {
+        title.innerHTML = "🎓 Course Completed";
+        title.style.color = "#00f2ff";
+        msg.innerText = "Calculations show no remaining semesters or credits left to complete.";
+        resultDiv.classList.add('active');
+        return;
+    }
+
+    // Math: ReqSGPA = (Target * (CurrentCredits + RemCredits) - (CurrentCGPA * CurrentCredits)) / RemCredits
+    const totalCredits = currentCredits + remCredits;
+    const reqSGPA = (target * totalCredits - (currentCGPA * currentCredits)) / remCredits;
+
+    resultDiv.classList.add('active');
+    const semText = remSemesters === 1 ? 'semester' : 'semesters';
+
+    if (typeof gtag === 'function') {
+        gtag('event', 'cgpa_target_calculated', {
+            target_cgpa: target,
+            required_sgpa: parseFloat(reqSGPA.toFixed(2))
+        });
+    }
+
+    if (reqSGPA > 10) {
+        title.innerHTML = "❌ Impossible Goal";
+        title.style.color = "#ff4757";
+        msg.innerText = `To hit ${target}, you need an average SGPA of ${reqSGPA.toFixed(2)} over the remaining ${remSemesters} ${semText} (${remCredits} credits). This is mathematically impossible (max SGPA is 10.00).`;
+    } else if (reqSGPA <= 0) {
+        title.innerHTML = "🎉 Goal Secured";
+        title.style.color = "#2ecc71";
+        msg.innerText = `Your current CGPA (${currentCGPA.toFixed(2)}) is high enough that you will comfortably achieve your ${target} CGPA goal.`;
+    } else if (reqSGPA < 4) {
+        title.innerHTML = "✅ Easy Goal";
+        title.style.color = "#2ecc71";
+        msg.innerText = `You only need a minimum passing average SGPA of ${Math.max(reqSGPA, 4.0).toFixed(2)} across the remaining ${remSemesters} ${semText} (${remCredits} credits) to reach your ${target} CGPA goal.`;
+    } else {
+        const difficulty = reqSGPA > 8.5 ? 'Hard' : (reqSGPA > 7.5 ? 'Moderate' : 'Easy');
+        title.innerHTML = difficulty === 'Hard' ? "🔥 Hard Path" : (difficulty === 'Moderate' ? "⚡ Moderate Path" : "✨ Easy Path");
+        title.style.color = difficulty === 'Hard' ? '#ff9f43' : (difficulty === 'Moderate' ? '#00f2ff' : '#2ecc71');
+        msg.innerText = `To hit ${target}, you need an average SGPA of ${reqSGPA.toFixed(2)} over the next ${remSemesters} ${semText} (${remCredits} total credits).`;
+    }
+};
+
+window.syncPlannerData = function() {
+    const currentCGPA = parseFloat(document.getElementById('display-cgpa').innerText) || 0;
+    const currentCredits = parseFloat(document.getElementById('display-credits').innerText) || 0;
+    
+    // Count filled semesters
+    let done = 0;
+    document.querySelectorAll('#semesters-container .semester-slot').forEach(row => {
+        if (row.querySelector('.sem-sgpa').value || row.querySelector('.sem-credits').value) done++;
+    });
+
+    const remSems = Math.max(0, 8 - done);
+    document.getElementById('plan-sem-done').value = done;
+    const remInput = document.getElementById('plan-sem-rem');
+    if (remInput) remInput.value = remSems;
+    document.getElementById('plan-current-cgpa').value = currentCGPA.toFixed(2);
+    document.getElementById('plan-current-credits').value = currentCredits;
+    
+    // Auto-calculate remaining credits assuming 20 credits/sem
+    document.getElementById('plan-rem-credits').value = Math.max(0, remSems * 20);
+    
+    window.showToast("Planner synced with calculations!");
+};
+
+
+
+function saveToStorage() {
+    const data = {
+        subjects: Array.from(document.querySelectorAll('#subjects-container .subject-row')).map(row => ({
+            name: row.querySelector('.sub-name').value,
+            credits: row.querySelector('.sub-credits').value,
+            grade: row.querySelector('.sub-grade').value
+        })),
+        semesters: Array.from(document.querySelectorAll('#semesters-container .semester-slot')).map(row => ({
+            sgpa: row.querySelector('.sem-sgpa').value,
+            credits: row.querySelector('.sem-credits').value
+        }))
+    };
+    localStorage.setItem('skil_matrix_cgpa_data', JSON.stringify(data));
+}
+
+function loadFromStorage() {
+    const raw = localStorage.getItem('skil_matrix_cgpa_data');
+    if (!raw) return;
+    try {
+        const data = JSON.parse(raw);
+        const subContainer = document.getElementById('subjects-container');
+        const semContainer = document.getElementById('semesters-container');
+        
+        data.subjects.forEach(s => addNewSubject(s.name, s.credits, s.grade));
+        
+        // Load data into existing 8 slots
+        const slots = document.querySelectorAll('#semesters-container .semester-slot');
+        data.semesters.forEach((s, i) => {
+            if (slots[i]) {
+                slots[i].querySelector('.sem-sgpa').value = s.sgpa;
+                slots[i].querySelector('.sem-credits').value = s.credits;
+            }
+        });
+    } catch(e) { console.error("Load failed", e); }
+}
+
+
+window.saveToCloud = function() {
+    if (window.currentUser && !window.currentUser.isGuest) {
+        if (window.showToast) window.showToast("Saving progress...", "info");
+        setTimeout(() => { if (window.showToast) window.showToast("Progress saved successfully.", "success"); }, 700);
+    } else {
+        if (window.showToast) window.showToast("Please log in to save your progress.", "warning");
+    }
+};

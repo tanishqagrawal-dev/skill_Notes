@@ -1,1 +1,591 @@
-function _0x7ce0(_0x5940fc,_0x119d57){_0x5940fc=_0x5940fc-0x87;const _0x3b7ae2=_0x2e51();let _0x31d1e7=_0x3b7ae2[_0x5940fc];if(_0x7ce0['yJZGPY']===undefined){var _0x232e11=function(_0x3c5ee3){const _0x37da7c='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x553b6a='',_0x45c7a9='';for(let _0x528891=0x0,_0x5de227,_0x5e8c70,_0x593f29=0x0;_0x5e8c70=_0x3c5ee3['charAt'](_0x593f29++);~_0x5e8c70&&(_0x5de227=_0x528891%0x4?_0x5de227*0x40+_0x5e8c70:_0x5e8c70,_0x528891++%0x4)?_0x553b6a+=String['fromCharCode'](0xff&_0x5de227>>(-0x2*_0x528891&0x6)):0x0){_0x5e8c70=_0x37da7c['indexOf'](_0x5e8c70);}for(let _0x2bd893=0x0,_0x164817=_0x553b6a['length'];_0x2bd893<_0x164817;_0x2bd893++){_0x45c7a9+='%'+('00'+_0x553b6a['charCodeAt'](_0x2bd893)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x45c7a9);};_0x7ce0['XKohxE']=_0x232e11,_0x7ce0['kKHtqI']={},_0x7ce0['yJZGPY']=!![];}const _0x4506d5=_0x3b7ae2[0x0],_0x2e519e=_0x5940fc+_0x4506d5,_0x7ce060=_0x7ce0['kKHtqI'][_0x2e519e];return!_0x7ce060?(_0x31d1e7=_0x7ce0['XKohxE'](_0x31d1e7),_0x7ce0['kKHtqI'][_0x2e519e]=_0x31d1e7):_0x31d1e7=_0x7ce060,_0x31d1e7;}const _0x2b1867=_0x7ce0;(function(_0x1f61d6,_0xe193a3){const _0xca089=_0x7ce0,_0x10df7a=_0x1f61d6();while(!![]){try{const _0x402362=-parseInt(_0xca089(0x146))/0x1*(-parseInt(_0xca089(0xe4))/0x2)+-parseInt(_0xca089(0x171))/0x3*(parseInt(_0xca089(0x133))/0x4)+-parseInt(_0xca089(0x115))/0x5*(parseInt(_0xca089(0x8f))/0x6)+parseInt(_0xca089(0x154))/0x7+parseInt(_0xca089(0xdf))/0x8+-parseInt(_0xca089(0x11a))/0x9+-parseInt(_0xca089(0xd6))/0xa;if(_0x402362===_0xe193a3)break;else _0x10df7a['push'](_0x10df7a['shift']());}catch(_0x239008){_0x10df7a['push'](_0x10df7a['shift']());}}}(_0x2e51,0x9bc7a));const _0x232e11=(function(){let _0x5e8c70=!![];return function(_0x593f29,_0x2bd893){const _0x164817=_0x5e8c70?function(){if(_0x2bd893){const _0x1900b4=_0x2bd893['apply'](_0x593f29,arguments);return _0x2bd893=null,_0x1900b4;}}:function(){};return _0x5e8c70=![],_0x164817;};}()),_0x31d1e7=_0x232e11(this,function(){const _0x5efa89=_0x7ce0,_0x4db137=function(){const _0x3e6952=_0x7ce0;let _0x7f8417;try{_0x7f8417=Function(_0x3e6952(0xf7)+_0x3e6952(0x151)+');')();}catch(_0x24dd17){_0x7f8417=window;}return _0x7f8417;},_0x2d611f=_0x4db137(),_0x128753=_0x2d611f[_0x5efa89(0x89)]=_0x2d611f['console']||{},_0x308bfd=[_0x5efa89(0xc6),_0x5efa89(0x139),_0x5efa89(0xdd),'error',_0x5efa89(0x10b),_0x5efa89(0xd7),_0x5efa89(0x13d)];for(let _0x4f328b=0x0;_0x4f328b<_0x308bfd[_0x5efa89(0xee)];_0x4f328b++){const _0x590160=_0x232e11[_0x5efa89(0xb2)]['prototype']['bind'](_0x232e11),_0x54db9c=_0x308bfd[_0x4f328b],_0xf9f295=_0x128753[_0x54db9c]||_0x590160;_0x590160[_0x5efa89(0xd2)]=_0x232e11[_0x5efa89(0xa4)](_0x232e11),_0x590160[_0x5efa89(0x15d)]=_0xf9f295[_0x5efa89(0x15d)]['bind'](_0xf9f295),_0x128753[_0x54db9c]=_0x590160;}});_0x31d1e7(),document[_0x2b1867(0x10e)](_0x2b1867(0xf4),()=>{renderNavbar(),initNavbarLogic();});function _0x2e51(){const _0x21837c=['iZbImgyXoq','AhjLzG','lNbYB2zPBguTzhjVCgrVD24TBgLUAW','zgLZCgXHEu5HBwu','Dg9VBhmTzhjVCgrVD24Ty29UDgfPBMvY','yxnZzxrZl2XVz28UANbNp3y9nY4WiIbHBhq9iLnlAuWGtufuuMLyiIbZDhLSzt0IAgvPz2H0oIaZohb4oYb3Awr0AdOGmZHWEdSGyM9YzgvYlxjHzgL1CZOGntaLoYbVyMPLy3qTzML0oIbJB3zLCJSGzgLZCgXHEtOGyMXVy2S7iJ4kicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGica','yxzHDgfY','z3vLC3rFC2vZC2LVBG','CMvMzxjYzxjqB2XPy3K','pc9ZCgfUpGOGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbZDhLSzt0IzM9UDc1ZAxPLoIaWlJCYCMvToYbJB2XVCJOGiZHMowjImZSGD2HPDguTC3bHy2u6ig5VD3jHCdSGB3zLCMzSB3C6igHPzgrLBJSGDgv4Dc1VDMvYzMXVDZOGzwXSAxbZAxm7igzVBNqTD2vPz2H0oIa1mda7iJ5mB2CGAw4GDg8GywnJzxnZihLVDxiGDg9VBhm8l2rPDJ4kicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGpgeGAhjLzJ0I','DhjPBq','DgfUAxnOCwfNCMf3ywWXmtaZqgDTywLSlMnVBq','y2f0y2G','C3rVCfbYB3bHz2f0Aw9U','z2v0qxr0CMLIDxrL','Bg9JywXjza','mty1nZeZmuvhDxD2tW','lI9KyI1JBgLLBNqUANm/DJ0XlJa','DhjHBNnSyxrLwsGXmhb4ksbZy2fSzsGWlJK1kq','zw1HAwW','y29UC29Szq','pgrPDIbZDhLSzt0IzM9UDc1ZAxPLoIaWlJCYCMvToYbJB2XVCJOGiZHMowjImZSGD2HPDguTC3bHy2u6ig5VD3jHCdSGB3zLCMzSB3C6igHPzgrLBJSGDgv4Dc1VDMvYzMXVDZOGzwXSAxbZAxm7iJ4','yM9YzgvYq29SB3i','CxvLCNLtzwXLy3rVCG','pc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGia','B3bHy2L0Eq','ntm2mduYBwvny1bw','ChjVzMLSzv9PBwfNzq','y2XVC2vZDa','iIbYzwzLCNjLCNbVBgLJEt0IBM8TCMvMzxjYzxiIihn0EwXLpsjWB3nPDgLVBJOGywjZB2X1Dgu7igLUC2v0oIaWoYb3Awr0AdOGmtaWjtSGAgvPz2H0oIaXmdaLoYbVyMPLy3qTzML0oIbJB3zLCJSGzgLZCgXHEtOGyMXVy2S7iIbVBMvYCM9Ypsj0AgLZlNbHCMvUDevSzw1LBNqUAw5Uzxjive1mpwa','ChjLDMvUDerLzMf1Bhq','B3zLCMzSB3C','DgHLBG','Cg9W','DwLK','BMf2lxbYzw1PDw0TC3r5BgvZ','z2v0sxrLBq','C3rVCMfNzq','pgLTzYbZCMm9iG','zMXLEa','Dg9mB3DLCKnHC2u','CMDIysGWlcaYndiSidi1nsWGmc4WocK','mcaWidzWEcbYz2jHkdeYmYWGotCSidi1nsWGmc4YksWGmcaWideYChGGCMDIysGWlcaYndiSidi1nsWGmc4WocK','iIbJBgfZCZ0I','cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGidWHls0Gq0vovevsifPptKu6ie5HDIbSAw5RCYb0CNvSEsbJzw50zxjLzcaTlt4kicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iM5HDI1SAw5RCYiGAwq9iM5HDI1SAw5RCYi+cIaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IBw9IAwXLlxnPzgvIyxiTyNjHBMrPBMCIihn0EwXLpsjKAxnWBgf5oIbUB25LoYbHBgLNBI1PDgvTCZOGzMXLEc1ZDgfYDdSGANvZDgLMEs1JB250zw50oIbZCgfJzs1Izxr3zwvUoYb3Awr0AdOGmtaWjtSGyM94lxnPEMLUzZOGyM9YzgvYlwjVEdSGBwfYz2LUlwjVDhrVBtOGms41CMvToYbWywrKAw5NlwjVDhrVBtOGms41CMvToYbIB3jKzxiTyM90Dg9ToIaXChGGC29SAwqGCMDIysGYntuSmJu1ldi1nsWWlJa4ktSIpGOGicaGicaGicaGicaGicaGicaGicaGica8zgL2igLKpsjTB2jPBguTChjVzMLSzs1JB250ywLUzxiIihn0EwXLpsjMBgv4oIaXoYbTyxjNAw4TyM90Dg9ToIaWoYbKAxnWBgf5oIbMBgv4oYbMBgv4lwrPCMvJDgLVBJOGy29SDw1UoYi+pc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iM1VyMLSzs1JBg9Zzs1IDg4IigLKpsjTB2jPBguTy2XVC2uTyNrUiIbZDhLSzt0IzM9UDc1ZAxPLoIaYlJjYzw07ignVBg9YoIbYz2jHkdi1nsWGmJu1lcaYntuSidaUnIK7ihrLEhqTC2HHzg93oIbUB25LoYbMB250lxDLAwDODdOGmZaWoYbJDxjZB3i6ihbVAw50zxi7ihbHzgrPBMC6ida7igXPBMuTAgvPz2H0oIaXoYbTyxjNAw4TBgvMDdOGmtvWEdSGBwfYz2LUlxrVCdOGnxb4oYi+jNrPBwvZoZWVzgL2pGOGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iM5HDI1Tzw51lwL0zw1ZiJ4kicaGicaGicaGicaGicaGicaGicaGicaGpgeGAhjLzJ0I','Bw91C2vSzwf2zq','AgLKzgvU','yMLUza','ywn0AxzL','CM90yxrLkde4mgrLzYK','BNvSBa','Bw9IAwXLlxbYB2zPBguTy29UDgfPBMvY','mcaWideWChGGCMDIysGYntuSidiXnsWGmcWGmc40ksWGmcaWidiWChGGCMDIysGYnduSide1ocWGmteSidaUmIK','lMrYB3bKB3DUlxbYB2zPBguTAgvHzgvY','l3bHz2vZlW','DxjSkcnKzwzHDwX0lwf2yxrHCI1NCMfKkq','ywrK','cIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjKCM9Wzg93BI1WCM9MAwXLlwHLywrLCIbNDwvZDc1OzwfKzxiIihn0EwXLpsjWB3nPDgLVBJOGCMvSyxrPDMu7ihbHzgrPBMC6idaUnJvYzw0Gmc44CMvToYbIB3jKzxiTyM90Dg9ToIaXChGGC29SAwqGCMDIysGYntuSmJu1ldi1nsWWlJa4ktSGBwfYz2LUlwjVDhrVBtOGmc44CMvToYbKAxnWBgf5oIbMBgv4oYbHBgLNBI1PDgvTCZOGy2vUDgvYoYbNyxa6ideYChG7igjVCMrLCJOGmxb4ihnVBgLKihrYyw5ZCgfYzw50oYi+cIaGicaGicaGicaGicaGicaGicaGpgrPDIbZDhLSzt0ID2LKDgG6idqYChG7igHLAwDODdOGndjWEdSGyM9YzgvYlxjHzgL1CZOGntaLoYbIywnRz3jVDw5KoIbSAw5LyxiTz3jHzgLLBNqOmtm1zgvNlcbYz2jHkdeYmYW5nYWYntuSmc4XnsKSihjNyMeOmcWYndiSmJu1ldaUmtuPktSGyM9YzgvYoIaXChGGC29SAwqGCMDIysGWldi0mIWYntuSmc4ZktSGzgLZCgXHEtOGzMXLEdSGywXPz24TAxrLBxm6ignLBNrLCJSGANvZDgLMEs1JB250zw50oIbJzw50zxi7igzSzxGTC2HYAw5RoIaWoYbIB3GTC2HHzg93oIaWidaGmtjWEcbYz2jHkdaSmJqYldi1nsWWlJe1ktSIpGOGicaGicaGicaGicaGicaGicaGicaGica8AsbJBgfZCZ0IzMeTC29SAwqGzMeTDxnLCI1HC3rYB25HDxqIihn0EwXLpsjMB250lxnPEMu6ideUmxjLBtSGy29SB3i6icmWmgyYzMy7iJ48l2K+cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGpgrPDIbZDhLSzt0IB3zLCMzSB3C6igHPzgrLBJSGzgLZCgXHEtOGzMXLEdSGzMXLEc1KAxjLy3rPB246ignVBhvTBJSGz2fWoIaYChG7iJ4kicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbZDhLSzt0IzM9UDc13zwLNAhq6idGWmdSGzM9UDc1ZAxPLoIaXlJa1CMvToYb3AgL0zs1ZCgfJztOGBM93CMfWoYbVDMvYzMXVDZOGAgLKzgvUoYb0zxH0lw92zxjMBg93oIbLBgXPChnPCZSIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4GC3r5Bgu9iMnVBg9YoIaJzMzMzMzMoYi+v2vSy29TzsW8l3nWyw4+idXZCgfUihn0EwXLpsjIywnRz3jVDw5KoIbSAw5LyxiTz3jHzgLLBNqOmtm1zgvNlcaJytC4yMzHlcaJmdbMmMzMktSGlxDLyMTPDc1IywnRz3jVDw5KlwnSAxa6ihrLEhq7ic13zwjRAxqTDgv4Dc1MAwXSlwnVBg9YoIb0CMfUC3bHCMvUDdSIpG','yM94u2HHzg93','yMXVy2S','BgLUzwfYlwDYywrPzw50kdeZnwrLzYWGiZzLnwi0nIWGi2q2yZrHyYWGiZHInZu1yIK','y29UC3rYDwn0B3i','BMfTzq','p3rHyJ1SzwfKzxjIB2fYzciGy2XHC3m9iG','DhjHBNnSyxrLwcGWkq','C20TBMf2lxbSyw4TyMfKz2u','C3bHBG','DhjHBNnSyxrLwsGWksbZy2fSzsGXkq','cIaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IBg9NBY10zxH0lxDYyxbWzxiIihn0EwXLpsjKAxnWBgf5oIbMBgv4oYbHBgLNBI1PDgvTCZOGy2vUDgvYoYbNyxa6idzWEdSIpGOGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbJBgfZCZ0IBg9NBY10zxH0iIbZDhLSzt0IzM9UDc1ZAxPLoIaXlJi1CMvToYbMB250lxDLAwDODdOGodaWoYbSAw5LlwHLAwDODdOGmtSGy29SB3i6icnMzMzMzMy7igXLDhrLCI1ZCgfJAw5NoIaTmc41ChG7iJ5ts2Lmie1bvfjPwdWVC3bHBJ4kicaGicaGicaGicaGicaGicaGicaGicaG','DxnLCL9WAg90BW','mZHWEa','CM9Szq','zNjVBq','CgXHBL9Pza','Dw5KzwzPBMvK','CgHVDg9vCMW','Aw5Uzxjive1m','BMf2yMfYlwnVBNrHAw5LCG','Bw9IAwXLlwnSB3nLlwj0BG','u3r1zgvUDa','CM90yxrLkdbKzwCP','Bg9N','p3rHyJ10Aw1LDgfIBguIignSyxnZpsjKCM9Wzg93BI1PDgvTiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IzhjVCgrVD24TDgv4Dci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjKCM9Wzg93BI10AxrSzsi+vgLTzxrHyMXLicyGrxHHBxm8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMrYB3bKB3DUlwrLC2mIpK1HBMfNzsbHy2fKzw1PyYbZy2HLzhvSzsaMihvWy29TAw5NigrLywrSAw5LCZWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2e+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgeGAhjLzJ0I','BMf2yMfYoNjLzNjLC2G','y3vYCMvUDfvZzxi','y29UDgfPBNm','p3rHyJ1MB2n1C2zSB3CIignSyxnZpsjKCM9Wzg93BI1PDgvTiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IzhjVCgrVD24TDgv4Dci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjKCM9Wzg93BI10AxrSzsi+tMv1CM9tChjPBNqGuhjVpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjKCM9Wzg93BI1KzxnJiJ5ezwvWihDVCMSGzM9JDxmGDgLTzxiGD2L0AcbHBwjPzw50igjLyxrZpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVyt4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8ysbOCMvMpsi','BMf2lw92zxjSyxK','Bg9JyxrPB24','C2nYB2XSzwq','BgLUzwfYlwDYywrPzw50kdeZnwrLzYWGiZDInJfMzIWGi2e4ntvMnYWGiZaWzJjMzIK','DgfYz2v0','BMf2lwXPBMTZ','x19WCM90B19F','ytPUB3qOlMrYB3bKB3DUlxrVz2DSzsK','zMLYzwjHC2vtzxj2AwnLCW','CgfNzxmVzgfZAgjVyxjKiIbJBgfZCZ0IChjVzMLSzs1KCM9Wzg93BI1SAw5RiIbZDhLSzt0IzgLZCgXHEtOGzMXLEdSGywXPz24TAxrLBxm6ignLBNrLCJSGz2fWoIaXmhb4oYbWywrKAw5NoIaWlJzYzw0Gmc44CMvToYbJB2XVCJOGi2uYztHMmdSGDgv4Dc1KzwnVCMf0Aw9UoIbUB25LoYbMB250lxnPEMu6idaUodHYzw07igzVBNqTD2vPz2H0oIa2mda7igjVCMrLCI1YywrPDxm6ideWChG7ihrYyw5ZAxrPB246igfSBcaWlJjZigvHC2u7iJ4kicaGicaGicaGicaGicaGicaGica8AsbJBgfZCZ0IzMeTC29SAwqGzMeTy2HHCNqTBgLUzsiGC3r5Bgu9iMzVBNqTC2L6ztOGmc45nxjLBtSGD2LKDgG6idiWChG7ihrLEhqTywXPz246ignLBNrLCJSGy29SB3i6ihjNyMeOmJu1lcaYntuSidi1nsWGmc41ktSIpJWVAt4GrgfZAgjVyxjKcIaGicaGicaGicaGicaGica8l2e+cIaGicaGicaGicaGicaGica8zgL2ihn0EwXLpsjOzwLNAhq6idfWEdSGyMfJA2DYB3vUzdOGCMDIysGYntuSmJu1ldi1nsWWlJa4ktSGBwfYz2LUoIaWlJnYzw0GmdSIpJWVzgL2pGOGicaGicaGicaGicaGicaGpgeGAhjLzJ0IAMf2yxnJCMLWDdP2B2LKkdaPiIbJBgfZCZ0IChjVzMLSzs1KCM9Wzg93BI1SAw5RigXVz291Dc1IDg4Iihn0EwXLpsjKAxnWBgf5oIbMBgv4oYbHBgLNBI1PDgvTCZOGy2vUDgvYoYbNyxa6ideWChG7ihbHzgrPBMC6idaUnNjLBsaWlJHYzw07ignVBg9YoIaJzMy0nZu3oYb0zxH0lwrLy29YyxrPB246ig5VBMu7igzVBNqTC2L6ztOGmc44ohjLBtSGzM9UDc13zwLNAhq6idCWmdSGyM9YzgvYlxjHzgL1CZOGmtbWEdSGDhjHBNnPDgLVBJOGywXSidaUmNmGzwfZztSIpGOGicaGicaGicaGicaGicaGicaGidXPignSyxnZpsjMys1ZB2XPzcbMys1WB3DLCI1VzMyIihn0EwXLpsjMB250lxnPEMu6idaUotvYzw07ihDPzhrOoIaYmhb4oYb0zxH0lwfSAwDUoIbJzw50zxi7ignVBg9YoIbYz2jHkdi1nsWGnZeSidG3lcaWlJCPoYi+pc9PpIbmB2DVDxqkicaGicaGicaGicaGicaGidWVyt4kicaGicaGicaGicaG','nta2odG0mePoy1PKuG','DgfIBgu','zgf0ys1WywDL','CgfYC2u','CMvSyxrPDMu','C2nYB2XS','CgXHBL9LEhbPCNK','Aw5MBW','yxv0Af91C2vYx2z1BgW','mta4mJG4refUBKfN','pc9ZCgfUpG','B25JBgLJAW','AgvHza','yM9KEq','mtC4BKXwsuXe','oYbIB3jKzxi6ig5VBMu7igrPC3bSyxK6igzSzxG7igfSAwDUlwL0zw1ZoIbJzw50zxi7igP1C3rPzNKTy29UDgvUDdOGy2vUDgvYoYbJDxjZB3i6ihbVAw50zxi7ihrYyw5ZAxrPB246igfSBcaWlJi1CYbLyxnLoYbWywrKAw5NoIaWoYbVDMvYzMXVDZOGAgLKzgvUoYbWB3nPDgLVBJOGCMvSyxrPDMu7iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbPzd0IChjVzMLSzs1HDMf0yxiTAwnVBIiGC3r5Bgu9iMrPC3bSyxK6igzSzxG7igfSAwDUlwL0zw1ZoIbJzw50zxi7igP1C3rPzNKTy29UDgvUDdOGy2vUDgvYoYb3Awr0AdOGmtaWjtSGAgvPz2H0oIaXmdaLoYi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXZDMCGD2LKDgG9iJe4iIbOzwLNAhq9iJe4iIb2Awv3qM94psiWidaGmJqGmJqIigzPBgW9iM5VBMuIihn0CM9Rzt0I','C3r5Bgu','y2HHCKf0','DgfNtMfTzq','lMrYB3bKB3DUlwfYCM93','su1h','BgLUzwfYlwDYywrPzw50kdeZnwrLzYWGiZfLmJKZyIWGiZbMmtCYysK','iZaWzJjMzG','C2TPBg1HDhjPEdnaz21HAwWUy29T','BgvUz3rO','mZrWEa','A2v5','CgXHBG','CMDIysGXmJmSidK3lcaYntuSidaUncK','Cg9ZAxrPB24','re9nq29UDgvUDeXVywrLza','zM9YrwfJAa','ywrTAw4','CMv0DxjUicHMDw5JDgLVBIGPia','y3jLyxrLrwXLBwvUDa','Aw5JBhvKzxm','Dg9vChbLCKnHC2u','DxnLCI1WCM9MAwXLlxvWzgf0zwq','zgv0ywLS','zxjYB3i','oYbIB3jKzxiTCMfKAxvZoIa1mcu7igjHy2TNCM91BMq6ia','x3nTtMf2yMfYugXHBKXPC3rLBMvY','zxHWAxj5','Cg9ZAxrPB246ywjZB2X1Dgu7Aw5Zzxq6mdT3Awr0AdOXmdaLo2HLAwDODdOXmdaLo29IAMvJDc1MAxq6y292zxi7yM9YzgvYlxjHzgL1CZO1mcu7zgLZCgXHEtPIBg9JAZS','r3vLC3q','lMzVDw5KzxiTy2fYzcWGlMzVDw5KzxiTAw5UzxiSic5MB3vUzgvYlwLTzY13CMfWCgvYlcaUBw9KywWTChjVzMLSzs1PBwCSic5SB2DVlcaUzM9VDgvYlwXVz28TyxjLyq','cIaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IBMf2lwXVz28TCMLUzYiGC3r5Bgu9iNbVC2L0Aw9UoIbYzwXHDgL2ztSGzgLZCgXHEtOGzMXLEdSGywXPz24TAxrLBxm6ignLBNrLCJSGANvZDgLMEs1JB250zw50oIbJzw50zxi7ihbHzgrPBMC6idjWEdSGyM9YzgvYlxjHzgL1CZOGntaLoYbIywnRz3jVDw5KoIbSAw5LyxiTz3jHzgLLBNqOmtm1zgvNlcaJn2i2mwzMlcaJmdbMmMzMktSGyM94lxnOywrVDZOGmcaWide1ChGGCMDIysGXmJmSidK3lcaYntuSidaUncK7iJ4kicaGicaGicaGicaGicaGicaGicaGicaGpgLTzYbZCMm9iG','Dg9Nz2XL','zNjLzq','y3nZvgv4Da','p3rHyJ1HDhrLBMrHBMnLiIbJBgfZCZ0IzhjVCgrVD24TAxrLBsi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMrYB3bKB3DUlxrLEhqIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IzhjVCgrVD24TDgL0BguIpKf0DgvUzgfUy2uGuhjVpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjKCM9Wzg93BI1KzxnJiJ5nB25PDg9YignSyxnZigf0DgvUzgfUy2uGjIbRzwvWidC1jsbVBIb0CMfJAZWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2e+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgeGAhjLzJ0Il2nVzgLUzY1HCMvUysiGy2XHC3m9iMrYB3bKB3DUlwL0zw0IpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjKCM9Wzg93BI10zxH0iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMrYB3bKB3DUlxrPDgXLiJ5dB2rPBMCGqxjLBMe8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMrYB3bKB3DUlwrLC2mIpKLUDgvYywn0AxzLihbYB2DYyw1TAw5NihbYywn0AwnLicyGy29KAw5NignOywXSzw5Nzxm8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9HpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXHigHYzwy9iG','BgLUzwfYlwDYywrPzw50kdeZnwrLzYWGi0zgrdCWmcaWjsWGi0y1ouuWqIaXmdaLkq','CMvTB3zLsxrLBq','zxHJzxb0Aw9U','CMvTB3zL','DgfIpwXLywrLCMjVyxjK','ywrKrxzLBNrmAxn0zw5LCG','cIaGicaGicaGicaGicaGicaGicaGpgj1DhrVBIb0ExbLpsjIDxr0B24IignSyxnZpsjSCc1UyxyTAwnVBI1IDg4GBhaTDgHLBwuTDg9Nz2XLiIbPzd0IBhaTDgHLBwuTDg9Nz2XLlwj0BIiGB25JBgLJAZ0ID2LUzg93lNrVz2DSzuXHBMrPBMDuAgvTzsaMjIb3Aw5KB3CUDg9Nz2XLtgfUzgLUz1rOzw1LkcKIigfYAweTBgfIzwW9iLn3AxrJAcbIzxr3zwvUieXPz2H0igfUzcbeyxjRig1VzguIihrPDgXLpsjtD2L0y2GGtgLNAhqGlYbeyxjRie1VzguIpGOGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbJBgfZCZ0IBhaTDgHLBwuTDgH1BwiIigfYAweTAgLKzgvUpsj0CNvLiJ48l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGicaGidXZCgfUignSyxnZpsjSCc10AgvTzs10CMfJAYiGyxjPys1OAwrKzw49iNrYDwuIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgKGy2XHC3m9iMzHlxnVBgLKigzHlxn1BIbSCc1Py28TC3vUiJ48l2K+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8AsbJBgfZCZ0IzMeTC29SAwqGzMeTBw9VBIbSCc1Py28TBw9VBIi+pc9PpGOGicaGicaGicaGicaGicaGicaGicaGica8l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGpc9IDxr0B24+cIaGicaGicaGicaGicaGicaGicaG','C3rHCNrZv2L0Aa','cIaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IBhaTBMf2lw1VBM9NCMfTigXWlwXVz28TD3jHCciGyxjPys1OAwrKzw49iNrYDwuIpGOGicaGicaGicaGicaGicaGicaGicaGica8Aw1NihnYyZ0I','iJ5eyxnOyM9HCMq8l2e+cIaGicaGicaGicaGicaGicaGicaGicaGidXHigHYzwy9iG','C3bSAxq','CMDIysGYntuSidi1nsWGmJu1lcaWlJa4kq','nwXVr2D0ua','CMvMCMvZAe5HDMjHCKf1DgG','lI4V','iJ5oB3rLCYbiDwi8l2e+cIaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iM5HDI1KCM9Wzg93BIiGAwq9iNrVB2XZlwrYB3bKB3DUlwnVBNrHAw5LCIi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8ysbOCMvMpsjQyxzHC2nYAxb0oNzVAwqOmcKIignSyxnZpsjKCM9Wzg93BI10B2DNBguIigLKpsj0B29SCY1KCM9Wzg93BI10B2DNBguIpLrVB2XZidXZCgfUignSyxnZpsjKCM9Wzg93BI1HCNjVDYi+4PA8pc9ZCgfUpJWVyt4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMrYB3bKB3DUlw1LBNuIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXHigHYzwy9iG','zgLZCgXHEq','mJa5mtyWshj0zgTR','cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGpgrPDIbZDhLSzt0IB3zLCMzSB3C6igHPzgrLBJSIpGOGicaGicaGicaGicaGicaGicaGicaGica8zgL2ihn0EwXLpsjMB250lxDLAwDODdOGnZaWoYbJB2XVCJOGi2zMzMzMzJSGzM9UDc1ZAxPLoIaWlJG4CMvToYb3AgL0zs1ZCgfJztOGBM93CMfWoYbVDMvYzMXVDZOGAgLKzgvUoYb0zxH0lw92zxjMBg93oIbLBgXPChnPCZSIpG','ChjLBwL1Bs1KCM9Wzg93BI1OzwfKzxi','cIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjKCM9Wzg93BI1WCM9MAwXLlwHLywrLCIiGB25JBgLJAZ0ID2LUzg93lMXVy2f0Aw9UlMHYzwy9jW','ufjp','C2HVDW','CgXHBKLK','zMLUza','zhjHz3n0yxj0','y29SB3i','cIaGicaGicaGpg5HDIbJBgfZCZ0Iz2XHC3mTBMf2iJ4kicaGicaGicaGicaGpgrPDIbJBgfZCZ0Iy29UDgfPBMvYig5HDI1JB250zw50iJ4kicaGicaGicaGicaGicaGidWHls0GtevgvcbAt05foIbmB2DVihbPBM5Lzcb0BYbSzwz0ignVCM5LCIaTlt4kicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMXVz28Iig9Uy2XPy2S9iNDPBMrVDY5SB2nHDgLVBI5OCMvMpsC','DxnLCL9HDMf0yxi','CgfNzxmV','p3rHyJ1HAs10B29SCYiGy2XHC3m9iMrYB3bKB3DUlwL0zw0IpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjKCM9Wzg93BI10zxH0iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMrYB3bKB3DUlxrPDgXLiJ5bssbdB2fJAcaVierVDwj0ifnVBhzLCJWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IzhjVCgrVD24TzgvZyYi+sw5ZDgfUDcbHy2fKzw1PyYbLEhbSyw5HDgLVBNmGjIbLEgfTigD1AwrHBMnLpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVyt4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8ysbOCMvMpsi','CgfNzxmVzgfZAgjVyxjK','Bw9IAwXLlxrVz2DSzq','iJ5mzwfKzxjIB2fYzdWVyt4kicaGicaGicaGicaGicaGicaGicaGicaGpgeGAhjLzJ0IAhr0Chm6lY9JAgf0lNDOyxrZyxbWlMnVBs9kuMzxAKjOEMTbtePiugDLtufUtNzuiIb0yxjNzxq9iL9IBgfUAYiGCMvSpsjUB29Wzw5LCIbUB3jLzMvYCMvYiJ5dB21TDw5PDhK8l2e+cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGidWHls0GuKLhsfqGwK9ortOGqwn0Aw9UCYbWAw5UzwqGDg8GCMLNAhqGy29YBMvYic0TpGOGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IBMf2lwfJDgLVBNmIigLKpsjUyxyTywn0Aw9UCYi+cIaGicaGicaGicaGicaGicaGicaG','oYbOzwLNAhq6ia','ChjVzMLSzs1KCM9Wzg93BI1Tzw51','phnWyw4GC3r5Bgu9iMnVBg9YoIaJzMzKnZaWoYbMB250lxnPEMu6ideUmwvToYbTyxjNAw4TCMLNAhq6idrWEdSIpVcFKze8l3nWyw4+','BM90zxm','zgfZAgjVyxjK','CgfNzxmVzgfZAgjVyxjKp3rHyJ1WCM9MAwXLjYiGC3r5Bgu9iMn1CNnVCJOGCg9PBNrLCJSGCg9ZAxrPB246ihjLBgf0AxzLoYbWywrKAw5NoIaWlJy1CMvTidaUohjLBtSGyM9YzgvYlwjVDhrVBtOGmxb4ihnVBgLKihjNyMeOmJu1ldi1nsWYntuSmc4WocK7ig1HCMDPBI1IB3r0B206idaUm3jLBtSGzgLZCgXHEtOGzMXLEdSGywXPz24TAxrLBxm6ignLBNrLCJSGz2fWoIaXmhb4oYbIB3jKzxi6idfWEcbZB2XPzcb0CMfUC3bHCMvUDdSGDhjHBNnPDgLVBJOGywXSidaUmNmGzwfZztSIpGOGicaGicaGicaGicaGicaGicaGidXKAxyGC3r5Bgu9iNDPzhrOoIaZnNb4oYbOzwLNAhq6idm2ChG7igjVCMrLCI1YywrPDxm6iduWjtSGyMfJA2DYB3vUzdOGCMDIysGYntuSmJu1ldi1nsWWlJa1ktSGyM9YzgvYoIaXChGGC29SAwqGCMDIysGXmJmSidK3lcaYntuSidaUncK7igrPC3bSyxK6igzSzxG7igfSAwDUlwL0zw1ZoIbJzw50zxi7igP1C3rPzNKTy29UDgvUDdOGy2vUDgvYoYbMBgv4lxnOCMLUAZOGmdSGB3zLCMzSB3C6igHPzgrLBJSGCg9ZAxrPB246ihjLBgf0AxzLoYi+cIaGicaGicaGicaGicaGicaGicaGicaGia','lMXVz291Dc1IDg4','vxnLCG','nffPyKHtBG','Dg9VBhmTzhjVCgrVD24TDg9Nz2XL','y2XHC3noyw1L','DxnLCNm','C3rYAw5N','C2vHCMnO','D2fYBG','DhjHBNnWyxjLBNq','Aw5KzxG','yxbWzw5Kq2HPBgq','DhjHy2u','pgKGy2XHC3m9iMzHlxnVBgLKigzHlwnYB3DUiIbZDhLSzt0IBwfYz2LUlxjPz2H0oIaZChG7igzVBNqTC2L6ztOGmc41nxjLBtSIpJWVAt4','mcaWide1ChGGCMDIysGXmJmSidK3lcaYntuSidaUmtuP','z2v0rwXLBwvUDej5swq','C2nOB2XHCG','Aw1N','DhjHBNnMB3jT','phnWyw4Gy2XHC3m9iMHPz2HSAwDODc1IywrNzsiGC3r5Bgu9iMzVBNqTC2L6ztOGmc42mNjLBtSGzM9UDc13zwLNAhq6idGWmdSGyMfJA2DYB3vUzdOGBgLUzwfYlwDYywrPzw50kdeZnwrLzYWGi2e3ogjMysWGiZaWzJjMzIK7ic13zwjRAxqTyMfJA2DYB3vUzc1JBgLWoIb0zxH0oYaTD2vIA2L0lxrLEhqTzMLSBc1JB2XVCJOGDhjHBNnWyxjLBNq7igXLDhrLCI1ZCgfJAw5NoIaWlJHWEdSGCgfKzgLUzZOGms41ChGGnxb4oYbIB3jKzxiTCMfKAxvZoIa0ChG7igjHy2TNCM91BMqTy29SB3i6ihjNyMeOmty3lcaXmZKSidi1mcWGmc4WocK7igjVCMrLCJOGmxb4ihnVBgLKihjNyMeOmty3lcaXmZKSidi1mcWGmc4YnsK7ihrLEhqTDhjHBNnMB3jToIb1ChbLCMnHC2u7ig1HCMDPBI1Szwz0oIaXChG7iJ5ot1rfuZWVC3bHBJ4','lNnTlw5HDI1WBgfUlwjHzgDL','mte1odDqs0Lht0i','yxv0Ac1YzwfKEq','yMXVyJO','B25bDxrOu3rHDgvdAgfUz2vK','CgHVDg9vuKW','ChjV','yMfJA2DYB3vUza','cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGidXHigHYzwy9iG','DgvZDa','yxnZzxrZl2XVz29FDhjHBNnWyxjLBNqUCg5Np3y9nY4WiIbHBhq9iLnlAuWGtufuuMLyiIbJBgfZCZ0IBhaTyNjHBMqTBg9NBY1PBwCIpGOGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGia','yxv0Aa','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','iIbJBgfZCZ0IChjVzMLSzs1KCM9Wzg93BI1SAw5RigXVz2LUlwj0BIiGC3r5Bgu9iMrPC3bSyxK6igzSzxG7igfSAwDUlwL0zw1ZoIbJzw50zxi7igDHCdOGmtbWEdSGCgfKzgLUzZOGmc42CMvTidaUohjLBtSGy29SB3i6icmWmgyYzMy7ihrLEhqTzgvJB3jHDgLVBJOGBM9UztSGzM9UDc1ZAxPLoIaWlJG4CMvToYbMB250lxDLAwDODdOGnZaWoYbIB3jKzxiTCMfKAxvZoIaXmhb4oYb0CMfUC2L0Aw9UoIbHBgWGmc4YCYbLyxnLoYbIywnRz3jVDw5KoIbYz2jHkdaSidi0mIWGmJu1lcaWlJa4ktSIpGOGicaGicaGicaGicaGicaGicaGidXPignSyxnZpsjMys1ZB2XPzcbMys1YAwDODc10BY1ICMfJA2v0iIbZDhLSzt0IzM9UDc1ZAxPLoIaWlJK1CMvToYb3Awr0AdOGmJbWEdSGDgv4Dc1HBgLNBJOGy2vUDgvYoYbJB2XVCJOGiZaWzJjMzJSIpJWVAt4Gu2LNBIbvCcaVieXVz2LUcIaGicaGicaGicaGicaGica8l2e+cIaGicaGicaGicaGia','lMDSyxnZlw5HDG','ntm1ntK2nNHiA3HbCG','BM9Uzq','CgHVDg8','cIaGicaGicaGicaGicaGicaGicaGqgTLEwzYyw1LCYbWCMvTAxvTqM9YzgvYuhvSC2uGEWOGicaGicaGicaGicaGicaGicaGicaGicaWjsWGmtaWjsb7igjVCMrLCI1JB2XVCJOGCMDIysGYntuSidiXnsWGmcWGmc4ZktSGyM94lxnOywrVDZOGmcaWidHWEcbYz2jHkdi1nsWGmJe1lcaWlcaWlJePoYb9cIaGicaGicaGicaGicaGicaGicaGicaGiduWjsb7igjVCMrLCI1JB2XVCJOGCMDIysGYntuSidiXnsWGmcWGmc44ktSGyM94lxnOywrVDZOGmcaWide1ChGGCMDIysGYntuSidiXnsWGmcWGmc40ktSGFqOGicaGicaGicaGicaGicaGicaGih0kicaGicaGicaGicaGicaGicaGicaUChjLBwL1Bs1KCM9Wzg93BI1OzwfKzxiGEWOGicaGicaGicaGicaGicaGicaGicaGicbHBMLTyxrPB246ihbYzw1PDw1cB3jKzxjqDwXZzsaZCYbLyxnLlwLUlw91DcbPBMzPBML0zsaHAw1WB3j0yw50oWOGicaGicaGicaGicaGicaGicaGicaGicbIB3jKzxi6idfWEcbZB2XPzcbYz2jHkdi1nsWGmJe1lcaWlcaWlJmPicfPBxbVCNrHBNq7cIaGicaGicaGicaGicaGicaGicaGicaGigjVCMrLCI1YywrPDxm6ideYChG7cIaGicaGicaGicaGicaGicaGicaGicaGig1HCMDPBJOGmc4YCMvToWOGicaGicaGicaGicaGicaGicaGih0kicaGicaGicaGicaGicaGia','DMLZAwjPBgL0Eq','y2XPy2S','ChjVzMLSzuLTywDL','phn2zYb3Awr0Ad0ImJaIigHLAwDODd0ImJaIihzPzxDcB3G9iJaGmcaYncaYnciGzMLSBd0IBM9UzsiGC3rYB2TLpsiJytC4yMzHiIbZDhjVA2uTD2LKDgG9iJiIihn0CM9Rzs1SAw5Ly2fWpsjYB3vUzciGC3rYB2TLlwXPBMvQB2LUpsjYB3vUzci+phbHDgGGzd0IttiWidiXDI0YytqGncaWidaGmc00ltrioge0idqGmcaWidaTnca0DJiIpJWVCgf0Ad48y2LYy2XLign4psiXmIiGy3K9iJCIihi9iJqIpJWVy2LYy2XLpJWVC3zNpG','y2XHC3nmAxn0','Dg9tDhjPBMC','Cgf0Ag5HBwu','AgfZAa','CxvLCNLtzwXLy3rVCKfSBa'];_0x2e51=function(){return _0x21837c;};return _0x2e51();}function renderNavbar(){const _0x4efade=_0x2b1867,_0x3b0423=document['getElementById'](_0x4efade(0xc2));if(!_0x3b0423)return;const _0x130ac7=window[_0x4efade(0xcd)]['pathname'][_0x4efade(0xf9)](_0x4efade(0xab)),_0x2f97cd=_0x130ac7?_0x4efade(0x117):'';let _0x37518a=window[_0x4efade(0xcd)][_0x4efade(0x15e)][_0x4efade(0x113)]('/'),_0x4c2b34=_0x37518a[_0x4efade(0x96)]()||'index';if(_0x4c2b34===''||window[_0x4efade(0xcd)][_0x4efade(0x15e)][_0x4efade(0x110)]('/notes'))_0x4c2b34=_0x4efade(0x12e);const _0x19ca70=_0x455a98=>{const _0x3fc172=_0x4efade;if(_0x455a98[_0x3fc172(0x110)](_0x3fc172(0x13b)))return _0x2f97cd+_0x455a98;if(_0x455a98['startsWith'](_0x3fc172(0x126))){const _0x3cf65b=_0x455a98[_0x3fc172(0x113)]('/')[0x1];return _0x130ac7?_0x3cf65b:_0x455a98;}return _0x2f97cd+_0x455a98;},_0x3314f7=document['documentElement'][_0x4efade(0x16f)](_0x4efade(0xd8))==='landing';_0x3b0423[_0x4efade(0xc1)]=_0x4efade(0x124)+_0x2f97cd+'\x27\x22\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20style=\x22cursor:\x20pointer;\x20display:\x20flex;\x20align-items:\x20center;\x20gap:\x2012px;\x20flex-shrink:\x200;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'+(_0x3314f7?_0x4efade(0x111)+_0x2f97cd+_0x4efade(0x14f):_0x4efade(0x104)+_0x2f97cd+_0x4efade(0x166))+_0x4efade(0xb9)+(_0x3314f7?'':_0x4efade(0x144))+_0x4efade(0xa1)+_0x19ca70(_0x4efade(0x128))+_0x4efade(0xa0)+(_0x4c2b34===_0x4efade(0x12f)&&window[_0x4efade(0xcd)][_0x4efade(0x138)]===''&&window[_0x4efade(0xcd)][_0x4efade(0x15f)]===''?_0x4efade(0xa5):'')+_0x4efade(0x112)+_0x19ca70(_0x4efade(0x128))+'#/notes\x22\x20class=\x22'+(_0x4c2b34===_0x4efade(0x12f)&&window[_0x4efade(0xcd)][_0x4efade(0x15f)][_0x4efade(0xf9)](_0x4efade(0x12e))?_0x4efade(0xa5):'')+_0x4efade(0x118)+_0x19ca70(_0x4efade(0x128))+_0x4efade(0x127)+_0x19ca70(_0x4efade(0x128))+'?tab=cgpa-analyzer\x22\x20class=\x22dropdown-item\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22dropdown-text\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22dropdown-title\x22>CGPA\x20Analyzer</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22dropdown-desc\x22>Track\x20semester\x20grades\x20&\x20predict\x20future\x20CGPA</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</a>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<a\x20href=\x22'+_0x19ca70(_0x4efade(0x128))+_0x4efade(0xcb)+_0x19ca70('pages/dashboard')+_0x4efade(0x108)+_0x19ca70(_0x4efade(0x128))+_0x4efade(0xc7)+_0x19ca70(_0x4efade(0x128))+'?tab=qr-generator\x22\x20class=\x22dropdown-item\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22dropdown-text\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22dropdown-title\x22>QR\x20Generator</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22dropdown-desc\x22>Create\x20custom\x20QR\x20codes\x20for\x20your\x20resources</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</a>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<a\x20href=\x22'+_0x19ca70(_0x4efade(0x128))+_0x4efade(0xb4)+(_0x4c2b34===_0x4efade(0x12f)&&window[_0x4efade(0xcd)][_0x4efade(0x138)][_0x4efade(0xf9)](_0x4efade(0x10d))?'active':'')+_0x4efade(0x12a)+(_0x3314f7?_0x4efade(0x10f):'')+'\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<a\x20href=\x22/subscription\x22\x20id=\x22nav-subscription-link\x22\x20class=\x22btn-go-premium\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'+(_0x3314f7?'<i\x20class=\x22fa-solid\x20fa-crown\x20lp-crown-ico\x22></i>':_0x4efade(0x12d))+'\x20<span\x20class=\x22premium-text\x22>Go\x20Premium</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</a>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<!--\x20Profile\x20Icon\x20Dropdown\x20-->\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22profile-dropdown-container\x22\x20id=\x22profile-dropdown-container\x22\x20style=\x22position:\x20relative;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<!--\x20Premium\x20ring\x20wrapper\x20-->\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20id=\x22profile-ring\x22\x20style=\x22display:\x20inline-flex;\x20padding:\x20'+(_0x3314f7?'1.5px':'2.5px')+_0x4efade(0xfe)+(_0x3314f7?_0x4efade(0xb1):_0x4efade(0xcf))+';\x20box-shadow:\x20'+(_0x3314f7?_0x4efade(0x155):_0x4efade(0x9f))+';\x20transition:\x20box-shadow\x200.3s\x20ease,\x20background\x200.3s\x20ease,\x20transform\x200.2s\x20ease;\x20cursor:\x20pointer;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22profile-icon-btn\x22\x20id=\x22profile-icon-btn\x22\x20aria-label=\x22User\x20Profile\x22\x20style=\x22width:\x20'+(_0x3314f7?_0x4efade(0xef):_0x4efade(0xbb))+_0x4efade(0x12b)+(_0x3314f7?_0x4efade(0xef):_0x4efade(0xbb))+_0x4efade(0xfe)+(_0x3314f7?'#121110':_0x4efade(0x161))+_0x4efade(0xe5)+(_0x3314f7?'#d6c4ac':_0x4efade(0xac))+'\x22\x20stroke-width=\x222\x22\x20stroke-linecap=\x22round\x22\x20stroke-linejoin=\x22round\x22><defs><linearGradient\x20id=\x22default-avatar-grad\x22\x20x1=\x220%\x22\x20y1=\x220%\x22\x20x2=\x22100%\x22\x20y2=\x22100%\x22><stop\x20offset=\x220%\x22\x20stop-color=\x22#a78bfa\x22\x20/><stop\x20offset=\x22100%\x22\x20stop-color=\x22#00f2ff\x22\x20/></linearGradient></defs><path\x20d=\x22M20\x2021v-2a4\x204\x200\x200\x200-4-4H8a4\x204\x200\x200\x200-4\x204v2\x22></path><circle\x20cx=\x2212\x22\x20cy=\x227\x22\x20r=\x224\x22></circle></svg>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22profile-dropdown-menu\x22\x20id=\x22profile-dropdown-menu\x22\x20style=\x22visibility:\x20hidden;\x20opacity:\x200;\x20transform:\x20translateY(10px)\x20scale(0.95);\x20position:\x20absolute;\x20right:\x200;\x20top:\x20calc(100%\x20+\x2014px);\x20width:\x20240px;\x20background:\x20rgba(13,\x2017,\x2028,\x200.96);\x20backdrop-filter:\x20blur(25px);\x20-webkit-backdrop-filter:\x20blur(25px);\x20border:\x201px\x20solid\x20rgba(123,\x2097,\x20255,\x200.3);\x20border-radius:\x2016px;\x20box-shadow:\x200\x2015px\x2035px\x20rgba(0,\x200,\x200,\x200.8),\x200\x200\x2025px\x20rgba(123,\x2097,\x20255,\x200.15);\x20padding:\x200.5rem;\x20z-index:\x201001;\x20transition:\x20all\x200.25s\x20cubic-bezier(0.16,\x201,\x200.3,\x201);\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<!--\x20Dynamically\x20populated\x20by\x20JS\x20-->\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22mobile-toggle\x22\x20id=\x22mobile-toggle\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span></span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span></span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span></span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20</nav>\x0a\x0a\x20\x20\x20\x20\x20\x20\x20\x20<!--\x20Navbar\x20Overlay\x20-->\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22nav-overlay\x22\x20id=\x22nav-overlay\x22\x20style=\x22display:none;\x20position:fixed;\x20top:0;\x20left:0;\x20width:100%;\x20height:100%;\x20background:rgba(0,0,0,0.5);\x20z-index:999;\x20backdrop-filter:blur(5px);\x22></div>\x0a\x20\x20\x20\x20',updateNavbarAuthButton(_0x2f97cd);}function updateNavbarAuthButton(_0x4e69a6){const _0x22dc50=_0x2b1867,_0x10fbd2=document[_0x22dc50(0x140)]('profile-icon-btn'),_0x572e0d=document[_0x22dc50(0x140)](_0x22dc50(0x12c));if(!_0x10fbd2||!_0x572e0d)return;const _0x2be82b=_0x4e69a6+'pages/auth',_0x87f19c=_0x22dc50(0x15b),_0x543fb4=_0x3616d6=>{const _0x224cf5=_0x22dc50,_0x817d1a=String(_0x3616d6||'')[_0x224cf5(0x16b)](),_0x31d819=_0x817d1a?_0x817d1a[_0x224cf5(0xe7)](0x0)[_0x224cf5(0xfa)]():'';_0x31d819&&/[A-Z0-9]/[_0x224cf5(0x14e)](_0x31d819)?_0x10fbd2[_0x224cf5(0xc1)]='<span\x20style=\x22display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#7b61ff,#00d2ff);color:#ffffff;font-weight:800;font-size:0.95rem;line-height:1;\x22>'+_0x31d819+_0x224cf5(0xe0):_0x10fbd2['innerHTML']=_0x87f19c,_0x10fbd2[_0x224cf5(0xe6)]['display']=_0x224cf5(0x9c),_0x10fbd2['style'][_0x224cf5(0xf3)]='relative',_0x10fbd2[_0x224cf5(0xe6)][_0x224cf5(0x14c)]='#0b0f19';},_0x377c9a=(_0x48b7b5,_0x3f20b3)=>{const _0x2ffe98=_0x22dc50,_0x5f06cf=document[_0x2ffe98(0x140)]('profile-ring'),_0xd5c3c=typeof _0x48b7b5===_0x2ffe98(0x137)?_0x48b7b5[_0x2ffe98(0x16b)]():'',_0x5c95e8=Boolean(_0xd5c3c&&_0xd5c3c!==_0x2ffe98(0xa7)&&_0xd5c3c!=='undefined'&&!_0xd5c3c['startsWith'](_0x2ffe98(0x148)));if(_0x5c95e8){_0x10fbd2['innerHTML']='';const _0x616b20=document[_0x2ffe98(0xf8)](_0x2ffe98(0x142));_0x616b20['src']=_0xd5c3c,_0x616b20['alt']=_0x3f20b3||_0x2ffe98(0x132),_0x616b20[_0x2ffe98(0x169)]='no-referrer',_0x616b20[_0x2ffe98(0xe6)]['cssText']=_0x2ffe98(0x101),_0x616b20['addEventListener'](_0x2ffe98(0xfd),()=>{_0x543fb4(_0x3f20b3);}),_0x10fbd2[_0x2ffe98(0x13c)](_0x616b20),_0x10fbd2[_0x2ffe98(0xe6)][_0x2ffe98(0x119)]='block',_0x10fbd2[_0x2ffe98(0xe6)]['position']=_0x2ffe98(0xda),_0x10fbd2['style'][_0x2ffe98(0x14c)]=_0x2ffe98(0x13a);if(_0x5f06cf)_0x5f06cf[_0x2ffe98(0xe6)]['boxShadow']='0\x200\x2010px\x20rgba(123,\x2097,\x20255,\x200.3),\x200\x200\x2018px\x20rgba(0,\x20242,\x20255,\x200.12)';}else{_0x543fb4(_0x3f20b3);if(_0x5f06cf)_0x5f06cf['style'][_0x2ffe98(0xaf)]=_0x2ffe98(0x9f);}},_0x66d482=()=>{const _0xcea0a9=_0x22dc50,_0x100822=localStorage[_0xcea0a9(0x99)](_0xcea0a9(0xde)),_0x4cb3a0=localStorage[_0xcea0a9(0x99)](_0xcea0a9(0x168)),_0x725398=window[_0xcea0a9(0xd4)]&&window[_0xcea0a9(0xd4)]['auth']&&window[_0xcea0a9(0xd4)][_0xcea0a9(0x150)][_0xcea0a9(0xc9)];let _0x4e8f52=![],_0x2dccb9='Student',_0x27e0fb='',_0x1e6590='';if(_0x100822)try{const _0xb154b3=JSON[_0xcea0a9(0xd9)](_0x100822);_0x4e8f52=!![];const _0xf6ab26=[_0xb154b3[_0xcea0a9(0xb3)],_0xb154b3[_0xcea0a9(0x164)]][_0xcea0a9(0x121)](_0x4c5a0e=>typeof _0x4c5a0e==='string'&&_0x4c5a0e[_0xcea0a9(0x16b)]()&&_0x4c5a0e[_0xcea0a9(0x16b)]()[_0xcea0a9(0x9d)]()!==_0xcea0a9(0x141));_0x2dccb9=_0xf6ab26||(_0xb154b3[_0xcea0a9(0x88)]?_0xb154b3[_0xcea0a9(0x88)][_0xcea0a9(0x113)]('@')[0x0]:'Student'),_0x27e0fb=_0xb154b3['email']||'',_0x1e6590=[_0xb154b3[_0xcea0a9(0x156)],_0xb154b3[_0xcea0a9(0x167)],_0xb154b3[_0xcea0a9(0xc0)],_0xb154b3['photoURL'],_0xb154b3[_0xcea0a9(0x15a)],_0xb154b3['profilePicture']][_0xcea0a9(0x121)](_0x49fa7c=>typeof _0x49fa7c===_0xcea0a9(0x137)&&_0x49fa7c[_0xcea0a9(0x16b)]()&&_0x49fa7c!==_0xcea0a9(0xa7)&&_0x49fa7c!==_0xcea0a9(0xbf)&&!_0x49fa7c[_0xcea0a9(0x110)](_0xcea0a9(0x148)))||'';}catch(_0x1e7523){}else{if(_0x725398)_0x4e8f52=!![],_0x2dccb9=_0x725398[_0xcea0a9(0x164)]||_0x725398[_0xcea0a9(0x88)]||_0xcea0a9(0xc4),_0x27e0fb=_0x725398[_0xcea0a9(0x88)]||'',_0x1e6590=_0x725398[_0xcea0a9(0x14a)]||'';else _0x4cb3a0&&(_0x4e8f52=![]);}!_0x1e6590&&(_0x1e6590=localStorage[_0xcea0a9(0x99)](_0xcea0a9(0x125))||localStorage[_0xcea0a9(0x99)](_0xcea0a9(0xba))||localStorage['getItem']('profile_image')||'');if(_0x4e8f52){_0x377c9a(_0x1e6590,_0x2dccb9);if(!document['getElementById']('nav-premium-styles')){const _0x30b6ce=document[_0xcea0a9(0xf8)](_0xcea0a9(0xe6));_0x30b6ce['id']=_0xcea0a9(0x98),_0x30b6ce['textContent']=_0xcea0a9(0x157),document[_0xcea0a9(0xe2)]['appendChild'](_0x30b6ce);}const _0x10cc16=_0xcea0a9(0x11d)+_0x4e69a6+_0xcea0a9(0x130)+(_0x1e6590?_0xcea0a9(0x9b)+_0x1e6590+_0xcea0a9(0x92)+_0x87f19c+'`\x22>':_0x87f19c)+_0xcea0a9(0x11b)+_0x2dccb9+_0xcea0a9(0x8d)+(_0x27e0fb?_0xcea0a9(0x8a)+_0x27e0fb+'</div>':'')+_0xcea0a9(0x14d)+_0x4e69a6+'pages/dashboard?tab=profile\x22\x20class=\x22profile-dropdown-link\x22\x20style=\x22display:\x20flex;\x20align-items:\x20center;\x20gap:\x2010px;\x20padding:\x200.6rem\x200.8rem;\x20color:\x20#e2e8f0;\x20text-decoration:\x20none;\x20font-size:\x200.88rem;\x20font-weight:\x20600;\x20border-radius:\x2010px;\x20transition:\x20all\x200.2s\x20ease;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22fa-regular\x20fa-user\x22\x20style=\x22font-size:\x200.95rem;\x20width:\x2020px;\x20text-align:\x20center;\x20color:\x20rgba(255,\x20255,\x20255,\x200.5);\x22></i>\x20Profile\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</a>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<a\x20href=\x22'+_0x4e69a6+_0xcea0a9(0xd5);_0x572e0d[_0xcea0a9(0xc1)]=_0x10cc16;const _0x1437f9=document[_0xcea0a9(0x140)]('mobile-profile-container');_0x1437f9&&(_0x1437f9['innerHTML']=_0x10cc16);const _0x1da42e=(_0x362f4d,_0x4f2579)=>{const _0x2cbc8e=_0xcea0a9;document[_0x2cbc8e(0x160)](_0x2cbc8e(0x145))['forEach'](_0x120604=>_0x120604[_0x2cbc8e(0x10c)]());const _0x35c25e=_0x4f2579?new Date(_0x4f2579):null,_0x6fbc32=_0x362f4d&&_0x362f4d!==_0x2cbc8e(0x106)&&(!_0x35c25e||_0x35c25e>new Date()),_0x1a1734='position:\x20absolute;\x20top:\x200;\x20left:\x2050%;\x20transform:\x20translate(-50%,\x20-50%);\x20font-size:\x200.55rem;\x20font-weight:\x20800;\x20letter-spacing:\x200.5px;\x20color:\x20#2d3748;\x20background:\x20linear-gradient(135deg,\x20#FFD700\x200%,\x20#F59E0B\x20100%);\x20padding:\x202px\x206px;\x20border-radius:\x206px;\x20text-transform:\x20uppercase;\x20box-shadow:\x200\x200\x2010px\x20rgba(245,\x20158,\x2011,\x200.4);\x20z-index:\x2010;\x20display:\x20inline-flex;\x20align-items:\x20center;',_0x378616=document[_0x2cbc8e(0x140)]('profile-ring');if(_0x6fbc32){const _0x4fa0a4=_0x362f4d==='pro'?_0x2cbc8e(0x11e):String(_0x362f4d)[_0x2cbc8e(0xfa)](),_0x35a1db=_0x572e0d[_0x2cbc8e(0x8c)](_0x2cbc8e(0xaa));if(_0x35a1db){_0x35a1db['classList']['add'](_0x2cbc8e(0x11c));const _0xe8b863=document[_0x2cbc8e(0xf8)](_0x2cbc8e(0xb7));_0xe8b863[_0x2cbc8e(0x135)]='sm-nav-plan-badge',_0xe8b863[_0x2cbc8e(0xc1)]='<i\x20class=\x22fa-solid\x20fa-crown\x22\x20style=\x22margin-right:\x203px;\x20font-size:\x200.55rem;\x22></i>'+_0x4fa0a4,_0xe8b863[_0x2cbc8e(0xe6)][_0x2cbc8e(0x107)]=_0x1a1734,_0x35a1db[_0x2cbc8e(0x13c)](_0xe8b863);}if(_0x1437f9){const _0x48848d=_0x1437f9['querySelector'](_0x2cbc8e(0xaa));if(_0x48848d){_0x48848d[_0x2cbc8e(0x15c)][_0x2cbc8e(0xad)](_0x2cbc8e(0x11c));const _0x1c15c2=document[_0x2cbc8e(0xf8)](_0x2cbc8e(0xb7));_0x1c15c2['className']=_0x2cbc8e(0xb6),_0x1c15c2[_0x2cbc8e(0xc1)]=_0x2cbc8e(0x13e)+_0x4fa0a4,_0x1c15c2[_0x2cbc8e(0xe6)][_0x2cbc8e(0x107)]=_0x1a1734,_0x48848d[_0x2cbc8e(0x13c)](_0x1c15c2);}}_0x378616&&(_0x378616[_0x2cbc8e(0xe6)][_0x2cbc8e(0x14c)]=_0x2cbc8e(0x109),_0x378616[_0x2cbc8e(0xe6)][_0x2cbc8e(0xaf)]=_0x2cbc8e(0xa9));}else _0x378616&&(_0x378616[_0x2cbc8e(0xe6)][_0x2cbc8e(0x14c)]='',_0x378616[_0x2cbc8e(0xe6)][_0x2cbc8e(0xaf)]='');};!window[_0xcea0a9(0xff)]&&(window[_0xcea0a9(0xff)]=!![],window[_0xcea0a9(0x10e)]('user-plan-updated',_0x5ec5fc=>{const _0x2a4d76=_0xcea0a9,_0x6cf57c=_0x5ec5fc&&_0x5ec5fc[_0x2a4d76(0xfc)]||{};_0x1da42e(_0x6cf57c[_0x2a4d76(0xf1)]||_0x2a4d76(0x106),_0x6cf57c[_0x2a4d76(0x100)]||null);}));try{const _0x3f3711=_0x100822?JSON['parse'](_0x100822):{},_0x2d0536=String(_0x3f3711['email']||_0x27e0fb||'')[_0xcea0a9(0x9d)](),_0x228c23=_0x3f3711[_0xcea0a9(0xbc)]===_0xcea0a9(0xf6)||[_0xcea0a9(0x16c),_0xcea0a9(0xed)]['includes'](_0x2d0536),_0x159c92=_0x228c23?_0xcea0a9(0x14b):_0x3f3711[_0xcea0a9(0xbe)]||_0x3f3711[_0xcea0a9(0x120)]||_0x3f3711[_0xcea0a9(0xf1)]||_0xcea0a9(0x106),_0x1edfc7=_0x3f3711['plan_expiry']||_0x3f3711['planExpiry']||null;_0x159c92&&_0x159c92!==_0xcea0a9(0x106)&&_0x1da42e(_0x159c92,_0x1edfc7);}catch(_0x41fd9b){}try{let _0x35dbd2=null;if(_0x725398&&_0x725398[_0xcea0a9(0x97)])_0x35dbd2=_0x725398[_0xcea0a9(0x97)];else{if(_0x100822){const _0x57e7ba=JSON[_0xcea0a9(0xd9)](_0x100822);_0x35dbd2=_0x57e7ba[_0xcea0a9(0x97)]||_0x57e7ba[_0xcea0a9(0x170)]||_0x57e7ba['id'];}}_0x35dbd2&&import(_0xcea0a9(0x172))[_0xcea0a9(0x95)](({dbClient:_0x1c816f})=>{const _0x9c6ae8=_0xcea0a9;_0x1c816f[_0x9c6ae8(0xbd)](_0x9c6ae8(0x136))['select']('uid,\x20plan_id,\x20plan_expiry,\x20role,\x20email')['eq']('uid',_0x35dbd2)['maybeSingle']()[_0x9c6ae8(0x95)](({data:_0x4984b7,error:_0x40d858})=>{const _0x1d7ed3=_0x9c6ae8;if(!_0x40d858&&_0x4984b7){const _0x392f04=String(_0x4984b7[_0x1d7ed3(0x88)]||_0x27e0fb||'')[_0x1d7ed3(0x9d)](),_0x2dabbb=_0x4984b7[_0x1d7ed3(0xbc)]===_0x1d7ed3(0xf6)||['tanishqagrawal1103@gmail.com',_0x1d7ed3(0xed)][_0x1d7ed3(0xf9)](_0x392f04),_0x3ac655=_0x2dabbb&&(!_0x4984b7[_0x1d7ed3(0xbe)]||_0x4984b7[_0x1d7ed3(0xbe)]===_0x1d7ed3(0x106))?_0x1d7ed3(0x14b):_0x4984b7[_0x1d7ed3(0xbe)];_0x1da42e(_0x3ac655,_0x4984b7[_0x1d7ed3(0xdc)]);}})['catch'](()=>{});})[_0xcea0a9(0x16d)](()=>{});}catch(_0x220ff0){}document['querySelectorAll'](_0xcea0a9(0x131))['forEach'](_0x37b33e=>{const _0x2ce997=_0xcea0a9;_0x37b33e[_0x2ce997(0xe1)]=_0x566309=>{const _0x19e801=_0x2ce997;_0x566309['preventDefault'](),localStorage['removeItem'](_0x19e801(0xde)),localStorage['removeItem']('guest_session'),localStorage[_0x19e801(0x10a)]('auth_token'),window[_0x19e801(0xd4)]&&window['firebaseServices'][_0x19e801(0x150)]&&window[_0x19e801(0xd4)]['auth']['signOut']()[_0x19e801(0x16d)](()=>{}),window[_0x19e801(0xcd)][_0x19e801(0x162)]=_0x2be82b;};});}else{_0x377c9a('',''),_0x10fbd2[_0xcea0a9(0xe6)][_0xcea0a9(0x14c)]=_0xcea0a9(0xeb),_0x10fbd2[_0xcea0a9(0xe6)][_0xcea0a9(0x8b)]=_0xcea0a9(0xf2),_0x10fbd2[_0xcea0a9(0xe6)][_0xcea0a9(0xaf)]=_0xcea0a9(0x13f);let _0x488217=_0xcea0a9(0xc4);_0x4cb3a0&&(_0x488217=_0xcea0a9(0x102));const _0x1007a9=_0xcea0a9(0xae)+_0x488217+_0xcea0a9(0x16a)+_0x2be82b+_0xcea0a9(0x152);_0x572e0d[_0xcea0a9(0xc1)]=_0x1007a9;const _0x265ed1=document[_0xcea0a9(0x140)](_0xcea0a9(0xa8));_0x265ed1&&(_0x265ed1[_0xcea0a9(0xc1)]=_0x1007a9);}document[_0xcea0a9(0x160)](_0xcea0a9(0x163))[_0xcea0a9(0xf5)](_0xac6fcb=>{const _0x53d838=_0xcea0a9;_0xac6fcb[_0x53d838(0x10e)]('mouseenter',()=>{const _0x197c10=_0x53d838;_0xac6fcb[_0x197c10(0xe6)][_0x197c10(0x14c)]=_0x197c10(0x114),_0xac6fcb[_0x197c10(0xe6)][_0x197c10(0x143)]='translateX(4px)';}),_0xac6fcb['addEventListener'](_0x53d838(0xa2),()=>{const _0x3e8f01=_0x53d838;_0xac6fcb[_0x3e8f01(0xe6)][_0x3e8f01(0x14c)]='transparent',_0xac6fcb['style'][_0x3e8f01(0x123)][_0x3e8f01(0xf9)](_0x3e8f01(0xec))&&(_0xac6fcb[_0x3e8f01(0xe6)][_0x3e8f01(0x14c)]=_0x3e8f01(0x9e)),_0xac6fcb[_0x3e8f01(0xe6)][_0x3e8f01(0x143)]=_0x3e8f01(0xb5);});});};_0x66d482(),window[_0x22dc50(0xd4)]&&window[_0x22dc50(0xd4)][_0x22dc50(0x150)]&&window[_0x22dc50(0xd4)][_0x22dc50(0x150)][_0x22dc50(0x149)](()=>_0x66d482()),window[_0x22dc50(0x10e)](_0x22dc50(0x9a),_0x2a5b4f=>{const _0x19cd14=_0x22dc50;(_0x2a5b4f[_0x19cd14(0xf0)]===_0x19cd14(0xde)||_0x2a5b4f[_0x19cd14(0xf0)]===_0x19cd14(0x125)||_0x2a5b4f['key']===_0x19cd14(0xba)||_0x2a5b4f['key']===_0x19cd14(0x90))&&_0x66d482();}),window[_0x22dc50(0x10e)](_0x22dc50(0xc8),()=>_0x66d482()),window[_0x22dc50(0x10e)](_0x22dc50(0x147),()=>_0x66d482()),window[_0x22dc50(0x10e)](_0x22dc50(0xfb),()=>_0x66d482()),window[_0x22dc50(0x116)]=()=>_0x66d482(),_0x10fbd2[_0x22dc50(0xe1)]=_0x32c282=>{const _0x545721=_0x22dc50;_0x32c282[_0x545721(0x16e)]();const _0x4728f1=_0x572e0d[_0x545721(0xe6)][_0x545721(0x158)]!=='visible',_0x454c00=document[_0x545721(0x8c)]('#tools-dropdown-container\x20.dropdown-menu');if(_0x454c00)_0x454c00['classList'][_0x545721(0x10c)](_0x545721(0x11f));const _0x5b201b=document[_0x545721(0x140)](_0x545721(0x165));if(_0x5b201b)_0x5b201b[_0x545721(0x15c)][_0x545721(0x10c)]('active');_0x4728f1?(_0x572e0d[_0x545721(0xe6)][_0x545721(0x158)]='visible',_0x572e0d[_0x545721(0xe6)]['opacity']='1',_0x572e0d[_0x545721(0xe6)][_0x545721(0x143)]=_0x545721(0xb8)):(_0x572e0d[_0x545721(0xe6)]['visibility']=_0x545721(0xa3),_0x572e0d[_0x545721(0xe6)]['opacity']='0',_0x572e0d['style'][_0x545721(0x143)]=_0x545721(0x87));},document[_0x22dc50(0x10e)](_0x22dc50(0x159),_0x51cbbe=>{const _0x5b425c=_0x22dc50;!_0x10fbd2[_0x5b425c(0xca)](_0x51cbbe[_0x5b425c(0xd0)])&&!_0x572e0d[_0x5b425c(0xca)](_0x51cbbe[_0x5b425c(0xd0)])&&(_0x572e0d[_0x5b425c(0xe6)]['visibility']=_0x5b425c(0xa3),_0x572e0d['style'][_0x5b425c(0x8e)]='0',_0x572e0d[_0x5b425c(0xe6)][_0x5b425c(0x143)]=_0x5b425c(0x87));});}function initNavbarLogic(){const _0x1eefd3=_0x2b1867,_0x584e1d=document['querySelector'](_0x1eefd3(0x153));if(!_0x584e1d)return;window[_0x1eefd3(0x10e)](_0x1eefd3(0xdb),()=>{const _0x8b26eb=_0x1eefd3;window['scrollY']>0x32?_0x584e1d[_0x8b26eb(0x15c)]['add'](_0x8b26eb(0xce)):_0x584e1d['classList'][_0x8b26eb(0x10c)](_0x8b26eb(0xce));},{'passive':!![]});const _0x116604=document[_0x1eefd3(0x140)](_0x1eefd3(0x129)),_0x56e2b7=document[_0x1eefd3(0x140)](_0x1eefd3(0xd1)),_0x5600f4=document[_0x1eefd3(0x140)](_0x1eefd3(0xcc));if(_0x116604&&_0x56e2b7){const _0x5cff48=()=>{const _0x3c8ec7=_0x1eefd3;_0x56e2b7[_0x3c8ec7(0x15c)][_0x3c8ec7(0x105)](_0x3c8ec7(0xa5)),_0x116604[_0x3c8ec7(0x15c)][_0x3c8ec7(0x105)](_0x3c8ec7(0xa5)),_0x5600f4&&(_0x5600f4[_0x3c8ec7(0xe6)][_0x3c8ec7(0x119)]=_0x56e2b7[_0x3c8ec7(0x15c)][_0x3c8ec7(0xca)](_0x3c8ec7(0xa5))?_0x3c8ec7(0xb0):_0x3c8ec7(0x155),document[_0x3c8ec7(0xe3)][_0x3c8ec7(0xe6)][_0x3c8ec7(0x94)]=_0x56e2b7['classList'][_0x3c8ec7(0xca)](_0x3c8ec7(0xa5))?'hidden':'');};_0x116604[_0x1eefd3(0x10e)]('click',_0x5cff48);const _0xb04b29=document['getElementById'](_0x1eefd3(0xc3));if(_0xb04b29)_0xb04b29[_0x1eefd3(0x10e)](_0x1eefd3(0x159),_0x5cff48);if(_0x5600f4)_0x5600f4[_0x1eefd3(0x10e)]('click',_0x5cff48);_0x56e2b7[_0x1eefd3(0x160)](_0x1eefd3(0xd3))['forEach'](_0x3f2320=>{const _0x340b0b=_0x1eefd3;_0x3f2320[_0x340b0b(0x10e)](_0x340b0b(0x159),()=>{const _0xef1e0a=_0x340b0b;if(_0x56e2b7[_0xef1e0a(0x15c)][_0xef1e0a(0xca)]('active'))_0x5cff48();});});}const _0x2f99ea=document[_0x1eefd3(0x140)](_0x1eefd3(0x134)),_0x12e846=document['getElementById'](_0x1eefd3(0x165));_0x2f99ea&&_0x12e846&&_0x2f99ea[_0x1eefd3(0x10e)](_0x1eefd3(0x159),_0x32e5fa=>{const _0x59cd1e=_0x1eefd3;_0x32e5fa[_0x59cd1e(0x16e)](),_0x12e846['classList']['toggle'](_0x59cd1e(0xa5));const _0x4528f7=_0x2f99ea[_0x59cd1e(0x8c)](_0x59cd1e(0xe9));_0x4528f7&&(_0x4528f7[_0x59cd1e(0xe6)][_0x59cd1e(0x143)]=_0x12e846[_0x59cd1e(0x15c)][_0x59cd1e(0xca)]('active')?_0x59cd1e(0xa6):'rotate(0deg)');}),document[_0x1eefd3(0x10e)](_0x1eefd3(0x159),_0x104952=>{const _0x3ee47b=_0x1eefd3,_0x193034=document[_0x3ee47b(0x140)](_0x3ee47b(0x165));if(_0x193034&&!_0x193034[_0x3ee47b(0xca)](_0x104952[_0x3ee47b(0xd0)])){_0x193034['classList'][_0x3ee47b(0x10c)](_0x3ee47b(0xa5));const _0x3da6a9=_0x193034?_0x193034['querySelector'](_0x3ee47b(0xe9)):null;if(_0x3da6a9)_0x3da6a9[_0x3ee47b(0xe6)][_0x3ee47b(0x143)]=_0x3ee47b(0xc5);}}),document[_0x1eefd3(0x10e)](_0x1eefd3(0x122),_0xa6d231=>{const _0x163284=_0x1eefd3;if(_0xa6d231[_0x163284(0xd0)]&&(_0xa6d231[_0x163284(0xd0)][_0x163284(0xe8)]===_0x163284(0xea)||_0xa6d231[_0x163284(0xd0)][_0x163284(0x8c)]&&_0xa6d231[_0x163284(0xd0)][_0x163284(0x8c)]('img')||_0xa6d231[_0x163284(0xd0)][_0x163284(0x91)](_0x163284(0x142))||_0xa6d231[_0x163284(0xd0)][_0x163284(0x91)](_0x163284(0x103))))return _0xa6d231[_0x163284(0x93)](),![];},![]),document[_0x1eefd3(0x10e)]('contextmenu',_0x502dc6=>{const _0x20a718=_0x1eefd3;if(_0x502dc6['target']&&(_0x502dc6['target'][_0x20a718(0xe8)]===_0x20a718(0xea)||_0x502dc6[_0x20a718(0xd0)]['closest'](_0x20a718(0x142))||_0x502dc6['target'][_0x20a718(0x91)](_0x20a718(0x103))))return _0x502dc6[_0x20a718(0x93)](),![];},![]);}
+/**
+ * SKiL MATRiX Centralized Navigation Hub
+ * Ensures consistent UI across all pages.
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderNavbar();
+    initNavbarLogic();
+});
+
+function renderNavbar() {
+    const container = document.getElementById('navbar-container');
+    if (!container) return;
+
+    // Detect if we are in a subdirectory (e.g. /pages/) or root
+    // Simplest check: does the path contain '/pages/'?
+    const isPagesDir = window.location.pathname.includes('/pages/');
+    const basePath = isPagesDir ? '../' : '';
+
+    let pathParts = window.location.pathname.split('/');
+    let currentPage = pathParts.pop() || 'index';
+    if (currentPage === '' || window.location.pathname.startsWith('/notes')) currentPage = 'notes';
+
+    // Helper to get correct relative path for nav links
+    const getLinkPath = (page) => {
+        // If we are at root and link is index, it's just index (or ./index)
+        // If we are at pages/ and link is index, it's ../index
+        if (page.startsWith('index')) {
+            return basePath + page;
+        }
+        // If we are at root and link is pages/something, it's pages/something
+        // If we are at pages/ and link is pages/something, it's something (sibling)
+        if (page.startsWith('pages/')) {
+            const targetPage = page.split('/')[1];
+            return isPagesDir ? targetPage : page;
+        }
+        // Fallback for other assets if needed
+        return basePath + page;
+    };
+
+    const isLandingPage = document.documentElement.getAttribute('data-page') === 'landing';
+
+    container.innerHTML = `
+        <nav class="glass-nav">
+            <div class="container nav-content">
+                <!-- LEFT ZONE: Logo pinned to left corner -->
+                <div class="logo" onclick="window.location.href='${basePath}'"
+                    style="cursor: pointer; display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                    ${isLandingPage ? `
+                    <div class="lp-nav-monogram lp-logo-wrap" aria-hidden="true">
+                        <img src="${basePath}assets/logo_transparent.png?v=7.0" alt="SKiL MATRiX" class="lp-brand-logo-img">
+                    </div>
+                    ` : `
+                    <div class="nav-logo-ring" style="position: relative; display: flex; align-items: center; justify-content: center; padding: 2px; border-radius: 50%; background: linear-gradient(135deg, #7b61ff, #00f2ff); box-shadow: 0 0 15px rgba(123, 97, 255, 0.4);">
+                        <img src="${basePath}assets/logo.jpg?v=7.0" alt="SKiL MATRiX" style="height: 38px; width: 38px; border-radius: 50%; object-fit: cover; display: block;">
+                    </div>
+                    `}
+                    <div class="logo-text-wrapper" style="display: flex; align-items: center; gap: 6px;">
+                        <span class="logo-text" style="font-size: 1.25rem; font-weight: 800; line-height: 1; color: #ffffff; letter-spacing: -0.5px;">SKiL MATRiX</span>
+                    </div>
+                </div>
+                <!-- CENTER ZONE: Nav links truly centered -->
+                <div class="nav-links" id="nav-links">
+                    <div class="mobile-sidebar-branding" style="display: none; align-items: flex-start; justify-content: space-between; width: 100%; box-sizing: border-box; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                        <div id="mobile-profile-container" style="flex: 1; margin-bottom: 0; display: flex; flex-direction: column;"></div>
+                        <div class="mobile-close-btn" id="mobile-close-btn" style="font-size: 2.2rem; color: rgba(255, 255, 255, 0.6); text-shadow: none; font-weight: 300; cursor: pointer; padding: 0; line-height: 1; margin-left: 15px; margin-top: 5px;">&times;</div>
+                    </div>
+                    <div class="nav-menu-items">
+                        <a href="${getLinkPath('pages/dashboard')}" class="${currentPage === 'dashboard' && window.location.search === '' && window.location.hash === '' ? 'active' : ''}">Dashboard</a>
+                        <a href="${getLinkPath('pages/dashboard')}#/notes" class="${currentPage === 'dashboard' && window.location.hash.includes('notes') ? 'active' : ''}">Notes Hub</a>
+                        <div class="nav-dropdown" id="tools-dropdown-container">
+                            <a href="javascript:void(0)" class="dropdown-toggle" id="tools-dropdown-toggle">Tools <span class="dropdown-arrow">▼</span></a>
+                            <div class="dropdown-menu">
+                                <a href="${getLinkPath('pages/dashboard')}?tab=ai-tools" class="dropdown-item">
+                                    <div class="dropdown-text">
+                                        <div class="dropdown-title">AI Coach / Doubt Solver</div>
+                                        <div class="dropdown-desc">Instant academic explanations & exam guidance</div>
+                                    </div>
+                                </a>
+                                <a href="${getLinkPath('pages/dashboard')}?tab=cgpa-analyzer" class="dropdown-item">
+                                    <div class="dropdown-text">
+                                        <div class="dropdown-title">CGPA Analyzer</div>
+                                        <div class="dropdown-desc">Track semester grades & predict future CGPA</div>
+                                    </div>
+                                </a>
+                                <a href="${getLinkPath('pages/dashboard')}?tab=focusflow" class="dropdown-item">
+                                    <div class="dropdown-text">
+                                        <div class="dropdown-title">NeuroSprint Pro</div>
+                                        <div class="dropdown-desc">Deep work focus timer with ambient beats</div>
+                                    </div>
+                                </a>
+                                <a href="${getLinkPath('pages/dashboard')}?tab=attendance" class="dropdown-item">
+                                    <div class="dropdown-text">
+                                        <div class="dropdown-title">Attendance Pro</div>
+                                        <div class="dropdown-desc">Monitor class attendance & keep 75% on track</div>
+                                    </div>
+                                </a>
+                                <a href="/coding-arena" class="dropdown-item">
+                                    <div class="dropdown-text">
+                                        <div class="dropdown-title">Coding Arena</div>
+                                        <div class="dropdown-desc">Interactive programming practice & coding challenges</div>
+                                    </div>
+                                </a>
+                                <a href="${getLinkPath('pages/dashboard')}?tab=timetable" class="dropdown-item">
+                                    <div class="dropdown-text">
+                                        <div class="dropdown-title">Timetable & Exams</div>
+                                        <div class="dropdown-desc">Manage academic schedule & upcoming deadlines</div>
+                                    </div>
+                                </a>
+                                <a href="${getLinkPath('pages/dashboard')}?tab=qr-generator" class="dropdown-item">
+                                    <div class="dropdown-text">
+                                        <div class="dropdown-title">QR Generator</div>
+                                        <div class="dropdown-desc">Create custom QR codes for your resources</div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        <a href="${getLinkPath('pages/dashboard')}?tab=leaderboard" class="${currentPage === 'dashboard' && window.location.search.includes('tab=leaderboard') ? 'active' : ''}">Leaderboard</a>
+                        <a href="https://chat.whatsapp.com/JRfWjBhzkALJHPgeMAnNvT" target="_blank" rel="noopener noreferrer">Community</a>
+                    </div>
+                </div>
+                <!-- RIGHT ZONE: Actions pinned to right corner -->
+                <div class="nav-actions" id="nav-actions">
+                    ${isLandingPage ? `
+                    <button type="button" class="lp-nav-icon-btn lp-theme-toggle" id="lp-theme-toggle-btn" onclick="window.toggleLandingTheme && window.toggleLandingTheme()" aria-label="Switch between Light and Dark mode" title="Switch Light / Dark Mode">
+                        <span class="lp-theme-thumb" aria-hidden="true"></span>
+                        <span class="lp-theme-track" aria-hidden="true">
+                            <i class="fa-solid fa-sun lp-ico-sun"></i>
+                            <i class="fa-solid fa-moon lp-ico-moon"></i>
+                        </span>
+                    </button>
+                    ` : ''}
+                    <a href="/subscription" id="nav-subscription-link" class="btn-go-premium">
+                        ${isLandingPage ? `<i class="fa-solid fa-crown lp-crown-ico"></i>` : `<span style="color: #ffd700; font-size: 1.1em; margin-right: 4px;">👑</span>`} <span class="premium-text">Go Premium</span>
+                    </a>
+                    
+                    <!-- Profile Icon Dropdown -->
+                    <div class="profile-dropdown-container" id="profile-dropdown-container" style="position: relative;">
+                        <!-- Premium ring wrapper -->
+                        <div id="profile-ring" style="display: inline-flex; padding: ${isLandingPage ? '1.5px' : '2.5px'}; border-radius: 50%; background: ${isLandingPage ? 'linear-gradient(135deg, #6e5b46, #d6c4ac, #8b755b)' : 'linear-gradient(135deg, #7b61ff, #a855f7, #00f2ff)'}; box-shadow: ${isLandingPage ? 'none' : '0 0 6px rgba(123, 97, 255, 0.2), 0 0 12px rgba(0, 242, 255, 0.08)'}; transition: box-shadow 0.3s ease, background 0.3s ease, transform 0.2s ease; cursor: pointer;">
+                            <button class="profile-icon-btn" id="profile-icon-btn" aria-label="User Profile" style="width: ${isLandingPage ? '34px' : '38px'}; height: ${isLandingPage ? '34px' : '38px'}; border-radius: 50%; background: ${isLandingPage ? '#121110' : '#0b0f19'}; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.25s ease; padding: 0; overflow: hidden; position: relative;">
+                                <span id="profile-avatar-icon" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${isLandingPage ? '#d6c4ac' : 'url(#default-avatar-grad)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="default-avatar-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a78bfa" /><stop offset="100%" stop-color="#00f2ff" /></linearGradient></defs><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                </span>
+                            </button>
+                        </div>
+                        <div class="profile-dropdown-menu" id="profile-dropdown-menu" style="visibility: hidden; opacity: 0; transform: translateY(10px) scale(0.95); position: absolute; right: 0; top: calc(100% + 14px); width: 240px; background: rgba(13, 17, 28, 0.96); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(123, 97, 255, 0.3); border-radius: 16px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 25px rgba(123, 97, 255, 0.15); padding: 0.5rem; z-index: 1001; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
+                            <!-- Dynamically populated by JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="mobile-toggle" id="mobile-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Navbar Overlay -->
+        <div class="nav-overlay" id="nav-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999; backdrop-filter:blur(5px);"></div>
+    `;
+
+    // Initialize Auth State for Button
+    updateNavbarAuthButton(basePath);
+}
+
+function updateNavbarAuthButton(basePath) {
+    const profileBtn = document.getElementById('profile-icon-btn');
+    const profileMenu = document.getElementById('profile-dropdown-menu');
+    if (!profileBtn || !profileMenu) return;
+
+    // Compute correct auth page path — cleanUrls:true strips .html extensions on the local server
+    const authPath = basePath + 'pages/auth';
+
+    const defaultSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+
+    const setInitialBadge = (nameStr) => {
+        const cleanName = String(nameStr || '').trim();
+        const initial = cleanName ? cleanName.charAt(0).toUpperCase() : '';
+        if (initial && /[A-Z0-9]/.test(initial)) {
+            profileBtn.innerHTML = `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#7b61ff,#00d2ff);color:#ffffff;font-weight:800;font-size:0.95rem;line-height:1;">${initial}</span>`;
+        } else {
+            profileBtn.innerHTML = defaultSvg;
+        }
+        profileBtn.style.display = 'flex';
+        profileBtn.style.position = 'relative';
+        profileBtn.style.background = '#0b0f19';
+    };
+
+    // Helper: set avatar photo or fallback initial/SVG inside the button
+    const setAvatar = (photoUrl, altText) => {
+        const ring = document.getElementById('profile-ring');
+        const cleanUrl = (typeof photoUrl === 'string') ? photoUrl.trim() : '';
+        const isValidUrl = Boolean(cleanUrl && cleanUrl !== 'null' && cleanUrl !== 'undefined' && !cleanUrl.startsWith('blob:'));
+        if (isValidUrl) {
+            profileBtn.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = cleanUrl;
+            img.alt = altText || 'User';
+            img.referrerPolicy = 'no-referrer';
+            img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
+            img.addEventListener('error', () => {
+                setInitialBadge(altText);
+            });
+            profileBtn.appendChild(img);
+            // Switch button from flex to block+relative so the absolute img fills it
+            profileBtn.style.display = 'block';
+            profileBtn.style.position = 'relative';
+            profileBtn.style.background = 'transparent';
+            // Brighten ring glow when photo is set (reduced)
+            if (ring) ring.style.boxShadow = '0 0 10px rgba(123, 97, 255, 0.3), 0 0 18px rgba(0, 242, 255, 0.12)';
+        } else {
+            setInitialBadge(altText);
+            if (ring) ring.style.boxShadow = '0 0 6px rgba(123, 97, 255, 0.2), 0 0 12px rgba(0, 242, 255, 0.08)';
+        }
+    };
+
+    const checkAuth = () => {
+        const fullUserStr = localStorage.getItem('auth_user_full');
+        const guestUserStr = localStorage.getItem('guest_session');
+        const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
+
+        let isLoggedIn = false;
+        let userName = 'Student';
+        let userEmail = '';
+        let userPhoto = '';
+
+        if (fullUserStr) {
+            try {
+                const u = JSON.parse(fullUserStr);
+                isLoggedIn = true;
+                const candidateName = [u.name, u.displayName].find(v => typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'scholar');
+                userName = candidateName || (u.email ? u.email.split('@')[0] : 'Student');
+                userEmail = u.email || '';
+                // Prefer custom uploaded photo over fallback Google photoURL
+                userPhoto = [u.photo, u.avatar, u.photoUrl, u.photoURL, u.profileImage, u.profilePicture]
+                    .find(v => typeof v === 'string' && v.trim() && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:')) || '';
+            } catch(e) {}
+        } else if (fbUser) {
+            isLoggedIn = true;
+            userName = fbUser.displayName || fbUser.email || 'Student';
+            userEmail = fbUser.email || '';
+            userPhoto = fbUser.photoURL || '';
+        } else if (guestUserStr) {
+            isLoggedIn = false;
+        }
+
+        // Fallback to any standalone photo keys in localStorage
+        if (!userPhoto) {
+            userPhoto = localStorage.getItem('user_avatar') || localStorage.getItem('user_photo') || localStorage.getItem('profile_image') || '';
+        }
+
+        if (isLoggedIn) {
+            setAvatar(userPhoto, userName);
+
+            // Inject premium animation styles globally if not present
+            if (!document.getElementById('nav-premium-styles')) {
+                const pStyle = document.createElement('style');
+                pStyle.id = 'nav-premium-styles';
+                pStyle.textContent = `
+                    @keyframes premiumBorderPulse {
+                        0%, 100% { border-color: rgba(255, 215, 0, 0.3); box-shadow: 0 0 8px rgba(255, 215, 0, 0.1); }
+                        50% { border-color: rgba(255, 215, 0, 0.8); box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
+                    }
+                    .premium-dropdown-header {
+                        animation: premiumBorderPulse 3s ease-in-out infinite !important;
+                        border: 1px solid rgba(255, 215, 0, 0.3) !important;
+                        border-radius: 12px;
+                        margin: 0.2rem;
+                    }
+                `;
+                document.head.appendChild(pStyle);
+            }
+
+            const dropdownHtml = `
+                <div class="dropdown-profile-header" onclick="window.location.href='${basePath}pages/dashboard?tab=profile'" style="cursor: pointer; position: relative; padding: 0.65rem 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 0.3rem; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; transition: all 0.2s ease;">
+                    <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid rgba(123, 97, 255, 0.4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; position: relative;">
+                        ${userPhoto ? `<img src="${userPhoto}" referrerpolicy="no-referrer" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.parentElement.innerHTML=\`${defaultSvg}\`">` : defaultSvg}
+                    </div>
+                    <div style="overflow: hidden;">
+                        <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${userName}</div>
+                        ${userEmail ? `<div style="font-size: 0.72rem; color: #8f9bb3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${userEmail}</div>` : ''}
+                    </div>
+                </div>
+                <a href="${basePath}pages/dashboard?tab=profile" class="profile-dropdown-link" style="display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.8rem; color: #e2e8f0; text-decoration: none; font-size: 0.88rem; font-weight: 600; border-radius: 10px; transition: all 0.2s ease;">
+                    <i class="fa-regular fa-user" style="font-size: 0.95rem; width: 20px; text-align: center; color: rgba(255, 255, 255, 0.5);"></i> Profile
+                </a>
+                <a href="${basePath}pages/dashboard" class="profile-dropdown-link" style="display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.8rem; color: #e2e8f0; text-decoration: none; font-size: 0.88rem; font-weight: 600; border-radius: 10px; transition: all 0.2s ease;">
+                    <i class="fa-solid fa-chart-line" style="font-size: 0.95rem; width: 20px; text-align: center; color: rgba(255, 255, 255, 0.5);"></i> Dashboard
+                </a>
+                <div style="height: 1px; background: rgba(255,255,255,0.08); margin: 0.3rem 0;"></div>
+                <a href="javascript:void(0)" class="profile-dropdown-link logout-btn" style="display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.8rem; color: #ff4757; text-decoration: none; font-size: 0.88rem; font-weight: 700; border-radius: 10px; transition: all 0.2s ease;">
+                    <i class="fa-solid fa-power-off" style="font-size: 0.95rem; width: 20px; text-align: center; color: rgba(255, 71, 87, 0.7);"></i> Logout
+                </a>
+            `;
+
+            profileMenu.innerHTML = dropdownHtml;
+            const mobileProfileContainer = document.getElementById('mobile-profile-container');
+            if (mobileProfileContainer) {
+                mobileProfileContainer.innerHTML = dropdownHtml;
+            }
+
+            const _applyNavbarPlanState = (planId, expiryRaw) => {
+                document.querySelectorAll('.sm-nav-plan-badge').forEach(el => el.remove());
+                const expiry = expiryRaw ? new Date(expiryRaw) : null;
+                const isActive = planId && planId !== 'free' && (!expiry || expiry > new Date());
+                const badgeStyle = 'position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); font-size: 0.55rem; font-weight: 800; letter-spacing: 0.5px; color: #2d3748; background: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%); padding: 2px 6px; border-radius: 6px; text-transform: uppercase; box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); z-index: 10; display: inline-flex; align-items: center;';
+                const ring = document.getElementById('profile-ring');
+                if (isActive) {
+                    const labelText = planId === 'pro' ? 'PRO' : String(planId).toUpperCase();
+                    const dHeader = profileMenu.querySelector('.dropdown-profile-header');
+                    if (dHeader) {
+                        dHeader.classList.add('premium-dropdown-header');
+                        const badge = document.createElement('span');
+                        badge.className = 'sm-nav-plan-badge';
+                        badge.innerHTML = `<i class="fa-solid fa-crown" style="margin-right: 3px; font-size: 0.55rem;"></i>${labelText}`;
+                        badge.style.cssText = badgeStyle;
+                        dHeader.appendChild(badge);
+                    }
+                    if (mobileProfileContainer) {
+                        const mHeader = mobileProfileContainer.querySelector('.dropdown-profile-header');
+                        if (mHeader) {
+                            mHeader.classList.add('premium-dropdown-header');
+                            const badge2 = document.createElement('span');
+                            badge2.className = 'sm-nav-plan-badge';
+                            badge2.innerHTML = `<i class="fa-solid fa-crown" style="margin-right: 3px; font-size: 0.55rem;"></i>${labelText}`;
+                            badge2.style.cssText = badgeStyle;
+                            mHeader.appendChild(badge2);
+                        }
+                    }
+                    if (ring) {
+                        ring.style.background = 'linear-gradient(135deg, #FFD700 0%, #F59E0B 100%)';
+                        ring.style.boxShadow = '0 0 10px rgba(255, 215, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.2)';
+                    }
+                } else if (ring) {
+                    ring.style.background = '';
+                    ring.style.boxShadow = '';
+                }
+            };
+
+            if (!window._smNavbarPlanListener) {
+                window._smNavbarPlanListener = true;
+                window.addEventListener('user-plan-updated', (ev) => {
+                    const d = (ev && ev.detail) || {};
+                    _applyNavbarPlanState(d.plan || 'free', d.expiry || null);
+                });
+            }
+
+            // Instant synchronous hydration from localStorage + admin role (no flicker)
+            try {
+                const cachedU = fullUserStr ? JSON.parse(fullUserStr) : {};
+                const emailLow = String(cachedU.email || userEmail || '').toLowerCase();
+                const isAdmin = cachedU.role === 'admin' || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(emailLow);
+                const cachedPlan = isAdmin ? 'pro' : (cachedU.plan_id || cachedU.planId || cachedU.plan || 'free');
+                const cachedExp = cachedU.plan_expiry || cachedU.planExpiry || null;
+                if (cachedPlan && cachedPlan !== 'free') {
+                    _applyNavbarPlanState(cachedPlan, cachedExp);
+                }
+            } catch (_) {}
+
+            // Async check for active plan to sync latest state from Cloudflare D1
+            try {
+                let uid = null;
+                if (fbUser && fbUser.uid) {
+                    uid = fbUser.uid;
+                } else if (fullUserStr) {
+                    const u = JSON.parse(fullUserStr);
+                    uid = u.uid || u.localId || u.id;
+                }
+
+                if (uid) {
+                    import('./db-client.js?v=1.0').then(({ dbClient }) => {
+                        dbClient.from('users').select('uid, plan_id, plan_expiry, role, email').eq('uid', uid).maybeSingle().then(({ data, error }) => {
+                            if (!error && data) {
+                                const emailLow = String(data.email || userEmail || '').toLowerCase();
+                                const isAdmin = data.role === 'admin' || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(emailLow);
+                                const resolvedPlan = isAdmin && (!data.plan_id || data.plan_id === 'free') ? 'pro' : data.plan_id;
+                                _applyNavbarPlanState(resolvedPlan, data.plan_expiry);
+                            }
+                        }).catch(()=>{});
+                    }).catch(()=>{});
+                }
+            } catch(e) {}
+
+            document.querySelectorAll('.logout-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.preventDefault();
+                    localStorage.removeItem('auth_user_full');
+                    localStorage.removeItem('guest_session');
+                    localStorage.removeItem('auth_token');
+                    if (window.firebaseServices && window.firebaseServices.auth) {
+                        window.firebaseServices.auth.signOut().catch(()=>{});
+                    }
+                    window.location.href = authPath;
+                };
+            });
+        } else {
+            setAvatar('', '');
+            profileBtn.style.background = 'linear-gradient(135deg, #1e293b, #0f172a)';
+            profileBtn.style.borderColor = 'rgba(123, 97, 255, 0.4)';
+            profileBtn.style.boxShadow = '0 0 15px rgba(123, 97, 255, 0.15)';
+
+            let welcomeName = 'Student';
+            if (guestUserStr) {
+                welcomeName = 'Guest';
+            }
+
+            const loginHtml = `
+                <div class="dropdown-profile-header guest-header" style="position: relative; padding: 0.65rem 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 0.8rem; display: flex; align-items: center; gap: 12px; border: 1px solid transparent;">
+                    <div style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, rgba(123,97,255,0.15), rgba(0,242,255,0.15)); border: 1px solid rgba(0,242,255,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 12px rgba(0,242,255,0.15);">
+                        <i class="fa-solid fa-user-astronaut" style="font-size: 1.1rem; color: #00f2ff;"></i>
+                    </div>
+                    <div style="overflow: hidden; display: flex; flex-direction: column; gap: 2px;">
+                        <div style="font-weight: 800; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <span style="color: #ffffff;">Welcome,</span> <span style="background: linear-gradient(135deg, #a78bfa, #00f2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${welcomeName}</span>
+                        </div>
+                        <div style="font-size: 0.72rem; color: #8f9bb3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">Log in to access your tools</div>
+                    </div>
+                </div>
+                <a href="${authPath}" class="profile-dropdown-link login-btn" style="display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.8rem; color: #00f2ff; text-decoration: none; font-size: 0.88rem; font-weight: 700; border-radius: 10px; transition: all 0.2s ease; background: rgba(0, 242, 255, 0.08);">
+                    <i class="fa-solid fa-right-to-bracket" style="font-size: 0.95rem; width: 20px; text-align: center; color: #00f2ff;"></i> Sign Up / Login
+                </a>
+            `;
+            
+            profileMenu.innerHTML = loginHtml;
+            const mobileProfileContainer = document.getElementById('mobile-profile-container');
+            if (mobileProfileContainer) {
+                mobileProfileContainer.innerHTML = loginHtml;
+            }
+        }
+
+        // Add hover effects for profile links
+        document.querySelectorAll('.profile-dropdown-link').forEach(link => {
+            link.addEventListener('mouseenter', () => {
+                link.style.background = 'rgba(255, 255, 255, 0.08)';
+                link.style.transform = 'translateX(4px)';
+            });
+            link.addEventListener('mouseleave', () => {
+                link.style.background = 'transparent';
+                if (link.style.color.includes('#00f2ff')) {
+                    link.style.background = 'rgba(0, 242, 255, 0.08)';
+                }
+                link.style.transform = 'translateX(0)';
+            });
+        });
+    };
+
+    checkAuth();
+
+    // Re-run checkAuth whenever Firebase auth state changes
+    if (window.firebaseServices && window.firebaseServices.auth) {
+        window.firebaseServices.auth.onAuthStateChanged(() => checkAuth());
+    }
+
+    // Re-run checkAuth whenever localStorage changes (e.g., user updates profile photo)
+    // 'storage' fires in OTHER tabs; for SAME tab we use a custom event
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'auth_user_full' || e.key === 'user_avatar' || e.key === 'user_photo' || e.key === 'profile_image') {
+            checkAuth();
+        }
+    });
+    // Custom event dispatched by profile.js / auth.js after photo or session update on the SAME tab
+    window.addEventListener('navbar:refresh', () => checkAuth());
+    window.addEventListener('auth-ready', () => checkAuth());
+    window.addEventListener('user-profile-updated', () => checkAuth());
+
+    // Expose globally so any script can trigger a navbar avatar refresh
+    window.refreshNavbarAuth = () => checkAuth();
+
+    // Toggle Profile Dropdown
+    profileBtn.onclick = (e) => {
+        e.stopPropagation();
+        const isClosed = profileMenu.style.visibility !== 'visible';
+        
+        // close any open tools dropdown
+        const toolsMenu = document.querySelector('#tools-dropdown-container .dropdown-menu');
+        if (toolsMenu) toolsMenu.classList.remove('show');
+        const toolsContainer = document.getElementById('tools-dropdown-container');
+        if (toolsContainer) toolsContainer.classList.remove('active');
+
+        if (isClosed) {
+            profileMenu.style.visibility = 'visible';
+            profileMenu.style.opacity = '1';
+            profileMenu.style.transform = 'translateY(0) scale(1)';
+        } else {
+            profileMenu.style.visibility = 'hidden';
+            profileMenu.style.opacity = '0';
+            profileMenu.style.transform = 'translateY(10px) scale(0.95)';
+        }
+    };
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+            profileMenu.style.visibility = 'hidden';
+            profileMenu.style.opacity = '0';
+            profileMenu.style.transform = 'translateY(10px) scale(0.95)';
+        }
+    });
+}
+
+function initNavbarLogic() {
+    const nav = document.querySelector('.glass-nav');
+    if (!nav) return;
+
+    // Scroll Effect (Passive for 60fps compositor thread scrolling)
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            nav.classList.add('scrolled');
+        } else {
+            nav.classList.remove('scrolled');
+        }
+    }, { passive: true });
+
+    // Mobile Toggle
+    const toggle = document.getElementById('mobile-toggle');
+    const links = document.getElementById('nav-links');
+    const overlay = document.getElementById('nav-overlay');
+
+    if (toggle && links) {
+        const toggleMenu = () => {
+            links.classList.toggle('active');
+            toggle.classList.toggle('active');
+            if (overlay) {
+                overlay.style.display = links.classList.contains('active') ? 'block' : 'none';
+                document.body.style.overflow = links.classList.contains('active') ? 'hidden' : '';
+            }
+        };
+
+        toggle.addEventListener('click', toggleMenu);
+        const closeBtn = document.getElementById('mobile-close-btn');
+        if (closeBtn) closeBtn.addEventListener('click', toggleMenu);
+        if (overlay) overlay.addEventListener('click', toggleMenu);
+
+        // Close menu on link click (except dropdown toggle and dropdown items)
+        links.querySelectorAll('a:not(.dropdown-toggle)').forEach(link => {
+            link.addEventListener('click', () => {
+                if (links.classList.contains('active')) toggleMenu();
+            });
+        });
+    }
+
+    // Dropdown toggle logic
+    const dropdownToggle = document.getElementById('tools-dropdown-toggle');
+    const dropdownContainer = document.getElementById('tools-dropdown-container');
+    if (dropdownToggle && dropdownContainer) {
+        dropdownToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownContainer.classList.toggle('active');
+            const arrow = dropdownToggle.querySelector('.dropdown-arrow');
+            if (arrow) {
+                arrow.style.transform = dropdownContainer.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const dropdownContainer = document.getElementById('tools-dropdown-container');
+        if (dropdownContainer && !dropdownContainer.contains(e.target)) {
+            dropdownContainer.classList.remove('active');
+            const arrow = dropdownContainer ? dropdownContainer.querySelector('.dropdown-arrow') : null;
+            if (arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    });
+
+    // Global Protection: Prevent dragging any image or image-link across the website
+    document.addEventListener('dragstart', (e) => {
+        if (e.target && (
+            e.target.tagName === 'IMG' ||
+            (e.target.querySelector && e.target.querySelector('img')) ||
+            e.target.closest('img') ||
+            e.target.closest('.founder-card, .founder-inner, .founder-img-wrapper, .modal-profile-img, .logo, .footer-logo-area')
+        )) {
+            e.preventDefault();
+            return false;
+        }
+    }, false);
+
+    // Global Protection: Prevent right-click (context menu) on images to prevent opening in new tab
+    document.addEventListener('contextmenu', (e) => {
+        if (e.target && (
+            e.target.tagName === 'IMG' ||
+            e.target.closest('img') ||
+            e.target.closest('.founder-card, .founder-inner, .founder-img-wrapper, .modal-profile-img, .logo, .footer-logo-area')
+        )) {
+            e.preventDefault();
+            return false;
+        }
+    }, false);
+}

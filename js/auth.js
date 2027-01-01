@@ -977,12 +977,11 @@ window.handleLogout = async function () {
     // 3. Clear status
     window.authStatus = { ready: true, data: { user: null, currentUser: null } };
 
-    // 4. Redirect to landing page (root index.html)
+    // 4. Redirect to landing page (clean root URL "/")
     const pagesIndex = path.indexOf('/pages/');
     if (pagesIndex !== -1) {
-        window.location.href = path.substring(0, pagesIndex) + '/index.html';
+        window.location.href = (path.substring(0, pagesIndex) || '') + '/';
     } else {
-        // If not in pages dir, we're likely in root or some other top-level dir
-        window.location.href = 'index.html';
+        window.location.href = '/';
     }
 };

@@ -1,1 +1,987 @@
-const _0x46b125=_0x3324;(function(_0x3a0530,_0x1516af){const _0x17a457=_0x3324,_0xf52800=_0x3a0530();while(!![]){try{const _0x56ba50=-parseInt(_0x17a457(0x189))/0x1+-parseInt(_0x17a457(0x103))/0x2+-parseInt(_0x17a457(0x14e))/0x3+parseInt(_0x17a457(0x111))/0x4*(parseInt(_0x17a457(0x195))/0x5)+parseInt(_0x17a457(0x170))/0x6+parseInt(_0x17a457(0xed))/0x7*(-parseInt(_0x17a457(0x188))/0x8)+parseInt(_0x17a457(0xf1))/0x9*(parseInt(_0x17a457(0x1a6))/0xa);if(_0x56ba50===_0x1516af)break;else _0xf52800['push'](_0xf52800['shift']());}catch(_0x51d58f){_0xf52800['push'](_0xf52800['shift']());}}}(_0x2a52,0xaa983));function _0x3324(_0x563fc7,_0x39bb3e){_0x563fc7=_0x563fc7-0xc4;const _0x1d3952=_0x2a52();let _0x9cac28=_0x1d3952[_0x563fc7];if(_0x3324['BPiBOY']===undefined){var _0x4b9010=function(_0x2bfffd){const _0x23da42='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x96b549='',_0xc62476='';for(let _0x3036f2=0x0,_0x684f10,_0x30ff41,_0x34761b=0x0;_0x30ff41=_0x2bfffd['charAt'](_0x34761b++);~_0x30ff41&&(_0x684f10=_0x3036f2%0x4?_0x684f10*0x40+_0x30ff41:_0x30ff41,_0x3036f2++%0x4)?_0x96b549+=String['fromCharCode'](0xff&_0x684f10>>(-0x2*_0x3036f2&0x6)):0x0){_0x30ff41=_0x23da42['indexOf'](_0x30ff41);}for(let _0x53444d=0x0,_0x325808=_0x96b549['length'];_0x53444d<_0x325808;_0x53444d++){_0xc62476+='%'+('00'+_0x96b549['charCodeAt'](_0x53444d)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0xc62476);};_0x3324['jHCOho']=_0x4b9010,_0x3324['YVKxzX']={},_0x3324['BPiBOY']=!![];}const _0x54606a=_0x1d3952[0x0],_0x2a5276=_0x563fc7+_0x54606a,_0x3324b5=_0x3324['YVKxzX'][_0x2a5276];return!_0x3324b5?(_0x9cac28=_0x3324['jHCOho'](_0x9cac28),_0x3324['YVKxzX'][_0x2a5276]=_0x9cac28):_0x9cac28=_0x3324b5,_0x9cac28;}import{auth,provider,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence,db,doc,getDoc,setDoc,updateDoc,serverTimestamp,onSnapshot,sendPasswordResetEmail,fetchSignInMethodsForEmail,EmailAuthProvider,linkWithCredential,githubProvider,updateProfile,sendEmailVerification}from'./firebase-config.js?v=mycyfvkm-i428';const DISPOSABLE_EMAIL_DOMAINS=new Set([_0x46b125(0xe7),_0x46b125(0x199),'temp-mail.org',_0x46b125(0x13b),_0x46b125(0x114),_0x46b125(0x16e),_0x46b125(0x145),'guerrillamail.org','sharklasers.com',_0x46b125(0x1ee),_0x46b125(0x201),'trashmail.com',_0x46b125(0x152),_0x46b125(0x14d),'fakeinbox.com',_0x46b125(0x1ac),'mohmal.com','dispostable.com','maildrop.cc',_0x46b125(0x1e0),_0x46b125(0x1b8),_0x46b125(0x1ff),_0x46b125(0x1d2),_0x46b125(0x110),'mytemp.email',_0x46b125(0x1f7),_0x46b125(0xd0),_0x46b125(0x20a),_0x46b125(0x148),_0x46b125(0x1df),_0x46b125(0x10a),_0x46b125(0x149),_0x46b125(0xc9),_0x46b125(0x159),_0x46b125(0x13e),_0x46b125(0xee),_0x46b125(0x1de),_0x46b125(0x196),_0x46b125(0xf9)]);export function formatProperName(_0x30ff41,_0x34761b=''){const _0x490965=_0x46b125;let _0x53444d=typeof _0x30ff41==='string'?_0x30ff41['trim']():'';!_0x53444d&&_0x34761b&&typeof _0x34761b===_0x490965(0x17a)&&_0x34761b[_0x490965(0x1dd)]('@')&&(_0x53444d=_0x34761b[_0x490965(0x15b)]('@')[0x0][_0x490965(0x105)]());if(!_0x53444d)return _0x490965(0x126);!_0x53444d[_0x490965(0x1dd)]('\x20')&&(_0x53444d=_0x53444d[_0x490965(0x10f)](/[._-]+/g,'\x20')[_0x490965(0x10f)](/\d+$/g,'')[_0x490965(0x105)]());_0x53444d=_0x53444d['replace'](/\s+/g,'\x20')[_0x490965(0x105)]();if(!_0x53444d)return _0x490965(0x126);return _0x53444d[_0x490965(0x15b)]('\x20')[_0x490965(0x1a7)](Boolean)[_0x490965(0x118)](_0x325808=>_0x325808['charAt'](0x0)['toUpperCase']()+_0x325808[_0x490965(0x16a)](0x1)[_0x490965(0x154)]())['join']('\x20');}if(typeof window!==_0x46b125(0x208))window['formatProperName']=formatProperName;function validateAuthEmail(_0x19f506){const _0x3b33fb=_0x46b125,_0x5da320=(_0x19f506||'')['trim']()[_0x3b33fb(0x154)]();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/[_0x3b33fb(0x1fb)](_0x5da320)||_0x5da320[_0x3b33fb(0x1dd)]('..'))return{'ok':![],'error':'Please\x20enter\x20a\x20valid\x20email\x20address.'};const _0x359ecc=_0x5da320['split']('@')[0x1];if(DISPOSABLE_EMAIL_DOMAINS['has'](_0x359ecc))return{'ok':![],'error':_0x3b33fb(0xc5)};return{'ok':!![],'email':_0x5da320};}function validateSignupName(_0x2963cf){const _0x2ec133=_0x46b125,_0x3aeb22=(_0x2963cf||'')[_0x2ec133(0x105)]();if(_0x3aeb22[_0x2ec133(0x1db)]<0x2||!/[a-zA-Z]{2,}/['test'](_0x3aeb22))return{'ok':![],'error':_0x2ec133(0xd8)};return{'ok':!![],'name':formatProperName(_0x3aeb22)};}function showAuthBanner(_0x39ac2d,_0x40a359=![],_0x2c6ae1=''){const _0x2146e8=_0x46b125,_0x3c5766=document[_0x2146e8(0x1e8)](_0x2146e8(0x138));_0x3c5766?(_0x3c5766[_0x2146e8(0x1a5)]=_0x39ac2d+(_0x2c6ae1?_0x2146e8(0xe5)+_0x2c6ae1+'</div>':''),_0x3c5766[_0x2146e8(0xd4)][_0x2146e8(0x1fc)]='block',_0x40a359?(_0x3c5766['style'][_0x2146e8(0x203)]='#4ade80',_0x3c5766[_0x2146e8(0xd4)][_0x2146e8(0x1e7)]=_0x2146e8(0xc4),_0x3c5766[_0x2146e8(0xd4)][_0x2146e8(0x1ca)]='rgba(74,222,128,0.3)'):(_0x3c5766[_0x2146e8(0xd4)]['color']=_0x2146e8(0x20b),_0x3c5766['style'][_0x2146e8(0x1e7)]=_0x2146e8(0x160),_0x3c5766[_0x2146e8(0xd4)][_0x2146e8(0x1ca)]=_0x2146e8(0x136))):alert(_0x39ac2d);}function resetAuthButtons(){const _0x52fd91=_0x46b125;document[_0x52fd91(0x1a3)](_0x52fd91(0xfe))[_0x52fd91(0x1c2)](_0xf0fd56=>{const _0x1af796=_0x52fd91;_0xf0fd56[_0x1af796(0x1b6)](_0x1af796(0x156))?_0xf0fd56[_0x1af796(0x1a5)]=_0x1af796(0x122):_0xf0fd56[_0x1af796(0x1a5)]=_0x1af796(0x1c0),_0xf0fd56[_0x1af796(0x18f)]=![];});const _0x2d18a8=document[_0x52fd91(0x1e8)](_0x52fd91(0xf0));_0x2d18a8&&_0x2d18a8['dataset'][_0x52fd91(0x13a)]&&(_0x2d18a8[_0x52fd91(0x1a5)]=_0x2d18a8[_0x52fd91(0x178)][_0x52fd91(0x13a)],_0x2d18a8[_0x52fd91(0xd4)][_0x52fd91(0x1d5)]=_0x2d18a8[_0x52fd91(0x178)]['origStyle']||'');const _0x3faef3=document[_0x52fd91(0x1e8)]('github-login');_0x3faef3&&_0x3faef3[_0x52fd91(0x178)][_0x52fd91(0x13a)]&&(_0x3faef3['innerHTML']=_0x3faef3[_0x52fd91(0x178)][_0x52fd91(0x13a)],_0x3faef3[_0x52fd91(0xd4)][_0x52fd91(0x1d5)]=_0x3faef3[_0x52fd91(0x178)]['origStyle']||'');}function clearAuthCaches(){const _0x331af4=_0x46b125;try{localStorage[_0x331af4(0x12b)]('auth_user_full'),localStorage[_0x331af4(0x12b)](_0x331af4(0x1a1));}catch(_0x30e651){}}function isGenericCaName(_0x3a91cd,_0x4a439c){const _0x30d807=_0x46b125;if(!_0x3a91cd||typeof _0x3a91cd!==_0x30d807(0x17a))return!![];const _0x5a3f62=_0x3a91cd['trim'](),_0x2e5cc3=_0x5a3f62[_0x30d807(0x154)]();if(!_0x2e5cc3)return!![];if(['scholar',_0x30d807(0x10b),_0x30d807(0x155),'anonymous',_0x30d807(0x11d),'you',_0x30d807(0x1e9),_0x30d807(0x1a9),_0x30d807(0xd1)][_0x30d807(0x1dd)](_0x2e5cc3))return!![];if(_0x4a439c&&typeof _0x4a439c===_0x30d807(0x17a)&&_0x2e5cc3===_0x4a439c[_0x30d807(0x15b)]('@')[0x0][_0x30d807(0x105)]()['toLowerCase']())return!![];if(!_0x5a3f62[_0x30d807(0x1dd)]('\x20')&&(/[._\d]/[_0x30d807(0x1fb)](_0x5a3f62)||_0x2e5cc3===_0x5a3f62))return!![];return![];}function _0x2a52(){const _0x1eff80=['BM90zxm','C2nOB2XHCG','zNjVBq','C2TPBg1HDhjPEf9UzxDFC2LNBNvW','yxnZzxrZ','y29bzg1PBKnVBgXLz2voyw1L','y29SBgvNzv9Pza','y3jLyxrPB25uAw1L','pgrPDIbZDhLSzt0IBwfYz2LUlxrVCdO4ChG7iJ4','zgf0yq','BwfPBgLUyxrVCI5JB20','CMvZB2X2zq','C3rHCNrZv2L0Aa','y29Kzq','ywXS','x19WCM90B19F','n1v3yMjVyq','DgvTCgLUyM94lMnVBq','mcaWidiWChGGCMDIysGYnteSmtKXldm2ldaUmIK','z29Vz2XLlwXVz2LU','otyYmdfvv2zxAw4','AxntAwDUAw5Nvxa','Aw5KzxGUAhrTBa','EwvHCG','u2LNBMLUzYbPBI4UlG','8j+tHcbgAxjLC3rVCMuGuhjVzMLSzsbgB3vUzdO','AhjLzG','yxzHDgfYx3vYBa','DgvTCg1HAwXVlMnVBq','Dg9tDhjPBMC','z29Vz2XLlMnVBq','ugfZC3DVCMqGBxvZDcbIzsbHDcbSzwfZDca2ignOyxjHy3rLCNmGBg9UzY4','rw1HAwW','lMj0BI1SB2DPBG','8j+uKYbjBML0AwfSAxPPBMCGu2vJDxjLieXVz291Dc4UlG','Bg9JyxrPB24','z3vLC3q','yxnZAwDUzwrcCMfUy2G','nJmYntq2ChriDeHl','yxzHDgfY','DhjPBq','qwnJzxnZierLBMLLzdOGww91igrVig5VDcbOyxzLiefKBwLUig9YienVlufKBwLUihbYAxzPBgvNzxmU','yxbPlNnRAwXTyxrYAxGUC2L0zs9HCgKVyxnZzxrZlW','AgfUzgXLtg9NAw4','y29SBgvNzv9Uyw1L','AgfYywTPCMLTywLSlMnVBq','C3r1zgvUDa','Aw5UzxjuzxH0','DgvYBxm','Bg9N','CMvWBgfJzq','C3bHBwDVDxjTzxqUy29T','mtG1mdm2sxHotM1o','8j+AGcbbDxrOifnJCMLWDcbmB2fKzwqGkeXHENKGtw9KzsK','Aw5ZDgfUDc1HDMf0yxi','mtbTAw51DgvTywLSlM5LDa','y2f0y2G','D2fYBG','pgLTzYbZCMm9iG','BwfW','yxv0Aa','zgjdBgLLBNq','q3jLyxrPBMCGqwnJB3vUDc4UlG','zgLZCgf0y2HfDMvUDa','yw5VBNLTB3vZihvZzxi','cIaGicaGicaGicaGicaGicaGicaGpgrPDIbZDhLSzt0IzgLZCgXHEtOGzMXLEdSGywXPz24TAxrLBxm6ignLBNrLCJSGANvZDgLMEs1JB250zw50oIbJzw50zxi7igDHCdOGmtbWEdSIpGOGicaGicaGicaGicaGicaGicaGicaGica8AsbJBgfZCZ0IzMfZigzHlwnPCMnSzs1UB3rJAcbMys1ZCgLUiIbZDhLSzt0Iy29SB3i6icnMyMjMmJq7igzVBNqTC2L6ztOGms4YCMvToYi+pc9PpGOGicaGicaGicaGicaGicaGicaGicaGica8C3bHBIbZDhLSzt0IyMfJA2DYB3vUzdOGBgLUzwfYlwDYywrPzw50kdeZnwrLzYWGi2zIyMyYncWGi2y1owuWyIK7ic13zwjRAxqTyMfJA2DYB3vUzc1JBgLWoIb0zxH0oYaTD2vIA2L0lxrLEhqTzMLSBc1JB2XVCJOGDhjHBNnWyxjLBNq7igzVBNqTD2vPz2H0oIa4mda7igXLDhrLCI1ZCgfJAw5NoIaWlJvWEdSIpLnPz25PBMCGAw4UlI48l3nWyw4+cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGica','u2vJDxjPDhK6iefKBwLUCYbTDxn0igXVzYbPBIb0AhjVDwDOihrOzsbbzg1PBIbWB3j0ywWUifbSzwfZzsbZzwXLy3qGDgHLiefKBwLUihrHyIbHyM92zs4','DwLK','BgfZDfnPz25jBLrPBwu','q1jfqvrfiefdq09vtLq','y29UDgfJDa','r29Vz2XL','vxnLCIbtBMfWC2HVDcbfCNjVCJO','u2nOB2XHCG','ywrK','r2L0shvI','yxv0Afn0yxr1CW','yxv0Ac1YzwfKEq','CMvTB3zLsxrLBq','C29Tzq','x3bLBMrPBMDjBNrLCMfJDgLVBNm','Bwf4','CgHVDg8','ChjVDMLKzxjeyxrH','DxbSB2fKCW','vvnfuG','y3vYCMvUDfvZzxi','lI9KyI1JBgLLBNqUANm/DJ0XlJa','8j+AQYbby2nLC3mGrgvUAwvKoIbvC2vYigf0DgvTChrLzcb0BYbSB2DPBIb2AweGqwrTAw4GCg9YDgfSlG','CMDIysGYndGSmteZldeXmYWWlJmP','vMvYAwzPy2f0Aw9UigvTywLSihnLBMqGD2fYBMLUzZO','yxv0Ac1LCNjVCI1TC2C','C2vSzwn0zwrmB2DPBLjVBgu','B3jPz0H0BwW','mtbTAw51DgvTywLSlMnVBq','BwvZC2fNzq','AhLKCMf0zurHC2HIB2fYzfvj','C3bHBwjVzY5JB20','C2LNBNvWlwvTywLS','C2TPBgXZ','C2vTzxn0zxi','y29bzg1PBKjYyw5JAeLK','yM9YzgvY','CMvZzw5KlxzLCMLMEs1IDg4','z3vLCNjPBgXHBwfPBc5Uzxq','y29UC3rYDwn0B3i','C2v0sxrLBq','Dg1WBwfPBc5Uzxq','Aw5IB3HIzwfYlMnVBq','BMfTzq','ChjVDMLKzxjjza','ywjZ','DgHYB3DHD2f5BwfPBc5JB20','mJK1nde5m0TgCxHwEa','DxbKyxrLvxnLCLbYB2zPBgvvsq','ChjLDMvUDerLzMf1Bhq','nda0lMH0BwW','DhjHC2HTywLSlM5LDa','AwXPA2u','Dg9mB3DLCKnHC2u','DxnLCG','i3nPz251Cc1MB3jT','DxnLCKfNzw50','yxv0Ac93zwfRlxbHC3n3B3jK','BwvSDg1HAwWUy29T','z2v0ugvUzgLUz1jLzKnVzgu','C3bSAxq','CgfYC2u','CgHVBMu','8j+AGcbjBML0AwfSifjLzgLYzwn0ieXVz2LJoG','z2v0sxrLBq','CMDIysGYndGSmteZldeXmYWWlJeP','CMvHzhK','nda0','AhLKCMf0zvvZzxjqCM9MAwXL','zNvSBf9Uyw1LlcbJB2XSzwDLx25HBwuSigf2yxrHCL91CMW','zgfZAgjVyxjK','DgfIBgu','8j+AQYbby2nLC3mGrgvUAwvKoIbbzg1PBIbHDhrLBxb0zwqGDg8GBg9NAw4GDMLHifn0DwrLBNqGCg9YDgfSlG','4PYfiefJy291BNqGy3jLyxrLzceGv2uGC2vUDcbHihzLCMLMAwnHDgLVBIbSAw5RihrVihLVDxiGzw1HAwWG4OcuihzLCMLMEsbPDcWGDgHLBIbSB2CGAw4U','zNvUy3rPB24','C2XPy2u','y29SBgvNzw5HBwu','lI4V','mxb4ihnVBgLKihjNyMeOmJuXlde5msWZnIWWlJuP','z3vLCNjPBgXHBwfPBc5JB20','C2LNBNvWlxbHC3n3B3jK','ntmXntK4oeTYuuTtBq','AxnbCNjHEq','z2L0AhvIlwXVz2LU','qw4GywnJB3vUDcbHBhjLywr5igv4Axn0CYb3AxrOihrOzsbZyw1LigvTywLSigfKzhjLC3mGyNv0igrPzMzLCMvUDcbZAwDUlwLUignYzwrLBNrPywXZlIbtAwDUigLUihvZAw5NigeGChjVDMLKzxiGyxnZB2nPyxrLzcb3AxrOihrOAxmGzw1HAwWGywrKCMvZCYaOBgLRzsbhB29NBguGB3iGrw1HAwWVugfZC3DVCMqPlG','CgLUzW','DhjPz2DLCLbHC3n3B3jKuMvZzxq','CxvLCNLtzwXLy3rVCG','CMvMq29Kzq','zgf0yxnLDa','y29KAw5Nx3HW','C3rYAw5N','ChjVzMLSzv9JywnOzv8','yMXVyJO','zxzLBNq','AgfUzgXLtg9NB3v0','y29SBgvNzu5HBwu','yxnZAwDUzwrdB2XSzwDL','z2v0vgLTzq','y29bzg1PBKnVBgXLz2vjza','CgHVDg9vuKW','Bg9NB3v0','y291BNrYEunVzgu','DgHLBG','Bg9NAw4Tzw1HAwW','odq5mdm5mNr0EMjfqq','odiWndyZuNfRENP4','C3rYAw5NAwz5','C2LNBNvWlwnHCMq','zMLUza','y29UC29Szq','yxv0Ac91C2vYlw5VDc1MB3vUza','zgLZywjSzwq','8j+uKcbbDxrOiefJDgL2ztO','C3vWywjHC2u','y29KAw5Nx3n0CMvHAW','lIbqBgvHC2uGy2HLy2SGEw91CIbPBMjVEc4','CMfJzq','odbiBNjev3q','BwfPBgnHDgnOlMnVBq','l3bHz2vZlW','y2fFC29SDMvKx3bYB2jSzw1ZxW','DgvTCg1HAwWUy29T','DhjHy2TtAwDUvxa','yxnZAwDUzwrcCMfUy2Hoyw1L','CMvTB3zL','D2vSy29Tzs5ODg1S','C3vWzxiTywrTAw4','y29bzg1PBKjYyw5JAe5HBwu','ugfZC3DVCMqGCMvZzxqGBgLUAYbZzw50ihrVia','yxv0Af91C2vY','ywjVDxq','CxvLCNLtzwXLy3rVCKfSBa','4P2mieDPDeH1yIbmB2DPBIbfCNjVCJO','Aw5Uzxjive1m','mJeXmefqwMPfEG','zMLSDgvY','yxv0Ac9PBNzHBgLKlwnYzwrLBNrPywW','DMLZAxrVCG','C2HHCMu','y29SBgvNzq','z2v0BMfKys5JB20','C2TPBerI','Bg9NAw4TzM9YBq','yxbP','ChjVy2vZC1jLzMvYCMfSt25mB2DPBG','ihbLBMrPBMCGCxvLDwvKigLUDgvYywn0Aw9UCYbUyxrPDMvSEs4UlG','AgLKzgvU','DxnLCNm','zgLZCgXHEu5HBwu','y29Hzg1PBG','y2XVC2vZDa','BM93','zw1HAwXVBMrLy2SUy29T','8j+KLIbcB3qGzgv0zwn0zwqUiej5CgfZC2LUzYbYzwrPCMvJDcbMB3iGu0vpigLUzgv4Aw5NlG','Bwf5yMvtAw5NBgu','DxbZzxj0','4PQG77Ipie5ViezPCMvZDg9YzsbqCM9MAwXLigzVDw5KigzVCIbvsuq6','4PYfifzLCMLMAwnHDgLVBIbLBwfPBcbZzw50igfNywLUisbqBgvHC2uGy2HLy2SGEw91CIbPBMjVEc4','C3rHDfnLCNzPy2vZ','DgLTzxrHyMXL','u2LNBIbjBIa8C3zNihDPzhrOpsiXnIiGAgvPz2H0psiXnIiGDMLLD0jVEd0ImcaWidi0idi0iIbMAwXSpsjUB25LiIbZDhjVA2u9iMn1CNjLBNrdB2XVCIiGC3rYB2TLlxDPzhrOpsiYiIbZDhjVA2uTBgLUzwnHCd0ICM91BMqIihn0CM9Rzs1SAw5LAM9PBJ0ICM91BMqIihn0EwXLpsjTyxjNAw4TBgvMDdOGnhb4oYi+phbHDgGGzd0IttuGmtjOmtrnmtiGnwW3idCTnYa3iI8+pc9ZDMC+','C2vHCMnO','zM9YrwfJAa','y28TywrTAw4','sw5JB3jYzwn0igvTywLSig9YihbHC3n3B3jKlIbqBgvHC2uGDhj5igfNywLUlG','z2vUzgvY','C2LNBNvWlwzVCM0','ugfZC3DVCMqGuMvZzxqGrxjYB3i6','ChjPDMfJEq','y3nZ','yM9YzgvYq29SB3i','8j+uKYboBYbtzxnZAw9UlIbhDwvZDcbJAgvJAY4UlG','y3jLzgvUDgLHBa','8j+wSE+4JYbhB29NBguGqNv0Dg9UienSAwnRzwq','ChjVDg90ExbL','ugfZC3DVCMqGBxvZDcbIzsbHDcbSzwfZDca2ignOyxjHy3rLCNmU','z2L0AhvIlMnVBq','Bg9NAw4TCgfZC3DVCMq','BwfPBg5LC2LHlMnVBq','yMLUza','ChjVz3jHBq','y3nZvgv4Da','BNvTyMvY','B3jPz1n0EwXL','zw1HAwW','yNjHBMnOx25HBwu','yxnZAwDUzwrdB2XSzwDLtMfTzq','BgvUz3rO','u2LNBM91DcbLCNjVCJO','Aw5JBhvKzxm','D2vND2vYzM1HAwWUzgu','zhjVCg1HAwWUBwu','BwLUDgvTywLSlMnVBq','Aw5KzxHpzG','C2TPBg1HDhjPEdnaz21HAwWUy29T','zw5KC1DPDgG','Aw5ZDgfUDc1Uyw1L','tg9NAw4GrMfPBgvKoIa','yxv0Ac9Hy2nVDw50lwv4Axn0CY13AxrOlwrPzMzLCMvUDc1JCMvKzw50AwfS','yMfJA2DYB3vUza','z2v0rwXLBwvUDej5swq','Ew91icHZy2HVBgfYkq','yNjHBMnOx2LK','8j+BOE+4JYbtDxbLCIbbzg1PBIbHy2nLC3mGDMvYAwzPzwq','DMfSDwu','l2LUzgv4lMH0BwW','Ew9WBwfPBc5JB20','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','qxv0AcbqCM9MAwXLiezLDgnOievYCM9YoG','r3vLC3qGvxnLCG','ugvYC2LZDgvUy2uGrxjYB3i6','Bg9NAw4','zxjYB3i','xsbqyxrOpvS','Bwv0ywrHDge','DgvTChiUzw1HAwW','yxv0Ac9LBwfPBc1HBhjLywr5lwLUlxvZzq','y3vYCMvUDf9JB2rPBMDFBgv2zwW','yNjHBMnO','DgvZDa','zgLZCgXHEq','yxv0Ac9WB3b1Cc1JBg9ZzwqTyNKTDxnLCG','B25JBgLJAW','yNvYBMvYBwfPBc5PBW','Bg9NAw4Ty2fYza','Ew9WBwfPBc5MCG','y2XHC3nmAxn0','y29SB3i','CM9Szq','yM94u2HHzg93','vuLeoG','pgj1DhrVBIb0ExbLpsjIDxr0B24IigLKpsjYzxnLBMqTDMvYAwz5lwj0BIiGC3r5Bgu9iMjHy2TNCM91BMq6CMDIysGYnteSmtKXldm2ldaUmtGPo2jVCMrLCJOXChGGC29SAwqGCMDIysGYnteSmtKXldm2ldaUnduPo2nVBg9YoInMyMjMmJq7CgfKzgLUzZO2ChGGmtjWEdTIB3jKzxiTCMfKAxvZoJHWEdTJDxjZB3i6Cg9PBNrLCJTMB250lxDLAwDODdO2mda7iJ5szxnLBMqGvMvYAwzPy2f0Aw9UievTywLSpc9IDxr0B24+','Dw5KzwzPBMvK','CgfZC3DVCMq','Dg1WBwfPBc5VCMC','i2y4nZe3mq','CMvZzxrFCgfZC3DVCMq','z3vLC3rFC2vZC2LVBG','ywrTAw4','CMDIysG3ncWYmJiSmti4ldaUmsK','vgvTCg9Yyxj5ig9YigrPC3bVC2fIBguGzw1HAwWGywrKCMvZC2vZigfYzsbUB3qGywXSB3DLzc4GugXLyxnLihvZzsbHigDLBNvPBMuGzw1HAwWU','y2HHCKf0','Aw5ZDgfUDc1YB2XL','zNvSBf9Uyw1L','AMv0ywjSzs5VCMC','CMv0DxjUicHMDw5JDgLVBIGPia','ugXLyxnLihzLCMLMEsb5B3vYigvTywLSigfKzhjLC3mGyMvMB3jLihnPz25PBMCGAw4UienOzwnRihLVDxiGAw5IB3GGkgfUzcbZCgfTigzVBgrLCIKGzM9YihrOzsb2zxjPzMLJyxrPB24GBgLUAY4','Cgf0Ag5HBwu','DxnLCI1WCM9MAwXLlxvWzgf0zwq','yxv0Af91C2vYx2z1BgW','DhjHy2u','zgLZy2fYzc5LBwfPBa','BMv3ihvZzxi','C2LNBL91Ca','4PQHieLUC3rHBNqGCMvSB2fKoIbszxn0B3jPBMCGC2vZC2LVBIbMCM9TignHy2HLifS','C3r5Bgu','qw4GywnJB3vUDcbHBhjLywr5igv4Axn0CYb3AxrOihrOAxmGzw1HAwWUifbSzwfZzsbSB2CGAw4U','B25ZDwjTAxq','yxv0Ac93CM9UzY1WyxnZD29Yza','ugXLyxnLigvUDgvYihLVDxiGCMvHBcbMDwXSig5HBwuU','CMvMCMvZAe5HDMjHCKf1DgG','C2vSzwn0','y2fFC29SDMvKx3bYB2jSzw1Z','4PQHiev4zwn1DgLUzYa'];_0x2a52=function(){return _0x1eff80;};return _0x2a52();}function pickBestUserName(_0x42a5c2,..._0x78ad2d){const _0x26c3ca=_0x46b125;for(const _0x41cbf5 of _0x78ad2d){if(typeof _0x41cbf5==='string'&&_0x41cbf5[_0x26c3ca(0x105)]()&&!isGenericCaName(_0x41cbf5,_0x42a5c2))return formatProperName(_0x41cbf5,_0x42a5c2);}for(const _0x18900f of _0x78ad2d){if(typeof _0x18900f==='string'&&_0x18900f[_0x26c3ca(0x105)]())return formatProperName(_0x18900f,_0x42a5c2);}return formatProperName('',_0x42a5c2);}console[_0x46b125(0x10e)](_0x46b125(0x112)),window[_0x46b125(0x129)]={'ready':![],'data':null};function dispatchAuthReady(_0x4f6943){const _0x50fbe6=_0x46b125;window[_0x50fbe6(0x129)][_0x50fbe6(0x161)]=!![],window['authStatus'][_0x50fbe6(0xe6)]=_0x4f6943,console[_0x50fbe6(0x10e)]('🚀\x20Dispatching\x20auth-ready\x20for:',_0x4f6943['currentUser']?_0x4f6943[_0x50fbe6(0x133)][_0x50fbe6(0x204)]:'guest/visitor'),window[_0x50fbe6(0x11c)](new CustomEvent(_0x50fbe6(0x12a),{'detail':_0x4f6943}));}const lastUser=localStorage[_0x46b125(0x15f)](_0x46b125(0xce))||localStorage[_0x46b125(0x15f)](_0x46b125(0x20d)),path=window[_0x46b125(0x100)][_0x46b125(0xcc)],isCleanAppRoute=(function(){const _0xa5c754=_0x46b125,_0x36f906=(function(){let _0x3176d6=!![];return function(_0x145ce2,_0x3a7112){const _0x27dcfc=_0x3176d6?function(){if(_0x3a7112){const _0x16ddc7=_0x3a7112['apply'](_0x145ce2,arguments);return _0x3a7112=null,_0x16ddc7;}}:function(){};return _0x3176d6=![],_0x27dcfc;};}()),_0x5bed47=_0x36f906(this,function(){const _0x3b3b0c=_0x3324,_0x153a42=function(){const _0x524a05=_0x3324;let _0x414548;try{_0x414548=Function(_0x524a05(0xca)+_0x524a05(0x1ef)+');')();}catch(_0x3743fa){_0x414548=window;}return _0x414548;},_0x284f2a=_0x153a42(),_0x582ae8=_0x284f2a[_0x3b3b0c(0x18d)]=_0x284f2a[_0x3b3b0c(0x18d)]||{},_0x134a79=[_0x3b3b0c(0x10e),_0x3b3b0c(0x116),'info',_0x3b3b0c(0x1f4),'exception',_0x3b3b0c(0x166),_0x3b3b0c(0xcf)];for(let _0x253239=0x0;_0x253239<_0x134a79[_0x3b3b0c(0x1db)];_0x253239++){const _0x35ee98=_0x36f906[_0x3b3b0c(0x146)][_0x3b3b0c(0x1ce)][_0x3b3b0c(0x1d3)](_0x36f906),_0x4fa99e=_0x134a79[_0x253239],_0xba2482=_0x582ae8[_0x4fa99e]||_0x35ee98;_0x35ee98[_0x3b3b0c(0xec)]=_0x36f906[_0x3b3b0c(0x1d3)](_0x36f906),_0x35ee98[_0x3b3b0c(0xfa)]=_0xba2482[_0x3b3b0c(0xfa)]['bind'](_0xba2482),_0x582ae8[_0x4fa99e]=_0x35ee98;}});_0x5bed47();const _0x2ccfee=path['split']('/')[_0xa5c754(0x1a7)](Boolean);if(_0x2ccfee[_0xa5c754(0x1db)]===0x0)return![];const _0x5d644a=[_0xa5c754(0xe1),_0xa5c754(0x1c9),'js',_0xa5c754(0xe6),'pages',_0xa5c754(0x1af),'login',_0xa5c754(0x119),_0xa5c754(0x19d),_0xa5c754(0xf3),_0xa5c754(0x1a2),_0xa5c754(0x123),_0xa5c754(0x1c8),_0xa5c754(0x10d),_0xa5c754(0x174),_0xa5c754(0x1aa),_0xa5c754(0x162),_0xa5c754(0x151)];return!_0x5d644a[_0xa5c754(0x1dd)](_0x2ccfee[0x0][_0xa5c754(0x154)]());}()),isUserDashboard=path[_0x46b125(0x1e3)]('/dashboard')||path['includes'](_0x46b125(0x165))||path[_0x46b125(0x1dd)](_0x46b125(0xdd))||path['includes'](_0x46b125(0x1bf))||window['location'][_0x46b125(0x1c1)][_0x46b125(0x1dd)]('tab=timetable')||isCleanAppRoute;if(lastUser&&isUserDashboard)try{const parsed=JSON[_0x46b125(0x15c)](lastUser);console[_0x46b125(0x10e)](_0x46b125(0xd3),parsed[_0x46b125(0x204)],']'),dispatchAuthReady({'user':{'uid':parsed['id'],'email':parsed[_0x46b125(0x1d8)],'displayName':parsed[_0x46b125(0x14a)]},'currentUser':parsed});}catch(_0x26cea8){console[_0x46b125(0x116)]('Auth\x20cache\x20corrupted'),localStorage['removeItem'](_0x46b125(0xce));}let authInitialized=![];export async function initAuth(){const _0x1a2217=_0x46b125;if(authInitialized)return;authInitialized=!![],console[_0x1a2217(0x10e)]('🔐\x20Starting\x20Firebase\x20Auth\x20Service...'),setPersistence(auth,browserLocalPersistence)[_0x1a2217(0x115)](_0x2ec9a1=>console[_0x1a2217(0x116)](_0x1a2217(0x1f2),_0x2ec9a1));const _0x255005=/(?:^|\/)(?:auth|login)(?:\.html)?$/i[_0x1a2217(0x1fb)](path);getRedirectResult(auth)[_0x1a2217(0x115)](_0x30735f=>{const _0x5675ad=_0x1a2217;console[_0x5675ad(0x1f4)]('Redirect\x20Sign-in\x20Error:',_0x30735f);if(_0x255005)showAuthBanner('Login\x20Failed:\x20'+_0x30735f[_0x5675ad(0x13c)]);});const _0x1452d4=_0x50b8d1=>{const _0x1ec7f9=_0x1a2217;if(window[_0x1ec7f9(0xf2)])return console['log']('Signup\x20in\x20progress,\x20skipping\x20redirection.'),![];const _0x4ca642=path[_0x1ec7f9(0x1dd)](_0x1ec7f9(0x197));console['log']('🛡️\x20Nav\x20Check:\x20Role=['+_0x50b8d1+_0x1ec7f9(0x1f5)+path+']');if(_0x255005||path==='/'||/(?:^|\/)index(?:\.html)?$/i[_0x1ec7f9(0x1fb)](path))return console[_0x1ec7f9(0x10e)](_0x1ec7f9(0x15e),_0x50b8d1),window[_0x1ec7f9(0x100)][_0x1ec7f9(0xf7)]=(_0x4ca642?_0x1ec7f9(0x16c):'')+_0x1ec7f9(0x19d),!![];return![];};let _0xdacab6=null;onAuthStateChanged(auth,async _0x5396d9=>{const _0x501cad=_0x1a2217;_0xdacab6&&(_0xdacab6(),_0xdacab6=null);if(_0x5396d9){console[_0x501cad(0x10e)](_0x501cad(0x190),_0x5396d9[_0x501cad(0x1d8)],_0x501cad(0x206),_0x5396d9[_0x501cad(0x120)]);const _0x356031=['tanishqagrawal1103@gmail.com',_0x501cad(0x1e2)],_0x59bc65=(_0x5396d9[_0x501cad(0x1d8)]||'')['toLowerCase'](),_0x3b946b=!_0x356031[_0x501cad(0x1dd)](_0x59bc65)&&_0x59bc65?Promise[_0x501cad(0x194)]([((async()=>{const _0x16f592=_0x501cad;try{let _0x5ae102=window['supabase']||(typeof supabase!==_0x16f592(0x208)?supabase:null);if(!_0x5ae102){const _0xd9a5bd=await import(_0x16f592(0x134));_0x5ae102=_0xd9a5bd?.['dbClient']||window['supabase']||null;}if(!_0x5ae102)return{'checked':![],'row':null};const {data:_0x5d4d0a,error:_0x485879}=await _0x5ae102[_0x16f592(0xdf)]('co_admins')['select']('*')[_0x16f592(0x153)](_0x16f592(0x1d8),_0x59bc65)[_0x16f592(0x1ba)]();return{'checked':!_0x485879,'row':_0x5d4d0a||null};}catch(_0x53429e){return{'checked':![],'row':null};}})()),new Promise(_0x203702=>setTimeout(()=>_0x203702({'checked':![],'row':null}),0x9c4))]):Promise[_0x501cad(0xe8)]({'checked':!![],'row':null}),_0x197866=async _0x4a4cf6=>{const _0x2b63dd=_0x501cad;let _0x3de121;if(_0x4a4cf6&&_0x4a4cf6['exists']()){_0x3de121={'id':_0x5396d9['uid'],..._0x4a4cf6[_0x2b63dd(0xe6)]()};const _0xbe2df3=pickBestUserName(_0x5396d9[_0x2b63dd(0x1d8)],_0x3de121['name'],_0x5396d9[_0x2b63dd(0x1b4)]);_0xbe2df3&&_0xbe2df3!==_0x3de121['name']&&(_0x3de121['name']=_0xbe2df3,updateDoc(doc(db,_0x2b63dd(0x1b3),_0x5396d9[_0x2b63dd(0x120)]),{'name':_0xbe2df3})[_0x2b63dd(0x115)](()=>{}));const _0x221b41=_0x5396d9[_0x2b63dd(0x183)]||_0x5396d9[_0x2b63dd(0x130)]?.['find'](_0x2b55d4=>_0x2b55d4['providerId']===_0x2b63dd(0xfb))?.['photoURL']||'';(!_0x3de121[_0x2b63dd(0x12f)]||!String(_0x3de121[_0x2b63dd(0x12f)])['trim']())&&_0x221b41&&(_0x3de121['photo']=_0x221b41,updateDoc(doc(db,'users',_0x5396d9[_0x2b63dd(0x120)]),{'photo':_0x221b41})[_0x2b63dd(0x115)](()=>{})),console[_0x2b63dd(0x10e)](_0x2b63dd(0xf6),_0x3de121[_0x2b63dd(0x204)]);}else{console[_0x2b63dd(0x116)](_0x2b63dd(0x1bc),_0x5396d9['uid']);let _0x54a782='';try{const _0x257646=sessionStorage['getItem'](_0x2b63dd(0xe0))||localStorage[_0x2b63dd(0x15f)](_0x2b63dd(0xe0));if(_0x257646){const _0x197408=JSON[_0x2b63dd(0x15c)](_0x257646);if(_0x197408&&_0x197408['email']===(_0x5396d9[_0x2b63dd(0x1d8)]||'')[_0x2b63dd(0x154)]()&&_0x197408[_0x2b63dd(0x14a)])_0x54a782=_0x197408['name'];}}catch(_0x1bd033){}_0x3de121={'id':_0x5396d9[_0x2b63dd(0x120)],'email':_0x5396d9[_0x2b63dd(0x1d8)][_0x2b63dd(0x154)](),'role':_0x2b63dd(0x155),'college':'','collegeId':'','collegeName':'','name':pickBestUserName(_0x5396d9[_0x2b63dd(0x1d8)],_0x54a782,_0x5396d9[_0x2b63dd(0x1b4)]),'photo':_0x5396d9['photoURL']},setDoc(doc(db,_0x2b63dd(0x1b3),_0x5396d9[_0x2b63dd(0x120)]),{..._0x3de121,'createdAt':serverTimestamp()});}_0x3de121[_0x2b63dd(0x1b4)]=_0x3de121[_0x2b63dd(0x14a)];const _0x478c6b=(_0x3de121[_0x2b63dd(0x1d8)]||_0x5396d9[_0x2b63dd(0x1d8)]||'')['toLowerCase']();if(_0x356031[_0x2b63dd(0x1dd)](_0x478c6b))_0x3de121[_0x2b63dd(0x204)]=_0x2b63dd(0x20e),console[_0x2b63dd(0x10e)](_0x2b63dd(0x1eb));else{const {checked:_0x196627,row:_0x316f90}=await _0x3b946b;if(_0x316f90&&String(_0x316f90[_0x2b63dd(0x1d8)]||'')[_0x2b63dd(0x105)]()[_0x2b63dd(0x154)]()===_0x478c6b)_0x3de121[_0x2b63dd(0x204)]='coadmin',_0x3de121[_0x2b63dd(0x180)]=_0x316f90[_0x2b63dd(0xe3)]||'',_0x3de121[_0x2b63dd(0x1da)]=_0x316f90[_0x2b63dd(0x109)]||'',_0x3de121[_0x2b63dd(0x102)]=_0x316f90[_0x2b63dd(0x1ea)]||'',_0x3de121[_0x2b63dd(0x19b)]=_0x316f90[_0x2b63dd(0x1d9)]||'',_0x3de121[_0x2b63dd(0x182)]=_0x316f90['college_id']||'',_0x3de121[_0x2b63dd(0xe2)]=_0x316f90['college_name']||'',_0x3de121[_0x2b63dd(0x142)]=_0x316f90[_0x2b63dd(0x1ea)]||'',_0x3de121[_0x2b63dd(0x19f)]=_0x316f90['branch_name']||'';else{const _0x4a731d=String(_0x3de121[_0x2b63dd(0x204)]||'')[_0x2b63dd(0x154)]();_0x3de121['role']=_0x2b63dd(0x155),_0x196627&&[_0x2b63dd(0x20e),_0x2b63dd(0x1c3),_0x2b63dd(0x1b5),'superadmin',_0x2b63dd(0x19e)][_0x2b63dd(0x1dd)](_0x4a731d)&&updateDoc(doc(db,'users',_0x5396d9[_0x2b63dd(0x120)]),{'role':_0x2b63dd(0x155)})[_0x2b63dd(0x115)](()=>{});}}const _0x4d68bb=_0x5396d9[_0x2b63dd(0x130)]?.['some'](_0x1531e9=>_0x1531e9[_0x2b63dd(0x14b)]===_0x2b63dd(0x209))&&!_0x5396d9['providerData']?.[_0x2b63dd(0x12c)](_0x5885a9=>_0x5885a9[_0x2b63dd(0x14b)]===_0x2b63dd(0xfb)||_0x5885a9[_0x2b63dd(0x14b)]===_0x2b63dd(0x1d0)),_0x462d2c=_0x5396d9[_0x2b63dd(0x1f6)]?.[_0x2b63dd(0xe4)]?new Date(_0x5396d9[_0x2b63dd(0x1f6)][_0x2b63dd(0xe4)])['getTime']():0x0,_0x57c4d8=Date[_0x2b63dd(0x15c)]('2026-12-19T00:00:00Z');if(!window[_0x2b63dd(0xf2)]&&_0x4d68bb&&!_0x5396d9['emailVerified']&&_0x462d2c>=_0x57c4d8){const _0xc587fc=_0x5396d9;clearAuthCaches(),window[_0x2b63dd(0x133)]=null,showAuthBanner(_0x2b63dd(0xcb),![],_0x2b63dd(0x207)),setTimeout(()=>{const _0x1e9f2b=_0x2b63dd,_0x576044=document[_0x1e9f2b(0x1e8)](_0x1e9f2b(0x144));_0x576044&&(_0x576044['onclick']=async()=>{const _0x2fbac9=_0x1e9f2b;try{await sendEmailVerification(_0xc587fc),showAuthBanner(_0x2fbac9(0x1bd),!![]);}catch(_0x5bc670){showAuthBanner('Could\x20not\x20resend\x20right\x20now:\x20'+_0x5bc670[_0x2fbac9(0x13c)]);}});},0x0),await signOut(auth),resetAuthButtons();return;}if(window['selectedLoginRole']){const _0x4d532a=window[_0x2b63dd(0x139)]===_0x2b63dd(0x20e),_0x38601f=_0x3de121[_0x2b63dd(0x204)]===_0x2b63dd(0x20e)||_0x3de121[_0x2b63dd(0x204)]===_0x2b63dd(0x1c3);if(_0x4d532a&&!_0x38601f){console[_0x2b63dd(0x116)](_0x2b63dd(0x135)),clearAuthCaches(),window[_0x2b63dd(0x133)]=null,await signOut(auth),resetAuthButtons(),showAuthBanner(_0x2b63dd(0x106));return;}if(!_0x4d532a&&_0x38601f){console[_0x2b63dd(0x116)](_0x2b63dd(0x167)),clearAuthCaches(),window[_0x2b63dd(0x133)]=null,await signOut(auth),resetAuthButtons(),showAuthBanner(_0x2b63dd(0x11f));return;}}try{const _0x2fb5f4=JSON[_0x2b63dd(0x15c)](localStorage[_0x2b63dd(0x15f)](_0x2b63dd(0xce))||'null')||{},_0x5338e8=JSON['parse'](localStorage['getItem'](_0x2b63dd(0x17b)+_0x3de121['id'])||'null')||{},_0x334932=_0x2fb5f4[_0x2b63dd(0x12f)]||_0x5338e8['photo'];_0x334932&&(_0x334932['includes'](_0x2b63dd(0x107))||_0x334932[_0x2b63dd(0x1dd)]('supabase'))&&!_0x3de121[_0x2b63dd(0x12f)]?.['includes']('api.skilmatrix.site/api/assets/')&&(_0x3de121['photo']=_0x334932);if(!_0x3de121['photo']&&_0x334932)_0x3de121[_0x2b63dd(0x12f)]=_0x334932;if(_0x3de121[_0x2b63dd(0x12f)])_0x3de121['photoURL']=_0x3de121[_0x2b63dd(0x12f)];const _0x192c3f=[_0x5338e8[_0x2b63dd(0x14a)],_0x2fb5f4['name']][_0x2b63dd(0x18c)](_0x4e9e0a=>typeof _0x4e9e0a===_0x2b63dd(0x17a)&&_0x4e9e0a[_0x2b63dd(0x105)]()&&!isGenericCaName(_0x4e9e0a,_0x3de121[_0x2b63dd(0x1d8)]));_0x192c3f&&isGenericCaName(_0x3de121[_0x2b63dd(0x14a)],_0x3de121[_0x2b63dd(0x1d8)])&&(_0x3de121[_0x2b63dd(0x14a)]=_0x192c3f,_0x3de121[_0x2b63dd(0x1b4)]=_0x192c3f);const _0x48d20d=(_0x2fff26,..._0x1fbb32)=>{const _0x22d1e4=_0x2b63dd;if(!_0x3de121[_0x2fff26]){const _0x42fbbc=_0x1fbb32['find'](_0x37ceb0=>typeof _0x37ceb0===_0x22d1e4(0x17a)?_0x37ceb0[_0x22d1e4(0x105)]():_0x37ceb0);if(_0x42fbbc)_0x3de121[_0x2fff26]=_0x42fbbc;}};_0x48d20d(_0x2b63dd(0x1ab),_0x5338e8[_0x2b63dd(0x1ab)],_0x2fb5f4[_0x2b63dd(0x1ab)],_0x2fb5f4[_0x2b63dd(0x17f)]),_0x48d20d(_0x2b63dd(0x17f),_0x3de121[_0x2b63dd(0x1ab)],_0x5338e8[_0x2b63dd(0x1ab)],_0x2fb5f4[_0x2b63dd(0x17f)]),_0x48d20d('branch',_0x5338e8[_0x2b63dd(0x1fa)],_0x2fb5f4[_0x2b63dd(0x1fa)]),_0x48d20d(_0x2b63dd(0xf4),_0x5338e8['year'],_0x2fb5f4[_0x2b63dd(0xf4)]),_0x48d20d('semester',_0x5338e8[_0x2b63dd(0x141)],_0x2fb5f4[_0x2b63dd(0x141)]),_0x48d20d(_0x2b63dd(0x1d4),_0x5338e8['program'],_0x2fb5f4['program']),_0x48d20d(_0x2b63dd(0x15d),_0x5338e8['phone'],_0x2fb5f4[_0x2b63dd(0x15d)]),_0x48d20d('countryCode',_0x5338e8[_0x2b63dd(0x185)],_0x2fb5f4[_0x2b63dd(0x185)]),_0x48d20d(_0x2b63dd(0x1c5),_0x5338e8[_0x2b63dd(0x1c5)],_0x2fb5f4[_0x2b63dd(0x1c5)]);if(!Array[_0x2b63dd(0x171)](_0x3de121[_0x2b63dd(0x140)])&&Array['isArray'](_0x5338e8[_0x2b63dd(0x140)]))_0x3de121['skills']=_0x5338e8[_0x2b63dd(0x140)];}catch(_0x1b6a0f){}const _0x4644cc=_0x5396d9[_0x2b63dd(0x1f6)]?.[_0x2b63dd(0xe4)]?new Date(_0x5396d9['metadata']['creationTime'])[_0x2b63dd(0x181)]():0x0,_0x4d9294=_0x5396d9['metadata']?.[_0x2b63dd(0x121)]?new Date(_0x5396d9[_0x2b63dd(0x1f6)]['lastSignInTime'])[_0x2b63dd(0x181)]():0x0;_0x3de121['isNewUser']=_0x4644cc&&_0x4d9294?Math[_0x2b63dd(0x14c)](_0x4d9294-_0x4644cc)<0xea60:![],window[_0x2b63dd(0x133)]=_0x3de121,localStorage[_0x2b63dd(0x147)](_0x2b63dd(0xce),JSON[_0x2b63dd(0x18a)](_0x3de121));try{let _0x3e92f3=window[_0x2b63dd(0x191)]||window[_0x2b63dd(0x1ad)]||(typeof supabase!==_0x2b63dd(0x208)?supabase:null);if(!_0x3e92f3){const _0x207265=await import(_0x2b63dd(0x134));_0x3e92f3=_0x207265?.[_0x2b63dd(0x11a)]||null;}if(_0x3e92f3){const _0x2bfd07=localStorage[_0x2b63dd(0x15f)]('ca_solved_problems_'+_0x3de121['id']);let _0xe91bce=[];if(_0x2bfd07)try{_0xe91bce=JSON[_0x2b63dd(0x15c)](_0x2bfd07);}catch(_0x47c814){}const _0x41e54a=Array['isArray'](_0xe91bce)?_0xe91bce['length']*0x19:0x0,_0x28fe8d=Array['isArray'](_0xe91bce)&&_0xe91bce['length']>0x0?_0xe91bce[_0x2b63dd(0x1db)]+0x1:0x1;Promise[_0x2b63dd(0xeb)]([_0x3e92f3[_0x2b63dd(0xdf)](_0x2b63dd(0x1b3))[_0x2b63dd(0xda)]('*')['eq'](_0x2b63dd(0x120),_0x3de121['id'])['maybeSingle'](),_0x3e92f3['from']('profiles')[_0x2b63dd(0xda)](_0x2b63dd(0x164))['eq'](_0x2b63dd(0x120),_0x3de121['id'])[_0x2b63dd(0x1ba)]()])[_0x2b63dd(0x186)](async([{data:_0x1afef0},{data:_0x8bd166}])=>{const _0x4b636d=_0x2b63dd;let _0x52e89d=[];if(_0x1afef0&&_0x1afef0['ca_solved_problems'])try{const _0x4e0dc5=typeof _0x1afef0[_0x4b636d(0xdb)]===_0x4b636d(0x17a)?JSON[_0x4b636d(0x15c)](_0x1afef0[_0x4b636d(0xdb)]):_0x1afef0[_0x4b636d(0xdb)];if(Array[_0x4b636d(0x171)](_0x4e0dc5))_0x52e89d=_0x4e0dc5;}catch(_0x552528){}const _0x29f56e=Array[_0x4b636d(0xdf)](new Set([...Array['isArray'](_0xe91bce)?_0xe91bce:[],..._0x52e89d])),_0x69c6fd=JSON['stringify'](_0x29f56e);try{localStorage[_0x4b636d(0x147)](_0x4b636d(0x198)+_0x3de121['id'],_0x69c6fd);}catch(_0x5877c6){}const _0x425cbd=(_0x7dfe31,_0x43e52c=[])=>{const _0x44a2cb=_0x4b636d,_0x46e258=typeof _0x7dfe31===_0x44a2cb(0x17a)?_0x7dfe31[_0x44a2cb(0x105)]():'';return!_0x46e258||_0x43e52c[_0x44a2cb(0x1dd)](_0x46e258[_0x44a2cb(0x154)]())?'':_0x46e258;},_0x2da972=_0x1afef0?_0x1afef0['coding_xp']||0x0:0x0,_0x13153d=Math[_0x4b636d(0x12e)](_0x41e54a,_0x2da972),_0x4c485d=Math[_0x4b636d(0x12e)](_0x28fe8d,_0x1afef0?_0x1afef0['current_coding_level']||0x1:0x1,_0x29f56e['length']+0x1),_0x1aa8b6=_0x425cbd(_0x1afef0?.[_0x4b636d(0xc8)],[_0x4b636d(0xde)])||_0x425cbd(_0x8bd166?.[_0x4b636d(0xc8)],['scholar'])||_0x425cbd(_0x1afef0?.[_0x4b636d(0x14a)],['scholar']),_0xec2338=pickBestUserName(_0x3de121['email'],_0x1aa8b6,_0x3de121[_0x4b636d(0x14a)],_0x5396d9['displayName']),_0x40d7ba=_0x425cbd(_0x1afef0?.[_0x4b636d(0x109)],[_0x4b636d(0x10b),'skil\x20matrix\x20scholar'])||_0x425cbd(_0x8bd166?.['college_name'],[_0x4b636d(0x10b),'skil\x20matrix\x20scholar'])||_0x425cbd(_0x1afef0?.[_0x4b636d(0x16b)],[_0x4b636d(0x10b),'skil\x20matrix\x20scholar']),_0x511369=_0x40d7ba||_0x425cbd(_0x3de121[_0x4b636d(0x17f)],[_0x4b636d(0x10b),'skil\x20matrix\x20scholar'])||_0x425cbd(_0x3de121[_0x4b636d(0x1ab)],[_0x4b636d(0x10b),'skil\x20matrix\x20scholar'])||'',_0x69f111=_0x425cbd(_0x1afef0?.['branch_name'])||_0x425cbd(_0x1afef0?.[_0x4b636d(0x1ea)])||_0x3de121['branch']||'',_0x1c88df=_0x425cbd(_0x1afef0?.[_0x4b636d(0x141)])||_0x3de121['semester']||'',_0x17899e=_0x5396d9[_0x4b636d(0x183)]||_0x5396d9['providerData']?.[_0x4b636d(0x18c)](_0x3e584a=>_0x3e584a[_0x4b636d(0x14b)]===_0x4b636d(0xfb))?.[_0x4b636d(0x183)]||'',_0x1967c7=[_0x1afef0?.[_0x4b636d(0xf8)],_0x8bd166?.[_0x4b636d(0xf8)],_0x1afef0?.[_0x4b636d(0x104)],_0x8bd166?.[_0x4b636d(0x104)],_0x3de121[_0x4b636d(0x12f)],_0x17899e]['map'](_0x8dfb44=>typeof _0x8dfb44===_0x4b636d(0x17a)?_0x8dfb44[_0x4b636d(0x105)]():'')[_0x4b636d(0x1a7)](_0x56fac7=>_0x56fac7&&_0x56fac7!=='null'&&_0x56fac7!==_0x4b636d(0x208)&&!_0x56fac7[_0x4b636d(0xe9)]('blob:')),_0x102b84=_0x1967c7['find'](_0x41f26e=>_0x41f26e['includes']('api.skilmatrix.site/api/assets/')||_0x41f26e['includes'](_0x4b636d(0x191))||_0x41f26e['startsWith']('data:')),_0x1b11d7=_0x102b84||_0x1967c7[0x0]||'';if(_0xec2338!==_0x3de121[_0x4b636d(0x14a)]){_0x3de121['name']=_0xec2338,_0x3de121['displayName']=_0xec2338;try{await updateDoc(doc(db,_0x4b636d(0x1b3),_0x3de121['id']),{'name':_0xec2338});}catch(_0x40bbbb){}try{if(!_0x5396d9[_0x4b636d(0x1b4)]||isGenericCaName(_0x5396d9[_0x4b636d(0x1b4)],_0x3de121[_0x4b636d(0x1d8)]))await updateProfile(_0x5396d9,{'displayName':_0xec2338});}catch(_0x48f53e){}}_0x1b11d7&&_0x1b11d7!==_0x3de121[_0x4b636d(0x12f)]&&(_0x3de121[_0x4b636d(0x12f)]=_0x1b11d7,_0x3de121[_0x4b636d(0x183)]=_0x1b11d7);if(window[_0x4b636d(0x133)]&&window[_0x4b636d(0x133)]['id']===_0x3de121['id']){window[_0x4b636d(0x133)]['name']=_0xec2338,window['currentUser']['displayName']=_0xec2338;_0x1b11d7&&(window[_0x4b636d(0x133)][_0x4b636d(0x12f)]=_0x1b11d7,window[_0x4b636d(0x133)][_0x4b636d(0x183)]=_0x1b11d7);_0x511369&&(window[_0x4b636d(0x133)]['college']=_0x511369,window[_0x4b636d(0x133)][_0x4b636d(0x17f)]=_0x511369);if(_0x69f111)window['currentUser'][_0x4b636d(0x1fa)]=_0x69f111;if(_0x1c88df)window['currentUser'][_0x4b636d(0x141)]=_0x1c88df;if(_0x1afef0?.['xp']!==undefined)window[_0x4b636d(0x133)]['xp']=Math[_0x4b636d(0x12e)](Number(_0x1afef0['xp']||0x0),Number(window[_0x4b636d(0x133)]['xp']||0x0));if(_0x1afef0?.['uploads']!==undefined)window[_0x4b636d(0x133)]['uploads']=Math[_0x4b636d(0x12e)](Number(_0x1afef0['uploads']||0x0),Number(window[_0x4b636d(0x133)][_0x4b636d(0x131)]||0x0));window['currentUser'][_0x4b636d(0x179)]=_0x13153d,window['currentUser'][_0x4b636d(0x1f9)]=_0x4c485d;_0x1afef0&&typeof _0x1afef0[_0x4b636d(0x192)]===_0x4b636d(0x1d6)&&(window[_0x4b636d(0x133)]['coding_streak']=_0x1afef0[_0x4b636d(0x192)]);try{localStorage[_0x4b636d(0x147)](_0x4b636d(0xce),JSON[_0x4b636d(0x18a)](window[_0x4b636d(0x133)]));}catch(_0x4ce27c){}if(typeof window[_0x4b636d(0x14f)]==='function')window[_0x4b636d(0x14f)]();if(typeof window[_0x4b636d(0x13d)]==='function')window[_0x4b636d(0x13d)]();if(typeof window[_0x4b636d(0xd9)]===_0x4b636d(0x169))window[_0x4b636d(0xd9)]();try{window['dispatchEvent'](new CustomEvent(_0x4b636d(0xcd),{'detail':window[_0x4b636d(0x133)]}));}catch(_0x1b4f9c){}}const _0x1021ed={'uid':_0x3de121['id'],'email':_0x3de121[_0x4b636d(0x1d8)],'full_name':_0xec2338,'role':_0x3de121[_0x4b636d(0x204)]||_0x4b636d(0x155),'coding_xp':_0x13153d,'current_coding_level':_0x4c485d,'ca_solved_problems':_0x69c6fd};_0x511369&&(_0x1021ed['college_name']=_0x511369,_0x1021ed[_0x4b636d(0xe3)]=_0x511369);if(_0x1b11d7)_0x1021ed['avatar_url']=_0x1b11d7;_0x3de121[_0x4b636d(0x1d8)]&&typeof window['generateReferralCode']==='function'&&(_0x1021ed['referral_code']=window['generateReferralCode'](_0x3de121['email'])),_0x3e92f3[_0x4b636d(0xdf)](_0x4b636d(0x1b3))[_0x4b636d(0x1bb)](_0x1021ed,{'onConflict':_0x4b636d(0x120)})[_0x4b636d(0x186)]()[_0x4b636d(0x115)](_0x11ae77=>console['warn']('Supabase\x20auto-sync\x20failed:',_0x11ae77));})[_0x2b63dd(0x115)](()=>{});}}catch(_0x322884){}if(window[_0x2b63dd(0x1b0)]){let _0x2b92fc=![],_0x10d62f='';try{let _0x410fc3=sessionStorage[_0x2b63dd(0x15f)](_0x2b63dd(0xe0))||localStorage['getItem'](_0x2b63dd(0xe0));if(_0x410fc3){const _0x954705=JSON['parse'](_0x410fc3);if(_0x954705[_0x2b63dd(0x1d8)]===_0x3de121[_0x2b63dd(0x1d8)][_0x2b63dd(0x154)]()&&Date['now']()-_0x954705['ts']<0x927c0){_0x2b92fc=!![],_0x10d62f=_0x954705[_0x2b63dd(0x177)]||'';try{sessionStorage['removeItem'](_0x2b63dd(0xe0));}catch(_0x310817){}try{localStorage['removeItem'](_0x2b63dd(0xe0));}catch(_0x4aba1f){}}}}catch(_0x4e144d){}if(!_0x2b92fc){const _0x2e8f41=_0x5396d9['metadata']?.[_0x2b63dd(0xe4)]?new Date(_0x5396d9[_0x2b63dd(0x1f6)][_0x2b63dd(0xe4)])[_0x2b63dd(0x181)]():0x0,_0x286e9a=_0x5396d9['metadata']?.[_0x2b63dd(0x121)]?new Date(_0x5396d9['metadata']['lastSignInTime'])[_0x2b63dd(0x181)]():0x0;_0x2b92fc=Math['abs'](_0x2e8f41-_0x286e9a)<0x3a98;}const _0x3df633=_0x10d62f||(window[_0x2b63dd(0x15a)]?window[_0x2b63dd(0x15a)]():'');window[_0x2b63dd(0x1b0)](_0x3de121[_0x2b63dd(0x1d8)],_0x5396d9[_0x2b63dd(0x120)],_0x3df633,_0x2b92fc);}const _0x4fb14c=document[_0x2b63dd(0x1e8)](_0x2b63dd(0x113));_0x4fb14c&&_0x3de121[_0x2b63dd(0x12f)]&&!_0x3de121[_0x2b63dd(0x12f)][_0x2b63dd(0xe9)](_0x2b63dd(0x17c))&&(_0x4fb14c[_0x2b63dd(0x1a5)]=_0x2b63dd(0x117)+_0x3de121[_0x2b63dd(0x12f)]+'\x22\x20referrerpolicy=\x22no-referrer\x22\x20style=\x22width:100%;\x20height:100%;\x20border-radius:50%;\x20object-fit:cover;\x22\x20onerror=\x22this.style.display=\x27none\x27;\x20this.parentElement.innerText=\x27'+(_0x3de121[_0x2b63dd(0x14a)]||'U')[_0x2b63dd(0xc6)](0x0)+'\x27\x22>');const _0x9cd6df=document[_0x2b63dd(0x1e8)](_0x2b63dd(0xc7));if(_0x9cd6df)_0x9cd6df[_0x2b63dd(0x10c)]=(_0x3de121[_0x2b63dd(0x204)]||_0x2b63dd(0x132))['toUpperCase']();const _0x38e01a=document['getElementById'](_0x2b63dd(0x1e4));if(_0x38e01a&&_0x3de121[_0x2b63dd(0x14a)])_0x38e01a[_0x2b63dd(0x10c)]=_0x3de121[_0x2b63dd(0x14a)];if(typeof window[_0x2b63dd(0x163)]===_0x2b63dd(0x169))window['hydrateUserProfile']();dispatchAuthReady({'user':_0x5396d9,'currentUser':_0x3de121}),_0x1452d4(_0x3de121[_0x2b63dd(0x204)]);if(window[_0x2b63dd(0x12d)]&&window['_pendingInteractions'][_0x2b63dd(0x1db)]>0x0){console[_0x2b63dd(0x10e)](_0x2b63dd(0xdc)+window[_0x2b63dd(0x12d)][_0x2b63dd(0x1db)]+_0x2b63dd(0x1b1));const _0x1105cc=[...window[_0x2b63dd(0x12d)]];window['_pendingInteractions']=[],_0x1105cc[_0x2b63dd(0x1c2)](_0xb3fcd7=>_0xb3fcd7());}};if(_0x255005)try{const _0x8828c5=await Promise[_0x501cad(0x194)]([getDoc(doc(db,_0x501cad(0x1b3),_0x5396d9[_0x501cad(0x120)])),new Promise(_0x308bad=>setTimeout(()=>_0x308bad(null),0x384))]);await _0x197866(_0x8828c5);}catch(_0x5e3c7d){console['error'](_0x501cad(0x1f0),_0x5e3c7d),await _0x197866(null);}else _0xdacab6=onSnapshot(doc(db,'users',_0x5396d9[_0x501cad(0x120)]),_0x197866,_0x1dcece=>{const _0x2740fc=_0x501cad;console[_0x2740fc(0x1f4)](_0x2740fc(0x125),_0x1dcece);});}else{console[_0x501cad(0x10e)](_0x501cad(0x1cb));const _0x9947a0=localStorage[_0x501cad(0x15f)](_0x501cad(0x20d));if(_0x9947a0)try{const _0x2683ff=JSON['parse'](_0x9947a0);dispatchAuthReady({'user':{'uid':_0x2683ff['id']},'currentUser':_0x2683ff});return;}catch(_0x579c37){localStorage['removeItem'](_0x501cad(0x20d));}if(isUserDashboard){const _0xab0b76=/bot|googlebot|crawler|spider|robot|crawling/i['test'](navigator[_0x501cad(0x157)]);if(!_0xab0b76){console[_0x501cad(0x10e)]('🎟️\x20Guest\x20accessing\x20Dashboard/Notes\x20Hub.\x20Auto-generating\x20guest\x20session...');const _0x29d418={'id':'guest_'+Date[_0x501cad(0x1b7)](),'name':_0x501cad(0x1f1),'role':_0x501cad(0x101),'isGuest':!![]};localStorage[_0x501cad(0x147)]('guest_session',JSON[_0x501cad(0x18a)](_0x29d418)),window[_0x501cad(0x133)]=_0x29d418,dispatchAuthReady({'user':{'uid':_0x29d418['id']},'currentUser':_0x29d418});return;}else console[_0x501cad(0x10e)](_0x501cad(0x1b9));}dispatchAuthReady({'user':null,'currentUser':null});}}),_0x255005&&initAuthForms();}function initAuthForms(){const _0x2c8b60=_0x46b125,_0x15801e=document[_0x2c8b60(0x1e8)](_0x2c8b60(0x1ae));_0x15801e&&(_0x15801e[_0x2c8b60(0xd6)]=async _0x1a80a2=>{const _0x378b4b=_0x2c8b60;_0x1a80a2[_0x378b4b(0x150)]();const _0x32b7cb=document[_0x378b4b(0x1e8)](_0x378b4b(0x187))[_0x378b4b(0x1ec)]['trim'](),_0x116447=document[_0x378b4b(0x1e8)](_0x378b4b(0x1d1))[_0x378b4b(0x1ec)],_0x16da8a=validateAuthEmail(_0x32b7cb);if(!_0x16da8a['ok']){showAuthBanner(_0x16da8a[_0x378b4b(0x1f4)]);return;}const _0x2442da=_0x16da8a['email'],_0x5a4fd0=_0x15801e[_0x378b4b(0x176)](_0x378b4b(0xfe)),_0x213d2c=_0x5a4fd0?_0x5a4fd0['innerHTML']:'';_0x5a4fd0&&(_0x5a4fd0[_0x378b4b(0x1a5)]=_0x378b4b(0xf5),_0x5a4fd0[_0x378b4b(0x18f)]=!![]);try{await signInWithEmailAndPassword(auth,_0x2442da,_0x116447);if(typeof gtag===_0x378b4b(0x169))gtag(_0x378b4b(0x17d),_0x378b4b(0x1f3),{'method':_0x378b4b(0xfd)});}catch(_0x10c882){_0x5a4fd0&&(_0x5a4fd0[_0x378b4b(0x1a5)]=_0x213d2c,_0x5a4fd0[_0x378b4b(0x18f)]=![]);if(_0x10c882[_0x378b4b(0xea)]===_0x378b4b(0x1a8)||_0x10c882['code']===_0x378b4b(0xd7)||_0x10c882[_0x378b4b(0xea)]===_0x378b4b(0x18e)){try{let _0x3fc856=[];try{_0x3fc856=await fetchSignInMethodsForEmail(auth,_0x2442da);}catch(_0x1be604){console[_0x378b4b(0x116)]('fetchSignInMethodsForEmail\x20blocked\x20by\x20Firebase\x20rules:',_0x1be604);}if(_0x3fc856&&_0x3fc856[_0x378b4b(0x1dd)]('google.com')&&!_0x3fc856['includes'](_0x378b4b(0x209))){const _0x151275=await signInWithPopup(auth,provider),_0xcb43a8=EmailAuthProvider[_0x378b4b(0x1cc)](_0x2442da,_0x116447);await linkWithCredential(_0x151275[_0x378b4b(0x155)],_0xcb43a8);if(typeof gtag===_0x378b4b(0x169))gtag(_0x378b4b(0x17d),_0x378b4b(0x1f3),{'method':'Email'});return;}}catch(_0x25bc25){_0x25bc25[_0x378b4b(0xea)]===_0x378b4b(0x158)?showAuthBanner(_0x378b4b(0x1cf)):showAuthBanner('Incorrect\x20password.\x20Try\x20again,\x20or\x20use\x20the\x20Google\x20button\x20to\x20sign\x20in.');return;}showAuthBanner(_0x378b4b(0x1c4));}else showAuthBanner(_0x378b4b(0x1e5)+_0x10c882[_0x378b4b(0x13c)]);}});const _0x5d5d13=document[_0x2c8b60(0x1e8)](_0x2c8b60(0x1c6));_0x5d5d13&&(_0x5d5d13['onsubmit']=async _0xf296c5=>{const _0x1045ce=_0x2c8b60;_0xf296c5['preventDefault']();const _0x4e018a=document['getElementById']('signup-name')?.['value']?.[_0x1045ce(0x105)](),_0x4502bb=document[_0x1045ce(0x1e8)](_0x1045ce(0x13f))['value'][_0x1045ce(0x105)](),_0xabd9ae=document[_0x1045ce(0x1e8)](_0x1045ce(0x16f))['value'],_0x9219d=validateSignupName(_0x4e018a);if(!_0x9219d['ok']){showAuthBanner(_0x9219d[_0x1045ce(0x1f4)]);return;}const _0x13f043=validateAuthEmail(_0x4502bb);if(!_0x13f043['ok']){showAuthBanner(_0x13f043[_0x1045ce(0x1f4)]);return;}if(!_0xabd9ae||_0xabd9ae['length']<0x6){showAuthBanner(_0x1045ce(0xfc));return;}const _0x39dc0a=_0x13f043[_0x1045ce(0x1d8)],_0x3a4382=_0x9219d['name'],_0x5e7340=_0x5d5d13[_0x1045ce(0x176)]('.btn-login'),_0x54d468=_0x5e7340?_0x5e7340[_0x1045ce(0x1a5)]:'';_0x5e7340&&(_0x5e7340[_0x1045ce(0x1a5)]=_0x1045ce(0x11b),_0x5e7340[_0x1045ce(0x18f)]=!![]);try{window['isSigningUp']=!![];const _0x282d6f=await createUserWithEmailAndPassword(auth,_0x39dc0a,_0xabd9ae),_0x55b803=((async()=>{const _0x3faeca=_0x1045ce;try{let _0xc7f0c6=window[_0x3faeca(0x191)]||window['skilDb']||(typeof supabase!=='undefined'?supabase:null);if(!_0xc7f0c6){const _0x23308d=await import(_0x3faeca(0x134));_0xc7f0c6=_0x23308d?.[_0x3faeca(0x11a)]||null;}_0xc7f0c6&&await _0xc7f0c6[_0x3faeca(0xdf)](_0x3faeca(0x1b3))[_0x3faeca(0x1bb)]({'id':_0x282d6f['user'][_0x3faeca(0x120)],'email':_0x39dc0a[_0x3faeca(0x154)](),'name':_0x3a4382,'collegename':'','avatar':''},{'onConflict':'id'});}catch(_0x4acc65){}})());await Promise['race']([Promise['allSettled']([updateProfile(_0x282d6f[_0x1045ce(0x155)],{'displayName':_0x3a4382})[_0x1045ce(0x115)](()=>{}),sendEmailVerification(_0x282d6f[_0x1045ce(0x155)])['catch'](_0x2558e2=>{const _0x4019ee=_0x1045ce;console[_0x4019ee(0x116)](_0x4019ee(0x137),_0x2558e2);}),setDoc(doc(db,_0x1045ce(0x1b3),_0x282d6f[_0x1045ce(0x155)][_0x1045ce(0x120)]),{'id':_0x282d6f[_0x1045ce(0x155)][_0x1045ce(0x120)],'email':_0x39dc0a[_0x1045ce(0x154)](),'role':_0x1045ce(0x155),'college':'','collegeId':'','collegeName':'','name':_0x3a4382,'photo':'','createdAt':serverTimestamp()},{'merge':!![]})['catch'](()=>{}),_0x55b803]),new Promise(_0x5cb490=>setTimeout(_0x5cb490,0x7d0))]);const _0x559340=window[_0x1045ce(0x15a)]?window['getPendingRefCode']():'',_0x2c7c75=JSON[_0x1045ce(0x18a)]({'email':_0x39dc0a[_0x1045ce(0x154)](),'name':_0x3a4382,'refCode':_0x559340,'ts':Date[_0x1045ce(0x1b7)]()});try{sessionStorage['setItem']('skilmatrix_new_signup',_0x2c7c75);}catch(_0x41ecd3){}try{localStorage['setItem']('skilmatrix_new_signup',_0x2c7c75);}catch(_0x8e2c21){}await signOut(auth)[_0x1045ce(0x115)](()=>{}),window[_0x1045ce(0xf2)]=![];if(window['statServices']?.[_0x1045ce(0x19a)])window[_0x1045ce(0x1be)][_0x1045ce(0x19a)](_0x1045ce(0x1d8));if(typeof gtag===_0x1045ce(0x169))gtag(_0x1045ce(0x17d),_0x1045ce(0xd2),{'method':_0x1045ce(0xfd)});const _0x55c11e=document[_0x1045ce(0x1e8)]('login-email');if(_0x55c11e)_0x55c11e[_0x1045ce(0x1ec)]=_0x39dc0a;const _0x5350e3=document['getElementById'](_0x1045ce(0x200)),_0x13cd88=document[_0x1045ce(0x1e8)]('signup-card');_0x5350e3&&_0x13cd88&&(_0x13cd88[_0x1045ce(0x202)][_0x1045ce(0x127)]('hidden'),_0x5350e3['classList'][_0x1045ce(0x19c)](_0x1045ce(0x1b2))),showAuthBanner(_0x1045ce(0x168),!![]),_0x5e7340&&(_0x5e7340['innerHTML']=_0x54d468,_0x5e7340[_0x1045ce(0x18f)]=![]);}catch(_0x25c03a){window[_0x1045ce(0xf2)]=![];_0x5e7340&&(_0x5e7340[_0x1045ce(0x1a5)]=_0x54d468,_0x5e7340[_0x1045ce(0x18f)]=![]);if(_0x25c03a[_0x1045ce(0xea)]===_0x1045ce(0x1f8)){showAuthBanner(_0x1045ce(0xd5));const _0x412c75=document['getElementById'](_0x1045ce(0x200)),_0x4f325b=document['getElementById'](_0x1045ce(0x18b)),_0x4c4c09=document[_0x1045ce(0x1e8)](_0x1045ce(0x187));_0x412c75&&_0x4f325b&&(_0x4f325b['classList']['add'](_0x1045ce(0x1b2)),_0x412c75[_0x1045ce(0x202)][_0x1045ce(0x19c)](_0x1045ce(0x1b2)));if(_0x4c4c09)_0x4c4c09[_0x1045ce(0x1ec)]=_0x39dc0a;}else _0x25c03a[_0x1045ce(0xea)]==='auth/weak-password'?showAuthBanner(_0x1045ce(0x1cf)):showAuthBanner('Signup\x20Failed:\x20'+_0x25c03a['message']);}});const _0x38a827=document[_0x2c8b60(0x1e8)](_0x2c8b60(0xf0));_0x38a827&&(window[_0x2c8b60(0x108)]=async()=>{try{const _0x4bed53=await signInWithPopup(auth,provider);}catch(_0x344a4f){console['error']('Google\x20Auth\x20Error:',_0x344a4f);throw _0x344a4f;}},window[_0x2c8b60(0x175)]=async _0x342eb6=>{const _0x389daf=_0x2c8b60;try{await sendPasswordResetEmail(auth,_0x342eb6),typeof gtag===_0x389daf(0x169)&&gtag(_0x389daf(0x17d),_0x389daf(0x20c)),alert(_0x389daf(0x1a0)+_0x342eb6+_0x389daf(0x193));}catch(_0x2a20fd){console[_0x389daf(0x1f4)](_0x389daf(0x1c7),_0x2a20fd),_0x2a20fd['code']===_0x389daf(0x18e)?alert('No\x20account\x20found\x20with\x20this\x20email\x20address.'):alert('Failed\x20to\x20send\x20reset\x20email.\x20Please\x20make\x20sure\x20the\x20email\x20is\x20valid.');}},_0x38a827[_0x2c8b60(0x178)][_0x2c8b60(0x13a)]=_0x38a827[_0x2c8b60(0x1a5)],_0x38a827[_0x2c8b60(0x178)]['origStyle']=_0x38a827[_0x2c8b60(0xd4)][_0x2c8b60(0x1d5)],_0x38a827[_0x2c8b60(0x1fe)]=async()=>{const _0x379e30=_0x2c8b60,_0x411491=_0x38a827[_0x379e30(0x178)]['origHtml'],_0x2e8877=_0x38a827[_0x379e30(0x178)][_0x379e30(0x1d7)];try{console[_0x379e30(0x10e)](_0x379e30(0x1cd)),_0x38a827[_0x379e30(0x1a5)]=_0x379e30(0x11e),_0x38a827[_0x379e30(0xd4)][_0x379e30(0x143)]=_0x379e30(0x16d),_0x38a827[_0x379e30(0xd4)][_0x379e30(0x205)]=_0x379e30(0xef),await signInWithPopup(auth,provider),typeof gtag===_0x379e30(0x169)&&gtag(_0x379e30(0x17d),_0x379e30(0x1f3),{'method':_0x379e30(0x124)});}catch(_0x24f74a){console[_0x379e30(0x1f4)]('❌\x20Google\x20Login\x20Error:',_0x24f74a),_0x38a827['innerHTML']=_0x411491,_0x38a827[_0x379e30(0xd4)][_0x379e30(0x1d5)]=_0x2e8877,_0x24f74a[_0x379e30(0xea)]!=='auth/popup-closed-by-user'&&showAuthBanner('Google\x20Login\x20Failed:\x20'+_0x24f74a[_0x379e30(0x13c)]);}});const _0x297a5c=document['getElementById'](_0x2c8b60(0x172));_0x297a5c&&(_0x297a5c[_0x2c8b60(0x178)]['origHtml']=_0x297a5c[_0x2c8b60(0x1a5)],_0x297a5c[_0x2c8b60(0x178)][_0x2c8b60(0x1d7)]=_0x297a5c[_0x2c8b60(0xd4)][_0x2c8b60(0x1d5)],_0x297a5c['onclick']=async()=>{const _0x9cc259=_0x2c8b60,_0x464ee3=_0x297a5c[_0x9cc259(0x1a5)],_0x370f40=_0x297a5c[_0x9cc259(0xd4)][_0x9cc259(0x1d5)];try{console[_0x9cc259(0x10e)]('🖱️\x20GitHub\x20Button\x20Clicked'),_0x297a5c[_0x9cc259(0x1a5)]=_0x9cc259(0x11e),_0x297a5c[_0x9cc259(0xd4)][_0x9cc259(0x143)]=_0x9cc259(0x16d),_0x297a5c[_0x9cc259(0xd4)]['boxShadow']='0\x200\x2020px\x20rgba(251,191,36,0.2)',await signInWithPopup(auth,githubProvider),typeof gtag===_0x9cc259(0x169)&&gtag('event',_0x9cc259(0x1f3),{'method':_0x9cc259(0x128)});}catch(_0x3b7dca){console[_0x9cc259(0x1f4)](_0x9cc259(0x1a4),_0x3b7dca),_0x297a5c[_0x9cc259(0x1a5)]=_0x464ee3,_0x297a5c[_0x9cc259(0xd4)][_0x9cc259(0x1d5)]=_0x370f40,_0x3b7dca['code']!==_0x9cc259(0x1fd)&&(_0x3b7dca[_0x9cc259(0xea)]===_0x9cc259(0x1e6)?alert(_0x9cc259(0x173)):alert('GitHub\x20Login\x20Failed:\x20'+_0x3b7dca[_0x9cc259(0x13c)]));}});}window[_0x46b125(0x17e)]=async function(){const _0x2572c2=_0x46b125;console[_0x2572c2(0x10e)](_0x2572c2(0xff)),localStorage['removeItem']('auth_user_full'),localStorage[_0x2572c2(0x12b)](_0x2572c2(0x1a1)),localStorage[_0x2572c2(0x12b)]('guest_session');try{await signOut(auth),typeof gtag===_0x2572c2(0x169)&&gtag(_0x2572c2(0x17d),_0x2572c2(0x184));}catch(_0x516c04){console[_0x2572c2(0x116)](_0x2572c2(0x1dc),_0x516c04);}window[_0x2572c2(0x129)]={'ready':!![],'data':{'user':null,'currentUser':null}};const _0x492295=path[_0x2572c2(0x1e1)](_0x2572c2(0x197));_0x492295!==-0x1?window['location'][_0x2572c2(0xf7)]=path['substring'](0x0,_0x492295)+_0x2572c2(0x1ed):window[_0x2572c2(0x100)][_0x2572c2(0xf7)]=_0x2572c2(0xf3);};
+import {
+    auth,
+    provider,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signInWithPopup,
+    signInWithRedirect,
+    getRedirectResult,
+    signOut,
+    onAuthStateChanged,
+    setPersistence,
+    browserLocalPersistence,
+    db,
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc,
+    serverTimestamp,
+    onSnapshot,
+    sendPasswordResetEmail,
+    fetchSignInMethodsForEmail,
+    EmailAuthProvider,
+    linkWithCredential,
+    githubProvider,
+    updateProfile,
+    sendEmailVerification
+} from './firebase-config.js?v=6.0';
+
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+    'mailinator.com', 'tempmail.com', 'temp-mail.org', '10minutemail.com', '10minutemail.net',
+    'guerrillamail.com', 'guerrillamail.net', 'guerrillamail.org', 'sharklasers.com',
+    'yopmail.com', 'yopmail.fr', 'trashmail.com', 'trashmail.net', 'throwawaymail.com',
+    'fakeinbox.com', 'getnada.com', 'mohmal.com', 'dispostable.com', 'maildrop.cc',
+    'mintemail.com', 'emailondeck.com', 'burnermail.io', 'mailnesia.com', 'spamgourmet.com',
+    'mytemp.email', 'tempr.email', 'discard.email', 'tmpmail.org', 'tmpmail.net',
+    'dropmail.me', 'harakirimail.com', 'inboxbear.com', 'jetable.org', 'meltmail.com',
+    'spambog.com', 'tempinbox.com', 'wegwerfmail.de', 'mailcatch.com', 'tempmailo.com'
+]);
+
+export function formatProperName(raw, email = '') {
+    let s = typeof raw === 'string' ? raw.trim() : '';
+    if (!s && email && typeof email === 'string' && email.includes('@')) {
+        s = email.split('@')[0].trim();
+    }
+    if (!s) return 'Scholar';
+    // If it looks like a handle (no spaces, has dots/underscores/hyphens/trailing digits), clean it up
+    if (!s.includes(' ')) {
+        s = s.replace(/[._-]+/g, ' ').replace(/\d+$/g, '').trim();
+    }
+    s = s.replace(/\s+/g, ' ').trim();
+    if (!s) return 'Scholar';
+    return s
+        .split(' ')
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ');
+}
+if (typeof window !== 'undefined') window.formatProperName = formatProperName;
+
+function validateAuthEmail(email) {
+    const clean = (email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean) || clean.includes('..')) {
+        return { ok: false, error: 'Please enter a valid email address.' };
+    }
+    const domain = clean.split('@')[1];
+    if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
+        return { ok: false, error: 'Temporary or disposable email addresses are not allowed. Please use a genuine email.' };
+    }
+    return { ok: true, email: clean };
+}
+
+function validateSignupName(name) {
+    const clean = (name || '').trim();
+    if (clean.length < 2 || !/[a-zA-Z]{2,}/.test(clean)) {
+        return { ok: false, error: 'Please enter your real full name.' };
+    }
+    return { ok: true, name: formatProperName(clean) };
+}
+
+function showAuthBanner(msg, isSuccess = false, extraHtml = '') {
+    const err = document.getElementById('auth-error-msg');
+    if (err) {
+        err.innerHTML = msg + (extraHtml ? `<div style="margin-top:8px;">${extraHtml}</div>` : '');
+        err.style.display = 'block';
+        if (isSuccess) {
+            err.style.color = '#4ade80';
+            err.style.background = 'rgba(74,222,128,0.1)';
+            err.style.borderColor = 'rgba(74,222,128,0.3)';
+        } else {
+            err.style.color = '#f87171';
+            err.style.background = 'rgba(248,113,113,0.1)';
+            err.style.borderColor = 'rgba(248,113,113,0.3)';
+        }
+    } else {
+        alert(msg);
+    }
+}
+
+function resetAuthButtons() {
+    document.querySelectorAll('.btn-login').forEach(b => {
+        if (b.closest('#signup-form')) {
+            b.innerHTML = 'CREATE ACCOUNT';
+        } else {
+            b.innerHTML = 'Sign In <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+        }
+        b.disabled = false;
+    });
+    const gBtn = document.getElementById('google-login');
+    if (gBtn && gBtn.dataset.origHtml) {
+        gBtn.innerHTML = gBtn.dataset.origHtml;
+        gBtn.style.cssText = gBtn.dataset.origStyle || '';
+    }
+    const ghBtn = document.getElementById('github-login');
+    if (ghBtn && ghBtn.dataset.origHtml) {
+        ghBtn.innerHTML = ghBtn.dataset.origHtml;
+        ghBtn.style.cssText = ghBtn.dataset.origStyle || '';
+    }
+}
+
+function clearAuthCaches() {
+    try {
+        localStorage.removeItem('auth_user_full');
+        localStorage.removeItem('auth_user');
+    } catch (_) {}
+}
+
+function isGenericCaName(n, email) {
+    if (!n || typeof n !== 'string') return true;
+    const s = n.trim();
+    const t = s.toLowerCase();
+    if (!t) return true;
+    if (['scholar', 'student', 'user', 'anonymous', 'anonymous user', 'you', 'you (scholar)', 'visitor', 'new user'].includes(t)) return true;
+    if (email && typeof email === 'string' && t === email.split('@')[0].trim().toLowerCase()) return true;
+    if (!s.includes(' ') && (/[._\d]/.test(s) || t === s)) return true;
+    return false;
+}
+
+function pickBestUserName(email, ...candidates) {
+    for (const c of candidates) {
+        if (typeof c === 'string' && c.trim() && !isGenericCaName(c, email)) return formatProperName(c, email);
+    }
+    for (const c of candidates) {
+        if (typeof c === 'string' && c.trim()) return formatProperName(c, email);
+    }
+    return formatProperName('', email);
+}
+
+console.log("🚀 Auth Script Loaded (Lazy Mode)");
+
+// Expose status
+window.authStatus = { ready: false, data: null };
+
+function dispatchAuthReady(data) {
+    window.authStatus.ready = true;
+    window.authStatus.data = data;
+    console.log("🚀 Dispatching auth-ready for:", data.currentUser ? data.currentUser.role : 'guest/visitor');
+    window.dispatchEvent(new CustomEvent('auth-ready', { detail: data }));
+}
+
+// 1. Instant Session Restoration (Guest or Regular)
+const lastUser = localStorage.getItem('auth_user_full') || localStorage.getItem('guest_session');
+const path = window.location.pathname;
+
+const isCleanAppRoute = (function() {
+    const segments = path.split('/').filter(Boolean);
+    if (segments.length === 0) return false;
+    const reserved = ['assets', 'css', 'js', 'data', 'pages', 'api', 'login', 'auth', 'welcome.html', 'index.html', 'about', 'contact', 'privacy', 'terms', 'ping', 'share', '404', '404.html'];
+    return !reserved.includes(segments[0].toLowerCase());
+})();
+
+const isUserDashboard = path.endsWith('/dashboard') || path.includes('dashboard') || path.includes('notes') || path.includes('timetable') || window.location.search.includes('tab=timetable') || isCleanAppRoute;
+
+if (lastUser && isUserDashboard) {
+    try {
+        const parsed = JSON.parse(lastUser);
+        console.log("⚡ Instant reload: Restoring session from cache [", parsed.role, "]");
+        dispatchAuthReady({
+            user: { uid: parsed.id, email: parsed.email, displayName: parsed.name },
+            currentUser: parsed
+        });
+    } catch (e) {
+        console.warn("Auth cache corrupted");
+        localStorage.removeItem('auth_user_full');
+    }
+}
+
+// --- LAZY INIT FUNCTION ---
+let authInitialized = false;
+
+export async function initAuth() {
+    if (authInitialized) return;
+    authInitialized = true;
+
+    console.log("🔐 Starting Firebase Auth Service...");
+
+    // Persistence
+    setPersistence(auth, browserLocalPersistence).catch(e => console.warn("Persistence Error:", e));
+
+    const isAuthPage = /(?:^|\/)(?:auth|login)(?:\.html)?$/i.test(path);
+
+    // Handle Redirect Result
+    getRedirectResult(auth).catch((error) => {
+        console.error("Redirect Sign-in Error:", error);
+        if (isAuthPage) showAuthBanner("Login Failed: " + error.message);
+    });
+
+    // --- REDIRECTION & ACCESS CONTROL ENGINE ---
+    const triggerRedirect = (currentRole) => {
+        // Prevent redirecting during signup flow
+        if (window.isSigningUp) {
+            console.log("Signup in progress, skipping redirection.");
+            return false;
+        }
+
+        const isInPagesDir = path.includes('/pages/');
+
+        console.log(`🛡️ Nav Check: Role=[${currentRole}] Path=[${path}]`);
+
+        // 1. Landing/Auth Page Redirects
+        if (isAuthPage || path === '/' || /(?:^|\/)index(?:\.html)?$/i.test(path)) {
+            console.log("🚀 Initial Redirect Logic:", currentRole);
+            window.location.href = (isInPagesDir ? '../' : '') + 'welcome.html';
+            return true;
+        }
+
+        return false;
+    };
+
+    // --- REALTIME USER LISTENER ---
+    let userUnsubscribe = null;
+
+    onAuthStateChanged(auth, async (user) => {
+        if (userUnsubscribe) {
+            userUnsubscribe();
+            userUnsubscribe = null;
+        }
+
+        if (user) {
+            console.log("🔐 Auth Active:", user.email, "UID:", user.uid);
+            const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+            const authEmailLower = (user.email || '').toLowerCase();
+            // Start Cloudflare co_admins check in parallel immediately (with 1.2s cap) for non-super-admins
+            const coAdminPromise = (!adminEmails.includes(authEmailLower) && authEmailLower)
+                ? Promise.race([
+                    (async () => {
+                        try {
+                            let sb = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
+                            if (!sb) {
+                                const mod = await import('./db-client.js?v=1.0');
+                                sb = mod?.dbClient || window.supabase || null;
+                            }
+                            if (!sb) return { checked: false, row: null };
+                            const { data: caRow, error: caErr } = await sb.from('co_admins').select('*').ilike('email', authEmailLower).maybeSingle();
+                            return { checked: !caErr, row: caRow || null };
+                        } catch (_) {
+                            return { checked: false, row: null };
+                        }
+                    })(),
+                    new Promise(resolve => setTimeout(() => resolve({ checked: false, row: null }), 2500))
+                ])
+                : Promise.resolve({ checked: true, row: null });
+
+            const processUserSnapshot = async (docSnap) => {
+                let userData;
+
+                if (docSnap && docSnap.exists()) {
+                    userData = { id: user.uid, ...docSnap.data() };
+                    const resolvedName = pickBestUserName(user.email, userData.name, user.displayName);
+                    if (resolvedName && resolvedName !== userData.name) {
+                        userData.name = resolvedName;
+                        updateDoc(doc(db, "users", user.uid), { name: resolvedName }).catch(() => {});
+                    }
+                    const fbGooglePhoto = user.photoURL || user.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+                    if ((!userData.photo || !String(userData.photo).trim()) && fbGooglePhoto) {
+                        userData.photo = fbGooglePhoto;
+                        updateDoc(doc(db, "users", user.uid), { photo: fbGooglePhoto }).catch(() => {});
+                    }
+                    // Custom avatars are preserved; Google photoURL is used only when no profile photo exists
+
+                    console.log("📄 Firestore Profile Found:", userData.role);
+                } else {
+                    console.warn("⚠️ No Firestore Profile found for UID:", user.uid);
+                    let pendingName = '';
+                    try {
+                        const flagRaw = sessionStorage.getItem('skilmatrix_new_signup') || localStorage.getItem('skilmatrix_new_signup');
+                        if (flagRaw) {
+                            const f = JSON.parse(flagRaw);
+                            if (f && f.email === (user.email || '').toLowerCase() && f.name) pendingName = f.name;
+                        }
+                    } catch (_) {}
+                    userData = {
+                        id: user.uid,
+                        email: user.email.toLowerCase(),
+                        role: "user",
+                        college: "",
+                        collegeId: "",
+                        collegeName: "",
+                        name: pickBestUserName(user.email, pendingName, user.displayName),
+                        photo: user.photoURL
+                    };
+                    setDoc(doc(db, "users", user.uid), {
+                        ...userData,
+                        createdAt: serverTimestamp()
+                    });
+                }
+                userData.displayName = userData.name;
+                // Email-based Super Admin & Cloudflare Co-Admin verification (already fetched in parallel)
+                const userEmailLower = (userData.email || user.email || '').toLowerCase();
+                if (adminEmails.includes(userEmailLower)) {
+                    userData.role = 'admin';
+                    console.log("🛡️ Super Admin access verified");
+                } else {
+                    const { checked: coAdminCheckCompleted, row: caRow } = await coAdminPromise;
+                    if (caRow && String(caRow.email || '').trim().toLowerCase() === userEmailLower) {
+                        userData.role = 'coadmin';
+                        userData.assignedCollege = caRow.college_id || '';
+                        userData.assignedCollegeName = caRow.college_name || '';
+                        userData.assignedBranch = caRow.branch_id || '';
+                        userData.assignedBranchName = caRow.branch_name || '';
+                        userData.coAdminCollegeId = caRow.college_id || '';
+                        userData.coAdminCollegeName = caRow.college_name || '';
+                        userData.coAdminBranchId = caRow.branch_id || '';
+                        userData.coAdminBranchName = caRow.branch_name || '';
+                    } else {
+                        const prevRole = String(userData.role || '').toLowerCase();
+                        userData.role = 'user';
+                        if (coAdminCheckCompleted && ['admin', 'co-admin', 'coadmin', 'superadmin', 'super-admin'].includes(prevRole)) {
+                            updateDoc(doc(db, "users", user.uid), { role: 'user' }).catch(() => {});
+                        }
+                    }
+                }
+
+                // Email verification gate for new Email/Password accounts (created on/after 2026-12-19)
+                const isPasswordOnly = user.providerData?.some(p => p.providerId === 'password')
+                    && !user.providerData?.some(p => p.providerId === 'google.com' || p.providerId === 'github.com');
+                const createdMs = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
+                const enforceEmailVerifySince = Date.parse('2026-12-19T00:00:00Z');
+                if (!window.isSigningUp && isPasswordOnly && !user.emailVerified && createdMs >= enforceEmailVerifySince) {
+                    const unverifiedUser = user;
+                    clearAuthCaches();
+                    window.currentUser = null;
+                    showAuthBanner(
+                        'Please verify your email address before signing in. Check your inbox (and spam folder) for the verification link.',
+                        false,
+                        `<button type="button" id="resend-verify-btn" style="background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.45);color:#fbbf24;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600;">Resend Verification Email</button>`
+                    );
+                    setTimeout(() => {
+                        const resendBtn = document.getElementById('resend-verify-btn');
+                        if (resendBtn) {
+                            resendBtn.onclick = async () => {
+                                try {
+                                    await sendEmailVerification(unverifiedUser);
+                                    showAuthBanner('✅ Verification email sent again! Please check your inbox.', true);
+                                } catch (reErr) {
+                                    showAuthBanner('Could not resend right now: ' + reErr.message);
+                                }
+                            };
+                        }
+                    }, 0);
+                    await signOut(auth);
+                    resetAuthButtons();
+                    return;
+                }
+
+                // 🛡️ Strict Role-Based Access Control (RBAC)
+                if (window.selectedLoginRole) {
+                    const isTryingAdmin = window.selectedLoginRole === 'admin';
+                    const isAdmin = userData.role === 'admin' || userData.role === 'co-admin';
+
+                    if (isTryingAdmin && !isAdmin) {
+                        console.warn("🚫 Access Denied: User attempted to login via Admin portal.");
+                        clearAuthCaches();
+                        window.currentUser = null;
+                        await signOut(auth);
+                        resetAuthButtons();
+                        showAuthBanner("Access Denied: You do not have Admin or Co-Admin privileges.");
+                        return; // Halt execution
+                    }
+                    if (!isTryingAdmin && isAdmin) {
+                        console.warn("🚫 Access Denied: Admin attempted to login via Student portal.");
+                        clearAuthCaches();
+                        window.currentUser = null;
+                        await signOut(auth);
+                        resetAuthButtons();
+                        showAuthBanner("Security: Admins must log in through the Admin portal. Please select the Admin tab above.");
+                        return; // Halt execution
+                    }
+                }
+
+                // Update Session & Local Storage
+                // Preserve cached profile fields & custom uploaded avatar so Firestore snapshot doesn't clobber D1/local updates
+                try {
+                    const existingCache = JSON.parse(localStorage.getItem('auth_user_full') || 'null') || {};
+                    const profileCache = JSON.parse(localStorage.getItem(`profile_cache_${userData.id}`) || 'null') || {};
+                    const cachedPhoto = existingCache.photo || profileCache.photo;
+                    // Preserve custom uploaded avatar (R2 or legacy Supabase) if Firestore doesn't have one
+                    if (cachedPhoto && (cachedPhoto.includes('api.skilmatrix.site/api/assets/') || cachedPhoto.includes('supabase')) && !userData.photo?.includes('api.skilmatrix.site/api/assets/')) {
+                        userData.photo = cachedPhoto;
+                    }
+                    if (!userData.photo && cachedPhoto) userData.photo = cachedPhoto;
+                    if (userData.photo) userData.photoURL = userData.photo;
+                    const cachedName = [profileCache.name, existingCache.name].find(n => typeof n === 'string' && n.trim() && !isGenericCaName(n, userData.email));
+                    if (cachedName && isGenericCaName(userData.name, userData.email)) {
+                        userData.name = cachedName;
+                        userData.displayName = cachedName;
+                    }
+                    const fillIfEmpty = (key, ...vals) => {
+                        if (!userData[key]) {
+                            const found = vals.find(v => typeof v === 'string' ? v.trim() : v);
+                            if (found) userData[key] = found;
+                        }
+                    };
+                    fillIfEmpty('college', profileCache.college, existingCache.college, existingCache.collegeName);
+                    fillIfEmpty('collegeName', userData.college, profileCache.college, existingCache.collegeName);
+                    fillIfEmpty('branch', profileCache.branch, existingCache.branch);
+                    fillIfEmpty('year', profileCache.year, existingCache.year);
+                    fillIfEmpty('semester', profileCache.semester, existingCache.semester);
+                    fillIfEmpty('program', profileCache.program, existingCache.program);
+                    fillIfEmpty('phone', profileCache.phone, existingCache.phone);
+                    fillIfEmpty('countryCode', profileCache.countryCode, existingCache.countryCode);
+                    fillIfEmpty('gender', profileCache.gender, existingCache.gender);
+                    if (!Array.isArray(userData.skills) && Array.isArray(profileCache.skills)) userData.skills = profileCache.skills;
+                } catch(e) {}
+                // Determine from Firebase Auth metadata whether this is a brand-new signup or returning user
+                const _cTime = user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : 0;
+                const _lTime = user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
+                userData.isNewUser = (_cTime && _lTime) ? Math.abs(_lTime - _cTime) < 60000 : false;
+                window.currentUser = userData;
+                localStorage.setItem('auth_user_full', JSON.stringify(userData));
+                // Sync basic profile and local XP to Cloudflare D1 automatically on login
+                try {
+                    let sb = window.supabase || window.skilDb || (typeof supabase !== 'undefined' ? supabase : null);
+                    if (!sb) {
+                        const mod = await import('./db-client.js?v=1.0');
+                        sb = mod?.dbClient || null;
+                    }
+                    if (sb) {
+                        const localSolvedStr = localStorage.getItem('ca_solved_problems_' + userData.id);
+                        let localSolved = [];
+                        if (localSolvedStr) { try { localSolved = JSON.parse(localSolvedStr); } catch(e) {} }
+                        const localXp = Array.isArray(localSolved) ? localSolved.length * 25 : 0;
+                        const localLevel = (Array.isArray(localSolved) && localSolved.length > 0) ? localSolved.length + 1 : 1;
+
+                        Promise.all([
+                            sb.from('users').select('*').eq('uid', userData.id).maybeSingle(),
+                            sb.from('profiles').select('full_name, college_name, avatar_url').eq('uid', userData.id).maybeSingle()
+                        ]).then(async ([{ data: sbUser }, { data: sbProfile }]) => {
+                            let sbSolved = [];
+                            if (sbUser && sbUser.ca_solved_problems) {
+                                try {
+                                    const parsed = typeof sbUser.ca_solved_problems === 'string'
+                                        ? JSON.parse(sbUser.ca_solved_problems)
+                                        : sbUser.ca_solved_problems;
+                                    if (Array.isArray(parsed)) sbSolved = parsed;
+                                } catch(e) {}
+                            }
+                            const mergedSolved = Array.from(new Set([...(Array.isArray(localSolved) ? localSolved : []), ...sbSolved]));
+                            const mergedSolvedStr = JSON.stringify(mergedSolved);
+                            try { localStorage.setItem('ca_solved_problems_' + userData.id, mergedSolvedStr); } catch(_) {}
+
+                            const cleanD1Val = (v, bad = []) => {
+                                const s = typeof v === 'string' ? v.trim() : '';
+                                return (!s || bad.includes(s.toLowerCase())) ? '' : s;
+                            };
+
+                            const sbXp = sbUser ? (sbUser.coding_xp || 0) : 0;
+                            const finalXp = Math.max(localXp, sbXp);
+                            const finalLevel = Math.max(localLevel, sbUser ? (sbUser.current_coding_level || 1) : 1, mergedSolved.length + 1);
+                            const d1Name = cleanD1Val(sbUser?.full_name, ['scholar']) || cleanD1Val(sbProfile?.full_name, ['scholar']) || cleanD1Val(sbUser?.name, ['scholar']);
+                            const finalName = pickBestUserName(
+                                userData.email,
+                                d1Name,
+                                userData.name,
+                                user.displayName
+                            );
+                            const d1College = cleanD1Val(sbUser?.college_name, ['student', 'skil matrix scholar'])
+                                || cleanD1Val(sbProfile?.college_name, ['student', 'skil matrix scholar'])
+                                || cleanD1Val(sbUser?.collegename, ['student', 'skil matrix scholar']);
+                            const finalCollege = d1College || cleanD1Val(userData.collegeName, ['student', 'skil matrix scholar']) || cleanD1Val(userData.college, ['student', 'skil matrix scholar']) || '';
+                            const finalBranch = cleanD1Val(sbUser?.branch_name) || cleanD1Val(sbUser?.branch_id) || userData.branch || '';
+                            const finalSemester = cleanD1Val(sbUser?.semester) || userData.semester || '';
+                            const fbGooglePhoto = user.photoURL || user.providerData?.find(p => p.providerId === 'google.com')?.photoURL || '';
+                            const photoCands = [sbUser?.avatar_url, sbProfile?.avatar_url, sbUser?.avatar, sbProfile?.avatar, userData.photo, fbGooglePhoto]
+                                .map(v => (typeof v === 'string' ? v.trim() : ''))
+                                .filter(v => v && v !== 'null' && v !== 'undefined' && !v.startsWith('blob:'));
+                            const customUploadPhoto = photoCands.find(v => v.includes('api.skilmatrix.site/api/assets/') || v.includes('supabase') || v.startsWith('data:'));
+                            const finalAvatar = customUploadPhoto || photoCands[0] || '';
+
+                            if (finalName !== userData.name) {
+                                userData.name = finalName;
+                                userData.displayName = finalName;
+                                try { await updateDoc(doc(db, "users", userData.id), { name: finalName }); } catch(_) {}
+                                try { if (!user.displayName || isGenericCaName(user.displayName, userData.email)) await updateProfile(user, { displayName: finalName }); } catch(_) {}
+                            }
+                            if (finalAvatar && finalAvatar !== userData.photo) {
+                                userData.photo = finalAvatar;
+                                userData.photoURL = finalAvatar;
+                            }
+
+                            if (window.currentUser && window.currentUser.id === userData.id) {
+                                window.currentUser.name = finalName;
+                                window.currentUser.displayName = finalName;
+                                if (finalAvatar) {
+                                    window.currentUser.photo = finalAvatar;
+                                    window.currentUser.photoURL = finalAvatar;
+                                }
+                                if (finalCollege) {
+                                    window.currentUser.college = finalCollege;
+                                    window.currentUser.collegeName = finalCollege;
+                                }
+                                if (finalBranch) window.currentUser.branch = finalBranch;
+                                if (finalSemester) window.currentUser.semester = finalSemester;
+                                if (sbUser?.xp !== undefined) window.currentUser.xp = Math.max(Number(sbUser.xp || 0), Number(window.currentUser.xp || 0));
+                                if (sbUser?.uploads !== undefined) window.currentUser.uploads = Math.max(Number(sbUser.uploads || 0), Number(window.currentUser.uploads || 0));
+                                window.currentUser.coding_xp = finalXp;
+                                window.currentUser.current_coding_level = finalLevel;
+                                if (sbUser && typeof sbUser.coding_streak === 'number') {
+                                    window.currentUser.coding_streak = sbUser.coding_streak;
+                                }
+                                try { localStorage.setItem('auth_user_full', JSON.stringify(window.currentUser)); } catch(_) {}
+                                if (typeof window.updateUserProfileUI === 'function') window.updateUserProfileUI();
+                                if (typeof window.hydrateDashboardUI === 'function') window.hydrateDashboardUI();
+                                if (typeof window.refreshNavbarAuth === 'function') window.refreshNavbarAuth();
+                                try { window.dispatchEvent(new CustomEvent('user-profile-updated', { detail: window.currentUser })); } catch(_) {}
+                            }
+
+                            const userUpsertPayload = {
+                                uid: userData.id,
+                                email: userData.email,
+                                full_name: finalName,
+                                role: userData.role || 'user',
+                                coding_xp: finalXp,
+                                current_coding_level: finalLevel,
+                                ca_solved_problems: mergedSolvedStr
+                            };
+                            if (finalCollege) {
+                                userUpsertPayload.college_name = finalCollege;
+                                userUpsertPayload.college_id = finalCollege;
+                            }
+                            if (finalAvatar) userUpsertPayload.avatar_url = finalAvatar;
+                            if (userData.email && typeof window.generateReferralCode === 'function') {
+                                userUpsertPayload.referral_code = window.generateReferralCode(userData.email);
+                            }
+
+                            sb.from('users').upsert(userUpsertPayload, { onConflict: 'uid' }).then().catch(e => console.warn("Supabase auto-sync failed:", e));
+                        }).catch(() => {});
+                    }
+                } catch(e) {}
+
+                // ✅ Process any pending referral on successful login/signup
+                if (window.processReferralOnLogin) {
+                    // Check if this login follows a brand-new signup (stored flag)
+                    let isNewUser = false;
+                    let storedRef = '';
+                    try {
+                        let flagRaw = sessionStorage.getItem('skilmatrix_new_signup') || localStorage.getItem('skilmatrix_new_signup');
+                        if (flagRaw) {
+                            const flag = JSON.parse(flagRaw);
+                            // Flag valid for 10 minutes and email must match
+                            if (flag.email === userData.email.toLowerCase() && (Date.now() - flag.ts) < 600000) {
+                                isNewUser = true;
+                                storedRef = flag.refCode || '';
+                                // Clear the flag so it can't be reused
+                                try { sessionStorage.removeItem('skilmatrix_new_signup'); } catch(_) {}
+                                try { localStorage.removeItem('skilmatrix_new_signup'); }   catch(_) {}
+                            }
+                        }
+                    } catch (_) {}
+                    // Fallback: Firebase metadata check (creationTime ≈ lastSignInTime)
+                    if (!isNewUser) {
+                        const creationTime = user.metadata?.creationTime  ? new Date(user.metadata.creationTime).getTime()  : 0;
+                        const lastSignIn   = user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
+                        isNewUser = Math.abs(creationTime - lastSignIn) < 15000;
+                    }
+                    const pendingRefCode = storedRef || (window.getPendingRefCode ? window.getPendingRefCode() : '');
+                    window.processReferralOnLogin(userData.email, user.uid, pendingRefCode, isNewUser);
+                }
+
+                // Refresh sidebar avatar, name & role badge immediately
+                const instantAvatar = document.getElementById('instant-avatar');
+                if (instantAvatar && userData.photo && !userData.photo.startsWith('blob:')) {
+                    instantAvatar.innerHTML = `<img src="${userData.photo}" referrerpolicy="no-referrer" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerText='${(userData.name || 'U').charAt(0)}'">`;
+                }
+                const instantRoleEl = document.getElementById('instant-role');
+                if (instantRoleEl) instantRoleEl.innerText = (userData.role || 'USER').toUpperCase();
+                const instantNameEl = document.getElementById('instant-name');
+                if (instantNameEl && userData.name) instantNameEl.innerText = userData.name;
+                if (typeof window.hydrateUserProfile === 'function') window.hydrateUserProfile();
+
+                // Dispatch event for other scripts
+                dispatchAuthReady({ user, currentUser: userData });
+
+                // Execute Redirection logic
+                triggerRedirect(userData.role);
+
+                // Flush pending interactions that happened during boot
+                if (window._pendingInteractions && window._pendingInteractions.length > 0) {
+                    console.log("⚡ Executing " + window._pendingInteractions.length + " pending queued interactions natively...");
+                    const queue = [...window._pendingInteractions];
+                    window._pendingInteractions = [];
+                    queue.forEach(action => action());
+                }
+            };
+
+            if (isAuthPage) {
+                try {
+                    const snap = await Promise.race([
+                        getDoc(doc(db, "users", user.uid)),
+                        new Promise(resolve => setTimeout(() => resolve(null), 900))
+                    ]);
+                    await processUserSnapshot(snap);
+                } catch (err) {
+                    console.error("Auth Profile Fetch Error:", err);
+                    await processUserSnapshot(null);
+                }
+            } else {
+                userUnsubscribe = onSnapshot(doc(db, "users", user.uid), processUserSnapshot, (err) => {
+                    console.error("User Snapshot Error:", err);
+                });
+            }
+
+        } else {
+            console.log("🔓 No Session. Guest check...");
+            const guestData = localStorage.getItem('guest_session');
+            if (guestData) {
+                try {
+                    const guest = JSON.parse(guestData);
+                    dispatchAuthReady({ user: { uid: guest.id }, currentUser: guest });
+                    return;
+                } catch (e) { localStorage.removeItem('guest_session'); }
+            }
+
+            // SECURITY GATE: Auto-generate guest session for Dashboard & Notes Hub
+            if (isUserDashboard) {
+                const isBot = /bot|googlebot|crawler|spider|robot|crawling/i.test(navigator.userAgent);
+                if (!isBot) {
+                    console.log("🎟️ Guest accessing Dashboard/Notes Hub. Auto-generating guest session...");
+                    const guestSession = {
+                        id: 'guest_' + Date.now(),
+                        name: 'Guest User',
+                        role: 'guest',
+                        isGuest: true
+                    };
+                    localStorage.setItem('guest_session', JSON.stringify(guestSession));
+                    window.currentUser = guestSession;
+                    dispatchAuthReady({ user: { uid: guestSession.id }, currentUser: guestSession });
+                    return;
+                } else {
+                    console.log("🤖 Bot detected. Bypassing redirect for SEO indexing.");
+                }
+            }
+
+            dispatchAuthReady({ user: null, currentUser: null });
+        }
+    });
+
+    // --- FORM HANDLERS ---
+    if (isAuthPage) {
+        initAuthForms();
+    }
+}
+
+function initAuthForms() {
+    const loginForm = document.getElementById('login-form');
+    if (loginForm) {
+        loginForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const rawEmail = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            const emailCheck = validateAuthEmail(rawEmail);
+            if (!emailCheck.ok) {
+                showAuthBanner(emailCheck.error);
+                return;
+            }
+            const email = emailCheck.email;
+            const submitBtn = loginForm.querySelector('.btn-login');
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.innerHTML = 'Signing in...';
+                submitBtn.disabled = true;
+            }
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                if (typeof gtag === 'function') gtag('event', 'login', { method: 'Email' });
+            } catch (err) {
+                if (submitBtn) {
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                }
+
+                // Handle the case where user signed up with Google but tries email/password
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    try {
+                        // Check if this email has Google sign-in linked
+                        let methods = [];
+                        try {
+                            methods = await fetchSignInMethodsForEmail(auth, email);
+                        } catch (e) {
+                            console.warn("fetchSignInMethodsForEmail blocked by Firebase rules:", e);
+                        }
+                        if (methods && methods.includes('google.com') && !methods.includes('password')) {
+                            // Silently sign in with Google, then link email/password
+                            const result = await signInWithPopup(auth, provider);
+                            const credential = EmailAuthProvider.credential(email, pass);
+                            await linkWithCredential(result.user, credential);
+                            // Now they can use both methods — no error shown
+                            if (typeof gtag === 'function') gtag('event', 'login', { method: 'Email' });
+                            return;
+                        }
+                    } catch (linkErr) {
+                        // If linking fails (wrong pass after Google), show a clear message
+                        if (linkErr.code === 'auth/weak-password') {
+                            showAuthBanner('Password must be at least 6 characters.');
+                        } else {
+                            showAuthBanner('Incorrect password. Try again, or use the Google button to sign in.');
+                        }
+                        return;
+                    }
+                    showAuthBanner('Incorrect email or password. Please try again.');
+                } else {
+                    showAuthBanner('Login Failed: ' + err.message);
+                }
+            }
+        };
+    }
+
+    const signupForm = document.getElementById('signup-form');
+    if (signupForm) {
+        signupForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const rawName = document.getElementById('signup-name')?.value?.trim();
+            const rawEmail = document.getElementById('signup-email').value.trim();
+            const pass = document.getElementById('signup-password').value;
+
+            const nameCheck = validateSignupName(rawName);
+            if (!nameCheck.ok) {
+                showAuthBanner(nameCheck.error);
+                return;
+            }
+            const emailCheck = validateAuthEmail(rawEmail);
+            if (!emailCheck.ok) {
+                showAuthBanner(emailCheck.error);
+                return;
+            }
+            if (!pass || pass.length < 6) {
+                showAuthBanner('Password must be at least 6 characters long.');
+                return;
+            }
+
+            const email = emailCheck.email;
+            const fullName = nameCheck.name;
+            const submitBtn = signupForm.querySelector('.btn-login');
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.innerHTML = 'Creating Account...';
+                submitBtn.disabled = true;
+            }
+            try {
+                window.isSigningUp = true; // Set flag
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+
+                const d1Sync = (async () => {
+                    try {
+                        let sb = window.supabase || window.skilDb || (typeof supabase !== 'undefined' ? supabase : null);
+                        if (!sb) {
+                            const mod = await import('./db-client.js?v=1.0');
+                            sb = mod?.dbClient || null;
+                        }
+                        if (sb) {
+                            await sb.from('users').upsert({
+                                id: userCredential.user.uid,
+                                email: email.toLowerCase(),
+                                name: fullName,
+                                collegename: '',
+                                avatar: ''
+                            }, { onConflict: 'id' });
+                        }
+                    } catch (_) {}
+                })();
+
+                // Run profile update, verification email, Firestore write, and D1 sync in parallel (capped at 2s)
+                await Promise.race([
+                    Promise.allSettled([
+                        updateProfile(userCredential.user, { displayName: fullName }).catch(() => {}),
+                        sendEmailVerification(userCredential.user).catch((verifyErr) => {
+                            console.warn("Verification email send warning:", verifyErr);
+                        }),
+                        setDoc(doc(db, "users", userCredential.user.uid), {
+                            id: userCredential.user.uid,
+                            email: email.toLowerCase(),
+                            role: "user",
+                            college: "",
+                            collegeId: "",
+                            collegeName: "",
+                            name: fullName,
+                            photo: "",
+                            createdAt: serverTimestamp()
+                        }, { merge: true }).catch(() => {}),
+                        d1Sync
+                    ]),
+                    new Promise((resolve) => setTimeout(resolve, 2000))
+                ]);
+
+                // Save 'just signed up' flag so referral fires on the next login
+                const pendingRef = window.getPendingRefCode ? window.getPendingRefCode() : '';
+                const newUserMeta = JSON.stringify({ email: email.toLowerCase(), name: fullName, refCode: pendingRef, ts: Date.now() });
+                try { sessionStorage.setItem('skilmatrix_new_signup', newUserMeta); } catch (_) {}
+                try { localStorage.setItem('skilmatrix_new_signup', newUserMeta); } catch (_) {}
+
+                // Sign out so user logs in fresh after verifying email
+                await signOut(auth).catch(() => {});
+                window.isSigningUp = false;
+                if (window.statServices?.trackSignUp) window.statServices.trackSignUp('email');
+                if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'Email' });
+
+                // Immediately switch to login card and pre-fill email (no artificial 1.5s delay)
+                const loginEmailInput = document.getElementById('login-email');
+                if (loginEmailInput) loginEmailInput.value = email;
+
+                const loginCard = document.getElementById('login-card');
+                const signupCard = document.getElementById('signup-card');
+                if (loginCard && signupCard) {
+                    signupCard.classList.add('hidden');
+                    loginCard.classList.remove('hidden');
+                }
+                showAuthBanner('✅ Account created! We sent a verification link to your email — verify it, then log in.', true);
+                if (submitBtn) {
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                }
+
+            } catch (err) {
+                window.isSigningUp = false; // Reset flag on error
+                if (submitBtn) {
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                }
+                if (err.code === 'auth/email-already-in-use') {
+                    showAuthBanner('An account already exists with this email. Please log in.');
+                    const loginCard = document.getElementById('login-card');
+                    const signupCard = document.getElementById('signup-card');
+                    const loginEmailInput = document.getElementById('login-email');
+                    if (loginCard && signupCard) {
+                        signupCard.classList.add('hidden');
+                        loginCard.classList.remove('hidden');
+                    }
+                    if (loginEmailInput) loginEmailInput.value = email;
+                } else if (err.code === 'auth/weak-password') {
+                    showAuthBanner('Password must be at least 6 characters.');
+                } else {
+                    showAuthBanner('Signup Failed: ' + err.message);
+                }
+            }
+        };
+    }
+
+    const googleBtn = document.getElementById('google-login');
+    if (googleBtn) {
+        window.handleLogin = async () => {
+            try {
+                const result = await signInWithPopup(auth, provider);
+                // Handling is done in onSnapshot listener
+            } catch (error) {
+                console.error("Google Auth Error:", error);
+                throw error;
+            }
+        };
+
+        window.triggerPasswordReset = async (email) => {
+            try {
+                await sendPasswordResetEmail(auth, email);
+                if (typeof gtag === 'function') {
+                    gtag('event', 'reset_password');
+                }
+                alert(`Password reset link sent to ${email}. Please check your inbox.`);
+            } catch (error) {
+                console.error("Password Reset Error:", error);
+                if (error.code === 'auth/user-not-found') {
+                    alert("No account found with this email address.");
+                } else {
+                    alert("Failed to send reset email. Please make sure the email is valid.");
+                }
+            }
+        };
+
+        googleBtn.dataset.origHtml = googleBtn.innerHTML;
+        googleBtn.dataset.origStyle = googleBtn.style.cssText;
+        googleBtn.onclick = async () => {
+            const originalHtml = googleBtn.dataset.origHtml;
+            const originalStyle = googleBtn.dataset.origStyle;
+            try {
+                console.log("🖱️ Google Button Clicked");
+                googleBtn.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <i class="fas fa-circle-notch fa-spin" style="color: #fbbf24; font-size: 1.2rem;"></i>
+                        <span style="background: linear-gradient(135deg, #fbbf24, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; letter-spacing: 0.5px;">Signing in...</span>
+                    </div>
+                `;
+                googleBtn.style.border = "1px solid rgba(251,191,36,0.5)";
+                googleBtn.style.boxShadow = "0 0 20px rgba(251,191,36,0.2)";
+
+                await signInWithPopup(auth, provider);
+                if (typeof gtag === 'function') {
+                    gtag('event', 'login', { method: 'Google' });
+                }
+                // Role check (Super Admin / Co-Admin / Student), D1 sync, and redirect are handled cleanly by onAuthStateChanged
+            } catch (err) {
+                console.error("❌ Google Login Error:", err);
+                googleBtn.innerHTML = originalHtml;
+                googleBtn.style.cssText = originalStyle;
+                if (err.code !== 'auth/popup-closed-by-user') {
+                    showAuthBanner("Google Login Failed: " + err.message);
+                }
+            }
+        };
+    }
+
+    const githubBtn = document.getElementById('github-login');
+    if (githubBtn) {
+        githubBtn.dataset.origHtml = githubBtn.innerHTML;
+        githubBtn.dataset.origStyle = githubBtn.style.cssText;
+        githubBtn.onclick = async () => {
+            const originalHtml = githubBtn.innerHTML;
+            const originalStyle = githubBtn.style.cssText;
+            try {
+                console.log("🖱️ GitHub Button Clicked");
+                githubBtn.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <i class="fas fa-circle-notch fa-spin" style="color: #fbbf24; font-size: 1.2rem;"></i>
+                        <span style="background: linear-gradient(135deg, #fbbf24, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; letter-spacing: 0.5px;">Signing in...</span>
+                    </div>
+                `;
+                githubBtn.style.border = "1px solid rgba(251,191,36,0.5)";
+                githubBtn.style.boxShadow = "0 0 20px rgba(251,191,36,0.2)";
+                
+                await signInWithPopup(auth, githubProvider);
+                if (typeof gtag === 'function') {
+                    gtag('event', 'login', { method: 'GitHub' });
+                }
+                // The page will redirect via onAuthStateChanged, leaving the premium animation running!
+            } catch (err) {
+                console.error("❌ GitHub Login Error:", err);
+                githubBtn.innerHTML = originalHtml;
+                githubBtn.style.cssText = originalStyle;
+                if (err.code !== 'auth/popup-closed-by-user') {
+                    if (err.code === 'auth/account-exists-with-different-credential') {
+                        alert("An account already exists with the same email address but different sign-in credentials. Sign in using a provider associated with this email address (like Google or Email/Password).");
+                    } else {
+                        alert("GitHub Login Failed: " + err.message);
+                    }
+                }
+            }
+        };
+    }
+}
+
+// Global Exports
+
+window.handleLogout = async function () {
+    console.log("🔓 Initializing Secure Logout...");
+
+    // 1. Clear session cache to prevent "Ghost Session" bug on reload
+    localStorage.removeItem('auth_user_full');
+    localStorage.removeItem('auth_user');
+    localStorage.removeItem('guest_session');
+
+    // 2. Actually sign out from Firebase
+    try {
+        await signOut(auth);
+        if (typeof gtag === 'function') {
+            gtag('event', 'logout');
+        }
+    } catch (e) {
+        console.warn("Signout error:", e);
+    }
+
+    // 3. Clear status
+    window.authStatus = { ready: true, data: { user: null, currentUser: null } };
+
+    // 4. Redirect to landing page (clean root URL "/")
+    const pagesIndex = path.indexOf('/pages/');
+    if (pagesIndex !== -1) {
+        window.location.href = (path.substring(0, pagesIndex) || '') + '/';
+    } else {
+        window.location.href = '/';
+    }
+};

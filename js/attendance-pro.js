@@ -231,14 +231,15 @@ const AttendancePro = {
                 <div class="atpro-header-row">
                     <div class="atpro-title">
                         <h2 class="font-heading atpro-premium-title">Attendance <span class="atpro-glow-text">Pro</span></h2>
-                        <p style="font-size:0.75rem; color:var(--text-dim); margin-top:4px">Sync: ${this.state.lastSync ? new Date(this.state.lastSync).toLocaleTimeString() : 'Live'}</p>
+                        <p class="atpro-subtitle">Track daily classes, weekly timetable, and attendance goals.</p>
                     </div>
                     <div class="atpro-header-actions">
                         <div class="atpro-stat-pill">
                             ${overall.percent}% | Target: ${this.state.target}%
                         </div>
-                        <button class="atpro-btn-icon" onclick="AttendancePro.openSubjectModal()" title="Add Subject">
+                        <button class="atpro-btn-icon atpro-add-sub-btn" onclick="AttendancePro.openSubjectModal()" title="Add Subject">
                             <i class="fas fa-plus"></i>
+                            <span class="atpro-add-sub-txt">Add Subject</span>
                         </button>
                     </div>
                 </div>
@@ -295,10 +296,10 @@ const AttendancePro = {
 
         if (lectures.length === 0) {
             return `
-                <div class="atpro-today-hero" style="padding: 4rem 1rem; text-align: center; animation: atproFadeIn 0.8s ease;">
-                    <div class="atpro-today-icon" style="font-size: 5rem; margin-bottom: 1.5rem; filter: drop-shadow(0 0 20px rgba(0, 242, 255, 0.2));">🏝️</div>
-                    <h2 class="font-heading" style="font-size: 2rem; margin-bottom: 1rem">It's your day off!</h2>
-                    <p style="color:var(--text-dim); max-width: 450px; margin: 0 auto; line-height: 1.6">No lectures scheduled for today. Take a well-deserved break or organize your upcoming week in the <strong>Timetable</strong> tab.</p>
+                <div class="atpro-today-hero">
+                    <div class="atpro-dayoff-ico"><i class="fa-solid fa-calendar-check"></i></div>
+                    <h2 class="font-heading atpro-dayoff-title">No Classes Today</h2>
+                    <p class="atpro-dayoff-sub">You have no lectures scheduled for today. Manage or update your weekly routine inside the <strong>Timetable</strong> tab.</p>
                 </div>
             `;
         }
@@ -415,7 +416,7 @@ const AttendancePro = {
                                                     <div class="atpro-matrix-cell ${isEditing ? 'editable' : ''}" style="padding: 4px 4px; background: linear-gradient(135deg, rgba(123, 97, 255, 0.08), rgba(0, 242, 255, 0.04)); border: 1px solid rgba(123, 97, 255, 0.25); border-radius: 8px; text-align: center; cursor: ${isEditing ? 'pointer' : 'default'}; transition: all 0.2s ease;" title="${sub.name}" onclick="${isEditing ? `AttendancePro.editLecture('${day}', '${lec.id}')` : ''}">
                                                         <div style="display:flex; justify-content:center; align-items:center; gap:3px; margin-bottom: 2px;">
                                                             <span style="font-size: 0.5rem; background: rgba(0, 242, 255, 0.15); color: var(--atpro-cyan); border: 1px solid rgba(0, 242, 255, 0.3); padding: 0px 4px; border-radius: 4px; font-weight: 800; white-space: nowrap;">${shortCode}</span>
-                                                            ${stats ? `<span style="font-size: 0.52rem; color: ${stats.status === 'safe' ? '#00FF94' : '#FF4757'}; font-weight: 700; white-space: nowrap;">${stats.percent}%</span>` : ''}
+                                                            ${stats ? `<span style="font-size: 0.56rem; color: ${stats.status === 'safe' ? '#10B981' : '#E11D48'}; font-weight: 700; white-space: nowrap;">${stats.percent}%</span>` : ''}
                                                         </div>
                                                         <div style="font-size: 0.65rem; font-weight: 700; color: #fff; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-height: 1.5rem; text-align: center;">${sub.name}</div>
                                                         ${isEditing ? '<div style="font-size: 0.52rem; color: var(--atpro-purple); margin-top: 1px; font-weight:700;"><i class="fas fa-edit"></i> Edit</div>' : ''}
@@ -503,97 +504,100 @@ const AttendancePro = {
         const allMonthSelected = monthDates.length > 0 && monthDates.every(d => this.state.selectedDates.includes(d));
 
         return `
-            <div class="atpro-cal-view">
-                <div class="atpro-cal-header glass-card">
-                    <button class="atpro-cal-nav-btn" onclick="AttendancePro.changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
-                    <div style="display:flex; flex-direction:column; align-items:center;">
-                        <h3 class="font-heading atpro-month-title" style="margin:0">${monthName} <span class="year-text">${year}</span></h3>
-                        <button class="atpro-select-month-btn ${allMonthSelected ? 'active' : ''}" onclick="AttendancePro.selectAllMonthDates()" title="Toggle Select All Month Dates">
-                            <i class="fas fa-tasks"></i> <span>${allMonthSelected ? 'Deselect Month' : 'Select Month'}</span>
-                        </button>
+            <div class="atpro-cal-view atpro-cal-split">
+                <!-- Left: Compact Month Calendar -->
+                <div class="atpro-cal-left">
+                    <div class="atpro-cal-header glass-card">
+                        <button class="atpro-cal-nav-btn" onclick="AttendancePro.changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                        <div style="display:flex; flex-direction:column; align-items:center;">
+                            <h3 class="font-heading atpro-month-title" style="margin:0">${monthName} <span class="year-text">${year}</span></h3>
+                            <button class="atpro-select-month-btn ${allMonthSelected ? 'active' : ''}" onclick="AttendancePro.selectAllMonthDates()" title="Toggle Select All Month Dates">
+                                <i class="fas fa-tasks"></i> <span>${allMonthSelected ? 'Deselect Month' : 'Select Month'}</span>
+                            </button>
+                        </div>
+                        <button class="atpro-cal-nav-btn" onclick="AttendancePro.changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
                     </div>
-                    <button class="atpro-cal-nav-btn" onclick="AttendancePro.changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
-                </div>
 
-                <div class="atpro-stats-grid">
-                    <div class="atpro-cal-card-main">
-                        <div class="stat-label">Month Score</div>
-                        <div class="stat-value highlight">${monthPercent}%</div>
-                        <div class="stat-sub">${monthStats.attended} / ${monthStats.total} Sessions</div>
-                    </div>
-                    <div class="atpro-mini-stats">
-                        <div class="atpro-cal-stat-box success">
-                            <div class="val">${monthStats.attended}</div>
-                            <div class="lab">Attended</div>
-                        </div>
-                        <div class="atpro-cal-stat-box error">
-                            <div class="val">${monthStats.missed}</div>
-                            <div class="lab">Missed</div>
-                        </div>
-                        <div class="atpro-cal-stat-box warning">
-                            <div class="val">${monthStats.off}</div>
-                            <div class="lab">Off Days</div>
-                        </div>
-                        <div class="atpro-cal-stat-box total">
-                            <div class="val">${monthStats.total}</div>
-                            <div class="lab">Total</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="atpro-cal-grid-wrapper" 
-                     ontouchstart="AttendancePro.handleTouchStart(event)" 
-                     ontouchend="AttendancePro.handleTouchEnd(event)"
-                     style="width:100%; overflow:hidden; background: rgba(0,0,0,0.15); padding: 15px 10px; border-radius: 24px; border: 1px solid var(--atpro-border); touch-action: pan-y;">
-                    <div class="atpro-cal-grid" style="gap: 6px">
-                        ${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="atpro-cal-label">${d}</div>`).join('')}
-                        ${Array(firstDay).fill('<div class="atpro-cal-day empty" style="background:transparent; border:none"></div>').join('')}
-                        ${(() => {
-                const now = new Date();
-                const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                    <div class="atpro-cal-grid-wrapper" 
+                         ontouchstart="AttendancePro.handleTouchStart(event)" 
+                         ontouchend="AttendancePro.handleTouchEnd(event)">
+                        <div class="atpro-cal-grid" style="gap: 5px">
+                            ${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="atpro-cal-label">${d}</div>`).join('')}
+                            ${Array(firstDay).fill('<div class="atpro-cal-day empty" style="background:transparent; border:none"></div>').join('')}
+                            ${(() => {
+                    const now = new Date();
+                    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-                return Array.from({ length: daysInMonth }, (_, i) => {
-                    const day = i + 1;
-                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                    const isSelected = this.state.selectedDates.includes(dateStr);
-                    const isToday = todayStr === dateStr;
-                    const dayActivity = this.state.history[dateStr] || {};
-                    const statuses = Object.values(dayActivity);
+                    return Array.from({ length: daysInMonth }, (_, i) => {
+                        const day = i + 1;
+                        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                        const isSelected = this.state.selectedDates.includes(dateStr);
+                        const isToday = todayStr === dateStr;
+                        const dayActivity = this.state.history[dateStr] || {};
+                        const statuses = Object.values(dayActivity);
 
-                    return `
-                                    <div class="atpro-cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" 
-                                         onclick="AttendancePro.selectDate('${dateStr}')">
-                                        <span style="font-size:0.8rem">${day}</span>
-                                        <div class="atpro-cal-dots">
-                                            ${statuses.slice(0, 3).map(s => `<div class="atpro-cal-dot ${s}"></div>`).join('')}
-                                        </div>
-                                    </div>`;
-                }).join('');
-            })()}
+                        return `
+                                        <div class="atpro-cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" 
+                                             onclick="AttendancePro.selectDate('${dateStr}')">
+                                            <span style="font-size:0.78rem">${day}</span>
+                                            <div class="atpro-cal-dots">
+                                                ${statuses.slice(0, 3).map(s => `<div class="atpro-cal-dot ${s}"></div>`).join('')}
+                                            </div>
+                                        </div>`;
+                    }).join('');
+                })()}
+                        </div>
                     </div>
                 </div>
 
-                <!-- Bulk Selection Bar -->
-                ${this.state.selectedDates.length > 0 ? `
-                    <div class="atpro-bulk-select-bar active">
-                        <div style="font-size:0.95rem; font-weight:800; color:white;">
-                            ${this.state.selectedDates.length} ${this.state.selectedDates.length === 1 ? 'day' : 'days'}
+                <!-- Right: Stats, Selection Actions & Date Details -->
+                <div class="atpro-cal-right">
+                    <div class="atpro-stats-grid">
+                        <div class="atpro-cal-card-main">
+                            <div class="stat-label">Month Score</div>
+                            <div class="stat-value highlight">${monthPercent}%</div>
+                            <div class="stat-sub">${monthStats.attended} / ${monthStats.total} Sessions</div>
                         </div>
-                        <div style="display:flex; gap:8px; align-items: center;">
-                            <button class="atpro-action-btn present" onclick="AttendancePro.markSelectedDates('present')" title="Attended"><i class="fas fa-check"></i></button>
-                            <button class="atpro-action-btn absent" onclick="AttendancePro.markSelectedDates('absent')" title="Missed"><i class="fas fa-times"></i></button>
-                            <button class="atpro-action-btn warning" onclick="AttendancePro.markSelectedDates('off')" title="Off"><i class="far fa-circle"></i></button>
-                            <button class="atpro-action-btn close" onclick="AttendancePro.markSelectedDates('none')" title="Clear Attendance"><i class="fas fa-ban"></i></button>
-                            <div style="width:1px; background: rgba(255,255,255,0.2); margin: 0 5px;"></div>
-                            <button class="atpro-action-btn" onclick="AttendancePro.clearSelection()" title="Cancel Selection" style="background: rgba(0,0,0,0.2); border:none"><i class="fas fa-minus-circle"></i></button>
+                        <div class="atpro-mini-stats">
+                            <div class="atpro-cal-stat-box success">
+                                <div class="val">${monthStats.attended}</div>
+                                <div class="lab">Attended</div>
+                            </div>
+                            <div class="atpro-cal-stat-box error">
+                                <div class="val">${monthStats.missed}</div>
+                                <div class="lab">Missed</div>
+                            </div>
+                            <div class="atpro-cal-stat-box warning">
+                                <div class="val">${monthStats.off}</div>
+                                <div class="lab">Off Days</div>
+                            </div>
+                            <div class="atpro-cal-stat-box total">
+                                <div class="val">${monthStats.total}</div>
+                                <div class="lab">Total</div>
+                            </div>
                         </div>
                     </div>
-                ` : ''}
-                
-                <div class="atpro-date-panel" id="atpro-date-panel" style="margin-top:2rem; border-top: 1px solid var(--atpro-border); padding-top: 2rem">
-                    ${this.state.selectedDates.length === 1 ? this.renderDateDetails(this.state.selectedDates[0]) :
-                (this.state.selectedDates.length > 1 ? '<p style="text-align:center; color:var(--text-dim); padding:2rem; background: rgba(255,255,255,0.02); border-radius: 16px;">Multiple dates selected. Use the action bar above.</p>' :
-                    '<p style="text-align:center; color:var(--text-dim); padding:2rem; background: rgba(255,255,255,0.02); border-radius: 16px;">Select a date to see details or multiple dates to bulk mark.</p>')}
+
+                    ${this.state.selectedDates.length > 0 ? `
+                        <div class="atpro-bulk-select-bar active">
+                            <div class="atpro-bulk-count">
+                                ${this.state.selectedDates.length} ${this.state.selectedDates.length === 1 ? 'day selected' : 'days selected'}
+                            </div>
+                            <div style="display:flex; gap:8px; align-items: center;">
+                                <button class="atpro-action-btn present" onclick="AttendancePro.markSelectedDates('present')" title="Attended"><i class="fas fa-check"></i></button>
+                                <button class="atpro-action-btn absent" onclick="AttendancePro.markSelectedDates('absent')" title="Missed"><i class="fas fa-times"></i></button>
+                                <button class="atpro-action-btn warning" onclick="AttendancePro.markSelectedDates('off')" title="Off"><i class="far fa-circle"></i></button>
+                                <button class="atpro-action-btn close" onclick="AttendancePro.markSelectedDates('none')" title="Clear Attendance"><i class="fas fa-ban"></i></button>
+                                <button class="atpro-action-btn" onclick="AttendancePro.clearSelection()" title="Cancel Selection"><i class="fas fa-minus-circle"></i></button>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="atpro-date-panel" id="atpro-date-panel">
+                        ${this.state.selectedDates.length === 1 ? this.renderDateDetails(this.state.selectedDates[0]) :
+                    (this.state.selectedDates.length > 1 ? '<p class="atpro-date-empty">Multiple dates selected. Use the action buttons above to bulk mark attendance.</p>' :
+                        '<p class="atpro-date-empty">Select a date on the calendar to view or update attendance details.</p>')}
+                    </div>
                 </div>
             </div>
         `;
@@ -660,7 +664,7 @@ const AttendancePro = {
 
             <div class="atpro-day-lectures-list" style="display:flex; flex-direction:column; gap:12px">
                 ${lectures.map(lec => this.renderLectureCardDetail(lec, dateStr)).join('')}
-                ${lectures.length === 0 ? '<p style="color:var(--text-dim); text-align:center; padding: 3rem; background:rgba(255,255,255,0.02); border-radius:12px">No lectures scheduled for this day.</p>' : ''}
+                ${lectures.length === 0 ? '<div class="atpro-no-lec-box">No lectures scheduled for this day.</div>' : ''}
             </div>
         `;
     },
@@ -699,8 +703,20 @@ const AttendancePro = {
     },
 
     renderSubjects() {
+        if (!this.state.subjects || this.state.subjects.length === 0) {
+            return `
+                <div class="atpro-empty-subjects">
+                    <div class="atpro-dayoff-ico"><i class="fa-solid fa-book-open"></i></div>
+                    <h3 class="font-heading atpro-dayoff-title">No Subjects Added Yet</h3>
+                    <p class="atpro-dayoff-sub">Add your semester subjects to start tracking classes, attendance targets, and routines.</p>
+                    <button type="button" class="atpro-empty-cta" onclick="AttendancePro.openSubjectModal()">
+                        <i class="fas fa-plus"></i> Add First Subject
+                    </button>
+                </div>
+            `;
+        }
         return `
-            <div class="atpro-sub-list" style="animation: atproFadeIn 0.5s ease;">
+            <div class="atpro-sub-list" style="animation: atproFadeIn 0.35s ease;">
                 ${this.state.subjects.map((sub, index) => {
             const stats = this.calculateStats(sub.id);
             return `
@@ -757,8 +773,12 @@ const AttendancePro = {
 
     renderSettings() {
         return `
-            <div style="max-width: 600px; animation: atproFadeIn 0.5s ease;">
-                <h2 class="font-heading atpro-premium-title" style="font-size: 2rem; margin-bottom: 2.5rem">System <span class="atpro-glow-text">Preferences</span></h2>
+            <div class="atpro-settings-wrap">
+                <div class="atpro-settings-head">
+                    <h3 class="font-heading atpro-settings-title">System Preferences</h3>
+                    <p class="atpro-settings-sub">Manage your attendance target, weekly email summaries, and backups.</p>
+                </div>
+                <div class="atpro-settings-grid">
                 
                 <div class="atpro-settings-card">
                     <div class="atpro-settings-header">
@@ -877,6 +897,7 @@ const AttendancePro = {
                             <span>Factory Reset</span>
                         </button>
                     </div>
+                </div>
                 </div>
             </div>
         `;
@@ -1259,8 +1280,11 @@ const AttendancePro = {
     },
 
     updateTarget(val) {
-        this.state.target = parseInt(val) || 75;
-        this.saveData(); this.refreshUI();
+        const num = Math.min(100, Math.max(1, parseInt(val, 10) || 75));
+        this.state.target = num;
+        this.saveData();
+        this.refreshUI();
+        if (window.showToast) window.showToast(`Attendance goal updated to ${num}%.`, 'success');
     },
 
     async resetAllData() {
@@ -1420,7 +1444,7 @@ const AttendancePro = {
             await this.parseAndImportFiles(this.selectedImportFiles, isMerge);
         } catch (e) {
             console.error('Import failed:', e);
-            alert('Failed to import file. Please check format. Error: ' + e.message);
+            if (window.showToast) window.showToast('Failed to import file. Please check format: ' + e.message, 'error');
             btn.innerHTML = '<i class="fas fa-file-import" style="margin-right:10px"></i> Import Attendance Data';
             btn.disabled = false;
         }
@@ -1473,7 +1497,7 @@ const AttendancePro = {
         }
 
         if (csvContents.length === 0) {
-            alert('No valid CSV or JSON files found in selection.');
+            if (window.showToast) window.showToast('No valid CSV or JSON files found in selection.', 'warning');
             return;
         }
 
@@ -1592,7 +1616,7 @@ const AttendancePro = {
         });
 
         if (importedSubjects.length === 0) {
-            alert('Could not parse any subjects from the CSV files. Please check header column names.');
+            if (window.showToast) window.showToast('Could not parse any subjects from the CSV files. Please check header columns.', 'error');
             return;
         }
 

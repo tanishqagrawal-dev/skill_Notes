@@ -338,44 +338,6 @@ class ProfileManager {
                             </div>
                         </div>
 
-                        <!-- Skill Matrix -->
-                        <div class="glass-card pf-card skill-matrix-container">
-                            <div class="pf-card-head">
-                                <div class="section-title">
-                                    <span class="pf-section-icon"><i class="fas fa-brain"></i></span>
-                                    <span>Skill Matrix &amp; Radar</span>
-                                </div>
-                                <span class="pf-lock-badge">${(u.skills || []).length} Skills Mapped</span>
-                            </div>
-                            <div class="skills-layout">
-                                <div class="radar-wrapper">
-                                    <canvas id="skills-radar"></canvas>
-                                </div>
-                                <div class="skills-manager">
-                                    <div class="skill-tags" id="skill-tags-container">
-                                        <!-- Dynamic -->
-                                    </div>
-                                    <div class="skill-input-row">
-                                        <div class="input-group">
-                                            <label class="input-label">Add Skill</label>
-                                            <div class="skills-entry">
-                                                <input type="text" id="skill-input" class="cyber-input" placeholder="e.g. Python, System Design">
-                                                <button type="button" class="pf-btn pf-btn-primary" onclick="window.profileManager.addSkill()">Add</button>
-                                            </div>
-                                        </div>
-                                        <div class="input-group skill-level-group">
-                                            <label class="input-label">Level: <span id="skill-level-label" style="color: var(--pf-gold);">Intermediate</span></label>
-                                            <input type="range" id="skill-level" min="1" max="5" value="3">
-                                        </div>
-                                        <button type="button" class="pf-btn pf-btn-primary btn-add-skill-mobile" onclick="window.profileManager.addSkill()">
-                                            <i class="fas fa-plus"></i> Add Skill
-                                        </button>
-                                    </div>
-                                    <p class="pf-skill-hint"><i class="fas fa-sparkles"></i> Map at least 5 technical skills in Edit Mode for an accurate proficiency radar.</p>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- Referral Hub -->
                         ${this.renderReferralCard()}
 
@@ -739,14 +701,8 @@ class ProfileManager {
                     <a href="${tgLink}" target="_blank" rel="noopener" class="ref-share-btn ref-tg" title="Share on Telegram">
                         <i class="fa-brands fa-telegram"></i> Telegram
                     </a>
-                    <a href="${twLink}" target="_blank" rel="noopener" class="ref-share-btn ref-tw" title="Share on X">
-                        <i class="fa-brands fa-x-twitter"></i> X
-                    </a>
                     <a href="${liLink}" target="_blank" rel="noopener" class="ref-share-btn ref-li" title="Share on LinkedIn">
                         <i class="fa-brands fa-linkedin-in"></i> LinkedIn
-                    </a>
-                    <a href="${mailLink}" class="ref-share-btn ref-mail" title="Share via Email">
-                        <i class="fas fa-envelope"></i> Email
                     </a>
                     <button type="button" class="ref-share-btn ref-native" onclick="window.profileManager.nativeShare()" id="ref-native-share" style="display:none" title="More options">
                         <i class="fas fa-share-alt"></i> More
@@ -1557,11 +1513,16 @@ class ProfileManager {
             solvedArr = Array.isArray(rawSolved) ? rawSolved : (typeof rawSolved === 'string' ? JSON.parse(rawSolved || '[]') : []);
         } catch (_) { solvedArr = []; }
 
-        const mergedUploads = Math.max(Number(d1Data?.uploads || 0), Number(fsData?.uploads || 0), Number(cachedProfile?.uploads || 0));
+        // Live DB wins over stale localStorage cache (prevents flicker & stale counts)
+        const mergedUploads = (d1Data && d1Data.uploads !== undefined && d1Data.uploads !== null)
+            ? Number(d1Data.uploads)
+            : ((fsData && fsData.uploads !== undefined && fsData.uploads !== null)
+                ? Number(fsData.uploads)
+                : Number(cachedProfile?.uploads || 0));
         const mergedCodingXp = Math.max(Number(d1Data?.coding_xp || 0), Number(fsData?.coding_xp || 0));
         const mergedFocus = Math.max(Number(d1Data?.focusminutes || 0), Number(fsData?.focusminutes || 0));
         const refCount = Math.max(Number(d1Data?.referral_count || 0), Number(fsData?.referral_count || 0));
-        const computedXp = (mergedUploads * 20) + (refCount * 50);
+        const computedXp = mergedUploads * 20; // Referrals never add XP/SP
         const trueXp = computedXp;
 
         if (d1Data?.uid && Number(d1Data.xp || 0) !== trueXp) {
@@ -2236,7 +2197,6 @@ class ProfileManager {
         this.userData.year = document.getElementById('year-select')?.value ?? this.userData.year;
         this.userData.branch = (document.getElementById('branch-input')?.value ?? this.userData.branch ?? '').trim();
         this.userData.semester = document.getElementById('semester-select')?.value ?? this.userData.semester;
-        this.userData.skills = this.userData.skills || [];
 
         const uid = this.userData.uid || this.getCurrentUid();
         let photo = this.userData.photo || '';

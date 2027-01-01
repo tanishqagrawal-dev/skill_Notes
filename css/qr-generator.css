@@ -598,3 +598,634 @@
         justify-content: center;
     }
 }
+
+
+/* ============================================================================
+   PHASE 10 — QR CODE STUDIO DUAL-THEME POLISH (?v=lux2026a)
+   Neutral-Luxury Obsidian (Dark) + Warm Parchment-Stone & Ivory (Light)
+   Semantic Emerald strictly for Download PNG & Save
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) .qr-page-header {
+    padding-bottom: 1.15rem !important;
+    margin-bottom: 1.5rem !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-page-badge {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #E2E8F0 !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.72rem !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-two-col.qr-obsidian-card {
+    background: #10131A !important;
+    border: 1px solid rgba(255, 255, 255, 0.085) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-right-panel {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-download,
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-save {
+    background: #10B981 !important;
+    border: 1px solid #10B981 !important;
+    color: #052E16 !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-share {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #F5F1EB !important;
+    box-shadow: none !important;
+}
+
+/* QR Code Studio — Light Mode (Warm Parchment-Stone & Espresso Ink) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-page-header {
+    border-bottom-color: rgba(20, 24, 33, 0.14) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-page-title {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-page-sub,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-panel-sub,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-field-label {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-page-badge {
+    background: #EFE7D8 !important;
+    border-color: rgba(20, 24, 33, 0.16) !important;
+    color: #36302A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-two-col.qr-obsidian-card {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    box-shadow: 0 10px 24px rgba(42, 32, 16, 0.07) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-panel-label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-cust-header,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option label {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-right-panel {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-input-group,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-input-group input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option select {
+    background: #FAF6EE !important;
+    border-color: rgba(20, 24, 33, 0.20) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-divider {
+    background: rgba(20, 24, 33, 0.12) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-placeholder {
+    color: #5C5040 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-download,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-save {
+    background: #047857 !important;
+    border-color: #047857 !important;
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-share {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+
+/* ============================================================================
+   ZERO-GLOW, LUXURY FOREST-EMERALD & CUSTOM SELECT PARITY (?v=lux2026b)
+   ============================================================================ */
+/* Download PNG uses theme Ivory/Espresso; green kept strictly for Save! */
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-download {
+    background: #F5F1EB !important;
+    border: 1px solid #F5F1EB !important;
+    color: #0E1117 !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-download:hover {
+    background: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-download {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-download:hover {
+    background: #2C261F !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-generate-btn {
+    background: #F5F1EB !important;
+    border: 1px solid #F5F1EB !important;
+    color: #0E1117 !important;
+    box-shadow: none !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-generate-btn {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+/* Custom Select Dropdowns (Dark & Light Parity) */
+body.dashboard-body:not(.subscription-fullscreen) .qr-two-col .select-selected {
+    background: #151923 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #F5F1EB !important;
+    border-radius: 10px !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-two-col .select-items {
+    background: #151923 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 10px !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-two-col .select-items div:hover,
+body.dashboard-body:not(.subscription-fullscreen) .qr-two-col .same-as-selected {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-two-col .select-selected,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-two-col .select-items {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.20) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-two-col .select-items div {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-two-col .select-items div:hover,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-two-col .same-as-selected {
+    background: #E5D9C3 !important;
+    color: #16120D !important;
+}
+
+/* ============================================================================
+   EXACT 4-COLOR BRAND HARMONY & FULL LIGHT-MODE VISIBILITY (?v=lux2026e)
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) .qr-page-badge {
+    background: rgba(230, 194, 122, 0.10) !important;
+    border-color: rgba(230, 194, 122, 0.28) !important;
+    color: #E6C27A !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) #qr-generate-btn {
+    background: linear-gradient(135deg, #E6C27A 0%, #C89B45 100%) !important;
+    border-color: rgba(230, 194, 122, 0.50) !important;
+    color: #16120D !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-input-group:focus-within {
+    border-color: rgba(230, 194, 122, 0.52) !important;
+}
+/* Light Mode brand harmony & guaranteed contrast */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-page-badge {
+    background: #F4E6C8 !important;
+    border-color: rgba(138, 90, 16, 0.34) !important;
+    color: #6B4408 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-generate-btn {
+    background: linear-gradient(135deg, #2D2318 0%, #1B150E 100%) !important;
+    border-color: rgba(138, 90, 16, 0.45) !important;
+    color: #F6DFAD !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-input-group:focus-within {
+    border-color: #8A5A10 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-placeholder,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-placeholder * {
+    color: #4A4136 !important;
+}
+
+/* ============================================================================
+   QR PREVIEW FRAME & SELECTION BOARD LIGHT MODE FIX (?v=lux2026f)
+   ============================================================================ */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-right-panel {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(138, 90, 16, 0.24) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-preview-box,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-code-container,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-result-box,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-canvas-wrap {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 20px rgba(42, 32, 16, 0.08) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .custom-select,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-selected,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-items {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.22) !important;
+    color: #16120D !important;
+    z-index: 40 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-items div {
+    background: #FAF6EE !important;
+    color: #16120D !important;
+    border-bottom: 1px solid rgba(20, 24, 33, 0.08) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-items div:hover,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .same-as-selected {
+    background: #E5D9C3 !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-option .select-selected::after {
+    border-color: #4A4136 transparent transparent transparent !important;
+}
+
+/* Light Mode QR Preview Inner Area (Dark Mode stays 100% dark untouched!) (?v=lux2026g) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-right-panel,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-preview-box,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-canvas-container,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-preview,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-output,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-code-display {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-right-panel canvas,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-right-panel img {
+    background: #FFFFFF !important;
+    border-radius: 12px !important;
+    padding: 8px !important;
+    box-shadow: 0 4px 14px rgba(42, 32, 16, 0.10) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-right-panel .qr-panel-label {
+    color: #16120D !important;
+}
+
+
+
+
+/* ============================================================================
+   QR CODE STUDIO — EXACT #qr-generate-btn & PREVIEW BORDER FIX (?v=lux2026c)
+   Kills purple Generate button & spinning cyan-purple preview border
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) #qr-generate-btn {
+    background: #F5F1EB !important;
+    border: 1px solid #F5F1EB !important;
+    color: #0E1117 !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) #qr-generate-btn:hover {
+    background: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-generate-btn {
+    background: #1B1712 !important;
+    border: 1px solid #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-generate-btn:hover {
+    background: #2C261F !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-cust-header i {
+    color: #CBD5E1 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-cust-header i {
+    color: #36302A !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-page-badge i {
+    color: #E6C27A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-page-badge i {
+    color: #8A5A10 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-preview-container,
+body.dashboard-body:not(.subscription-fullscreen) .qr-right-panel [id*="qr-"],
+body.dashboard-body:not(.subscription-fullscreen) .qr-modal-border-animation::before {
+    animation: none !important;
+    box-shadow: none !important;
+}
+
+/* ==========================================================================
+   ULTRA-LUXURY DEEP FOREST EMERALD "SAVE" + CLEAN PREVIEW FRAME (?v=lux2026h)
+   Replaces bright minty #10B981 & leftover purple/cyan corner border streak
+   ========================================================================== */
+body.dashboard-body:not(.subscription-fullscreen) #qr-code-canvas-container.has-qr::before,
+body.dashboard-body:not(.subscription-fullscreen) #qr-code-canvas-container.has-qr::after {
+    display: none !important;
+    content: none !important;
+    animation: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) #qr-code-canvas-container.has-qr {
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: none !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #qr-code-canvas-container.has-qr {
+    border: 1px solid rgba(22, 18, 13, 0.14) !important;
+}
+
+/* Dark Mode — Deep Forest Emerald Save Button */
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-save,
+html body.dashboard-body:not(.dash-light-mode):not(.subscription-fullscreen) .qr-btn-save {
+    background: linear-gradient(135deg, #0B3D30 0%, #115341 55%, #166852 100%) !important;
+    border: 1px solid rgba(110, 194, 160, 0.34) !important;
+    color: #F5F1EB !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-save i,
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-save svg {
+    color: #D6F0E4 !important;
+    stroke: #D6F0E4 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .qr-btn-save:hover,
+html body.dashboard-body:not(.dash-light-mode):not(.subscription-fullscreen) .qr-btn-save:hover {
+    background: linear-gradient(135deg, #0E4D3C 0%, #156750 55%, #1B7D62 100%) !important;
+    border-color: rgba(134, 214, 181, 0.50) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 22px rgba(11, 61, 48, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Light Mode — Refined Deep Pine-Emerald Save Button */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-save {
+    background: linear-gradient(135deg, #0F4636 0%, #145B46 60%, #196B52 100%) !important;
+    border: 1px solid #0D3D2F !important;
+    color: #FAF8F4 !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 16px rgba(15, 70, 54, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-save i,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-save svg {
+    color: #E2F4EC !important;
+    stroke: #E2F4EC !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .qr-btn-save:hover {
+    background: linear-gradient(135deg, #125240 0%, #186B53 60%, #1E7D60 100%) !important;
+    border-color: #0F4636 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 20px rgba(15, 70, 54, 0.28) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* ==========================================================================
+   QR GENERATOR — A-TO-Z MASTER MOBILE-FRIENDLY LAYER (<= 768px ONLY)
+   Zero desktop changes. Fixes clipped customizations, grids & action buttons.
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* 1. Root Shell & Zero Clipping */
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-page-shell,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-obsidian-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-left-panel,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-right-panel,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-customization {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-page-shell {
+        padding: 0 0 1.5rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-obsidian-card {
+        padding: 0.95rem 0.85rem !important;
+        border-radius: 16px !important;
+    }
+
+    /* 2. Page Header */
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-page-header {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        margin-bottom: 0.85rem !important;
+        gap: 0.5rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-page-title {
+        font-size: clamp(1.32rem, 5.8vw, 1.7rem) !important;
+        line-height: 1.2 !important;
+        margin: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-page-sub {
+        font-size: 0.78rem !important;
+        line-height: 1.4 !important;
+        margin: 0.25rem 0 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-page-badge {
+        align-self: flex-start !important;
+    }
+
+    /* 3. Two-Column Layout -> Clean Vertical Stack */
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-two-col {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1rem !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-left-panel {
+        position: relative !important;
+        z-index: 20 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-right-panel {
+        position: relative !important;
+        z-index: 1 !important;
+        padding: 1rem 0.9rem !important;
+        margin: 0 !important;
+        border-radius: 16px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+    }
+
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-panel-sub {
+        margin: 0.2rem 0 0.7rem !important;
+        font-size: 0.78rem !important;
+        line-height: 1.4 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-field-label {
+        margin: 0 0 0.3rem !important;
+        display: block !important;
+    }
+
+    /* 4. Inputs & Generate CTA */
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-input-group {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.5rem !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-input-group input {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 40px !important;
+        font-size: 0.84rem !important;
+        box-sizing: border-box !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-input-group #qr-generate-btn,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-generate-btn {
+        width: 100% !important;
+        height: 40px !important;
+        font-size: 0.84rem !important;
+        justify-content: center !important;
+        border-radius: 10px !important;
+    }
+
+    /* 5. Customization & Custom Select Dropdowns (100% Visible Above Preview) */
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-customization {
+        position: relative !important;
+        z-index: 30 !important;
+        display: block !important;
+        padding: 0.8rem 0.75rem !important;
+        border-radius: 14px !important;
+        margin-top: 0.25rem !important;
+        overflow: visible !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-cust-header {
+        margin-bottom: 0.65rem !important;
+        font-size: 0.84rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-custom-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.55rem !important;
+        width: 100% !important;
+        overflow: visible !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-option {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.3rem !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 0.55rem !important;
+        border-radius: 10px !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-option label,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-field-label {
+        font-size: 0.68rem !important;
+        white-space: nowrap !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-option .custom-select {
+        position: relative !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        z-index: 40 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-option .select-selected {
+        width: 100% !important;
+        min-height: 38px !important;
+        padding: 0.45rem 1.3rem 0.45rem 0.55rem !important;
+        font-size: 0.74rem !important;
+        line-height: 1.25 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        border-radius: 8px !important;
+        box-sizing: border-box !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-option .select-items {
+        position: absolute !important;
+        top: calc(100% + 4px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        min-width: 150px !important;
+        max-height: 220px !important;
+        overflow-y: auto !important;
+        z-index: 999 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-option:last-child .select-items {
+        left: auto !important;
+        right: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-option .select-items div {
+        padding: 0.55rem 0.7rem !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap !important;
+    }
+
+    /* 6. Preview Box & Responsive QR Canvas (Exact Fit for 228x228 Mobile QR) */
+    html body.dashboard-body:not(.subscription-fullscreen) #qr-code-canvas-container {
+        width: 100% !important;
+        max-width: 248px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+        margin: 0.5rem auto 0.35rem !important;
+        padding: 10px !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        transform: none !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) #qr-code-canvas-container.has-qr {
+        padding: 10px !important;
+        transform: none !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) #qr-code-canvas-container canvas,
+    html body.dashboard-body:not(.subscription-fullscreen) #qr-code-canvas-container img,
+    html body.dashboard-body:not(.subscription-fullscreen) #qr-code-canvas-container svg {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+        display: block !important;
+        margin: 0 !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* 7. Action Buttons — Full-Height Download PNG Above Equal Share | Save */
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-action-buttons[style*="display: none"],
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-action-buttons[style*="display:none"] {
+        display: none !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-action-buttons:not([style*="display: none"]):not([style*="display:none"]) {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.55rem !important;
+        width: 100% !important;
+        margin-top: 0.85rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-btn-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.55rem !important;
+        width: 100% !important;
+        margin: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-action-btn,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-btn-download,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-btn-save,
+    html body.dashboard-body:not(.subscription-fullscreen) .qr-btn-share {
+        flex: 0 0 42px !important;
+        width: 100% !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: 0 0.75rem !important;
+        font-size: 0.82rem !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        border-radius: 10px !important;
+        box-sizing: border-box !important;
+    }
+}
+
+
+
+

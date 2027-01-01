@@ -1,4 +1,4 @@
-import { codingProblems } from './data/coding-problems.js?v=mycyfvkm-i428';
+import { codingProblems } from './data/coding-problems.js';
 window.caCodingProblems = codingProblems;
 
 // ── Coding Arena Cloudflare D1 Client (0% Supabase) ──────────────────────────
@@ -37,73 +37,34 @@ window.addEventListener('user-profile-updated', () => {
 });
 
 window.caLoadingHTML = `
-<div class="ca-turbine-loader" style="padding: 4rem 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 65vh; width: 100%; user-select: none; animation: caFadeIn 0.3s ease-out;">
-    <!-- Centered Airplane Turbine Wheel (96px) -->
-    <div style="position: relative; width: 96px; height: 96px; margin-bottom: 1.8rem; display: flex; align-items: center; justify-content: center;">
-        
-        <!-- Outer Jet Engine Casing Rim -->
-        <div style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.12); background: radial-gradient(circle, #0e1422 0%, #05070d 100%); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.15), inset 0 -3px 8px rgba(0, 0, 0, 0.9);"></div>
-        
-        <!-- Outer Air Flow Ring Guide -->
-        <div style="position: absolute; inset: 4px; border-radius: 50%; border: 1px dashed rgba(56, 189, 248, 0.22); animation: caReverseAirFlow 9s linear infinite;"></div>
-
-        <!-- Rotating Turbine Blades Rotor -->
-        <svg class="ca-turbine-fan" style="width: 80px; height: 80px; position: relative; z-index: 2; animation: caTurbineSpin 1.7s linear infinite;" viewBox="0 0 100 100">
+<div class="skm-chakra-loader" role="status" aria-live="polite" style="min-height: 55vh; width: 100%; padding: 3rem 1.5rem;">
+    <div class="skm-turbine-mini" aria-hidden="true">
+        <svg class="skm-turbine-rotor" viewBox="0 0 100 100">
             <defs>
                 <linearGradient id="caBladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#475569" />
-                    <stop offset="50%" stop-color="#1e293b" />
-                    <stop offset="100%" stop-color="#0b0f19" />
+                    <stop offset="0%" stop-color="#94a3b8" />
+                    <stop offset="55%" stop-color="#475569" />
+                    <stop offset="100%" stop-color="#1e293b" />
                 </linearGradient>
             </defs>
-            
-            <!-- 12 Aerodynamic Curved Turbine Blades -->
             <g transform="translate(50,50)">
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(30)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(60)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(90)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(120)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(150)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(180)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(210)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(240)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(270)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(300)" />
-                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(330)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(30)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(60)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(90)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(120)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(150)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(180)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(210)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(240)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(270)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(300)" />
+                <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#caBladeGrad)" transform="rotate(330)" />
             </g>
         </svg>
-
-        <!-- Center Turbine Nosecone Hub (with Jet Spiral Vortex) -->
-        <div style="position: absolute; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #334155 0%, #07090e 80%); border: 1.5px solid rgba(255, 255, 255, 0.22); z-index: 3; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.4); display: flex; align-items: center; justify-content: center; pointer-events: none;">
-            <!-- Aircraft Spinner Spiral -->
-            <svg style="width: 24px; height: 24px; animation: caTurbineSpin 1.7s linear infinite;" viewBox="0 0 30 30">
-                <path d="M 15,15 Q 18,11 20,8 Q 23,4 26,10 Q 28,16 23,20 Q 18,24 13,22 Q 8,20 8,14 Q 8,8 14,8 Q 18,8 17,13" fill="none" stroke="#f1f5f9" stroke-width="1.8" stroke-linecap="round" opacity="0.95" />
-            </svg>
-        </div>
+        <div class="skm-turbine-hub"></div>
     </div>
-    
-    <!-- Suited, Elegant Typography & Status -->
-    <div style="text-align: center; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.35rem;">
-            <h3 style="font-family: 'Outfit', -apple-system, sans-serif; font-size: 1.28rem; font-weight: 700; margin: 0; color: #ffffff; letter-spacing: 0.4px;">Coding Arena</h3>
-            <span style="font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;">IDE</span>
-        </div>
-        <p style="margin: 0; color: #94a3b8; font-size: 0.84rem; font-family: 'Inter', -apple-system, sans-serif; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 4px;">
-            <span>Calibrating workspace & challenges</span>
-            <span class="ca-load-dots">
-                <span style="animation-delay: 0s;">.</span><span style="animation-delay: 0.2s;">.</span><span style="animation-delay: 0.4s;">.</span>
-            </span>
-        </p>
-    </div>
-
-    <style>
-        @keyframes caFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes caTurbineSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes caReverseAirFlow { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
-        .ca-load-dots span { display: inline-block; animation: caDotPulse 1.3s infinite ease-in-out; }
-        @keyframes caDotPulse { 0%, 80%, 100% { opacity: 0.2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
-    </style>
+    <span class="skm-chakra-label">Loading<span class="skm-wave-dots"><span>.</span><span>.</span><span>.</span></span></span>
 </div>
 `;
 
@@ -369,12 +330,18 @@ window.caRedirectToSubscription = function() {
 window.checkCaIsPremium = function() {
     const now = Date.now();
     const isExp = (exp) => Boolean(exp && Number.isFinite(new Date(exp).getTime()) && new Date(exp).getTime() <= now);
-    const isArenaPlan = (p) => {
-        const s = String(p || '').toLowerCase();
-        return s === 'pro' || s === 'coding_arena' || s.startsWith('coding_arena_');
+    const normalizeArenaPlan = (p) => {
+        const s = String(p || '').trim().toLowerCase();
+        if (s === 'pro' || s.startsWith('pro_') || s === 'premium_scholar' || s === 'scholar') return 'pro';
+        if (s === 'coding_arena' || s.startsWith('coding_arena_') || s.startsWith('arena')) return 'coding_arena';
+        return null;
     };
-    if (isArenaPlan(window._activeUserPlan)) {
-        if (!isExp(window._activeUserExpiry)) return true;
+    const activeNorm = normalizeArenaPlan(window._activeUserPlan);
+    if (activeNorm) {
+        if (!isExp(window._activeUserExpiry)) {
+            window._activeUserPlan = activeNorm;
+            return true;
+        }
         window._activeUserPlan = 'free';
         window._activeUserExpiry = null;
     }
@@ -385,28 +352,50 @@ window.checkCaIsPremium = function() {
         if (cuRole === 'admin' || cuRole === 'superadmin' || cuEmail === 'skilmatrix3@gmail.com' || cuEmail === 'tanishqagrawal1103@gmail.com') {
             return true;
         }
-        const cuPlan = cu.plan || cu.plan_id;
-        if ((isArenaPlan(cuPlan) || cu.isPremium) && !isExp(cu.planExpiry || cu.plan_expiry)) {
-            window._activeUserPlan = isArenaPlan(cuPlan) ? (String(cuPlan).toLowerCase().startsWith('coding_arena') ? 'coding_arena' : 'pro') : 'pro';
+        const cuNorm = normalizeArenaPlan(cu.plan || cu.plan_id);
+        if ((cuNorm || cu.isPremium) && !isExp(cu.planExpiry || cu.plan_expiry)) {
+            window._activeUserPlan = cuNorm || 'pro';
             window._activeUserExpiry = cu.planExpiry || cu.plan_expiry || null;
             return true;
         }
     }
     try {
         const u = JSON.parse(localStorage.getItem('auth_user_full'));
-        if (u && u.role === 'admin') {
+        if (u && (u.role === 'admin' || u.role === 'superadmin')) {
             return true;
         }
-        const uPlan = u && (u.plan || u.plan_id);
-        if (u && (isArenaPlan(uPlan) || u.role === 'pro' || u.isPremium)) {
+        const uNorm = normalizeArenaPlan(u && (u.plan || u.plan_id));
+        if (u && (uNorm || u.role === 'pro' || u.isPremium)) {
             if (isExp(u.planExpiry || u.plan_expiry)) return false;
-            window._activeUserPlan = isArenaPlan(uPlan) ? (String(uPlan).toLowerCase().startsWith('coding_arena') ? 'coding_arena' : 'pro') : 'pro'; // Sync back
+            window._activeUserPlan = uNorm || 'pro'; // Sync back normalized plan
             window._activeUserExpiry = u.planExpiry || u.plan_expiry || null;
             return true;
         }
     } catch(e) {}
     return false;
 };
+
+// Re-render Coding Arena automatically when plan finishes hydrating asynchronously (e.g. on /coding-arena direct load)
+if (!window._caPlanUpdateListenerBound) {
+    window._caPlanUpdateListenerBound = true;
+    window.addEventListener('user-plan-updated', (e) => {
+        const nextPlan = e?.detail?.plan;
+        const nextExpiry = e?.detail?.expiry ?? null;
+        if (nextPlan) {
+            const s = String(nextPlan).trim().toLowerCase();
+            window._activeUserPlan = (s === 'pro' || s.startsWith('pro_') || s === 'premium_scholar' || s === 'scholar')
+                ? 'pro'
+                : ((s === 'coding_arena' || s.startsWith('coding_arena_') || s.startsWith('arena')) ? 'coding_arena' : 'free');
+            window._activeUserExpiry = nextExpiry;
+        }
+        const inArena = window.location.pathname.includes('coding-arena')
+            || Boolean(document.getElementById('ca-problem-list-view'))
+            || Boolean(document.getElementById('ca-container'));
+        if (inArena && window.caFilterTab === 'companies' && window.checkCaIsPremium() && typeof window.openCodingArena === 'function') {
+            window.openCodingArena();
+        }
+    });
+}
 
 codingProblems.forEach((p, index) => {
     if (!p.category) {
@@ -1506,30 +1495,23 @@ export async function renderCodingArena() {
         `;
     }
 
-    // Mobile Lock Check
+    // Mobile Lock Check (Executive Obsidian/Gold & Warm Ivory/Bronze Card)
     if (window.innerWidth <= 768) {
         return `
-            <div style="display:flex; justify-content:center; align-items:center; min-height:70vh; padding:1rem; position:relative;">
-                <!-- Glowing Background Blobs -->
-                <div style="position:absolute; top:30%; left:10%; width:100px; height:100px; background:rgba(0, 242, 255, 0.2); filter:blur(50px); border-radius:50%; pointer-events:none;"></div>
-                <div style="position:absolute; bottom:30%; right:10%; width:100px; height:100px; background:rgba(123, 97, 255, 0.2); filter:blur(50px); border-radius:50%; pointer-events:none;"></div>
-                
-                <div style="position:relative; background: linear-gradient(145deg, rgba(15, 17, 26, 0.85) 0%, rgba(8, 9, 13, 0.95) 100%); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 28px; padding: 2.5rem 1.25rem; text-align: center; max-width: 400px; width: 100%; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 20px rgba(123, 97, 255, 0.05); overflow: hidden;">
-                    
-                    <!-- Decorative Top Accent -->
-                    <div style="position:absolute; top:0; left:50%; transform:translateX(-50%); width:50%; height:3px; background:linear-gradient(90deg, transparent, #00f2ff, #7b61ff, transparent); border-radius:3px;"></div>
-
-                    <div style="width: 76px; height: 76px; background: linear-gradient(135deg, rgba(123, 97, 255, 0.15), rgba(0, 242, 255, 0.15)); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 1.5rem auto; box-shadow: 0 0 20px rgba(0, 242, 255, 0.2), inset 0 0 15px rgba(123, 97, 255, 0.2);">
-                        <i class="fa-solid fa-laptop-code" style="font-size: 1.8rem; background: linear-gradient(135deg, #00f2ff, #7b61ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 10px rgba(0,242,255,0.4));"></i>
+            <div class="ca-mobile-lock-wrap">
+                <div class="ca-mobile-lock-card">
+                    <div class="ca-mobile-lock-icon">
+                        <i class="fa-solid fa-laptop-code"></i>
                     </div>
-                    
-                    <h2 style="font-family: 'Outfit', sans-serif; font-size: clamp(1.4rem, 6vw, 1.8rem); font-weight: 800; margin-bottom: 0.75rem; letter-spacing: -0.5px; line-height: 1.2; background: linear-gradient(135deg, #ffffff, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; word-break: break-word;">Desktop Experience</h2>
-                    
-                    <p style="color: rgba(255, 255, 255, 0.65); font-size: 0.95rem; line-height: 1.5; margin-bottom: 2rem; font-weight: 400; padding: 0 0.5rem;">The Coding Arena is a fully immersive IDE that requires a larger screen. Please switch to a desktop or laptop to compile and run code.</p>
-                    
-                    <div style="display: inline-flex; justify-content: center; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; background: linear-gradient(135deg, rgba(0, 242, 255, 0.1), rgba(123, 97, 255, 0.1)); border: 1px solid rgba(0, 242, 255, 0.3); color: #00f2ff; border-radius: 100px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; box-shadow: 0 0 15px rgba(0, 242, 255, 0.15); text-transform: uppercase; white-space: nowrap;">
-                        <i class="fa-solid fa-expand" style="font-size: 0.75rem;"></i> Optimized for Desktop
+                    <div class="ca-mobile-lock-eyebrow">Coding Arena IDE</div>
+                    <h2 class="ca-mobile-lock-title">Desktop Experience</h2>
+                    <p class="ca-mobile-lock-desc">The Coding Arena is a full-featured IDE designed for a larger screen. Switch to a desktop or laptop to write, compile, and run code smoothly.</p>
+                    <div class="ca-mobile-lock-pill">
+                        <i class="fa-solid fa-expand"></i> Optimized for Desktop
                     </div>
+                    <button type="button" class="ca-mobile-lock-btn" onclick="if(window.renderTabContent){window.renderTabContent('dashboard');}">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+                    </button>
                 </div>
             </div>
         `;

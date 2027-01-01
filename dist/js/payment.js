@@ -1,1 +1,779 @@
-const _0x4d3cd1=_0x463c;(function(_0x5791ae,_0x798776){const _0x4c063a=_0x463c,_0x4fac0a=_0x5791ae();while(!![]){try{const _0x1d003f=-parseInt(_0x4c063a(0x1c2))/0x1*(parseInt(_0x4c063a(0x1e4))/0x2)+-parseInt(_0x4c063a(0x153))/0x3*(-parseInt(_0x4c063a(0x1e6))/0x4)+parseInt(_0x4c063a(0x1ea))/0x5*(-parseInt(_0x4c063a(0x1a2))/0x6)+-parseInt(_0x4c063a(0x182))/0x7*(parseInt(_0x4c063a(0x133))/0x8)+parseInt(_0x4c063a(0x10f))/0x9*(-parseInt(_0x4c063a(0x179))/0xa)+parseInt(_0x4c063a(0x1c8))/0xb*(parseInt(_0x4c063a(0x14b))/0xc)+parseInt(_0x4c063a(0x17e))/0xd*(parseInt(_0x4c063a(0x15d))/0xe);if(_0x1d003f===_0x798776)break;else _0x4fac0a['push'](_0x4fac0a['shift']());}catch(_0x1fe3d3){_0x4fac0a['push'](_0x4fac0a['shift']());}}}(_0x4f76,0xe01b6),function injectCouponStyles(){const _0xf5a086=_0x463c,_0x178392=(function(){let _0x35515b=!![];return function(_0x22f385,_0x57a255){const _0x5c3d20=_0x35515b?function(){if(_0x57a255){const _0x400edf=_0x57a255['apply'](_0x22f385,arguments);return _0x57a255=null,_0x400edf;}}:function(){};return _0x35515b=![],_0x5c3d20;};}()),_0x2efaa8=_0x178392(this,function(){const _0x236fc2=_0x463c,_0x51bea3=function(){const _0x416b22=_0x463c;let _0x355330;try{_0x355330=Function(_0x416b22(0x131)+_0x416b22(0x1df)+');')();}catch(_0x522f16){_0x355330=window;}return _0x355330;},_0xf0630a=_0x51bea3(),_0x4e81d1=_0xf0630a['console']=_0xf0630a[_0x236fc2(0x15a)]||{},_0x426372=['log',_0x236fc2(0x13b),_0x236fc2(0x1d7),_0x236fc2(0x127),_0x236fc2(0xeb),_0x236fc2(0x18a),_0x236fc2(0x196)];for(let _0x4fdd6d=0x0;_0x4fdd6d<_0x426372[_0x236fc2(0x1da)];_0x4fdd6d++){const _0x3f9e63=_0x178392['constructor']['prototype'][_0x236fc2(0x14a)](_0x178392),_0x2863e0=_0x426372[_0x4fdd6d],_0x43116a=_0x4e81d1[_0x2863e0]||_0x3f9e63;_0x3f9e63[_0x236fc2(0x187)]=_0x178392[_0x236fc2(0x14a)](_0x178392),_0x3f9e63[_0x236fc2(0x176)]=_0x43116a['toString'][_0x236fc2(0x14a)](_0x43116a),_0x4e81d1[_0x2863e0]=_0x3f9e63;}});_0x2efaa8();if(document[_0xf5a086(0x1ca)](_0xf5a086(0x109)))return;const _0x32fb21=document[_0xf5a086(0x16e)](_0xf5a086(0x1a6));_0x32fb21['id']=_0xf5a086(0x109),_0x32fb21[_0xf5a086(0x163)]='\x0a\x20\x20\x20\x20#coupon-modal-overlay\x20{\x0a\x20\x20\x20\x20\x20\x20\x20\x20position:\x20fixed;\x20inset:\x200;\x20z-index:\x2099999;\x0a\x20\x20\x20\x20\x20\x20\x20\x20background:\x20rgba(0,0,0,0.75);\x20backdrop-filter:\x20blur(8px);\x0a\x20\x20\x20\x20\x20\x20\x20\x20display:\x20flex;\x20align-items:\x20center;\x20justify-content:\x20center;\x0a\x20\x20\x20\x20\x20\x20\x20\x20animation:\x20cpn-fadein\x200.2s\x20ease;\x0a\x20\x20\x20\x20}\x0a\x20\x20\x20\x20@keyframes\x20cpn-fadein\x20{\x20from\x20{\x20opacity:\x200;\x20}\x20to\x20{\x20opacity:\x201;\x20}\x20}\x0a\x20\x20\x20\x20#coupon-modal-box\x20{\x0a\x20\x20\x20\x20\x20\x20\x20\x20background:\x20linear-gradient(135deg,\x20rgba(20,20,40,0.98),\x20rgba(10,10,30,0.98));\x0a\x20\x20\x20\x20\x20\x20\x20\x20border:\x201px\x20solid\x20rgba(167,139,250,0.3);\x0a\x20\x20\x20\x20\x20\x20\x20\x20border-radius:\x2020px;\x20padding:\x202rem;\x20width:\x2090%;\x20max-width:\x20420px;\x0a\x20\x20\x20\x20\x20\x20\x20\x20box-shadow:\x200\x200\x2060px\x20rgba(123,97,255,0.25);\x0a\x20\x20\x20\x20\x20\x20\x20\x20animation:\x20cpn-slidein\x200.25s\x20ease;\x0a\x20\x20\x20\x20}\x0a\x20\x20\x20\x20@keyframes\x20cpn-slidein\x20{\x20from\x20{\x20transform:\x20translateY(20px);\x20opacity:\x200;\x20}\x20to\x20{\x20transform:\x20translateY(0);\x20opacity:\x201;\x20}\x20}\x0a\x20\x20\x20\x20#coupon-modal-box\x20h3\x20{\x20margin:\x200\x200\x200.5rem;\x20font-size:\x201.3rem;\x20font-weight:\x20800;\x0a\x20\x20\x20\x20\x20\x20\x20\x20background:\x20linear-gradient(135deg,\x20#a78bfa,\x20#60a5fa);\x20-webkit-background-clip:\x20text;\x0a\x20\x20\x20\x20\x20\x20\x20\x20-webkit-text-fill-color:\x20transparent;\x20background-clip:\x20text;\x20}\x0a\x20\x20\x20\x20#coupon-modal-box\x20p\x20{\x20color:\x20rgba(255,255,255,0.5);\x20font-size:\x200.85rem;\x20margin:\x200\x200\x201.25rem;\x20}\x0a\x20\x20\x20\x20#coupon-modal-box\x20.cpn-plan-badge\x20{\x0a\x20\x20\x20\x20\x20\x20\x20\x20background:\x20rgba(167,139,250,0.1);\x20border:\x201px\x20solid\x20rgba(167,139,250,0.25);\x0a\x20\x20\x20\x20\x20\x20\x20\x20border-radius:\x2010px;\x20padding:\x200.6rem\x201rem;\x20margin-bottom:\x201.25rem;\x0a\x20\x20\x20\x20\x20\x20\x20\x20font-size:\x200.85rem;\x20color:\x20#a78bfa;\x20font-weight:\x20600;\x20}\x0a\x20\x20\x20\x20#coupon-code-input\x20{\x0a\x20\x20\x20\x20\x20\x20\x20\x20width:\x20100%;\x20box-sizing:\x20border-box;\x20padding:\x200.75rem\x201rem;\x0a\x20\x20\x20\x20\x20\x20\x20\x20background:\x20rgba(255,255,255,0.05);\x20border:\x201px\x20solid\x20rgba(255,255,255,0.15);\x0a\x20\x20\x20\x20\x20\x20\x20\x20border-radius:\x2010px;\x20color:\x20#fff;\x20font-size:\x200.95rem;\x20outline:\x20none;\x0a\x20\x20\x20\x20\x20\x20\x20\x20text-transform:\x20uppercase;\x20letter-spacing:\x201px;\x20font-family:\x20monospace;\x0a\x20\x20\x20\x20\x20\x20\x20\x20transition:\x20border-color\x200.2s;\x20margin-bottom:\x200.5rem;\x20}\x0a\x20\x20\x20\x20#coupon-code-input:focus\x20{\x20border-color:\x20#a78bfa;\x20}\x0a\x20\x20\x20\x20#coupon-code-input::placeholder\x20{\x20text-transform:\x20none;\x20letter-spacing:\x200;\x20color:\x20rgba(255,255,255,0.3);\x20font-family:\x20inherit;\x20}\x0a\x20\x20\x20\x20#coupon-feedback\x20{\x20font-size:\x200.82rem;\x20min-height:\x201.2rem;\x20margin-bottom:\x201rem;\x20}\x0a\x20\x20\x20\x20#coupon-feedback.success\x20{\x20color:\x20#10b981;\x20}\x0a\x20\x20\x20\x20#coupon-feedback.error\x20{\x20color:\x20#f87171;\x20}\x0a\x20\x20\x20\x20.cpn-btn-row\x20{\x20display:\x20flex;\x20gap:\x200.75rem;\x20}\x0a\x20\x20\x20\x20.cpn-btn\x20{\x20flex:\x201;\x20padding:\x200.75rem;\x20border-radius:\x2010px;\x20font-size:\x200.9rem;\x20font-weight:\x20700;\x0a\x20\x20\x20\x20\x20\x20\x20\x20cursor:\x20pointer;\x20border:\x20none;\x20transition:\x20all\x200.2s;\x20}\x0a\x20\x20\x20\x20.cpn-btn-skip\x20{\x20background:\x20rgba(255,255,255,0.07);\x20color:\x20rgba(255,255,255,0.6);\x0a\x20\x20\x20\x20\x20\x20\x20\x20border:\x201px\x20solid\x20rgba(255,255,255,0.12);\x20}\x0a\x20\x20\x20\x20.cpn-btn-skip:hover\x20{\x20background:\x20rgba(255,255,255,0.12);\x20color:\x20#fff;\x20}\x0a\x20\x20\x20\x20.cpn-btn-pay\x20{\x20background:\x20linear-gradient(135deg,\x20#7b61ff,\x20#a78bfa);\x20color:\x20#fff;\x0a\x20\x20\x20\x20\x20\x20\x20\x20box-shadow:\x200\x204px\x2018px\x20rgba(123,97,255,0.35);\x20}\x0a\x20\x20\x20\x20.cpn-btn-pay:hover\x20{\x20box-shadow:\x200\x206px\x2024px\x20rgba(123,97,255,0.55);\x20transform:\x20translateY(-1px);\x20}\x0a\x20\x20\x20\x20.cpn-btn:disabled\x20{\x20opacity:\x200.5;\x20cursor:\x20not-allowed;\x20transform:\x20none\x20!important;\x20}\x0a\x20\x20\x20\x20',document[_0xf5a086(0x194)][_0xf5a086(0x12a)](_0x32fb21);}());function _0x4f76(){const _0x33c1b5=['4PYfiefJDgL2yxrLzceGv2vSy29Tzsb0BYa','C2vSzwn0','rw50zxi','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','u2f2zsa','rMXHC2GGt2zMzxi','teLnsvrfrcbusu1f','uhjLBwL1Bsbty2HVBgfYiokaLcaXie1VBNrO','nK52A3zZsW','phnWyw4+vw5SB2nRienVzgLUzYbbCMvUysaMCMfYCJS8l3nWyw4+','neTRtKrsEG','qLvuve9o','l2fWAs92zxjPzNKTCgf5BwvUDa','ChjPy2uT','mty1mZmWrMr1svbx','y3bUlxbHEs1IDg4','Dg9vChbLCKnHC2u','ywXS','C3rHCNruAw1LCG','u0TPtcbnqvrsAvGGtM90zxm','jsbVBIa2ie1VBNrOCW','su5dtfveruq','l2fWAs9JCMvHDguTB3jKzxi','zxzLBNq','B25JBgLJAW','C3rVCfbYB3bHz2f0Aw9U','zgLZy291BNq','phnWyw4+twfUywDLifn1yNnJCMLWDgLVBIaMCMfYCJS8l3nWyw4+','C2HVCNq','q29KAw5NiefYzw5HifbYzw1PDw0G4OcuideGtw9UDgG','yMfZzq','CgXHBKv4CgLYEq','ywn0AxzL','BhaTzhvYltzTBW','zxHJzxb0Aw9U','q2HLy2TVDxqGrxjYB3i6','lNbYzw1PDw0TChjPy2LUzY1JyxjK','zM9JDxm','ChvYy2HHC2u','jMX0oW','y291BNrKB3DUvgLTzxi','Bwf4','l2fWAs91C2vYlxbSyw4/DwLKpq','y29KAw5Nx2fYzw5HxZfTBW','Aw5Uzxjive1m','BhaTy2fYzc1Hy3rPDMu','ANnVBG','BhaTDgLTzwXPBMuTDgLTzxi','re9nq29UDgvUDeXVywrLza','l2nVzgLUzY1HCMvUyq','jMfTCdS','l3bHz2vZlW','BwvZC2fNzq','yxbWBgLJyxrPB24VANnVBG','qwXSifbSyw5Z','BhaTB2zMzxiT','qxv0Ag9YAxPHDgLVBG','CMvWBgfJzq','Bg9JyxrPB24','q2HLy2TPBMCUlI4','ChjPy2LUzY1JB25MAwCTDxbKyxrLza','BhaTyMfKz2uTB2zMzxi','pc9ZCgfUpG','phnWyw4Gy2XHC3m9iMXWlxrSlxbPBgWIpUkCPIa','y291Cg9Ulw1VzgfSlxn0EwXLCW','ihbSyw4U','yxv0Aa','ChjPy2uTChjV','ywn0AxzLugXHBG','AxnhDwvZDa','nZjbvwX0thu','q3vYCMvUDcbby3rPDMuGugXHBG','z2v0sxrLBq','A2v5','CgXHBL9LEhbPCNK','y2XHC3noyw1L','yM9KEq','jImZotS','Cg9YDa','CMvSB2fK','DxnLCL9WBgfUCW','Aw5UzxjuzxH0','qvjftKe','CM91BMq','sw52ywXPzcbVCIbLEhbPCMvKignVDxbVBIbJB2rLlG','C3rHCNrZv2L0Aa','su5s','ntuWmq','ywn0AxzLrxHWAxj5','BhaTDgLTzwXPBMuTDgL0Bgu','ugf5BwvUDcbgywLSzwq','idXZCgfUignSyxnZpsjSCc1WCMLJzs1WzxjPB2qIpG','ChjPy2uTy29KAw5NlwfYzw5H','iokaLca','zxjYB3i','l3bHz2vZl2rHC2HIB2fYzc5ODg1Sp3rHyJ1ZDwjZy3jPChrPB24','ugf5BwvUDcb2zxjPzMLJyxrPB24GzMfPBgvKlIbjzIbTB25LEsb3yxmGzgvKDwn0zwqSihbSzwfZzsbJB250ywn0ihn1ChbVCNqU','yxbWzw5Kq2HPBgq','y29UzMLN','B3bLBG','C2TTx3bYAwnPBMDFC3LUy190CW','y2XPy2S','q291BgqGBM90igLUAxrPywXPEMuGy2HLy2TVDxqU','Bw9IAwXLlxbSyw4TC2nOB2XHCG','CMv0DxjUicHMDw5JDgLVBIGPia','Dg9mB2nHBgveyxrLu3rYAw5N','mtzswgXYvgy','AgfZt2zMzxi','zgvZy3jPChrPB24','y2XHC3nmAxn0','C3rYAw5NAwz5','phnWyw4+t3bLBIbbCMvUysaMCMfYCJS8l3nWyw4+','B2zMzxjqy3q','CMvTB3zL','D2fYBG','zNjLzq','jsbprKyP','Ag9ZDg5HBwu','x3n5BMnhBg9IywXvC2vYugXHBLn0yxrL','zNvUy3rPB24','uhjLBwL1Bsbty2HVBgfYiokaLca2ie1VBNrOCW','Dg9mB3DLCKnHC2u','C2fSzq','DwLK','CMf6B3jWyxLFCgf5BwvUDf9Pza','zw1HAwW','B3jKzxi','y2vPBa','ue9tva','yMLUza','nda2odGYogvYCunpCa','BM8TC3rVCMu','Dhj1zq','jsbprKyGyxbWBgLLza','tgL2zsbpzMzLCIaOlq','Bg9HzgLUzW','CgXHBL9Pza','AgLKzgvU','ndC2ode0vw9yAxLV','nM1V','C2LUz2XL','yw1VDw50','B2jQzwn0','zhvY','q29KAw5NiefYzw5H','y29UC29Szq','DgfYz2v0','ugf5BwvUDcbMywLSzwq6ia','ndKWr3PpANPZ','l2fWAs92ywXPzgf0zs1JB3vWB24','pc9ZCgfUpJWVzgL2pGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMXWlxbYAwnLlxn1yIi+','jsaMyNvSBdSG4Ok5','DxnLCG','z2v0swruB2TLBG','Dgv4DenVBNrLBNq','ywn0AxzLrwXLBwvUDa','zw5Kqxq','jsbprKy','cIaGicaGicaGicaGidXKAxyGAwq9iMnVDxbVBI1TB2rHBc1IB3GIpGOGicaGicaGicaGicaGicaGpgGZpVcFJP/VUi8Gsgf2zsbHienVDxbVBJ88l2GZpGOGicaGicaGicaGicaGicaGpha+rw50zxiGEw91CIbJB3vWB24Gy29KzsbIzwXVDYbMB3iGysbKAxnJB3vUDcWGB3iGC2TPCcb0BYbWCM9JzwvKlJWVCd4kicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMnWBI1WBgfUlwjHzgDLiJ7WN5oMifbSyw46ia','B3jPz2LU','zM9YrwfJAa','BhaTDgLTzwXPBMuTyMfUBMvY','mw1V','zNjVBq','B2zMzxi','y3jLyxrLrwXLBwvUDa','lYa2ig1VBNrOCW','u29TzxrOAw5NihDLBNqGD3jVBMCGzhvYAw5NihzLCMLMAwnHDgLVBI4','ywrKrxzLBNrmAxn0zw5LCG','DgfNtMfTzq','zMfSC2u','mti3lJaUmc4X','DgfYz2v0ugXHBG','Dg9tDhjPBMC','Cgf5BwvUDc5MywLSzwq','yxv0Af91C2vYx2z1BgW','mtCYntK4mfjXDhLtCa','zgLZywjSzwq','zgLZy291BNrqzxjJzw50','CgfYC2u','Bw9IAwXLlxbSyw4Ty29KAw5NlwfYzw5H','mti2mtG3mxvyr1HfBa','lI4VAw5KzxGUAhrTBa','y29KAw5NlwfYzw5H','y29KAw5Nx2fYzw5HxZzTBW','nJu4mtq3BwTRD0fq','vMvYAwzPy2f0Aw9UievYCM9YoG','ChjV','Ahr0Chm6lY9HCgKUC2TPBg1HDhjPEc5ZAxrL','mJa5os0XmI0ZmvqYmZO1otO1ovO','x19WCM90B19F','zxHWAxj5','zw5HyMXLza','DgfIBgu','zw4Tsu4','AgfUzgXLugf5BwvUDa','pc9KAxy+cIaGicaGicaGicaGicaGica8Aw5WDxqGDhLWzt0IDgv4DciGAwq9iMnVDxbVBI1JB2rLlwLUChv0iIbWBgfJzwHVBgrLCJ0Irw50zxiGy291Cg9UignVzguGkg9WDgLVBMfSksiGBwf4BgvUz3rOpsiZmciGlZ4kicaGicaGicaGicaGicaGidXKAxyGAwq9iMnVDxbVBI1MzwvKyMfJAYi+pc9KAxy+cIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjJCg4TyNrUlxjVDYi+cIaGicaGicaGicaGicaGicaGicaGpgj1DhrVBIbJBgfZCZ0Iy3bUlwj0BIbJCg4TyNrUlxnRAxaIigLKpsjJCg4TC2TPCc1IDg4IpLnRAxa8l2j1DhrVBJ4kicaGicaGicaGicaGicaGicaGica8yNv0Dg9UignSyxnZpsjJCg4TyNrUignWBI1IDg4TCgf5iIbPzd0Iy3bUlxbHEs1IDg4IpLbYB2nLzwqGDg8Gugf5pc9IDxr0B24+cIaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGpc9KAxy+cIaGicaGicaG','BNvTzxjPyW','lYaXig1VBNrO','B25bDxrOu3rHDgvdAgfUz2vK','ChjVxZzTBW','yMvNAw5Fy2HLy2TVDxq','BM93','AgvHza','pc9KAxy+','DhjHy2u','yxv0Ac1YzwfKEq','C2TPBg1HDhjPEdnaz21HAwWUy29T','y291Cg9Ulw1VzgfSlw92zxjSyxK','zgv0ywLS','Aw5JBhvKzxm','y29KAw5Nx2fYzw5H','phnWyw4+vw5SB2nRifbYzw1PDw0Gu2nOB2XHCIaMCMfYCJS8l3nWyw4+','zgLZCgXHEq','q29KAw5NiefYzw5HifbYzw1PDw0G4OcuidyGtw9UDgHZ','Aw5SAw5LlwzSzxG','AhjLzG','nLLdwwrHCG','Ahr0CdOVl2XVy2fSAg9ZDdOZmda1','Dg9Nz2XL','C3vJy2vZCW','C3r5Bgu','z2v0vgLTzq','4PYfifbHEw1LBNqGC3vJy2vZC2z1BceGv2vSy29Tzsb0BYa','jNf1B3q7','C3rVCMfNzq','rw5KCYa','vw5SB2nRzwqGDMLHifbYzw1PDw0Gu2nOB2XHCG','CgXHBG','ChjPy2LUz19JB25MAwC','C2v0sxrLBq','CMvHzhLtDgf0zq','AxnFChjLBwL1Bv8','CgXHBNm','rxHWAxjLCYbVBIa','ugXLyxnLigXVz2LUihrVihvWz3jHzguGEw91CIbWBgfUlG','u0Tnx0fqsv9cqvnf','zMXVB3i','CgXHBL9PzcWGCgXHBL9LEhbPCNK','Bg9JywXOB3n0','BhaTyMfKz2uTywn0AxzL','y2f0y2G','BhaTy3rHlq','l2fWAs9WCMLJAw5NlwnVBMzPzZ9FDd0','CMf6B3jWyxLFB3jKzxjFAwq','zMLYzwjHC2vtzxj2AwnLCW','jMD0oW','Cgf5BwvUDf9MywLSzwq','DgL0Bgu','ndu4nta2vu1MBxH2','BgfIzwW','A2v5swq','BhaTy3rHlwLUy2X1zgvK','C3rHCNrbDa','u2nOB2XHCG','mtfHCeTtEwS','zgL2','z2v0rwXLBwvUDej5swq','lI9ZDxbHyMfZzs1JB25MAwCUANm/DJ0XlJa','ywrK','ChjVxZfTBW','BM9Uzq','CMf6B3jWyxLFC2LNBMf0DxjL','y3bUlxnRAxaTyNrU','ntuWma','DhjPBq','y3vYCMvUDfvZzxi','Cgf0Ag5HBwu','qMvHCMvYia','q09nueXfveu','Aw5MBW','x3rPBwvSAw5Lt2zMzxi','cIaGicaGicaGicaGicaGica','BgvUz3rO','qunusvzfifbbu1m'];_0x4f76=function(){return _0x33c1b5;};return _0x4f76();}function showCouponModal(_0x49fb0b,_0x4b72f8){return new Promise(_0x17f53a=>{const _0x309551=_0x463c,_0x225cc8=document[_0x309551(0x1ca)](_0x309551(0x199));if(_0x225cc8)_0x225cc8[_0x309551(0x13a)]();const _0xd16cdd=document['createElement'](_0x309551(0x1c9));_0xd16cdd['id']=_0x309551(0x199),_0xd16cdd['innerHTML']=_0x309551(0x167)+_0x4b72f8+_0x309551(0x18d),document[_0x309551(0x115)]['appendChild'](_0xd16cdd);const _0x2c240e=document[_0x309551(0x1ca)]('coupon-code-input'),_0x1192f7=document[_0x309551(0x1ca)]('coupon-feedback'),_0x29f842=document[_0x309551(0x1ca)](_0x309551(0x1eb));document[_0x309551(0x1ca)](_0x309551(0x1d0))[_0x309551(0xe1)]=()=>{const _0xfb1241=_0x309551;_0xd16cdd[_0xfb1241(0x13a)](),_0x17f53a(null);},_0x2c240e['oninput']=()=>{const _0x397d5c=_0x309551;_0x1192f7&&(_0x1192f7[_0x397d5c(0x114)]='',_0x1192f7[_0x397d5c(0x163)]='');},_0x29f842[_0x309551(0xe1)]=async()=>{const _0xc154f=_0x309551,_0x573ac7=_0x2c240e['value'][_0xc154f(0x1d2)]()[_0xc154f(0x1ec)]();if(!_0x573ac7){_0xd16cdd[_0xc154f(0x13a)](),_0x17f53a(null);return;}_0x29f842[_0xc154f(0x17a)]=!![];const _0x4e86e9=_0x29f842[_0xc154f(0x163)];_0x29f842[_0xc154f(0x163)]=_0xc154f(0x104);try{const _0x3a0895=await fetch(_getLpApiBase()+_0xc154f(0x15e),{'method':_0xc154f(0x149),'headers':{'Content-Type':'application/json'},'body':JSON[_0xc154f(0x137)]({'code':_0x573ac7})}),_0x1bceae=await _0x3a0895[_0xc154f(0xf7)]()['catch'](()=>({}));if(!_0x3a0895['ok']||!_0x1bceae[_0xc154f(0x1a5)]){_0x1192f7&&(_0x1192f7[_0xc154f(0x114)]='error',_0x1192f7[_0xc154f(0x163)]=_0x1bceae['error']||_0xc154f(0x11d));_0x29f842['disabled']=![],_0x29f842[_0xc154f(0x163)]=_0x4e86e9;return;}_0x1192f7&&(_0x1192f7[_0xc154f(0x114)]=_0xc154f(0x1a5),_0x1192f7['textContent']='✅\x20'+_0x1bceae[_0xc154f(0xe3)]+_0xc154f(0x14e)+(_0x1bceae['label']?_0xc154f(0x126)+_0x1bceae[_0xc154f(0x1c3)]:'')+'!'),setTimeout(()=>{_0xd16cdd['remove'](),_0x17f53a(_0x573ac7);},0x190);}catch(_0x1c2317){_0x1192f7&&(_0x1192f7[_0xc154f(0x114)]=_0xc154f(0x127),_0x1192f7[_0xc154f(0x163)]='Could\x20not\x20verify\x20coupon\x20right\x20now.\x20Try\x20again\x20or\x20Skip.'),_0x29f842[_0xc154f(0x17a)]=![],_0x29f842[_0xc154f(0x163)]=_0x4e86e9;}},_0x2c240e['onkeydown']=_0x1d740f=>{const _0x5cec9c=_0x309551;if(_0x1d740f[_0x5cec9c(0x112)]===_0x5cec9c(0x1de))_0x29f842[_0x5cec9c(0x12e)]();},_0xd16cdd[_0x309551(0xe1)]=_0x208a28=>{const _0x4dcfd1=_0x309551;_0x208a28[_0x4dcfd1(0x15b)]===_0xd16cdd&&(_0xd16cdd[_0x4dcfd1(0x13a)](),_0x17f53a(null));},_0x2c240e[_0x309551(0xee)]();});}function _0x463c(_0x3a116c,_0xb7f1c3){_0x3a116c=_0x3a116c-0xda;const _0x20ad43=_0x4f76();let _0x3d48e1=_0x20ad43[_0x3a116c];if(_0x463c['ULgDcQ']===undefined){var _0x55c989=function(_0x37ce7c){const _0xc5b5f4='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x5c9774='',_0x27effc='';for(let _0x13866d=0x0,_0x42c085,_0x178392,_0x2efaa8=0x0;_0x178392=_0x37ce7c['charAt'](_0x2efaa8++);~_0x178392&&(_0x42c085=_0x13866d%0x4?_0x42c085*0x40+_0x178392:_0x178392,_0x13866d++%0x4)?_0x5c9774+=String['fromCharCode'](0xff&_0x42c085>>(-0x2*_0x13866d&0x6)):0x0){_0x178392=_0xc5b5f4['indexOf'](_0x178392);}for(let _0x32fb21=0x0,_0x35515b=_0x5c9774['length'];_0x32fb21<_0x35515b;_0x32fb21++){_0x27effc+='%'+('00'+_0x5c9774['charCodeAt'](_0x32fb21)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x27effc);};_0x463c['rDpWPi']=_0x55c989,_0x463c['BZYpIt']={},_0x463c['ULgDcQ']=!![];}const _0x4f920f=_0x20ad43[0x0],_0x4f768e=_0x3a116c+_0x4f920f,_0x463cee=_0x463c['BZYpIt'][_0x4f768e];return!_0x463cee?(_0x3d48e1=_0x463c['rDpWPi'](_0x3d48e1),_0x463c['BZYpIt'][_0x4f768e]=_0x3d48e1):_0x3d48e1=_0x463cee,_0x3d48e1;}const PLAN_LABELS={'coding_arena_1mo':_0x4d3cd1(0xe6),'coding_arena_6mo':_0x4d3cd1(0x19f),'pro_1mo':_0x4d3cd1(0x1e3),'pro_6mo':_0x4d3cd1(0x141)};window[_0x4d3cd1(0x18c)]=async function(_0x3c43e1){const _0x307ab1=_0x4d3cd1;if(!window[_0x307ab1(0x10b)]||!window['auth'][_0x307ab1(0x1d3)]){alert(_0x307ab1(0x1b4)),window[_0x307ab1(0x103)][_0x307ab1(0x1a1)]=window['location'][_0x307ab1(0x1d4)][_0x307ab1(0x19b)](_0x307ab1(0xfc))?_0x307ab1(0x17f):'index.html';return;}const _0x5577c4=window[_0x307ab1(0x10b)][_0x307ab1(0x1d3)][_0x307ab1(0x144)],_0x5b61bd=window[_0x307ab1(0x10b)][_0x307ab1(0x1d3)][_0x307ab1(0x146)]||'',_0x1c7faf=await showCouponModal(_0x3c43e1,PLAN_LABELS[_0x3c43e1]||_0x3c43e1),_0x92fda7=document[_0x307ab1(0x164)],_0x18e981=_0x92fda7?.['innerText'],_0x4f309a=()=>{const _0x3f0491=_0x307ab1;_0x92fda7&&_0x92fda7['tagName']===_0x3f0491(0x1e7)&&(_0x92fda7[_0x3f0491(0x11a)]=_0x18e981,_0x92fda7['disabled']=![]);};try{_0x92fda7&&_0x92fda7[_0x307ab1(0x172)]===_0x307ab1(0x1e7)&&(_0x92fda7['innerText']='Processing...',_0x92fda7[_0x307ab1(0x17a)]=!![]);const _0x276d51=_getLpApiBase(),_0x313b53={'Content-Type':_0x307ab1(0xfe)};try{if(window[_0x307ab1(0x10b)]?.[_0x307ab1(0x1d3)]&&typeof window[_0x307ab1(0x10b)][_0x307ab1(0x1d3)][_0x307ab1(0x162)]===_0x307ab1(0x140)){const _0x1f3753=await window[_0x307ab1(0x10b)]['currentUser']['getIdToken']();if(_0x1f3753)_0x313b53[_0x307ab1(0x101)]='Bearer\x20'+_0x1f3753;}}catch(_0x152064){}const _0x17104d=await fetch(_0x276d51+_0x307ab1(0xdf),{'method':_0x307ab1(0x149),'headers':_0x313b53,'body':JSON['stringify']({'planId':_0x3c43e1,'uid':_0x5577c4,'couponCode':_0x1c7faf})}),_0x507f38=await _0x17104d['json']();if(!_0x507f38['success']){_0x92fda7&&_0x92fda7[_0x307ab1(0x172)]==='BUTTON'&&(_0x92fda7[_0x307ab1(0x11a)]=_0x18e981,_0x92fda7['disabled']=![]);throw new Error(_0x507f38['error']||'Failed\x20to\x20create\x20order');}const _0x2cf6b1=(_0x39be1b,_0x434475)=>{const _0x5119fc=_0x307ab1;try{const _0x2d608b=JSON[_0x5119fc(0x17c)](localStorage[_0x5119fc(0x111)](_0x5119fc(0x178))||'{}')||{};if(_0x2d608b&&typeof _0x2d608b===_0x5119fc(0x157)){_0x2d608b[_0x5119fc(0x1ad)]=_0x39be1b;if(_0x434475)_0x2d608b[_0x5119fc(0xe8)]=_0x434475;localStorage[_0x5119fc(0x1af)](_0x5119fc(0x178),JSON[_0x5119fc(0x137)](_0x2d608b));}if(_0x5577c4)localStorage[_0x5119fc(0x1af)](_0x5119fc(0x1b1)+_0x5577c4,_0x39be1b===_0x5119fc(0x184)?_0x5119fc(0x14d):_0x5119fc(0x173));}catch(_0x183ee7){}typeof window['_syncGlobalUserPlanState']===_0x5119fc(0x140)&&window[_0x5119fc(0x13f)](_0x39be1b,_0x434475||null);};if(_0x507f38['zeroAmount']){_0x2cf6b1(_0x507f38[_0x307ab1(0x1ad)]||(_0x3c43e1[_0x307ab1(0x11e)]('coding_arena')?_0x307ab1(0x19c):_0x307ab1(0x184)),_0x507f38['expiry']||null),alert(_0x307ab1(0x1dc)+(PLAN_LABELS[_0x3c43e1]||_0x507f38[_0x307ab1(0x1ad)])+_0x307ab1(0x10a)),window[_0x307ab1(0x103)][_0x307ab1(0x118)]();return;}const _0x46f84a=_0x1c7faf?'\x20(Coupon:\x20'+_0x1c7faf+')':'';typeof gtag===_0x307ab1(0x140)&&gtag(_0x307ab1(0xe0),_0x307ab1(0x192),{'currency':_0x307ab1(0x11f),'value':(_0x507f38[_0x307ab1(0x147)]['amount']||0x0)/0x64,'coupon':_0x1c7faf||undefined,'items':[{'item_id':_0x3c43e1,'item_name':PLAN_LABELS[_0x3c43e1]||_0x3c43e1}]});const _0x11acaf={'key':_0x507f38[_0x307ab1(0x1c4)],'amount':_0x507f38[_0x307ab1(0x147)][_0x307ab1(0x156)],'currency':_0x307ab1(0x11f),'name':_0x307ab1(0xdc),'description':''+(PLAN_LABELS[_0x3c43e1]||_0x3c43e1)+_0x46f84a,'order_id':_0x507f38[_0x307ab1(0x147)]['id'],'handler':async function(_0x4df8ba){const _0x53e510=_0x307ab1;try{const _0x1f7690={'Content-Type':_0x53e510(0xfe)};try{if(window['auth']?.[_0x53e510(0x1d3)]&&typeof window[_0x53e510(0x10b)][_0x53e510(0x1d3)][_0x53e510(0x162)]===_0x53e510(0x140)){const _0x1498ab=await window[_0x53e510(0x10b)][_0x53e510(0x1d3)][_0x53e510(0x162)]();if(_0x1498ab)_0x1f7690[_0x53e510(0x101)]=_0x53e510(0x1d5)+_0x1498ab;}}catch(_0x3e6b71){}const _0xb723ef=await fetch(_0x276d51+_0x53e510(0x1e8),{'method':_0x53e510(0x149),'headers':_0x1f7690,'body':JSON[_0x53e510(0x137)]({'razorpay_order_id':_0x4df8ba[_0x53e510(0x1bd)],'razorpay_payment_id':_0x4df8ba[_0x53e510(0x145)],'razorpay_signature':_0x4df8ba[_0x53e510(0x1cf)],'planId':_0x3c43e1,'uid':_0x5577c4,'couponCode':_0x1c7faf})}),_0x44d9eb=await _0xb723ef['json']();_0x44d9eb[_0x53e510(0x1a5)]?(_0x2cf6b1(_0x44d9eb[_0x53e510(0x1ad)]||(_0x3c43e1[_0x53e510(0x11e)](_0x53e510(0x19c))?_0x53e510(0x19c):_0x53e510(0x184)),_0x44d9eb['expiry']||null),typeof gtag===_0x53e510(0x140)&&gtag(_0x53e510(0xe0),_0x53e510(0xef),{'transaction_id':_0x4df8ba[_0x53e510(0x145)],'value':(_0x507f38[_0x53e510(0x147)][_0x53e510(0x156)]||0x0)/0x64,'currency':_0x53e510(0x11f),'coupon':_0x1c7faf||undefined,'items':[{'item_id':_0x3c43e1,'item_name':PLAN_LABELS[_0x3c43e1]||_0x3c43e1}]}),alert(_0x53e510(0x1a8)+(PLAN_LABELS[_0x3c43e1]||_0x44d9eb[_0x53e510(0x1ad)])+_0x53e510(0x10a)),window[_0x53e510(0x103)][_0x53e510(0x118)]()):alert(_0x53e510(0x129));}catch(_0x4a06bd){console[_0x53e510(0x127)](_0x53e510(0x183),_0x4a06bd),alert(_0x53e510(0x170));}},'prefill':{'email':_0x5b61bd},'theme':{'color':'#7b61ff'},'modal':{'ondismiss':function(){const _0x537a64=_0x307ab1;_0x92fda7&&_0x92fda7[_0x537a64(0x172)]==='BUTTON'&&(_0x92fda7[_0x537a64(0x11a)]=_0x18e981,_0x92fda7[_0x537a64(0x17a)]=![]);}}},_0x227e46=new Razorpay(_0x11acaf);_0x227e46['on'](_0x307ab1(0x177),function(_0x143964){const _0x7ba83a=_0x307ab1;console[_0x7ba83a(0x127)](_0x143964[_0x7ba83a(0x127)]),typeof gtag==='function'&&gtag(_0x7ba83a(0xe0),_0x7ba83a(0x1c0),{'item_id':_0x3c43e1,'error_description':_0x143964[_0x7ba83a(0x127)]?.[_0x7ba83a(0x135)]||_0x7ba83a(0x123)}),alert(_0x7ba83a(0x15c)+_0x143964['error']['description']),_0x92fda7&&_0x92fda7['tagName']==='BUTTON'&&(_0x92fda7[_0x7ba83a(0x11a)]=_0x18e981,_0x92fda7[_0x7ba83a(0x17a)]=![]);}),_0x227e46[_0x307ab1(0x12c)]();}catch(_0x12983e){console[_0x307ab1(0x127)](_0x307ab1(0xec),_0x12983e),_0x4f309a(),alert(_0x12983e[_0x307ab1(0xfd)]||_0x307ab1(0x12f));}};function _getLpApiBase(){const _0x4cc94c=_0x4d3cd1;if(window[_0x4cc94c(0x1b5)])return String(window[_0x4cc94c(0x1b5)])[_0x4cc94c(0x102)](/\/+$/,'');const _0x468bdc=window[_0x4cc94c(0x103)][_0x4cc94c(0x13e)];if(_0x468bdc===_0x4cc94c(0x1b8)||_0x468bdc===_0x4cc94c(0x174))return window[_0x4cc94c(0x103)][_0x4cc94c(0x117)]===_0x4cc94c(0x1d1)||window[_0x4cc94c(0x103)][_0x4cc94c(0x117)]===_0x4cc94c(0x120)?_0x4cc94c(0x1a3):window[_0x4cc94c(0x103)][_0x4cc94c(0x168)];return'https://skil-matrix-server.onrender.com';}(function initLandingPricingSystem(){const _0x161afe=_0x4d3cd1,_0x28bebe={'dur':_0x161afe(0x16b),'plans':{'coding_arena_1mo':{'amount':0x76c},'coding_arena_6mo':{'amount':0x22c4},'pro_1mo':{'amount':0x1324},'pro_6mo':{'amount':0x3a34}},'offer':null,'activePlan':'free','activeExpiry':null,'countdownTimer':null,'startTimer':null};function _0x3489be(_0x4f050e){const _0x5adb75=_0x161afe;return String(_0x4f050e||'')[_0x5adb75(0x102)](/[&<>"']/g,_0x282438=>({'&':_0x5adb75(0xfb),'<':_0x5adb75(0xf0),'>':_0x5adb75(0x1bf),'\x22':_0x5adb75(0x1a9),'\x27':_0x5adb75(0x116)}[_0x282438]));}function _0x1bb8cf(_0x2afada){const _0x49cfea=_0x161afe,_0x59e118=_0x28bebe['offer'];if(!_0x59e118||!_0x59e118[_0x49cfea(0x189)]||!(Number(_0x59e118[_0x49cfea(0x17b)])>0x0))return null;const _0x121288=Date['now']();if(_0x59e118[_0x49cfea(0x1c6)]&&new Date(_0x59e118['startAt'])['getTime']()>_0x121288)return null;if(_0x59e118[_0x49cfea(0x165)]&&new Date(_0x59e118['endAt'])[_0x49cfea(0x1a7)]()<=_0x121288)return null;if(_0x2afada){const _0x16f8f3=_0x59e118['targetPlan']||_0x49cfea(0xda);if(_0x16f8f3!==_0x49cfea(0xda)&&_0x16f8f3!==_0x2afada)return null;}return _0x59e118;}function _0x540d5d(_0x2c335f,_0x10cd8b){const _0x30ab07=_0x161afe,_0x5f05c2=_0x2c335f+'_'+_0x10cd8b,_0x31aa3e=_0x28bebe[_0x30ab07(0x1b2)][_0x5f05c2]&&_0x28bebe[_0x30ab07(0x1b2)][_0x5f05c2][_0x30ab07(0x156)]!==undefined?Number(_0x28bebe[_0x30ab07(0x1b2)][_0x5f05c2]['amount']):_0x2c335f===_0x30ab07(0x184)?_0x10cd8b===_0x30ab07(0x154)?0x3a34:0x1324:_0x10cd8b===_0x30ab07(0x154)?0x22c4:0x76c,_0xca346=Math[_0x30ab07(0x11c)](_0x31aa3e/0x64),_0x1943d5=_0x1bb8cf(_0x2c335f);if(!_0x1943d5)return{'base':_0xca346,'sale':_0xca346,'hasOffer':![],'offerPct':0x0};const _0xde7d75=Number(_0x1943d5[_0x30ab07(0x17b)]),_0x51271a=Math[_0x30ab07(0xf2)](0x1,Math['round'](_0xca346*(0x1-_0xde7d75/0x64)));return{'base':_0xca346,'sale':_0x51271a,'hasOffer':_0x51271a<_0xca346,'offerPct':_0xde7d75};}function _0x331458(){const _0x553b03=_0x161afe,_0x377381=document['getElementById'](_0x553b03(0x16a)),_0x5c71bd=document[_0x553b03(0x1ca)](_0x553b03(0x122)),_0x5c7680=document[_0x553b03(0x1ca)](_0x553b03(0xf8));if(!_0x377381)return;_0x28bebe[_0x553b03(0xf1)]&&(clearInterval(_0x28bebe[_0x553b03(0xf1)]),_0x28bebe[_0x553b03(0xf1)]=null);_0x28bebe[_0x553b03(0xdb)]&&(clearTimeout(_0x28bebe[_0x553b03(0xdb)]),_0x28bebe[_0x553b03(0xdb)]=null);const _0x313d4a=_0x28bebe[_0x553b03(0x16d)];if(_0x313d4a&&_0x313d4a[_0x553b03(0x189)]&&Number(_0x313d4a[_0x553b03(0x17b)])>0x0&&_0x313d4a[_0x553b03(0x1c6)]){const _0x547ff7=new Date(_0x313d4a['startAt'])[_0x553b03(0x1a7)]()-Date[_0x553b03(0x193)]();!isNaN(_0x547ff7)&&_0x547ff7>0x0&&(_0x28bebe['startTimer']=setTimeout(_0x25ff92,Math['min'](_0x547ff7+0x64,0x7fffffff)));}const _0x526746=_0x1bb8cf();if(!_0x526746){_0x377381[_0x553b03(0x1a6)]['display']=_0x553b03(0x1ce);return;}_0x377381[_0x553b03(0x1a6)][_0x553b03(0x19e)]=_0x553b03(0x1a0);const _0xdbc91b=_0x526746[_0x553b03(0x175)]===_0x553b03(0x184)?_0x553b03(0x1c7):_0x526746[_0x553b03(0x175)]===_0x553b03(0x19c)?_0x553b03(0x159):_0x553b03(0xff);_0x5c71bd&&(_0x5c71bd[_0x553b03(0xf5)]=_0x553b03(0x108)+Number(_0x526746['discountPercent'])+'%\x20OFF</span><span>'+_0x3489be(_0x526746[_0x553b03(0x1c1)]||_0x553b03(0x1e1))+'\x20&middot;\x20'+_0xdbc91b+_0x553b03(0x107));const _0x1a4e91=()=>{const _0x353565=_0x553b03,_0x2c1fa6=document[_0x353565(0x1ca)](_0x353565(0xf8));if(!_0x2c1fa6)return;if(!_0x526746[_0x353565(0x165)]){_0x2c1fa6[_0x353565(0x163)]=_0x353565(0x1e2);return;}const _0x5a7c86=new Date(_0x526746['endAt'])['getTime']();if(isNaN(_0x5a7c86)){_0x2c1fa6[_0x353565(0x163)]=_0x353565(0x1e2);return;}const _0x5848e8=_0x5a7c86-Date[_0x353565(0x193)]();if(_0x5848e8<=0x0){clearInterval(_0x28bebe[_0x353565(0xf1)]),_0x28bebe[_0x353565(0xf1)]=null,_0x25ff92();return;}const _0xa8f461=Math[_0x353565(0x1b6)](_0x5848e8/0x5265c00),_0x444e9b=Math['floor'](_0x5848e8%0x5265c00/0x36ee80),_0x41c43e=Math[_0x353565(0x1b6)](_0x5848e8%0x36ee80/0xea60),_0x38eab6=Math[_0x353565(0x1b6)](_0x5848e8%0xea60/0x3e8),_0x24680a=_0x433f80=>String(_0x433f80)['padStart'](0x2,'0');_0x2c1fa6['textContent']=_0xa8f461>0x0?_0x353565(0x1ab)+_0xa8f461+'d\x20'+_0x24680a(_0x444e9b)+'h\x20'+_0x24680a(_0x41c43e)+'m\x20'+_0x24680a(_0x38eab6)+'s':_0x353565(0x1ab)+_0x24680a(_0x444e9b)+'h\x20'+_0x24680a(_0x41c43e)+'m\x20'+_0x24680a(_0x38eab6)+'s';};_0x1a4e91(),_0x526746['endAt']&&(_0x28bebe[_0x553b03(0xf1)]=setInterval(_0x1a4e91,0x3e8));}function _0x2805a2(_0x5a23a3){const _0xe85a16=_0x161afe;if(!_0x5a23a3)return'';const _0x5520c2=_0x5a23a3 instanceof Date?_0x5a23a3:new Date(_0x5a23a3);if(isNaN(_0x5520c2[_0xe85a16(0x1a7)]()))return'';const _0x1ef047=Math[_0xe85a16(0xf2)](0x0,Math[_0xe85a16(0x148)]((_0x5520c2[_0xe85a16(0x1a7)]()-Date[_0xe85a16(0x193)]())/0x5265c00));if(_0x1ef047>0xe42||_0x5520c2['getFullYear']()>=0x82a)return'Active\x20·\x20Lifetime\x20Access';return _0xe85a16(0x1b3)+_0x5520c2[_0xe85a16(0x132)](_0xe85a16(0x18b),{'day':_0xe85a16(0x18e),'month':_0xe85a16(0xe5),'year':_0xe85a16(0x18e)})+'\x20('+_0x1ef047+'d\x20Left)';}function _0x25ff92(){const _0x19a808=_0x161afe,_0x56d221=document[_0x19a808(0x1ca)](_0x19a808(0x125))||document[_0x19a808(0x1ca)](_0x19a808(0x10c));if(!_0x56d221)return;document['getElementById']('lp-dur-1mo')?.['classList'][_0x19a808(0x1a4)](_0x19a808(0xe9),_0x28bebe[_0x19a808(0x158)]==='1mo'),document[_0x19a808(0x1ca)](_0x19a808(0xea))?.[_0x19a808(0x136)][_0x19a808(0x1a4)](_0x19a808(0xe9),_0x28bebe[_0x19a808(0x158)]==='6mo'),_0x331458();const _0x247f3d=_0x28bebe[_0x19a808(0x10d)]&&_0x28bebe[_0x19a808(0x10d)]!=='free'?_0x28bebe['activePlan']:null,_0x2bf5ef=_0x247f3d?_0x2805a2(_0x28bebe['activeExpiry']):'';[_0x19a808(0x19c),_0x19a808(0x184)][_0x19a808(0x169)](_0x1857c6=>{const _0x5b5b5d=_0x19a808,_0x2c0b08=_0x540d5d(_0x1857c6,_0x28bebe[_0x5b5b5d(0x158)]),_0x1cd270=_0x540d5d(_0x1857c6,_0x5b5b5d(0x16b))[_0x5b5b5d(0x143)],_0x468910=_0x540d5d(_0x1857c6,_0x5b5b5d(0x154))[_0x5b5b5d(0x143)],_0x4271be=_0x1cd270*0x6,_0x48859c=_0x4271be>0x0?Math[_0x5b5b5d(0xf2)](0x0,Math[_0x5b5b5d(0x11c)]((_0x4271be-_0x468910)/_0x4271be*0x64)):0x0,_0x2d5e03=_0x1857c6===_0x5b5b5d(0x184)?_0x5b5b5d(0x184):_0x5b5b5d(0x180),_0x53eecc=document[_0x5b5b5d(0x1ca)](_0x5b5b5d(0x1e9)+_0x2d5e03),_0x56f49d=document[_0x5b5b5d(0x1ca)]('lp-badge-'+_0x2d5e03),_0x133751=document[_0x5b5b5d(0x1ca)](_0x1857c6===_0x5b5b5d(0x184)?_0x5b5b5d(0x130):_0x5b5b5d(0x17d)),_0x485187=_0x133751?.['querySelector'](_0x5b5b5d(0xed)),_0x37e3d6=document[_0x5b5b5d(0x1ca)](_0x5b5b5d(0x1bb)+_0x2d5e03),_0x2e8bae=_0x1857c6===_0x5b5b5d(0x184)&&_0x247f3d==='pro'||_0x1857c6==='coding_arena'&&_0x247f3d===_0x5b5b5d(0x19c),_0x1db48f=_0x1857c6==='coding_arena'&&_0x247f3d===_0x5b5b5d(0x184),_0x128328=_0x1857c6===_0x5b5b5d(0x184)&&_0x247f3d==='coding_arena';if(_0x53eecc){const _0x271e12=_0x2c0b08[_0x5b5b5d(0x134)]?'<span\x20class=\x22lp-price-strike\x22>₹'+_0x2c0b08[_0x5b5b5d(0xe7)]+_0x5b5b5d(0x107):'',_0x43c14b=_0x28bebe[_0x5b5b5d(0x158)]===_0x5b5b5d(0x154)?_0x5b5b5d(0x16f):_0x5b5b5d(0x18f);let _0xf2411b=_0x28bebe[_0x5b5b5d(0x158)]==='6mo'?_0x5b5b5d(0x1e0)+_0x48859c+_0x5b5b5d(0x160)+Math['round'](_0x2c0b08[_0x5b5b5d(0x143)]/0x6)+'/mo':_0x2c0b08[_0x5b5b5d(0x134)]?_0x5b5b5d(0x14f)+_0x2c0b08[_0x5b5b5d(0x139)]+_0x5b5b5d(0x13d):_0x5b5b5d(0x1e0)+_0x48859c+_0x5b5b5d(0xdd);if(_0x2e8bae)_0xf2411b=_0x5b5b5d(0x110);else _0x1db48f&&(_0xf2411b=_0x5b5b5d(0x1ac));const _0x7f9e6d=_0x2e8bae&&_0x2bf5ef?'<div\x20class=\x22lp-expiry-note\x22>✓\x20'+_0x3489be(_0x2bf5ef)+_0x5b5b5d(0x195):'';_0x53eecc[_0x5b5b5d(0xf5)]='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22lp-price-row\x22>'+_0x271e12+'₹'+_0x2c0b08[_0x5b5b5d(0x143)]+_0x5b5b5d(0x124)+_0x43c14b+_0x5b5b5d(0x15f)+_0xf2411b+'</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'+_0x7f9e6d+_0x5b5b5d(0x1d9);}const _0x3deba0=document[_0x5b5b5d(0x1ca)](_0x5b5b5d(0x100)+(_0x1857c6==='pro'?_0x5b5b5d(0x184):_0x5b5b5d(0x180)));if(_0x56f49d){_0x56f49d[_0x5b5b5d(0x136)][_0x5b5b5d(0x13a)]('lp-badge-offer',_0x5b5b5d(0x1b9));if(_0x2e8bae)_0x56f49d[_0x5b5b5d(0x163)]=_0x5b5b5d(0x1db),_0x56f49d[_0x5b5b5d(0x136)][_0x5b5b5d(0x1cc)]('lp-badge-active');else _0x1db48f?_0x56f49d[_0x5b5b5d(0x163)]=_0x5b5b5d(0xde):_0x56f49d[_0x5b5b5d(0x163)]=_0x1857c6===_0x5b5b5d(0x184)?_0x5b5b5d(0x1d6):_0x5b5b5d(0x11b);}_0x3deba0&&(_0x2c0b08[_0x5b5b5d(0x134)]?(_0x3deba0[_0x5b5b5d(0x163)]='-'+_0x2c0b08[_0x5b5b5d(0x139)]+_0x5b5b5d(0x166),_0x3deba0[_0x5b5b5d(0x136)]['add'](_0x5b5b5d(0x106))):(_0x3deba0[_0x5b5b5d(0x163)]=_0x1857c6===_0x5b5b5d(0x184)?'Popular':'Coding',_0x3deba0[_0x5b5b5d(0x136)]['remove'](_0x5b5b5d(0x106))));_0x485187&&_0x485187[_0x5b5b5d(0x136)][_0x5b5b5d(0x1a4)](_0x5b5b5d(0xf6),_0x2e8bae);if(_0x37e3d6){_0x37e3d6[_0x5b5b5d(0x136)][_0x5b5b5d(0x13a)]('lp-cta-active',_0x5b5b5d(0x1c5));if(_0x2e8bae)_0x37e3d6[_0x5b5b5d(0x136)][_0x5b5b5d(0x1cc)]('lp-cta-active'),_0x37e3d6['innerHTML']=_0x5b5b5d(0xe4),_0x37e3d6[_0x5b5b5d(0xe1)]=_0x3b4b20=>{const _0x192091=_0x5b5b5d;if(_0x3b4b20)_0x3b4b20[_0x192091(0xe2)]();window[_0x192091(0x103)][_0x192091(0x1a1)]='/pages/dashboard.html?tab=subscription';};else{if(_0x1db48f)_0x37e3d6[_0x5b5b5d(0x136)][_0x5b5b5d(0x1cc)](_0x5b5b5d(0x1c5)),_0x37e3d6[_0x5b5b5d(0xf5)]=_0x5b5b5d(0x138),_0x37e3d6['onclick']=_0x5e84d5=>{const _0x22e136=_0x5b5b5d;if(_0x5e84d5)_0x5e84d5['stopPropagation']();window[_0x22e136(0x103)]['href']=_0x22e136(0xfa);};else _0x128328?(_0x37e3d6['innerHTML']='<span>Upgrade\x20for\x20₹'+_0x2c0b08[_0x5b5b5d(0x143)]+'\x20&rarr;</span>',_0x37e3d6[_0x5b5b5d(0xe1)]=_0x4e4dd1=>{const _0x5a3938=_0x5b5b5d;if(_0x4e4dd1)_0x4e4dd1['stopPropagation']();window[_0x5a3938(0x103)]['href']=_0x5a3938(0x128);}):(_0x37e3d6['innerHTML']=_0x1857c6===_0x5b5b5d(0x184)?_0x5b5b5d(0x19d):_0x5b5b5d(0x1e5),_0x37e3d6[_0x5b5b5d(0xe1)]=_0x52ea54=>{const _0x58ba06=_0x5b5b5d;if(_0x52ea54)_0x52ea54['stopPropagation']();window['location'][_0x58ba06(0x1a1)]=_0x58ba06(0x128);});}}_0x133751&&(_0x133751[_0x5b5b5d(0xe1)]=()=>{const _0xf0c13e=_0x5b5b5d;window['location'][_0xf0c13e(0x1a1)]=_0x1db48f?_0xf0c13e(0xfa):_0xf0c13e(0x128);});});}window['_lpSetDur']=function(_0x52b291){const _0x463673=_0x161afe;_0x28bebe['dur']=_0x52b291==='6mo'?'6mo':_0x463673(0x16b),_0x25ff92();};function _0xfdfcd3(_0x52dbf3){const _0xed9758=_0x161afe;if(!_0x52dbf3||typeof _0x52dbf3!=='object')return;[_0xed9758(0xf4),_0xed9758(0x181),_0xed9758(0x1cd),_0xed9758(0x191)][_0xed9758(0x169)](_0x486235=>{const _0x2d27c5=_0xed9758;_0x52dbf3[_0x486235]&&_0x52dbf3[_0x486235][_0x2d27c5(0x156)]!==undefined&&(_0x28bebe[_0x2d27c5(0x1b2)][_0x486235]={..._0x28bebe[_0x2d27c5(0x1b2)][_0x486235],'amount':Number(_0x52dbf3[_0x486235][_0x2d27c5(0x156)])});}),_0x28bebe['offer']=_0x52dbf3[_0xed9758(0x1d8)]||null,_0x25ff92();}async function _0x2126d1(){const _0x8f5a23=_0x161afe;try{let _0x26db59=null;try{const _0x1c917a=(window['CF_MAIN_API_URL']||_0x8f5a23(0x185))[_0x8f5a23(0x102)](/\/+$/,''),_0x37afc0=await fetch(_0x1c917a+_0x8f5a23(0x1bc)+Date[_0x8f5a23(0x193)](),{'cache':_0x8f5a23(0x14c)});if(_0x37afc0['ok']){const _0x5e6e7f=await _0x37afc0[_0x8f5a23(0xf7)]();if(_0x5e6e7f&&_0x5e6e7f[_0x8f5a23(0x1a5)]&&(_0x5e6e7f['plans']||_0x5e6e7f[_0x8f5a23(0x12b)]?.[_0x8f5a23(0x1b2)]))_0x26db59=_0x5e6e7f[_0x8f5a23(0x1b2)]||_0x5e6e7f[_0x8f5a23(0x12b)]['plans'];}}catch(_0x1693e3){}if(!_0x26db59)try{const {supabase:_0x3a0168}=await import('./supabase-config.js?v=1.0'),{data:_0x334888}=await _0x3a0168[_0x8f5a23(0x16c)](_0x8f5a23(0x1ae))[_0x8f5a23(0x1dd)](_0x8f5a23(0x1b2))['eq']('id',0x1)['single']();if(_0x334888&&_0x334888[_0x8f5a23(0x1b2)])_0x26db59=_0x334888[_0x8f5a23(0x1b2)];}catch(_0x410bf2){}if(_0x26db59)_0xfdfcd3(_0x26db59);}catch(_0x3102fb){}}async function _0x58744a(_0x31215a,_0x1e80d1){const _0x3e53c9=_0x161afe;if(!_0x31215a)return;try{let _0x27c8c5=_0x3e53c9(0x13c),_0x47d916=null;const _0x5b715e=['tanishqagrawal1103@gmail.com',_0x3e53c9(0x198)];let _0x5932c1=(_0x1e80d1||'')[_0x3e53c9(0x142)]();if(!_0x5932c1)try{const _0x4c4a2b=JSON[_0x3e53c9(0x17c)](localStorage[_0x3e53c9(0x111)](_0x3e53c9(0x178))||'{}');_0x5932c1=(_0x4c4a2b[_0x3e53c9(0x146)]||'')[_0x3e53c9(0x142)]();}catch(_0xa2277e){}try{const _0x570ece={};if(window[_0x3e53c9(0x10b)]?.['currentUser']&&typeof window['auth'][_0x3e53c9(0x1d3)][_0x3e53c9(0x162)]==='function'){const _0x5397a4=await window[_0x3e53c9(0x10b)]['currentUser']['getIdToken']()[_0x3e53c9(0x1ba)](()=>'');if(_0x5397a4)_0x570ece[_0x3e53c9(0x101)]=_0x3e53c9(0x1d5)+_0x5397a4;}const _0x5e5e48=await fetch(_getLpApiBase()+_0x3e53c9(0xf3)+encodeURIComponent(_0x31215a)+'&_t='+Date[_0x3e53c9(0x193)](),{'cache':'no-store','headers':_0x570ece});if(_0x5e5e48['ok']){const _0x5c46db=await _0x5e5e48[_0x3e53c9(0xf7)]();_0x5c46db&&_0x5c46db[_0x3e53c9(0x1ad)]&&(_0x27c8c5=_0x5c46db['plan'],_0x47d916=_0x5c46db[_0x3e53c9(0x188)]?new Date(_0x5c46db['expiry']):null);}}catch(_0x32b8c5){}if(_0x27c8c5===_0x3e53c9(0x13c))try{const {supabase:_0x59f4a1}=await import(_0x3e53c9(0x1cb)),{data:_0x5bd933}=await _0x59f4a1[_0x3e53c9(0x16c)](_0x3e53c9(0x119))[_0x3e53c9(0x1dd)](_0x3e53c9(0x1b7))['eq']('firebase_uid',_0x31215a)[_0x3e53c9(0x155)]();_0x5bd933&&_0x5bd933[_0x3e53c9(0x151)]&&(_0x27c8c5=_0x5bd933[_0x3e53c9(0x151)],_0x47d916=_0x5bd933[_0x3e53c9(0x113)]?new Date(_0x5bd933[_0x3e53c9(0x113)]):null);}catch(_0xea711d){}_0x47d916&&_0x47d916<new Date()&&(_0x27c8c5='free',_0x47d916=null),_0x5b715e['includes'](_0x5932c1)&&(_0x27c8c5='pro',_0x47d916=new Date(_0x3e53c9(0x186))),_0x28bebe[_0x3e53c9(0x10d)]=_0x27c8c5||_0x3e53c9(0x13c),_0x28bebe[_0x3e53c9(0x121)]=_0x47d916,_0x25ff92();}catch(_0x574657){}}function _0x35dc06(){const _0x5e4ef2=_0x161afe;if(!document[_0x5e4ef2(0x1ca)](_0x5e4ef2(0x125))&&!document[_0x5e4ef2(0x1ca)]('price-pro'))return;_0x25ff92(),_0x2126d1(),window[_0x5e4ef2(0x171)](_0x5e4ef2(0x105),_0x55761e=>{const _0x13112e=_0x5e4ef2;if(_0x55761e&&_0x55761e[_0x13112e(0x19a)]&&_0x55761e['detail'][_0x13112e(0x1b2)])_0xfdfcd3(_0x55761e[_0x13112e(0x19a)]['plans']);else _0x2126d1();}),window[_0x5e4ef2(0x171)](_0x5e4ef2(0x1aa),_0x1d2372=>{const _0x3f0eda=_0x5e4ef2;if(_0x1d2372&&_0x1d2372[_0x3f0eda(0x112)]===_0x3f0eda(0x12d))_0x2126d1();}),document[_0x5e4ef2(0x171)]('visibilitychange',()=>{if(!document['hidden'])_0x2126d1();}),setInterval(()=>{const _0x5b0559=_0x5e4ef2;if(!document[_0x5b0559(0x152)])_0x2126d1();},0xea60);const _0x3278a2=()=>{const _0x5bb2bd=_0x5e4ef2,_0x1b8d70=window['firebaseServices']&&window[_0x5bb2bd(0x1be)][_0x5bb2bd(0x10b)]&&window[_0x5bb2bd(0x1be)][_0x5bb2bd(0x10b)]['currentUser'];if(_0x1b8d70&&_0x1b8d70[_0x5bb2bd(0x144)])return _0x58744a(_0x1b8d70[_0x5bb2bd(0x144)],_0x1b8d70[_0x5bb2bd(0x146)]),!![];try{const _0x47fbe0=JSON['parse'](localStorage[_0x5bb2bd(0x111)]('auth_user_full')||'null');if(_0x47fbe0&&!_0x47fbe0[_0x5bb2bd(0x10e)]&&(_0x47fbe0[_0x5bb2bd(0x144)]||_0x47fbe0['id']))return _0x58744a(_0x47fbe0[_0x5bb2bd(0x144)]||_0x47fbe0['id'],_0x47fbe0[_0x5bb2bd(0x146)]),!![];}catch(_0x3db8d1){}return![];};if(!_0x3278a2()){window[_0x5e4ef2(0x171)](_0x5e4ef2(0x197),_0x56e931=>{const _0x29f199=_0x5e4ef2,_0x5439fb=_0x56e931?.['detail']?.[_0x29f199(0x161)]||_0x56e931?.[_0x29f199(0x19a)]?.[_0x29f199(0x1d3)]||_0x56e931?.['detail'];_0x5439fb&&!_0x5439fb[_0x29f199(0x10e)]&&(_0x5439fb[_0x29f199(0x144)]||_0x5439fb['id'])&&_0x58744a(_0x5439fb['uid']||_0x5439fb['id'],_0x5439fb[_0x29f199(0x146)]);});let _0x35b64b=0x0;const _0x2a5c4f=setInterval(()=>{const _0xff3aca=_0x5e4ef2;_0x35b64b++;const _0x36a631=window[_0xff3aca(0x1be)]&&window[_0xff3aca(0x1be)][_0xff3aca(0x10b)];if(_0x36a631&&typeof _0x36a631[_0xff3aca(0x190)]===_0xff3aca(0x140))clearInterval(_0x2a5c4f),_0x36a631[_0xff3aca(0x190)](_0x2b3679=>{const _0x56115f=_0xff3aca;_0x2b3679&&_0x2b3679[_0x56115f(0x144)]?_0x58744a(_0x2b3679['uid'],_0x2b3679[_0x56115f(0x146)]):(_0x28bebe[_0x56115f(0x10d)]=_0x56115f(0x13c),_0x28bebe['activeExpiry']=null,_0x25ff92());});else _0x35b64b>=0x14&&clearInterval(_0x2a5c4f);},0x12c);}}document[_0x161afe(0x1b0)]===_0x161afe(0x150)?document[_0x161afe(0x171)](_0x161afe(0xf9),_0x35dc06):_0x35dc06();}());
+// js/payment.js
+
+// Inject coupon modal CSS
+(function injectCouponStyles() {
+    if (document.getElementById('coupon-modal-styles')) return;
+    const s = document.createElement('style');
+    s.id = 'coupon-modal-styles';
+    s.textContent = `
+    #coupon-modal-overlay {
+        position: fixed; inset: 0; z-index: 99999;
+        background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+        display: flex; align-items: center; justify-content: center;
+        animation: cpn-fadein 0.2s ease;
+    }
+    @keyframes cpn-fadein { from { opacity: 0; } to { opacity: 1; } }
+    #coupon-modal-box {
+        background: linear-gradient(135deg, rgba(20,20,40,0.98), rgba(10,10,30,0.98));
+        border: 1px solid rgba(167,139,250,0.3);
+        border-radius: 20px; padding: 2rem; width: 90%; max-width: 420px;
+        box-shadow: 0 0 60px rgba(123,97,255,0.25);
+        animation: cpn-slidein 0.25s ease;
+    }
+    @keyframes cpn-slidein { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    #coupon-modal-box h3 { margin: 0 0 0.5rem; font-size: 1.3rem; font-weight: 800;
+        background: linear-gradient(135deg, #a78bfa, #60a5fa); -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent; background-clip: text; }
+    #coupon-modal-box p { color: rgba(255,255,255,0.5); font-size: 0.85rem; margin: 0 0 1.25rem; }
+    #coupon-modal-box .cpn-plan-badge {
+        background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.25);
+        border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 1.25rem;
+        font-size: 0.85rem; color: #a78bfa; font-weight: 600; }
+    #coupon-code-input {
+        width: 100%; box-sizing: border-box; padding: 0.75rem 1rem;
+        background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 10px; color: #fff; font-size: 0.95rem; outline: none;
+        text-transform: uppercase; letter-spacing: 1px; font-family: monospace;
+        transition: border-color 0.2s; margin-bottom: 0.5rem; }
+    #coupon-code-input:focus { border-color: #a78bfa; }
+    #coupon-code-input::placeholder { text-transform: none; letter-spacing: 0; color: rgba(255,255,255,0.3); font-family: inherit; }
+    #coupon-feedback { font-size: 0.82rem; min-height: 1.2rem; margin-bottom: 1rem; }
+    #coupon-feedback.success { color: #10b981; }
+    #coupon-feedback.error { color: #f87171; }
+    .cpn-btn-row { display: flex; gap: 0.75rem; }
+    .cpn-btn { flex: 1; padding: 0.75rem; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+        cursor: pointer; border: none; transition: all 0.2s; }
+    .cpn-btn-skip { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.6);
+        border: 1px solid rgba(255,255,255,0.12); }
+    .cpn-btn-skip:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .cpn-btn-pay { background: linear-gradient(135deg, #7b61ff, #a78bfa); color: #fff;
+        box-shadow: 0 4px 18px rgba(123,97,255,0.35); }
+    .cpn-btn-pay:hover { box-shadow: 0 6px 24px rgba(123,97,255,0.55); transform: translateY(-1px); }
+    .cpn-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    `;
+    document.head.appendChild(s);
+})();
+
+function showCouponModal(planId, planLabel) {
+    return new Promise((resolve) => {
+        // Remove existing modal if any
+        const existing = document.getElementById('coupon-modal-overlay');
+        if (existing) existing.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'coupon-modal-overlay';
+        overlay.innerHTML = `
+            <div id="coupon-modal-box">
+                <h3>🎟️ Have a Coupon?</h3>
+                <p>Enter your coupon code below for a discount, or skip to proceed.</p>
+                <div class="cpn-plan-badge">📦 Plan: ${planLabel}</div>
+                <input type="text" id="coupon-code-input" placeholder="Enter coupon code (optional)" maxlength="30" />
+                <div id="coupon-feedback"></div>
+                <div class="cpn-btn-row">
+                    <button class="cpn-btn cpn-btn-skip" id="cpn-skip-btn">Skip</button>
+                    <button class="cpn-btn cpn-btn-pay" id="cpn-pay-btn">Proceed to Pay</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+
+        const input = document.getElementById('coupon-code-input');
+        const feedback = document.getElementById('coupon-feedback');
+        const payBtn = document.getElementById('cpn-pay-btn');
+
+        document.getElementById('cpn-skip-btn').onclick = () => {
+            overlay.remove();
+            resolve(null);
+        };
+
+        input.oninput = () => {
+            if (feedback) {
+                feedback.className = '';
+                feedback.textContent = '';
+            }
+        };
+
+        payBtn.onclick = async () => {
+            const code = input.value.trim().toUpperCase();
+            if (!code) {
+                overlay.remove();
+                resolve(null);
+                return;
+            }
+            payBtn.disabled = true;
+            const prevLabel = payBtn.textContent;
+            payBtn.textContent = 'Checking...';
+            try {
+                const res = await fetch(`${_getLpApiBase()}/api/validate-coupon`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok || !d.success) {
+                    if (feedback) {
+                        feedback.className = 'error';
+                        feedback.textContent = d.error || 'Invalid or expired coupon code.';
+                    }
+                    payBtn.disabled = false;
+                    payBtn.textContent = prevLabel;
+                    return;
+                }
+                if (feedback) {
+                    feedback.className = 'success';
+                    feedback.textContent = `✅ ${d.discount}% OFF applied${d.label ? ' — ' + d.label : ''}!`;
+                }
+                setTimeout(() => {
+                    overlay.remove();
+                    resolve(code);
+                }, 400);
+            } catch (e) {
+                if (feedback) {
+                    feedback.className = 'error';
+                    feedback.textContent = 'Could not verify coupon right now. Try again or Skip.';
+                }
+                payBtn.disabled = false;
+                payBtn.textContent = prevLabel;
+            }
+        };
+
+        input.onkeydown = (e) => {
+            if (e.key === 'Enter') payBtn.click();
+        };
+
+        // Close on overlay click
+        overlay.onclick = (e) => {
+            if (e.target === overlay) {
+                overlay.remove();
+                resolve(null);
+            }
+        };
+        input.focus();
+    });
+}
+
+const PLAN_LABELS = {
+    'coding_arena_1mo': 'Coding Arena Premium — 1 Month',
+    'coding_arena_6mo': 'Coding Arena Premium — 6 Months',
+    'pro_1mo': 'Premium Scholar — 1 Month',
+    'pro_6mo': 'Premium Scholar — 6 Months',
+};
+
+window.handlePayment = async function(planId) {
+    if (!window.auth || !window.auth.currentUser) {
+        alert("Please login to upgrade your plan.");
+        window.location.href = '/';
+        return;
+    }
+
+    const uid = window.auth.currentUser.uid;
+    const email = window.auth.currentUser.email || "";
+
+    // Show coupon modal first
+    const couponCode = await showCouponModal(planId, PLAN_LABELS[planId] || planId);
+
+    const loadingBtn = document.activeElement;
+    const originalText = loadingBtn?.innerText;
+    const _restoreBtn = () => {
+        if (loadingBtn && loadingBtn.tagName === 'BUTTON') {
+            loadingBtn.innerText = originalText;
+            loadingBtn.disabled = false;
+        }
+    };
+
+    try {
+        // Show loading state
+        if (loadingBtn && loadingBtn.tagName === 'BUTTON') {
+            loadingBtn.innerText = "Processing...";
+            loadingBtn.disabled = true;
+        }
+
+        // 1. Create Order
+        const apiUrl = _getLpApiBase();
+        const orderHeaders = { 'Content-Type': 'application/json' };
+        try {
+            if (window.auth?.currentUser && typeof window.auth.currentUser.getIdToken === 'function') {
+                const tok = await window.auth.currentUser.getIdToken();
+                if (tok) orderHeaders['Authorization'] = `Bearer ${tok}`;
+            }
+        } catch (e) {}
+
+        const response = await fetch(`${apiUrl}/api/create-order`, {
+            method: 'POST',
+            headers: orderHeaders,
+            body: JSON.stringify({ planId, uid, couponCode })
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+            if (loadingBtn && loadingBtn.tagName === 'BUTTON') {
+                loadingBtn.innerText = originalText;
+                loadingBtn.disabled = false;
+            }
+            throw new Error(data.error || "Failed to create order");
+        }
+
+        const _completePlanActivationUI = (activatedPlan, activatedExpiry) => {
+            try {
+                const cached = JSON.parse(localStorage.getItem('auth_user_full') || '{}') || {};
+                if (cached && typeof cached === 'object') {
+                    cached.plan = activatedPlan;
+                    if (activatedExpiry) cached.planExpiry = activatedExpiry;
+                    localStorage.setItem('auth_user_full', JSON.stringify(cached));
+                }
+                if (uid) localStorage.setItem('is_premium_' + uid, activatedPlan === 'pro' ? 'true' : 'false');
+            } catch (_) {}
+            if (typeof window._syncGlobalUserPlanState === 'function') {
+                window._syncGlobalUserPlanState(activatedPlan, activatedExpiry || null);
+            }
+        };
+
+        if (data.zeroAmount) {
+            _completePlanActivationUI(data.plan || (planId.startsWith('coding_arena') ? 'coding_arena' : 'pro'), data.expiry || null);
+            alert(`✅ Activated! Welcome to ${PLAN_LABELS[planId] || data.plan} plan.`);
+            window.location.reload();
+            return;
+        }
+
+        const discountNote = couponCode ? ` (Coupon: ${couponCode})` : '';
+
+        // GA4: Track Checkout Start
+        if (typeof gtag === 'function') {
+            gtag('event', 'begin_checkout', {
+                currency: 'INR',
+                value: (data.order.amount || 0) / 100,
+                coupon: couponCode || undefined,
+                items: [{
+                    item_id: planId,
+                    item_name: PLAN_LABELS[planId] || planId
+                }]
+            });
+        }
+
+        // 2. Open Razorpay Checkout
+        const options = {
+            key: data.keyId,
+            amount: data.order.amount,
+            currency: "INR",
+            name: "SKiL MATRiX Notes",
+            description: `${PLAN_LABELS[planId] || planId}${discountNote}`,
+            order_id: data.order.id,
+            handler: async function (response) {
+                try {
+                    // 3. Verify Payment
+                    const verifyHeaders = { 'Content-Type': 'application/json' };
+                    try {
+                        if (window.auth?.currentUser && typeof window.auth.currentUser.getIdToken === 'function') {
+                            const tok = await window.auth.currentUser.getIdToken();
+                            if (tok) verifyHeaders['Authorization'] = `Bearer ${tok}`;
+                        }
+                    } catch (e) {}
+                    const verifyRes = await fetch(`${apiUrl}/api/verify-payment`, {
+                        method: 'POST',
+                        headers: verifyHeaders,
+                        body: JSON.stringify({
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                            planId,
+                            uid,
+                            couponCode
+                        })
+                    });
+
+                    const verifyData = await verifyRes.json();
+                    
+                    if (verifyData.success) {
+                        _completePlanActivationUI(verifyData.plan || (planId.startsWith('coding_arena') ? 'coding_arena' : 'pro'), verifyData.expiry || null);
+                        // GA4: Track Successful Purchase
+                        if (typeof gtag === 'function') {
+                            gtag('event', 'purchase', {
+                                transaction_id: response.razorpay_payment_id,
+                                value: (data.order.amount || 0) / 100,
+                                currency: 'INR',
+                                coupon: couponCode || undefined,
+                                items: [{
+                                    item_id: planId,
+                                    item_name: PLAN_LABELS[planId] || planId
+                                }]
+                            });
+                        }
+                        alert(`✅ Payment successful! Welcome to ${PLAN_LABELS[planId] || verifyData.plan} plan.`);
+                        window.location.reload();
+                    } else {
+                        alert("Payment verification failed. If money was deducted, please contact support.");
+                    }
+                } catch (error) {
+                    console.error("Verification Error:", error);
+                    alert("Something went wrong during verification.");
+                }
+            },
+            prefill: { email: email },
+            theme: { color: "#7b61ff" },
+            modal: {
+                ondismiss: function() {
+                    if (loadingBtn && loadingBtn.tagName === 'BUTTON') {
+                        loadingBtn.innerText = originalText;
+                        loadingBtn.disabled = false;
+                    }
+                }
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (response){
+            console.error(response.error);
+            if (typeof gtag === 'function') {
+                gtag('event', 'payment_failed', {
+                    item_id: planId,
+                    error_description: response.error?.description || 'Payment Failed'
+                });
+            }
+            alert("Payment failed: " + response.error.description);
+            if (loadingBtn && loadingBtn.tagName === 'BUTTON') {
+                loadingBtn.innerText = originalText;
+                loadingBtn.disabled = false;
+            }
+        });
+        
+        rzp.open();
+
+    } catch (error) {
+        console.error("Checkout Error:", error);
+        _restoreBtn();
+        alert(error.message || "Could not initialize checkout.");
+    }
+};
+
+
+function _getLpApiBase() {
+    if (window.SKM_API_BASE) return String(window.SKM_API_BASE).replace(/\/+$/, '');
+    const h = window.location.hostname;
+    if (h === 'localhost' || h === '127.0.0.1') {
+        return (window.location.port === '5500' || window.location.port === '5501')
+            ? 'http://localhost:3005'
+            : window.location.origin;
+    }
+    return 'https://skil-matrix-server.onrender.com';
+}
+
+// --- Live Landing Page Pricing, Timeline Offers & Active Membership Sync ---
+(function initLandingPricingSystem() {
+    const _lpState = {
+        dur: '1mo',
+        plans: {
+            coding_arena_1mo: { amount: 1900 },
+            coding_arena_6mo: { amount: 8900 },
+            pro_1mo: { amount: 4900 },
+            pro_6mo: { amount: 14900 }
+        },
+        offer: null,
+        activePlan: 'free',
+        activeExpiry: null,
+        countdownTimer: null,
+        startTimer: null
+    };
+
+    function _escHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function _getActiveOffer(planKey) {
+        const o = _lpState.offer;
+        if (!o || !o.enabled || !(Number(o.discountPercent) > 0)) return null;
+        const now = Date.now();
+        if (o.startAt && new Date(o.startAt).getTime() > now) return null;
+        if (o.endAt && new Date(o.endAt).getTime() <= now) return null;
+        if (planKey) {
+            const target = o.targetPlan || 'all';
+            if (target !== 'all' && target !== planKey) return null;
+        }
+        return o;
+    }
+
+    function _getLpSale(planKey, dur) {
+        const key = `${planKey}_${dur}`;
+        const rawAmt = _lpState.plans[key] && _lpState.plans[key].amount !== undefined
+            ? Number(_lpState.plans[key].amount)
+            : (planKey === 'pro' ? (dur === '6mo' ? 14900 : 4900) : (dur === '6mo' ? 8900 : 1900));
+        const base = Math.round(rawAmt / 100);
+        const offer = _getActiveOffer(planKey);
+        if (!offer) return { base, sale: base, hasOffer: false, offerPct: 0 };
+        const pct = Number(offer.discountPercent);
+        const sale = Math.max(1, Math.round(base * (1 - pct / 100)));
+        return { base, sale, hasOffer: sale < base, offerPct: pct };
+    }
+
+    function _syncLpTimelineBanner() {
+        const bar = document.getElementById('lp-timeline-banner');
+        const titleEl = document.getElementById('lp-timeline-title');
+        const timerEl = document.getElementById('lp-timeline-timer');
+        if (!bar) return;
+
+        if (_lpState.countdownTimer) {
+            clearInterval(_lpState.countdownTimer);
+            _lpState.countdownTimer = null;
+        }
+        if (_lpState.startTimer) {
+            clearTimeout(_lpState.startTimer);
+            _lpState.startTimer = null;
+        }
+
+        const rawOffer = _lpState.offer;
+        if (rawOffer && rawOffer.enabled && Number(rawOffer.discountPercent) > 0 && rawOffer.startAt) {
+            const startDiff = new Date(rawOffer.startAt).getTime() - Date.now();
+            if (!isNaN(startDiff) && startDiff > 0) {
+                _lpState.startTimer = setTimeout(_renderLpPricing, Math.min(startDiff + 100, 2147483647));
+            }
+        }
+
+        const offer = _getActiveOffer();
+        if (!offer) {
+            bar.style.display = 'none';
+            return;
+        }
+
+        bar.style.display = 'inline-flex';
+        const targetTag = offer.targetPlan === 'pro' ? 'Scholar' : (offer.targetPlan === 'coding_arena' ? 'Coding Arena' : 'All Plans');
+        if (titleEl) {
+            titleEl.innerHTML = `<span class="lp-tl-pill">✦ ${Number(offer.discountPercent)}% OFF</span><span>${_escHtml(offer.title || 'Flash Offer')} &middot; ${targetTag}</span>`;
+        }
+
+        const tick = () => {
+            const tEl = document.getElementById('lp-timeline-timer');
+            if (!tEl) return;
+            if (!offer.endAt) {
+                tEl.textContent = 'LIMITED TIME';
+                return;
+            }
+            const endMs = new Date(offer.endAt).getTime();
+            if (isNaN(endMs)) {
+                tEl.textContent = 'LIMITED TIME';
+                return;
+            }
+            const diff = endMs - Date.now();
+            if (diff <= 0) {
+                clearInterval(_lpState.countdownTimer);
+                _lpState.countdownTimer = null;
+                _renderLpPricing();
+                return;
+            }
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            const pad = n => String(n).padStart(2, '0');
+            tEl.textContent = d > 0 ? `Ends ${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s` : `Ends ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+        };
+        tick();
+        if (offer.endAt) {
+            _lpState.countdownTimer = setInterval(tick, 1000);
+        }
+    }
+
+    function _formatExpiryStr(exp) {
+        if (!exp) return '';
+        const d = exp instanceof Date ? exp : new Date(exp);
+        if (isNaN(d.getTime())) return '';
+        const diffDays = Math.max(0, Math.ceil((d.getTime() - Date.now()) / 86400000));
+        if (diffDays > 3650 || d.getFullYear() >= 2090) return 'Active · Lifetime Access';
+        return `Expires on ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} (${diffDays}d Left)`;
+    }
+
+    function _renderLpPricing() {
+        const isPricingDomPresent = document.getElementById('price-coding-arena') || document.getElementById('price-pro');
+        if (!isPricingDomPresent) return;
+
+        document.getElementById('lp-dur-1mo')?.classList.toggle('active', _lpState.dur === '1mo');
+        document.getElementById('lp-dur-6mo')?.classList.toggle('active', _lpState.dur === '6mo');
+
+        _syncLpTimelineBanner();
+
+        const owned = (_lpState.activePlan && _lpState.activePlan !== 'free') ? _lpState.activePlan : null;
+        const expiryStr = owned ? _formatExpiryStr(_lpState.activeExpiry) : '';
+
+        ['coding_arena', 'pro'].forEach((planKey) => {
+            const pr = _getLpSale(planKey, _lpState.dur);
+            const pr1mo = _getLpSale(planKey, '1mo').sale;
+            const pr6mo = _getLpSale(planKey, '6mo').sale;
+            const totalNormal6 = pr1mo * 6;
+            const savePct6 = totalNormal6 > 0 ? Math.max(0, Math.round(((totalNormal6 - pr6mo) / totalNormal6) * 100)) : 0;
+
+            const domSlug = planKey === 'pro' ? 'pro' : 'coding-arena';
+            const priceEl = document.getElementById(`price-${domSlug}`);
+            const badgeEl = document.getElementById(`lp-badge-${domSlug}`);
+            const wrapperEl = document.getElementById(planKey === 'pro' ? 'mobile-plan-scholar' : 'mobile-plan-coding-arena');
+            const cardEl = wrapperEl?.querySelector('.premium-pricing-card');
+            const ctaEl = document.getElementById(`lp-cta-${domSlug}`);
+
+            const isThisOwned = (planKey === 'pro' && owned === 'pro') || (planKey === 'coding_arena' && owned === 'coding_arena');
+            const isIncludedByPro = (planKey === 'coding_arena' && owned === 'pro');
+            const isUpgradeTarget = (planKey === 'pro' && owned === 'coding_arena');
+
+            if (priceEl) {
+                const strikeHtml = pr.hasOffer ? `<span class="lp-price-strike">₹${pr.base}</span>` : '';
+                const periodTxt = _lpState.dur === '6mo' ? '/ 6 months' : '/ 1 month';
+                let subTxt = _lpState.dur === '6mo'
+                    ? `Save ${savePct6}% &bull; ₹${Math.round(pr.sale / 6)}/mo`
+                    : (pr.hasOffer ? `Live Offer (-${pr.offerPct}% OFF)` : `Save ${savePct6}% on 6 Months`);
+
+                if (isThisOwned) {
+                    subTxt = 'Current Active Plan';
+                } else if (isIncludedByPro) {
+                    subTxt = 'Unlocked via Premium Scholar';
+                }
+
+                const expHtml = isThisOwned && expiryStr
+                    ? `<div class="lp-expiry-note">✓ ${_escHtml(expiryStr)}</div>`
+                    : '';
+
+                priceEl.innerHTML = `
+                    <div class="lp-price-row">${strikeHtml}₹${pr.sale} <span class="lp-price-period">${periodTxt}</span></div>
+                    <div class="lp-price-sub">${subTxt}</div>
+                    ${expHtml}
+                `;
+            }
+
+            const offerEl = document.getElementById(`lp-offer-${planKey === 'pro' ? 'pro' : 'coding-arena'}`);
+            if (badgeEl) {
+                badgeEl.classList.remove('lp-badge-offer', 'lp-badge-active');
+                if (isThisOwned) {
+                    badgeEl.textContent = 'ACTIVE PASS';
+                    badgeEl.classList.add('lp-badge-active');
+                } else if (isIncludedByPro) {
+                    badgeEl.textContent = 'INCLUDED';
+                } else {
+                    badgeEl.textContent = planKey === 'pro' ? 'COMPLETE' : 'ARENA';
+                }
+            }
+            if (offerEl) {
+                if (pr.hasOffer) {
+                    offerEl.textContent = `-${pr.offerPct}% OFF`;
+                    offerEl.classList.add('lp-badge-offer');
+                } else {
+                    offerEl.textContent = planKey === 'pro' ? 'Popular' : 'Coding';
+                    offerEl.classList.remove('lp-badge-offer');
+                }
+            }
+
+            if (cardEl) {
+                cardEl.classList.toggle('lp-card-active', isThisOwned);
+            }
+
+            if (ctaEl) {
+                ctaEl.classList.remove('lp-cta-active', 'lp-cta-included');
+                if (isThisOwned) {
+                    ctaEl.classList.add('lp-cta-active');
+                    ctaEl.innerHTML = '<span>Manage Subscription &rarr;</span>';
+                    ctaEl.onclick = (e) => {
+                        if (e) e.stopPropagation();
+                        window.location.href = '/pages/dashboard.html?tab=subscription';
+                    };
+                } else if (isIncludedByPro) {
+                    ctaEl.classList.add('lp-cta-included');
+                    ctaEl.innerHTML = '<span>Open Arena &rarr;</span>';
+                    ctaEl.onclick = (e) => {
+                        if (e) e.stopPropagation();
+                        window.location.href = '/coding-arena';
+                    };
+                } else if (isUpgradeTarget) {
+                    ctaEl.innerHTML = `<span>Upgrade for ₹${pr.sale} &rarr;</span>`;
+                    ctaEl.onclick = (e) => {
+                        if (e) e.stopPropagation();
+                        window.location.href = '/pages/dashboard.html?tab=subscription';
+                    };
+                } else {
+                    ctaEl.innerHTML = planKey === 'pro'
+                        ? `<span>Unlock Premium Scholar &rarr;</span>`
+                        : `<span>Unlock Coding Arena &rarr;</span>`;
+                    ctaEl.onclick = (e) => {
+                        if (e) e.stopPropagation();
+                        window.location.href = '/pages/dashboard.html?tab=subscription';
+                    };
+                }
+            }
+
+            if (wrapperEl) {
+                wrapperEl.onclick = () => {
+                    window.location.href = isIncludedByPro ? '/coding-arena' : '/pages/dashboard.html?tab=subscription';
+                };
+            }
+        });
+    }
+
+    window._lpSetDur = function (dur) {
+        _lpState.dur = dur === '6mo' ? '6mo' : '1mo';
+        _renderLpPricing();
+    };
+
+    function _applyPricingPayload(plans) {
+        if (!plans || typeof plans !== 'object') return;
+        ['coding_arena_1mo', 'coding_arena_6mo', 'pro_1mo', 'pro_6mo'].forEach(k => {
+            if (plans[k] && plans[k].amount !== undefined) {
+                _lpState.plans[k] = { ..._lpState.plans[k], amount: Number(plans[k].amount) };
+            }
+        });
+        _lpState.offer = plans._timelineOffer || null;
+        _renderLpPricing();
+    }
+
+    async function _loadLandingPricingConfig() {
+        try {
+            let plans = null;
+            try {
+                const cfBase = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+                const res = await fetch(`${cfBase}/api/pricing-config?_t=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const d = await res.json();
+                    if (d && d.success && (d.plans || d.config?.plans)) plans = d.plans || d.config.plans;
+                }
+            } catch (e) {}
+
+            if (!plans) {
+                try {
+                    const { supabase } = await import('./supabase-config.js?v=1.0');
+                    const { data } = await supabase.from('pricing_config').select('plans').eq('id', 1).single();
+                    if (data && data.plans) plans = data.plans;
+                } catch (e) {}
+            }
+
+            if (plans) _applyPricingPayload(plans);
+        } catch (e) {}
+    }
+
+    async function _checkUserPlanForLanding(uid, emailHint) {
+        if (!uid) return;
+        try {
+            let planId = 'free';
+            let expiry = null;
+
+            const adminEmails = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
+            let email = (emailHint || '').toLowerCase();
+            if (!email) {
+                try {
+                    const u = JSON.parse(localStorage.getItem('auth_user_full') || '{}');
+                    email = (u.email || '').toLowerCase();
+                } catch (e) {}
+            }
+
+            try {
+                const planHeaders = {};
+                if (window.auth?.currentUser && typeof window.auth.currentUser.getIdToken === 'function') {
+                    const tok = await window.auth.currentUser.getIdToken().catch(() => '');
+                    if (tok) planHeaders['Authorization'] = `Bearer ${tok}`;
+                }
+                const r = await fetch(`${_getLpApiBase()}/api/user-plan?uid=${encodeURIComponent(uid)}&_t=${Date.now()}`, {
+                    cache: 'no-store',
+                    headers: planHeaders
+                });
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d && d.plan) {
+                        planId = d.plan;
+                        expiry = d.expiry ? new Date(d.expiry) : null;
+                    }
+                }
+            } catch (e) {}
+
+            if (planId === 'free') {
+                try {
+                    const { supabase } = await import('./supabase-config.js?v=1.0');
+                    const { data } = await supabase.from('user_plans').select('plan_id, plan_expiry').eq('firebase_uid', uid).single();
+                    if (data && data.plan_id) {
+                        planId = data.plan_id;
+                        expiry = data.plan_expiry ? new Date(data.plan_expiry) : null;
+                    }
+                } catch (e) {}
+            }
+
+            if (expiry && expiry < new Date()) {
+                planId = 'free';
+                expiry = null;
+            }
+            if (adminEmails.includes(email)) {
+                planId = 'pro';
+                expiry = new Date('2099-12-31T23:59:59Z');
+            }
+
+            _lpState.activePlan = planId || 'free';
+            _lpState.activeExpiry = expiry;
+            _renderLpPricing();
+        } catch (e) {}
+    }
+
+    function _bootLandingPricing() {
+        if (!document.getElementById('price-coding-arena') && !document.getElementById('price-pro')) return;
+
+        _renderLpPricing();
+        _loadLandingPricingConfig();
+
+        window.addEventListener('pricing-config-updated', (ev) => {
+            if (ev && ev.detail && ev.detail.plans) _applyPricingPayload(ev.detail.plans);
+            else _loadLandingPricingConfig();
+        });
+        window.addEventListener('storage', (ev) => {
+            if (ev && ev.key === 'skm_pricing_sync_ts') _loadLandingPricingConfig();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) _loadLandingPricingConfig();
+        });
+
+        // Periodic sync every 60s when tab is visible (replaces legacy no-op Realtime channel)
+        setInterval(() => {
+            if (!document.hidden) _loadLandingPricingConfig();
+        }, 60000);
+
+        const tryAuth = () => {
+            const fbUser = window.firebaseServices && window.firebaseServices.auth && window.firebaseServices.auth.currentUser;
+            if (fbUser && fbUser.uid) {
+                _checkUserPlanForLanding(fbUser.uid, fbUser.email);
+                return true;
+            }
+            try {
+                const u = JSON.parse(localStorage.getItem('auth_user_full') || 'null');
+                if (u && !u.isGuest && (u.uid || u.id)) {
+                    _checkUserPlanForLanding(u.uid || u.id, u.email);
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        };
+
+        if (!tryAuth()) {
+            window.addEventListener('auth-ready', (e) => {
+                const u = e?.detail?.user || e?.detail?.currentUser || e?.detail;
+                if (u && !u.isGuest && (u.uid || u.id)) {
+                    _checkUserPlanForLanding(u.uid || u.id, u.email);
+                }
+            });
+
+            // Also attach Firebase onAuthStateChanged once firebase-config module mounts
+            let authPollCount = 0;
+            const authPoll = setInterval(() => {
+                authPollCount++;
+                const fbAuth = window.firebaseServices && window.firebaseServices.auth;
+                if (fbAuth && typeof fbAuth.onAuthStateChanged === 'function') {
+                    clearInterval(authPoll);
+                    fbAuth.onAuthStateChanged((fbUser) => {
+                        if (fbUser && fbUser.uid) {
+                            _checkUserPlanForLanding(fbUser.uid, fbUser.email);
+                        } else {
+                            _lpState.activePlan = 'free';
+                            _lpState.activeExpiry = null;
+                            _renderLpPricing();
+                        }
+                    });
+                } else if (authPollCount >= 20) {
+                    clearInterval(authPoll);
+                }
+            }, 300);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', _bootLandingPricing);
+    } else {
+        _bootLandingPricing();
+    }
+})();

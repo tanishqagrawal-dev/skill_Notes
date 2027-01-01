@@ -234,10 +234,12 @@ window.initQrGenerator = function() {
 
             // Generate instantly without artificial delays
             try {
+                const _qrSize = window.innerWidth <= 768 ? 228 : 250;
+                const _qrMargin = window.innerWidth <= 768 ? 10 : 20;
                 currentQrCode = new QRCodeStyling({
-                    width: 250,
-                    height: 250,
-                    margin: 20,
+                    width: _qrSize,
+                    height: _qrSize,
+                    margin: _qrMargin,
                     qrOptions: { errorCorrectionLevel: 'H' },
                     type: "svg",
                     data: finalUrl,
@@ -312,7 +314,11 @@ window.initQrGenerator = function() {
                     }
                     currentQrCode.update({ width: 1200, height: 1200, margin: 60 });
                     await currentQrCode.download({ extension: "png", name: "SKiL_MATRiX_QR" });
-                    setTimeout(() => currentQrCode.update({ width: 250, height: 250, margin: 20 }), 200);
+                    setTimeout(() => {
+                        const s = window.innerWidth <= 768 ? 228 : 250;
+                        const m = window.innerWidth <= 768 ? 10 : 20;
+                        currentQrCode.update({ width: s, height: s, margin: m });
+                    }, 200);
                 }
             });
         }
@@ -330,7 +336,11 @@ window.initQrGenerator = function() {
                     if (currentQrCode) {
                         currentQrCode.update({ width: 1200, height: 1200, margin: 60 });
                         const blob = await currentQrCode.getRawData("png");
-                        setTimeout(() => currentQrCode.update({ width: 250, height: 250, margin: 20 }), 200);
+                        setTimeout(() => {
+                        const s = window.innerWidth <= 768 ? 228 : 250;
+                        const m = window.innerWidth <= 768 ? 10 : 20;
+                        currentQrCode.update({ width: s, height: s, margin: m });
+                    }, 200);
                         
                         if (blob) {
                             const file = new File([blob], "skilmatrix_qr.png", { type: "image/png" });

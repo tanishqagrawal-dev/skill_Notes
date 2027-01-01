@@ -105,10 +105,12 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
         .ap-empty h3 { color:#fafafa; font-size:1.15rem; font-weight:700; margin:.5rem 0; }
         .ap-empty p  { color:#71717a; font-size:.88rem; }
 
-        .ap-loader { text-align:center; padding:3.5rem 2rem; color:#71717a; }
-        .ap-spin { width:38px;height:38px;border:3px solid rgba(255,255,255,.12);
-            border-top-color:#e4e4e7; border-radius:50%;
-            animation:ap-spin .75s linear infinite; margin:0 auto .9rem; }
+        .ap-loader { text-align:center; padding:3.5rem 2rem; color:#9A958C; font-weight:500; }
+        .ap-spin { width:34px;height:34px;border:2.5px solid rgba(230,194,122,.20);
+            border-top-color:#E6C27A; border-radius:50%;
+            animation:ap-spin .75s linear infinite; margin:0 auto .85rem; }
+        body.dash-light-mode .ap-loader { color:#5A5045; }
+        body.dash-light-mode .ap-spin { border-color:rgba(138,90,16,.20); border-top-color:#8A5A10; }
         @keyframes ap-spin { to { transform:rotate(360deg); } }
         .ap-err { text-align:center; padding:3rem; color:#f87171; font-size:.9rem; }
 

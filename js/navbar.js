@@ -57,7 +57,6 @@ function renderNavbar() {
                     `}
                     <div class="logo-text-wrapper" style="display: flex; align-items: center; gap: 6px;">
                         <span class="logo-text" style="font-size: 1.25rem; font-weight: 800; line-height: 1; color: #ffffff; letter-spacing: -0.5px;">SKiL MATRiX</span>
-                        ${isLandingPage ? '' : `<span class="highlight-badge" style="font-size: 0.62rem; font-weight: 800; background: linear-gradient(135deg, #a78bfa, #00f2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.8px; padding: 1.5px 5px; border-radius: 4px; background-color: rgba(167, 139, 250, 0.08); border: 1px solid rgba(167, 139, 250, 0.25); text-transform: uppercase; margin-left: 1px;">NOTES</span>`}
                     </div>
                 </div>
                 <!-- CENTER ZONE: Nav links truly centered -->

@@ -4,6 +4,9 @@
 <head>
     <link rel="shortcut icon" href="/assets/logo_transparent.png" type="image/png">
     <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-KSCJTPP875"></script>
@@ -24,7 +27,7 @@
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
         gtag('config', 'G-KSCJTPP875', {
-            page_title: 'Dashboard | SKiL MATRiX Notes',
+            page_title: 'Dashboard | SKiL MATRiX',
             page_path: window.location.pathname + window.location.search
         });
 
@@ -77,18 +80,18 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="/css/main.css?v=new1">
-    <link rel="stylesheet" href="/css/dashboard.css?v=18500e36">
+    <link rel="stylesheet" href="/css/dashboard.css?v=lux2026z68">
     <link rel="stylesheet" href="/css/advanced_dashboard.css?v=new1">
     <link rel="stylesheet" href="/css/settings.css?v=new1">
     <link rel="stylesheet" href="/css/admin.css?v=new1">
     <link rel="stylesheet" href="/css/lockOverlay.css?v=new1">
-    <link rel="stylesheet" href="/css/cgpa-analyzer.css?v=6.0">
-    <link rel="stylesheet" href="/css/focusflow.css?v=6.0">
+    <link rel="stylesheet" href="/css/cgpa-analyzer.css?v=lux2026o">
+    <link rel="stylesheet" href="/css/focusflow.css?v=lux2026i">
     <link rel="stylesheet" href="/css/assistant-widget.css?v=1.1">
-    <link rel="stylesheet" href="/css/profile.css?v=6.0">
-    <link rel="stylesheet" href="/css/attendance-pro.css?v=6.0">
+    <link rel="stylesheet" href="/css/profile.css?v=lux2026n">
+    <link rel="stylesheet" href="/css/attendance-pro.css?v=lux2026y">
     <link rel="stylesheet" href="/css/tour.css?v=1.0">
-    <link rel="stylesheet" href="/css/qr-generator.css">
+    <link rel="stylesheet" href="/css/qr-generator.css?v=lux2026n">
 
     <!-- KaTeX is lazy-loaded on demand via window.loadKaTeX() in dashboard.js -->
 
@@ -136,9 +139,9 @@
         }
 
         .welcome-sync-card {
-            background: linear-gradient(135deg, rgba(108, 99, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
-            padding: 3rem;
-            border-radius: 24px;
+            background: transparent;
+            padding: 2rem;
+            border-radius: 16px;
             text-align: center;
         }
 
@@ -235,6 +238,11 @@
 <body class="dashboard-body">
     <script>
         (function () {
+            try {
+                if (localStorage.getItem('theme') === 'light') {
+                    document.body.classList.add('dash-light-mode');
+                }
+            } catch (e) {}
             var p = window.location.pathname.toLowerCase().replace(/\/$/, '');
             var q = new URLSearchParams(window.location.search).get('tab');
             var h = window.location.hash;
@@ -251,11 +259,11 @@
                 &times;</div>
             <div class="sidebar-header">
                 <img src="/assets/logo.jpg?v=7.0" alt="SKiL MATRiX">
-                <span class="logo-text font-heading">SKiL MATRiX <span class="highlight">NOTES</span></span>
+                <span class="logo-text font-heading">SKiL <span class="highlight">MATRiX</span></span>
             </div>
             <nav class="sidebar-nav">
                 <div class="nav-category">MAIN MENU</div>
-                <a href="/index.html" class="nav-item">
+                <a href="/" class="nav-item">
                     <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span> Home
                 </a>
                 <a href="#" class="nav-item active" data-tab="overview">
@@ -506,11 +514,15 @@
                     </div>
                 </div>
                 <div class="top-actions">
-                    <button class="btn btn-ghost" id="top-watch-demo-btn" title="Watch the interactive demo tour" onclick="if(window.SKiLMatrixTour) window.SKiLMatrixTour.start();">
-                        <i class="fas fa-play-circle"></i> Watch Demo
+                    <button type="button" id="dash-theme-toggle" class="dtt-segmented" title="Toggle Dark / Light Mode" onclick="window.toggleDashboardTheme && window.toggleDashboardTheme();" aria-label="Toggle Dark or Light Mode">
+                        <span class="dtt-seg dtt-seg-sun" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+                        <span class="dtt-seg dtt-seg-moon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
                     </button>
-                    <button class="btn btn-ghost notification-btn">🔔</button>
-                    <button class="primary-btn upload-btn" onclick="openUploadModal()">+ Upload Note</button>
+                    <button class="btn btn-ghost" id="top-watch-demo-btn" title="Watch Demo Video" aria-label="Watch Demo Video" onclick="window.openDashboardDemoModal && window.openDashboardDemoModal();">
+                        <i class="fas fa-play"></i> <span>Watch Demo</span>
+                    </button>
+                    <button class="btn btn-ghost notification-btn" title="Notifications" aria-label="Notifications"><i class="fas fa-bell"></i></button>
+                    <button class="primary-btn upload-btn" onclick="openUploadModal()" title="Upload Note" aria-label="Upload Note"><svg class="upload-btn-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span class="upload-btn-txt">Upload Note</span></button>
                 </div>
             </header>
 
@@ -544,7 +556,7 @@
                         } else {
                             const area = document.getElementById('tab-content');
                             if (area) {
-                                area.innerHTML = `<div data-early-loading="true" style="display:flex;align-items:center;justify-content:center;min-height:40vh;color:var(--text-dim);font-weight:600;">Loading ${tab}...</div>`;
+                                area.innerHTML = `<div data-early-loading="true" class="skm-chakra-loader" role="status" aria-live="polite" style="min-height:42vh;padding:2rem 1rem;"><div class="skm-turbine-mini" aria-hidden="true"><svg class="skm-turbine-rotor" viewBox="0 0 100 100"><defs><linearGradient id="smEarlyGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#94a3b8" /><stop offset="55%" stop-color="#475569" /><stop offset="100%" stop-color="#1e293b" /></linearGradient></defs><g transform="translate(50,50)"><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(30)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(60)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(90)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(120)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(150)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(180)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(210)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(240)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(270)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(300)" /><path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smEarlyGrad)" transform="rotate(330)" /></g></svg><div class="skm-turbine-hub"></div></div><span class="skm-chakra-label">Loading<span class="skm-wave-dots"><span>.</span><span>.</span><span>.</span></span></span></div>`;
                             }
                         }
                     });
@@ -553,50 +565,34 @@
 
             <div class="content-area" id="tab-content">
                 <div id="instant-view" class="tab-pane active fade-in dashboard-welcome-pane" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 180px); width: 100%; box-sizing: border-box; padding: 1.5rem 1rem;">
-                    <div class="glass-card welcome-sync-card" style="padding: 3.5rem 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 260px; max-width: 520px; width: 100%; user-select: none; margin: auto; box-sizing: border-box;">
-                        <!-- Centered Airplane Turbine Wheel (80px) -->
-                        <div style="position: relative; width: 80px; height: 80px; margin-bottom: 1.4rem; display: flex; align-items: center; justify-content: center;">
-                            <div style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.12); background: radial-gradient(circle, #0e1422 0%, #05070d 100%); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.15), inset 0 -3px 8px rgba(0, 0, 0, 0.9);"></div>
-                            <div style="position: absolute; inset: 3px; border-radius: 50%; border: 1px dashed rgba(56, 189, 248, 0.25); animation: smReverseAirFlow 9s linear infinite;"></div>
-                            <svg class="sm-turbine-fan" style="width: 68px; height: 68px; position: relative; z-index: 2; animation: smTurbineSpin 1.7s linear infinite;" viewBox="0 0 100 100">
+                    <div class="skm-chakra-loader" role="status" aria-live="polite" style="min-height: 200px; padding: 2rem 1rem;">
+                        <div class="skm-turbine-mini" aria-hidden="true">
+                            <svg class="skm-turbine-rotor" viewBox="0 0 100 100">
                                 <defs>
                                     <linearGradient id="smBladeGradInit" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#475569" />
-                                        <stop offset="50%" stop-color="#1e293b" />
-                                        <stop offset="100%" stop-color="#0b0f19" />
+                                        <stop offset="0%" stop-color="#94a3b8" />
+                                        <stop offset="55%" stop-color="#475569" />
+                                        <stop offset="100%" stop-color="#1e293b" />
                                     </linearGradient>
                                 </defs>
                                 <g transform="translate(50,50)">
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(30)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(60)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(90)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(120)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(150)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(180)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(210)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(240)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(270)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(300)" />
-                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(330)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(30)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(60)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(90)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(120)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(150)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(180)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(210)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(240)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(270)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(300)" />
+                                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#smBladeGradInit)" transform="rotate(330)" />
                                 </g>
                             </svg>
-                            <div style="position: absolute; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #334155 0%, #07090e 80%); border: 1.5px solid rgba(255, 255, 255, 0.22); z-index: 3; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.4); display: flex; align-items: center; justify-content: center; pointer-events: none;">
-                                <svg style="width: 22px; height: 22px; animation: smTurbineSpin 1.7s linear infinite;" viewBox="0 0 30 30">
-                                    <path d="M 15,15 Q 18,11 20,8 Q 23,4 26,10 Q 28,16 23,20 Q 18,24 13,22 Q 8,20 8,14 Q 8,8 14,8 Q 18,8 17,13" fill="none" stroke="#f1f5f9" stroke-width="1.8" stroke-linecap="round" opacity="0.95" />
-                                </svg>
-                            </div>
+                            <div class="skm-turbine-hub"></div>
                         </div>
-                        <div style="text-align: center; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.3rem;">
-                                <h3 style="font-family: 'Poppins', sans-serif; font-size: 1.15rem; font-weight: 700; margin: 0; color: #ffffff; letter-spacing: 0.3px;">SKiL MATRiX</h3>
-                                <span style="font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28); color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px;">WORKSPACE</span>
-                            </div>
-                            <p style="margin: 0; color: #94a3b8; font-size: 0.82rem; font-family: 'Inter', sans-serif; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 4px;">
-                                <span>Synchronizing your educational workspace</span>
-                                <span class="sm-load-dots"><span>.</span><span>.</span><span>.</span></span>
-                            </p>
-                        </div>
+                        <span class="skm-chakra-label">Loading<span class="skm-wave-dots"><span>.</span><span>.</span><span>.</span></span></span>
                     </div>
                 </div>
 
@@ -681,12 +677,12 @@
 
     <script src="/js/footer.js?v=6.0" defer></script>
     <script src="/js/ai-generator.js?v=6.0" defer></script>
-    <script src="/js/cgpa-analyzer.js?v=6.0" defer></script>
+    <script src="/js/cgpa-analyzer.js?v=6.1" defer></script>
     <script src="/js/focusflow.js?v=6.0" defer></script>
     <script src="/js/attendance-pro.js?v=6.0" defer></script>
     <script src="/js/profile.js?v=6.0" defer></script>
     <script src="/js/promo-banner.js?v=1.0" defer></script>
-    <script type="module" src="/js/dashboard.js?v=14.2"></script>
+    <script type="module" src="/js/dashboard.js?v=14.6"></script>
 
     <!-- SaaS-Grade Refined Fake Analytics Engine (Identity-Based) -->
     <script>
@@ -768,34 +764,89 @@
         // Initialization handled inside module, trigger is now in attendance-pro.js
     </script>
 
-    <!-- Interactive Demo Tour -->
-    <script src="/js/tour.js?v=1.2" defer></script>
-    <script>
-        // Auto-start the tour for first-time visitors OR when logging in with a new email
-        // NEVER auto-play on mobile — tour is desktop-only
-        window.addEventListener('load', function () {
-            setTimeout(function () {
-                if (window.innerWidth <= 768) return; // Skip on mobile
+    <!-- Centered Watch Demo Modal (plays only on click — NO auto-play on login) -->
+    <div id="skm-demo-modal" class="skm-demo-modal-overlay" onclick="if(event.target===this) window.closeDashboardDemoModal();">
+        <div class="skm-demo-modal-card" role="dialog" aria-modal="true" aria-labelledby="skm-demo-modal-title">
+            <div class="skm-demo-modal-head">
+                <div>
+                    <div class="skm-demo-modal-eyebrow">Platform Walkthrough</div>
+                    <div class="skm-demo-modal-title" id="skm-demo-modal-title">SKiL MATRiX Demo Video</div>
+                </div>
+                <button type="button" class="skm-demo-modal-close" aria-label="Close Demo" onclick="window.closeDashboardDemoModal();">✕</button>
+            </div>
+            <div class="skm-demo-modal-body">
+                <video id="skm-demo-video" controls playsinline preload="none">
+                    <source src="/assets/skilmatrix-showcase.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+    </div>
 
-                let userEmail = 'unknown';
-                try {
-                    const authData = localStorage.getItem("auth_user_full");
-                    if (authData) {
-                        userEmail = JSON.parse(authData).email || 'unknown';
-                    }
-                } catch(e) {}
-                
-                const watchedKey = 'skilmatrix_demo_watched_' + userEmail;
-                const watched = localStorage.getItem(watchedKey);
-                
-                if (!watched && window.SKiLMatrixTour && !document.body.classList.contains('subscription-fullscreen')) {
-                    window.SKiLMatrixTour.start();
+    <!-- Interactive Demo Tour (Auto-play disconnected — keep js/tour.js for future reconnect) -->
+    <!-- <script src="/js/tour.js?v=1.2" defer></script> -->
+    <script>
+        // Restore saved Dashboard Dark/Light preference + show Admin Panel link immediately for Admins
+        (function () {
+            try {
+                if (localStorage.getItem('skm_dash_theme') === 'light') {
+                    document.body.classList.add('dash-light-mode');
                 }
-            }, 1500); // Small delay so dashboard content loads first
+                const authRaw = localStorage.getItem('auth_user_full');
+                if (authRaw) {
+                    const u = JSON.parse(authRaw);
+                    const role = String(u?.role || '').toLowerCase();
+                    if (role === 'admin' || role === 'super_admin' || role === 'co_admin') {
+                        const ab = document.getElementById('admin-panel-btn');
+                        if (ab) ab.style.setProperty('display', 'flex', 'important');
+                    }
+                    const tpAv = document.getElementById('topbar-profile-avatar');
+                    if (tpAv) {
+                        const pic = u?.photo || u?.avatar || u?.avatar_url;
+                        const init = String(u?.name || u?.email || 'U').trim().charAt(0).toUpperCase();
+                        if (pic && !String(pic).startsWith('blob:')) {
+                            tpAv.innerHTML = `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                        } else {
+                            tpAv.textContent = init;
+                        }
+                    }
+                }
+            } catch (_) {}
+            function syncThemeBtn() {
+                const isLight = document.body.classList.contains('dash-light-mode');
+                const icon = document.getElementById('dash-theme-icon');
+                const label = document.getElementById('dash-theme-label');
+                if (icon) icon.className = isLight ? 'fas fa-moon' : 'fas fa-sun';
+                if (label) label.textContent = isLight ? 'Dark' : 'Light';
+            }
+            window.toggleDashboardTheme = function () {
+                const isLight = document.body.classList.toggle('dash-light-mode');
+                try { localStorage.setItem('skm_dash_theme', isLight ? 'light' : 'dark'); } catch (_) {}
+                syncThemeBtn();
+            };
+            syncThemeBtn();
+        })();
+
+        window.openDashboardDemoModal = function () {
+            const modal = document.getElementById('skm-demo-modal');
+            const vid = document.getElementById('skm-demo-video');
+            if (!modal) return;
+            modal.classList.add('is-open');
+            if (vid) {
+                try { vid.currentTime = 0; vid.play().catch(function () {}); } catch (_) {}
+            }
+        };
+        window.closeDashboardDemoModal = function () {
+            const modal = document.getElementById('skm-demo-modal');
+            const vid = document.getElementById('skm-demo-video');
+            if (vid) { try { vid.pause(); } catch (_) {} }
+            if (modal) modal.classList.remove('is-open');
+        };
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') window.closeDashboardDemoModal();
         });
     </script>
 
-    <script src="/js/qr-generator.js" defer></script>
+    <script src="/js/qr-generator.js?v=3" defer></script>
     <!-- Marked.js for AI Chat Markdown parsing -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
     <!-- AI Assistant Voiceflow Widget -->

@@ -161,7 +161,17 @@ export const RoutingSystem = {
                     const matchedBranch = this.matchBranch(pathSegments[1], branches);
                     if (matchedBranch) {
                         detectedBranch = matchedBranch.id;
-                        if (pathSegments[2] && !RESERVED_PATHS.has(pathSegments[2].toLowerCase())) {
+                        // Support /college/branch/sem-5 and /college/branch/sem-5/subject
+                        const seg2 = pathSegments[2] ? pathSegments[2].toLowerCase() : '';
+                        const semMatch = seg2.match(/^(?:sem(?:ester)?-?)?([1-8])$/);
+                        if (semMatch) {
+                            detectedSemester = `Semester ${semMatch[1]}`;
+                            const sNum = parseInt(semMatch[1], 10);
+                            detectedYear = sNum >= 7 ? '4th-year' : sNum >= 5 ? '3rd-year' : sNum >= 3 ? '2nd-year' : '1st-year';
+                            if (pathSegments[3] && !RESERVED_PATHS.has(pathSegments[3].toLowerCase())) {
+                                detectedSubject = pathSegments[3];
+                            }
+                        } else if (pathSegments[2] && !RESERVED_PATHS.has(pathSegments[2].toLowerCase())) {
                             detectedSubject = pathSegments[2];
                         }
                     } else {
@@ -209,17 +219,18 @@ export const RoutingSystem = {
     },
 
     /**
-     * Resolves full subject context (branch, stream, semester, year) from college, subject, and optional branch.
+     * Resolves full subject context (branch, stream, semester, year) from college, subject, optional branch, and optional semester.
      */
-    resolveSubjectContext(collegeId, subjectSlugOrId, GlobalData, preferredBranchId = null) {
+    resolveSubjectContext(collegeId, subjectSlugOrId, GlobalData, preferredBranchId = null, preferredSemester = null) {
         if (!GlobalData || !GlobalData.subjects || !subjectSlugOrId) return null;
 
         const targetSlug = this.slugify(subjectSlugOrId);
         const colId = collegeId ? collegeId.toLowerCase() : null;
         const prefBranch = preferredBranchId ? this.slugify(preferredBranchId) : null;
+        const prefSemNum = preferredSemester ? (String(preferredSemester).match(/\d+/) || [null])[0] : null;
 
-        // Helper to search within matching branch or any branch
-        const findInEntries = (filterBranch) => {
+        // Helper to search within matching branch/semester or any branch
+        const findInEntries = (filterBranch, filterSemNum = null) => {
             for (const [key, subList] of Object.entries(GlobalData.subjects)) {
                 // Key format can be: "branch-Semester X" or "college-branch-Semester X"
                 const parts = key.split('-');
@@ -238,6 +249,10 @@ export const RoutingSystem = {
 
                 if (keyCollege && colId && keyCollege !== colId) continue;
                 if (filterBranch && this.slugify(branchId) !== filterBranch) continue;
+                if (filterSemNum) {
+                    const keySemNum = (semester.match(/\d+/) || [null])[0];
+                    if (keySemNum !== filterSemNum) continue;
+                }
 
                 for (const s of subList) {
                     const sIdSlug = this.slugify(s.id);
@@ -271,29 +286,32 @@ export const RoutingSystem = {
             return null;
         };
 
-        // 1. If branch was explicitly requested in URL: STRICT branch isolation
-        // NEVER borrow or cross-match subjects from other branches (e.g. advanced-ai-ibm never borrows from cse)
+        // 1. If branch was explicitly requested in URL: STRICT branch (and semester if provided) isolation
         if (prefBranch) {
-            const branchMatch = findInEntries(prefBranch);
+            if (prefSemNum) {
+                const exactMatch = findInEntries(prefBranch, prefSemNum);
+                if (exactMatch) return exactMatch;
+            }
+            const branchMatch = findInEntries(prefBranch, null);
             if (branchMatch) {
                 return branchMatch;
             }
-            // Subject not in hardcoded catalog for this branch (e.g. custom subjects in Supabase or admin-added)
-            // Construct context strictly for the requested branch and college without stealing another branch's code or syllabus
             const requestedBranch = (GlobalData.branches || []).find(b => this.slugify(b.id) === prefBranch || b.id.toLowerCase() === preferredBranchId.toLowerCase()) || { id: preferredBranchId, name: preferredBranchId.toUpperCase() };
             const streamObj = (GlobalData.streams || []).find(st => (st.branches || []).includes(requestedBranch.id)) || { id: 'btech', name: 'B.Tech' };
             const formattedName = subjectSlugOrId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            const resolvedSem = prefSemNum ? `Semester ${prefSemNum}` : null;
+            const resolvedYear = prefSemNum ? (parseInt(prefSemNum, 10) >= 7 ? '4th Year' : parseInt(prefSemNum, 10) >= 5 ? '3rd Year' : parseInt(prefSemNum, 10) >= 3 ? '2nd Year' : '1st Year') : null;
             return {
                 subject: { id: subjectSlugOrId, name: formattedName, code: '' },
                 branch: requestedBranch,
                 stream: streamObj,
-                semester: null,
-                year: null
+                semester: resolvedSem,
+                year: resolvedYear
             };
         }
 
         // 2. Only when NO branch was specified (legacy 2-segment fallback /college/subject):
-        return findInEntries(null);
+        return findInEntries(null, prefSemNum);
     },
 
     /**
@@ -327,12 +345,19 @@ export const RoutingSystem = {
 
         const collegeSlug = this.getCollegeSlug(state.college);
         const branchSlug = state.branch ? this.getBranchSlug(state.branch) : '';
+        const semNumMatch = state.semester ? String(state.semester).match(/\d+/) : null;
+        const semSeg = semNumMatch ? `sem-${semNumMatch[0]}` : '';
         const subjectObj = state.subject;
         let targetPath = `/${collegeSlug}`;
 
-        if (branchSlug && subjectObj) {
+        if (branchSlug && semSeg && subjectObj) {
+            const subjectSlug = this.getSubjectSlug(subjectObj);
+            targetPath = `/${collegeSlug}/${branchSlug}/${semSeg}/${subjectSlug}`;
+        } else if (branchSlug && subjectObj) {
             const subjectSlug = this.getSubjectSlug(subjectObj);
             targetPath = `/${collegeSlug}/${branchSlug}/${subjectSlug}`;
+        } else if (branchSlug && semSeg) {
+            targetPath = `/${collegeSlug}/${branchSlug}/${semSeg}`;
         } else if (branchSlug) {
             targetPath = `/${collegeSlug}/${branchSlug}`;
         } else if (subjectObj) {
@@ -405,19 +430,35 @@ export const RoutingSystem = {
             if (stream) stateApplier('stream', { id: stream.id, name: stream.name });
         }
 
-        // If route has branch AND subject: e.g. /medicaps-university/csbs/software-engineering
+        // If route has branch AND subject (optionally with semester): e.g. /medicaps-university/cse/sem-5/software-engineering
         if (route.branch && route.subject) {
             const branch = (GlobalData.branches || []).find(b => b.id === route.branch) || { id: route.branch, name: route.branch.toUpperCase() };
             stateApplier('branch', branch);
+            if (route.semester) stateApplier('semester', route.semester);
 
-            const resolved = this.resolveSubjectContext(college.id, route.subject, GlobalData, route.branch);
+            const resolved = this.resolveSubjectContext(college.id, route.subject, GlobalData, route.branch, route.semester);
             if (resolved) {
                 stateApplier('stream', resolved.stream);
                 stateApplier('branch', resolved.branch);
-                stateApplier('year', resolved.year);
-                stateApplier('semester', resolved.semester);
+                if (resolved.year) stateApplier('year', resolved.year);
+                if (resolved.semester) stateApplier('semester', resolved.semester);
                 stateApplier('subject', resolved.subject);
                 return "SHOW_NOTES";
+            }
+            return "SUBJECT_STEP";
+        }
+
+        // If route has branch AND semester number without subject: e.g. /medicaps-university/cse/sem-5
+        if (route.branch && route.semester && !route.subject) {
+            const branch = (GlobalData.branches || []).find(b => b.id === route.branch) || { id: route.branch, name: route.branch.toUpperCase() };
+            const stream = (GlobalData.streams || []).find(st => (st.branches || []).includes(branch.id)) || { id: 'btech', name: 'B.Tech' };
+            const semNum = (String(route.semester).match(/\d+/) || [null])[0];
+            stateApplier('stream', stream);
+            stateApplier('branch', branch);
+            stateApplier('semester', semNum ? `Semester ${semNum}` : route.semester);
+            if (semNum) {
+                const n = parseInt(semNum, 10);
+                stateApplier('year', n >= 7 ? '4th Year' : n >= 5 ? '3rd Year' : n >= 3 ? '2nd Year' : '1st Year');
             }
             return "SUBJECT_STEP";
         }
@@ -492,10 +533,18 @@ export const RoutingSystem = {
         if (!state || !state.college) return '/notes';
         const collegeSlug = this.getCollegeSlug(state.college);
         const branchSlug = state.branch ? this.getBranchSlug(state.branch) : '';
+        const semNumMatch = state.semester ? String(state.semester).match(/\d+/) : null;
+        const semSeg = semNumMatch ? `sem-${semNumMatch[0]}` : '';
         const subjectSlug = state.subject ? this.getSubjectSlug(state.subject) : '';
 
+        if (branchSlug && semSeg && subjectSlug) {
+            return `/${collegeSlug}/${branchSlug}/${semSeg}/${subjectSlug}`;
+        }
         if (branchSlug && subjectSlug) {
             return `/${collegeSlug}/${branchSlug}/${subjectSlug}`;
+        }
+        if (branchSlug && semSeg) {
+            return `/${collegeSlug}/${branchSlug}/${semSeg}`;
         }
         if (branchSlug) {
             return `/${collegeSlug}/${branchSlug}`;

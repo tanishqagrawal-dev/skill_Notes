@@ -1264,3 +1264,609 @@
         border-radius: 12px !important;
     }
 }
+
+
+/* ============================================================================
+   PHASE 9 — NEUROSPRINT PRO (FOCUSFLOW) DUAL-THEME POLISH (?v=lux2026a)
+   Neutral-Luxury Obsidian (Dark) + Warm Parchment-Stone & Ivory (Light)
+   Semantic only: Emerald (Start/Complete), Crimson (Stop/Reset/Alarm)
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) {
+    --focus-primary: #F5F1EB;
+    --focus-break: #94A3B8;
+    --focus-long-break: #CBD5E1;
+    --focus-bg: #10131A;
+    --focus-glass: rgba(255, 255, 255, 0.035);
+    --focus-border: rgba(255, 255, 255, 0.085);
+    --focus-glow: none;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container {
+    width: 100% !important;
+    max-width: 1280px !important;
+    margin: 0 auto 2rem !important;
+    background: #10131A !important;
+    border: 1px solid rgba(255, 255, 255, 0.085) !important;
+    border-radius: 16px !important;
+    color: #F5F1EB !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .setup-title,
+body.dashboard-body:not(.subscription-fullscreen) .gradient-text-cyber {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 600 !important;
+    background: none !important;
+    -webkit-text-fill-color: #F5F1EB !important;
+    color: #F5F1EB !important;
+    text-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-card,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .focus-mode-card,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .timer-settings-card,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .session-stat-card {
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-start-focus,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-primary {
+    background: #10B981 !important;
+    border: 1px solid #10B981 !important;
+    color: #052E16 !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-stop-alarm,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-reset,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-danger {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border: 1px solid rgba(239, 68, 68, 0.36) !important;
+    color: #FCA5A5 !important;
+    box-shadow: none !important;
+}
+
+/* NeuroSprint Pro — Light Mode (Warm Parchment-Stone & Espresso Ink) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) {
+    --focus-primary: #1B1712;
+    --focus-break: #475569;
+    --focus-bg: #F9F4EA;
+    --focus-glass: #EFE7D8;
+    --focus-border: rgba(20, 24, 33, 0.14);
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+    box-shadow: 0 10px 24px rgba(42, 32, 16, 0.07) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .setup-badge {
+    background: #EFE7D8 !important;
+    border-color: rgba(20, 24, 33, 0.16) !important;
+    color: #36302A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .setup-title,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .gradient-text-cyber,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container h1,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container h2,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container h3,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container h4,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .timer-display {
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+    background: none !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container p,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .setup-subtitle {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-mode-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .timer-settings-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .session-stat-card {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container select,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #set-alert-sound,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #set-alert-sound option {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.20) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-start-focus,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-primary {
+    background: #047857 !important;
+    border-color: #047857 !important;
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-stop-alarm,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-reset,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-danger {
+    background: #FEE2E2 !important;
+    border-color: rgba(185, 28, 28, 0.34) !important;
+    color: #991B1B !important;
+}
+
+/* ============================================================================
+   ZERO-GLOW + LUXURY FOREST-EMERALD & SELECTION POLISH (?v=lux2026b)
+   Kills every leftover #00F2FF / #7B61FF / #FF2D95 glow & rainbow gradient
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container * {
+    filter: none !important;
+    text-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .mode-icon,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .focus-icon,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .stat-icon,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container i[style*="#00f2ff"],
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container i[style*="#7b61ff"] {
+    color: #CBD5E1 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .mode-icon,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-icon,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .stat-icon {
+    color: #36302A !important;
+}
+/* Premium rich Forest-Emerald green buttons (calm, luxurious, zero neon) */
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-start-focus,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-primary {
+    background: linear-gradient(180deg, #059669 0%, #047857 100%) !important;
+    border: 1px solid rgba(16, 185, 129, 0.45) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-start-focus:hover,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-primary:hover {
+    background: linear-gradient(180deg, #10B981 0%, #059669 100%) !important;
+}
+/* Crisp selection chips & active states (Dark & Light) */
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-card.active,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .focus-mode-card.active,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .selected,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .active-preset {
+    background: rgba(255, 255, 255, 0.085) !important;
+    border-color: rgba(245, 241, 235, 0.42) !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-card.active,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-mode-card.active,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .selected,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .active-preset {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-card.active *,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-mode-card.active * {
+    color: #F9F4EA !important;
+}
+/* Toggle/checkbox switch calm emerald */
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container input:checked + .slider,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .toggle.active {
+    background: #059669 !important;
+    border-color: #059669 !important;
+    box-shadow: none !important;
+}
+
+/* ============================================================================
+   NEUROSPRINT PRO — EXACT SCREENSHOT CLASS OVERHAUL (?v=lux2026c)
+   Targets real classes: .preset-chip, .custom-time-input-card, .focus-card,
+   .stat-box, .btn-custom-go, .btn-task-add (ZERO cyan icons, ZERO black boxes!)
+   ============================================================================ */
+
+/* Dark Mode: Clean Obsidian + Ivory + Restrained Slate-Emerald */
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-chip {
+    background: #141822 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-chip:hover {
+    transform: translateY(-2px) !important;
+    border-color: rgba(255, 255, 255, 0.26) !important;
+    background: #1A1F2C !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-icon-box,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .stat-icon-wrapper {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    color: #E2E8F0 !important;
+    box-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-icon,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-val-unit,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .stat-icon-wrapper i,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .card-title-icon,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .custom-input-icon,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .setup-badge i {
+    color: #CBD5E1 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-val-num,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .stat-val {
+    font-family: 'JetBrains Mono', monospace !important;
+    color: #F5F1EB !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .custom-time-input-card {
+    background: #141822 !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+}
+/* Start Session uses our theme's own Ivory/Espresso (NOT green!) */
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-custom-go,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-start-focus {
+    background: #F5F1EB !important;
+    border: 1px solid #F5F1EB !important;
+    color: #0E1117 !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-custom-go:hover,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-start-focus:hover {
+    background: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-custom-go,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-start-focus {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-custom-go:hover,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-start-focus:hover {
+    background: #2C261F !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .focus-card {
+    background: #141822 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .stat-box {
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-task-add {
+    background: #F5F1EB !important;
+    color: #0E1117 !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .timer-ambient-glow {
+    display: none !important;
+}
+
+/* Light Mode: Warm Parchment-Stone & Soft Ivory (ZERO black boxes!) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-chip {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-chip:hover {
+    background: #E5D9C3 !important;
+    border-color: rgba(20, 24, 33, 0.28) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-icon-box,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .stat-icon-wrapper {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.12) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-icon,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-val-unit,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .stat-icon-wrapper i,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .card-title-icon,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .custom-input-icon,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .setup-badge i {
+    color: #36302A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .stat-label {
+    color: #5C5040 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-val-num,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .stat-val,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-card-title {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .custom-time-input-card {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container #custom-min-input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-input {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.18) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container #custom-min-input::placeholder,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-input::placeholder {
+    color: #6B6256 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-card {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .stat-box {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.12) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-badge-pro {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-task-add {
+    background: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-list {
+    color: #4A4136 !important;
+}
+
+/* ============================================================================
+   EXACT 4-COLOR BRAND HARMONY & FULL LIGHT-MODE VISIBILITY (?v=lux2026e)
+   Obsidian + Warm Parchment/Ivory + Champagne Gold/Bronze + Semantic Save/Stop
+   ============================================================================ */
+/* Subtle Champagne Gold / Antique Bronze accents in exact right places */
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .setup-badge {
+    background: rgba(230, 194, 122, 0.10) !important;
+    border-color: rgba(230, 194, 122, 0.28) !important;
+    color: #E6C27A !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .setup-badge i,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .card-title-icon,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-val-unit {
+    color: #E6C27A !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .preset-chip:hover {
+    border-color: rgba(230, 194, 122, 0.45) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .btn-custom-go {
+    background: linear-gradient(135deg, #E6C27A 0%, #C89B45 100%) !important;
+    border-color: rgba(230, 194, 122, 0.50) !important;
+    color: #16120D !important;
+}
+/* Light Mode brand accents + guaranteed 100% visibility on ALL text & empty states */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .setup-badge {
+    background: #F4E6C8 !important;
+    border-color: rgba(138, 90, 16, 0.34) !important;
+    color: #6B4408 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .setup-badge i,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .card-title-icon,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-val-unit {
+    color: #8A5A10 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .preset-chip:hover {
+    border-color: rgba(138, 90, 16, 0.46) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-custom-go {
+    background: linear-gradient(135deg, #2D2318 0%, #1B150E 100%) !important;
+    border-color: rgba(138, 90, 16, 0.45) !important;
+    color: #F6DFAD !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-list *,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .empty-tasks,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .empty-state {
+    color: #36302A !important;
+    background: transparent !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-card h3,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-card h3 span {
+    color: #16120D !important;
+}
+
+/* ============================================================================
+   BIGGER TIMER RING + LIGHT MODE RING, TASKS & ANALYTICS POLISH (?v=lux2026f)
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .timer-ring-container {
+    width: 320px !important;
+    height: 320px !important;
+    max-width: 100% !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .timer-display {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 0 28px !important;
+    text-align: center !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .timer-time,
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container #timer-clock {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: clamp(2.6rem, 5vw, 3.35rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.02em !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .timer-subtext {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.14em !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .timer-status-pill {
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    font-size: 0.64rem !important;
+    letter-spacing: 0.08em !important;
+}
+/* Light Mode Ring, Status Pill, Tasks & Analytics */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .timer-bg-circle {
+    stroke: rgba(20, 24, 33, 0.14) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .timer-orbit-circle {
+    stroke: rgba(138, 90, 16, 0.28) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .timer-progress-circle {
+    stroke: #8A5A10 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .timer-status-pill {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(138, 90, 16, 0.30) !important;
+    color: #6B4408 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .timer-status,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .timer-subtext {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .status-pulse-dot {
+    background: #8A5A10 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-ctrl {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .btn-main-ctrl {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F6DFAD !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container #focus-tasks-list,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-item,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-item span,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-empty,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .empty-tasks {
+    color: #241F1A !important;
+    border-color: rgba(20, 24, 33, 0.14) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-item {
+    background: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .chart-container-wrapper {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.12) !important;
+    border-radius: 12px !important;
+    padding: 10px !important;
+}
+@media (max-width: 520px) {
+    body.dashboard-body:not(.subscription-fullscreen) .focusflow-container .timer-ring-container {
+        width: 270px !important;
+        height: 270px !important;
+    }
+}
+
+/* Guaranteed Light Mode Visibility for ALL Tasks, Analytics & Inner Content (?v=lux2026g) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .focus-card {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .focus-card h3,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .focus-card .focus-card-title,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .stat-val,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .task-text {
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+    opacity: 1 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .stat-label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .empty-tasks,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .task-list p,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .task-list div {
+    color: #4A4136 !important;
+    opacity: 1 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .stat-box {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.12) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .focus-dashboard .task-list i {
+    color: #8A5A10 !important;
+}
+
+/* Exact Task Row & Empty State Light Mode Visibility (?v=lux2026h) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .empty-tasks-state {
+    background: #EFE7D8 !important;
+    border: 1px dashed rgba(20, 24, 33, 0.20) !important;
+    border-radius: 12px !important;
+    padding: 1.5rem 1rem !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .empty-task-title {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .empty-task-sub {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-item {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-item .task-text {
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+    opacity: 1 !important;
+    font-weight: 500 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-item.done .task-text {
+    color: #6B6256 !important;
+    text-decoration: line-through !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-checkbox {
+    background: #FAF6EE !important;
+    border: 1.5px solid rgba(20, 24, 33, 0.30) !important;
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-item.done .task-checkbox {
+    background: #047857 !important;
+    border-color: #047857 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-item.done .task-checkbox i {
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-delete {
+    color: #B91C1C !important;
+    opacity: 0.85 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .focusflow-container .task-delete:hover {
+    opacity: 1 !important;
+}
+
+/* Session Complete Alarm Modal — Crisp Solid Light Mode (?v=lux2026i) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .session-overlay {
+    background: rgba(22, 18, 13, 0.42) !important;
+    backdrop-filter: blur(8px) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .session-modal,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .session-modal.glass {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    box-shadow: 0 24px 60px rgba(22, 18, 13, 0.22) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #overlay-title {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) #overlay-msg {
+    color: #4A4136 !important;
+    opacity: 1 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .session-modal .btn-stop-alarm {
+    background: #B91C1C !important;
+    border: 1px solid #B91C1C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 16px rgba(185, 28, 28, 0.24) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .session-modal .btn-stop-alarm i {
+    color: #FFFFFF !important;
+}
+
+
+
+
+
+
+
+

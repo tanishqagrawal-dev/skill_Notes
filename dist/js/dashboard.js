@@ -1,7 +1,7 @@
-window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch (e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mycyfvkm-i428';
-import { RoutingSystem } from './routing.js?v=mycyfvkm-i428';
-import { initGlobalAnalytics } from './analytics.js?v=mycyfvkm-i428';
+window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id=' + id + '&v=lux2026v2'; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')) + '&v=lux2026v2'; } catch (e) { return url; } };
+import { globalNotes } from '../data/globalNotes.js?v=mxwcvrvx-x6y2';
+import { RoutingSystem } from './routing.js?v=mxwcvrvx-x6y2';
+import { initGlobalAnalytics } from './analytics.js?v=mxwcvrvx-x6y2';
 
 // Capture landing-page subject search query (?q=<subjectId>) before any pushState/replaceState runs
 const _initialLandingSearchQ = new URLSearchParams(window.location.search).get('q');
@@ -842,7 +842,7 @@ function handleAuthReady(data) {
                     initDynamicColleges().then(async () => {
                         executeStepNavigation();
                         const route = RoutingSystem ? RoutingSystem.parseURLFilters() : null;
-                        if (route && route.subject && (!selState.subject || selState.subject.id !== route.subject)) {
+                        if (route && route.subject && (!selState.subject || !selState.subject.code || !selState.semester || selState.subject.id !== route.subject)) {
                             try {
                                 let sb = window.supabase;
                                 if (!sb) {
@@ -852,16 +852,41 @@ function handleAuthReady(data) {
                                 }
                                 if (sb && selState.college) {
                                     const { data } = await sb.from('college_subjects')
-                                        .select('id, subject_name, subject_code')
+                                        .select('id, subject_name, subject_code, branch_id, semester')
                                         .eq('college_id', selState.college.id);
 
-                                    if (data) {
-                                        const match = data.find(cs =>
-                                            cs.id === route.subject ||
-                                            cs.subject_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') === route.subject
-                                        );
+                                    if (data && data.length > 0) {
+                                        const slug = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+                                        const routeSubSlug = slug(route.subject);
+                                        const routeBranchSlug = route.branch ? slug(route.branch) : null;
+                                        const routeSemNum = route.semester ? (String(route.semester).match(/\d+/) || [null])[0] : null;
+
+                                        const match =
+                                            data.find(cs =>
+                                                (cs.id === route.subject || slug(cs.subject_name) === routeSubSlug) &&
+                                                (!routeBranchSlug || slug(cs.branch_id) === routeBranchSlug) &&
+                                                (!routeSemNum || (String(cs.semester || '').match(/\d+/) || [null])[0] === routeSemNum)
+                                            ) ||
+                                            data.find(cs =>
+                                                (cs.id === route.subject || slug(cs.subject_name) === routeSubSlug) &&
+                                                (!routeBranchSlug || slug(cs.branch_id) === routeBranchSlug)
+                                            ) ||
+                                            data.find(cs => cs.id === route.subject || slug(cs.subject_name) === routeSubSlug);
+
                                         if (match) {
                                             selState.subject = { id: match.id, name: match.subject_name, code: match.subject_code || 'SUB' };
+                                            if (match.semester) {
+                                                selState.semester = match.semester;
+                                                const sNum = parseInt((String(match.semester).match(/\d+/) || ['0'])[0], 10);
+                                                if (sNum > 0) {
+                                                    selState.year = sNum >= 7 ? '4th Year' : sNum >= 5 ? '3rd Year' : sNum >= 3 ? '2nd Year' : '1st Year';
+                                                }
+                                            }
+                                            if (match.branch_id && !selState.branch) {
+                                                const bObj = (GlobalData.branches || []).find(b => slug(b.id) === slug(match.branch_id));
+                                                selState.branch = bObj || { id: match.branch_id, name: String(match.branch_id).toUpperCase() };
+                                            }
+                                            if (window.RoutingSystem) window.RoutingSystem.updateURL(selState);
                                             showNotes();
                                             return;
                                         }
@@ -1142,7 +1167,7 @@ window.refreshAcademicData = () => {
     return initDynamicAcademicData(true);
 };
 
-import { supabase } from './supabase-config.js?v=mycyfvkm-i428';
+import { supabase } from './supabase-config.js?v=mxwcvrvx-x6y2';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -1348,12 +1373,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const displayMatches = matches.slice(0, 4);
 
         if (displayMatches.length > 0) {
+            const subjectIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
             searchResults.innerHTML = displayMatches.map(m => `
                 <div class="search-result-item" onclick="performGlobalSearch('${m.id}')">
-                    <div class="result-icon-box">${m.icon || '📚'}</div>
+                    <div class="result-icon-box">${subjectIconSvg}</div>
                     <div class="result-info-content">
                         <div class="result-name-text">${m.name}</div>
-                        <div class="result-meta-text">${m.code || 'Academic'} • ${m.branchId.toUpperCase()} • ${m.collegeName || 'Medicaps University'}</div>
+                        <div class="result-meta-text">${m.code || 'Academic'} &bull; ${m.branchId.toUpperCase()} &bull; ${m.collegeName || 'Medicaps University'}</div>
                     </div>
                     <span class="result-type-badge">Subject</span>
                 </div>
@@ -1362,7 +1388,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             searchResults.innerHTML = `
                 <div class="no-search-results">
-                    🔍 No matching subjects found
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px; margin-right:6px; opacity:0.7;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>No matching subjects found
                 </div>
             `;
             searchResults.style.display = 'flex';
@@ -1722,8 +1748,9 @@ window.openUploadModal = async function () {
         modal.innerHTML = `
             <div class="upload-card notes-upload-card" onclick="event.stopPropagation()">
                 <button onclick="closeDashboardUploadModal()" class="notes-upload-close-btn" title="Close">&times;</button>
+                <span class="skm-lp-kicker">Academic Library</span>
                 <h2>Upload Notes</h2>
-                <p class="subtitle">Share your academic notes & PYQs with peers</p>
+                <p class="subtitle">Share your academic notes &amp; PYQs with peers</p>
 
                 <form class="upload-form notes-upload-form" id="dash-upload-form">
                     <!-- COLLEGE (SELECT) -->
@@ -1766,10 +1793,10 @@ window.openUploadModal = async function () {
                     <div class="form-group">
                     <label for="note-type">Note Type</label>
                     <select id="note-type">
-                        <option value="notes">📄 Notes</option>
-                        <option value="pyqs">📝 PYQs (Previous Year Questions)</option>
-                        <option value="formula">🔢 Formula Sheets</option>
-                        <option value="practicals">⚗️ Practicals / Lab Work</option>
+                        <option value="notes">Notes</option>
+                        <option value="pyqs">PYQs (Previous Year Questions)</option>
+                        <option value="formula">Formula Sheets</option>
+                        <option value="practicals">Practicals / Lab Work</option>
                     </select>
                     </div>
 
@@ -1786,31 +1813,36 @@ window.openUploadModal = async function () {
                             style="display: none;"
                             accept=".pdf,.ppt,.pptx,.doc,.docx"
                         />
-                        <label id="drop-zone-label" for="file" style="cursor: pointer; display: block; border: 1.5px dashed rgba(102, 255, 227, 0.3); background: rgba(255, 255, 255, 0.02); border-radius: 12px; padding: 22px 16px; text-align: center; transition: all 0.25s ease;">
-                            ☁️ <b style="color: #fff;">Click here</b> or drag & drop file<br>
-                            <span style="font-size: 11px; color: #7e8ba8; font-weight: normal; margin-top: 4px; display: inline-block;">Supports PDF, PPT, DOC (Max 25MB)</span>
+                        <label id="drop-zone-label" class="skm-upload-dropzone" for="file">
+                            <span class="skm-drop-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </span>
+                            <span class="skm-drop-primary"><b>Click to browse</b> or drag &amp; drop file</span>
+                            <span class="skm-drop-sub">Supports PDF, PPT, DOC (Max 25 MB for PDF, 10 MB for DOC/PPT)</span>
                         </label>
-                        <div id="file-attached-card" style="display: none; background: rgba(0, 0, 0, 0.5); border: 1px solid #00ff87; padding: 14px 16px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 255, 135, 0.15); transition: all 0.25s ease;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-                                <div style="display: flex; align-items: center; gap: 14px; overflow: hidden;">
+                        <div id="file-attached-card" class="skm-file-card" style="display: none;">
+                            <div class="skm-file-row">
+                                <div class="skm-file-meta">
                                     <div id="attached-file-icon" style="flex-shrink: 0;"></div>
-                                    <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                        <div id="attached-file-name" style="color: #00ff87; font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis;"></div>
-                                        <div style="color: #7e8ba8; font-size: 0.75rem; margin-top: 3px;">Size: <span id="attached-file-size" style="color: #fff; font-weight: 500;"></span></div>
+                                    <div class="skm-file-text">
+                                        <div id="attached-file-name" class="skm-file-name"></div>
+                                        <div class="skm-file-size">Size: <span id="attached-file-size"></span></div>
                                     </div>
                                 </div>
-                                <button type="button" id="remove-file-btn" title="Remove attachment" style="background: rgba(255, 95, 86, 0.15); border: 1px solid rgba(255, 95, 86, 0.3); color: #ff5f56; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem; flex-shrink: 0; transition: all 0.2s ease;">✕</button>
+                                <button type="button" id="remove-file-btn" class="skm-file-remove" title="Remove attachment" aria-label="Remove attachment">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
                             </div>
                         </div>
                     </div>
 
                     <button type="submit" class="primary-btn notes-upload-submit-btn" id="dash-submit-btn">Upload Note</button>
                     <!-- Progress Bar -->
-                    <div style="grid-column: 1/-1; margin-top: 8px; display: none;" id="upload-status-area">
-                        <div style="height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden;">
-                            <div id="upload-progress" style="width: 0%; height: 100%; background: linear-gradient(90deg, #00ff87, #60efff); transition: width 0.3s ease;"></div>
+                    <div class="skm-upload-progress-wrap" style="display: none;" id="upload-status-area">
+                        <div class="skm-upload-track">
+                            <div id="upload-progress" class="skm-upload-fill" style="width: 0%;"></div>
                         </div>
-                        <div style="font-size: 0.8rem; color: #a0a8c0; text-align: center; margin-top: 6px; font-weight: 500;" id="upload-status-text">Uploading...</div>
+                        <div class="skm-upload-status" id="upload-status-text">Preparing upload...</div>
                     </div>
                 </form>
             </div>
@@ -1850,15 +1882,10 @@ window.openUploadModal = async function () {
 
         const getFileBadge = (filename) => {
             const ext = filename.split('.').pop().toLowerCase();
-            if (ext === 'pdf') {
-                return `<span style="background: rgba(255, 59, 48, 0.18); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.4); padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(255, 59, 48, 0.15);">📕 PDF</span>`;
-            } else if (ext === 'ppt' || ext === 'pptx') {
-                return `<span style="background: rgba(255, 149, 0, 0.18); color: #ff9500; border: 1px solid rgba(255, 149, 0, 0.4); padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(255, 149, 0, 0.15);">📙 PPT</span>`;
-            } else if (ext === 'doc' || ext === 'docx') {
-                return `<span style="background: rgba(0, 122, 255, 0.18); color: #60efff; border: 1px solid rgba(0, 122, 255, 0.4); padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0, 122, 255, 0.15);">📘 DOC</span>`;
-            } else {
-                return `<span style="background: rgba(160, 168, 192, 0.18); color: #a0a8c0; border: 1px solid rgba(160, 168, 192, 0.4); padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">📁 FILE</span>`;
-            }
+            if (ext === 'pdf') return `<span class="skm-file-badge skm-file-badge--pdf">PDF</span>`;
+            if (ext === 'ppt' || ext === 'pptx') return `<span class="skm-file-badge skm-file-badge--ppt">PPT</span>`;
+            if (ext === 'doc' || ext === 'docx') return `<span class="skm-file-badge skm-file-badge--doc">DOC</span>`;
+            return `<span class="skm-file-badge">FILE</span>`;
         };
 
         const updateFileDisplay = () => {
@@ -1868,13 +1895,12 @@ window.openUploadModal = async function () {
                 const isPdf = fileExt === 'pdf';
                 const limit = isPdf ? 25 * 1024 * 1024 : 10 * 1024 * 1024;
                 if (file.size > limit) {
-                    if (isPdf) {
-                        alert("File size exceeds the 25MB limit. Please upload a smaller file.");
-                    } else {
-                        alert("Non-PDF documents (Word, PPT, etc.) are limited to 10MB. Please convert it to PDF or upload a smaller file.");
-                    }
+                    const msg = isPdf
+                        ? "File size exceeds the 25 MB limit. Please upload a smaller PDF."
+                        : "Non-PDF documents (Word, PPT) are limited to 10 MB. Please convert to PDF or upload a smaller file.";
+                    if (window.showToast) window.showToast(msg, 'warning');
                     fileInput.value = '';
-                    dropZoneLabel.style.display = 'block';
+                    dropZoneLabel.style.display = 'flex';
                     fileAttachedCard.style.display = 'none';
                     return;
                 }
@@ -1884,7 +1910,7 @@ window.openUploadModal = async function () {
                 dropZoneLabel.style.display = 'none';
                 fileAttachedCard.style.display = 'block';
             } else {
-                dropZoneLabel.style.display = 'block';
+                dropZoneLabel.style.display = 'flex';
                 fileAttachedCard.style.display = 'none';
             }
         };
@@ -1911,15 +1937,13 @@ window.openUploadModal = async function () {
 
         ['dragenter', 'dragover'].forEach(eventName => {
             dropZoneContainer.addEventListener(eventName, () => {
-                dropZoneLabel.style.borderColor = '#00ff87';
-                dropZoneLabel.style.background = 'rgba(0, 255, 135, 0.08)';
+                dropZoneLabel.classList.add('is-dragover');
             }, false);
         });
 
         ['dragleave', 'drop'].forEach(eventName => {
             dropZoneContainer.addEventListener(eventName, () => {
-                dropZoneLabel.style.borderColor = 'rgba(102, 255, 227, 0.3)';
-                dropZoneLabel.style.background = 'rgba(255, 255, 255, 0.02)';
+                dropZoneLabel.classList.remove('is-dragover');
             }, false);
         });
 
@@ -2053,24 +2077,27 @@ async function handleDashboardNoteSubmit(e) {
     const noteType = document.getElementById('note-type')?.value || 'notes';
     const file = document.getElementById('file').files[0];
 
-    // Validation checks
-    if (!collegeId) return alert("Please select a college.");
-    if (!stream) return alert("Please select a stream.");
-    if (!branch) return alert("Please select a branch.");
-    if (!semester) return alert("Please select a semester.");
-    if (!subject) return alert("Please select a subject.");
-    if (!title) return alert("Please enter a notes title.");
-    if (!file) return alert("Please select a file.");
+    // Validation checks (executive toast, zero native browser alerts)
+    const notifyWarn = (msg) => {
+        if (window.showToast) window.showToast(msg, 'warning');
+    };
+    if (!collegeId) return notifyWarn("Please select a college.");
+    if (!stream) return notifyWarn("Please select a stream.");
+    if (!branch) return notifyWarn("Please select a branch.");
+    if (!semester) return notifyWarn("Please select a semester.");
+    if (!subject) return notifyWarn("Please select a subject.");
+    if (!title) return notifyWarn("Please enter a notes title.");
+    if (!file) return notifyWarn("Please attach a file to upload.");
 
     const fileExt = file.name.split('.').pop().toLowerCase();
     const isPdf = fileExt === 'pdf';
     const limit = isPdf ? 25 * 1024 * 1024 : 10 * 1024 * 1024;
     if (file.size > limit) {
-        if (isPdf) {
-            return alert("File size exceeds the 25MB limit. Please upload a smaller file.");
-        } else {
-            return alert("Non-PDF documents (Word, PPT, etc.) are limited to 10MB. Please convert it to PDF or upload a smaller file.");
-        }
+        return notifyWarn(
+            isPdf
+                ? "File size exceeds the 25 MB limit. Please upload a smaller PDF."
+                : "Non-PDF documents (Word, PPT) are limited to 10 MB. Please convert to PDF or upload a smaller file."
+        );
     }
 
     const btn = document.getElementById('dash-submit-btn');
@@ -2132,9 +2159,9 @@ async function handleDashboardNoteSubmit(e) {
     try {
         const result = await window.uploadNoteToFirebase(file, metadata);
 
-        // Step 1: Show success toast
-        if (window.showToast) window.showToast("✅ Note uploaded successfully! Pending review.");
-        statusText.innerText = "✅ Uploaded! Redirecting...";
+        // Step 1: Single calm executive toast (zero emojis, zero glow, zero backend reveal)
+        if (window.showToast) window.showToast("Note uploaded and submitted for review.", "success");
+        statusText.innerText = "Submitted for review. Opening My Uploads...";
         const pBar = document.getElementById('upload-progress') || document.querySelector('.dash-progress-fill');
         if (pBar) pBar.style.width = '100%';
 
@@ -2160,9 +2187,12 @@ async function handleDashboardNoteSubmit(e) {
 
     } catch (err) {
         console.error("Upload failed:", err);
-        const cleanMsg = (err.message || "Unknown error").replace(/supabase|firebase|storage|bucket|postgrest/gi, "server");
-        statusText.innerText = "❌ Failed: " + cleanMsg;
-        if (window.showToast) window.showToast("Upload failed: " + cleanMsg, "error");
+        const cleanMsg = (err.message || "Please try again in a moment.")
+            .replace(/supabase|firebase|cloudflare|r2|d1|storage|bucket|postgrest|render/gi, "service")
+            .replace(/^[^\w\s]+/, "")
+            .trim();
+        statusText.innerText = cleanMsg || "Upload could not be completed.";
+        if (window.showToast) window.showToast(cleanMsg || "Upload failed. Please try again.", "error");
     } finally {
         btn.disabled = false;
         btn.innerText = "Upload Note";
@@ -2507,43 +2537,43 @@ function renderTabContent(tabId) {
     // 3. Update Document Title and Meta Description for SEO
     const tabData = {
         'overview': {
-            title: 'Dashboard | SKiL MATRiX Notes',
+            title: 'Dashboard | SKiL MATRiX',
             desc: 'Access your personal study dashboard: AI Doubt Solver, Focus Timer, CGPA Analyzer, Attendance Pro, and much more. Free for all students 🚀'
         },
         'notes': {
-            title: 'Notes Hub | SKiL MATRiX Notes',
+            title: 'Notes Hub | SKiL MATRiX',
             desc: 'Browse and download premium engineering study notes, previous year question papers, and lab manuals.'
         },
         'attendance': {
-            title: 'Attendance Pro | SKiL MATRiX Notes',
+            title: 'Attendance Pro | SKiL MATRiX',
             desc: 'Track your college attendance with smart analytics and never fall below the 75% criteria again.'
         },
         'bookmarks': {
-            title: 'My Bookmarks | SKiL MATRiX Notes',
+            title: 'My Bookmarks | SKiL MATRiX',
             desc: 'Access all your saved study materials, notes, and specific AI doubts instantly before your exams.'
         },
         'ai-tools': {
-            title: 'AI Coach | SKiL MATRiX Notes',
+            title: 'AI Coach | SKiL MATRiX',
             desc: 'Get instant, step-by-step explanations for complex engineering concepts using our AI Doubt Solver.'
         },
         'cgpa-analyzer': {
-            title: 'CGPA Analyzer | SKiL MATRiX Notes',
+            title: 'CGPA Analyzer | SKiL MATRiX',
             desc: 'Track your past results and use our smart predictor to calculate required scores for your target CGPA.'
         },
         'focusflow': {
-            title: 'NeuroSprint Pro | SKiL MATRiX Notes',
+            title: 'NeuroSprint Pro | SKiL MATRiX',
             desc: 'Boost your study productivity with our specialized deep work timer designed for engineering students.'
         },
         'planner': {
-            title: 'Study Planner | SKiL MATRiX Notes',
+            title: 'Study Planner | SKiL MATRiX',
             desc: 'Generate highly optimized study schedules tailored to your exams and syllabus using AI.'
         },
         'model-papers': {
-            title: 'Model Papers | SKiL MATRiX Notes',
+            title: 'Model Papers | SKiL MATRiX',
             desc: 'Generate custom practice exam papers using AI based on your specific university syllabus and past trends.'
         },
         'leaderboard': {
-            title: 'Leaderboard | SKiL MATRiX Notes',
+            title: 'Leaderboard | SKiL MATRiX',
             desc: 'Compete with your peers and track your academic rankings based on your study consistency and scores.'
         },
         'coding-arena': {
@@ -2551,31 +2581,31 @@ function renderTabContent(tabId) {
             desc: 'Practice 2,000+ Coding Questions with Campus Coders, Live Compiler, Monthly Contests (+500 XP) & Live Top-20 Standings.'
         },
         'subscription': {
-            title: 'Premium Subscriptions | SKiL MATRiX Notes',
+            title: 'Premium Subscriptions | SKiL MATRiX',
             desc: 'Upgrade your SKiL MATRiX experience with premium access to lab solutions and unlimited AI features.'
         },
         'timetable': {
-            title: 'Exam Timetable | SKiL MATRiX Notes',
+            title: 'Exam Timetable | SKiL MATRiX',
             desc: 'Check your upcoming university exam schedule and dates on SKiL MATRiX.'
         },
         'qr-generator': {
-            title: 'QR Generator | SKiL MATRiX Notes',
+            title: 'QR Generator | SKiL MATRiX',
             desc: 'Generate instant QR codes for study links and notes on SKiL MATRiX.'
         },
         'admin-panel': {
-            title: 'Admin Panel | SKiL MATRiX Notes',
+            title: 'Admin Panel | SKiL MATRiX',
             desc: 'Manage notes approvals, colleges, subjects, and users on SKiL MATRiX.'
         },
         'profile': {
-            title: 'My Profile | SKiL MATRiX Notes',
+            title: 'My Profile | SKiL MATRiX',
             desc: 'View and manage your SKiL MATRiX profile, XP, badges, and academic details.'
         },
         'my-uploads': {
-            title: 'My Uploads | SKiL MATRiX Notes',
+            title: 'My Uploads | SKiL MATRiX',
             desc: 'Track your uploaded study notes and their approval status on SKiL MATRiX.'
         },
         'settings': {
-            title: 'Settings | SKiL MATRiX Notes',
+            title: 'Settings | SKiL MATRiX',
             desc: 'Manage your SKiL MATRiX workspace preferences and account settings.'
         }
     };
@@ -2848,15 +2878,18 @@ function renderTabContent(tabId) {
             if (typeof renderAdminModQueue === 'function') renderAdminModQueue();
 
         } else if (tabId === 'my-uploads') {
-            contentArea.innerHTML = `<div class="tab-pane active fade-in" style="padding: 0.25rem 0 2rem; width: 100%; max-width: 1280px; margin: 0 auto;">
-                <div class="welcome-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+            contentArea.innerHTML = `<div class="tab-pane active fade-in up-lux-wrap">
+                <div class="welcome-header up-lux-header">
                     <div>
-                        <h1 class="font-heading" style="margin: 0; font-size: clamp(1.4rem, 3vw, 1.85rem); color: #fff; letter-spacing: -0.02em;"><i class="fa-solid fa-cloud-arrow-up" style="margin-right: 10px; color: #a5b4fc;"></i>My Uploads</h1>
-                        <p style="margin: 0.25rem 0 0; color: #94a3b8; font-size: 0.85rem;">Track your contributed notes and approval status.</p>
+                        <h1 class="font-heading up-lux-title">My Uploads</h1>
+                        <p class="up-lux-sub">Track your contributed notes and approval status.</p>
                     </div>
-                    <button type="button" onclick="openUploadModal()" style="padding: 0.6rem 1.15rem; border-radius: 10px; border: none; background: #ffffff; color: #09090b; font-weight: 700; font-size: 0.84rem; cursor: pointer;">+ Upload Note</button>
+                    <button type="button" class="up-lux-btn" onclick="openUploadModal()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>Upload Note</span>
+                    </button>
                 </div>
-                <div id="my-uploads-grid" class="notes-grid-pro" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; width: 100%;"></div>
+                <div id="my-uploads-grid" class="notes-grid-pro up-lux-grid"></div>
             </div>`;
             if (typeof renderMyUploads === 'function') renderMyUploads();
         } else if (tabId === 'focusflow') {
@@ -6819,6 +6852,36 @@ function renderTabContent(tabId) {
                     `);
                 }
 
+                // Render any queued plans (e.g. paused Coding Arena resuming right after Pro ends)
+                const queuedList = Array.isArray(activePlanObj.queuedPlans)
+                    ? activePlanObj.queuedPlans
+                    : (Array.isArray(activePlanObj.queued_plans) ? activePlanObj.queued_plans : []);
+                queuedList.forEach((q) => {
+                    const qKey = q.tier === 'pro' ? 'pro' : 'coding_arena';
+                    const qInfo = PLAN_DATA[qKey] || { name: q.tier === 'pro' ? 'Premium Scholar' : 'Coding Arena Premium' };
+                    const qStart = q.startsAt ? new Date(q.startsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'After current plan';
+                    const qEnd = q.endsAt ? new Date(q.endsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                    nodes.push(`
+                        <div class="sub-ph-item" style="border-color:rgba(96,165,250,0.3);background:rgba(96,165,250,0.04);">
+                            <span class="sub-ph-node" style="color:#60a5fa;border-color:rgba(96,165,250,0.45);">◷</span>
+                            <div class="sub-ph-row">
+                                <div class="sub-ph-main">
+                                    <div class="sub-ph-date" style="color:#60a5fa;">UP NEXT · QUEUED AUTOMATICALLY</div>
+                                    <div class="sub-ph-plan">${qInfo.name}</div>
+                                    <div class="sub-ph-meta">
+                                        <span>Starts ${_subEsc(qStart)}${qEnd ? ` · Ends ${_subEsc(qEnd)}` : ''}</span>
+                                        <span class="sub-ph-ref">${Number(q.durationDays || 0)} Days Queued</span>
+                                    </div>
+                                </div>
+                                <div class="sub-ph-right">
+                                    <span class="sub-ph-amt" style="font-size:0.86rem;color:#60a5fa;">Paused</span>
+                                    <span class="sub-ph-status" style="background:rgba(96,165,250,0.15);color:#60a5fa;">QUEUED</span>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                });
+
                 txs.forEach((p, idx) => {
                     const invNo = p.invoice?.invoiceNumber || '';
                     const dt = new Date(p.created_at || Date.now());
@@ -8952,51 +9015,48 @@ function renderTimetable() {
             overflow: hidden;
         }
     </style>
-        <div class="tab-pane active fade-in tt-wrapper" style="padding: 0.25rem 0 2rem; width: 100%; max-width: 1280px; margin: 0 auto;">
-            <div class="tt-header-area" style="text-align: center; margin-bottom: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                <h1 class="font-heading tt-page-title" style="font-size: clamp(1.65rem, 3.5vw, 2.2rem); margin: 0; color: #fff; letter-spacing: -0.02em;">
-                    <i class="fa-solid fa-calendar-days" style="margin-right: 10px; color: #a5b4fc;"></i>
-                    Exam Timetable
-                </h1>
-                <p class="tt-page-desc" style="color: #94a3b8; max-width: 520px; margin: 0.4rem auto 0; font-size: 0.88rem; line-height: 1.5; font-weight: 400;">
-                    Precision tracking for your academic milestones with real-time dynamic countdowns.
+        <div class="tab-pane active fade-in tt-wrapper tt-lux-wrap">
+            <div class="tt-header-area tt-lux-header">
+                <h1 class="font-heading tt-page-title tt-lux-title">Exam Timetable</h1>
+                <p class="tt-page-desc tt-lux-desc">
+                    Track your upcoming exams with live countdowns.
                 </p>
             </div>
 
-            <div class="tt-premium-card tt-selectors-card" style="padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: grid; grid-template-columns: 1.25fr 1fr 0.9fr auto; gap: 1rem; align-items: end;">
+            <div class="tt-premium-card tt-selectors-card tt-lux-selectors">
                 <div class="tt-input-group tt-college-group" style="min-width: 0;">
-                    <label style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem; display: block; text-transform: uppercase; letter-spacing: 0.08em;">Target College</label>
+                    <label class="tt-lux-label">Target College</label>
                     <select id="user-tt-college" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select College --</option>
                         ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>
                 </div>
                 <div class="tt-input-group tt-branch-group" style="min-width: 0;">
-                    <label style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem; display: block; text-transform: uppercase; letter-spacing: 0.08em;">Academic Branch</label>
+                    <label class="tt-lux-label">Academic Branch</label>
                     <select id="user-tt-branch" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Branch --</option>
                         ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
                     </select>
                 </div>
                 <div class="tt-input-group tt-sem-group" style="min-width: 0;">
-                    <label style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.4rem; display: block; text-transform: uppercase; letter-spacing: 0.08em;">Current Semester</label>
+                    <label class="tt-lux-label">Current Semester</label>
                     <select id="user-tt-sem" class="tt-select-pro" onchange="window.initTimetable()">
                         <option value="">-- Select Semester --</option>
                         ${[1, 2, 3, 4, 5, 6, 7, 8].map(s => `<option value="Semester ${s}">Semester ${s}</option>`).join('')}
                     </select>
                 </div>
                 <div class="tt-share-group" style="display: flex; align-items: flex-end;">
-                    <button id="tt-share-link-btn" type="button" onclick="window.copyTimetableLink()" style="display: none; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 1.15rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #f8fafc; font-weight: 600; font-size: 0.84rem; letter-spacing: 0.02em; cursor: pointer; white-space: nowrap; box-shadow: none; transition: background 0.2s ease, border-color 0.2s ease;" onmouseover="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)';" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.16)';">
-                        <i class="fa-regular fa-copy" style="font-size: 0.85rem; opacity: 0.85;"></i> <span>Copy Link</span>
+                    <button id="tt-share-link-btn" type="button" class="tt-lux-copy-btn" onclick="window.copyTimetableLink()" style="display: none;">
+                        <i class="fa-regular fa-copy"></i> <span>Copy Link</span>
                     </button>
                 </div>
             </div>
 
-            <div id="tt-user-list" style="display: flex; flex-direction: column; gap: 1rem; position: relative;">
-                <div class="tt-awaiting-card" style="text-align: center; padding: 4rem 2rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px;">
-                    <i class="fa-solid fa-clipboard-list" style="font-size: 3rem; color: #475569; margin-bottom: 1rem;"></i>
-                    <h3 style="margin-bottom: 0.5rem; color: #f8fafc; font-size: 1.25rem; font-weight: 600; letter-spacing: 0.5px;">Awaiting Configuration</h3>
-                    <p style="color: #64748b; font-size: 0.95rem; max-width: 400px; margin: 0 auto; line-height: 1.6;">Select your academic profile above to synchronize your personalized exam timeline.</p>
+            <div id="tt-user-list" class="tt-lux-list">
+                <div class="tt-awaiting-card tt-lux-empty">
+                    <div class="tt-lux-empty-ico"><i class="fa-solid fa-calendar-days"></i></div>
+                    <h3 class="font-heading tt-lux-empty-title">Awaiting Configuration</h3>
+                    <p class="tt-lux-empty-desc">Select your college, branch, and semester above to load your personalized exam schedule.</p>
                 </div>
             </div>
         </div>
@@ -9270,12 +9330,12 @@ function renderTimetableCards() {
         const monthShort = examDate.toLocaleString('en-US', { month: 'short' }).toUpperCase();
 
         let statusHtml = '';
-        let cardStyle = '';
+        let stateClass = '';
         let iconHtml = '';
 
         if (diffMs < 0) {
-            statusHtml = `<span class="tt-completed-badge" style="background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; color: rgba(255,255,255,0.5); font-weight: 600; border: 1px solid rgba(255,255,255,0.1); letter-spacing: 0.5px;">✓ COMPLETED</span>`;
-            cardStyle = 'background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-left: 1px solid rgba(255, 255, 255, 0.05); opacity: 0.65;';
+            stateClass = 'tt-lux-card-completed';
+            statusHtml = `<span class="tt-completed-badge tt-lux-done-pill"><i class="fa-solid fa-check"></i> Completed</span>`;
             iconHtml = `
                 <div class="tt-date-calendar-badge tt-dcb-completed" title="Exam Completed: ${dayStr} ${monthShort}">
                     <div class="tt-dcb-month">${monthShort}</div>
@@ -9288,18 +9348,16 @@ function renderTimetableCards() {
             const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
             const mins = Math.floor((diffMs / 1000 / 60) % 60);
 
-            // Single premium style for all upcoming exams
-            cardStyle = 'background: #000000; border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 10px 40px rgba(0,0,0,0.6);';
+            stateClass = 'tt-lux-card-upcoming';
             iconHtml = `
-                <div class="tt-date-calendar-badge" title="Exam Date: ${dayStr} ${monthShort}">
+                <div class="tt-date-calendar-badge tt-lux-dcb-upcoming" title="Exam Date: ${dayStr} ${monthShort}">
                     <div class="tt-dcb-month">${monthShort}</div>
                     <div class="tt-dcb-day">${dayStr}</div>
-                    <div class="tt-dcb-glow"></div>
                 </div>
             `;
 
             statusHtml = `
-                <div class="tt-countdown-wrapper" style="display: flex; gap: 0.6rem; margin-top: 0;">
+                <div class="tt-countdown-wrapper tt-lux-countdown">
                     <div class="tt-countdown-box">
                         <div class="tt-countdown-val">${days}</div>
                         <div class="tt-countdown-lbl">Days</div>
@@ -9316,33 +9374,26 @@ function renderTimetableCards() {
             `;
         }
 
-        const animDelay = index * 0.1;
+        const animDelay = Math.min(index * 0.05, 0.35);
 
         return `
-            <div class="tt-premium-card tt-exam-card" style="padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.8rem; ${cardStyle} animation: slideUp 0.3s ease ${animDelay}s both; position: relative; border-radius: 16px;">
-                
-                <div class="tt-exam-flex-row" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; width: 100%;">
-                    <div class="tt-exam-info" style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 250px;">
+            <div class="tt-premium-card tt-exam-card tt-lux-exam-card ${stateClass}" style="animation: slideUp 0.28s ease ${animDelay}s both;">
+                <div class="tt-exam-flex-row tt-lux-row">
+                    <div class="tt-exam-info tt-lux-info">
                         ${iconHtml}
                         <div class="tt-exam-text-container" style="flex: 1; min-width: 0;">
-                            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
-                                <h3 class="tt-subject-title" style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #f8fafc; text-transform: capitalize; letter-spacing: 0.5px;">
-                                    ${ex.subject}
-                                </h3>
-
-                            </div>
-                            
-                            <div class="tt-exam-datetime" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem; color: #64748b; font-weight: 500;">
-                                <div class="tt-date-badge" style="display: flex; align-items: center; gap: 6px;">
-                                    <i class="fa-solid fa-calendar-day" style="color: #475569;"></i> ${examDate.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
-                                </div>
-                                <div class="tt-time-badge" style="display: flex; align-items: center; gap: 6px;">
-                                    <i class="fa-solid fa-clock" style="color: #475569;"></i> ${examDate.toLocaleString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
-                                </div>
+                            <h3 class="font-heading tt-subject-title tt-lux-subject">${ex.subject}</h3>
+                            <div class="tt-exam-datetime tt-lux-datetime">
+                                <span class="tt-date-badge">
+                                    <i class="fa-solid fa-calendar-day"></i> ${examDate.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+                                </span>
+                                <span class="tt-time-badge">
+                                    <i class="fa-solid fa-clock"></i> ${examDate.toLocaleString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
+                                </span>
                             </div>
                         </div>
                     </div>
-                    <div class="tt-exam-actions" style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div class="tt-exam-actions tt-lux-actions">
                         ${statusHtml}
                     </div>
                 </div>
@@ -10582,8 +10633,9 @@ function renderOverview() {
                 <div class="dash-v2-welcome-inner">
                     <div class="dash-v2-welcome-text">
                         ${inlineProfilePillHtml ? `<div class="dash-v2-kicker-row">${inlineProfilePillHtml}</div>` : ''}
-                        <h1 class="font-heading dash-v2-title">
-                            Welcome back, <span class="dash-v2-name-grad">${userName}</span>
+                        <h1 class="font-heading dash-v2-title dash-lux-hero-h1">
+                            <span class="dash-lux-greet-line">Welcome back,</span>
+                            <span class="dash-v2-name-grad dash-lux-name-line">${userName}</span>
                         </h1>
                         <p class="dash-v2-sub">${greetingSubtitle}</p>
                     </div>
@@ -10601,162 +10653,207 @@ function renderOverview() {
                 </div>
             </div>
 
-            <!-- 2. Above-the-Fold Showcase Screen + Live Platform Metrics -->
-            <div class="dash-v2-above-fold">
-                <div class="dash-v2-showcase-wrap">
-                    <video
-                        id="dash-showcase-video"
-                        src="/assets/skilmatrix-showcase.mp4?v=orus1"
-                        autoplay
-                        muted
-                        loop
-                        playsinline
-                        preload="metadata"
-                        disablepictureinpicture
-                        onclick="this.muted = !this.muted; if (!this.muted && this.paused) { this.play().catch(function(){}); }"
-                        onloadedmetadata="if (!this._obsInit && 'IntersectionObserver' in window) { this._obsInit = true; var v = this; var io = new IntersectionObserver(function(entries) { if (!document.body.contains(v)) { io.disconnect(); return; } if (entries[0].isIntersecting) { v.play().catch(function(){}); } else { v.pause(); } }, { threshold: 0.15 }); io.observe(v); }"
-                    ></video>
-                </div>
-
-                <div class="dash-v2-stats-grid">
-                    <div class="dash-v2-stat-card dash-v2-stat-emerald">
-                        <div class="dash-v2-stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
-                        <div class="dash-v2-stat-body">
-                            <div id="display-students" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalStudents || 0)}</div>
-                            <div class="dash-v2-stat-label">ACTIVE SCHOLARS</div>
-                        </div>
-                    </div>
-                    <div class="dash-v2-stat-card dash-v2-stat-sky">
-                        <div class="dash-v2-stat-icon"><i class="fa-solid fa-eye"></i></div>
-                        <div class="dash-v2-stat-body">
-                            <div id="total-views-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalViews || 0)}</div>
-                            <div class="dash-v2-stat-label">TOTAL REACH</div>
-                        </div>
-                    </div>
-                    <div class="dash-v2-stat-card dash-v2-stat-amber">
-                        <div class="dash-v2-stat-icon"><i class="fa-solid fa-layer-group"></i></div>
-                        <div class="dash-v2-stat-body">
-                            <div id="total-resources-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalResources || 0)}</div>
-                            <div class="dash-v2-stat-label">STUDY RESOURCES</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Quick Actions (Updated for Core Modern Features) -->
-            <div class="dash-v2-sec-head">
-                <h3 class="font-heading dash-v2-sec-title">
-                    <i class="fa-solid fa-bolt" style="color: #fbbf24;"></i>
-                    <span>Quick Actions</span>
+            <!-- 2. Your Tools (4×2 Luxury Horizontal Grid) -->
+            <div class="dash-v2-sec-head dash-lux-sec-head">
+                <h3 class="font-heading dash-v2-sec-title dash-lux-sec-title">
+                    <span class="dash-lux-dash" aria-hidden="true"></span>
+                    <span>Your Tools</span>
                 </h3>
-                <span class="dash-v2-sec-hint">Jump straight into your study tools</span>
+                <button type="button" class="dash-lux-link-btn" onclick="renderTabContent('notes')">Explore all tools →</button>
             </div>
 
-            <div class="dash-v2-qa-grid">
-                <div class="dash-v2-qa-card dash-v2-qa-indigo" onclick="renderTabContent('notes')">
-                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-book-open"></i></div>
-                    <div class="dash-v2-qa-info">
-                        <div class="dash-v2-qa-title">Notes Hub</div>
-                        <div class="dash-v2-qa-desc">Syllabus-wise notes, PYQs & summaries</div>
-                    </div>
-                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
-                </div>
-
-                <div class="dash-v2-qa-card dash-v2-qa-amber" onclick="renderTabContent('coding-arena')">
+            <div class="dash-v2-qa-grid dash-lux-tools-grid">
+                <div class="dash-v2-qa-card dash-lux-tool-card" onclick="renderTabContent('coding-arena')">
                     <div class="dash-v2-qa-icon"><i class="fa-solid fa-code"></i></div>
                     <div class="dash-v2-qa-info">
                         <div class="dash-v2-qa-title">Coding Arena</div>
-                        <div class="dash-v2-qa-desc">2,500+ DSA problems & monthly contest</div>
+                        <div class="dash-v2-qa-desc">Write &middot; Run &middot; Improve</div>
                     </div>
-                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
+                    <span class="dash-lux-arrow-ring"><i class="fa-solid fa-arrow-right"></i></span>
                 </div>
 
-                <div class="dash-v2-qa-card dash-v2-qa-emerald" onclick="renderTabContent('exam-timetable')">
+                <div class="dash-v2-qa-card dash-lux-tool-card" onclick="renderTabContent('ai-tools')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">AI Coach</div>
+                        <div class="dash-v2-qa-desc">Get instant help</div>
+                    </div>
+                    <span class="dash-lux-arrow-ring"><i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+
+                <div class="dash-v2-qa-card dash-lux-tool-card" onclick="renderTabContent('notes')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">Notes Hub</div>
+                        <div class="dash-v2-qa-desc">Organise your notes</div>
+                    </div>
+                    <span class="dash-lux-arrow-ring"><i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+
+                <div class="dash-v2-qa-card dash-lux-tool-card" onclick="renderTabContent('exam-timetable')">
                     <div class="dash-v2-qa-icon"><i class="fa-solid fa-calendar-days"></i></div>
                     <div class="dash-v2-qa-info">
                         <div class="dash-v2-qa-title">Exam Timetable</div>
-                        <div class="dash-v2-qa-desc">Upcoming exam dates & schedules</div>
+                        <div class="dash-v2-qa-desc">Plan your exams</div>
                     </div>
-                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
+                    <span class="dash-lux-arrow-ring"><i class="fa-solid fa-arrow-right"></i></span>
                 </div>
 
-                <div class="dash-v2-qa-card dash-v2-qa-purple" onclick="renderTabContent('ai-tools')">
-                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="dash-v2-qa-card dash-lux-tool-card" onclick="renderTabContent('cgpa-analyzer')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-chart-column"></i></div>
                     <div class="dash-v2-qa-info">
-                        <div class="dash-v2-qa-title">AI Coach</div>
-                        <div class="dash-v2-qa-desc">24/7 AI doubt solver & study guide</div>
+                        <div class="dash-v2-qa-title">CGPA Analyzer</div>
+                        <div class="dash-v2-qa-desc">Track your performance</div>
                     </div>
-                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
+                    <span class="dash-lux-arrow-ring"><i class="fa-solid fa-arrow-right"></i></span>
                 </div>
 
-                <div class="dash-v2-qa-card dash-v2-qa-rose" onclick="renderTabContent('focusflow')">
-                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                <div class="dash-v2-qa-card dash-lux-tool-card" onclick="renderTabContent('focusflow')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-brain"></i></div>
                     <div class="dash-v2-qa-info">
                         <div class="dash-v2-qa-title">NeuroSprint Pro</div>
-                        <div class="dash-v2-qa-desc">Deep focus timer & study tasks</div>
+                        <div class="dash-v2-qa-desc">Deep focus timer</div>
                     </div>
-                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
+                    <span class="dash-lux-arrow-ring"><i class="fa-solid fa-arrow-right"></i></span>
                 </div>
 
-                <div class="dash-v2-qa-card dash-v2-qa-cyan" onclick="renderTabContent('leaderboard')">
-                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-trophy"></i></div>
+                <div class="dash-v2-qa-card dash-lux-tool-card" onclick="renderTabContent('qr-generator')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-qrcode"></i></div>
                     <div class="dash-v2-qa-info">
-                        <div class="dash-v2-qa-title">Leaderboard</div>
-                        <div class="dash-v2-qa-desc">Top scholars, XP rankings & streaks</div>
+                        <div class="dash-v2-qa-title">QR Generator</div>
+                        <div class="dash-v2-qa-desc">Generate QR codes</div>
                     </div>
-                    <i class="fa-solid fa-arrow-right dash-v2-qa-arrow"></i>
+                    <span class="dash-lux-arrow-ring"><i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+
+                <div class="dash-v2-qa-card dash-lux-tool-card" onclick="renderTabContent('attendance')">
+                    <div class="dash-v2-qa-icon"><i class="fa-solid fa-user-check"></i></div>
+                    <div class="dash-v2-qa-info">
+                        <div class="dash-v2-qa-title">Attendance Pro</div>
+                        <div class="dash-v2-qa-desc">Track attendance</div>
+                    </div>
+                    <span class="dash-lux-arrow-ring"><i class="fa-solid fa-arrow-right"></i></span>
                 </div>
             </div>
 
-            <!-- 4. Analytics Split View -->
-            <div class="dash-v2-split">
-                <!-- Left: Live Activity -->
-                <div class="dash-v2-panel">
+            <!-- 3. Live Analytics Section Heading + 3-Column Metrics Row -->
+            <div class="dash-v2-sec-head dash-lux-sec-head">
+                <h3 class="font-heading dash-v2-sec-title dash-lux-sec-title">
+                    <span class="dash-lux-dash" aria-hidden="true"></span>
+                    <span>Live Analytics</span>
+                </h3>
+                <span class="dash-lux-sec-meta">Real-time platform metrics</span>
+            </div>
+            <div class="dash-lux-metrics-row">
+                <div class="dash-v2-stat-card dash-lux-metric-card">
+                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div class="dash-v2-stat-body">
+                        <div class="dash-v2-stat-label">ACTIVE SCHOLARS</div>
+                        <div id="display-students" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalStudents || 0)}</div>
+                        <div class="dash-lux-metric-sub">Growing across campuses</div>
+                    </div>
+                </div>
+                <div class="dash-v2-stat-card dash-lux-metric-card">
+                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="dash-v2-stat-body">
+                        <div class="dash-v2-stat-label">STUDY RESOURCES</div>
+                        <div id="total-resources-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalResources || 0)}</div>
+                        <div class="dash-lux-metric-sub">Notes, PYQs &amp; summaries</div>
+                    </div>
+                </div>
+                <div class="dash-v2-stat-card dash-lux-metric-card">
+                    <div class="dash-v2-stat-icon"><i class="fa-solid fa-eye"></i></div>
+                    <div class="dash-v2-stat-body">
+                        <div class="dash-v2-stat-label">TOTAL REACH</div>
+                        <div id="total-views-count" class="dash-v2-stat-num">${window.formatNumber(window.globalAnalyticsData?.adminTotalViews || 0)}</div>
+                        <div class="dash-lux-metric-sub">Verified student views</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Analytics Split View (Upgraded Executive Cards) -->
+            <div class="dash-v2-split dash-lux-split">
+                <!-- Left: Your Progress (with crisp Champagne SVG trend curve + live KPIs) -->
+                <div class="dash-v2-panel dash-lux-progress-panel">
                     <div class="dash-v2-panel-head">
                         <h3 class="font-heading dash-v2-panel-title">
-                            <span class="dash-v2-panel-badge dash-v2-badge-sky"><i class="fa-solid fa-earth-asia"></i></span>
-                            <span>Live Activity</span>
+                            <span class="dash-lux-dash" aria-hidden="true"></span>
+                            <span>Your Progress</span>
                         </h3>
-                        <span class="dash-v2-live-pill"><span class="dash-v2-pulse-dot"></span> LIVE</span>
+                        <button type="button" class="dash-lux-link-btn" onclick="renderTabContent('leaderboard')">Leaderboard →</button>
                     </div>
-                    <div class="dash-v2-list">
-                        <div class="dash-v2-list-item dash-v2-item-orange">
-                            <span class="dash-v2-item-ico"><i class="fa-solid fa-fire"></i></span>
-                            <div class="dash-v2-item-text" id="live-stat-users">120 students <span class="dash-v2-muted">studying OOP right now</span></div>
+                    <div class="dash-lux-spark-wrap dash-yp-chart" aria-hidden="true">
+                        <svg viewBox="0 0 360 110" preserveAspectRatio="none" class="dash-lux-spark-svg">
+                            <defs>
+                                <linearGradient id="dashChampArea" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#E5C27D" stop-opacity="0.28"/>
+                                    <stop offset="68%" stop-color="#E5C27D" stop-opacity="0.06"/>
+                                    <stop offset="100%" stop-color="#E5C27D" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <line x1="0" y1="22" x2="360" y2="22" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 5"/>
+                            <line x1="0" y1="54" x2="360" y2="54" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 5"/>
+                            <line x1="0" y1="86" x2="360" y2="86" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 5"/>
+                            <path class="dash-yp-area" d="M0,88 C42,82 72,56 120,60 C168,64 200,28 248,22 C292,17 322,40 360,30 L360,110 L0,110 Z" fill="url(#dashChampArea)"/>
+                            <path class="dash-yp-line" d="M0,88 C42,82 72,56 120,60 C168,64 200,28 248,22 C292,17 322,40 360,30" fill="none" stroke="#E5C27D" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+                        </svg>
+                        <span class="dash-lux-spark-dot dash-yp-dot" style="left:68.9%;top:20%;"></span>
+                    </div>
+                    <div class="dash-yp-axis" aria-hidden="true">
+                        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                    </div>
+                    <div class="dash-lux-kpi-grid dash-yp-kpis">
+                        <div class="dash-lux-kpi-cell dash-yp-kpi">
+                            <div class="dash-yp-kpi-top">
+                                <span class="dash-yp-kpi-ico yp-ico-gold"><i class="fa-solid fa-code"></i></span>
+                                <span class="dash-lux-kpi-lbl">CODING SCORE</span>
+                            </div>
+                            <div class="dash-lux-kpi-val" id="user-progress-focus">${window.currentUser?.coding_xp || 0} XP</div>
                         </div>
-                        <div class="dash-v2-list-item dash-v2-item-sky">
-                            <span class="dash-v2-item-ico"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-                            <div class="dash-v2-item-text" id="live-stat-uploads">45 new notes <span class="dash-v2-muted">uploaded today</span></div>
+                        <div class="dash-lux-kpi-cell dash-yp-kpi">
+                            <div class="dash-yp-kpi-top">
+                                <span class="dash-yp-kpi-ico yp-ico-blue"><i class="fa-solid fa-file-lines"></i></span>
+                                <span class="dash-lux-kpi-lbl">NOTES UPLOADED</span>
+                            </div>
+                            <div class="dash-lux-kpi-val" id="user-progress-uploads">${window.currentUser?.uploads || 0}</div>
                         </div>
-                        <div class="dash-v2-list-item dash-v2-item-amber">
-                            <span class="dash-v2-item-ico"><i class="fa-solid fa-star"></i></span>
-                            <div class="dash-v2-item-text" id="live-stat-topnote">Top note: <span class="dash-v2-muted">"OOP Cheatsheet"</span></div>
+                        <div class="dash-lux-kpi-cell dash-yp-kpi">
+                            <div class="dash-yp-kpi-top">
+                                <span class="dash-yp-kpi-ico yp-ico-mint"><i class="fa-solid fa-award"></i></span>
+                                <span class="dash-lux-kpi-lbl">TOTAL EARNED</span>
+                            </div>
+                            <div class="dash-lux-kpi-val" id="user-progress-xp">${window.currentUser?.xp || 0} XP</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right: Your Progress -->
-                <div class="dash-v2-panel">
+                <!-- Right: Coding Arena Trophy Spotlight -->
+                <div class="dash-v2-panel dash-lux-activity-panel dash-lux-trophy-panel">
                     <div class="dash-v2-panel-head">
                         <h3 class="font-heading dash-v2-panel-title">
-                            <span class="dash-v2-panel-badge dash-v2-badge-amber"><i class="fa-solid fa-chart-line"></i></span>
-                            <span>Your Progress</span>
+                            <span class="dash-lux-dash" aria-hidden="true"></span>
+                            <span>Coding Arena</span>
                         </h3>
-                        <button type="button" class="dash-v2-link-btn" onclick="renderTabContent('leaderboard')">Leaderboard <i class="fa-solid fa-arrow-right"></i></button>
+                        <span class="dash-lux-live-pill"><span class="dash-lux-live-dot"></span> LIVE</span>
                     </div>
-                    <div class="dash-v2-list">
-                        <div class="dash-v2-list-item dash-v2-item-emerald">
-                            <span class="dash-v2-item-ico"><i class="fa-solid fa-laptop-code"></i></span>
-                            <div class="dash-v2-item-text" id="user-progress-focus">${window.currentUser?.coding_xp || 0} XP <span class="dash-v2-muted">Coding Score</span></div>
+                    <div class="dash-trophy-content">
+                        <div class="dash-trophy-eyebrow"><i class="fa-solid fa-trophy"></i> Daily Challenge &amp; Rank</div>
+                        <div class="dash-trophy-hero font-heading" id="live-coding-streak">${window.currentUser?.streak || 1} Day Streak</div>
+                        <p class="dash-trophy-sub">Solve daily problems, earn coding XP &amp; climb the leaderboard.</p>
+                        <div class="dash-trophy-meta-row">
+                            <div class="dash-trophy-chip">
+                                <span class="dash-trophy-chip-lbl">CODING XP</span>
+                                <span class="dash-trophy-chip-val" id="live-coding-xp">${window.currentUser?.coding_xp || 0} XP</span>
+                            </div>
+                            <div class="dash-trophy-chip">
+                                <span class="dash-trophy-chip-lbl">NEW NOTES</span>
+                                <span class="dash-trophy-chip-val" id="live-stat-uploads">This Month</span>
+                            </div>
                         </div>
-                        <div class="dash-v2-list-item dash-v2-item-purple">
-                            <span class="dash-v2-item-ico"><i class="fa-solid fa-book"></i></span>
-                            <div class="dash-v2-item-text" id="user-progress-uploads">${window.currentUser?.uploads || 0} <span class="dash-v2-muted">Notes Uploaded</span></div>
-                        </div>
-                        <div class="dash-v2-list-item dash-v2-item-cyan">
-                            <span class="dash-v2-item-ico"><i class="fa-solid fa-bullseye"></i></span>
-                            <div class="dash-v2-item-text" id="user-progress-xp">${window.currentUser?.xp || 0} XP <span class="dash-v2-muted">Total Earned</span></div>
-                        </div>
+                        <button type="button" class="dash-trophy-cta" onclick="if(window.__handleSidebarNavClick)window.__handleSidebarNavClick('coding_arena');else if(window.renderTabContent)window.renderTabContent('coding_arena');">
+                            <span>Open Coding Arena</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -10856,9 +10953,9 @@ async function fetchAndPopulateLiveStats() {
                 const uploadsEl = document.getElementById('user-progress-uploads');
                 const xpEl = document.getElementById('user-progress-xp');
 
-                if (codingEl) codingEl.innerHTML = `${codingXp} XP <span style="font-weight: 400; color: var(--text-dim);">Coding Score</span>`;
-                if (uploadsEl) uploadsEl.innerHTML = `${uploads} <span style="font-weight: 400; color: var(--text-dim);">Notes Uploaded</span>`;
-                if (xpEl) xpEl.innerHTML = `${trueXp} XP <span style="font-weight: 400; color: var(--text-dim);">Total Earned</span>`;
+                if (codingEl) codingEl.textContent = `${codingXp} XP`;
+                if (uploadsEl) uploadsEl.textContent = `${uploads}`;
+                if (xpEl) xpEl.textContent = `${trueXp} XP`;
             } catch (queryErr) {
                 console.error("Error fetching parallel user/profile data:", queryErr);
             }
@@ -10956,43 +11053,20 @@ async function fetchAndPopulateLiveStats() {
             .order('views', { ascending: false })
             .limit(1);
 
-        // Update Live Activity DOM elements
-        const liveUsersEl = document.getElementById('live-stat-users');
+        // Update Coding Arena Trophy card live DOM elements (Top Subject & Top Note removed)
         const liveUploadsEl = document.getElementById('live-stat-uploads');
-        const liveTopNoteEl = document.getElementById('live-stat-topnote');
-
-        if (liveUsersEl) {
-            liveUsersEl.innerHTML = `Top Subject: <span style="font-weight: 400; color: var(--text-dim);">${topSubjectName} (${topSubStats.noteCount} notes, ${topSubStats.totalViews} views)</span>`;
-        }
+        const liveCodingXpEl = document.getElementById('live-coding-xp');
+        const liveCodingStreakEl = document.getElementById('live-coding-streak');
 
         if (liveUploadsEl && monthlyUploads !== null) {
-            liveUploadsEl.innerHTML = `${monthlyUploads} new notes <span style="font-weight: 400; color: var(--text-dim);">uploaded this month</span>`;
+            liveUploadsEl.textContent = `${monthlyUploads} notes`;
         }
-
-        if (liveTopNoteEl && topNoteData && topNoteData[0]) {
-            const note = topNoteData[0];
-            const truncatedTitle = note.title.length > 20 ? note.title.substring(0, 18) + '...' : note.title;
-            const noteUrl = `/pages/view?id=${note.id}`;
-            liveTopNoteEl.innerHTML = `Top note: <span style="color: var(--text-dim); font-weight: 400;">"${truncatedTitle}" (${note.views || 0} views)</span> 
-            <a href="${noteUrl}" target="_blank" class="btn-live-view" style="
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 4px 12px;
-                border-radius: 20px;
-                margin-left: 10px;
-                font-size: 0.72rem;
-                font-weight: 700;
-                text-decoration: none;
-                color: #050505;
-                background: linear-gradient(135deg, #00e5ff, #7b61ff);
-                border: 1px solid rgba(255, 255, 255, 0.25);
-                box-shadow: 0 4px 10px rgba(0, 229, 255, 0.2);
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                cursor: pointer;
-            " onmouseover="this.style.transform='translateY(-1px) scale(1.03)'; this.style.boxShadow='0 6px 14px rgba(123, 97, 255, 0.35)'; this.style.filter='brightness(1.1)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 10px rgba(0, 229, 255, 0.2)'; this.style.filter='none';">
-                <i class="fas fa-eye" style="font-size: 0.72rem;"></i> View
-            </a>`;
+        if (liveCodingXpEl && window.currentUser) {
+            liveCodingXpEl.textContent = `${window.currentUser.coding_xp || 0} XP`;
+        }
+        if (liveCodingStreakEl && window.currentUser) {
+            const st = Number(window.currentUser.streak || window.currentUser.coding_streak || 1) || 1;
+            liveCodingStreakEl.textContent = `${st} Day Streak`;
         }
 
     } catch (e) {
@@ -11880,12 +11954,23 @@ function renderStreamStep() {
     const collegeStreams = GlobalData.getStreamsForCollege(selState.college?.id);
     if (collegeStreams.length === 0) {
         container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--text-dim);">
-            <div style="font-size:2.5rem;margin-bottom:0.75rem;">🎓</div>
+            <div style="width:52px;height:52px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin:0 auto 0.85rem;background:rgba(230,194,122,0.12);border:1px solid rgba(230,194,122,0.28);color:#E6C27A;font-size:1.3rem;"><i class="fa-solid fa-graduation-cap"></i></div>
             <h3>No streams configured yet</h3>
             <p>A Super Admin has not added streams for ${GlobalData.escapeHtml(selState.college?.name || 'this college')} yet.</p>
         </div>`;
         return;
     }
+    const streamIconMap = (name = '') => {
+        const n = String(name).toLowerCase();
+        if (n.includes('tech') || n.includes('eng') || n.includes('b.e')) return 'fa-microchip';
+        if (n.includes('bsc') || n.includes('bs ') || n.includes('data') || n.includes('online')) return 'fa-atom';
+        if (n.includes('bba') || n.includes('mba') || n.includes('manage') || n.includes('comm')) return 'fa-briefcase';
+        if (n.includes('bca') || n.includes('mca') || n.includes('comp')) return 'fa-laptop-code';
+        if (n.includes('pharm') || n.includes('med')) return 'fa-flask-vial';
+        if (n.includes('law')) return 'fa-scale-balanced';
+        if (n.includes('arch') || n.includes('design')) return 'fa-compass-drafting';
+        return 'fa-graduation-cap';
+    };
     container.innerHTML = collegeStreams.map(s => {
         const explicitMode = s.delivery_mode ? String(s.delivery_mode).toLowerCase() : null;
         const isOnlineLevel = GlobalData.isLevelBasedContext
@@ -11899,12 +11984,12 @@ function renderStreamStep() {
         };
         const modeLabel = modeLabelMap[effectiveMode] || null;
         const modeBadge = modeLabel
-            ? `<div style="margin-top:0.65rem;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:0.65rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;background:rgba(0,229,255,0.12);color:#22d3ee;border:1px solid rgba(34,211,238,0.35);">${modeLabel}</div>${isOnlineLevel ? `<p style="font-size:0.72rem;color:var(--text-dim);margin:0.45rem 0 0;line-height:1.35;">Level-based · Includes BSc &amp; BS</p>` : ''}`
+            ? `<div class="nh-mode-badge">${modeLabel}</div>${isOnlineLevel ? `<p class="nh-mode-sub">Level-based · Includes BSc &amp; BS</p>` : ''}`
             : '';
         return `
-        <div class="selection-card glass-card fade-in" data-stream-id="${GlobalData.escapeHtml(s.id)}" data-stream-name="${GlobalData.escapeHtml(s.name)}">
-            <div class="card-icon" style="background: rgba(108, 99, 255, 0.1); color: var(--primary); width: 60px; height: 60px; display: flex; align-items:center; justify-content:center; border-radius: 12px; margin: 0 auto; font-size: 1.5rem;">${GlobalData.escapeHtml(s.icon)}</div>
-            <h3 class="font-heading" style="margin-top: 1.5rem;">${GlobalData.escapeHtml(s.name)}</h3>
+        <div class="selection-card nh-stream-card glass-card fade-in" data-stream-id="${GlobalData.escapeHtml(s.id)}" data-stream-name="${GlobalData.escapeHtml(s.name)}">
+            <div class="card-icon nh-tile-icon"><i class="fa-solid ${streamIconMap(s.name)}"></i></div>
+            <h3 class="font-heading">${GlobalData.escapeHtml(s.name)}</h3>
             ${modeBadge}
         </div>
     `;
@@ -11969,17 +12054,32 @@ function renderBranchStep() {
 
     if (flowBranches.length === 0) {
         container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--text-dim);">
-            <div style="font-size:2.5rem;margin-bottom:0.75rem;">🌿</div>
+            <div style="width:52px;height:52px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin:0 auto 0.85rem;background:rgba(230,194,122,0.12);border:1px solid rgba(230,194,122,0.28);color:#E6C27A;font-size:1.3rem;"><i class="fa-solid fa-layer-group"></i></div>
             <h3>No branches configured yet</h3>
             <p>No active branches are linked to ${GlobalData.escapeHtml(selState.stream?.name || 'this stream')} at ${GlobalData.escapeHtml(selState.college?.name || 'this college')}.</p>
         </div>`;
         return;
     }
 
+    const branchIconMap = (name = '') => {
+        const n = String(name).toLowerCase();
+        if (n.includes('ai') || n.includes('ml') || n.includes('ibm') || n.includes('intel')) return 'fa-brain';
+        if (n.includes('csbs') || n.includes('business')) return 'fa-chart-line';
+        if (n.includes('cse') || n.includes('computer') || n.includes('software') || n.includes('it')) return 'fa-laptop-code';
+        if (n.includes('ece') || n.includes('electron') || n.includes('comm')) return 'fa-wave-square';
+        if (n.includes('ee') || n.includes('electr')) return 'fa-bolt';
+        if (n.includes('vlsi') || n.includes('chip')) return 'fa-microchip';
+        if (n.includes('mech') || n.includes('me ')) return 'fa-gears';
+        if (n.includes('civil') || n.includes('ce ')) return 'fa-building';
+        if (n.includes('foundation')) return 'fa-seedling';
+        if (n.includes('diploma')) return 'fa-award';
+        if (n.includes('bsc') || n.includes('bs')) return 'fa-graduation-cap';
+        return 'fa-layer-group';
+    };
     container.innerHTML = flowBranches.map(b => `
-        <div class="selection-card glass-card fade-in" data-branch-id="${GlobalData.escapeHtml(b.id)}" data-branch-name="${GlobalData.escapeHtml(b.name)}">
-            <div class="card-icon" style="background: rgba(108, 99, 255, 0.1); color: var(--primary); width: 60px; height: 60px; display: flex; align-items:center; justify-content:center; border-radius: 12px; margin: 0 auto; font-size: 1.5rem;">${GlobalData.escapeHtml(b.icon)}</div>
-            <h3 class="font-heading" style="margin-top: 1.5rem;">${GlobalData.escapeHtml(b.name)}</h3>
+        <div class="selection-card nh-branch-card glass-card fade-in" data-branch-id="${GlobalData.escapeHtml(b.id)}" data-branch-name="${GlobalData.escapeHtml(b.name)}">
+            <div class="card-icon nh-tile-icon"><i class="fa-solid ${branchIconMap(b.name)}"></i></div>
+            <h3 class="font-heading">${GlobalData.escapeHtml(b.name)}</h3>
         </div>
     `).join('');
     container.onclick = (e) => {
@@ -12037,32 +12137,37 @@ function renderCombinedSemesterStep() {
         ? GlobalData.getSemesterCountForBranch(selState.college?.id, selState.stream?.id, selState.branch?.id)
         : 8;
     const yearLabels = ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year', '6th Year'];
-    const yearIcons = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'];
     const yearGroups = [];
     for (let s = 1; s <= totalSemesters; s += 2) {
         const yIdx = Math.floor((s - 1) / 2);
         const sems = [`Semester ${s}`];
         if (s + 1 <= totalSemesters) sems.push(`Semester ${s + 1}`);
         yearGroups.push({
+            num: String(yIdx + 1).padStart(2, '0'),
             year: yearLabels[yIdx] || `${yIdx + 1}th Year`,
-            semesters: sems,
-            icon: yearIcons[yIdx] || '📘'
+            semesters: sems
         });
     }
 
     container.innerHTML = yearGroups.map(group => `
-        <div style="grid-column: 1 / -1; margin-top: 2rem; margin-bottom: 1rem;">
-            <h3 class="font-heading" style="color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; font-size: 1.4rem;">
-                <span style="opacity:0.8;">${group.icon}</span> ${group.year}
-            </h3>
-            <div style="height: 1px; background: var(--border-glass); margin-top: 0.5rem; width: 100%;"></div>
-        </div>
-        ${group.semesters.map(sem => `
-            <div class="selection-card glass-card fade-in" onclick="selectCombinedSemester('${sem}', '${group.year}')">
-                <div class="card-icon" style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">${sem.split(' ')[1]}</div>
-                <h3 class="font-heading" style="margin-top: 0.5rem;">${sem}</h3>
+        <div class="nh-year-group">
+            <div class="nh-year-head">
+                <span class="nh-year-num">${group.num}</span>
+                <h3 class="nh-year-title font-heading">${group.year}</h3>
+                <div class="nh-year-rule"></div>
             </div>
-        `).join('')}
+            <div class="nh-sem-grid">
+                ${group.semesters.map(sem => `
+                    <div class="selection-card nh-sem-card glass-card fade-in" onclick="selectCombinedSemester('${sem}', '${group.year}')">
+                        <div class="card-icon nh-sem-badge">S${sem.split(' ')[1]}</div>
+                        <div class="nh-sem-copy">
+                            <h3 class="font-heading">${sem}</h3>
+                            <span>${group.year}</span>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
     `).join('');
 };
 
@@ -12158,12 +12263,27 @@ async function renderSubjectStep() {
         return;
     }
 
+    const subjectIconMap = (name = '') => {
+        const n = String(name).toLowerCase();
+        if (n.includes('math') || n.includes('calc') || n.includes('stat')) return 'fa-square-root-variable';
+        if (n.includes('data') || n.includes('algo') || n.includes('dsa')) return 'fa-diagram-project';
+        if (n.includes('network') || n.includes('iot') || n.includes('cloud')) return 'fa-network-wired';
+        if (n.includes('ai') || n.includes('machine') || n.includes('ml')) return 'fa-brain';
+        if (n.includes('db') || n.includes('sql') || n.includes('database')) return 'fa-database';
+        if (n.includes('python') || n.includes('java') || n.includes('code') || n.includes('software') || n.includes('prog')) return 'fa-code';
+        if (n.includes('security') || n.includes('cyber') || n.includes('crypto')) return 'fa-shield-halved';
+        if (n.includes('phys') || n.includes('electron') || n.includes('circuit') || n.includes('vlsi')) return 'fa-microchip';
+        if (n.includes('chem')) return 'fa-flask';
+        if (n.includes('os') || n.includes('operating') || n.includes('system')) return 'fa-server';
+        return 'fa-book-open';
+    };
+
     container.innerHTML = combined.map(s => `
-        <div class="selection-card glass-card fade-in" onclick="selectSubject('${s.id}', '${s.name.replace(/'/g, "\\'")}', '${s.code || ''}')">
-            <div class="card-icon" style="font-size: 2.5rem; margin-bottom: 0.5rem;">${s.icon || '📚'}</div>
-            <div style="font-size: 0.7rem; color: var(--primary); font-weight: 700; margin-bottom: 0.5rem; background: rgba(108, 99, 255, 0.1); padding: 2px 8px; border-radius: 4px; display: inline-block;">${s.code || 'SUB'}</div>
+        <div class="selection-card notes-subject-card glass-card fade-in" onclick="selectSubject('${s.id}', '${s.name.replace(/'/g, "\\'")}', '${s.code || ''}')">
+            <div class="card-icon notes-subj-icon"><i class="fa-solid ${subjectIconMap(s.name)}"></i></div>
+            <div class="notes-subj-code">${s.code || 'SUB'}</div>
             <h3 class="font-heading">${s.name}</h3>
-            <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.5rem; font-weight: 500;">${selState.college?.name || 'Academic'}</div>
+            <div class="notes-subj-meta">${selState.college?.name || 'Academic'}</div>
         </div>
     `).join('');
 };
@@ -12264,11 +12384,11 @@ function showNotes(activeTab = 'notes') {
 
             <div class="subject-tabs-nav">
                 <div class="subject-tabs-list">
-                    <div class="subject-tab ${activeTab === 'notes' ? 'active' : ''}" onclick="switchSubjectTab('notes')">Notes</div>
-                    <div class="subject-tab ${activeTab === 'pyqs' ? 'active' : ''}" onclick="switchSubjectTab('pyqs')">PYQs</div>
-                    <div class="subject-tab ${activeTab === 'formula' ? 'active' : ''}" onclick="switchSubjectTab('formula')">Formula Sheets</div>
-                    <div class="subject-tab ${activeTab === 'practicals' ? 'active' : ''}" onclick="switchSubjectTab('practicals')">Practicals</div>
-                    <div class="subject-tab ${activeTab === 'syllabus' ? 'active' : ''}" onclick="switchSubjectTab('syllabus')">Syllabus</div>
+                    <div class="subject-tab ${activeTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchSubjectTab('notes')">Notes</div>
+                    <div class="subject-tab ${activeTab === 'pyqs' ? 'active' : ''}" data-tab="pyqs" onclick="switchSubjectTab('pyqs')">PYQs</div>
+                    <div class="subject-tab ${activeTab === 'formula' ? 'active' : ''}" data-tab="formula" onclick="switchSubjectTab('formula')">Formula Sheets</div>
+                    <div class="subject-tab ${activeTab === 'practicals' ? 'active' : ''}" data-tab="practicals" onclick="switchSubjectTab('practicals')">Practicals</div>
+                    <div class="subject-tab ${activeTab === 'syllabus' ? 'active' : ''}" data-tab="syllabus" onclick="switchSubjectTab('syllabus')">Syllabus</div>
                 </div>
                 <div class="tab-search-container">
                     <input type="text" id="search-notes" placeholder="Search in ${selState.subject.name}..."
@@ -12277,7 +12397,7 @@ function showNotes(activeTab = 'notes') {
                 </div>
             </div>
 
-            <div class="resource-section">
+            <div class="resource-section" data-active-tab="${activeTab}">
                 ${activeTab !== 'syllabus' ? `
                     <h2 class="font-heading subject-section-heading">Verified <span>${activeTab.toUpperCase()}</span></h2>
                 ` : ''}
@@ -12295,70 +12415,41 @@ function showNotes(activeTab = 'notes') {
     renderDetailedNotes(selState.subject.id, activeTab);
 };
 
-// ── SKiL MATRiX AERODYNAMIC JET TURBINE LOADER (MATCHING CODING ARENA) ───
+// ── COMPACT TURBINE CHAKRA LOADER (Horizontal: chakra + "Loading" + waving dots) ──
 window.getSmTurbineLoaderHtml = function (options = {}) {
-    const title = options.title || 'SKiL MATRiX';
-    const badge = options.badge || 'WORKSPACE';
-    const message = options.message || 'Synchronizing your educational workspace';
     const compact = options.compact || false;
-    const wheelSize = compact ? 64 : 80;
-    const fanSize = compact ? 54 : 68;
-    const hubSize = compact ? 26 : 32;
-    const spiralSize = compact ? 18 : 22;
-    const padding = compact ? '3rem 1.5rem' : '4rem 1.5rem';
-    const minHeight = compact ? '260px' : '320px';
+    const minHeight = compact ? '140px' : '210px';
+    const padding = compact ? '1.6rem 1rem' : '2.6rem 1rem';
     const gradId = 'smTurbineGrad_' + Math.random().toString(36).substring(2, 8);
-
     return `
-    <div class="sm-turbine-loader-container" style="padding: ${padding}; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: ${minHeight}; width: 100%; grid-column: 1 / -1; user-select: none; animation: smFadeIn 0.3s ease-out;">
-        <!-- Centered Jet Engine Turbine Wheel (${wheelSize}px) -->
-        <div style="position: relative; width: ${wheelSize}px; height: ${wheelSize}px; margin-bottom: 1.3rem; display: flex; align-items: center; justify-content: center;">
-            <!-- Outer Jet Engine Casing Rim -->
-            <div style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.12); background: radial-gradient(circle, #0e1422 0%, #05070d 100%); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.15), inset 0 -3px 8px rgba(0, 0, 0, 0.9);"></div>
-            <!-- Outer Air Flow Ring Guide -->
-            <div style="position: absolute; inset: 3px; border-radius: 50%; border: 1px dashed rgba(56, 189, 248, 0.25); animation: smReverseAirFlow 9s linear infinite;"></div>
-            <!-- Rotating Turbine Blades Rotor -->
-            <svg class="sm-turbine-fan" style="width: ${fanSize}px; height: ${fanSize}px; position: relative; z-index: 2; animation: smTurbineSpin 1.7s linear infinite;" viewBox="0 0 100 100">
+    <div class="skm-chakra-loader" role="status" aria-live="polite" style="min-height:${minHeight}; padding:${padding};">
+        <div class="skm-turbine-mini" aria-hidden="true">
+            <svg class="skm-turbine-rotor" viewBox="0 0 100 100">
                 <defs>
                     <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#475569" />
-                        <stop offset="50%" stop-color="#1e293b" />
-                        <stop offset="100%" stop-color="#0b0f19" />
+                        <stop offset="0%" stop-color="#94a3b8" />
+                        <stop offset="55%" stop-color="#475569" />
+                        <stop offset="100%" stop-color="#1e293b" />
                     </linearGradient>
                 </defs>
                 <g transform="translate(50,50)">
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(30)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(60)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(90)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(120)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(150)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(180)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(210)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(240)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(270)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(300)" />
-                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.14)" stroke-width="0.6" transform="rotate(330)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(30)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(60)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(90)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(120)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(150)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(180)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(210)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(240)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(270)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(300)" />
+                    <path d="M 0,-8 C 5,-20 13,-32 9,-43 C 4,-42 0,-38 -3,-30 C -6,-22 -4,-13 0,-8 Z" fill="url(#${gradId})" transform="rotate(330)" />
                 </g>
             </svg>
-            <!-- Center Turbine Nosecone Hub with Vortex Spiral -->
-            <div style="position: absolute; width: ${hubSize}px; height: ${hubSize}px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #334155 0%, #07090e 80%); border: 1.5px solid rgba(255, 255, 255, 0.22); z-index: 3; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.4); display: flex; align-items: center; justify-content: center; pointer-events: none;">
-                <svg style="width: ${spiralSize}px; height: ${spiralSize}px; animation: smTurbineSpin 1.7s linear infinite;" viewBox="0 0 30 30">
-                    <path d="M 15,15 Q 18,11 20,8 Q 23,4 26,10 Q 28,16 23,20 Q 18,24 13,22 Q 8,20 8,14 Q 8,8 14,8 Q 18,8 17,13" fill="none" stroke="#f1f5f9" stroke-width="1.8" stroke-linecap="round" opacity="0.95" />
-                </svg>
-            </div>
+            <div class="skm-turbine-hub"></div>
         </div>
-        <!-- Typography & Status -->
-        <div style="text-align: center; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.35rem;">
-                <h3 style="font-family: 'Poppins', -apple-system, sans-serif; font-size: 1.15rem; font-weight: 700; margin: 0; color: #ffffff; letter-spacing: 0.3px;">${title}</h3>
-                <span style="font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28); color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px;">${badge}</span>
-            </div>
-            <p style="margin: 0; color: #94a3b8; font-size: 0.82rem; font-family: 'Inter', -apple-system, sans-serif; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 4px;">
-                <span>${message}</span>
-                <span class="sm-load-dots"><span>.</span><span>.</span><span>.</span></span>
-            </p>
-        </div>
+        <span class="skm-chakra-label">Loading<span class="skm-wave-dots"><span>.</span><span>.</span><span>.</span></span></span>
     </div>`;
 };
 
@@ -12485,17 +12576,14 @@ function renderInstantStaticNotes(notes) {
 
 
 const renderEmptyStateCard = ({ iconHtml, title, desc, btnText, btnOnClick }) => `
-    <div style="grid-column: 1 / -1; width: 100%; display: flex; justify-content: center; padding: 1.5rem 0;">
-        <div style="width: 100%; max-width: 500px; background: #0b0c12; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 16px; padding: 2.5rem 1.75rem; text-align: center;">
-            <div style="width: 60px; height: 60px; margin: 0 auto 1.2rem; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #e2e8f0;">
-                ${iconHtml}
-            </div>
-            <h3 style="margin: 0 0 0.5rem; color: #ffffff; font-size: 1.15rem; font-weight: 700;">${title}</h3>
-            <p style="margin: 0 auto 1.5rem; color: #94a3b8; font-size: 0.86rem; line-height: 1.55; max-width: 360px;">${desc}</p>
-            <button type="button" onclick="${btnOnClick}" style="padding: 0.7rem 1.45rem; border-radius: 10px; border: none; background: #ffffff; color: #09090b; font-weight: 700; font-size: 0.86rem; cursor: pointer;">${btnText}</button>
+    <div class="skm-empty-wrap">
+        <div class="skm-empty-card">
+            <div class="skm-empty-ico">${iconHtml}</div>
+            <h3 class="skm-empty-title">${title}</h3>
+            <p class="skm-empty-desc">${desc}</p>
+            <button type="button" class="skm-empty-btn" onclick="${btnOnClick}">${btnText}</button>
         </div>
-    </div>
-`;
+    </div>`;
 
 window.renderMyUploads = function () {
     const container = document.getElementById('my-uploads-grid');
@@ -12960,30 +13048,46 @@ function renderDetailedNotes(subjectId, tabType = 'notes') {
                 const colId = selState.college?.id;
                 const branchId = selState.branch?.id;
                 const semName = selState.semester;
-
-                let { data, error } = await sb.from('college_subjects')
-                    .select('syllabus, description')
-                    .eq('college_id', colId)
-                    .eq('branch_id', branchId)
-                    .eq('semester', semName)
-                    .eq('subject_name', subjectName)
-                    .single();
+                const safeSubName = String(subjectName || '').trim();
 
                 let syllabusText = null;
-                if (data && (data.syllabus || data.description)) {
-                    syllabusText = data.syllabus || data.description;
+
+                // 1. Exact college + branch + semester + subject (case-insensitive, safe .limit(1) instead of fragile .single())
+                if (colId && branchId && semName && safeSubName) {
+                    const { data: exactRows } = await sb.from('college_subjects')
+                        .select('syllabus, description')
+                        .eq('college_id', colId)
+                        .eq('branch_id', branchId)
+                        .eq('semester', semName)
+                        .ilike('subject_name', safeSubName)
+                        .limit(1);
+                    if (Array.isArray(exactRows) && exactRows[0] && (exactRows[0].syllabus || exactRows[0].description)) {
+                        syllabusText = exactRows[0].syllabus || exactRows[0].description;
+                    }
                 }
 
-                // Fallback to global syllabus if custom one is not found
-                if (!syllabusText) {
-                    const { data: globalData, error: globalErr } = await sb.from('college_subjects')
+                // 2. College + subject match (in case branch/semester format differs from admin panel)
+                if (!syllabusText && colId && safeSubName) {
+                    const { data: colRows } = await sb.from('college_subjects')
                         .select('syllabus, description')
-                        .eq('college_id', 'global')
-                        .eq('subject_name', subjectName)
-                        .single();
+                        .eq('college_id', colId)
+                        .ilike('subject_name', safeSubName)
+                        .limit(3);
+                    if (Array.isArray(colRows)) {
+                        const hit = colRows.find(r => r && (r.syllabus || r.description));
+                        if (hit) syllabusText = hit.syllabus || hit.description;
+                    }
+                }
 
-                    if (globalData && (globalData.syllabus || globalData.description)) {
-                        syllabusText = globalData.syllabus || globalData.description;
+                // 3. Global or any matching subject in college_subjects (fresh from admin panel)
+                if (!syllabusText && safeSubName) {
+                    const { data: globalRows } = await sb.from('college_subjects')
+                        .select('syllabus, description')
+                        .ilike('subject_name', safeSubName)
+                        .limit(5);
+                    if (Array.isArray(globalRows)) {
+                        const hit = globalRows.find(r => r && (r.syllabus || r.description));
+                        if (hit) syllabusText = hit.syllabus || hit.description;
                     }
                 }
 
@@ -14734,13 +14838,22 @@ window.renderBookmarks = function () {
     }
 
     contentArea.innerHTML = `
-        <div class="tab-pane active fade-in" style="padding: 0.25rem 0 2rem; width: 100%; max-width: 1280px; margin: 0 auto;">
-            <div class="welcome-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="tab-pane active fade-in bm-lux-wrap">
+            <div class="bm-lux-header">
                 <div>
-                    <h1 class="font-heading" style="margin: 0; font-size: clamp(1.4rem, 3vw, 1.85rem); color: #fff; letter-spacing: -0.02em;"><i class="fa-solid fa-bookmark" style="margin-right: 10px; color: #a5b4fc;"></i>My Bookmarks</h1>
-                    <p style="margin: 0.25rem 0 0; color: #94a3b8; font-size: 0.85rem;">Quick access to all your saved study notes and PYQs.</p>
+                    <h1 class="font-heading bm-lux-title">My Bookmarks</h1>
+                    <p class="bm-lux-sub">Quick access to your saved study notes and PYQs.</p>
                 </div>
-                <button type="button" onclick="renderTabContent('notes')" style="padding: 0.6rem 1.15rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #f8fafc; font-weight: 600; font-size: 0.84rem; cursor: pointer;">Browse Notes Hub</button>
+                <div class="bm-lux-header-actions">
+                    <button type="button" id="bm-collapse-all-btn" class="bm-lux-collapse-all-btn" onclick="window.toggleAllBookmarkSections && window.toggleAllBookmarkSections()">
+                        <i class="fa-solid fa-angles-up"></i>
+                        <span>Collapse All</span>
+                    </button>
+                    <button type="button" class="bm-lux-browse-btn" onclick="renderTabContent('notes')">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Browse Library</span>
+                    </button>
+                </div>
             </div>
             <div id="bookmarks-grid" style="width: 100%; margin: 0 auto;">
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem;">
@@ -14749,6 +14862,47 @@ window.renderBookmarks = function () {
             </div>
         </div>
     `;
+
+    // Bookmark collapse helpers (persist collapsed subjects across live refreshes)
+    if (!window._bmCollapsedSubjects) window._bmCollapsedSubjects = new Set();
+    window.syncBookmarkCollapseAllBtn = function () {
+        const btn = document.getElementById('bm-collapse-all-btn');
+        if (!btn) return;
+        const sections = Array.from(document.querySelectorAll('#bookmarks-grid .bm-lux-section'));
+        if (sections.length === 0) {
+            btn.style.display = 'none';
+            return;
+        }
+        btn.style.display = 'inline-flex';
+        const allCollapsed = sections.every(s => s.classList.contains('is-collapsed'));
+        btn.innerHTML = allCollapsed
+            ? '<i class="fa-solid fa-angles-down"></i><span>Expand All</span>'
+            : '<i class="fa-solid fa-angles-up"></i><span>Collapse All</span>';
+    };
+    window.toggleBookmarkSection = function (headEl) {
+        const sec = headEl && headEl.closest('.bm-lux-section');
+        if (!sec) return;
+        const subKey = sec.dataset.subject || '';
+        const nowCollapsed = sec.classList.toggle('is-collapsed');
+        headEl.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
+        if (nowCollapsed) window._bmCollapsedSubjects.add(subKey);
+        else window._bmCollapsedSubjects.delete(subKey);
+        window.syncBookmarkCollapseAllBtn();
+    };
+    window.toggleAllBookmarkSections = function () {
+        const sections = Array.from(document.querySelectorAll('#bookmarks-grid .bm-lux-section'));
+        if (sections.length === 0) return;
+        const shouldCollapse = !sections.every(s => s.classList.contains('is-collapsed'));
+        sections.forEach(sec => {
+            const subKey = sec.dataset.subject || '';
+            const head = sec.querySelector('.bm-lux-section-head');
+            sec.classList.toggle('is-collapsed', shouldCollapse);
+            if (head) head.setAttribute('aria-expanded', shouldCollapse ? 'false' : 'true');
+            if (shouldCollapse) window._bmCollapsedSubjects.add(subKey);
+            else window._bmCollapsedSubjects.delete(subKey);
+        });
+        window.syncBookmarkCollapseAllBtn();
+    };
 
     const grid = document.getElementById('bookmarks-grid');
     const { db, collection, query, where, onSnapshot, getDocs } = window.firebaseServices;
@@ -14864,51 +15018,54 @@ window.renderBookmarks = function () {
                 }
 
                 return `
-                    <div class="detailed-item glass-card card-reveal" data-note-id="${n.id}" style="animation-delay: ${index * 0.05}s; margin-bottom: 1rem; padding: 1.2rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
-                        <div class="item-left" style="display: flex; gap: 1.25rem; align-items: flex-start; flex: 1;">
-                            <div class="file-type-icon" style="width: 45px; height: 45px; background: rgba(0, 242, 255, 0.1); color: var(--secondary); display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 1.2rem; flex-shrink: 0;">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    <div class="detailed-item bm-lux-card card-reveal" data-note-id="${n.id}" style="animation-delay: ${index * 0.04}s;">
+                        <div class="bm-lux-left">
+                            <div class="bm-lux-file-ico">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                             </div>
-                            <div class="item-info">
-                                <div class="unit-tag" style="font-size: 0.75rem; color: var(--secondary); font-weight: 800; letter-spacing: 1px; margin-bottom: 0.3rem; text-transform: uppercase;">${unitTag}</div>
-                                <h3 class="item-title" style="font-size: 1.15rem; font-weight: 700; color: white; margin: 0 0 0.4rem 0;">${n.title}</h3>
-                                <div class="item-meta-row" style="display: flex; align-items: center; gap: 1.2rem; font-size: 0.8rem; color: var(--text-dim);">
-                                    <div class="uploader-mini" style="display: flex; align-items: center; gap: 0.5rem; white-space: nowrap;">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <div class="bm-lux-info">
+                                <div class="bm-lux-unit">${unitTag}</div>
+                                <h3 class="bm-lux-item-title">${n.title}</h3>
+                                <div class="bm-lux-meta">
+                                    <span class="bm-lux-meta-item">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                                         <span>${n.uploaderName || n.uploader || 'Verified'}</span>
-                                    </div>
+                                    </span>
                                 </div>
                             </div>
                         </div>
-                        <div class="item-right" style="display: flex; align-items: center; gap: 1.25rem;">
-                            <div class="item-actions-inline" style="display: flex; align-items: center; gap: 0.8rem;">
-                                <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.8rem; border-radius: 8px; color: var(--text-dim); font-size: 0.85rem; font-weight: 700; cursor: default;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                    <span>${displayViews} Views</span>
-                                </div>
-                                <button class="tool-icon-pro bookmark-btn active" onclick="toggleBookmark('${n.id}')" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.6rem; border-radius: 8px; color: var(--text-dim); transition: 0.3s; cursor: pointer;">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-                                </button>
-                            </div>
-                            <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="btn-download-pro" onclick="viewNote('${n.id}')" style="background: white; color: black; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: 0.3s;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                View
+                        <div class="bm-lux-right">
+                            <span class="bm-lux-views">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                <span>${displayViews}</span>
+                            </span>
+                            <button type="button" class="tool-icon-pro bookmark-btn active bm-lux-unsave" onclick="toggleBookmark('${n.id}')" title="Remove bookmark" aria-label="Remove bookmark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                            </button>
+                            <a href="${window.getViewerUrl(n.url || n.fileUrl || n.driveLink, n.title || n.name, n.id)}" target="_blank" class="bm-lux-view-btn" onclick="viewNote('${n.id}')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                <span>View</span>
                             </a>
                         </div>
                     </div>`;
             }).join('');
 
+            const safeSubKey = subName.replace(/"/g, '&quot;');
+            const isCol = window._bmCollapsedSubjects && window._bmCollapsedSubjects.has(subName);
             fullHTML += `
-                <div class="subject-bookmarks-section" style="margin-bottom: 3rem;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.75rem;">
-                        <h2 class="font-heading" style="font-size: 1.35rem; display: flex; align-items: center; gap: 10px; margin: 0;">
-                            <span style="color: var(--secondary); font-size: 1.1rem;">📚</span> ${subName}
-                        </h2>
-                        <span style="font-size: 0.75rem; background: rgba(123, 97, 255, 0.1); color: var(--secondary); padding: 3px 10px; border-radius: 20px; font-weight: 700; border: 1px solid rgba(123, 97, 255, 0.2);">
-                            ${notes.length} ${notes.length === 1 ? 'Note' : 'Notes'}
+                <div class="bm-lux-section${isCol ? ' is-collapsed' : ''}" data-subject="${safeSubKey}">
+                    <button type="button" class="bm-lux-section-head" aria-expanded="${isCol ? 'false' : 'true'}" onclick="window.toggleBookmarkSection && window.toggleBookmarkSection(this)">
+                        <span class="bm-lux-section-left">
+                            <span class="bm-lux-chev" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </span>
+                            <h2 class="bm-lux-section-title">${subName}</h2>
                         </span>
-                    </div>
-                    <div class="notes-list-container-pro" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <span class="bm-lux-count-pill">
+                            ${notes.length} ${notes.length === 1 ? 'file' : 'files'}
+                        </span>
+                    </button>
+                    <div class="bm-lux-list">
                         ${cardsHTML}
                     </div>
                 </div>
@@ -14916,6 +15073,7 @@ window.renderBookmarks = function () {
         });
 
         grid.innerHTML = fullHTML;
+        if (window.syncBookmarkCollapseAllBtn) window.syncBookmarkCollapseAllBtn();
         if (window.attachNoteRealtimeListeners) window.attachNoteRealtimeListeners('bookmarks-grid');
     };
 
@@ -15115,15 +15273,17 @@ window.initGlobalSearch = function () {
                     ).slice(0, 5);
 
                 if (hits.length === 0) {
-                    resultsContainer.innerHTML = '<div style="text-align:center; padding:1rem; color:var(--text-dim);">No results found.</div>';
+                    resultsContainer.innerHTML = '<div class="no-search-results">No matching notes found.</div>';
                 } else {
+                    const noteIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
                     resultsContainer.innerHTML = hits.map(hit => `
-                        <div onclick="window.open(window.getViewerUrl('${(hit.driveLink || hit.fileUrl || hit.url || '').replace(/'/g, "\\'")}', '${(hit.title || hit.name || '').replace(/'/g, "\\'")}', '${hit.id}'), '_blank')" style="padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; align-items: center; gap: 1rem; transition: background 0.2s;">
-                            <div style="font-size: 1.5rem;">📄</div>
-                            <div>
-                                <div style="font-weight: 600; color: white;">${hit.title}</div>
-                                <div style="font-size: 0.8rem; color: var(--text-dim);">${hit.subject.toUpperCase()} • ${hit.collegeId}</div>
+                        <div class="search-result-item" onclick="window.open(window.getViewerUrl('${(hit.driveLink || hit.fileUrl || hit.url || '').replace(/'/g, "\\'")}', '${(hit.title || hit.name || '').replace(/'/g, "\\'")}', '${hit.id}'), '_blank')">
+                            <div class="result-icon-box">${noteIconSvg}</div>
+                            <div class="result-info-content">
+                                <div class="result-name-text">${hit.title}</div>
+                                <div class="result-meta-text">${(hit.subject || '').toUpperCase()} &bull; ${hit.collegeId || ''}</div>
                             </div>
+                            <span class="result-type-badge">Note</span>
                         </div>
                     `).join('');
                 }
@@ -15627,20 +15787,40 @@ window.markAllNotificationsRead = async () => {
 };
 
 window.showToast = function (msg, type = 'success') {
+    let wrap = document.getElementById('skm-toast-stack');
+    if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'skm-toast-stack';
+        wrap.className = 'skm-toast-stack';
+        document.body.appendChild(wrap);
+    }
+    const cleanMsg = String(msg || '').replace(/^✅\s*/, '').trim();
+    const normType = (type === 'error' || type === 'warning' || type === 'info') ? type : 'success';
+    const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+    };
     const toast = document.createElement('div');
-    toast.style.cssText = `
-        position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-        padding: 1rem 2rem; border-radius: 12px; z-index: 12000;
-        background: ${type === 'error' ? '#e74c3c' : (type === 'info' ? 'var(--primary)' : '#2ecc71')};
-        color: white; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        animation: slideUp 0.3s ease-out;
+    toast.className = `skm-toast skm-toast-${normType}`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `
+        <i class="fa-solid ${icons[normType]} skm-toast-ico" aria-hidden="true"></i>
+        <span class="skm-toast-msg"></span>
+        <button type="button" class="skm-toast-close" aria-label="Dismiss">&times;</button>
     `;
-    toast.innerText = msg;
-    document.body.appendChild(toast);
-    setTimeout(() => {
-        toast.style.animation = 'fadeOut 0.3s ease-in forwards';
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
+    toast.querySelector('.skm-toast-msg').textContent = cleanMsg;
+    const dismiss = () => {
+        if (toast.dataset.closing) return;
+        toast.dataset.closing = '1';
+        toast.classList.add('is-leaving');
+        setTimeout(() => toast.remove(), 220);
+    };
+    toast.querySelector('.skm-toast-close').onclick = dismiss;
+    wrap.appendChild(toast);
+    while (wrap.children.length > 3) wrap.firstElementChild.remove();
+    setTimeout(dismiss, normType === 'error' ? 4200 : 3000);
 };
 
 
@@ -15770,14 +15950,21 @@ window.handleAIGeneration = async function (subject) {
 
     try {
         btn.disabled = true;
-        btn.style.setProperty('background', 'rgba(255,255,255,0.05)', 'important');
-        btn.style.setProperty('color', 'rgba(255,255,255,0.5)', 'important');
-        btn.style.setProperty('border-color', 'rgba(255,255,255,0.08)', 'important');
+        const _isLight = document.body.classList.contains('dash-light-mode');
+        if (_isLight) {
+            btn.style.setProperty('background', '#EFE7D8', 'important');
+            btn.style.setProperty('color', '#2E271E', 'important');
+            btn.style.setProperty('border-color', 'rgba(138, 90, 16, 0.30)', 'important');
+        } else {
+            btn.style.setProperty('background', 'rgba(255,255,255,0.06)', 'important');
+            btn.style.setProperty('color', 'rgba(245,241,235,0.82)', 'important');
+            btn.style.setProperty('border-color', 'rgba(230,194,122,0.28)', 'important');
+        }
         btn.style.setProperty('cursor', 'not-allowed', 'important');
-        btn.innerHTML = `<span class="loader-pro" style="width: 14px; height: 14px; border-width: 2px; border-color: rgba(255,255,255,0.4) transparent transparent transparent;"></span> Processing...`;
+        btn.innerHTML = `<span class="loader-pro" style="width: 14px; height: 14px; border-width: 2px; border-color: ${_isLight ? '#8A5A10' : '#E6C27A'} transparent transparent transparent;"></span> Processing...`;
 
         statusMsg.innerText = "Processing High-Quality Model Paper...";
-        statusMsg.style.color = "var(--secondary)";
+        statusMsg.style.color = _isLight ? "#7A4F0C" : "#E6C27A";
 
         // Fetch syllabus context (live D1 college_subjects first, fallback to cached/static syllabus)
         let rawSyllabus = "";
@@ -15821,18 +16008,19 @@ window.handleAIGeneration = async function (subject) {
         // Transform the generator area into a Viewer + Download Center
         const modalBody = document.getElementById('dynamic-ai-modal-content');
         if (modalBody) {
+            const _isLightPaper = document.body.classList.contains('dash-light-mode');
             modalBody.innerHTML = `
                 <div style="text-align: center; padding: 0.5rem 0.25rem; animation: fadeIn 0.4s ease-out;">
                     <div style="margin-bottom: 1.15rem;">
-                        <h3 style="color: white; font-size: 1.25rem; margin-bottom: 0.4rem;">${window.selectedExamType} Paper Ready</h3>
-                        <p style="color: var(--text-dim); font-size: 0.84rem; line-height: 1.45;">Your model paper with marking scheme is ready to preview or download.</p>
+                        <h3 style="color: ${_isLightPaper ? '#16120D' : '#F5F1EB'}; font-size: 1.25rem; margin-bottom: 0.4rem;">${window.selectedExamType} Paper Ready</h3>
+                        <p style="color: ${_isLightPaper ? '#5A5045' : 'var(--text-dim)'}; font-size: 0.84rem; line-height: 1.45;">Your model paper with marking scheme is ready to preview or download.</p>
                     </div>
                     
                     <div style="display: flex; flex-direction: column; gap: 8px; max-width: 280px; margin: 0 auto;">
-                        <button id="final-view-paper-btn" class="btn" style="width: 100%; border-radius: 11px; padding: 0.78rem; font-weight: 700; background: rgba(99, 102, 241, 0.2) !important; border: 1px solid rgba(129, 140, 248, 0.45) !important; color: #e0e7ff !important; cursor: pointer; transition: background 0.16s ease;">
+                        <button id="final-view-paper-btn" class="btn" style="width: 100%; border-radius: 11px; padding: 0.78rem; font-weight: 700; background: ${_isLightPaper ? '#F4E9D2' : 'rgba(230, 194, 122, 0.14)'} !important; border: 1px solid ${_isLightPaper ? 'rgba(138, 90, 16, 0.36)' : 'rgba(230, 194, 122, 0.42)'} !important; color: ${_isLightPaper ? '#7A4F0C' : '#E6C27A'} !important; cursor: pointer; transition: background 0.16s ease;">
                             👁️ View Paper
                         </button>
-                        <button id="final-download-btn" class="btn" style="width: 100%; border-radius: 11px; padding: 0.78rem; font-weight: 700; background: #f4f4f5 !important; border: 1px solid #ffffff !important; color: #09090b !important; cursor: pointer; transition: background 0.16s ease;">
+                        <button id="final-download-btn" class="btn" style="width: 100%; border-radius: 11px; padding: 0.78rem; font-weight: 700; background: ${_isLightPaper ? '#171512' : '#E6C27A'} !important; border: 1px solid ${_isLightPaper ? '#171512' : '#E6C27A'} !important; color: ${_isLightPaper ? '#FAF6EE' : '#14120F'} !important; cursor: pointer; transition: background 0.16s ease;">
                             📥 Download PDF
                         </button>
                     </div>
@@ -16056,14 +16244,21 @@ window.handleAISummaryGeneration = async function (subject) {
 
     try {
         btn.disabled = true;
-        btn.style.setProperty('background', 'rgba(255,255,255,0.05)', 'important');
-        btn.style.setProperty('color', 'rgba(255,255,255,0.5)', 'important');
-        btn.style.setProperty('border-color', 'rgba(255,255,255,0.08)', 'important');
+        const _isLightSum = document.body.classList.contains('dash-light-mode');
+        if (_isLightSum) {
+            btn.style.setProperty('background', '#EFE7D8', 'important');
+            btn.style.setProperty('color', '#2E271E', 'important');
+            btn.style.setProperty('border-color', 'rgba(138, 90, 16, 0.30)', 'important');
+        } else {
+            btn.style.setProperty('background', 'rgba(255,255,255,0.06)', 'important');
+            btn.style.setProperty('color', 'rgba(245,241,235,0.82)', 'important');
+            btn.style.setProperty('border-color', 'rgba(230,194,122,0.28)', 'important');
+        }
         btn.style.setProperty('cursor', 'not-allowed', 'important');
-        btn.innerHTML = `<span class="loader-pro" style="width: 14px; height: 14px; border-width: 2px; border-color: rgba(255,255,255,0.4) transparent transparent transparent;"></span> Processing...`;
+        btn.innerHTML = `<span class="loader-pro" style="width: 14px; height: 14px; border-width: 2px; border-color: ${_isLightSum ? '#8A5A10' : '#E6C27A'} transparent transparent transparent;"></span> Processing...`;
 
         statusMsg.innerText = "Checking usage limits...";
-        statusMsg.style.color = "var(--secondary)";
+        statusMsg.style.color = _isLightSum ? "#7A4F0C" : "#E6C27A";
 
         // 0. Server-side usage gate (gracefully fallback to Render backend if local static server lacks /api/use-feature)
         const currentUser = window.currentUser;
@@ -16071,13 +16266,20 @@ window.handleAISummaryGeneration = async function (subject) {
         if (uid) {
             const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
             const apiUrls = isLocal
-                ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+                ? ['http://localhost:3005', 'https://skil-matrix-server.onrender.com']
                 : ['https://skil-matrix-server.onrender.com'];
+            const usageHeaders = { 'Content-Type': 'application/json' };
+            try {
+                if (window.auth?.currentUser && typeof window.auth.currentUser.getIdToken === 'function') {
+                    const tok = await window.auth.currentUser.getIdToken();
+                    if (tok) usageHeaders['Authorization'] = `Bearer ${tok}`;
+                }
+            } catch (_) { }
             for (const apiUrl of apiUrls) {
                 try {
                     const usageRes = await fetch(`${apiUrl}/api/use-feature`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: usageHeaders,
                         body: JSON.stringify({ uid, feature: 'aiSummary' })
                     });
                     if (usageRes.status === 404 || usageRes.status === 405) continue;
@@ -16099,7 +16301,7 @@ window.handleAISummaryGeneration = async function (subject) {
         }
 
         statusMsg.innerText = "Analyzing course syllabus from database...";
-        statusMsg.style.color = "var(--secondary)";
+        statusMsg.style.color = _isLightSum ? "#7A4F0C" : "#E6C27A";
 
 
         // 1. Fetch latest syllabus context from database
@@ -16638,15 +16840,156 @@ window.handleAISummaryGeneration = async function (subject) {
                 border-top: 1px solid #ccc !important;
             }
         }
+
+        /* ══ FULL EXECUTIVE LIGHT THEME (A-to-Z Parity) ══ */
+        body.theme-light {
+            background-color: #F4EFE6 !important;
+            color: #16120D !important;
+        }
+        body.theme-light .summary-topbar {
+            background: rgba(250, 246, 238, 0.96) !important;
+            border-bottom: 1px solid rgba(156, 121, 84, 0.26) !important;
+            backdrop-filter: blur(12px) !important;
+        }
+        body.theme-light .summary-topbar-brand {
+            color: #16120D !important;
+        }
+        body.theme-light .tb-btn-ghost {
+            background: #EFE7D8 !important;
+            color: #2E271E !important;
+            border: 1px solid rgba(22, 18, 13, 0.14) !important;
+        }
+        body.theme-light .tb-btn-ghost:hover {
+            background: #E4D7C0 !important;
+            border-color: rgba(138, 90, 16, 0.36) !important;
+            color: #16120D !important;
+        }
+        body.theme-light .tb-btn-primary {
+            background: #171512 !important;
+            color: #FAF6EE !important;
+            border: 1px solid #171512 !important;
+        }
+        body.theme-light .tb-btn-primary:hover {
+            background: #2C2620 !important;
+        }
+        body.theme-light .tb-btn-danger {
+            background: #FCEAEA !important;
+            color: #991B1B !important;
+            border: 1px solid rgba(185, 28, 28, 0.28) !important;
+        }
+        body.theme-light .tb-btn-danger:hover {
+            background: #FAD5D5 !important;
+            color: #7F1D1D !important;
+        }
+        body.theme-light .summary-print-container {
+            background: #FFFFFF !important;
+            color: #2E271E !important;
+            border: 1px solid rgba(156, 121, 84, 0.24) !important;
+            box-shadow: 0 18px 46px rgba(22, 18, 13, 0.08) !important;
+        }
+        body.theme-light .header-section {
+            border-bottom: 1px solid rgba(156, 121, 84, 0.24) !important;
+        }
+        body.theme-light .logo-box {
+            background: #FAF6EE !important;
+            border: 1px solid rgba(156, 121, 84, 0.26) !important;
+        }
+        body.theme-light .header-kicker {
+            color: #8A5A10 !important;
+        }
+        body.theme-light .header-text h2 {
+            color: #16120D !important;
+        }
+        body.theme-light .header-text h3 {
+            color: #5A5045 !important;
+        }
+        body.theme-light .metadata-grid {
+            background: #FAF6EE !important;
+            border: 1px solid rgba(156, 121, 84, 0.24) !important;
+            color: #2E271E !important;
+        }
+        body.theme-light .meta-item strong {
+            color: #6B6054 !important;
+        }
+        body.theme-light .note-box {
+            background: #FCF6E8 !important;
+            border-left: 3px solid #8A5A10 !important;
+            color: #3E352B !important;
+        }
+        body.theme-light .summary-body,
+        body.theme-light .summary-body p,
+        body.theme-light .summary-body li,
+        body.theme-light .summary-body td {
+            color: #2E271E !important;
+        }
+        body.theme-light .summary-body strong,
+        body.theme-light .summary-body b {
+            color: #16120D !important;
+        }
+        body.theme-light .summary-body h2 {
+            color: #16120D !important;
+            border-bottom: 1px solid rgba(156, 121, 84, 0.26) !important;
+        }
+        body.theme-light .summary-body h3,
+        body.theme-light .summary-body h4,
+        body.theme-light .summary-body h5 {
+            color: #7A4F0C !important;
+        }
+        body.theme-light .summary-body blockquote {
+            background: #FAF6EE !important;
+            border-left: 3px solid #8A5A10 !important;
+            color: #1E1A15 !important;
+        }
+        body.theme-light .summary-body code {
+            background: #F2EAE0 !important;
+            color: #7A4F0C !important;
+            border: 1px solid rgba(156, 121, 84, 0.22) !important;
+        }
+        body.theme-light .summary-body pre {
+            background: #F7F2E8 !important;
+            border: 1px solid rgba(156, 121, 84, 0.24) !important;
+            color: #16120D !important;
+        }
+        body.theme-light .summary-body pre code {
+            background: transparent !important;
+            border: none !important;
+            color: #16120D !important;
+        }
+        body.theme-light .summary-body div[style*="border: 1px solid rgba(255,255,255"] {
+            border-color: rgba(156, 121, 84, 0.28) !important;
+        }
+        body.theme-light .summary-body tr {
+            border-bottom: 1px solid rgba(22, 18, 13, 0.10) !important;
+            background: transparent !important;
+        }
+        body.theme-light .summary-body tr:first-child {
+            background: #F6F0E4 !important;
+            border-bottom: 1.5px solid rgba(156, 121, 84, 0.34) !important;
+        }
+        body.theme-light .summary-body th {
+            color: #16120D !important;
+            background: #F6F0E4 !important;
+        }
+        body.theme-light .summary-body hr {
+            border-top: 1px solid rgba(156, 121, 84, 0.26) !important;
+        }
+        body.theme-light .footer-branding {
+            border-top: 1px solid rgba(156, 121, 84, 0.24) !important;
+            color: #6B6054 !important;
+        }
+        body.theme-light .footer-branding a {
+            color: #7A4F0C !important;
+        }
     </style>
 </head>
-<body>
+<body class="${document.body.classList.contains('dash-light-mode') ? 'theme-light' : ''}">
     <div class="summary-topbar no-print">
         <div class="summary-topbar-brand">
             <img src="${logoUrl}" alt="SKiL MATRiX Logo" onerror="this.style.display='none'">
             <span>SKiL MATRiX · AI Summary</span>
         </div>
         <div class="summary-topbar-actions">
+            <button class="tb-btn tb-btn-ghost" id="sum-theme-btn" onclick="window.toggleSummaryTheme()">${document.body.classList.contains('dash-light-mode') ? 'Dark Mode' : 'Light Mode'}</button>
             <button class="tb-btn tb-btn-ghost" onclick="window.copyRawSummary()">Copy Text</button>
             <button class="tb-btn tb-btn-primary" onclick="window.downloadSummaryPDF()">Download PDF</button>
             <button class="tb-btn tb-btn-danger" onclick="window.close()">Close</button>
@@ -16696,6 +17039,12 @@ window.handleAISummaryGeneration = async function (subject) {
             }
         };
 
+        window.toggleSummaryTheme = function() {
+            const isLight = document.body.classList.toggle('theme-light');
+            const btn = document.getElementById('sum-theme-btn');
+            if (btn) btn.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+        };
+
         window.downloadSummaryPDF = function() {
             window.print();
         };
@@ -16706,24 +17055,25 @@ window.handleAISummaryGeneration = async function (subject) {
         // 4. Update UI to Success State
         const modalBody = document.getElementById('dynamic-ai-modal-content');
         if (modalBody) {
+            const _isLightRes = document.body.classList.contains('dash-light-mode');
             modalBody.innerHTML = `
                 <div style="animation: fadeIn 0.4s ease-out; position: relative; text-align: center; padding: 0.5rem 0.25rem;">
                     <div style="margin-bottom: 1.5rem;">
                         <div style="font-size: 2rem; margin-bottom: 0.6rem;">✨</div>
-                        <h3 style="color: white; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px;">Summary Prepared</h3>
-                        <p style="color: var(--text-dim); font-size: 0.85rem; margin-top: 0.25rem; line-height: 1.4;">
-                            AI has analyzed the syllabus for <strong style="color: white;">${subject}</strong> and prepared a branded revision pack.
+                        <h3 style="color: ${_isLightRes ? '#16120D' : '#F5F1EB'}; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px;">Summary Prepared</h3>
+                        <p style="color: ${_isLightRes ? '#5A5045' : 'var(--text-dim)'}; font-size: 0.85rem; margin-top: 0.25rem; line-height: 1.4;">
+                            AI has analyzed the syllabus for <strong style="color: ${_isLightRes ? '#16120D' : '#FFFFFF'};">${subject}</strong> and prepared a branded revision pack.
                         </p>
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 8px; max-width: 280px; margin: 0 auto 1rem;">
-                        <button id="summary-view-btn" class="btn" style="width: 100%; border-radius: 12px; padding: 0.8rem; font-weight: 700; background: #ffffff !important; border: 1px solid #ffffff !important; color: #050505 !important; cursor: pointer; transition: all 0.25s ease;" onmouseenter="this.style.background='rgba(255,255,255,0.9)'" onmouseleave="this.style.background='#ffffff'">
+                        <button id="summary-view-btn" class="btn" style="width: 100%; border-radius: 12px; padding: 0.8rem; font-weight: 700; background: ${_isLightRes ? '#171512' : '#E6C27A'} !important; border: 1px solid ${_isLightRes ? '#171512' : '#E6C27A'} !important; color: ${_isLightRes ? '#FAF6EE' : '#14120F'} !important; cursor: pointer; transition: all 0.2s ease;">
                             👁️ View Summary
                         </button>
                     </div>
 
                     <div style="text-align: center; margin-top: 0.85rem;">
-                        <span onclick="window.showAIModal('summary', '${subject}')" style="font-size: 0.8rem; color: #7B61FF; cursor: pointer; text-decoration: underline;" onmouseenter="this.style.color='#00F2FF'" onmouseleave="this.style.color='#7B61FF'">
+                        <span onclick="window.showAIModal('summary', '${subject}')" style="font-size: 0.8rem; color: ${_isLightRes ? '#7A4F0C' : '#E6C27A'}; cursor: pointer; text-decoration: underline; font-weight: 600;">
                             Choose a different summary mode
                         </span>
                     </div>
@@ -16755,6 +17105,14 @@ window.handleAISummaryGeneration = async function (subject) {
         btn.style.setProperty('border-color', '#ffffff', 'important');
     }
 };
+
+// Enforce clean brand wordmark in sidebar (never show stale cached "NOTES")
+try {
+    const _brandEl = document.querySelector('.sidebar-header .logo-text');
+    if (_brandEl && /notes/i.test(_brandEl.textContent || '')) {
+        _brandEl.innerHTML = 'SKiL <span class="highlight">MATRiX</span>';
+    }
+} catch (_) {}
 
 // Immediate Sync (run after entire module initializes so no TDZ or late window.* helpers fail)
 if (window.authStatus && window.authStatus.ready) {

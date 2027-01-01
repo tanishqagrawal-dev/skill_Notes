@@ -162,7 +162,7 @@ const PLAN_LABELS = {
 window.handlePayment = async function(planId) {
     if (!window.auth || !window.auth.currentUser) {
         alert("Please login to upgrade your plan.");
-        window.location.href = window.location.pathname.includes('/pages/') ? '../index.html' : 'index.html';
+        window.location.href = '/';
         return;
     }
 

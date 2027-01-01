@@ -2141,3 +2141,1017 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ============================================================================
+   PHASE 12 — MY PROFILE LIGHT MODE PARITY (?v=lux2026a)
+   Dark Mode remains 100% untouched!
+   ============================================================================ */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper {
+    --pf-bg: #E3DBCC;
+    --pf-surface: #F9F4EA;
+    --pf-surface-2: #EFE7D8;
+    --pf-inset: #FAF6EE;
+    --pf-border: rgba(20, 24, 33, 0.14);
+    --pf-border-strong: rgba(20, 24, 33, 0.22);
+    --pf-border-gold: rgba(138, 90, 16, 0.34);
+    --pf-gold: #8A5A10;
+    --pf-gold-soft: #F4E6C8;
+    --pf-gold-deep: #6B4408;
+    --pf-platinum: #36302A;
+    --pf-text: #16120D;
+    --pf-muted: #4A4136;
+    --pf-emerald: #047857;
+    --pf-danger: #B91C1C;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .glass-card {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    box-shadow: 0 10px 24px rgba(42, 32, 16, 0.07) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper h1,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper h2,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper h3,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper h4,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper strong,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper label {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper p,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-muted,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-sub {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper select,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper textarea {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.20) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-stat-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-info-tile,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-referral-box,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-ref-code-box {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-primary,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper button.primary-btn {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-save {
+    background: #047857 !important;
+    border-color: #047857 !important;
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-danger {
+    background: #FEE2E2 !important;
+    border: 1px solid rgba(185, 28, 28, 0.34) !important;
+    color: #991B1B !important;
+}
+
+/* Deep My Profile Inner Cards, Badges, Inputs & Referral Light Mode (?v=lux2026b) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hero-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-section-card {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+    box-shadow: 0 8px 20px rgba(42, 32, 16, 0.06) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-card-head {
+    border-bottom-color: rgba(20, 24, 33, 0.10) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .section-title,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .section-title span,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .input-label {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-section-icon,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-lock-badge {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .cyber-input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-input {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.20) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-primary {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badge-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badge-item,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-card {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+
+/* ============================================================================
+   MY PROFILE COMPACT EXECUTIVE REDESIGN (?v=lux2026d)
+   - Full-width 1280px balanced desktop canvas
+   - Compact Personal Info, Contact & Academic Credential cards
+   - Compact Referral Lounge + 3-button share row (WhatsApp / Telegram / LinkedIn)
+   - Achievement Wall: Basic Tier 1-line row + Advanced Tier 1-line row
+   - Crisp Active Subscription card in Dark & Light Modes
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper {
+    max-width: 1280px !important;
+    width: 100% !important;
+    padding: 0.75rem 0.5rem 2.75rem !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-shell {
+    gap: 1rem !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .glass-card,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-card {
+    padding: 1.15rem 1.3rem !important;
+    border-radius: 16px !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-card-head {
+    margin-bottom: 0.85rem !important;
+    padding-bottom: 0.65rem !important;
+}
+
+/* Compact Referral Lounge & Clean 3-Col Share Buttons */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-share-btns {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.6rem !important;
+    margin-top: 0.75rem !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .ref-share-btn {
+    height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 9px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+}
+
+/* Achievement Wall — Basic & Advanced Tiers in 1 Sleek Horizontal Row Each! */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badges-grid,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .achievement-grid,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-tier-grid {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(112px, 1fr) !important;
+    gap: 0.65rem !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px !important;
+    scrollbar-width: thin !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-card,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badge-item {
+    padding: 0.7rem 0.55rem !important;
+    border-radius: 12px !important;
+    min-width: 108px !important;
+    text-align: center !important;
+}
+
+/* Active Subscription Membership Card — Crisp Dark & Light */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-sub-card,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .subscription-status-card {
+    padding: 1rem 1.25rem !important;
+    border-radius: 14px !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-sub-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .subscription-status-card {
+    background: #F4E6C8 !important;
+    border: 1px solid rgba(138, 90, 16, 0.34) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-share-btn {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-wa i { color: #047857 !important; }
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-tg i { color: #0284C7 !important; }
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-li i { color: #1D4ED8 !important; }
+
+@media (max-width: 640px) {
+    body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-share-btns {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ============================================================================
+   MY PROFILE — ZERO DARK BOXES IN LIGHT MODE + NO-SCROLL BADGES (?v=lux2026e)
+   ============================================================================ */
+/* Achievement Wall: NO horizontal/vertical scrolling, compact fitting badges */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badges-grid,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .achievement-grid,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-tier-grid,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-tier-badges {
+    display: grid !important;
+    grid-auto-flow: row !important;
+    grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)) !important;
+    gap: 0.5rem !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-card,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badge-item,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badge-tile {
+    min-width: 0 !important;
+    padding: 0.55rem 0.4rem !important;
+    border-radius: 10px !important;
+}
+
+/* Compact Referral Lounge & strictly 1-line share buttons */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-lounge,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-referral-box {
+    padding: 0.95rem 1.15rem !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-share-btns {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+}
+
+/* Compact Personal Info, Contact & Academic cards */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-info-grid,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .contact-row,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .academic-details {
+    gap: 0.6rem !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-field,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .info-item {
+    padding: 0.55rem 0.75rem !important;
+}
+
+/* Kill ALL remaining dark gradient boxes in Light Mode! */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hero-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .profile-hero,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-sub-banner,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-sub-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-referral-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-lounge,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-code-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badges-top,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badge-inspector,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badge-filter,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-field,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .info-item {
+    background: #EFE7D8 !important;
+    background-image: none !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+    box-shadow: none !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badge-filter.active {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-val,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-top span,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badges-count-pill,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badge-inspector * {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badges-count-pill {
+    background: #F4E6C8 !important;
+    border: 1px solid rgba(138, 90, 16, 0.34) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-top i {
+    color: #8A5A10 !important;
+}
+
+/* ============================================================================
+   PROFILE LIGHT MODE TOTAL CLEANUP + UNIFORM BADGES + 1-LINE SHARE (?v=lux2026f)
+   ============================================================================ */
+/* 1. Kill EVERY dark box anywhere in Profile Light Mode (Hero, Vault, Referral, Badges) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-shell > .glass-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-shell .glass-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hero,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-vault,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badges-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-referral-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-hub,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-hero,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-tier-box,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-grid > div {
+    background: #F9F4EA !important;
+    background-image: none !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+    box-shadow: 0 6px 16px rgba(42, 32, 16, 0.06) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hero *,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-hub *,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badges-card * {
+    --pf-text: #16120D;
+    --pf-muted: #4A4136;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-name,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hero-name,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-code-text,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-stat-val {
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-email,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hero-meta,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-stat-lbl {
+    color: #4A4136 !important;
+}
+
+/* 2. Uniform EXACT same size for ALL Achievement Wall badges */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-card,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badge-item,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badge-tile {
+    height: 100% !important;
+    min-height: 92px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 0.65rem 0.5rem !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+}
+
+/* 3. Referral Share Buttons — ALWAYS 1 single crisp line (WhatsApp/Telegram/LinkedIn/More) */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-share-btns {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-share-btns > .ref-share-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+@media (max-width: 520px) {
+    body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-share-btns > .ref-share-btn {
+        font-size: 0.72rem !important;
+        padding: 0 6px !important;
+        gap: 4px !important;
+    }
+}
+
+/* ============================================================================
+   EXACT .badge-tile UNIFORM SIZE + TOTAL LIGHT MODE TEXT VISIBILITY (?v=lux2026g)
+   ============================================================================ */
+
+/* 1. Every .badge-tile locked to the EXACT same compact crisp size (Dark & Light) */
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badges-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important;
+    gap: 0.55rem !important;
+    overflow: visible !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-tile {
+    height: 108px !important;
+    min-height: 108px !important;
+    max-height: 108px !important;
+    width: 100% !important;
+    padding: 8px 6px !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-svg-wrap,
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-svg-wrap svg {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-name {
+    font-size: 0.68rem !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    max-width: 100% !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-tier-pill {
+    font-size: 0.56rem !important;
+    padding: 1px 6px !important;
+}
+
+/* 2. Total Light Mode Text & Badge Visibility Sweep (kills ALL white-on-cream!) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badge-tile {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    box-shadow: none !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badge-tile.earned {
+    background: #F4EBD9 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badge-name,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badges-tier-label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-card-title,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-val,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-value,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-detail-val,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hero-title,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-link-text,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-code,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-link-input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-sub-title,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-sub-name,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-sub-expiry {
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-key,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-detail-key,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hint,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-sub-desc {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badge-lock-overlay {
+    background: rgba(239, 231, 216, 0.72) !important;
+    color: #5C5040 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badge-tooltip {
+    background: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badge-tooltip strong,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badge-tooltip span {
+    color: #F9F4EA !important;
+}
+/* Ensure ALL inner white-text divs inside non-button cards turn dark ink in Light Mode */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .glass-card > div:not([class*="btn"]),
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .glass-card span:not(.badge-earned-check):not(.pf-badge-filter.active) {
+    color: inherit;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-primary,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-primary *,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-badge-filter.active {
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-save,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-save * {
+    color: #FFFFFF !important;
+}
+
+/* ============================================================================
+   EXACT SCREENSHOT KILL OF LAST 3 DARK BOXES IN LIGHT MODE (?v=lux2026h)
+   1. Top Hero Card + Completion Ring + Bottom 4 KPI Strip
+   2. Referral Lounge (.ref-stat-pill, .pf-ref-console, Copy button)
+   3. Achievement Vault outer container (.badges-card)
+   Dark Mode: 100.0% UNTOUCHED!
+   ============================================================================ */
+
+/* 1. Top Hero Card & KPI Strip */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .profile-hero-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .profile-header-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-hero-banner {
+    background: #F9F4EA !important;
+    background-image: none !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    box-shadow: 0 10px 24px rgba(42, 32, 16, 0.08) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .user-name,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper #profile-name {
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .user-email,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper #profile-email {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .greeting-text {
+    color: #8A5A10 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-edit-state-chip,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-meta-chip {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #36302A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-tier-pill {
+    background: #F4E6C8 !important;
+    border: 1px solid rgba(138, 90, 16, 0.36) !important;
+    color: #6B4408 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-strip,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-completion-box,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .completion-ring-card {
+    background: #EFE7D8 !important;
+    border-color: rgba(20, 24, 33, 0.12) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-tile,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-item {
+    border-color: rgba(20, 24, 33, 0.12) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-top,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-sub {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-val {
+    color: #16120D !important;
+}
+
+/* 2. Referral Lounge (.ref-stat-pill, .pf-ref-console, Copy btn) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-stat-pill,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-ref-console {
+    background: #EFE7D8 !important;
+    background-image: none !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    box-shadow: none !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-stat-num {
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-stat-lbl,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-code-label {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .referral-code-value,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper #referral-code-display {
+    color: #6B4408 !important;
+    -webkit-text-fill-color: #6B4408 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-ref-console button,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ref-copy-btn {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+
+/* 3. Achievement Vault Outer Container (.badges-card) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badges-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badges-card.pf-span-2 {
+    background: #F9F4EA !important;
+    background-image: none !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    box-shadow: 0 10px 24px rgba(42, 32, 16, 0.07) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badges-tier-label {
+    color: #4A4136 !important;
+    opacity: 1 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .badges-tier-section {
+    background: transparent !important;
+    border-color: rgba(20, 24, 33, 0.10) !important;
+}
+
+/* ============================================================================
+   FINAL PROFILE PRECISION POLISH (?v=lux2026i)
+   1. Light Mode: .completion-container, .pf-kpi-ribbon, .pf-edit-banner & Save btn
+   2. Dark Mode: Luxury Royal Amethyst Purple SCHOLAR PRO badge (.pf-tier-pill)
+   ============================================================================ */
+
+/* 1. Light Mode — 38% Completion Box, Bottom 4-KPI Ribbon & Save Changes Button */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .completion-container {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    box-shadow: none !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ring-bg {
+    stroke: rgba(20, 24, 33, 0.14) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .ring-progress {
+    stroke: #8A5A10 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper #completion-text {
+    color: #16120D !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-weight: 700 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-completion-lbl {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-ribbon {
+    background: #EFE7D8 !important;
+    border-top: 1px solid rgba(20, 24, 33, 0.12) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-cell {
+    background: transparent !important;
+    border-color: rgba(20, 24, 33, 0.12) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-cell .pf-kpi-val {
+    color: #16120D !important;
+    font-family: 'JetBrains Mono', monospace !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-edit-banner {
+    background: #F4E6C8 !important;
+    border: 1px solid rgba(138, 90, 16, 0.34) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-edit-banner span {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper #save-profile-btn,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper button[onclick*="saveProfile"],
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-success {
+    background: #047857 !important;
+    border: 1px solid #047857 !important;
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper #save-profile-btn *,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper button[onclick*="saveProfile"] *,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .profile-wrapper .pf-btn-success * {
+    color: #FFFFFF !important;
+}
+
+/* 2. Dark Mode — Luxury Royal Amethyst Purple SCHOLAR PRO Badge */
+body.dashboard-body:not(.dash-light-mode):not(.subscription-fullscreen) .profile-wrapper #pf-hero-tier-pill,
+body.dashboard-body:not(.dash-light-mode):not(.subscription-fullscreen) .profile-wrapper .pf-tier-pill {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.22) 0%, rgba(109, 40, 217, 0.16) 100%) !important;
+    border: 1px solid rgba(192, 132, 252, 0.52) !important;
+    color: #E9D5FF !important;
+    box-shadow: 0 4px 14px rgba(147, 51, 234, 0.18) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+}
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   MY PROFILE — MASTER MOBILE-FRIENDLY LAYER (<= 768px ONLY)
+   Zero desktop changes. Targets REAL DOM classes from js/profile.js.
+   Fixes right-edge overflow, KPI Loading... collision, centered hero & badges.
+   ========================================================================== */
+@media (max-width: 768px) {
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper,
+    html body.dashboard-body:not(.subscription-fullscreen) #profile-wrapper-root,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-shell,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .profile-grid {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper {
+        padding: 0.35rem 0 4.75rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-shell,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .profile-grid {
+        gap: 0.65rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .profile-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .profile-header-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .glass-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-sub-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badges-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        border-radius: 16px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .glass-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-sub-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badges-card {
+        padding: 0.85rem 0.8rem !important;
+    }
+
+    /* Centered Executive Hero */
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-hero-main {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        gap: 0.5rem !important;
+        padding: 0.95rem 0.85rem 0.8rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-avatar-col,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .profile-info,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .greeting-row {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding-right: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .user-name,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper #profile-name,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .user-email,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper #profile-email {
+        text-align: center !important;
+        word-break: break-word !important;
+        max-width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .user-name {
+        font-size: 1.18rem !important;
+        line-height: 1.18 !important;
+        margin: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .user-email {
+        font-size: 0.72rem !important;
+        margin: 0.1rem 0 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .completion-container {
+        position: absolute !important;
+        top: 10px !important;
+        right: 10px !important;
+        width: auto !important;
+        min-width: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        transform: scale(0.92) !important;
+        transform-origin: top right !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .profile-header-btns {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.48rem !important;
+        margin-top: 0.25rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        padding: 0 0.6rem !important;
+        font-size: 0.75rem !important;
+        border-radius: 10px !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+    }
+
+    /* 2x2 KPI Ribbon — Stops "Loading..." Collision & Page Overflow */
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-ribbon {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-cell {
+        padding: 0.6rem 0.45rem !important;
+        min-width: 0 !important;
+        text-align: center !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.14rem !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+        overflow: hidden !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-cell:nth-child(2n) {
+        border-right: none !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-cell:nth-last-child(-n+2) {
+        border-bottom: none !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-top {
+        font-size: 0.56rem !important;
+        letter-spacing: 0.06em !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-val {
+        font-size: 0.88rem !important;
+        line-height: 1.2 !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-kpi-val span {
+        font-size: 0.72rem !important;
+    }
+
+    /* Compact Subscription Card */
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-sub-card .sub-card-inner,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-sub-card .sub-card-left {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Compact Personal & Academic Forms */
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-card-head {
+        margin-bottom: 0.58rem !important;
+        padding-bottom: 0.45rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .section-title {
+        font-size: 0.90rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .form-row {
+        margin-bottom: 0.5rem !important;
+        gap: 0.45rem !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .contact-row {
+        display: grid !important;
+        grid-template-columns: 96px minmax(0, 1fr) !important;
+        gap: 0.45rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .academic-details {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.45rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .input-group {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .input-label {
+        font-size: 0.58rem !important;
+        margin-bottom: 2px !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .cyber-input,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .cyber-select {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        padding: 0 0.62rem !important;
+        font-size: 0.80rem !important;
+        border-radius: 9px !important;
+        box-sizing: border-box !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .cyber-select {
+        padding-right: 1.7rem !important;
+    }
+
+    /* Clean 2x2 Referral Share Buttons (no clipping) */
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-share-btns {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.45rem !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .referral-share-btns > .ref-share-btn {
+        width: 100% !important;
+        height: 36px !important;
+        min-width: 0 !important;
+        padding: 0 0.65rem !important;
+        font-size: 0.76rem !important;
+        border-radius: 9px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Compact Badges Vault — Crisp Near-Square Tiles */
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badges-top {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.4rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badges-filter-row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+        width: 100% !important;
+        gap: 0.35rem !important;
+        padding-bottom: 2px !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badges-filter-row::-webkit-scrollbar {
+        display: none !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-badge-filter {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        font-size: 0.66rem !important;
+        padding: 0.26rem 0.58rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badges-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 0.4rem !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        align-items: stretch !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-tile {
+        height: 76px !important;
+        min-height: 76px !important;
+        max-height: 76px !important;
+        width: 100% !important;
+        padding: 6px 3px !important;
+        border-radius: 10px !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-svg-wrap,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-svg-wrap svg {
+        width: 26px !important;
+        height: 26px !important;
+        flex-shrink: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-lock-overlay,
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-earned-check {
+        width: 14px !important;
+        height: 14px !important;
+        top: 4px !important;
+        right: 4px !important;
+        font-size: 0.42rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .badge-name {
+        font-size: 0.54rem !important;
+        line-height: 1.15 !important;
+        text-align: center !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+    }
+
+    /* Compact Edit Banner */
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-edit-banner {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.55rem !important;
+        padding: 0.7rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-edit-banner-actions {
+        display: flex !important;
+        gap: 0.45rem !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .profile-wrapper .pf-edit-banner-actions .pf-btn {
+        flex: 1 1 0 !important;
+        height: 36px !important;
+        font-size: 0.76rem !important;
+        justify-content: center !important;
+    }
+}

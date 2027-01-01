@@ -674,3 +674,701 @@
 }
 
 .insight-chip i { color: var(--cgpa-secondary); margin-top: 3px; }
+
+
+/* ============================================================================
+   PHASE 8 — CGPA ANALYZER DUAL-THEME EXECUTIVE POLISH (?v=lux2026a)
+   Dark: Obsidian Studio + Brushed Champagne Gold + Tabular Mono GPAs
+   Light: Warm Parchment-Stone (#E3DBCC) + Soft Ivory (#F9F4EA) + Espresso Ink
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) {
+    --cgpa-primary: #C89B45;
+    --cgpa-secondary: #E6C27A;
+    --cgpa-accent: #C98A4B;
+    --cgpa-glass: #10131A;
+    --cgpa-border: rgba(255, 255, 255, 0.085);
+    --grad-premium: linear-gradient(135deg, #E6C27A 0%, #C89B45 100%);
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container {
+    color: #F5F1EB !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .gradient-text-glow {
+    background: none !important;
+    -webkit-text-fill-color: #E6C27A !important;
+    color: #E6C27A !important;
+    animation: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .premium-emoji {
+    animation: none !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-card,
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-panel,
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-result-card,
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-input-card {
+    background: #10131A !important;
+    border: 1px solid rgba(255, 255, 255, 0.085) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-score-val,
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-result-value {
+    font-family: 'JetBrains Mono', monospace !important;
+    color: #F6DFAD !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .insight-chip {
+    background: rgba(217, 173, 89, 0.08) !important;
+    border: 1px solid rgba(217, 173, 89, 0.22) !important;
+    color: #E5E7EB !important;
+}
+
+/* CGPA Analyzer — Light Mode (Warm Parchment-Stone & Antique Bronze) */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) {
+    --cgpa-primary: #8A5A10;
+    --cgpa-secondary: #9A6B16;
+    --cgpa-glass: #F9F4EA;
+    --cgpa-border: rgba(110, 80, 32, 0.22);
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container h2,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container h3,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container h4,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container label {
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container p,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-subtitle {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .gradient-text-glow {
+    color: #8A5A10 !important;
+    -webkit-text-fill-color: #8A5A10 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-panel,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-result-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-input-card {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(110, 80, 32, 0.22) !important;
+    box-shadow: 0 8px 20px rgba(42, 32, 16, 0.07) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container select {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(122, 84, 20, 0.28) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-score-val,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-result-value {
+    color: #6B4408 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .insight-chip {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(122, 84, 20, 0.26) !important;
+    color: #241F1A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-btn-primary,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container button.primary-btn {
+    background: linear-gradient(135deg, #2D2318 0%, #1B150E 100%) !important;
+    border: 1px solid rgba(154, 107, 22, 0.45) !important;
+    color: #F6DFAD !important;
+}
+
+/* Deep Module Card, Score Card, Icon Badge & Button Polish (?v=lux2026b) */
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .glass-card-premium.module-card {
+    background: #10131A !important;
+    border: 1px solid rgba(255, 255, 255, 0.085) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-sec-ico {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(217, 173, 89, 0.14);
+    border: 1px solid rgba(217, 173, 89, 0.28);
+    color: #E6C27A;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card {
+    background: rgba(255, 255, 255, 0.035) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 12px !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card .val {
+    font-family: 'JetBrains Mono', monospace !important;
+    color: #F6DFAD !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card .label,
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-score-sub {
+    color: #9AA3B2 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .add-row-btn {
+    border: 1px dashed rgba(217, 173, 89, 0.34) !important;
+    background: rgba(217, 173, 89, 0.06) !important;
+    color: #E6C27A !important;
+    border-radius: 10px !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-reset-btn {
+    border: 1px dashed rgba(255, 255, 255, 0.18) !important;
+    color: #CBD5E1 !important;
+    border-radius: 10px !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-sync-btn,
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .btn-primary {
+    background: linear-gradient(135deg, #E6C27A 0%, #C89B45 100%) !important;
+    border: 1px solid rgba(230, 194, 122, 0.48) !important;
+    color: #16120D !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+
+/* Light Mode overrides for Deep CGPA Module Cards */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .glass-card-premium.module-card {
+    background: #F9F4EA !important;
+    border: 1px solid rgba(110, 80, 32, 0.22) !important;
+    box-shadow: 0 8px 20px rgba(42, 32, 16, 0.07) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-sec-ico {
+    background: #F4E6C8 !important;
+    border-color: rgba(138, 96, 24, 0.34) !important;
+    color: #8A5A10 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .score-card {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(122, 84, 20, 0.24) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .score-card .val {
+    color: #16120D !important;
+}
+
+/* ============================================================================
+   CGPA ANALYZER — FULL LIGHT MODE CONTRAST SWEEP (?v=lux2026l)
+   Eliminates every dark rgba(0,0,0,*) row, input, slot & invisible white text
+   ============================================================================ */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .subject-row,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .sem-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .sem-slot,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .planner-result,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .chart-container {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container select,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container textarea {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.20) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container input::placeholder {
+    color: #6B6256 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container select option {
+    background: #FFFFFF !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .division-badge {
+    background: #E5D9C3 !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container span,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container strong,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container p,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container div {
+    --text-dim: #4A4136;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .cgpa-sync-btn,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .cgpa-sync-btn span,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .cgpa-sync-btn i {
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .btn-primary:not(.cgpa-sync-btn),
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .btn-primary:not(.cgpa-sync-btn) span {
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .btn-danger,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .remove-row-btn {
+    background: #FEE2E2 !important;
+    border: 1px solid rgba(185, 28, 28, 0.28) !important;
+    color: #991B1B !important;
+}
+
+
+
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .score-card .label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-score-sub {
+    color: #4A4136 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .add-row-btn {
+    background: #F4EBD9 !important;
+    border: 1px dashed rgba(138, 96, 24, 0.42) !important;
+    color: #6B4408 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-reset-btn {
+    background: #EFE7D8 !important;
+    border: 1px dashed rgba(122, 84, 20, 0.34) !important;
+    color: #3B3227 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-sync-btn,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .btn-primary {
+    background: linear-gradient(135deg, #2D2318 0%, #1B150E 100%) !important;
+    border: 1px solid rgba(154, 107, 22, 0.48) !important;
+    color: #F6DFAD !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .cgpa-badge {
+    background: #EFE0C1 !important;
+    border: 1px solid rgba(138, 96, 24, 0.34) !important;
+    color: #6B4408 !important;
+}
+
+/* Unified Tool Container & Header Rhythm (?v=lux2026c) */
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container {
+    width: 100% !important;
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 0.25rem 0 2.5rem !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-header {
+    padding-bottom: 1.15rem !important;
+    margin-bottom: 1.5rem !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-header {
+    border-bottom-color: rgba(122, 84, 20, 0.20) !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-subtitle {
+    margin: 0.3rem 0 0 !important;
+    font-size: 0.87rem !important;
+    color: #9AA3B2 !important;
+}
+
+/* ============================================================================
+   DISCIPLINED NEUTRAL-LUXURY + SEMANTIC COLOR SYSTEM (?v=lux2026k)
+   ============================================================================ */
+body.dashboard-body:not(.subscription-fullscreen) {
+    --cgpa-primary: #F5F1EB;
+    --cgpa-secondary: #CBD5E1;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-sec-ico {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #CBD5E1 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .gradient-text-glow {
+    color: #F5F1EB !important;
+    -webkit-text-fill-color: #F5F1EB !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-sync-btn {
+    background: #10B981 !important;
+    border-color: #10B981 !important;
+    color: #052E16 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .btn-primary:not(.cgpa-sync-btn) {
+    background: #F5F1EB !important;
+    border-color: #F5F1EB !important;
+    color: #0E1117 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .add-row-btn {
+    background: rgba(255, 255, 255, 0.035) !important;
+    border-color: rgba(255, 255, 255, 0.20) !important;
+    color: #E2E8F0 !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card .val {
+    color: #F5F1EB !important;
+}
+body.dashboard-body:not(.subscription-fullscreen) .insight-chip {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+}
+/* Light Mode */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-sec-ico {
+    background: #EFE7D8 !important;
+    border-color: rgba(20, 24, 33, 0.14) !important;
+    color: #36302A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .gradient-text-glow {
+    color: #16120D !important;
+    -webkit-text-fill-color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-sync-btn {
+    background: #047857 !important;
+    border-color: #047857 !important;
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .btn-primary:not(.cgpa-sync-btn) {
+    background: #1B1712 !important;
+    border-color: #1B1712 !important;
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .add-row-btn {
+    background: #EFE7D8 !important;
+    border-color: rgba(20, 24, 33, 0.22) !important;
+    color: #241F1A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .cgpa-badge {
+    background: #EFE7D8 !important;
+    border-color: rgba(20, 24, 33, 0.16) !important;
+    color: #36302A !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .score-card .val {
+    color: #16120D !important;
+}
+
+/* ============================================================================
+   CGPA ANALYZER — FULL LIGHT MODE CONTRAST SWEEP (?v=lux2026l)
+   Eliminates every dark rgba(0,0,0,*) row, input, slot & invisible white text
+   ============================================================================ */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .subject-row,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .sem-card,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .sem-slot,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .planner-result,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .chart-container {
+    background: #EFE7D8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container input,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container select,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container textarea {
+    background: #FAF6EE !important;
+    border: 1px solid rgba(20, 24, 33, 0.20) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container input::placeholder {
+    color: #6B6256 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container select option {
+    background: #FFFFFF !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .division-badge {
+    background: #E5D9C3 !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+    color: #16120D !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container span,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container label,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container strong,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container p,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container div {
+    --text-dim: #4A4136;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .cgpa-sync-btn,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .cgpa-sync-btn span,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .cgpa-sync-btn i {
+    color: #FFFFFF !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .btn-primary:not(.cgpa-sync-btn),
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .btn-primary:not(.cgpa-sync-btn) span {
+    color: #F9F4EA !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .btn-danger,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .cgpa-container .remove-row-btn {
+    background: #FEE2E2 !important;
+    border: 1px solid rgba(185, 28, 28, 0.28) !important;
+    color: #991B1B !important;
+}
+
+/* ============================================================================
+   CGPA ANALYZER — A-TO-Z MASTER MOBILE-FRIENDLY LAYER (<= 768px ONLY)
+   Zero desktop changes. Covers Header, Grids, Subject Rows, Semester Slots,
+   Target Planner, Score Card, Charts, Insight Chips & Action Buttons.
+   ============================================================================ */
+@media (max-width: 768px) {
+    /* 1. Root Container & Zero Horizontal Overflow */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container * {
+        box-sizing: border-box !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 0.25rem 0 2rem !important;
+        margin: 0 !important;
+        overflow-x: hidden !important;
+    }
+
+    /* 2. Header & Action Buttons (Compact, Never Clipped Under Navbar) */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-header {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 0.6rem !important;
+        padding: 0.95rem 0.9rem !important;
+        margin: 0 0 0.8rem !important;
+        border-radius: 16px !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-title-group {
+        width: 100% !important;
+        min-width: 0 !important;
+        text-align: center !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-header h1,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-header h2,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-header .gradient-text-glow {
+        font-size: clamp(1.3rem, 5.6vw, 1.65rem) !important;
+        line-height: 1.2 !important;
+        margin: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-subtitle,
+    html body.dashboard-body:not(.subscription-fullscreen) .subtitle-glow {
+        font-size: 0.76rem !important;
+        line-height: 1.4 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-header .header-actions {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        gap: 0.45rem !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-header .header-actions button,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-header .cgpa-sync-btn {
+        flex: 0 1 auto !important;
+        height: 36px !important;
+        padding: 0 1rem !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap !important;
+        justify-content: center !important;
+        border-radius: 999px !important;
+        width: auto !important;
+    }
+
+    /* 3. Main 2-Col Grid -> Clean Vertical Stack */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.8rem !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-grid .left-col,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-grid .right-col {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* 4. Cards & Panels */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .cgpa-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .cgpa-panel,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .cgpa-input-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .cgpa-result-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .module-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .glass-card-premium {
+        padding: 0.9rem 0.8rem !important;
+        border-radius: 14px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .sgpa-engine-header {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+        margin-bottom: 0.7rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .sgpa-engine-header .btn,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .sgpa-engine-header .btn-primary {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        height: 32px !important;
+        padding: 0 0.75rem !important;
+        font-size: 0.74rem !important;
+        white-space: nowrap !important;
+        border-radius: 8px !important;
+    }
+
+    /* 5A. Semester Slot Rows (Semester | SGPA | Credits — NO Delete Column!) */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row.semester-slot {
+        display: grid !important;
+        grid-template-columns: minmax(82px, 0.95fr) minmax(0, 1fr) minmax(0, 1fr) !important;
+        grid-template-areas: none !important;
+        gap: 0.45rem !important;
+        align-items: center !important;
+        padding: 0.6rem 0.65rem !important;
+        margin-bottom: 0.5rem !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row.semester-slot > div {
+        font-size: 0.78rem !important;
+        white-space: nowrap !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row.semester-slot .sem-sgpa,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row.semester-slot .sem-credits {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        padding: 0 0.55rem !important;
+        font-size: 0.80rem !important;
+    }
+
+    /* 5B. Live Subject Rows — Crisp 2-Row Mobile Grid (Name Full Top | Credits + Grade + Delete Bottom) */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row:not(.semester-slot) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px !important;
+        grid-template-areas:
+            "name name del"
+            "cred grade del" !important;
+        gap: 0.45rem !important;
+        align-items: center !important;
+        padding: 0.65rem !important;
+        border-radius: 12px !important;
+        margin-bottom: 0.55rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row .sub-name {
+        grid-area: name !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        font-size: 0.82rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row .sub-credits {
+        grid-area: cred !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        font-size: 0.82rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row .sub-grade {
+        grid-area: grade !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        font-size: 0.82rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row .remove-btn,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row .remove-row-btn,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .subject-row .btn-danger {
+        grid-area: del !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 9px !important;
+    }
+
+    /* 6. Add Row & Primary CTA Buttons */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .add-row-btn,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .btn-primary,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .cgpa-btn-primary {
+        width: 100% !important;
+        height: 40px !important;
+        font-size: 0.82rem !important;
+        justify-content: center !important;
+        border-radius: 10px !important;
+    }
+
+    /* 7. Semester Slots & Cards (Crisp 2-Col Grid) */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .semester-slot,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .sem-slot,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .sem-card {
+        padding: 0.7rem !important;
+        border-radius: 12px !important;
+        min-width: 0 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container input,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container select {
+        font-size: 0.82rem !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 8. Target Planner Form & Results */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .planner-form {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 0.6rem !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .planner-result,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .plan-result {
+        padding: 0.8rem !important;
+        border-radius: 12px !important;
+        width: 100% !important;
+    }
+
+    /* 9. Score Card (All 3 Live Insights Side-by-Side — Kills :last-child Span!) */
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .analytics-summary {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.42rem !important;
+        width: 100% !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card:last-child {
+        grid-column: auto !important;
+        width: 100% !important;
+        padding: 0.68rem 0.3rem !important;
+        border-radius: 12px !important;
+        min-width: 0 !important;
+        text-align: center !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 2px !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card .label {
+        font-size: 0.58rem !important;
+        white-space: nowrap !important;
+        letter-spacing: 0.02em !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card .val,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .cgpa-result-value,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .cgpa-score-val {
+        font-size: clamp(1.18rem, 4.8vw, 1.55rem) !important;
+        line-height: 1.15 !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .score-card .cgpa-score-sub,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .division-badge {
+        font-size: 0.58rem !important;
+        white-space: nowrap !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .chart-container {
+        position: relative !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 220px !important;
+        min-height: 220px !important;
+        overflow: hidden !important;
+        padding: 0.6rem !important;
+        border-radius: 12px !important;
+        margin-top: 0.75rem !important;
+        box-sizing: border-box !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container #cgpa-chart,
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .chart-container canvas {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        display: block !important;
+    }
+    html body.dashboard-body:not(.subscription-fullscreen) .cgpa-container .insight-chip {
+        font-size: 0.72rem !important;
+        padding: 0.35rem 0.65rem !important;
+        border-radius: 999px !important;
+    }
+}
+
+
+
+
+

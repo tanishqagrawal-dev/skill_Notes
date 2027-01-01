@@ -282,7 +282,35 @@ window.initFocusFlow = function() {
     renderFocusTasks();
     initFocusChart();
     preloadFocusSounds();
-    
+
+    // Restore running timer seamlessly when switching back from another tab/tool or page refresh
+    try {
+        const raw = localStorage.getItem('neurosprint_active_end');
+        if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved && saved.endTime && saved.endTime > Date.now()) {
+                timerState.endTime = saved.endTime;
+                timerState.totalTime = saved.totalTime || timerState.totalTime;
+                timerState.mode = saved.mode || 'focus';
+                timerState.timeLeft = Math.max(0, Math.round((saved.endTime - Date.now()) / 1000));
+                timerState.lastTickAt = Date.now();
+                timerState.isRunning = true;
+
+                const setupView = document.getElementById('timer-setup-view');
+                const activeView = document.getElementById('timer-active-view');
+                if (setupView) setupView.style.display = 'none';
+                if (activeView) activeView.style.display = 'flex';
+
+                clearInterval(timerState.timer);
+                updatePlayIcon();
+                updateDisplay();
+                timerState.timer = setInterval(syncTimerTick, 500);
+            } else {
+                localStorage.removeItem('neurosprint_active_end');
+            }
+        }
+    } catch (_) {}
+
     // Auth-sync check for notifications
     if (Notification.permission === 'default') {
         Notification.requestPermission();
@@ -320,29 +348,65 @@ function toggleTimer() {
     }
 }
 
+function syncTimerTick() {
+    if (!timerState.isRunning || !timerState.endTime) return;
+    const now = Date.now();
+    const elapsedSec = Math.max(0, Math.floor((now - (timerState.lastTickAt || now)) / 1000));
+    if (elapsedSec > 0) {
+        if (timerState.mode === 'focus') timerState.totalFocusSeconds += elapsedSec;
+        timerState.lastTickAt = now;
+    }
+    const remaining = Math.max(0, Math.round((timerState.endTime - now) / 1000));
+    timerState.timeLeft = remaining;
+
+    if (remaining <= 0) {
+        timerState.endTime = null;
+        try { localStorage.removeItem('neurosprint_active_end'); } catch (_) {}
+        handleSessionEnd();
+    } else {
+        updateDisplay();
+    }
+    if (remaining % 15 === 0) saveFocusData();
+}
+
 function startTimer() {
+    clearInterval(timerState.timer);
     timerState.isRunning = true;
+    timerState.endTime = Date.now() + timerState.timeLeft * 1000;
+    timerState.lastTickAt = Date.now();
+    try {
+        localStorage.setItem('neurosprint_active_end', JSON.stringify({
+            endTime: timerState.endTime,
+            totalTime: timerState.totalTime,
+            mode: timerState.mode
+        }));
+    } catch (_) {}
     updatePlayIcon();
-    
-    timerState.timer = setInterval(() => {
-        timerState.timeLeft--;
-        if (timerState.mode === 'focus') timerState.totalFocusSeconds++;
-        
-        if (timerState.timeLeft <= 0) {
-            handleSessionEnd();
-        } else {
-            updateDisplay();
-        }
-        
-        if (timerState.timeLeft % 30 === 0) saveFocusData(); // Save every 30s
-    }, 1000);
+    updateDisplay();
+
+    // Wall-clock tick (250ms check + visibility/focus sync) never drifts or stops in background!
+    timerState.timer = setInterval(syncTimerTick, 500);
 }
 
 function pauseTimer() {
+    if (timerState.isRunning) syncTimerTick();
     clearInterval(timerState.timer);
     timerState.isRunning = false;
+    timerState.endTime = null;
+    try { localStorage.removeItem('neurosprint_active_end'); } catch (_) {}
     updatePlayIcon();
     saveFocusData();
+}
+
+// Keep timer 100% accurate when user switches tabs, minimizes browser, or uses another app
+if (!window._neuroSprintBgBound) {
+    window._neuroSprintBgBound = true;
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && timerState.isRunning) syncTimerTick();
+    });
+    window.addEventListener('focus', () => {
+        if (timerState.isRunning) syncTimerTick();
+    });
 }
 
 function resetTimer() {

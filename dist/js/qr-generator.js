@@ -1,1 +1,384 @@
-const _0x3d0eae=_0x33f2;(function(_0x1a3994,_0x4873c0){const _0x5bda7e=_0x33f2,_0x45eee5=_0x1a3994();while(!![]){try{const _0x1f6fc0=parseInt(_0x5bda7e(0x169))/0x1*(parseInt(_0x5bda7e(0x176))/0x2)+-parseInt(_0x5bda7e(0x155))/0x3*(-parseInt(_0x5bda7e(0x1ac))/0x4)+-parseInt(_0x5bda7e(0x16a))/0x5*(-parseInt(_0x5bda7e(0x1a0))/0x6)+parseInt(_0x5bda7e(0x14e))/0x7*(-parseInt(_0x5bda7e(0x1af))/0x8)+-parseInt(_0x5bda7e(0x140))/0x9*(parseInt(_0x5bda7e(0x141))/0xa)+parseInt(_0x5bda7e(0x15f))/0xb*(-parseInt(_0x5bda7e(0x17e))/0xc)+-parseInt(_0x5bda7e(0x1a4))/0xd;if(_0x1f6fc0===_0x4873c0)break;else _0x45eee5['push'](_0x45eee5['shift']());}catch(_0x57ad6a){_0x45eee5['push'](_0x45eee5['shift']());}}}(_0x2e59,0x3267c));const _0x59da18=(function(){let _0x5e2896=!![];return function(_0x58ab70,_0x86cffe){const _0xe2a37f=_0x5e2896?function(){if(_0x86cffe){const _0x3e57f5=_0x86cffe['apply'](_0x58ab70,arguments);return _0x86cffe=null,_0x3e57f5;}}:function(){};return _0x5e2896=![],_0xe2a37f;};}()),_0x8d3b84=_0x59da18(this,function(){const _0x3f02cd=_0x33f2;let _0x49831c;try{const _0x1ab622=Function(_0x3f02cd(0x187)+_0x3f02cd(0x168)+');');_0x49831c=_0x1ab622();}catch(_0x42e1ad){_0x49831c=window;}const _0x9ed45e=_0x49831c[_0x3f02cd(0x182)]=_0x49831c[_0x3f02cd(0x182)]||{},_0x5b68e5=[_0x3f02cd(0x163),_0x3f02cd(0x191),_0x3f02cd(0x1b9),_0x3f02cd(0x151),_0x3f02cd(0x148),'table',_0x3f02cd(0x1b8)];for(let _0x1b803a=0x0;_0x1b803a<_0x5b68e5[_0x3f02cd(0x189)];_0x1b803a++){const _0x46b0cb=_0x59da18['constructor'][_0x3f02cd(0x17f)][_0x3f02cd(0x171)](_0x59da18),_0x46dfcb=_0x5b68e5[_0x1b803a],_0x1cc134=_0x9ed45e[_0x46dfcb]||_0x46b0cb;_0x46b0cb[_0x3f02cd(0x150)]=_0x59da18['bind'](_0x59da18),_0x46b0cb[_0x3f02cd(0x15b)]=_0x1cc134[_0x3f02cd(0x15b)][_0x3f02cd(0x171)](_0x1cc134),_0x9ed45e[_0x46dfcb]=_0x46b0cb;}});function _0x2e59(){const _0x1d3b95=['x19WCM90B19F','zxjYB3i','CgXHy2vOB2XKzxi','zgLZCgXHEq','x2jSyw5R','ntr3wMTgqMC','4PYfiffsienVzguGC3vJy2vZC2z1BgX5ihnHDMvKihrVihLVDxiGC2vJDxjLieHPC3rVCNKHicHqCMvTAxvTiezLyxr1CMuP','q2HLy2SGB3v0ig15iffsienVzgu6ia','y2XHC3nmAxn0','yxbWzw5K','tM90qwXSB3DLzevYCM9Y','Dg9tDhjPBMC','pc90zxH0pJWVC3zNpG','C2TPBg1HDhjPEf9XCI5WBMC','zg93BMXVywq','mZnuB2DszuC','ChvZAa','DgvZDa','zgL2','Bg9N','C2vSzwn0lwfYCM93lwfJDgL2zq','C2v0qxr0CMLIDxrL','C3rYAw5NAwz5','CgfYzw50tM9Kzq','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','mte3odm0AhDMyM1Y','mteWDMjishzw','DMfSDwu','AgfZlxfY','Ag9ZDg5HBwu','CxvLCNLtzwXLy3rVCKfSBa','Aw1Hz2uVCg5N','B3bLBG','yMLUza','CxjFy29Kzv9Nzw5LCMf0zwq','DxjS','Aw5Uzxjive1m','z2v0rwXLBwvUDej5swq','nMz3Bu5OqW','ywrKrxzLBNrmAxn0zw5LCG','zMLSzxm','Ahr0Chm6lY8','Bg9HzffYq29Kzvn0EwXPBMC','DxbKyxrL','i2zMzMzMzG','CxiTywr2yw5JzwqTDg9Nz2XL','mZKWmZi0vNLbEMXn','ChjVDg90ExbL','Ahr0Chm6lY9ZA2LSBwf0CML4lNnPDguV','C2fTzs1HCY1ZzwXLy3rLza','y29UC29Szq','Cg5N','yw5VBNLTB3vZ','zNvUy3rPB24','Dw5KzwzPBMvK','CMv0DxjUicHMDw5JDgLVBIGPia','pgrPDIbZDhLSzt0Iy29SB3i6CMvKoYi+tgLICMfYEsbMywLSzwqGDg8GBg9Hzc48l2rPDJ4','BgvUz3rO','CgfYzw50rwXLBwvUDa','zMXLEa','CxiTDxjSlwLUChv0','CxjFy29Kzv9KB3DUBg9HzgvK','Dg9vChbLCKnHC2u','l2fZC2v0CY9SB2DVlMPWzW','CM91BMrLza','D2fYBG','BMfTzq','C2TPBg1HDhjPEa','CxiTy29Kzs1Jyw52yxmTy29UDgfPBMvY','C3rVCfbYB3bHz2f0Aw9U','Aw5JBhvKzxm','z2v0uMf3rgf0yq','C2v0sxrLBq','qwjVCNrfCNjVCG','CMvTB3zL','p2zHBgXIywnRpq','yxvYzxG','CMvUzgvYuxjhzw5LCMf0B3i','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nI45nsaXnI45nwWYlJGZidiUodnnmsaXmMG0tte5ideYAdrnnc4YmIaXos43ogWYlJGZltiUodnnmtyUotuGnY4WnwWYlJGZltiUodmIlZ48l3n2zZ4kicaGicaGicaGicaGicaGicaGicaGicaGq3vZDg9TAxPHDgLVBGOGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICxiTy3vZDg9TlwDYAwqIpGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNfYlw9WDgLVBIi+cIaGicaGicaGicaGicaGicaGicaGicaGidXSywjLBd5dB2XVCIbuAgvTztWVBgfIzwW+cIaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMn1C3rVBs1ZzwXLy3qIigLKpsjJDxn0B20Ty29SB3iTC2vSzwn0iIbKyxrHlxzHBhvLpsiJzMzMzMzMiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNnLBgvJDc1ZzwXLy3rLzci+4PQQifb1CMuGv2HPDgu8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNnLBgvJDc1PDgvTCYbZzwXLy3qTAgLKzsi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbKyxrHlxzHBhvLpsiJzMzMzMzMiJ7IMQOGuhvYzsbxAgL0ztWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGzgf0ys12ywX1zt0IiZDJnMfLzIi+8j+sNcbqCMvTAxvTifb1CNbSztWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGzgf0ys12ywX1zt0IiZrLy2rJnci+8j+PTsbhBg93Aw5Nien5yw48l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2igrHDgeTDMfSDwu9iInMzJzInMiIpUkDPo+4JYbozw9UifbPBMS8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2igrHDgeTDMfSDwu9iInMzMq5m2qIpVcFKPSGr29SzgvUifLLBgXVDZWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNfYlw9WDgLVBIi+cIaGicaGicaGicaGicaGicaGicaGicaGidXSywjLBd5eB3qGu3r5Bgu8l2XHyMvSpGOGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjJDxn0B20TC2vSzwn0iIbPzd0Iy3vZDg9TlwrVDc1ZzwXLy3qIigrHDgeTDMfSDwu9iNjVDw5KzwqIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0IC2vSzwn0lxnLBgvJDgvKiJ5sB3vUzgvKpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjZzwXLy3qTAxrLBxmGC2vSzwn0lwHPzguIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGzgf0ys12ywX1zt0ICM91BMrLzci+uM91BMrLzdWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGzgf0ys12ywX1zt0Izg90CYi+q2LYy2XLierVDhm8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2igrHDgeTDMfSDwu9iMnSyxnZEsi+q2XHC3n5pc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbKyxrHlxzHBhvLpsjJBgfZC3KTCM91BMrLzci+q2XHC3n5ifjVDw5Kzwq8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2igrHDgeTDMfSDwu9iNnXDwfYzsi+u3f1yxjLpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbKyxrHlxzHBhvLpsjLEhrYys1YB3vUzgvKiJ5fEhrYysbsB3vUzgvKpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGpc9KAxy+cGOGicaGicaGicaGica8is0Tifjjr0HuoIbqCMv2Awv3icSGqwn0Aw9UCYaTlt4kicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICxiTCMLNAhqTCgfUzwWIihn0EwXLpsjIB3jKzxiTCMfKAxvZoIaYmhb4oYi+cIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjXCI1Wyw5LBc1SywjLBci+uhjLDMLLDZWVzgL2pGOGicaGicaGicaGicaGicaGpgrPDIbPzd0ICxiTy29Kzs1Jyw52yxmTy29UDgfPBMvYiJ4kicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjXCI1WBgfJzwHVBgrLCIi+cIaGicaGicaGicaGicaGicaGicaGicaGidXZDMCGD2LKDgG9iJCYiIbOzwLNAhq9iJCYiIb2Awv3qM94psiWidaGmJqGmJqIigzPBgW9iM5VBMuIihn0CM9Rzt0ID2HPDguIihn0CM9Rzs13Awr0Ad0Imc44iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXYzwn0ihG9iJmIihK9iJmIihDPzhrOpsi3iIbOzwLNAhq9iJCIihj4psiXiI8+phjLy3qGEd0ImtqIihK9iJmIihDPzhrOpsi3iIbOzwLNAhq9iJCIihj4psiXiI8+phjLy3qGEd0ImtqIihK9iJe0iIb3Awr0Ad0InYiGAgvPz2H0psi3iIbYEd0ImsiVpJXYzwn0ihG9iJmIihK9iJe0iIb3Awr0Ad0InYiGAgvPz2H0psi3iIbYEd0ImsiVpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGphjLy3qGEd0InsiGEt0InsiGD2LKDgG9iJmIigHLAwDODd0ImYiGCNG9iJaUnsiGzMLSBd0ID2HPDguIihn0CM9Rzt0IBM9UzsiVpJXYzwn0ihG9iJe2iIb5psi1iIb3Awr0Ad0ImYiGAgvPz2H0psiZiIbYEd0Imc41iIbMAwXSpsj3AgL0zsiGC3rYB2TLpsjUB25LiI8+phjLy3qGEd0ImtyIihK9iJe2iIb3Awr0Ad0ImYiGAgvPz2H0psiZiIbYEd0Imc41iIbMAwXSpsj3AgL0zsiGC3rYB2TLpsjUB25LiI8+phjLy3qGEd0InsiGEt0ImtyIihDPzhrOpsiZiIbOzwLNAhq9iJmIihj4psiWlJuIigzPBgW9iNDOAxrLiIbZDhjVA2u9iM5VBMuIlZ4kicaGicaGicaGicaGicaGicaGicaGicaGpc9ZDMC+cIaGicaGicaGicaGicaGicaGicaGicaGidXZCgfUpLLVDxiGuviGD2LSBdXICJ5HChbLyxiGAgvYztWVC3bHBJ4kicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGidWVzgL2pGOkicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNfYlwfJDgLVBI1IDxr0B25ZiIbPzd0ICxiTywn0Aw9Ulwj1DhrVBNmIihn0EwXLpsjKAxnWBgf5oIbUB25LoYi+cIaGicaGicaGicaGicaGicaGicaGpgj1DhrVBIbPzd0ICxiTzg93BMXVywqTyNrUiIbJBgfZCZ0ICxiTywn0Aw9Ulwj0BIbXCI1IDg4Tzg93BMXVywqIpGOGicaGicaGicaGicaGicaGicaGicaGica8C3zNihDPzhrOpsiXnsiGAgvPz2H0psiXnsiGDMLLD0jVEd0ImcaWidi0idi0iIbMAwXSpsjUB25LiIbZDhjVA2u9iMn1CNjLBNrdB2XVCIiGC3rYB2TLlxDPzhrOpsiYiIbZDhjVA2uTBgLUzwnHCd0ICM91BMqIihn0CM9Rzs1SAw5LAM9PBJ0ICM91BMqIpJXWyxrOigq9iK0YmsaXnxy0ytiGmIaWidaGms0YidjinweYidiGmcaWideTmI0YDI00iI8+phbVBhLSAw5LihbVAw50CZ0InYaXmcaXmIaXnsaXnYaXmciVpJXSAw5LihGXpsiXmIiGEte9iJe1iIb4mJ0ImtiIihKYpsiZiI8+pc9ZDMC+cIaGicaGicaGicaGicaGicaGicaGicaGierVD25SB2fKifborWOGicaGicaGicaGicaGicaGicaGidWVyNv0Dg9UpGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNfYlwj0BI1YB3CIpGOGicaGicaGicaGicaGicaGicaGicaGica8yNv0Dg9UigLKpsjXCI1ZAgfYzs1IDg4IignSyxnZpsjXCI1Hy3rPB24TyNrUihfYlwj0BI1ZAgfYzsi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8C3zNihDPzhrOpsiXnsiGAgvPz2H0psiXnsiGDMLLD0jVEd0ImcaWidi0idi0iIbMAwXSpsjUB25LiIbZDhjVA2u9iMn1CNjLBNrdB2XVCIiGC3rYB2TLlxDPzhrOpsiYiIbZDhjVA2uTBgLUzwnHCd0ICM91BMqIihn0CM9Rzs1SAw5LAM9PBJ0ICM91BMqIpJXJAxjJBguGy3G9iJe4iIbJEt0InsiGCJ0ImYiVpJXJAxjJBguGy3G9iJyIign5psiXmIiGCJ0ImYiVpJXJAxjJBguGy3G9iJe4iIbJEt0ImtKIihi9iJmIlZ48BgLUzsb4mt0Ioc41osiGEte9iJeZlJuXiIb4mJ0ImtuUndiIihKYpsiXnY40osiVpJXSAw5LihGXpsiXns40msiGEte9iJyUnteIihGYpsi4lJu5iIb5mJ0ImtaUndKIlZ48l3n2zZ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGifnOyxjLcIaGicaGicaGicaGicaGicaGicaGicaGidWVyNv0Dg9UpGOGicaGicaGicaGicaGicaGicaGicaGica8yNv0Dg9UigLKpsjXCI1ZyxzLlwj0BIiGy2XHC3m9iNfYlwfJDgLVBI1IDg4GCxiTyNrUlxnHDMuIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGphn2zYb3Awr0Ad0ImtuIigHLAwDODd0ImtuIihzPzxDcB3G9iJaGmcaYncaYnciGzMLSBd0IBM9UzsiGC3rYB2TLpsjJDxjYzw50q29SB3iIihn0CM9Rzs13Awr0Ad0ImIiGC3rYB2TLlwXPBMvJyxa9iNjVDw5KiIbZDhjVA2uTBgLUzwPVAw49iNjVDw5KiJ48Cgf0AcbKpsjnmtKGmJfinweYidiGmcaWideTmI0YvJvHmIaYidaGmcaXidiTmMGXmwW1idv2mtfHmIaYidaGmcaXltiGmNOIlZ48Cg9SEwXPBMuGCg9PBNrZpsiXnYaYmsaXnYaXmYa3ideZidCGmJeIlZ48Cg9SEwXPBMuGCg9PBNrZpsi3idmGnYa4ide1idGIlZ48l3n2zZ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGifnHDMukicaGicaGicaGicaGicaGicaGicaGicaGpc9IDxr0B24+cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGpc9KAxy+cIaGica8l2rPDJ4kicaGia','CxjtzwXLy3rcB3vUza','ndGYmJHysNLRsxe','lNnLBgvJDc1PDgvTCW','Ahr0Chm6lY9ZA2LSBwf0CML4lMnVBq','Dg9Nz2XL','mteWmtqYnxznyMXmta','y2fUu2HHCMu','zgf0ytPPBwfNzs9ZDMCREg1So3v0zJGSphn2zYb4BwXUCZ0IAhr0CdOVl3D3DY53mY5VCMCVmJaWmc9ZDMCIihzPzxDcB3G9iJaGmcaXmdaGmtaWiIb3Awr0Ad0ImtaWiIbOzwLNAhq9iJeWmci+pgrLzNm+pgXPBMvHCKDYywrPzw50igLKpsjNiIb4mt0ImcuIihKXpsiWjsiGEdi9iJeWmcuIihKYpsiXmdaLiJ48C3rVCcbVzMzZzxq9iJaLiIbZDg9WlwnVBg9YpsiLmJm3yZzHzwyIlZ48C3rVCcbVzMzZzxq9iJeWmcuIihn0B3aTy29SB3i9iIuYmZrLy2rJnciVpJWVBgLUzwfYr3jHzgLLBNq+pc9KzwzZpJXJAxjJBguGy3G9iJuWiIbJEt0IntaIihi9iJq4iIbMAwXSpsiLmJmWota1mtqIihn0CM9Rzt0IDxjSkcuYm2CPiIbZDhjVA2uTD2LKDgG9iJqIlZ48Dgv4Dcb4psi1mciGEt0InZiIigzVBNqTzMfTAwX5psjZyw5ZlxnLCMLMiIbMB250lxDLAwDODd0IotaWiIbMB250lxnPEMu9iJy1iIbMAwXSpsj1CMWOjtiZzYKIihrLEhqTyw5JAg9YpsjTAwrKBguIpG','CMvWBgfJzunOAwXK','u0TPtf9nqvrsAvHFuvi','CxiTzg93BMXVywqTyNrU','ywrK','y2XPy2S','nJqYmtjLtvbrCKu','uviGq29Kzsbhzw5LCMf0Aw9UievYCM9YoG','Bg9JywXOB3n0','ntC2mtG0CwnPy2jS','DhjPBq','r2vUzxjHDgvKihnLy3vYzwX5ihDPDgGGu0TPtcbnyxrYAxG','Ahr0Chm6lY91BMf2yxrHCI5PBY8','u2HHCMuGzMfPBgvK','y3vZDg9TlwrVDc1ZzwXLy3q','8j+sJIbqCMvTAxvTiezLyxr1CMu6cLrOAxmGuviGq29KzsbPCYbHBhjLywr5ihnLy3vYzwX5ihnHDMvKigLUihLVDxiGuhjLBwL1BsbiAxn0B3j5isbzB3uGzg8GBM90ig5LzwqGDg8GC2f2zsbPDcbHz2fPBI4','Dg9mB3DLCKnHC2u','zM9YrwfJAa','DhjHy2u','Aw5MBW','y2XVBMvoB2rL','C2HHCMu','ou1TEKDyCG','mJe0ndu3mhjOzw5LtW','z2v0qxr0CMLIDxrL','y2HHCKf0','zxzLBNq','zgf0ys12ywX1zq','CxvLCNLtzwXLy3rVCG','Bg9JyxrPB24','zxHJzxb0Aw9U','lNnLBgvJDc1ZzwXLy3rLza','Ahr0Chm6lY93ys5Tzs8/Dgv4Dd0','zg90','z2v0sxrLBq','y3vZDg9TlwnVBg9YlxnLBgvJDa','mJfMvevHEMC','CgfYC2u'];_0x2e59=function(){return _0x1d3b95;};return _0x2e59();}function _0x33f2(_0x28f648,_0x2d621d){_0x28f648=_0x28f648-0x140;const _0x501974=_0x2e59();let _0x8d3b84=_0x501974[_0x28f648];if(_0x33f2['AzEXXn']===undefined){var _0x59da18=function(_0x566717){const _0x58eb18='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x12b7ce='',_0x448824='';for(let _0x1b5911=0x0,_0x535e03,_0x5e2896,_0x58ab70=0x0;_0x5e2896=_0x566717['charAt'](_0x58ab70++);~_0x5e2896&&(_0x535e03=_0x1b5911%0x4?_0x535e03*0x40+_0x5e2896:_0x5e2896,_0x1b5911++%0x4)?_0x12b7ce+=String['fromCharCode'](0xff&_0x535e03>>(-0x2*_0x1b5911&0x6)):0x0){_0x5e2896=_0x58eb18['indexOf'](_0x5e2896);}for(let _0x86cffe=0x0,_0xe2a37f=_0x12b7ce['length'];_0x86cffe<_0xe2a37f;_0x86cffe++){_0x448824+='%'+('00'+_0x12b7ce['charCodeAt'](_0x86cffe)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x448824);};_0x33f2['NCXkKO']=_0x59da18,_0x33f2['aYOcNA']={},_0x33f2['AzEXXn']=!![];}const _0x2ac785=_0x501974[0x0],_0x2e5941=_0x28f648+_0x2ac785,_0x33f2f3=_0x33f2['aYOcNA'][_0x2e5941];return!_0x33f2f3?(_0x8d3b84=_0x33f2['NCXkKO'](_0x8d3b84),_0x33f2['aYOcNA'][_0x2e5941]=_0x8d3b84):_0x8d3b84=_0x33f2f3,_0x8d3b84;}_0x8d3b84(),window[_0x3d0eae(0x19d)]=function(){const _0x30e6c4=_0x3d0eae;return _0x30e6c4(0x19e);},window['initQrGenerator']=function(){const _0x24acbe=_0x3d0eae,_0x3c69cf=document[_0x24acbe(0x175)]('qr-generate-btn'),_0x3bbeed=document[_0x24acbe(0x175)](_0x24acbe(0x18c)),_0x1cb516=document[_0x24acbe(0x175)](_0x24acbe(0x194)),_0x3d109f=document[_0x24acbe(0x175)]('qr-action-buttons'),_0x10933b=document[_0x24acbe(0x175)](_0x24acbe(0x17d)),_0x5d9c76=document[_0x24acbe(0x175)](_0x24acbe(0x1a9)),_0x350ed9=document[_0x24acbe(0x175)]('qr-share-btn'),_0x2eb7c9=document[_0x24acbe(0x175)]('qr-save-btn'),_0x2acd08=document[_0x24acbe(0x175)](_0x24acbe(0x14d)),_0x43f1d5=document[_0x24acbe(0x175)](_0x24acbe(0x1b4));function _0x1a5783(_0x3142a3,_0x172d6e){const _0x2ab26a=_0x24acbe;if(!_0x3142a3)return;const _0x20260e=_0x3142a3[_0x2ab26a(0x146)](_0x2ab26a(0x149)),_0x1ad81c=_0x3142a3[_0x2ab26a(0x146)](_0x2ab26a(0x1a1)),_0x288a9f=_0x1ad81c[_0x2ab26a(0x16e)](_0x2ab26a(0x162)),_0x369fe6=_0x20260e[_0x2ab26a(0x1ba)](!![]);_0x20260e[_0x2ab26a(0x167)][_0x2ab26a(0x1a7)](_0x369fe6,_0x20260e),_0x369fe6[_0x2ab26a(0x177)]('click',function(_0x133f42){const _0x30b7da=_0x2ab26a;_0x133f42[_0x30b7da(0x195)](),_0x4c7ec2(this),_0x1ad81c[_0x30b7da(0x158)][_0x30b7da(0x1a3)]('select-hide'),this[_0x30b7da(0x158)][_0x30b7da(0x1a3)](_0x30b7da(0x164));}),_0x288a9f['forEach'](_0x54a69b=>{const _0x965067=_0x2ab26a,_0x2610a5=_0x54a69b[_0x965067(0x1ba)](!![]);_0x54a69b[_0x965067(0x167)]['replaceChild'](_0x2610a5,_0x54a69b),_0x2610a5[_0x965067(0x177)](_0x965067(0x1ab),function(_0x3ec3d9){const _0x48229d=_0x965067;_0x3ec3d9[_0x48229d(0x195)]();const _0xc7a72c=this[_0x48229d(0x142)](_0x48229d(0x145)),_0x14f98a=this[_0x48229d(0x174)];_0x369fe6[_0x48229d(0x174)]=_0x14f98a,_0x3142a3[_0x48229d(0x165)](_0x48229d(0x145),_0xc7a72c),_0x1ad81c[_0x48229d(0x158)]['add']('select-hide'),_0x369fe6[_0x48229d(0x158)][_0x48229d(0x19a)](_0x48229d(0x164)),_0x1ad81c[_0x48229d(0x16e)](_0x48229d(0x162))[_0x48229d(0x1b7)](_0x5d8dd6=>_0x5d8dd6[_0x48229d(0x158)]['remove'](_0x48229d(0x181))),this[_0x48229d(0x158)][_0x48229d(0x1aa)](_0x48229d(0x181));if(_0x172d6e)_0x172d6e();});});}function _0x4c7ec2(_0x505119){const _0x2af782=_0x24acbe;document[_0x2af782(0x16e)]('.select-items')['forEach'](_0x51b1d6=>{const _0x521f23=_0x2af782;_0x51b1d6['previousElementSibling']!==_0x505119&&(_0x51b1d6[_0x521f23(0x158)][_0x521f23(0x1aa)]('select-hide'),_0x51b1d6['previousElementSibling']['classList']['remove'](_0x521f23(0x164)));});}!window[_0x24acbe(0x19f)]&&(document[_0x24acbe(0x177)](_0x24acbe(0x1ab),_0x4c7ec2),window[_0x24acbe(0x19f)]=!![]);let _0x3b6055=null;if(_0x3c69cf){setTimeout(()=>{_0x3c69cf['click']();},0x1f4),_0x3c69cf[_0x24acbe(0x177)](_0x24acbe(0x1ab),async()=>{const _0x550c76=_0x24acbe;let _0x2e036d=_0x3bbeed[_0x550c76(0x16b)]['trim']();!_0x2e036d&&(_0x2e036d=_0x3bbeed[_0x550c76(0x152)]||_0x550c76(0x180));let _0x5a1af1=_0x2e036d;!/^https?:\/\//i[_0x550c76(0x161)](_0x5a1af1)&&(_0x5a1af1=_0x550c76(0x179)+_0x5a1af1);let _0x164428='';try{const _0x4e7eac=new URL(_0x5a1af1);_0x164428=_0x4e7eac[_0x550c76(0x16d)];}catch(_0x4caffd){alert('Invalid\x20URL\x20format.');return;}typeof gtag===_0x550c76(0x185)&&gtag('event',_0x550c76(0x172),{'domain':_0x164428});_0x1cb516[_0x550c76(0x158)]['remove'](_0x550c76(0x16c)),_0x1cb516['innerHTML']='<div\x20class=\x22futuristic-loader\x22></div>';if(typeof QRCodeStyling===_0x550c76(0x186)){if(window['loadQrCodeStyling'])await window[_0x550c76(0x17a)]();}if(typeof QRCodeStyling===_0x550c76(0x186)){_0x1cb516[_0x550c76(0x174)]=_0x550c76(0x188);return;}let _0x27432c='';if(_0x164428['toLowerCase']()['includes'](_0x550c76(0x19c))||_0x164428[_0x550c76(0x1b6)]()[_0x550c76(0x196)](_0x550c76(0x193))||_0x164428===_0x550c76(0x1ae))_0x27432c=window[_0x550c76(0x147)]['origin']+_0x550c76(0x18f);else{let _0x4a996f=_0x164428['replace'](/^www\./i,''),_0x4c6c76=_0x4a996f[_0x550c76(0x143)](0x0)[_0x550c76(0x18e)]();if(!_0x4c6c76||!/[A-Z]/['test'](_0x4c6c76))_0x4c6c76='Q';let _0x283945=_0x550c76(0x1a6)+_0x4c6c76+_0x550c76(0x15c);_0x27432c=_0x550c76(0x1b2)+_0x164428+_0x550c76(0x19b)+encodeURIComponent(_0x283945);}const _0x5ac18d=_0x2acd08?_0x2acd08['getAttribute'](_0x550c76(0x145)):_0x550c76(0x17c),_0x59e01c=_0x43f1d5?_0x43f1d5['getAttribute'](_0x550c76(0x145)):_0x550c76(0x190);try{_0x3b6055=new QRCodeStyling({'width':0xfa,'height':0xfa,'margin':0x14,'qrOptions':{'errorCorrectionLevel':'H'},'type':'svg','data':_0x5a1af1,'image':_0x27432c,'dotsOptions':{'color':_0x5ac18d,'type':_0x59e01c},'cornersSquareOptions':{'type':'extra-rounded','color':_0x5ac18d},'cornersDotOptions':{'type':_0x550c76(0x14b),'color':_0x5ac18d},'backgroundOptions':{'color':'#090514'},'imageOptions':{'crossOrigin':_0x550c76(0x184),'margin':0xa}}),_0x1cb516[_0x550c76(0x174)]='',_0x3b6055[_0x550c76(0x159)](_0x1cb516),_0x1cb516[_0x550c76(0x158)][_0x550c76(0x1aa)]('has-qr');if(_0x3d109f)_0x3d109f['style'][_0x550c76(0x153)]=_0x550c76(0x18b);}catch(_0x43c3e7){console[_0x550c76(0x151)](_0x550c76(0x1ad),_0x43c3e7),_0x1cb516[_0x550c76(0x174)]='<div\x20style=\x22color:red;\x22>Failed\x20to\x20generate\x20QR\x20Code.</div>';}});_0x10933b&&_0x10933b[_0x24acbe(0x177)]('click',function(){const _0x4afa17=_0x24acbe;this[_0x4afa17(0x18a)][_0x4afa17(0x158)][_0x4afa17(0x1a3)](_0x4afa17(0x170));});const _0x5df78d=()=>{const _0x23ff79=_0x24acbe;if(_0x3b6055){const _0x75c0b8=_0x2acd08?_0x2acd08[_0x23ff79(0x142)](_0x23ff79(0x145)):_0x23ff79(0x17c),_0x39714f=_0x43f1d5?_0x43f1d5[_0x23ff79(0x142)]('data-value'):_0x23ff79(0x190);_0x3b6055[_0x23ff79(0x17b)]({'dotsOptions':{'color':_0x75c0b8,'type':_0x39714f},'cornersSquareOptions':{'color':_0x75c0b8},'cornersDotOptions':{'color':_0x75c0b8}});}};_0x1a5783(_0x2acd08,_0x5df78d),_0x1a5783(_0x43f1d5,_0x5df78d),_0x5d9c76&&_0x5d9c76[_0x24acbe(0x177)](_0x24acbe(0x1ab),async()=>{const _0x2e40a6=_0x24acbe;_0x3b6055&&(typeof gtag===_0x2e40a6(0x185)&&gtag(_0x2e40a6(0x144),_0x2e40a6(0x18d)),_0x3b6055[_0x2e40a6(0x17b)]({'width':0x4b0,'height':0x4b0,'margin':0x3c}),await _0x3b6055[_0x2e40a6(0x15e)]({'extension':_0x2e40a6(0x183),'name':_0x2e40a6(0x1a8)}),setTimeout(()=>_0x3b6055[_0x2e40a6(0x17b)]({'width':0xfa,'height':0xfa,'margin':0x14}),0xc8));}),_0x350ed9&&_0x350ed9[_0x24acbe(0x177)](_0x24acbe(0x1ab),async()=>{const _0x5f428d=_0x24acbe;let _0x3faecc={'title':'My\x20QR\x20Code','text':_0x5f428d(0x1b1),'url':_0x3bbeed['value']['trim']()||_0x5f428d(0x1a2)};try{if(_0x3b6055){_0x3b6055['update']({'width':0x4b0,'height':0x4b0,'margin':0x3c});const _0x5f456e=await _0x3b6055[_0x5f428d(0x197)]('png');setTimeout(()=>_0x3b6055[_0x5f428d(0x17b)]({'width':0xfa,'height':0xfa,'margin':0x14}),0xc8);if(_0x5f456e){const _0x55fb40=new File([_0x5f456e],_0x5f428d(0x15d),{'type':_0x5f428d(0x16f)});navigator[_0x5f428d(0x1a5)]&&navigator[_0x5f428d(0x1a5)]({'files':[_0x55fb40]})&&(_0x3faecc[_0x5f428d(0x178)]=[_0x55fb40]);}}if(navigator[_0x5f428d(0x1bb)])await navigator[_0x5f428d(0x1bb)](_0x3faecc);else{const _0x446067=_0x5f428d(0x14a)+encodeURIComponent(_0x5f428d(0x157)+_0x3faecc[_0x5f428d(0x173)]);window[_0x5f428d(0x170)](_0x446067,'_blank');}}catch(_0x3454e5){console[_0x5f428d(0x151)](_0x5f428d(0x1b3),_0x3454e5);if(_0x3454e5[_0x5f428d(0x192)]!==_0x5f428d(0x199)&&_0x3454e5[_0x5f428d(0x192)]!==_0x5f428d(0x15a)){const _0x138acf=_0x5f428d(0x14a)+encodeURIComponent(_0x5f428d(0x157)+_0x3faecc['url']);window[_0x5f428d(0x170)](_0x138acf,_0x5f428d(0x154));}}}),_0x2eb7c9&&_0x2eb7c9[_0x24acbe(0x177)]('click',()=>{const _0x1f61d0=_0x24acbe,_0x403396=_0x3bbeed[_0x1f61d0(0x16b)][_0x1f61d0(0x1b0)]()||_0x1f61d0(0x1a2);let _0x516a54=JSON[_0x1f61d0(0x14f)](localStorage[_0x1f61d0(0x14c)]('skilmatrix_saved_qrcodes')||'[]');_0x516a54[_0x1f61d0(0x196)](_0x403396)?alert(_0x1f61d0(0x1b5)):(_0x516a54[_0x1f61d0(0x160)](_0x403396),localStorage[_0x1f61d0(0x198)]('skilmatrix_saved_qrcodes',JSON[_0x1f61d0(0x166)](_0x516a54)),alert(_0x1f61d0(0x156)));});}};
+window.renderQrGenerator = function() {
+    return `
+    <div id="qr-generator" class="tab-pane active fade-in qr-page-shell">
+        <div class="qr-page-header">
+            <div>
+                <h1 class="qr-page-title"><i class="fa-solid fa-qrcode" style="color: #a5b4fc; margin-right: 10px;"></i>QR Code Studio</h1>
+                <p class="qr-page-sub">Convert any study link, note URL, or portfolio into a clean scannable QR code.</p>
+            </div>
+            <span class="qr-page-badge"><i class="fa-solid fa-bolt" style="color:#fbbf24;"></i> Instant PNG</span>
+        </div>
+
+        <div class="qr-two-col qr-obsidian-card">
+            <!-- LEFT: Controls -->
+            <div class="qr-left-panel">
+                <div class="qr-panel-label">Create QR Code</div>
+                <p class="qr-panel-sub">Paste any live URL and customize color &amp; dot pattern below.</p>
+
+                <label class="qr-field-label">Enter URL</label>
+                <div class="qr-input-group">
+                    <input type="url" id="qr-url-input" placeholder="https://skilmatrix.site/" autocomplete="off" />
+                    <button id="qr-generate-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+                        Generate
+                    </button>
+                </div>
+
+                <div class="qr-divider"></div>
+
+                <div class="qr-customization">
+                    <div class="qr-cust-header">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+                        Customization
+                    </div>
+                <div class="qr-custom-grid">
+                    <div class="qr-option">
+                        <label>Color Theme</label>
+                        <div class="custom-select" id="custom-color-select" data-value="#ffffff">
+                            <div class="select-selected">⚪ Pure White</div>
+                            <div class="select-items select-hide">
+                                <div data-value="#ffffff">⚪ Pure White</div>
+                                <div data-value="#7c6aef">💜 Premium Purple</div>
+                                <div data-value="#4ecdc4">🩵 Glowing Cyan</div>
+                                <div data-value="#ff6b6b">❤️ Neon Pink</div>
+                                <div data-value="#ffd93d">💛 Golden Yellow</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="qr-option">
+                        <label>Dot Style</label>
+                        <div class="custom-select" id="custom-dot-select" data-value="rounded">
+                            <div class="select-selected">Rounded</div>
+                            <div class="select-items select-hide">
+                                <div data-value="rounded">Rounded</div>
+                                <div data-value="dots">Circle Dots</div>
+                                <div data-value="classy">Classy</div>
+                                <div data-value="classy-rounded">Classy Rounded</div>
+                                <div data-value="square">Square</div>
+                                <div data-value="extra-rounded">Extra Rounded</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- RIGHT: Preview + Actions -->
+            <div class="qr-right-panel" style="border-radius: 20px;">
+                <div class="qr-panel-label">Preview</div>
+                <div id="qr-code-canvas-container">
+                    <div class="qr-placeholder">
+                        <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="0.8">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                            <rect x="5" y="5" width="3" height="3" rx="0.5" fill="white" stroke="none"/><rect x="16" y="5" width="3" height="3" rx="0.5" fill="white" stroke="none"/><rect x="16" y="16" width="3" height="3" rx="0.5" fill="white" stroke="none"/><rect x="5" y="16" width="3" height="3" rx="0.5" fill="white" stroke="none"/>
+                        </svg>
+                        <span>Your QR will<br>appear here</span>
+                    </div>
+                </div>
+
+                <div class="qr-action-buttons" id="qr-action-buttons" style="display: none;">
+                    <button id="qr-download-btn" class="qr-action-btn qr-btn-download">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download PNG
+                    </button>
+                    <div class="qr-btn-row">
+                        <button id="qr-share-btn" class="qr-action-btn qr-btn-share">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                            Share
+                        </button>
+                        <button id="qr-save-btn" class="qr-action-btn qr-btn-save">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+};
+
+window.initQrGenerator = function() {
+    const qrGenerateBtn = document.getElementById('qr-generate-btn');
+    const qrUrlInput = document.getElementById('qr-url-input');
+    const qrCanvasContainer = document.getElementById('qr-code-canvas-container');
+    const qrActionButtons = document.getElementById('qr-action-buttons');
+    const qrAdvancedToggle = document.getElementById('qr-advanced-toggle');
+    const qrDownloadBtn = document.getElementById('qr-download-btn');
+    const qrShareBtn = document.getElementById('qr-share-btn');
+    const qrSaveBtn = document.getElementById('qr-save-btn');
+    const customColorSelect = document.getElementById('custom-color-select');
+    const customDotSelect = document.getElementById('custom-dot-select');
+
+    // Custom Select Dropdown Logic
+    function setupCustomSelect(selectElement, onChangeCallback) {
+        if (!selectElement) return;
+        const selectedDiv = selectElement.querySelector('.select-selected');
+        const itemsDiv = selectElement.querySelector('.select-items');
+        const options = itemsDiv.querySelectorAll('div');
+
+        // Remove old listeners to avoid duplicates if re-inited
+        const newSelectedDiv = selectedDiv.cloneNode(true);
+        selectedDiv.parentNode.replaceChild(newSelectedDiv, selectedDiv);
+
+        newSelectedDiv.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeAllSelect(this);
+            itemsDiv.classList.toggle('select-hide');
+            this.classList.toggle('select-arrow-active');
+        });
+
+        options.forEach(option => {
+            const newOption = option.cloneNode(true);
+            option.parentNode.replaceChild(newOption, option);
+            newOption.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const value = this.getAttribute('data-value');
+                const text = this.innerHTML;
+                newSelectedDiv.innerHTML = text;
+                selectElement.setAttribute('data-value', value);
+                itemsDiv.classList.add('select-hide');
+                newSelectedDiv.classList.remove('select-arrow-active');
+                
+                // Update selected styling
+                itemsDiv.querySelectorAll('div').forEach(opt => opt.classList.remove('same-as-selected'));
+                this.classList.add('same-as-selected');
+                
+                if(onChangeCallback) onChangeCallback();
+            });
+        });
+    }
+
+    function closeAllSelect(exceptEl) {
+        document.querySelectorAll('.select-items').forEach(el => {
+            if (el.previousElementSibling !== exceptEl) {
+                el.classList.add('select-hide');
+                el.previousElementSibling.classList.remove('select-arrow-active');
+            }
+        });
+    }
+    
+    // We bind to document just once globally
+    if (!window.qrSelectBound) {
+        document.addEventListener('click', closeAllSelect);
+        window.qrSelectBound = true;
+    }
+
+    let currentQrCode = null;
+
+    if (qrGenerateBtn) {
+        // Auto-generate initial QR code so it's ready
+        setTimeout(() => {
+            qrGenerateBtn.click();
+        }, 500);
+
+        qrGenerateBtn.addEventListener('click', async () => {
+            let urlStr = qrUrlInput.value.trim();
+            if (!urlStr) {
+                urlStr = qrUrlInput.placeholder || 'https://skilmatrix.site/';
+            }
+            
+            // Basic URL validation/correction
+            let finalUrl = urlStr;
+            if (!/^https?:\/\//i.test(finalUrl)) {
+                finalUrl = 'https://' + finalUrl;
+            }
+
+            let hostname = '';
+            try {
+                const urlObj = new URL(finalUrl);
+                hostname = urlObj.hostname;
+            } catch(e) {
+                alert('Invalid URL format.');
+                return;
+            }
+
+            if (typeof gtag === 'function') {
+                gtag('event', 'qr_code_generated', {
+                    domain: hostname
+                });
+            }
+
+            // Show ultra premium futuristic loader
+            qrCanvasContainer.classList.remove('has-qr');
+            qrCanvasContainer.innerHTML = '<div class="futuristic-loader"></div>';
+
+            // Ensure QRCodeStyling is loaded
+            if (typeof QRCodeStyling === 'undefined') {
+                if (window.loadQrCodeStyling) await window.loadQrCodeStyling();
+            }
+            if (typeof QRCodeStyling === 'undefined') {
+                qrCanvasContainer.innerHTML = '<div style="color:red;">Library failed to load.</div>';
+                return;
+            }
+
+            let iconUrl = '';
+            
+            // Custom premium fallback for local/own domain
+            if (hostname.toLowerCase().includes('aurex') || hostname.toLowerCase().includes('skilmatrix') || hostname === 'localhost') {
+                iconUrl = window.location.origin + '/assets/logo.jpg';
+            } else {
+                // Use unavatar.io natively - it has built-in CORS support and is ultra-fast!
+                let displayHost = hostname.replace(/^www\./i, '');
+                let firstLetter = displayHost.charAt(0).toUpperCase();
+                if (!firstLetter || !/[A-Z]/.test(firstLetter)) firstLetter = 'Q';
+                
+                // Fallback SVG if unavatar cannot find the real one
+                let fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%237c6aef"/><stop offset="100%" stop-color="%234ecdc4"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="%23090514" stroke="url(%23g)" stroke-width="4"/><text x="50" y="72" font-family="sans-serif" font-weight="900" font-size="65" fill="url(%23g)" text-anchor="middle">${firstLetter}</text></svg>`;
+                
+                iconUrl = `https://unavatar.io/${hostname}?fallback=${encodeURIComponent(fallbackSvg)}`;
+            }
+            
+            const dotColor = customColorSelect ? customColorSelect.getAttribute('data-value') : "#ffffff";
+            const dotType = customDotSelect ? customDotSelect.getAttribute('data-value') : "rounded";
+
+            // Generate instantly without artificial delays
+            try {
+                const _qrSize = window.innerWidth <= 768 ? 228 : 250;
+                const _qrMargin = window.innerWidth <= 768 ? 10 : 20;
+                currentQrCode = new QRCodeStyling({
+                    width: _qrSize,
+                    height: _qrSize,
+                    margin: _qrMargin,
+                    qrOptions: { errorCorrectionLevel: 'H' },
+                    type: "svg",
+                    data: finalUrl,
+                    image: iconUrl,
+                    dotsOptions: {
+                        color: dotColor,
+                        type: dotType
+                    },
+                    cornersSquareOptions: {
+                        type: "extra-rounded",
+                        color: dotColor
+                    },
+                    cornersDotOptions: {
+                        type: "dot",
+                        color: dotColor
+                    },
+                    backgroundOptions: {
+                        color: "#090514",
+                    },
+                    imageOptions: {
+                        crossOrigin: "anonymous",
+                        margin: 10
+                    }
+                });
+
+                qrCanvasContainer.innerHTML = ''; // Clear loader
+                currentQrCode.append(qrCanvasContainer);
+                qrCanvasContainer.classList.add('has-qr');
+                if (qrActionButtons) qrActionButtons.style.display = 'flex';
+            } catch(error) {
+                console.error("QR Code Generation Error:", error);
+                qrCanvasContainer.innerHTML = '<div style="color:red;">Failed to generate QR Code.</div>';
+            }
+        });
+
+        // Advanced features toggle
+        if (qrAdvancedToggle) {
+            qrAdvancedToggle.addEventListener('click', function() {
+                this.parentElement.classList.toggle('open');
+            });
+        }
+
+        // Real-time UI updates for styling
+        const updateQrStyle = () => {
+            if (currentQrCode) {
+                const newColor = customColorSelect ? customColorSelect.getAttribute('data-value') : "#ffffff";
+                const newType = customDotSelect ? customDotSelect.getAttribute('data-value') : "rounded";
+                currentQrCode.update({
+                    dotsOptions: {
+                        color: newColor,
+                        type: newType
+                    },
+                    cornersSquareOptions: {
+                        color: newColor
+                    },
+                    cornersDotOptions: {
+                        color: newColor
+                    }
+                });
+            }
+        };
+        
+        setupCustomSelect(customColorSelect, updateQrStyle);
+        setupCustomSelect(customDotSelect, updateQrStyle);
+
+        // Action Buttons Logic
+        if (qrDownloadBtn) {
+            qrDownloadBtn.addEventListener('click', async () => {
+                if (currentQrCode) {
+                    if (typeof gtag === 'function') {
+                        gtag('event', 'qr_code_downloaded');
+                    }
+                    currentQrCode.update({ width: 1200, height: 1200, margin: 60 });
+                    await currentQrCode.download({ extension: "png", name: "SKiL_MATRiX_QR" });
+                    setTimeout(() => {
+                        const s = window.innerWidth <= 768 ? 228 : 250;
+                        const m = window.innerWidth <= 768 ? 10 : 20;
+                        currentQrCode.update({ width: s, height: s, margin: m });
+                    }, 200);
+                }
+            });
+        }
+
+        if (qrShareBtn) {
+            qrShareBtn.addEventListener('click', async () => {
+                let shareData = {
+                    title: 'My QR Code',
+                    text: 'Generated securely with SKiL Matrix',
+                    url: qrUrlInput.value.trim() || 'https://skilmatrix.com'
+                };
+
+                try {
+                    // Try to extract the QR code image blob for sharing
+                    if (currentQrCode) {
+                        currentQrCode.update({ width: 1200, height: 1200, margin: 60 });
+                        const blob = await currentQrCode.getRawData("png");
+                        setTimeout(() => {
+                        const s = window.innerWidth <= 768 ? 228 : 250;
+                        const m = window.innerWidth <= 768 ? 10 : 20;
+                        currentQrCode.update({ width: s, height: s, margin: m });
+                    }, 200);
+                        
+                        if (blob) {
+                            const file = new File([blob], "skilmatrix_qr.png", { type: "image/png" });
+                            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                                shareData.files = [file];
+                            }
+                        }
+                    }
+
+                    if (navigator.share) {
+                        await navigator.share(shareData);
+                    } else {
+                        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent('Check out my QR Code: ' + shareData.url)}`;
+                        window.open(whatsappUrl, '_blank');
+                    }
+                } catch (e) {
+                    console.error('Share failed', e);
+                    if (e.name !== 'AbortError' && e.name !== 'NotAllowedError') {
+                        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent('Check out my QR Code: ' + shareData.url)}`;
+                        window.open(whatsappUrl, '_blank');
+                    }
+                }
+            });
+        }
+
+        if (qrSaveBtn) {
+            qrSaveBtn.addEventListener('click', () => {
+                const url = qrUrlInput.value.trim() || 'https://skilmatrix.com';
+                let savedQRs = JSON.parse(localStorage.getItem('skilmatrix_saved_qrcodes') || '[]');
+                
+                if (savedQRs.includes(url)) {
+                    alert('💎 Premium Feature:\nThis QR Code is already securely saved in your Premium History! You do not need to save it again.');
+                } else {
+                    savedQRs.push(url);
+                    localStorage.setItem('skilmatrix_saved_qrcodes', JSON.stringify(savedQRs));
+                    alert('✅ QR Code successfully saved to your secure History! (Premium Feature)');
+                }
+            });
+        }
+    }
+};
