@@ -5467,6 +5467,12 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                     <td data-label="Plan Status" style="padding:0.85rem 1rem;">
                         <div>${planDisplay}</div>
                         ${expiryDisplay}
+                        ${(Array.isArray(r.queued_plans) && r.queued_plans.length) ? r.queued_plans.map(q => {
+                            const qLabel = q.tier === 'pro' ? 'PRO' : 'ARENA';
+                            const qStart = q.startsAt ? new Date(q.startsAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
+                            const qEnd = q.endsAt ? new Date(q.endsAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+                            return `<div style="margin-top:5px;display:inline-flex;align-items:center;gap:4px;font-size:0.66rem;font-weight:700;color:#60a5fa;background:rgba(96,165,250,0.12);border:1px solid rgba(96,165,250,0.3);padding:2px 7px;border-radius:6px;white-space:nowrap;">◷ QUEUED · ${qLabel} · ${Number(q.durationDays || 0)}d${qEnd ? ` (${escapeHtml(qStart)} → ${escapeHtml(qEnd)})` : ''}</div>`;
+                        }).join('') : ''}
                     </td>
                     <td data-label="Payment &amp; Gateway" style="padding:0.85rem 1rem;">
                         ${transactionText}

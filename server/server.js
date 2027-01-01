@@ -1822,6 +1822,28 @@ app.get('/api/admin/subscriptions', academicRateLimit, requireAdminOrSuperAdmin,
         const { data: paymentsData, error: paymentsError } = await supabase.from('payment_logs').select('*').order('created_at', { ascending: false });
         if (paymentsError) throw paymentsError;
 
+        // Fetch queued plans from user_subscriptions ledger so Admin Panel mirrors live user queue
+        const queuedByUid = new Map();
+        try {
+            const { data: subRows } = await supabase.from('user_subscriptions').select('*');
+            const nowQMs = Date.now();
+            (subRows || []).forEach(s => {
+                if (!s || !s.uid || s.status !== 'queued') return;
+                const eMs = s.ends_at ? new Date(s.ends_at).getTime() : 0;
+                if (!Number.isFinite(eMs) || eMs <= nowQMs) return;
+                if (!queuedByUid.has(s.uid)) queuedByUid.set(s.uid, []);
+                queuedByUid.get(s.uid).push({
+                    tier: normalizeBasePlanId(s.plan_tier),
+                    startsAt: s.starts_at,
+                    endsAt: s.ends_at,
+                    durationDays: s.duration_days,
+                    source: s.source || 'queued_carryover'
+                });
+            });
+        } catch (qErr) {
+            console.warn('Admin queued subscriptions fetch warning:', qErr?.message || qErr);
+        }
+
         // Collect ONLY active non-free plans and payment UIDs (avoids querying D1/Firestore/Auth for all free users)
         const nowCheckMs = Date.now();
         const activeNonFreePlans = (plansData || []).filter(p => {
@@ -2149,6 +2171,13 @@ app.get('/api/admin/subscriptions', academicRateLimit, requireAdminOrSuperAdmin,
             if (pid.startsWith('pro')) proActive++;
             else if (pid.startsWith('coding_arena')) arenaActive++;
             if (expMs && (expMs - nowMs) <= sevenDaysMs) expiringSoon++;
+        });
+
+        // Attach queued subscription segments so Admin Panel shows exact UP NEXT plans
+        rows.forEach(r => {
+            const uKey = r.firebase_uid || r.uid || r.id;
+            const qList = queuedByUid.get(uKey) || [];
+            r.queued_plans = qList.sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
         });
 
         res.json({
