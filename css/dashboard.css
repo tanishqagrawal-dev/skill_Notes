@@ -6244,6 +6244,17 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
         transition: background-color 0.15s ease, color 0.15s ease;
     }
 
+    body.dashboard-body.dash-light-mode .sidebar-close-btn {
+        color: #2c241b !important;
+        background: rgba(44, 36, 27, 0.08) !important;
+        border: 1px solid rgba(44, 36, 27, 0.2) !important;
+    }
+
+    body.dashboard-body.dash-light-mode .sidebar-close-btn:hover {
+        background: rgba(44, 36, 27, 0.14) !important;
+        color: #140f0a !important;
+    }
+
 
     .sidebar-footer {
         padding: clamp(0.65rem, 1.1vh, 0.85rem) 0.75rem 0 !important;
@@ -8013,6 +8024,21 @@ body:has(#ai-coach-tab) #skil-ai-widget-container {
     border-radius: 50%;
     background: #fbbf24;
     animation: dashDotPulse 1.8s ease-in-out infinite;
+}
+
+body.dashboard-body.dash-light-mode .dash-v2-profile-pill {
+    background: rgba(217, 119, 6, 0.14);
+    border: 1px solid rgba(180, 83, 9, 0.42);
+    color: #78350f;
+    font-weight: 700;
+}
+body.dashboard-body.dash-light-mode .dash-v2-profile-pill:hover {
+    background: rgba(217, 119, 6, 0.22);
+    border-color: rgba(146, 64, 14, 0.58);
+    color: #451a03;
+}
+body.dashboard-body.dash-light-mode .dash-v2-profile-dot {
+    background: #b45309;
 }
 
 .dash-v2-pulse-dot {
@@ -14728,6 +14754,44 @@ html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .mention-
 html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .mention-table-row:hover {
     background: #EBDBC8 !important;
     border-color: rgba(110, 74, 34, 0.50) !important;
+}
+/* Light Mode — Razor-sharp visible text inside 1st / 2nd / 3rd Podium pedestals */
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-front,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-front * {
+    color: #3a2d1f !important;
+    -webkit-text-fill-color: #3a2d1f !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-rank-1 .podium-front > *:first-child,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-item.rank-1 .podium-front > *:first-child {
+    color: #7c4e12 !important;
+    -webkit-text-fill-color: #7c4e12 !important;
+    font-weight: 800 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-rank-2 .podium-front > *:first-child,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-item.rank-2 .podium-front > *:first-child {
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+    font-weight: 800 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-rank-3 .podium-front > *:first-child,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-item.rank-3 .podium-front > *:first-child {
+    color: #8c4e22 !important;
+    -webkit-text-fill-color: #8c4e22 !important;
+    font-weight: 800 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-score,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-front .podium-score {
+    color: #5c4b37 !important;
+    -webkit-text-fill-color: #5c4b37 !important;
+    font-weight: 600 !important;
+}
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-score span,
+html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .podium-front .podium-score span {
+    color: #16120d !important;
+    -webkit-text-fill-color: #16120d !important;
+    font-weight: 800 !important;
 }
 /* Force razor-sharp visible PLACE / USERNAME / TOTAL XP / UPLOADS / REFERRALS in Light Mode */
 html body.dashboard-body.dash-light-mode:not(.subscription-fullscreen) .mentions-table-header,

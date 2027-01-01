@@ -866,7 +866,7 @@ function getPublicPricingConfig() {
         if (!val || typeof val !== 'object' || !val.isSeasonal) continue;
         if (val.expiresAt && new Date(val.expiresAt).getTime() <= now) continue;
         if (val.maxUses && (val.uses || 0) >= val.maxUses) continue;
-        if (!(Number(val.discount) > 0)) continue;
+        if (!(Number(val.discount) > 0) || Number(val.discount) >= 100) continue;
         publicSeasonalCoupons[code] = {
             discount: Number(val.discount),
             isSeasonal: true,

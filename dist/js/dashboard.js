@@ -1,7 +1,7 @@
 window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id=' + id + '&v=lux2026v2'; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')) + '&v=lux2026v2'; } catch (e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mxwcvrvx-x6y2';
-import { RoutingSystem } from './routing.js?v=mxwcvrvx-x6y2';
-import { initGlobalAnalytics } from './analytics.js?v=mxwcvrvx-x6y2';
+import { globalNotes } from '../data/globalNotes.js?v=myd9ezs8-ghak';
+import { RoutingSystem } from './routing.js?v=myd9ezs8-ghak';
+import { initGlobalAnalytics } from './analytics.js?v=myd9ezs8-ghak';
 
 // Capture landing-page subject search query (?q=<subjectId>) before any pushState/replaceState runs
 const _initialLandingSearchQ = new URLSearchParams(window.location.search).get('q');
@@ -1167,7 +1167,7 @@ window.refreshAcademicData = () => {
     return initDynamicAcademicData(true);
 };
 
-import { supabase } from './supabase-config.js?v=mxwcvrvx-x6y2';
+import { supabase } from './supabase-config.js?v=myd9ezs8-ghak';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
@@ -8287,7 +8287,7 @@ function renderTabContent(tabId) {
                         key: data.keyId,
                         amount: data.order.amount,
                         currency: 'INR',
-                        name: 'SKiL MATRiX Notes',
+                        name: 'SKiL MATRiX',
                         description: `${planName} — ${_subDur === '1mo' ? '1 Month' : '6 Months'}${_subCoupon ? ` (${_subCoupon})` : ''}`,
                         order_id: data.order.id,
                         handler: async function (r) {

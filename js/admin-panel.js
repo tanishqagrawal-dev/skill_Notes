@@ -720,6 +720,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
               </button>
               <button class="ap-page-tab" id="aptab-analytics" onclick="window._apPage('analytics',this)">
                 <span>📊</span> Analytics
+              </button>
+              <button class="ap-page-tab" id="aptab-arena" onclick="window._apPage('arena',this)">
+                <span>🏆</span> Coding Arena
               </button>` : ''}
               <button class="ap-page-tab" id="aptab-referrals" onclick="window._apPage('referrals',this)">
                 <span>🔗</span> Referrals
@@ -1530,6 +1533,42 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
               </div>
             </div>
 
+            ${superAdmin ? `<!-- ── PAGE: SUPER ADMIN CODING ARENA LEADERBOARD ── -->
+            <div class="ap-page" id="appage-arena">
+              <div class="ap-box">
+                <div class="ap-box-head" style="flex-wrap:wrap;gap:0.75rem;">
+                  <div class="ap-box-title">
+                    <span style="width:8px;height:8px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #fbbf2488;display:inline-block"></span>
+                    Coding Arena Leaderboard Control <span style="font-size:0.66rem;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);">SUPER ADMIN ONLY</span>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <div style="display:inline-flex;align-items:center;gap:4px;background:#0e1117;border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:3px 6px;">
+                      <button type="button" title="Previous Month" onclick="window._apArenaShiftMonth(-1)" style="background:rgba(255,255,255,0.05);border:none;color:#cbd5e1;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:0.95rem;line-height:1;">‹</button>
+                      <select id="ap-arena-month-sel" onchange="window._apArenaOnPeriodChange()" style="color-scheme:dark;background:#0e1117;color:#f4f4f5;border:none;padding:4px 6px;font-size:0.8rem;font-weight:700;cursor:pointer;outline:none;border-radius:6px;">
+                        <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                        <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                        <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                        <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+                      </select>
+                      <select id="ap-arena-year-sel" onchange="window._apArenaOnPeriodChange()" style="color-scheme:dark;background:#0e1117;color:#fbbf24;border:none;padding:4px 6px;font-size:0.8rem;font-weight:800;cursor:pointer;outline:none;border-radius:6px;">
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                        <option value="2029">2029</option>
+                        <option value="2030">2030</option>
+                      </select>
+                      <button type="button" title="Next Month" onclick="window._apArenaShiftMonth(1)" style="background:rgba(255,255,255,0.05);border:none;color:#cbd5e1;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:0.95rem;line-height:1;">›</button>
+                    </div>
+                    <button class="ap-ref-btn" onclick="window._apLoadArenaAdmin()">↻ Refresh</button>
+                  </div>
+                </div>
+                <div id="ap-arena-body" style="padding:1rem;">
+                  <div class="ap-loader"><div class="ap-spin"></div><p>Loading Coding Arena leaderboard…</p></div>
+                </div>
+              </div>
+            </div>` : ''}
+
             <!-- ── PAGE: ACADEMIC ── -->
             <div class="ap-page" id="appage-academic">
               <div class="ap-box">
@@ -1688,6 +1727,10 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       } else if (name === 'subscriptions') {
         if (typeof window._apLoadSubscriptions === 'function') {
           window._apLoadSubscriptions();
+        }
+      } else if (name === 'arena') {
+        if (typeof window._apLoadArenaAdmin === 'function') {
+          window._apLoadArenaAdmin();
         }
       }
     };
@@ -6245,6 +6288,264 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       console.error('[AdminPanel] _apLoadRealAnalytics error:', e);
       container.innerHTML = `<div class="ap-err">⚠️ Failed to load real analytics: ${e.message}</div>`;
     }
+  };
+
+  // ── SUPER ADMIN: CODING ARENA LEADERBOARD MANAGER ─────────────────────────
+  const _ARENA_ADMIN_API = 'https://skilmatrix-coding-arena.skilmatrix3.workers.dev';
+  window._apArenaState = window._apArenaState || { view: 'monthly', search: '', data: null };
+
+  async function _getArenaAdminHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      const fbUser = window.firebaseServices?.auth?.currentUser || window.auth?.currentUser;
+      if (fbUser && typeof fbUser.getIdToken === 'function') {
+        const tok = await fbUser.getIdToken();
+        if (tok) headers['Authorization'] = `Bearer ${tok}`;
+      }
+    } catch (_) {}
+    return headers;
+  }
+
+  function _escArena(str) {
+    return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function _getArenaSelectedPeriod() {
+    const mSel = document.getElementById('ap-arena-month-sel');
+    const ySel = document.getElementById('ap-arena-year-sel');
+    if (mSel && ySel && mSel.value && ySel.value) {
+      return `${ySel.value}-${mSel.value}`;
+    }
+    return '';
+  }
+
+  function _setArenaSelectedPeriod(monthKey) {
+    if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return;
+    const [yy, mm] = monthKey.split('-');
+    const mSel = document.getElementById('ap-arena-month-sel');
+    const ySel = document.getElementById('ap-arena-year-sel');
+    if (ySel) {
+      if (!Array.from(ySel.options).some(o => o.value === yy)) {
+        const opt = document.createElement('option');
+        opt.value = yy;
+        opt.textContent = yy;
+        ySel.appendChild(opt);
+      }
+      ySel.value = yy;
+    }
+    if (mSel) mSel.value = mm;
+  }
+
+  window._apArenaOnPeriodChange = function () {
+    const period = _getArenaSelectedPeriod();
+    if (period) window._apLoadArenaAdmin(period);
+  };
+
+  window._apArenaShiftMonth = function (delta) {
+    const cur = _getArenaSelectedPeriod() || window._apArenaState?.data?.monthKey || '2027-01';
+    const [yy, mm] = cur.split('-').map(Number);
+    const dt = new Date(Date.UTC(yy, (mm - 1) + Number(delta || 0), 1));
+    const nextKey = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+    _setArenaSelectedPeriod(nextKey);
+    window._apLoadArenaAdmin(nextKey);
+  };
+
+  window._apLoadArenaAdmin = async function (monthOverride) {
+    const bodyEl = document.getElementById('ap-arena-body');
+    if (!bodyEl) return;
+    if (!window._apIsSuperAdmin) {
+      bodyEl.innerHTML = `<div class="ap-err">⛔ Access Denied: Only Super Admins can manage Coding Arena leaderboard.</div>`;
+      return;
+    }
+    bodyEl.innerHTML = `<div class="ap-loader"><div class="ap-spin"></div><p>Fetching live D1 leaderboard stats…</p></div>`;
+    try {
+      const monthParam = monthOverride || (window._apArenaState?.data ? _getArenaSelectedPeriod() : '');
+      const qs = monthParam ? `?month=${encodeURIComponent(monthParam)}` : '';
+      const res = await fetch(`${_ARENA_ADMIN_API}/api/arena/admin/overview${qs}`, {
+        headers: await _getArenaAdminHeaders()
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || `HTTP ${res.status}`);
+      }
+      window._apArenaState.data = json;
+      if (json.monthKey) _setArenaSelectedPeriod(json.monthKey);
+      window._apRenderArenaAdmin();
+    } catch (e) {
+      bodyEl.innerHTML = `<div class="ap-err">⚠️ Failed to load Coding Arena overview: ${_escArena(e.message)}</div>`;
+    }
+  };
+
+  window._apArenaSetView = function (view) {
+    window._apArenaState.view = view;
+    window._apRenderArenaAdmin();
+  };
+
+  window._apArenaFilter = function (q) {
+    window._apArenaState.search = String(q || '').trim().toLowerCase();
+    window._apRenderArenaAdmin();
+  };
+
+  window._apArenaAction = async function (action, userId, scope, label) {
+    if (!window._apIsSuperAdmin) return;
+    const data = window._apArenaState.data;
+    const monthKey = data?.monthKey || '';
+    const payload = { action, userId, monthKey, scope };
+
+    if (action === 'adjust_xp') {
+      const raw = prompt(`Set new ${scope === 'monthly' ? 'MONTHLY' : 'GLOBAL'} XP for "${label}":`, '0');
+      if (raw === null) return;
+      const num = Math.max(0, Math.round(Number(raw)));
+      if (!Number.isFinite(num)) { alert('Enter a valid non-negative number.'); return; }
+      payload.xp = num;
+    } else if (action === 'reset_monthly_xp') {
+      if (!confirm(`Reset ${monthKey} monthly XP & solved list for "${label}" to 0?`)) return;
+    } else if (action === 'delete_monthly') {
+      if (!confirm(`Remove "${label}" from ${monthKey} monthly leaderboard?`)) return;
+    } else if (action === 'delete_global') {
+      if (!confirm(`PERMANENTLY remove "${label}" from Global & Monthly leaderboards?`)) return;
+    }
+
+    try {
+      const res = await fetch(`${_ARENA_ADMIN_API}/api/arena/admin/manage-entry`, {
+        method: 'POST',
+        headers: await _getArenaAdminHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || `HTTP ${res.status}`);
+      window._apLoadArenaAdmin(monthKey);
+    } catch (e) {
+      alert('Action failed: ' + e.message);
+    }
+  };
+
+  window._apArenaFinalize = async function (dryRun) {
+    if (!window._apIsSuperAdmin) return;
+    const data = window._apArenaState.data;
+    const targetMonth = data?.prevMonthKey || '';
+    if (!targetMonth) { alert('No previous month available.'); return; }
+    if (!dryRun && !confirm(`Finalize ${targetMonth} and grant 1 Month Free Pro + certificates to Top 3 coders?`)) return;
+    try {
+      const res = await fetch(`${_ARENA_ADMIN_API}/api/arena/admin/finalize-month`, {
+        method: 'POST',
+        headers: await _getArenaAdminHeaders(),
+        body: JSON.stringify({ monthKey: targetMonth, dryRun: Boolean(dryRun) })
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || `HTTP ${res.status}`);
+      const summary = (json.winners || []).map(w => `#${w.rank} ${w.name} (${w.monthly_xp} XP) — ${w.status}`).join('\n') || 'No eligible winners found.';
+      alert(`${dryRun ? 'Preview' : 'Finalized'} for ${targetMonth}:\n\n${summary}`);
+      if (!dryRun) window._apLoadArenaAdmin(data?.monthKey);
+    } catch (e) {
+      alert('Finalize error: ' + e.message);
+    }
+  };
+
+  window._apRenderArenaAdmin = function () {
+    const bodyEl = document.getElementById('ap-arena-body');
+    const st = window._apArenaState;
+    if (!bodyEl || !st.data) return;
+    const { stats, monthKey, prevMonthKey, monthlyLeaderboard, globalLeaderboard, pastWinners } = st.data;
+    const view = st.view || 'monthly';
+    const q = st.search || '';
+    const rows = (view === 'global' ? globalLeaderboard : monthlyLeaderboard) || [];
+    const filtered = q ? rows.filter(r =>
+      String(r.name || '').toLowerCase().includes(q) ||
+      String(r.email || '').toLowerCase().includes(q) ||
+      String(r.college || '').toLowerCase().includes(q) ||
+      String(r.user_id || '').toLowerCase().includes(q)
+    ) : rows;
+
+    const btnStyle = (active) => active
+      ? 'background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.5);color:#fbbf24;'
+      : 'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;';
+
+    let contentHtml = '';
+    if (view === 'winners') {
+      contentHtml = `<div style="overflow-x:auto;">
+        <table class="ap-table">
+          <thead><tr><th>Month</th><th>Rank</th><th>Name</th><th>Email</th><th style="text-align:right;">XP</th><th>Granted</th></tr></thead>
+          <tbody>
+            ${(pastWinners || []).length ? pastWinners.map(w => `
+              <tr>
+                <td style="font-weight:700;color:#fbbf24;">${_escArena(w.month_key)}</td>
+                <td>#${w.rank}</td>
+                <td style="font-weight:600;color:#fff;">${_escArena(w.name)}</td>
+                <td style="color:#94a3b8;font-size:0.78rem;">${_escArena(w.email || '—')}</td>
+                <td style="text-align:right;font-weight:800;color:#34d399;">${Number(w.monthly_xp || 0).toLocaleString()} XP</td>
+                <td style="color:#71717a;font-size:0.76rem;">${_escArena(w.granted_at || '—')}</td>
+              </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;color:#71717a;padding:1.5rem;">No past winners recorded yet.</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+    } else {
+      contentHtml = `<div style="overflow-x:auto;">
+        <table class="ap-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Coder</th>
+              <th>Email</th>
+              <th>College</th>
+              <th>Solved</th>
+              <th>Streak</th>
+              <th style="text-align:right;">${view === 'monthly' ? 'Month XP' : 'Global XP'}</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.length ? filtered.map((u, idx) => {
+              let solvedCnt = 0;
+              try {
+                const parsed = JSON.parse(u.solved_ids || '[]');
+                if (Array.isArray(parsed)) solvedCnt = new Set(parsed).size;
+              } catch (_) {}
+              const safeLabel = _escArena(u.name || u.user_id).replace(/'/g, '&#39;');
+              const uidEsc = _escArena(u.user_id).replace(/'/g, '&#39;');
+              return `<tr>
+                <td style="font-weight:700;color:#94a3b8;">#${idx + 1}</td>
+                <td style="font-weight:700;color:#fff;">${_escArena(u.name || 'Scholar')}</td>
+                <td style="color:#94a3b8;font-size:0.76rem;">${_escArena(u.email || '(missing)')}</td>
+                <td style="color:#a1a1aa;font-size:0.76rem;">${_escArena(u.college || '—')}</td>
+                <td style="color:#34d399;font-weight:700;">${solvedCnt}</td>
+                <td style="color:#fb923c;">🔥 ${Number(u.streak || 0)}d</td>
+                <td style="text-align:right;font-weight:800;color:#fbbf24;">${Number(u.xp || 0).toLocaleString()} XP</td>
+                <td style="text-align:right;white-space:nowrap;">
+                  <button onclick="window._apArenaAction('adjust_xp','${uidEsc}','${view}','${safeLabel}')" style="background:rgba(96,165,250,0.14);border:1px solid rgba(96,165,250,0.35);color:#60a5fa;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;margin-right:4px;">Edit XP</button>
+                  ${view === 'monthly'
+                    ? `<button onclick="window._apArenaAction('reset_monthly_xp','${uidEsc}','monthly','${safeLabel}')" style="background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.35);color:#fbbf24;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;margin-right:4px;">Reset</button>
+                       <button onclick="window._apArenaAction('delete_monthly','${uidEsc}','monthly','${safeLabel}')" style="background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.35);color:#f87171;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;">Remove</button>`
+                    : `<button onclick="window._apArenaAction('delete_global','${uidEsc}','global','${safeLabel}')" style="background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.35);color:#f87171;padding:3px 8px;border-radius:6px;font-size:0.7rem;cursor:pointer;">Delete</button>`}
+                </td>
+              </tr>`;
+            }).join('') : `<tr><td colspan="8" style="text-align:center;color:#71717a;padding:1.5rem;">No coders match your filter.</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+    }
+
+    bodyEl.innerHTML = `
+      <div class="ap-stats" style="margin-bottom:1rem;">
+        <div class="ap-stat c1"><div class="ap-stat-ico">👥</div><div class="ap-stat-n">${stats.totalGlobalCoders}</div><div class="ap-stat-lbl">Total Coders (All-Time)</div></div>
+        <div class="ap-stat c2"><div class="ap-stat-ico">📅</div><div class="ap-stat-n">${stats.totalMonthlyCoders}</div><div class="ap-stat-lbl">In ${_escArena(monthKey)} Month</div></div>
+        <div class="ap-stat c3"><div class="ap-stat-ico">🔥</div><div class="ap-stat-n">${stats.activeMonthlyCoders}</div><div class="ap-stat-lbl">Active (XP &gt; 0)</div></div>
+        <div class="ap-stat c4"><div class="ap-stat-ico">⚡</div><div class="ap-stat-n">${stats.totalSubmissions}</div><div class="ap-stat-lbl">Total Submissions</div></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.9rem;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onclick="window._apArenaSetView('monthly')" style="${btnStyle(view === 'monthly')}padding:6px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;">Monthly (${monthlyLeaderboard.length})</button>
+          <button onclick="window._apArenaSetView('global')" style="${btnStyle(view === 'global')}padding:6px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;">Global (${globalLeaderboard.length})</button>
+          <button onclick="window._apArenaSetView('winners')" style="${btnStyle(view === 'winners')}padding:6px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;">Past Winners (${pastWinners.length})</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" value="${_escArena(q)}" placeholder="Search name, email, college…" oninput="window._apArenaFilter(this.value)" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#fff;padding:7px 12px;border-radius:8px;font-size:0.78rem;min-width:240px;" />
+        </div>
+      </div>
+
+      ${contentHtml}
+    `;
   };
 
 })();
