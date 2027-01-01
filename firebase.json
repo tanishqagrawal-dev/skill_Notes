@@ -58,7 +58,7 @@
             },
             {
                 "source": "/reviews",
-                "destination": "/reviews.html"
+                "destination": "/index.html"
             },
             {
                 "source": "/coding-arena",

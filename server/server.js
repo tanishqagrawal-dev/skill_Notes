@@ -3128,15 +3128,16 @@ const serveReviewsSeo = (req, res) => {
             return res.send(botHtml);
         }
 
-        const distReviewsPath = path.join(__dirname, '../dist/reviews.html');
-        const srcReviewsPath = path.join(__dirname, '../reviews.html');
-        if (fs.existsSync(distReviewsPath)) {
-            return res.sendFile(distReviewsPath);
+        // Serve the new landing page so handleReviewsDeepLink() smoothly opens #reviews
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+        const distIndexPath = path.join(__dirname, '../dist/index.html');
+        const srcIndexPath = path.join(__dirname, '../index.html');
+        if (fs.existsSync(distIndexPath)) {
+            return res.sendFile(distIndexPath);
         }
-        if (fs.existsSync(srcReviewsPath)) {
-            return res.sendFile(srcReviewsPath);
-        }
-        res.sendFile(path.join(__dirname, '../index.html'));
+        return res.sendFile(srcIndexPath);
     } catch (e) {
         console.error("Reviews SEO endpoint error:", e);
         res.sendFile(path.join(__dirname, '../index.html'));

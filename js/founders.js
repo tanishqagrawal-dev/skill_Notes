@@ -1,42 +1,42 @@
 const founderData = {
     tanishq: {
         name: "Tanishq Agrawal",
-        role: "Founder & Lead Developer",
-        img: "assets/Tanishq agrawal.jpeg?v=1.0",
-        bio: "Hey, I'm Tanishq! I started this platform because I wanted to make learning easier for all of us. I spent countless hours designing the interface, writing the core codebase, and tying all the pieces together. It's been an amazing journey bringing this vision to life from day one!",
+        role: "Founder & CEO • Lead Architect",
+        img: "assets/Tanishq agrawal.jpeg?v=3.0",
+        bio: "Founder & CEO who architected and built SKiL MATRiX from the ground up—owning end-to-end system architecture, full-stack engineering, database design, AI study tools, Coding Arena, and UI/UX craft.",
         social: {
             github: "https://github.com/tanishqagrawal-dev",
             linkedin: "https://www.linkedin.com/in/tanishq-agrawal-91a505335",
             instagram: "https://www.instagram.com/tanishq_agrawal11?igsh=YmtibTEwcDFsd3No"
         },
-        skills: ["Creator", "Frontend & Backend", "UI/UX Design", "Website Management"],
-        works: ["Frontend", "Backend", "Database", "AI Tools"]
+        skills: ["System Architecture", "Full-Stack Engineering", "Database Systems", "UI/UX Design"],
+        works: ["End-to-End Platform", "Full-Stack & Database Systems", "Coding Arena & AI Suite", "UI/UX & Product Design"]
     },
     yash: {
         name: "Yash Jain",
-        role: "Cloud & Frontend Helper",
-        img: "assets/yash.jpg?v=6.0",
-        bio: "Hey, I'm Yash! I worked on parts of our cloud infrastructure and helped out with some frontend features. My main focus was to ensure our systems stay online, run smoothly, and remain secure for all users.",
+        role: "Co-Founder & CTO • Cloud & Platform Reliability",
+        img: "assets/yash.jpg?v=10.0",
+        bio: "Co-Founder & CTO leading cloud security, cloud infrastructure, server stability, and platform reliability—keeping SKiL MATRiX fast, protected, and dependable.",
         social: {
             github: "https://github.com/Yash-Jain2006",
             linkedin: "https://www.linkedin.com/in/yash-jain-jan2006",
             instagram: "https://www.instagram.com/yashjain0601"
         },
-        skills: ["Cloud Support", "Frontend Support", "Security Basics"],
-        works: ["Cloud Infrastructure", "Frontend Features"]
+        skills: ["Cloud Security", "Cloud Infrastructure", "Server Stability", "Platform Reliability"],
+        works: ["Cloud Security", "Cloud Infrastructure", "Server Stability", "Platform Reliability"]
     },
     anoop: {
         name: "Anoop Verma",
-        role: "Project Mentor",
-        img: "assets/anoop.jpg?v=6.0",
-        bio: "Hi, I'm Anoop! I've been a mentor for this project since day one. I love sharing my insights and guiding the team to help them achieve their vision and build something truly valuable for students.",
+        role: "Co-Founder & COO • Founding Mentor",
+        img: "assets/anoop.jpg?v=10.0",
+        bio: "Co-Founder & COO and our Founding Mentor—contributing early insights to shape the student study experience while guiding the founders with clarity, calm judgment, and long-term direction from day one.",
         social: {
             github: "https://github.com/MakoShar",
             linkedin: "https://www.linkedin.com/in/anoop-verma-12078b322",
             instagram: "https://www.instagram.com/aiden_4178?igsh=MXd2N3dtaXVkdzF2YQ=="
         },
-        skills: ["Mentorship", "Guidance", "Advice"],
-        works: ["Project Mentorship", "Guidance"]
+        skills: ["Strategic Guidance", "Founder Advisory", "Study Planning", "Campus Expansion"],
+        works: ["Founding Mentorship", "Study Experience Input", "Strategic Guidance"]
     }
 };
 
