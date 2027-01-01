@@ -58,15 +58,56 @@ async function finalizeMonthlyRewards(env, targetMonthKey, { dryRun = false } = 
         let mainDbUpdated = false;
         if (env.MAIN_DB) {
             try {
+                const nowMs = Date.now();
+                const nowIso = new Date(nowMs).toISOString();
+                const dayMs = 24 * 60 * 60 * 1000;
                 const userRow = await env.MAIN_DB.prepare(
                     `SELECT uid, plan_id, plan_status, plan_expiry FROM users WHERE uid = ? LIMIT 1`
                 ).bind(c.user_id).first();
                 if (userRow) {
-                    const curExpMs = userRow.plan_expiry ? new Date(userRow.plan_expiry).getTime() : 0;
-                    const baseMs = Number.isFinite(curExpMs) && curExpMs > Date.now() ? curExpMs : Date.now();
-                    newExpiryIso = new Date(baseMs + 30 * 24 * 60 * 60 * 1000).toISOString();
+                    let proMs = 30 * dayMs;
+                    let arenaMs = 0;
+                    try {
+                        const { results: existingSubs } = await env.MAIN_DB.prepare(
+                            `SELECT id, plan_tier, starts_at, ends_at, status FROM user_subscriptions WHERE uid = ? AND status IN ('active', 'queued')`
+                        ).bind(c.user_id).all();
+                        if (Array.isArray(existingSubs) && existingSubs.length > 0) {
+                            for (const s of existingSubs) {
+                                const eMs = new Date(s.ends_at).getTime();
+                                if (!Number.isFinite(eMs) || eMs <= nowMs) continue;
+                                const rem = Math.max(0, eMs - Math.max(nowMs, new Date(s.starts_at).getTime()));
+                                const t = String(s.plan_tier || '').toLowerCase();
+                                if (t === 'pro' || t.startsWith('pro_')) proMs += rem;
+                                else if (t === 'coding_arena' || t.startsWith('coding_arena_')) arenaMs += rem;
+                            }
+                            for (const s of existingSubs) {
+                                await env.MAIN_DB.prepare(`UPDATE user_subscriptions SET status = 'expired', updated_at = ? WHERE id = ?`).bind(nowIso, s.id).run();
+                            }
+                        } else if (userRow.plan_expiry && new Date(userRow.plan_expiry).getTime() > nowMs) {
+                            const rem = new Date(userRow.plan_expiry).getTime() - nowMs;
+                            const t = String(userRow.plan_id || '').toLowerCase();
+                            if (t === 'pro' || t.startsWith('pro_')) proMs += rem;
+                            else if (t === 'coding_arena' || t.startsWith('coding_arena_')) arenaMs += rem;
+                        }
+                        newExpiryIso = new Date(nowMs + proMs).toISOString();
+                        await env.MAIN_DB.prepare(
+                            `INSERT INTO user_subscriptions (id, uid, plan_tier, duration_days, starts_at, ends_at, source, payment_id, status, created_at, updated_at)
+                             VALUES (?, ?, 'pro', ?, ?, ?, 'arena_monthly_reward', ?, 'active', ?, ?)`
+                        ).bind(crypto.randomUUID(), c.user_id, Math.max(1, Math.round(proMs / dayMs)), nowIso, newExpiryIso, `arena_lb_${targetMonthKey}_R${rank}`, nowIso, nowIso).run();
+                        if (arenaMs > 0) {
+                            const arenaEndIso = new Date(nowMs + proMs + arenaMs).toISOString();
+                            await env.MAIN_DB.prepare(
+                                `INSERT INTO user_subscriptions (id, uid, plan_tier, duration_days, starts_at, ends_at, source, status, created_at, updated_at)
+                                 VALUES (?, ?, 'coding_arena', ?, ?, ?, 'queued_carryover', 'queued', ?, ?)`
+                            ).bind(crypto.randomUUID(), c.user_id, Math.max(1, Math.round(arenaMs / dayMs)), newExpiryIso, arenaEndIso, nowIso, nowIso).run();
+                        }
+                    } catch (_) {
+                        const curExpMs = userRow.plan_expiry ? new Date(userRow.plan_expiry).getTime() : 0;
+                        const baseMs = Number.isFinite(curExpMs) && curExpMs > nowMs ? curExpMs : nowMs;
+                        newExpiryIso = new Date(baseMs + 30 * dayMs).toISOString();
+                    }
                     await env.MAIN_DB.prepare(
-                        `UPDATE users SET plan_id = 'pro_1mo', plan_status = 'active', plan_expiry = ? WHERE uid = ?`
+                        `UPDATE users SET plan_id = 'pro', plan_status = 'active', plan_expiry = ? WHERE uid = ?`
                     ).bind(newExpiryIso, c.user_id).run();
                     mainDbUpdated = true;
                 }
@@ -77,7 +118,7 @@ async function finalizeMonthlyRewards(env, targetMonthKey, { dryRun = false } = 
 
         await env.DB.prepare(
             `INSERT INTO arena_monthly_rewards (month_key, rank, user_id, email, name, monthly_xp, reward_plan_id, granted_at)
-             VALUES (?, ?, ?, ?, ?, ?, 'pro_1mo', datetime('now'))`
+             VALUES (?, ?, ?, ?, ?, ?, 'pro', datetime('now'))`
         ).bind(targetMonthKey, rank, c.user_id, c.email || '', c.name || 'Scholar', c.monthly_xp).run();
 
         let emailSent = false;
@@ -94,6 +135,27 @@ async function finalizeMonthlyRewards(env, targetMonthKey, { dryRun = false } = 
                 }
                 const uniqHex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
                 const certificateId = `SKM-CA-${targetMonthKey.replace('-', '')}-R${rank}-${uniqHex}`;
+                const nextMonthDate = new Date(Date.UTC(y, m, 1));
+                const issueDateStr = nextMonthDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+                // Record certificate directly in D1 so verification works even if email webhook fails/sleeps
+                try {
+                    await env.DB.prepare(
+                        `INSERT INTO arena_certificates
+                            (cid, name, rank, month_key, month_label, monthly_xp, issue_date_str, status, issued_at)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, 'verified', datetime('now'))
+                         ON CONFLICT(cid) DO UPDATE SET
+                            name = excluded.name,
+                            rank = excluded.rank,
+                            month_key = excluded.month_key,
+                            month_label = excluded.month_label,
+                            monthly_xp = excluded.monthly_xp,
+                            issue_date_str = excluded.issue_date_str`
+                    ).bind(certificateId, c.name || 'Scholar', rank, targetMonthKey, monthLabel, c.monthly_xp, issueDateStr).run();
+                } catch (certDbErr) {
+                    console.warn('D1 arena_certificates insert warning:', certDbErr?.message || certDbErr);
+                }
+
                 const mailEndpoint = (env.AI_BACKEND_URL || 'https://skil-matrix-server.onrender.com').replace(/\/$/, '') + '/api/email/arena-winner-certificate';
                 const headers = { 'Content-Type': 'application/json' };
                 if (env.INTERNAL_CRON_SECRET) headers['x-internal-secret'] = env.INTERNAL_CRON_SECRET;
@@ -126,8 +188,64 @@ async function finalizeMonthlyRewards(env, targetMonthKey, { dryRun = false } = 
             status: 'granted'
         });
     }
+
+    // Send personal Season Recap emails to Ranks #4–#200 (zero rival names, non-blocking)
+    let recapsSent = 0;
+    if (!dryRun) {
+        try {
+            const bronzeXp = Number((candidates && candidates[2]?.monthly_xp) || 0);
+            const [y, m] = targetMonthKey.split('-').map(Number);
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const monthLabel = `${monthNames[(m - 1) % 12] || ''} ${y}`.trim();
+            const nextDate = new Date(Date.UTC(y, m, 1));
+            const nextMonthLabel = `${monthNames[nextDate.getUTCMonth()]} ${nextDate.getUTCFullYear()}`;
+            const recapEndpoint = (env.AI_BACKEND_URL || 'https://skil-matrix-server.onrender.com').replace(/\/$/, '') + '/api/email/arena-season-recap';
+            const headers = { 'Content-Type': 'application/json' };
+            if (env.INTERNAL_CRON_SECRET) headers['x-internal-secret'] = env.INTERNAL_CRON_SECRET;
+
+            const { results: others } = await env.DB.prepare(
+                `SELECT user_id, email, name, monthly_xp, monthly_solved_ids
+                 FROM arena_monthly_progress
+                 WHERE month_key = ? AND monthly_xp > 0
+                   AND LOWER(COALESCE(email, '')) NOT IN ('tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com')
+                 ORDER BY monthly_xp DESC, updated_at ASC
+                 LIMIT 197 OFFSET 3`
+            ).bind(targetMonthKey).all();
+
+            for (let j = 0; j < (others || []).length; j++) {
+                const u = others[j];
+                if (!u.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)) continue;
+                let solvedCount = 0;
+                try {
+                    const parsed = JSON.parse(u.monthly_solved_ids || '[]');
+                    solvedCount = Array.isArray(parsed) ? parsed.length : 0;
+                } catch (_) {}
+                try {
+                    const rRes = await fetch(recapEndpoint, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({
+                            name: u.name || 'Scholar',
+                            email: u.email,
+                            rank: j + 4,
+                            monthKey: targetMonthKey,
+                            monthLabel,
+                            nextMonthLabel,
+                            monthlyXp: Number(u.monthly_xp || 0),
+                            solvedCount,
+                            bronzeXp
+                        })
+                    });
+                    if (rRes.ok) recapsSent++;
+                } catch (_) {}
+            }
+        } catch (recapErr) {
+            console.warn('Season recap dispatch warning:', recapErr?.message || recapErr);
+        }
+    }
+
     _arenaLbMemCache.clear();
-    return { success: true, monthKey: targetMonthKey, dryRun, winners };
+    return { success: true, monthKey: targetMonthKey, dryRun, winners, recapsSent };
 }
 
 const ALLOWED_ORIGINS = [
@@ -229,6 +347,91 @@ export default {
         const path = url.pathname;
 
         try {
+            // 1b. Public Certificate Verification Lookup (D1 source of truth, zero private data)
+            if (request.method === 'GET' && path.startsWith('/api/arena/certificates/verify/')) {
+                const rawCid = decodeURIComponent(path.slice('/api/arena/certificates/verify/'.length));
+                const cleanCid = String(rawCid || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+                if (!cleanCid) {
+                    return jsonResponse({ verified: false, status: 'not_found', certificate: null }, 400, reqOrigin);
+                }
+                const row = await env.DB.prepare(
+                    `SELECT cid, name, rank, month_key, month_label, monthly_xp, issue_date_str, total_participants, status, issued_at, revoked_at, revoked_reason
+                     FROM arena_certificates WHERE cid = ? LIMIT 1`
+                ).bind(cleanCid).first();
+                if (!row) {
+                    return jsonResponse({ verified: false, status: 'not_found', certificate: null }, 404, reqOrigin);
+                }
+                const pub = {
+                    cid: row.cid,
+                    name: row.name,
+                    rank: Number(row.rank) || 1,
+                    monthKey: row.month_key || '',
+                    monthLabel: row.month_label || row.month_key || '',
+                    monthlyXp: Number(row.monthly_xp) || 0,
+                    issueDateStr: row.issue_date_str || '',
+                    totalParticipants: row.total_participants != null ? Number(row.total_participants) : null,
+                    status: row.status === 'revoked' ? 'revoked' : 'verified',
+                    issuedAt: row.issued_at || null,
+                    revokedAt: row.revoked_at || null,
+                    revokedReason: row.revoked_reason || null
+                };
+                return jsonResponse({
+                    verified: pub.status === 'verified',
+                    status: pub.status,
+                    certificate: pub
+                }, 200, reqOrigin);
+            }
+
+            // 1c. Internal Certificate Record Write (from Render PDF/email service via X-Internal-Secret)
+            if (request.method === 'POST' && path === '/api/arena/certificates/record') {
+                const expectedSecret = String(env.INTERNAL_CRON_SECRET || env.CF_INTERNAL_SECRET || '').trim();
+                const providedSecret = String(request.headers.get('X-Internal-Secret') || '').trim();
+                if (!expectedSecret || providedSecret !== expectedSecret) {
+                    return jsonResponse({ success: false, error: 'Unauthorized' }, 401, reqOrigin);
+                }
+                const body = await request.json().catch(() => ({}));
+                const cleanCid = String(body.cid || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+                if (!cleanCid) {
+                    return jsonResponse({ success: false, error: 'Valid cid is required.' }, 400, reqOrigin);
+                }
+                const name = String(body.name || 'Scholar').slice(0, 120);
+                const rank = Math.min(3, Math.max(1, Number(body.rank) || 1));
+                const monthKey = String(body.monthKey || '').slice(0, 16);
+                const monthLabel = String(body.monthLabel || monthKey || '').slice(0, 40);
+                const monthlyXp = Number(body.monthlyXp || 0);
+                const issueDateStr = String(body.issueDateStr || '').slice(0, 32);
+                const totalParticipants = body.totalParticipants != null ? Number(body.totalParticipants) : null;
+
+                await env.DB.prepare(
+                    `INSERT INTO arena_certificates
+                        (cid, name, rank, month_key, month_label, monthly_xp, issue_date_str, total_participants, status, issued_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'verified', datetime('now'))
+                     ON CONFLICT(cid) DO UPDATE SET
+                        name = excluded.name,
+                        rank = excluded.rank,
+                        month_key = excluded.month_key,
+                        month_label = excluded.month_label,
+                        monthly_xp = excluded.monthly_xp,
+                        issue_date_str = excluded.issue_date_str,
+                        total_participants = COALESCE(excluded.total_participants, arena_certificates.total_participants)`
+                ).bind(cleanCid, name, rank, monthKey, monthLabel, monthlyXp, issueDateStr, totalParticipants).run();
+
+                return jsonResponse({
+                    success: true,
+                    certificate: {
+                        cid: cleanCid,
+                        name,
+                        rank,
+                        monthKey,
+                        monthLabel,
+                        monthlyXp,
+                        issueDateStr,
+                        totalParticipants,
+                        status: 'verified'
+                    }
+                }, 200, reqOrigin);
+            }
+
             // 1. Public Cached Leaderboard (Monthly default + Global + Month-wise Past Winners, 15s Cache)
             if (request.method === 'GET' && path === '/api/arena/leaderboard') {
                 const istMeta = getIstMonthMeta();
@@ -552,9 +755,9 @@ export default {
 
             // 6. Redeem Store Status & History
             const REDEEM_CATALOG = {
-                ca_30d: { id: 'ca_30d', title: '1 Month Pro Pass', planId: 'pro_1mo', days: 30, cost: 4500 },
-                ca_90d: { id: 'ca_90d', title: '3 Months Semester Pass', planId: 'pro_1mo', days: 90, cost: 9500 },
-                ca_180d: { id: 'ca_180d', title: '6 Months Elite Pass', planId: 'pro_6mo', days: 180, cost: 16000 }
+                ca_30d: { id: 'ca_30d', title: '1 Month Pro Pass', planId: 'pro', days: 30, cost: 4500 },
+                ca_90d: { id: 'ca_90d', title: '3 Months Semester Pass', planId: 'pro', days: 90, cost: 9500 },
+                ca_180d: { id: 'ca_180d', title: '6 Months Elite Pass', planId: 'pro', days: 180, cost: 16000 }
             };
 
             if (request.method === 'GET' && path === '/api/arena/redeem-status') {
@@ -619,8 +822,11 @@ export default {
                         const isCurrentlyActive = userRow.plan_status === 'active' && Number.isFinite(curExpMs) && curExpMs > Date.now();
                         const baseMs = isCurrentlyActive ? curExpMs : Date.now();
                         newExpiryIso = new Date(baseMs + reward.days * 24 * 60 * 60 * 1000).toISOString();
-                        if (isCurrentlyActive && (userRow.plan_id === 'pro_1mo' || userRow.plan_id === 'pro_6mo' || userRow.plan_id === 'premium_scholar')) {
-                            targetPlanId = userRow.plan_id === 'premium_scholar' ? 'pro_1mo' : userRow.plan_id;
+                        if (isCurrentlyActive) {
+                            const existingNorm = String(userRow.plan_id || '').toLowerCase();
+                            if (existingNorm === 'pro' || existingNorm.startsWith('pro_') || existingNorm === 'premium_scholar' || existingNorm === 'scholar') {
+                                targetPlanId = 'pro';
+                            }
                         }
                     }
                 }
@@ -647,6 +853,52 @@ export default {
                 }
 
                 if (env.MAIN_DB) {
+                    const nowMs = Date.now();
+                    const nowIso = new Date(nowMs).toISOString();
+                    const dayMs = 24 * 60 * 60 * 1000;
+                    let proMs = reward.days * dayMs;
+                    let arenaMs = 0;
+                    try {
+                        const userRow = await env.MAIN_DB.prepare(
+                            `SELECT uid, plan_id, plan_status, plan_expiry FROM users WHERE uid = ? LIMIT 1`
+                        ).bind(user.uid).first();
+                        const { results: existingSubs } = await env.MAIN_DB.prepare(
+                            `SELECT id, plan_tier, starts_at, ends_at, status FROM user_subscriptions WHERE uid = ? AND status IN ('active', 'queued')`
+                        ).bind(user.uid).all();
+                        if (Array.isArray(existingSubs) && existingSubs.length > 0) {
+                            for (const s of existingSubs) {
+                                const eMs = new Date(s.ends_at).getTime();
+                                if (!Number.isFinite(eMs) || eMs <= nowMs) continue;
+                                const rem = Math.max(0, eMs - Math.max(nowMs, new Date(s.starts_at).getTime()));
+                                const t = String(s.plan_tier || '').toLowerCase();
+                                if (t === 'pro' || t.startsWith('pro_')) proMs += rem;
+                                else if (t === 'coding_arena' || t.startsWith('coding_arena_')) arenaMs += rem;
+                            }
+                            for (const s of existingSubs) {
+                                await env.MAIN_DB.prepare(`UPDATE user_subscriptions SET status = 'expired', updated_at = ? WHERE id = ?`).bind(nowIso, s.id).run();
+                            }
+                        } else if (userRow && userRow.plan_expiry && new Date(userRow.plan_expiry).getTime() > nowMs) {
+                            const rem = new Date(userRow.plan_expiry).getTime() - nowMs;
+                            const t = String(userRow.plan_id || '').toLowerCase();
+                            if (t === 'pro' || t.startsWith('pro_')) proMs += rem;
+                            else if (t === 'coding_arena' || t.startsWith('coding_arena_')) arenaMs += rem;
+                        }
+                        newExpiryIso = new Date(nowMs + proMs).toISOString();
+                        targetPlanId = 'pro';
+                        await env.MAIN_DB.prepare(
+                            `INSERT INTO user_subscriptions (id, uid, plan_tier, duration_days, starts_at, ends_at, source, payment_id, status, created_at, updated_at)
+                             VALUES (?, ?, 'pro', ?, ?, ?, 'arena_reward', ?, 'active', ?, ?)`
+                        ).bind(crypto.randomUUID(), user.uid, Math.max(1, Math.round(proMs / dayMs)), nowIso, newExpiryIso, receiptId, nowIso, nowIso).run();
+                        if (arenaMs > 0) {
+                            const arenaEndIso = new Date(nowMs + proMs + arenaMs).toISOString();
+                            await env.MAIN_DB.prepare(
+                                `INSERT INTO user_subscriptions (id, uid, plan_tier, duration_days, starts_at, ends_at, source, status, created_at, updated_at)
+                                 VALUES (?, ?, 'coding_arena', ?, ?, ?, 'queued_carryover', 'queued', ?, ?)`
+                            ).bind(crypto.randomUUID(), user.uid, Math.max(1, Math.round(arenaMs / dayMs)), newExpiryIso, arenaEndIso, nowIso, nowIso).run();
+                        }
+                    } catch (_) {
+                        // Fall back cleanly if table not migrated yet
+                    }
                     await env.MAIN_DB.prepare(
                         `UPDATE users SET plan_id = ?, plan_status = 'active', plan_expiry = ? WHERE uid = ?`
                     ).bind(targetPlanId, newExpiryIso, user.uid).run();
@@ -736,6 +988,29 @@ export default {
                 const targetMonthKey = body.monthKey || prevMonthKey;
                 const result = await finalizeMonthlyRewards(env, targetMonthKey, { dryRun: Boolean(body.dryRun) });
                 return jsonResponse(result, result.success ? 200 : 400, reqOrigin);
+            }
+
+            // 8. Admin Certificate Revocation (Super Admin only)
+            if (request.method === 'POST' && path === '/api/arena/certificates/revoke') {
+                if (!SUPER_ADMIN_EMAILS.has(user.email)) {
+                    return jsonResponse({ success: false, error: 'Forbidden: Super Admin access required.' }, 403, reqOrigin);
+                }
+                const body = await request.json().catch(() => ({}));
+                const cleanCid = String(body.cid || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+                if (!cleanCid) {
+                    return jsonResponse({ success: false, error: 'Valid cid is required.' }, 400, reqOrigin);
+                }
+                const reason = String(body.reason || 'Revoked by administrator').slice(0, 200);
+                const existing = await env.DB.prepare(
+                    `SELECT cid FROM arena_certificates WHERE cid = ? LIMIT 1`
+                ).bind(cleanCid).first();
+                if (!existing) {
+                    return jsonResponse({ success: false, error: 'Certificate not found.' }, 404, reqOrigin);
+                }
+                await env.DB.prepare(
+                    `UPDATE arena_certificates SET status = 'revoked', revoked_at = datetime('now'), revoked_reason = ? WHERE cid = ?`
+                ).bind(reason, cleanCid).run();
+                return jsonResponse({ success: true, cid: cleanCid, status: 'revoked', revokedReason: reason }, 200, reqOrigin);
             }
 
             return jsonResponse({ success: false, error: 'Not found' }, 404, reqOrigin);

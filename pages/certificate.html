@@ -3,352 +3,134 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SKiL MATRiX — Official Certificate of Achievement</title>
-  <link rel="icon" href="/assets/logo_transparent.png" />
+  <title>SKiL MATRiX — Verified Certificate of Achievement</title>
+  <link rel="icon" type="image/jpeg" href="../assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --accent: #eab308;
-      --accent-light: #fde047;
-      --accent-soft: rgba(234, 179, 8, 0.14);
-      --border: rgba(234, 179, 8, 0.55);
+      --accent: #C9A86A;
+      --accent-light: #ECD5A0;
+      --accent-soft: #1B160C;
+      --border: #C9A86A;
+      --bg-page: #080808;
+      --bg-card: #0E0E0E;
+      --bg-inner: #111111;
+      --bg-box: #161514;
+      --line-subtle: #262421;
+      --line-divider: #22201D;
+      --text-primary: #F5F1EB;
+      --text-secondary: #C8C2B8;
+      --text-muted: #8E8C88;
+      --logo-bg: #171614;
+      --logo-border: #2E2B26;
+      --pill-text: #ECD5A0;
+      --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
+
+    body.light-mode {
+      --bg-page: #F4EFE6;
+      --bg-card: #FFFFFF;
+      --bg-inner: #FFFDF9;
+      --bg-box: #F7F3EC;
+      --line-subtle: #DFD8CC;
+      --line-divider: #E6DFD3;
+      --text-primary: #12110F;
+      --text-secondary: #4A4640;
+      --text-muted: #787268;
+      --logo-bg: #12110F;
+      --logo-border: #2A2825;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       min-height: 100vh;
-      background: radial-gradient(circle at 15% 15%, rgba(234,179,8,0.08), transparent 40%),
-                  radial-gradient(circle at 85% 85%, rgba(0,242,255,0.08), transparent 40%),
-                  #05060a;
-      color: #f4f4f5;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 28px 16px;
+      justify-content: flex-start;
+      padding: 22px 16px 40px;
+      gap: 16px;
     }
+
+    /* Verification Banner */
+    .verify-banner {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 11px 18px;
+    }
+    .verify-left { display: flex; align-items: center; gap: 11px; }
+    .verify-shield {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent-light); font-size: 15px; font-weight: 800;
+    }
+    .verify-title { font-size: 11.5px; font-weight: 700; letter-spacing: 1px; color: var(--accent-light); text-transform: uppercase; }
+    .verify-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .verify-sub strong { color: var(--text-primary); }
+    .verify-id-pill {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 11.5px;
+      color: var(--accent-light);
+      background: var(--bg-box);
+      border: 1px solid var(--line-subtle);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    /* Action Bar */
     .actions {
       display: flex;
       gap: 10px;
-      margin-bottom: 18px;
       flex-wrap: wrap;
       justify-content: center;
     }
     .btn {
-      padding: 10px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--line-subtle);
+      color: var(--text-primary);
+      padding: 9px 18px;
       border-radius: 9px;
-      font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-sans);
       cursor: pointer;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: #10131c;
-      color: #f4f4f5;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: 0.18s ease;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #09090b;
-      border: none;
-    }
-    .btn:hover { transform: translateY(-1px); }
-
-    /* Premium QR Verification Status Banner */
-    .verify-banner {
-      width: 100%;
-      max-width: 960px;
-      margin-bottom: 16px;
-      background: linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(10,14,24,0.96) 55%, #070910 100%);
-      border: 1px solid rgba(52,211,153,0.42);
-      border-radius: 12px;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 28px rgba(16,185,129,0.08);
-    }
-    .verify-left { display: flex; align-items: center; gap: 12px; }
-    .verify-shield {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: rgba(16,185,129,0.18); border: 1px solid rgba(52,211,153,0.5);
-      color: #34d399; display: flex; align-items: center; justify-content: center;
-      font-size: 18px; font-weight: 800; flex-shrink: 0;
-    }
-    .verify-title { font-size: 13px; font-weight: 800; color: #34d399; letter-spacing: 0.6px; text-transform: uppercase; }
-    .verify-sub { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
-    .verify-sub strong { color: #ffffff; }
-    .verify-id-pill {
-      background: rgba(0,242,255,0.09); border: 1px solid rgba(0,242,255,0.35);
-      color: #00f2ff; font-family: 'Consolas', monospace; font-size: 12px; font-weight: 700;
-      padding: 6px 12px; border-radius: 8px; white-space: nowrap;
-    }
-
-    /* Authentic Landscape Certificate Frame */
-    .cert-outer {
-      width: 100%;
-      max-width: 960px;
-      background: linear-gradient(145deg, #0b0e18 0%, #070910 60%, #0a0d16 100%);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 32px 90px rgba(0,0,0,0.9), 0 0 60px var(--accent-soft);
-      position: relative;
-    }
-    .cert-inner {
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 8px;
-      padding: 36px 46px 32px;
-      position: relative;
-      overflow: hidden;
-      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 22px 22px;
-    }
-    /* Ornate Corner Brackets */
-    .corner {
-      position: absolute;
-      width: 26px;
-      height: 26px;
-      border-color: var(--accent);
-      border-style: solid;
-      pointer-events: none;
-    }
-    .corner.tl { top: 10px; left: 10px; border-width: 2.5px 0 0 2.5px; }
-    .corner.tr { top: 10px; right: 10px; border-width: 2.5px 2.5px 0 0; }
-    .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2.5px 2.5px; }
-    .corner.br { bottom: 10px; right: 10px; border-width: 0 2.5px 2.5px 0; }
-
-    /* Header Bar */
-    .cert-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid rgba(255,255,255,0.09);
-      flex-wrap: wrap;
-    }
-    .issuer-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: left;
-    }
-    .issuer-brand img {
-      width: 46px;
-      height: 46px;
-      object-fit: contain;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: #0b1120;
-    }
-    .issuer-title {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      color: #ffffff;
-    }
-    .issuer-title span { color: #00f2ff; }
-    .issuer-sub {
-      font-size: 10px;
-      letter-spacing: 1.8px;
-      text-transform: uppercase;
-      color: #94a3b8;
-      margin-top: 2px;
-      font-weight: 700;
-    }
-    .official-badge {
-      display: inline-flex;
-      align-items: center;
       gap: 7px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--border);
-      color: var(--accent-light);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
+      transition: border-color 0.18s ease, transform 0.15s ease, background 0.18s ease;
     }
-
-    /* Main Ceremonial Body */
-    .cert-body {
-      text-align: center;
-      padding: 26px 10px 22px;
-    }
-    .cert-heading {
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 32px;
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary {
+      background: #F1ECE3;
+      color: #0A0A0A;
+      border: 1px solid #F1ECE3;
       font-weight: 700;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: #ffffff;
-      margin-bottom: 6px;
     }
-    .cert-subheading {
-      font-size: 11px;
-      letter-spacing: 2.6px;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 22px;
-    }
-    .presented-to {
-      font-size: 12px;
-      letter-spacing: 1.8px;
-      text-transform: uppercase;
-      color: #94a3b8;
-      margin-bottom: 8px;
-    }
-    .recipient-name {
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 44px;
-      font-weight: 700;
-      color: #ffffff;
-      line-height: 1.15;
-      display: inline-block;
-      padding: 0 28px 8px;
-      border-bottom: 1.5px solid var(--border);
-      margin-bottom: 6px;
-    }
-    .recipient-email {
-      font-size: 12.5px;
-      color: #64748b;
-      margin-bottom: 18px;
-    }
-    .cert-statement {
-      font-size: 15px;
-      line-height: 1.7;
-      color: #cbd5e1;
-      max-width: 680px;
-      margin: 0 auto 22px;
-    }
-    .cert-statement strong { color: #ffffff; }
-    .cert-statement .hl { color: var(--accent-light); font-weight: 700; }
-
-    /* Metadata Strip */
-    .meta-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      max-width: 720px;
-      margin: 0 auto 24px;
-    }
-    .meta-box {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .meta-lbl {
-      font-size: 9.5px;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      color: #64748b;
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
-    .meta-val {
-      font-size: 13px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-    .meta-val.mono {
-      font-family: 'Consolas', monospace;
-      color: #00f2ff;
-      font-size: 12.5px;
+    body.light-mode .btn-primary {
+      background: #12110F;
+      color: #F5F1EB;
+      border-color: #12110F;
     }
 
-    /* Footer: Signature + Seal + QR */
-    .cert-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 18px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(255,255,255,0.09);
-      flex-wrap: wrap;
-    }
-    .sig-block {
-      text-align: left;
-      min-width: 200px;
-    }
-    .sig-script {
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, cursive;
-      font-size: 26px;
-      color: var(--accent-light);
-      line-height: 1.1;
-      margin-bottom: 4px;
-    }
-    .sig-line {
-      width: 190px;
-      height: 1px;
-      background: rgba(255,255,255,0.22);
-      margin-bottom: 6px;
-    }
-    .sig-name { font-size: 13px; font-weight: 700; color: #ffffff; }
-    .sig-role { font-size: 11px; color: #94a3b8; }
-
-    .seal-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .seal-circle {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      border: 2px dashed var(--accent);
-      background: radial-gradient(circle, var(--accent-soft) 0%, rgba(10,13,22,0.95) 75%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      box-shadow: 0 0 24px var(--accent-soft);
-    }
-    .seal-circle .medal { font-size: 22px; line-height: 1; }
-    .seal-circle .seal-txt {
-      font-size: 8px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--accent-light);
-      margin-top: 3px;
-    }
-
-    .verify-block {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: right;
-    }
-    .verify-qr {
-      width: 58px;
-      height: 58px;
-      border-radius: 8px;
-      background: #ffffff;
-      padding: 4px;
-    }
-    .verify-lbl { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #64748b; }
-    .verify-url { font-size: 11px; color: #cbd5e1; font-weight: 600; margin-top: 2px; }
-
-    @media (max-width: 980px) {
-      body { justify-content: flex-start; padding: 14px 10px 28px; }
-      .verify-banner { padding: 10px 12px; gap: 8px; flex-shrink: 0; }
-      .verify-shield { width: 32px; height: 32px; font-size: 15px; }
-      .verify-title { font-size: 11px; }
-      .verify-sub { font-size: 11px; }
-      .verify-id-pill { font-size: 10.5px; padding: 4px 9px; width: 100%; text-align: center; }
-      .actions { gap: 8px; flex-shrink: 0; }
-      .btn { padding: 8px 13px; font-size: 12px; }
-    }
+    /* Certificate Stage */
     .cert-stage {
       width: 100%;
       max-width: 960px;
@@ -363,171 +145,467 @@
       min-width: 960px;
       flex-shrink: 0;
       transform-origin: top center;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.55);
     }
-    @page {
-      size: A4 landscape;
-      margin: 0;
+    body.light-mode .cert-outer {
+      box-shadow: 0 22px 54px rgba(18, 17, 15, 0.12);
     }
+
+    .cert-inner {
+      position: relative;
+      background: var(--bg-inner);
+      border: 1px solid var(--line-subtle);
+      border-radius: 10px;
+      padding: 30px 44px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 604px;
+      overflow: hidden;
+    }
+
+    /* Architectural Corner Brackets */
+    .corner { position: absolute; width: 20px; height: 20px; border-color: var(--accent); border-style: solid; pointer-events: none; }
+    .corner.tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
+
+    /* Header */
+    .cert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line-divider);
+    }
+    .issuer-brand { display: flex; align-items: center; gap: 12px; }
+    .issuer-logo-wrap {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--logo-bg);
+      border: 1px solid var(--logo-border);
+      display: flex; align-items: center; justify-content: center;
+      padding: 5px;
+    }
+    .issuer-logo-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    body.light-mode .issuer-logo-wrap {
+      background: #0E0E0E;
+      border: 1px solid var(--accent);
+    }
+
+    /* Verification Banner State Variants */
+    .verify-banner.state-revoked { border-color: #DC2626; }
+    .verify-banner.state-revoked .verify-shield { background: rgba(220,38,38,0.12); border-color: #DC2626; color: #EF4444; }
+    .verify-banner.state-revoked .verify-title { color: #EF4444; }
+    .verify-banner.state-unverified { border-color: #D97706; }
+    .verify-banner.state-unverified .verify-shield { background: rgba(217,119,6,0.12); border-color: #D97706; color: #F59E0B; }
+    .verify-banner.state-unverified .verify-title { color: #F59E0B; }
+
+    .revoked-watermark {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .revoked-watermark span {
+      font-size: 86px;
+      font-weight: 800;
+      letter-spacing: 16px;
+      color: rgba(220, 38, 38, 0.22);
+      transform: rotate(-22deg);
+      border: 4px solid rgba(220, 38, 38, 0.22);
+      padding: 8px 28px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+    body.is-revoked .revoked-watermark { display: flex; }
+    .issuer-title { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; color: var(--text-primary); line-height: 1.15; }
+    .issuer-title span { color: var(--accent); }
+    .issuer-sub { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: var(--text-muted); text-transform: uppercase; margin-top: 3px; }
+
+    .official-badge {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--pill-text);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Body */
+    .cert-body {
+      text-align: center;
+      padding: 28px 20px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .cert-heading {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+    .cert-subheading {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 2.8px;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      margin-top: 9px;
+      margin-bottom: 26px;
+    }
+    .presented-to {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .recipient-name {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.12;
+      padding-bottom: 10px;
+    }
+    .name-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 360px;
+      max-width: 90%;
+      margin-bottom: 18px;
+    }
+    .name-rule .line { flex: 1; height: 1px; background: var(--accent); opacity: 0.9; }
+    .name-rule .diamond { width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
+
+    .cert-statement {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 26px;
+    }
+    .cert-statement strong { color: var(--text-primary); font-weight: 700; }
+    .cert-statement .hl { color: var(--accent-light); font-weight: 700; }
+
+    /* Metadata Strip */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 680px;
+    }
+    .meta-box {
+      background: var(--bg-box);
+      border: 1px solid var(--line-subtle);
+      border-radius: 9px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .meta-lbl {
+      font-size: 8.5px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .meta-val.mono {
+      font-family: 'Consolas', 'Courier New', monospace;
+      color: var(--accent-light);
+      font-size: 12px;
+    }
+
+    /* Footer */
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line-divider);
+    }
+
+    /* Clean Editorial Authentication Lockup (No boxy clutter) */
+    .auth-block {
+      min-width: 248px;
+      text-align: left;
+    }
+    .auth-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      margin-bottom: 6px;
+    }
+    .auth-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .auth-wordmark {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--text-primary);
+      line-height: 1.1;
+      margin-bottom: 7px;
+    }
+    .auth-rule {
+      width: 196px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.65;
+      margin-bottom: 7px;
+    }
+    .auth-role {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.2px;
+    }
+    .auth-meta {
+      font-size: 8.8px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    /* Center Double-Ring Award Medallion */
+    .seal-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: radial-gradient(circle, var(--accent-soft) 0%, var(--bg-inner) 76%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: inset 0 0 0 4px var(--bg-inner), inset 0 0 0 5px var(--accent-light);
+      flex-shrink: 0;
+    }
+    .seal-circle .medal { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--accent-light); line-height: 1; }
+    .seal-circle .seal-metal { font-size: 7.5px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-primary); margin-top: 3px; }
+    .seal-circle .seal-txt { font-size: 6px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+
+    /* Right QR Verification Block */
+    .verify-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: right;
+      min-width: 248px;
+      justify-content: flex-end;
+    }
+    .verify-lbl { font-size: 8.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .verify-url { font-size: 11px; color: var(--text-primary); font-weight: 700; margin-top: 2px; }
+    .verify-cid { font-family: 'Consolas', 'Courier New', monospace; font-size: 9.5px; color: var(--accent-light); font-weight: 700; margin-top: 3px; }
+    .verify-site { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+    .verify-qr {
+      width: 66px;
+      height: 66px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      padding: 5px;
+      border: 1px solid var(--accent);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 980px) {
+      body { padding: 14px 10px 28px; }
+      .verify-banner { padding: 10px 12px; }
+      .btn { padding: 8px 13px; font-size: 12px; }
+    }
+
+    @page { size: A4 landscape; margin: 0; }
     @media print {
       html, body {
         display: block !important;
         width: 297mm !important;
         height: 208mm !important;
-        min-height: 0 !important;
         margin: 0 !important;
         padding: 6mm !important;
-        background: #05060a !important;
+        background: var(--bg-page) !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
         overflow: hidden !important;
       }
       .actions, .verify-banner { display: none !important; }
-      .cert-stage {
-        max-width: none !important;
-        width: 100% !important;
-        height: 195mm !important;
-        display: block !important;
-        overflow: visible !important;
-      }
-      .cert-outer {
-        min-width: 0 !important;
-        transform: none !important;
-        box-shadow: none !important;
-        max-width: none !important;
-        width: 100% !important;
-        height: 195mm !important;
-        padding: 10px !important;
-        display: block !important;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .cert-inner {
-        width: 100% !important;
-        height: 100% !important;
-        display: flex !important;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 20px 34px 18px !important;
-      }
-      .cert-header { flex-wrap: nowrap; padding-bottom: 12px; }
-      .cert-body { padding: 10px 10px 8px !important; }
-      .cert-heading { font-size: 28px !important; }
-      .cert-subheading { margin-bottom: 14px !important; }
-      .recipient-name { font-size: 38px !important; padding-bottom: 6px !important; }
-      .recipient-email { margin-bottom: 12px !important; }
-      .cert-statement { font-size: 14px !important; margin-bottom: 14px !important; }
-      .meta-strip { margin-bottom: 10px !important; }
-      .cert-footer { padding-top: 12px !important; }
+      .cert-stage { max-width: none !important; width: 100% !important; height: 195mm !important; display: block !important; }
+      .cert-outer { min-width: 0 !important; transform: none !important; box-shadow: none !important; width: 100% !important; height: 195mm !important; }
+      .cert-inner { min-height: 0 !important; height: 100% !important; padding: 22px 34px 20px !important; }
     }
   </style>
 </head>
 <body>
-  <div class="verify-banner" id="verify-banner">
+  <div class="verify-banner state-unverified" id="verify-banner">
     <div class="verify-left">
-      <div class="verify-shield">✓</div>
+      <div class="verify-shield" id="vb-icon">…</div>
       <div>
-        <div class="verify-title">Verified Credential · SKiL MATRiX</div>
-        <div class="verify-sub">Issued to <strong id="vb-name">Scholar</strong> · Authentic <span id="vb-rank">Rank #1</span> Achievement</div>
+        <div class="verify-title" id="vb-title">Checking SKiL MATRiX Registry…</div>
+        <div class="verify-sub" id="vb-sub">Verifying credential ID <strong id="vb-name">—</strong> <span id="vb-rank"></span></div>
       </div>
     </div>
-    <div class="verify-id-pill" id="vb-cid">ID: SKM-CA-VERIFIED</div>
+    <div class="verify-id-pill" id="vb-cid">ID: —</div>
   </div>
 
   <div class="actions">
-    <a class="btn btn-primary" id="cert-download-pdf" href="#" target="_blank" rel="noopener">⬇️ Download Official PDF</a>
-    <button class="btn" onclick="window.print()">🖨️ Print Certificate</button>
+    <a class="btn btn-primary" id="cert-download-pdf" href="#" target="_blank" rel="noopener">Download PDF</a>
+    <button class="btn" id="toggle-theme-btn" type="button">Light / Print Mode</button>
+    <button class="btn" onclick="window.print()">Print Certificate</button>
     <a class="btn" href="/coding-arena">← Back to Coding Arena</a>
   </div>
 
   <div class="cert-stage" id="cert-stage">
-  <div class="cert-outer" id="cert-outer">
-    <div class="cert-inner">
-      <div class="corner tl"></div>
-      <div class="corner tr"></div>
-      <div class="corner bl"></div>
-      <div class="corner br"></div>
+    <div class="cert-outer" id="cert-outer">
+      <div class="cert-inner">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
 
-      <div class="cert-header">
-        <div class="issuer-brand">
-          <img src="../assets/logo_transparent.png" onerror="this.onerror=null;this.src='../assets/logo.jpg';" alt="SKiL MATRiX" />
-          <div>
-            <div class="issuer-title">SKiL <span>MATRiX</span></div>
-            <div class="issuer-sub">Issued by SKiL MATRiX · skilmatrix.site</div>
+        <div class="revoked-watermark"><span>REVOKED</span></div>
+        <div class="cert-header">
+          <div class="issuer-brand">
+            <div class="issuer-logo-wrap">
+              <img src="../assets/logo_transparent.png" onerror="this.onerror=null;this.src='../assets/logo.jpg';" alt="SKiL MATRiX" />
+            </div>
+            <div>
+              <div class="issuer-title">SKiL <span>MATRiX</span></div>
+              <div class="issuer-sub">Coding Arena · skilmatrix.site</div>
+            </div>
           </div>
-        </div>
-        <div class="official-badge" id="cert-rank-pill">🥇 Rank #1 · Champion</div>
-      </div>
-
-      <div class="cert-body">
-        <div class="cert-heading">Certificate of Achievement</div>
-        <div class="cert-subheading">Coding Arena Monthly Championship</div>
-
-        <div class="presented-to">This Official Credential is Proudly Presented To</div>
-        <div class="recipient-name" id="cert-name">Scholar</div>
-        <div class="recipient-email" id="cert-email"></div>
-
-        <p class="cert-statement">
-          For achieving <span class="hl" id="cert-rank-text">Rank #1</span> in the
-          <strong>SKiL MATRiX Coding Arena — <span id="cert-month">Monthly Season</span></strong>
-          with <span class="hl" id="cert-xp">0 Monthly XP</span>, demonstrating verified excellence in
-          Data Structures, Algorithms, and Competitive Problem Solving.
-        </p>
-
-        <div class="meta-strip">
-          <div class="meta-box">
-            <div class="meta-lbl">Issued By</div>
-            <div class="meta-val">SKiL MATRiX Official</div>
-          </div>
-          <div class="meta-box">
-            <div class="meta-lbl">Issue Date</div>
-            <div class="meta-val" id="cert-date">—</div>
-          </div>
-          <div class="meta-box">
-            <div class="meta-lbl">Certificate ID</div>
-            <div class="meta-val mono" id="cert-id">—</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cert-footer">
-        <div class="sig-block">
-          <div class="sig-script">SKiL MATRiX</div>
-          <div class="sig-line"></div>
-          <div class="sig-name">Issued by SKiL MATRiX</div>
-          <div class="sig-role">Official Coding &amp; Academic Authority</div>
+          <div class="official-badge" id="cert-rank-pill">Rank #1 · First Place Gold</div>
         </div>
 
-        <div class="seal-block">
+        <div class="cert-body">
+          <div class="cert-heading">Certificate of Achievement</div>
+          <div class="cert-subheading">Coding Arena Monthly Championship</div>
+
+          <div class="presented-to">Proudly Presented To</div>
+          <div class="recipient-name" id="cert-name">Scholar</div>
+          <div class="name-rule">
+            <div class="line"></div>
+            <div class="diamond"></div>
+            <div class="line"></div>
+          </div>
+
+          <p class="cert-statement">
+            For securing <span class="hl" id="cert-rank-text">Rank #1 (GOLD)</span> in the
+            <strong>SKiL MATRiX Coding Arena — <span id="cert-month">Monthly Season</span></strong>
+            with <span class="hl" id="cert-xp">0 Monthly XP</span>, demonstrating excellence in
+            Data Structures, Algorithms, and Competitive Problem Solving.
+          </p>
+
+          <div class="meta-strip">
+            <div class="meta-box">
+              <div class="meta-lbl">Season</div>
+              <div class="meta-val" id="cert-season">—</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-lbl">Issue Date</div>
+              <div class="meta-val" id="cert-date">—</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-lbl">Certificate ID</div>
+              <div class="meta-val mono" id="cert-id">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-footer">
+          <div class="auth-block">
+            <div class="auth-eyebrow"><span class="auth-dot"></span> Digitally Verified Credential</div>
+            <div class="auth-wordmark">SKiL MATRiX</div>
+            <div class="auth-rule"></div>
+            <div class="auth-role">Coding Arena Issuing Authority</div>
+            <div class="auth-meta" id="stamp-date-meta">Signed —</div>
+          </div>
+
           <div class="seal-circle">
-            <div class="medal" id="cert-seal-medal">🥇</div>
-            <div class="seal-txt">SKiL MATRiX<br>Verified</div>
+            <div class="medal" id="cert-seal-rank">#1</div>
+            <div class="seal-metal" id="cert-seal-metal">GOLD</div>
+            <div class="seal-txt">Verified</div>
           </div>
-        </div>
 
-        <div class="verify-block">
-          <div>
-            <div class="verify-lbl">Credential Verification</div>
-            <div class="verify-url">skilmatrix.site</div>
-            <div class="verify-lbl" id="cert-cid-short" style="margin-top:3px;color:#00f2ff;"></div>
+          <div class="verify-block">
+            <div>
+              <div class="verify-lbl">Credential Verification</div>
+              <div class="verify-url">Scan QR to verify</div>
+              <div class="verify-cid" id="cert-cid-short"></div>
+              <div class="verify-site">skilmatrix.site</div>
+            </div>
+            <img class="verify-qr" id="cert-qr" alt="Verify QR" />
           </div>
-          <img class="verify-qr" id="cert-qr" alt="Verify QR" />
         </div>
       </div>
     </div>
-  </div>
   </div>
 
   <script>
     (function() {
       const p = new URLSearchParams(window.location.search);
-      const name = p.get('name') || 'Scholar';
-      const email = p.get('email') || '';
-      const rank = Number(p.get('rank') || 1);
-      const month = p.get('month') || 'December 2026';
-      const xp = Number(p.get('xp') || 0).toLocaleString();
-      const issued = p.get('date') || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      let state = {
+        name: p.get('name') || 'Scholar',
+        rank: Math.min(3, Math.max(1, Number(p.get('rank') || 1))),
+        month: p.get('month') || 'December 2026',
+        xpRaw: Number(p.get('xp') || 0),
+        totalParticipants: p.get('participants') ? Number(p.get('participants')) : null,
+        issued: '',
+        cid: (p.get('cid') || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48)
+      };
 
-      // Deterministic Certificate ID generator if cid not explicitly provided
+      const monthNames = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+      function resolveDefaultDate(label) {
+        const m = String(label || '').match(/([a-zA-Z]+)\s+(\d{4})/);
+        if (m) {
+          const mi = monthNames.indexOf(m[1].toLowerCase());
+          const yr = Number(m[2]);
+          if (mi >= 0 && yr >= 2000) {
+            return new Date(yr, mi + 1, 1).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+          }
+        }
+        return new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+      state.issued = p.get('date') || resolveDefaultDate(state.month);
+
       function hashCode(str) {
         let h = 0x811c9dc5;
         for (let i = 0; i < str.length; i++) {
@@ -536,37 +614,145 @@
         }
         return (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
       }
-      const cid = p.get('cid') || `SKM-CA-R${rank}-${hashCode(name + '|' + email + '|' + month + '|' + rank)}`;
+      if (!state.cid) {
+        state.cid = `SKM-CA-R${state.rank}-${hashCode(state.name + '|' + state.month + '|' + state.rank)}`;
+      }
 
-      const themes = {
-        1: { accent: '#eab308', light: '#fde047', soft: 'rgba(234,179,8,0.14)', border: 'rgba(234,179,8,0.55)', medal: '🥇', pill: '🥇 Rank #1 · First Place Champion' },
-        2: { accent: '#cbd5e1', light: '#f1f5f9', soft: 'rgba(203,213,225,0.14)', border: 'rgba(148,163,184,0.55)', medal: '🥈', pill: '🥈 Rank #2 · Silver Medalist' },
-        3: { accent: '#fb923c', light: '#fdba74', soft: 'rgba(251,146,60,0.14)', border: 'rgba(251,146,60,0.55)', medal: '🥉', pill: '🥉 Rank #3 · Bronze Medalist' }
+      const palettes = {
+        dark: {
+          1: { accent: '#C9A86A', light: '#ECD5A0', soft: '#1B160C', pillText: '#ECD5A0', metal: 'GOLD', pill: 'Rank #1 · First Place Gold' },
+          2: { accent: '#B8C0CC', light: '#E5E9F0', soft: '#17191E', pillText: '#E5E9F0', metal: 'SILVER', pill: 'Rank #2 · Second Place Silver' },
+          3: { accent: '#C48358', light: '#E8B896', soft: '#1D140E', pillText: '#E8B896', metal: 'BRONZE', pill: 'Rank #3 · Third Place Bronze' }
+        },
+        light: {
+          1: { accent: '#B0893E', light: '#7C5A18', soft: '#FBF5E6', pillText: '#6B4C12', metal: 'GOLD', pill: 'Rank #1 · First Place Gold' },
+          2: { accent: '#64748B', light: '#334155', soft: '#F1F5F9', pillText: '#334155', metal: 'SILVER', pill: 'Rank #2 · Second Place Silver' },
+          3: { accent: '#A66238', light: '#7A3E1A', soft: '#FAF0E8', pillText: '#7A3E1A', metal: 'BRONZE', pill: 'Rank #3 · Third Place Bronze' }
+        }
       };
-      const t = themes[rank] || themes[1];
-      document.documentElement.style.setProperty('--accent', t.accent);
-      document.documentElement.style.setProperty('--accent-light', t.light);
-      document.documentElement.style.setProperty('--accent-soft', t.soft);
-      document.documentElement.style.setProperty('--border', t.border);
 
-      document.getElementById('cert-rank-pill').textContent = t.pill;
-      document.getElementById('cert-seal-medal').textContent = t.medal;
-      document.getElementById('cert-name').textContent = name;
-      document.getElementById('cert-email').textContent = email;
-      document.getElementById('cert-rank-text').textContent = `Rank #${rank}`;
-      document.getElementById('cert-month').textContent = month;
-      document.getElementById('cert-xp').textContent = `${xp} Monthly XP`;
-      document.getElementById('cert-date').textContent = issued;
-      document.getElementById('cert-id').textContent = cid;
-      document.getElementById('cert-cid-short').textContent = cid;
-      document.getElementById('vb-name').textContent = name;
-      document.getElementById('vb-rank').textContent = `Rank #${rank} (${month})`;
-      document.getElementById('vb-cid').textContent = `ID: ${cid}`;
-      document.getElementById('cert-qr').src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(window.location.href)}`;
       const pdfApiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : 'https://skil-matrix-server.onrender.com';
       const dlBtn = document.getElementById('cert-download-pdf');
-      if (dlBtn) {
-        dlBtn.href = `${pdfApiBase}/api/arena/certificate-pdf?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&rank=${rank}&month=${encodeURIComponent(month)}&xp=${encodeURIComponent(p.get('xp') || 0)}&cid=${encodeURIComponent(cid)}&date=${encodeURIComponent(issued)}`;
+      const toggleThemeBtn = document.getElementById('toggle-theme-btn');
+      const bannerEl = document.getElementById('verify-banner');
+
+      function applyTheme(isLight) {
+        document.body.classList.toggle('light-mode', isLight);
+        const t = palettes[isLight ? 'light' : 'dark'][state.rank] || palettes[isLight ? 'light' : 'dark'][1];
+        document.documentElement.style.setProperty('--accent', t.accent);
+        document.documentElement.style.setProperty('--accent-light', t.light);
+        document.documentElement.style.setProperty('--accent-soft', t.soft);
+        document.documentElement.style.setProperty('--border', t.accent);
+        document.documentElement.style.setProperty('--pill-text', t.pillText);
+        if (toggleThemeBtn) toggleThemeBtn.textContent = isLight ? 'Dark Mode' : 'Light / Print Mode';
+        if (dlBtn) {
+          dlBtn.href = `${pdfApiBase}/api/arena/certificate-pdf?cid=${encodeURIComponent(state.cid)}&name=${encodeURIComponent(state.name)}&rank=${state.rank}&month=${encodeURIComponent(state.month)}&xp=${encodeURIComponent(state.xpRaw)}&date=${encodeURIComponent(state.issued)}&mode=${isLight ? 'light' : 'dark'}`;
+        }
+        return t;
+      }
+
+      function renderCertificateFields() {
+        const isLight = document.body.classList.contains('light-mode');
+        const t = applyTheme(isLight);
+        const xpFormatted = Number(state.xpRaw || 0).toLocaleString('en-IN');
+        const cohortStr = state.totalParticipants ? ` among ${Number(state.totalParticipants).toLocaleString('en-IN')} participants` : '';
+
+        document.getElementById('cert-rank-pill').textContent = t.pill;
+        document.getElementById('cert-seal-rank').textContent = `#${state.rank}`;
+        document.getElementById('cert-seal-metal').textContent = t.metal;
+        document.getElementById('cert-name').textContent = state.name;
+        document.getElementById('cert-rank-text').textContent = `Rank #${state.rank} (${t.metal})${cohortStr}`;
+        document.getElementById('cert-month').textContent = state.month;
+        document.getElementById('cert-season').textContent = state.month;
+        document.getElementById('cert-xp').textContent = `${xpFormatted} Monthly XP`;
+        document.getElementById('cert-date').textContent = state.issued;
+        document.getElementById('stamp-date-meta').textContent = `Signed ${state.issued} · Ref ${state.cid.slice(-6)}`;
+        const cidEl = document.getElementById('cert-id');
+        const cidShortEl = document.getElementById('cert-cid-short');
+        cidEl.textContent = state.cid;
+        cidShortEl.textContent = state.cid;
+        if (state.cid.length > 22) {
+          cidShortEl.style.fontSize = '8.4px';
+          cidEl.style.fontSize = '10.8px';
+        }
+        document.getElementById('vb-cid').textContent = `ID: ${state.cid}`;
+        const canonicalVerifyUrl = `https://skilmatrix.site/pages/certificate.html?cid=${encodeURIComponent(state.cid)}`;
+        document.getElementById('cert-qr').src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(canonicalVerifyUrl)}`;
+      }
+
+      function setBannerState(status, record) {
+        bannerEl.classList.remove('state-revoked', 'state-unverified');
+        document.body.classList.remove('is-revoked');
+        const iconEl = document.getElementById('vb-icon');
+        const titleEl = document.getElementById('vb-title');
+        const subEl = document.getElementById('vb-sub');
+
+        if (status === 'verified' && record) {
+          iconEl.textContent = '✓';
+          titleEl.textContent = 'Verified in SKiL MATRiX Registry';
+          subEl.innerHTML = `Issued to <strong>${escapeText(record.name)}</strong> · Rank #${record.rank} (${escapeText(record.monthLabel)}) · Tamper-Proof Record`;
+        } else if (status === 'revoked') {
+          bannerEl.classList.add('state-revoked');
+          document.body.classList.add('is-revoked');
+          iconEl.textContent = '!';
+          titleEl.textContent = 'Credential Revoked';
+          subEl.textContent = record && record.revokedReason
+            ? `Revoked by SKiL MATRiX: ${record.revokedReason}`
+            : 'This credential has been revoked by SKiL MATRiX.';
+        } else {
+          bannerEl.classList.add('state-unverified');
+          iconEl.textContent = '?';
+          titleEl.textContent = 'Unverified · Record Not Found';
+          subEl.textContent = `No registry record found for ID ${state.cid}. Confirm directly at skilmatrix.site.`;
+        }
+      }
+
+      function escapeText(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str || '');
+        return div.innerHTML;
+      }
+
+      applyTheme(p.get('mode') === 'light');
+      renderCertificateFields();
+
+      // Real server registry lookup — overrides untrusted URL params when found!
+      (async function verifyAgainstRegistry() {
+        if (window.location.protocol === 'file:' && !p.get('mockStatus')) {
+          setBannerState('unverified', null);
+          return;
+        }
+        try {
+          const resp = await fetch(`${pdfApiBase}/api/arena/certificates/verify/${encodeURIComponent(state.cid)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.certificate) {
+              // Lock UI to AUTHORITATIVE database record (anti-spoofing!)
+              state.name = data.certificate.name;
+              state.rank = Number(data.certificate.rank) || state.rank;
+              state.month = data.certificate.monthLabel || state.month;
+              state.xpRaw = Number(data.certificate.monthlyXp) || 0;
+              state.issued = data.certificate.issueDateStr || state.issued;
+              state.totalParticipants = data.certificate.totalParticipants || null;
+              state.cid = data.certificate.cid;
+              renderCertificateFields();
+              setBannerState(data.status, data.certificate);
+              return;
+            }
+          }
+          setBannerState('unverified', null);
+        } catch (_) {
+          setBannerState('unverified', null);
+        }
+      })();
+
+      if (toggleThemeBtn) {
+        toggleThemeBtn.addEventListener('click', () => {
+          applyTheme(!document.body.classList.contains('light-mode'));
+        });
       }
 
       function scaleCertToFit() {

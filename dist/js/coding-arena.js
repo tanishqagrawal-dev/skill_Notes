@@ -1,4 +1,4 @@
-import { codingProblems } from './data/coding-problems.js?v=mybt6y1v-0224';
+import { codingProblems } from './data/coding-problems.js?v=mycyfvkm-i428';
 window.caCodingProblems = codingProblems;
 
 // ── Coding Arena Cloudflare D1 Client (0% Supabase) ──────────────────────────
@@ -945,6 +945,24 @@ window.setCaSortBy = function(sort) {
     window.caPage = 1;
     const tbody = document.getElementById('ca-problems-table-body');
     if (tbody && window.getCaProblemsTableHTML) tbody.innerHTML = window.getCaProblemsTableHTML();
+};
+window.caCompanySortBy = window.caCompanySortBy || 'az';
+window.setCaCompanySortBy = function(sort) {
+    window.caCompanySortBy = sort;
+    const grid = document.getElementById('ca-companies-grid');
+    if (grid && window.getCaCompaniesGridHTML) {
+        grid.innerHTML = window.getCaCompaniesGridHTML();
+    } else if (window.renderTabContent) {
+        window.renderTabContent('coding-arena');
+    }
+};
+window.caCategoriesOpen = window.caCategoriesOpen !== false;
+window.toggleCaCategories = function() {
+    window.caCategoriesOpen = !window.caCategoriesOpen;
+    const list = document.getElementById('ca-categories-list');
+    const chevron = document.getElementById('ca-categories-chevron');
+    if (list) list.style.display = window.caCategoriesOpen ? 'flex' : 'none';
+    if (chevron) chevron.style.transform = window.caCategoriesOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
 };
 window.setCaPage = function(page) {
     window.caPage = page;
@@ -2230,6 +2248,8 @@ export async function renderCodingArena() {
                     overflow-y: auto;
                     overflow-x: hidden;
                     gap: 1rem;
+                    padding-right: 12px;
+                    box-sizing: border-box;
                 }
                 .ca-side-item {
                     display: flex;
@@ -2426,8 +2446,8 @@ export async function renderCodingArena() {
                     </div>
 
                     <div style="margin-top: 0.4rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06);">
-                        <div style="font-size: 0.66rem; color: #52525b; font-weight: 700; letter-spacing: 1.2px; margin-bottom: 0.55rem; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; padding: 0 6px;"><span>Categories</span><i class="fa-solid fa-chevron-down" style="font-size:0.65rem;"></i></div>
-                        <div style="display: flex; flex-direction: column; gap: 2px; max-height: 310px; overflow-y: auto; padding-right: 4px;">
+                        <div onclick="window.toggleCaCategories()" style="font-size: 0.66rem; color: #52525b; font-weight: 700; letter-spacing: 1.2px; margin-bottom: 0.55rem; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; user-select: none; transition: color 0.18s;" onmouseover="this.style.color='#a1a1aa'" onmouseout="this.style.color='#52525b'"><span>Categories</span><i id="ca-categories-chevron" class="fa-solid fa-chevron-down" style="font-size:0.65rem; transition: transform 0.2s ease; transform: ${window.caCategoriesOpen !== false ? 'rotate(0deg)' : 'rotate(-90deg)'};"></i></div>
+                        <div id="ca-categories-list" style="display: ${window.caCategoriesOpen !== false ? 'flex' : 'none'}; flex-direction: column; gap: 2px; max-height: 310px; overflow-y: auto; padding-right: 4px;">
                             ${CA_CATEGORIES.map(cat => {
                                 const count = codingProblems.filter(p => p.category === cat).length;
                                 const isActiveCat = window.caFilterCategory === cat;
@@ -2886,34 +2906,60 @@ export async function renderCodingArena() {
                                 </button>
                             </div>`;
                         }
+                        const companySort = window.caCompanySortBy || 'az';
+                        window.getCaCompaniesGridHTML = () => {
+                            const items = CA_COMPANIES.map((comp, idx) => ({
+                                comp,
+                                idx,
+                                count: codingProblems.filter(p => (p.companies || []).some(c => c.toLowerCase() === comp.toLowerCase())).length
+                            }));
+                            const sortMode = window.caCompanySortBy || 'az';
+                            if (sortMode === 'za') {
+                                items.sort((a, b) => b.comp.localeCompare(a.comp));
+                            } else if (sortMode === 'count-asc') {
+                                items.sort((a, b) => a.count - b.count || a.comp.localeCompare(b.comp));
+                            } else if (sortMode === 'count-desc') {
+                                items.sort((a, b) => b.count - a.count || a.comp.localeCompare(b.comp));
+                            } else {
+                                items.sort((a, b) => a.comp.localeCompare(b.comp));
+                            }
+                            return items.map(({ comp, count }) => {
+                                const logo = COMPANY_LOGOS[comp] || { icon: "fa-solid fa-building", color: "#a855f7", bg: "rgba(168, 85, 247, 0.15)", border: "rgba(168, 85, 247, 0.3)" };
+                                return `
+                                <div class="ca-comp-card" onclick="window.setCaFilterCompany('${comp}')" style="border-top: 2px solid ${logo.color};">
+                                    <div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                            <div style="width: 44px; height: 44px; border-radius: 11px; background: #14171f; border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 12px rgba(0,0,0,0.45); padding: 6px;">
+                                                ${window.getCaCompanyLogoHtml(comp, 24)}
+                                            </div>
+                                            <span style="background: rgba(255,255,255,0.05); color: #d4d4d8; border: 1px solid rgba(255,255,255,0.1); font-size: 0.72rem; padding: 3px 10px; border-radius: 100px; font-weight: 600;">${count} Questions</span>
+                                        </div>
+                                        <h3 style="font-size: 1.12rem; color: #f4f4f5; margin: 0 0 0.35rem 0; font-weight: 700; display: flex; align-items: center; gap: 8px;">${comp}</h3>
+                                        <p style="color: #71717a; font-size: 0.8rem; margin: 0;">Asked in tech rounds & coding assessments.</p>
+                                    </div>
+                                    <div style="margin-top: 1.2rem; padding-top: 0.9rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; color: ${logo.color}; font-size: 0.82rem; font-weight: 600;">
+                                        <span>Solve Questions</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </div>
+                                </div>`;
+                            }).join('');
+                        };
                         return `
                         <div class="fade-in">
-                            <div style="margin-bottom: 1.5rem;">
-                                <h2 style="font-size: 1.4rem; margin: 0 0 0.4rem 0; color: #fff;">🏢 Top Tech Company Interview Questions</h2>
-                                <p style="color: var(--text-dim); font-size: 0.9rem; margin: 0;">Practice frequently asked coding interview problems organized by tech companies.</p>
+                            <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap;">
+                                <div>
+                                    <h2 style="font-size: 1.4rem; margin: 0 0 0.4rem 0; color: #fff;">🏢 Top Tech Company Interview Questions</h2>
+                                    <p style="color: var(--text-dim); font-size: 0.9rem; margin: 0;">Practice frequently asked coding interview problems organized by tech companies.</p>
+                                </div>
+                                <select id="ca-company-sort-select" onchange="window.setCaCompanySortBy(this.value)" style="background: #13161d; border: 1px solid rgba(255,255,255,0.1); color: #f4f4f5; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; outline: none; cursor: pointer; min-width: 195px;">
+                                    <option value="az" ${companySort === 'az' ? 'selected' : ''}>Name (A ➔ Z)</option>
+                                    <option value="za" ${companySort === 'za' ? 'selected' : ''}>Name (Z ➔ A)</option>
+                                    <option value="count-desc" ${companySort === 'count-desc' ? 'selected' : ''}>Questions (High ➔ Low)</option>
+                                    <option value="count-asc" ${companySort === 'count-asc' ? 'selected' : ''}>Questions (Low ➔ High)</option>
+                                </select>
                             </div>
-                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; padding-bottom: 3rem;">
-                                ${CA_COMPANIES.map(comp => {
-                                    const count = codingProblems.filter(p => (p.companies || []).some(c => c.toLowerCase() === comp.toLowerCase())).length;
-                                    const logo = COMPANY_LOGOS[comp] || { icon: "fa-solid fa-building", color: "#a855f7", bg: "rgba(168, 85, 247, 0.15)", border: "rgba(168, 85, 247, 0.3)" };
-                                    return `
-                                    <div class="ca-comp-card" onclick="window.setCaFilterCompany('${comp}')" style="border-top: 2px solid ${logo.color};">
-                                        <div>
-                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                                                <div style="width: 44px; height: 44px; border-radius: 11px; background: #14171f; border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 12px rgba(0,0,0,0.45); padding: 6px;">
-                                                    ${window.getCaCompanyLogoHtml(comp, 24)}
-                                                </div>
-                                                <span style="background: rgba(255,255,255,0.05); color: #d4d4d8; border: 1px solid rgba(255,255,255,0.1); font-size: 0.72rem; padding: 3px 10px; border-radius: 100px; font-weight: 600;">${count} Questions</span>
-                                            </div>
-                                            <h3 style="font-size: 1.12rem; color: #f4f4f5; margin: 0 0 0.35rem 0; font-weight: 700; display: flex; align-items: center; gap: 8px;">${comp}</h3>
-                                            <p style="color: #71717a; font-size: 0.8rem; margin: 0;">Asked in tech rounds & coding assessments.</p>
-                                        </div>
-                                        <div style="margin-top: 1.2rem; padding-top: 0.9rem; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; color: ${logo.color}; font-size: 0.82rem; font-weight: 600;">
-                                            <span>Solve Questions</span>
-                                            <i class="fa-solid fa-arrow-right"></i>
-                                        </div>
-                                    </div>`;
-                                }).join('')}
+                            <div id="ca-companies-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; padding-bottom: 3rem;">
+                                ${window.getCaCompaniesGridHTML()}
                             </div>
                         </div>`;
                     })() : ''}

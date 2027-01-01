@@ -1,7 +1,7 @@
 window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id=' + id; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')); } catch (e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mybt6y1v-0224';
-import { RoutingSystem } from './routing.js?v=mybt6y1v-0224';
-import { initGlobalAnalytics } from './analytics.js?v=mybt6y1v-0224';
+import { globalNotes } from '../data/globalNotes.js?v=mycyfvkm-i428';
+import { RoutingSystem } from './routing.js?v=mycyfvkm-i428';
+import { initGlobalAnalytics } from './analytics.js?v=mycyfvkm-i428';
 
 // Capture landing-page subject search query (?q=<subjectId>) before any pushState/replaceState runs
 const _initialLandingSearchQ = new URLSearchParams(window.location.search).get('q');
@@ -1142,7 +1142,7 @@ window.refreshAcademicData = () => {
     return initDynamicAcademicData(true);
 };
 
-import { supabase } from './supabase-config.js?v=mybt6y1v-0224';
+import { supabase } from './supabase-config.js?v=mycyfvkm-i428';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;

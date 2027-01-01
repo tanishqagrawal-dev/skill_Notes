@@ -52,6 +52,23 @@ CREATE TABLE IF NOT EXISTS payment_logs (
 );
 CREATE INDEX IF NOT EXISTS idx_payment_logs_uid ON payment_logs(firebase_uid, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS user_subscriptions (
+  id TEXT PRIMARY KEY,
+  uid TEXT NOT NULL,
+  plan_tier TEXT NOT NULL,
+  duration_days INTEGER NOT NULL,
+  starts_at TEXT NOT NULL,
+  ends_at TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'razorpay',
+  payment_id TEXT,
+  coupon_code TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_user_subs_uid_status ON user_subscriptions(uid, status, ends_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_user_subs_payment_id ON user_subscriptions(payment_id) WHERE payment_id IS NOT NULL AND payment_id != '';
+
 CREATE TABLE IF NOT EXISTS pricing_config (
   id INTEGER PRIMARY KEY,
   plans TEXT,

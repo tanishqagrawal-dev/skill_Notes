@@ -84,7 +84,7 @@
     <link rel="stylesheet" href="/css/lockOverlay.css?v=new1">
     <link rel="stylesheet" href="/css/cgpa-analyzer.css?v=6.0">
     <link rel="stylesheet" href="/css/focusflow.css?v=6.0">
-    <link rel="stylesheet" href="/css/assistant-widget.css?v=1.0">
+    <link rel="stylesheet" href="/css/assistant-widget.css?v=1.1">
     <link rel="stylesheet" href="/css/profile.css?v=6.0">
     <link rel="stylesheet" href="/css/attendance-pro.css?v=6.0">
     <link rel="stylesheet" href="/css/tour.css?v=1.0">
@@ -364,7 +364,11 @@
 
                         // 0. Sync Top Branding Subscription State immediately (Admins & Active Paid Users)
                         const emailLow = String(u.email || '').toLowerCase();
-                        const isAdminUser = u.role === 'admin' || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(emailLow);
+                        const isAdminUser = u.role === 'admin' || u.role === 'co_admin' || ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'].includes(emailLow);
+                        const adminPanelBtn = document.getElementById('admin-panel-btn');
+                        if (adminPanelBtn) {
+                            adminPanelBtn.style.setProperty('display', isAdminUser ? 'flex' : 'none', 'important');
+                        }
                         const rawPlan = window._activeUserPlan || u.plan || u.plan_id || 'free';
                         const resolvedPlan = (isAdminUser && String(rawPlan).toLowerCase() === 'free') ? 'pro' : rawPlan;
                         window.updateSidebarSubscriptionBranding(

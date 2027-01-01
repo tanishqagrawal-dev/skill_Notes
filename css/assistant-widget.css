@@ -1648,3 +1648,9 @@ body.lp-page .skil-ai-trigger-btn .skil-ai-tooltip span {
         border-radius: 16px !important;
     }
 }
+
+/* Hide floating AI assistant widget inside Coding Arena only */
+body:has(.ca-explorer-container) #skil-ai-widget-container,
+body:has(.coding-arena-container) #skil-ai-widget-container {
+    display: none !important;
+}

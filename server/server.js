@@ -20,9 +20,11 @@ const {
     sendContactEmails,
     sendWelcomeEmail,
     sendWeeklyReportEmail,
-    sendMonthlyWinnerCertificateEmail
+    sendMonthlyWinnerCertificateEmail,
+    sendMonthlyArenaRecapEmail
 } = require('./email-service');
-const { generateWinnerCertificatePdf } = require('./certificate-pdf');
+const { generateWinnerCertificatePdf, resolveIssueDate } = require('./certificate-pdf');
+const { sanitizeCid, recordIssuedCertificate, lookupCertificate, revokeCertificate } = require('./certificate-registry');
 
 // Initialize Cloudflare D1 Worker DB Client (replaces Supabase completely)
 const supabase = createCloudflareDbClient();
@@ -82,7 +84,14 @@ const port = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({
+    limit: '10mb',
+    verify: (req, res, buf) => {
+        if (req.originalUrl && req.originalUrl.startsWith('/api/razorpay-webhook')) {
+            req.rawBody = buf;
+        }
+    }
+}));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 // --- LIGHTWEIGHT HEARTBEAT ENDPOINT ---
@@ -261,26 +270,74 @@ app.post('/api/email/audience/sync', async (req, res) => {
     }
 });
 
+// Public certificate verification endpoint (backed by Cloudflare D1 + local fallback)
+app.get('/api/arena/certificates/verify/:cid', async (req, res) => {
+    try {
+        const cleanCid = sanitizeCid(req.params.cid);
+        if (!cleanCid) {
+            return res.status(400).json({ verified: false, status: 'not_found', error: 'Invalid certificate ID.' });
+        }
+        const result = await lookupCertificate(cleanCid);
+        if (result.status === 'not_found') {
+            return res.status(404).json(result);
+        }
+        res.json(result);
+    } catch (e) {
+        console.error('Certificate verification error:', e);
+        res.status(500).json({ verified: false, status: 'error', error: 'Verification lookup failed.' });
+    }
+});
+
+// Admin-only certificate revocation endpoint
+app.post('/api/arena/certificates/revoke', requireAdminOrSuperAdmin, async (req, res) => {
+    try {
+        const { cid, reason } = req.body || {};
+        const cleanCid = sanitizeCid(cid);
+        if (!cleanCid) {
+            return res.status(400).json({ success: false, error: 'Valid certificate ID is required.' });
+        }
+        const updated = await revokeCertificate(cleanCid, reason);
+        if (!updated) {
+            return res.status(404).json({ success: false, error: 'Certificate not found.' });
+        }
+        res.json({ success: true, certificate: updated });
+    } catch (e) {
+        console.error('Certificate revoke error:', e);
+        res.status(500).json({ success: false, error: 'Failed to revoke certificate.' });
+    }
+});
+
 app.get('/api/arena/certificate-pdf', async (req, res) => {
     try {
-        const name = String(req.query.name || 'Scholar').slice(0, 120);
-        const email = String(req.query.email || '').slice(0, 160);
-        const rank = Math.min(3, Math.max(1, Number(req.query.rank || 1)));
-        const month = String(req.query.month || 'December 2026').slice(0, 40);
-        const xp = Number(req.query.xp || 0);
-        const cid = String(req.query.cid || `SKM-CA-R${rank}`).slice(0, 48);
-        const date = String(req.query.date || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })).slice(0, 32);
-        const certUrl = `https://skilmatrix.site/pages/certificate.html?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&rank=${rank}&month=${encodeURIComponent(month)}&xp=${encodeURIComponent(xp)}&cid=${encodeURIComponent(cid)}&date=${encodeURIComponent(date)}`;
+        const rawCid = String(req.query.cid || '').slice(0, 48);
+        const cleanCid = sanitizeCid(rawCid);
+        const mode = req.query.mode === 'light' ? 'light' : 'dark';
+
+        // Authoritative lookup from Cloudflare D1: if CID exists in the registry, IGNORE untrusted URL query params!
+        const lookup = cleanCid ? await lookupCertificate(cleanCid) : { status: 'not_found', certificate: null };
+        const reg = lookup.certificate;
+
+        const name = reg ? reg.name : String(req.query.name || 'Scholar').slice(0, 120);
+        const rank = reg ? reg.rank : Math.min(3, Math.max(1, Number(req.query.rank || 1)));
+        const month = reg ? reg.monthLabel : String(req.query.month || 'December 2026').slice(0, 40);
+        const xp = reg ? reg.monthlyXp : Number(req.query.xp || 0);
+        const cid = reg ? reg.cid : (cleanCid || `SKM-CA-R${rank}`);
+        const date = reg ? reg.issueDateStr : (req.query.date ? String(req.query.date).slice(0, 32) : '');
+        const totalParticipants = reg ? reg.totalParticipants : (req.query.participants ? Number(req.query.participants) : null);
+        const status = reg ? reg.status : 'unverified';
+        const certUrl = `https://skilmatrix.site/pages/certificate.html?cid=${encodeURIComponent(cid)}`;
 
         const pdfBuffer = await generateWinnerCertificatePdf({
             name,
-            email,
             rank,
             monthLabel: month,
             monthlyXp: xp,
             issueDateStr: date,
             certificateId: cid,
-            certUrl
+            certUrl,
+            mode,
+            status,
+            totalParticipants
         });
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', `attachment; filename="SKiL-MATRiX-Certificate-${cid.replace(/[^A-Za-z0-9_-]/g, '')}.pdf"`);
@@ -297,24 +354,68 @@ app.post('/api/email/arena-winner-certificate', async (req, res) => {
         if (internalSecret && req.headers['x-internal-secret'] !== internalSecret) {
             return res.status(401).json({ success: false, error: 'Unauthorized' });
         }
-        const { name, email, rank, monthKey, monthLabel, monthlyXp, planExpiry, certificateId } = req.body || {};
+        const { name, email, rank, monthKey, monthLabel, monthlyXp, planExpiry, certificateId, totalParticipants } = req.body || {};
         if (!isValidEmail(email) || ![1, 2, 3].includes(Number(rank))) {
             return res.status(400).json({ success: false, error: 'Valid email and rank (1-3) are required.' });
         }
+        const finalMonthLabel = String(monthLabel || monthKey || '').slice(0, 40);
+        const finalCid = sanitizeCid(certificateId) || `SKM-CA-${String(monthKey || '202612').replace('-', '')}-R${Number(rank)}-${Math.random().toString(16).slice(2, 8).toUpperCase()}`;
+        const finalIssueDate = resolveIssueDate(finalMonthLabel, '');
+
+        // Persist authoritative certificate record in Cloudflare D1 BEFORE sending email
+        await recordIssuedCertificate({
+            cid: finalCid,
+            name: String(name || 'Scholar').slice(0, 120),
+            rank: Number(rank),
+            monthKey: String(monthKey || '').slice(0, 16),
+            monthLabel: finalMonthLabel,
+            monthlyXp: Number(monthlyXp || 0),
+            issueDateStr: finalIssueDate,
+            totalParticipants: totalParticipants ? Number(totalParticipants) : null
+        });
+
         const data = await sendMonthlyWinnerCertificateEmail({
             name: String(name || 'Scholar').slice(0, 120),
             email: email.trim(),
             rank: Number(rank),
             monthKey: String(monthKey || '').slice(0, 16),
-            monthLabel: String(monthLabel || monthKey || '').slice(0, 40),
+            monthLabel: finalMonthLabel,
             monthlyXp: Number(monthlyXp || 0),
             planExpiry: planExpiry || '',
-            certificateId: String(certificateId || '').slice(0, 48)
+            certificateId: finalCid
         });
-        res.json({ success: true, id: data?.id || null });
+        res.json({ success: true, id: data?.id || null, cid: finalCid });
     } catch (e) {
         console.error('Arena winner certificate email error:', e);
         res.status(500).json({ success: false, error: 'Failed to send winner certificate.' });
+    }
+});
+
+app.post('/api/email/arena-season-recap', async (req, res) => {
+    try {
+        const internalSecret = (process.env.INTERNAL_CRON_SECRET || '').trim();
+        if (internalSecret && req.headers['x-internal-secret'] !== internalSecret) {
+            return res.status(401).json({ success: false, error: 'Unauthorized' });
+        }
+        const { name, email, rank, monthKey, monthLabel, nextMonthLabel, monthlyXp, solvedCount, bronzeXp } = req.body || {};
+        if (!isValidEmail(email) || Number(rank) < 4) {
+            return res.status(400).json({ success: false, error: 'Valid email and rank >= 4 are required.' });
+        }
+        const data = await sendMonthlyArenaRecapEmail({
+            name: String(name || 'Scholar').slice(0, 120),
+            email: email.trim(),
+            rank: Number(rank),
+            monthKey: String(monthKey || '').slice(0, 16),
+            monthLabel: String(monthLabel || monthKey || '').slice(0, 40),
+            nextMonthLabel: String(nextMonthLabel || 'Next Season').slice(0, 40),
+            monthlyXp: Number(monthlyXp || 0),
+            solvedCount: Number(solvedCount || 0),
+            bronzeXp: Number(bronzeXp || 0)
+        });
+        res.json({ success: true, id: data?.id || null });
+    } catch (e) {
+        console.error('Arena season recap email error:', e);
+        res.status(500).json({ success: false, error: 'Failed to send season recap.' });
     }
 });
 
@@ -777,6 +878,315 @@ function getPublicPricingConfig() {
     };
 }
 
+// --- PAYMENT HELPERS (Normalization, Exact Queue Scheduler, Idempotency, Serialized Coupon Increment) ---
+const EXACT_DAY_MS = 24 * 60 * 60 * 1000;
+
+function normalizeBasePlanId(rawPlanId) {
+    const p = String(rawPlanId || '').trim().toLowerCase();
+    if (!p || p === 'free') return 'free';
+    if (p === 'pro' || p.startsWith('pro_') || p === 'premium_scholar' || p === 'scholar') return 'pro';
+    if (p === 'coding_arena' || p.startsWith('coding_arena_') || p.startsWith('arena')) return 'coding_arena';
+    return 'free';
+}
+
+function getExactPlanDurationDays(plan, planId) {
+    const pid = String(planId || '').toLowerCase();
+    if (pid.includes('6mo')) return 180;
+    if (pid.includes('1mo')) return 30;
+    const d = Number(plan && plan.durationDays);
+    return Number.isFinite(d) && d > 0 ? Math.round(d) : 30;
+}
+
+/**
+ * Pure professional subscription queue calculator.
+ * Exact rules (exact days: 30d = 1mo, 180d = 6mo):
+ * - Pro always runs FIRST (status: 'active').
+ * - Any remaining or newly purchased Coding Arena time is PAUSED & QUEUED right after Pro ends (status: 'queued').
+ * - Renewing the same tier stacks exact durationDays onto that tier's remaining time.
+ * - Zero stolen days on upgrade (Coding Arena -> Pro), zero ₹19 Pro loophole on downgrade (Pro -> Coding Arena).
+ */
+function computeSubscriptionSchedule(existingSegments, legacyPlanRow, newGrant, nowMs = Date.now()) {
+    let proMs = 0;
+    let arenaMs = 0;
+
+    const liveExisting = (Array.isArray(existingSegments) ? existingSegments : []).filter((s) => {
+        if (!s || (s.status !== 'active' && s.status !== 'queued')) return false;
+        const eMs = new Date(s.ends_at).getTime();
+        return Number.isFinite(eMs) && eMs > nowMs;
+    });
+
+    if (liveExisting.length > 0) {
+        for (const s of liveExisting) {
+            const tier = normalizeBasePlanId(s.plan_tier);
+            const sMs = Math.max(nowMs, new Date(s.starts_at).getTime());
+            const eMs = new Date(s.ends_at).getTime();
+            const rem = Math.max(0, eMs - sMs);
+            if (tier === 'pro') proMs += rem;
+            else if (tier === 'coding_arena') arenaMs += rem;
+        }
+    } else if (legacyPlanRow) {
+        const legTier = normalizeBasePlanId(legacyPlanRow.plan_id);
+        const legExpMs = legacyPlanRow.plan_expiry ? new Date(legacyPlanRow.plan_expiry).getTime() : 0;
+        if (legTier !== 'free' && Number.isFinite(legExpMs) && legExpMs > nowMs) {
+            const rem = legExpMs - nowMs;
+            if (legTier === 'pro') proMs += rem;
+            else if (legTier === 'coding_arena') arenaMs += rem;
+        }
+    }
+
+    if (newGrant && newGrant.planTier && Number(newGrant.durationDays) > 0) {
+        const addMs = Math.round(Number(newGrant.durationDays)) * EXACT_DAY_MS;
+        const gTier = normalizeBasePlanId(newGrant.planTier);
+        if (gTier === 'pro') proMs += addMs;
+        else if (gTier === 'coding_arena') arenaMs += addMs;
+    }
+
+    const segments = [];
+    let cursor = nowMs;
+
+    if (proMs > 0) {
+        segments.push({
+            plan_tier: 'pro',
+            duration_days: Math.max(1, Math.round(proMs / EXACT_DAY_MS)),
+            starts_at: new Date(cursor).toISOString(),
+            ends_at: new Date(cursor + proMs).toISOString(),
+            status: 'active'
+        });
+        cursor += proMs;
+    }
+
+    if (arenaMs > 0) {
+        segments.push({
+            plan_tier: 'coding_arena',
+            duration_days: Math.max(1, Math.round(arenaMs / EXACT_DAY_MS)),
+            starts_at: new Date(cursor).toISOString(),
+            ends_at: new Date(cursor + arenaMs).toISOString(),
+            status: proMs > 0 ? 'queued' : 'active'
+        });
+    }
+
+    const active = segments[0] || null;
+    const queuedPlans = segments.slice(1).map((q) => ({
+        tier: q.plan_tier,
+        startsAt: q.starts_at,
+        endsAt: q.ends_at,
+        durationDays: q.duration_days
+    }));
+
+    return {
+        segments,
+        plan: active ? active.plan_tier : 'free',
+        expiry: active ? active.ends_at : null,
+        queuedPlans
+    };
+}
+
+async function applyQueuedSubscriptionGrant({ uid, planTier, durationDays, source = 'razorpay', paymentId = null, couponCode = null }) {
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const { data: legacyPlanRow } = await supabase
+        .from('user_plans')
+        .select('plan_id, plan_expiry')
+        .eq('firebase_uid', uid)
+        .maybeSingle();
+
+    let existingSegments = [];
+    let hasSubsTable = true;
+    try {
+        const { data: rows, error } = await supabase
+            .from('user_subscriptions')
+            .select('*')
+            .eq('uid', uid);
+        if (error) {
+            hasSubsTable = false;
+        } else if (Array.isArray(rows)) {
+            existingSegments = rows.filter((r) => r && (r.status === 'active' || r.status === 'queued'));
+        }
+    } catch (_) {
+        hasSubsTable = false;
+    }
+
+    const schedule = computeSubscriptionSchedule(
+        existingSegments,
+        legacyPlanRow,
+        { planTier, durationDays },
+        nowMs
+    );
+
+    if (hasSubsTable) {
+        try {
+            // Mark prior active/queued rows expired so the new canonical timeline is overlap-free
+            for (const old of existingSegments) {
+                if (old && old.id) {
+                    await supabase
+                        .from('user_subscriptions')
+                        .update({ status: 'expired', updated_at: nowIso })
+                        .eq('id', old.id);
+                }
+            }
+            for (let i = 0; i < schedule.segments.length; i++) {
+                const seg = schedule.segments[i];
+                const isPrimary = seg.plan_tier === normalizeBasePlanId(planTier);
+                await supabase.from('user_subscriptions').insert([{
+                    id: crypto.randomUUID(),
+                    uid,
+                    plan_tier: seg.plan_tier,
+                    duration_days: seg.duration_days,
+                    starts_at: seg.starts_at,
+                    ends_at: seg.ends_at,
+                    source: isPrimary ? source : 'queued_carryover',
+                    payment_id: isPrimary && paymentId ? paymentId : null,
+                    coupon_code: isPrimary && couponCode ? couponCode : null,
+                    status: seg.status,
+                    created_at: nowIso,
+                    updated_at: nowIso
+                }]);
+            }
+        } catch (subErr) {
+            console.warn('user_subscriptions write warning (falling back to users row):', subErr?.message || subErr);
+        }
+    }
+
+    const { error: upsertError } = await supabase.from('user_plans').upsert({
+        firebase_uid: uid,
+        plan_id: schedule.plan,
+        plan_expiry: schedule.expiry,
+        updated_at: nowIso
+    }, { onConflict: 'firebase_uid' });
+
+    if (upsertError) {
+        throw new Error("Failed to update user plan in database");
+    }
+
+    userPlanMemoryCache.delete(uid);
+    return schedule;
+}
+
+async function resolveUserSubscriptionState(uid) {
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const { data: legacyRow } = await supabase
+        .from('user_plans')
+        .select('plan_id, plan_expiry')
+        .eq('firebase_uid', uid)
+        .maybeSingle();
+
+    let rows = [];
+    let hasSubsTable = true;
+    try {
+        const { data, error } = await supabase
+            .from('user_subscriptions')
+            .select('*')
+            .eq('uid', uid);
+        if (error) hasSubsTable = false;
+        else if (Array.isArray(data)) rows = data;
+    } catch (_) {
+        hasSubsTable = false;
+    }
+
+    if (hasSubsTable && rows.length > 0) {
+        const activeOrQueued = rows
+            .filter((r) => r && (r.status === 'active' || r.status === 'queued'))
+            .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
+
+        const live = [];
+        for (const r of activeOrQueued) {
+            const eMs = new Date(r.ends_at).getTime();
+            if (!Number.isFinite(eMs) || eMs <= nowMs) {
+                await supabase
+                    .from('user_subscriptions')
+                    .update({ status: 'expired', updated_at: nowIso })
+                    .eq('id', r.id);
+            } else {
+                live.push(r);
+            }
+        }
+
+        if (live.length > 0) {
+            const first = live[0];
+            if (first.status !== 'active') {
+                await supabase
+                    .from('user_subscriptions')
+                    .update({ status: 'active', updated_at: nowIso })
+                    .eq('id', first.id);
+            }
+            const nextPlan = normalizeBasePlanId(first.plan_tier);
+            const nextExp = first.ends_at;
+            if (!legacyRow || legacyRow.plan_id !== nextPlan || legacyRow.plan_expiry !== nextExp) {
+                await supabase.from('user_plans').upsert({
+                    firebase_uid: uid,
+                    plan_id: nextPlan,
+                    plan_expiry: nextExp,
+                    updated_at: nowIso
+                }, { onConflict: 'firebase_uid' });
+            }
+            return {
+                plan: nextPlan,
+                expiry: nextExp,
+                queuedPlans: live.slice(1).map((q) => ({
+                    tier: normalizeBasePlanId(q.plan_tier),
+                    startsAt: q.starts_at,
+                    endsAt: q.ends_at,
+                    durationDays: q.duration_days,
+                    source: q.source
+                }))
+            };
+        }
+        return { plan: 'free', expiry: null, queuedPlans: [] };
+    }
+
+    let resolvedPlan = normalizeBasePlanId(legacyRow && legacyRow.plan_id);
+    if (legacyRow && legacyRow.plan_expiry && new Date(legacyRow.plan_expiry).getTime() <= nowMs) {
+        resolvedPlan = 'free';
+    }
+    return {
+        plan: resolvedPlan,
+        expiry: resolvedPlan === 'free' ? null : (legacyRow ? legacyRow.plan_expiry : null),
+        queuedPlans: []
+    };
+}
+
+let _couponUpdateQueue = Promise.resolve();
+function incrementCouponUsesSafely(normalizedCoupon) {
+    if (!normalizedCoupon) return Promise.resolve();
+    const job = _couponUpdateQueue.then(async () => {
+        try {
+            await loadPricingConfig();
+            const entry = pricingConfig.coupons && pricingConfig.coupons[normalizedCoupon];
+            if (entry && typeof entry === 'object') {
+                entry.uses = (Number(entry.uses) || 0) + 1;
+                await supabase.from('pricing_config').upsert({
+                    id: 1,
+                    plans: pricingConfig.plans,
+                    coupons: pricingConfig.coupons
+                });
+            }
+        } catch (err) {
+            console.warn('Coupon uses increment warning:', err?.message || err);
+        }
+    });
+    _couponUpdateQueue = job.catch(() => {});
+    return job;
+}
+
+async function findExistingPaymentByPaymentId(paymentId) {
+    const cleanId = String(paymentId || '').trim();
+    if (!cleanId) return null;
+    try {
+        const { data } = await supabase
+            .from('payment_logs')
+            .select('*')
+            .eq('razorpay_payment_id', cleanId)
+            .maybeSingle();
+        if (data && String(data.status || '').toLowerCase() === 'success') {
+            return data;
+        }
+    } catch (e) {
+        console.warn('Idempotency lookup warning:', e?.message || e);
+    }
+    return null;
+}
+
 // --- PAYMENT ENDPOINTS ---
 
 // 1. Create Order
@@ -806,15 +1216,13 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
         const finalAmount = pricingResult.amountPaise;
 
         if (finalAmount === 0) {
-            // 100% OFF COUPON: Bypass Razorpay completely and activate the plan directly
-            const durDays = Number(plan.durationDays) || (planId.includes('6mo') ? 180 : 30);
-            const expiryDate = new Date();
-            expiryDate.setDate(expiryDate.getDate() + durDays);
-            const basePlanId = planId.startsWith('coding_arena') ? 'coding_arena' : 'pro';
+            // 100% OFF COUPON: Bypass Razorpay completely and activate via exact queued subscription ledger
+            const durDays = getExactPlanDurationDays(plan, planId);
+            const requestedBasePlanId = normalizeBasePlanId(planId);
 
             // 1. Log Payment (0 amount)
             const freeOrderId = `free_order_${Date.now()}`;
-            const freePaymentId = normalizedCoupon ? `coupon_${normalizedCoupon}` : `global_promo_${Date.now()}`;
+            const freePaymentId = normalizedCoupon ? `coupon_${normalizedCoupon}_${Date.now()}` : `global_promo_${Date.now()}`;
             const { data: insertedFreePay } = await supabase.from('payment_logs').insert([{
                 firebase_uid: uid,
                 razorpay_order_id: freeOrderId,
@@ -824,24 +1232,19 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
                 status: 'success'
             }]).select('*').maybeSingle();
 
-            // 2. Upsert User Plan
-            const { error: upsertError } = await supabase.from('user_plans').upsert({
-                firebase_uid: uid,
-                plan_id: basePlanId,
-                plan_expiry: expiryDate.toISOString(),
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'firebase_uid' });
+            // 2. Apply queued subscription grant (Pro always first; Coding Arena pauses/queues right after Pro)
+            const schedule = await applyQueuedSubscriptionGrant({
+                uid,
+                planTier: requestedBasePlanId,
+                durationDays: durDays,
+                source: normalizedCoupon ? 'coupon' : 'promo',
+                paymentId: freePaymentId,
+                couponCode: normalizedCoupon
+            });
 
-            if (upsertError) {
-                console.error("Supabase Upsert Error for 100% off:", upsertError);
-                throw new Error("Failed to activate free plan in database");
-            }
-            userPlanMemoryCache.delete(uid);
-
-            // 3. Increment Coupon Uses (if object)
-            if (normalizedCoupon && typeof pricingConfig.coupons[normalizedCoupon] === 'object') {
-                pricingConfig.coupons[normalizedCoupon].uses = (pricingConfig.coupons[normalizedCoupon].uses || 0) + 1;
-                await supabase.from('pricing_config').upsert({ id: 1, plans: pricingConfig.plans, coupons: pricingConfig.coupons });
+            // 3. Increment Coupon Uses (serialized + fresh reload)
+            if (normalizedCoupon) {
+                await incrementCouponUsesSafely(normalizedCoupon);
             }
 
             const freeInvoice = buildPaymentInvoiceMeta(insertedFreePay || {
@@ -854,7 +1257,14 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
                 created_at: new Date().toISOString()
             }, req.authUser);
 
-            return res.json({ success: true, zeroAmount: true, plan: basePlanId, expiry: expiryDate.toISOString(), invoice: freeInvoice });
+            return res.json({
+                success: true,
+                zeroAmount: true,
+                plan: schedule.plan,
+                expiry: schedule.expiry,
+                queuedPlans: schedule.queuedPlans,
+                invoice: freeInvoice
+            });
         }
 
         if (!razorpay) {
@@ -864,7 +1274,12 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
         const options = {
             amount: Math.round(finalAmount), // amount in smallest currency unit (paise)
             currency: "INR",
-            receipt: `rcpt_${uid.substring(0, 10)}_${Date.now()}`
+            receipt: `rcpt_${uid.substring(0, 10)}_${Date.now()}`,
+            notes: {
+                uid,
+                planId,
+                couponCode: normalizedCoupon || ''
+            }
         };
 
         const order = await razorpay.orders.create(options);
@@ -875,7 +1290,7 @@ app.post('/api/create-order', academicRateLimit, requireAuthenticatedUser, async
     }
 });
 
-// 2. Verify Payment & Upgrade Plan
+// 2. Verify Payment & Upgrade Plan (with Idempotency & Renewal Stacking)
 app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, async (req, res) => {
     try {
         const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planId, couponCode } = req.body;
@@ -900,6 +1315,30 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
             return res.status(400).json({ success: false, error: "Invalid payment signature" });
         }
 
+        // Idempotency check: prevent duplicate logs, double expiry extension, or double coupon increment
+        const existingPay = await findExistingPaymentByPaymentId(razorpay_payment_id);
+        if (existingPay) {
+            const { data: currentPlanRow } = await supabase
+                .from('user_plans')
+                .select('plan_id, plan_expiry')
+                .eq('firebase_uid', uid)
+                .maybeSingle();
+            const currentBase = normalizeBasePlanId(currentPlanRow?.plan_id || planId);
+            const invoiceMeta = buildPaymentInvoiceMeta(
+                existingPay,
+                req.authUser,
+                await fetchRazorpayPaymentDetailsSafe(razorpay_payment_id)
+            );
+            return res.json({
+                success: true,
+                alreadyProcessed: true,
+                message: "Payment already verified",
+                plan: currentBase,
+                expiry: currentPlanRow?.plan_expiry || null,
+                invoice: invoiceMeta
+            });
+        }
+
         const loadedFresh = await loadPricingConfig();
         if (!loadedFresh) {
             console.warn("⚠️ /api/verify-payment proceeding with cached pricingConfig:", pricingConfigLastError);
@@ -907,18 +1346,13 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
         const plan = getPlans()[planId];
         if (!plan || planId.startsWith('_')) return res.status(400).json({ error: "Invalid plan" });
 
-        // Calculate new expiry date
-        const durDays = Number(plan.durationDays) || (planId.includes('6mo') ? 180 : 30);
-        const expiryDate = new Date();
-        expiryDate.setDate(expiryDate.getDate() + durDays);
-
-        // Normalize plan base ID (coding_arena or pro)
-        const basePlanId = planId.startsWith('coding_arena') ? 'coding_arena' : 'pro';
+        // Calculate exact queue schedule (30d = 1mo, 180d = 6mo; Pro runs first, Coding Arena queues after Pro)
+        const durDays = getExactPlanDurationDays(plan, planId);
+        const requestedBasePlanId = normalizeBasePlanId(planId);
         const normalizedCoupon = couponCode ? String(couponCode).trim().toUpperCase() : null;
         const verifiedPricing = computePlanCheckoutAmount(plan, planId, normalizedCoupon);
         const loggedRupees = verifiedPricing.error ? (plan.amount / 100) : verifiedPricing.amountRupees;
 
-        // Update Supabase Database
         // 1. Log Payment
         const { data: insertedPay } = await supabase.from('payment_logs').insert([{
             firebase_uid: uid,
@@ -929,24 +1363,19 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
             status: 'success'
         }]).select('*').maybeSingle();
 
-        // 2. Upsert User Plan
-        const { error: upsertError } = await supabase.from('user_plans').upsert({
-            firebase_uid: uid,
-            plan_id: basePlanId,
-            plan_expiry: expiryDate.toISOString(),
-            updated_at: new Date().toISOString()
-        }, { onConflict: 'firebase_uid' });
+        // 2. Apply queued subscription grant
+        const schedule = await applyQueuedSubscriptionGrant({
+            uid,
+            planTier: requestedBasePlanId,
+            durationDays: durDays,
+            source: 'razorpay',
+            paymentId: razorpay_payment_id,
+            couponCode: normalizedCoupon
+        });
 
-        if (upsertError) {
-            console.error("Supabase Upsert Error:", upsertError);
-            throw new Error("Failed to update user plan in database");
-        }
-        userPlanMemoryCache.delete(uid);
-
-        // 3. Increment Coupon Uses (if object)
-        if (normalizedCoupon && typeof pricingConfig.coupons[normalizedCoupon] === 'object') {
-            pricingConfig.coupons[normalizedCoupon].uses = (pricingConfig.coupons[normalizedCoupon].uses || 0) + 1;
-            await supabase.from('pricing_config').upsert({ id: 1, plans: pricingConfig.plans, coupons: pricingConfig.coupons });
+        // 3. Increment Coupon Uses (serialized + fresh reload)
+        if (normalizedCoupon) {
+            await incrementCouponUsesSafely(normalizedCoupon);
         }
 
         const invoiceMeta = buildPaymentInvoiceMeta(insertedPay || {
@@ -959,19 +1388,113 @@ app.post('/api/verify-payment', academicRateLimit, requireAuthenticatedUser, asy
             created_at: new Date().toISOString()
         }, req.authUser, await fetchRazorpayPaymentDetailsSafe(razorpay_payment_id));
 
-        res.json({ success: true, message: "Payment verified & plan upgraded", plan: basePlanId, expiry: expiryDate.toISOString(), invoice: invoiceMeta });
+        res.json({
+            success: true,
+            message: "Payment verified & plan upgraded",
+            plan: schedule.plan,
+            expiry: schedule.expiry,
+            queuedPlans: schedule.queuedPlans,
+            invoice: invoiceMeta
+        });
     } catch (error) {
         console.error("Verify Payment Error:", error);
         res.status(500).json({ success: false, error: error.message });
     }
 });
 
-// 3. Usage Limits Checker
-app.post('/api/use-feature', async (req, res) => {
+// 2b. Razorpay Webhook (Fallback activation if user closes tab before /api/verify-payment)
+app.post('/api/razorpay-webhook', async (req, res) => {
     try {
-        const { uid, feature } = req.body; // feature: 'askDoubt', 'modelPaper', or 'aiSummary'
+        const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
+        if (!webhookSecret) {
+            return res.status(503).json({ success: false, error: "Webhook secret not configured" });
+        }
 
-        if (!uid) return res.status(400).json({ error: "User ID required" });
+        const signature = req.get('x-razorpay-signature') || '';
+        const rawBody = req.rawBody ? req.rawBody : Buffer.from(JSON.stringify(req.body || {}));
+        const expectedHex = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
+
+        const sigBuf = Buffer.from(signature, 'utf8');
+        const expBuf = Buffer.from(expectedHex, 'utf8');
+        if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+            return res.status(400).json({ success: false, error: "Invalid webhook signature" });
+        }
+
+        const event = req.body && req.body.event;
+        if (event !== 'payment.captured' && event !== 'order.paid') {
+            return res.json({ success: true, ignored: true, event });
+        }
+
+        const paymentEntity = req.body?.payload?.payment?.entity || {};
+        const orderEntity = req.body?.payload?.order?.entity || {};
+        const paymentId = paymentEntity.id || '';
+        const orderId = paymentEntity.order_id || orderEntity.id || '';
+        const notes = Object.assign({}, orderEntity.notes || {}, paymentEntity.notes || {});
+        const uid = notes.uid ? String(notes.uid).trim() : '';
+        const planId = notes.planId ? String(notes.planId).trim() : '';
+        const normalizedCoupon = notes.couponCode ? String(notes.couponCode).trim().toUpperCase() : null;
+
+        if (!paymentId || !uid || !planId) {
+            return res.json({ success: true, ignored: true, reason: 'missing_notes' });
+        }
+
+        // Idempotency check
+        const existingPay = await findExistingPaymentByPaymentId(paymentId);
+        if (existingPay) {
+            return res.json({ success: true, alreadyProcessed: true });
+        }
+
+        await loadPricingConfig();
+        const plan = getPlans()[planId];
+        if (!plan || planId.startsWith('_')) {
+            return res.json({ success: true, ignored: true, reason: 'invalid_plan' });
+        }
+
+        const durDays = getExactPlanDurationDays(plan, planId);
+        const requestedBasePlanId = normalizeBasePlanId(planId);
+        const amountRupees = paymentEntity.amount
+            ? Number((Number(paymentEntity.amount) / 100).toFixed(2))
+            : Number((Number(plan.amount || 0) / 100).toFixed(2));
+
+        await supabase.from('payment_logs').insert([{
+            firebase_uid: uid,
+            razorpay_order_id: orderId || `wh_order_${Date.now()}`,
+            razorpay_payment_id: paymentId,
+            plan_id: planId,
+            amount_paid: amountRupees,
+            status: 'success'
+        }]);
+
+        const schedule = await applyQueuedSubscriptionGrant({
+            uid,
+            planTier: requestedBasePlanId,
+            durationDays: durDays,
+            source: 'razorpay',
+            paymentId,
+            couponCode: normalizedCoupon
+        });
+
+        if (normalizedCoupon) {
+            await incrementCouponUsesSafely(normalizedCoupon);
+        }
+
+        console.log(`[RazorpayWebhook] Activated ${schedule.plan} for ${uid} (${paymentId}) until ${schedule.expiry} (queued: ${schedule.queuedPlans.length})`);
+        res.json({ success: true, activated: true, uid, plan: schedule.plan, expiry: schedule.expiry, queuedPlans: schedule.queuedPlans });
+    } catch (error) {
+        console.error("Razorpay Webhook Error:", error);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// 3. Usage Limits Checker (Authenticated owner only)
+app.post('/api/use-feature', academicRateLimit, requireAuthenticatedUser, async (req, res) => {
+    try {
+        const { feature } = req.body; // feature: 'askDoubt', 'modelPaper', or 'aiSummary'
+        const bodyUid = req.body && req.body.uid;
+        if (bodyUid && bodyUid !== req.authUser.uid) {
+            return res.status(403).json({ error: "User mismatch" });
+        }
+        const uid = req.authUser.uid;
 
         const { data, error } = await supabase.from('user_plans').select('*').eq('firebase_uid', uid).single();
         let plan = data || { plan_id: 'free', ai_coach_count: 0, model_papers_count: 0, ai_summary_count: 0, ai_coach_last_reset: new Date().toISOString(), model_papers_last_reset: new Date().toISOString(), ai_summary_last_reset: new Date().toISOString() };
@@ -1006,14 +1529,16 @@ app.post('/api/use-feature', async (req, res) => {
             updates.ai_summary_last_reset = now.toISOString();
         }
 
-        // Check Expiry
+        // Normalize and check Expiry
+        plan.plan_id = normalizeBasePlanId(plan.plan_id);
         if (plan.plan_expiry && new Date(plan.plan_expiry) < now) {
             plan.plan_id = 'free'; // Expired
             updates.plan_id = 'free';
         }
 
         const ADMIN_EMAILS = ['tanishqagrawal1103@gmail.com', 'skilmatrix3@gmail.com'];
-        const isAdmin = plan.role === 'admin' || (plan.email && ADMIN_EMAILS.includes(String(plan.email).toLowerCase()));
+        const authEmail = String(req.authUser.email || plan.email || '').toLowerCase();
+        const isAdmin = plan.role === 'admin' || ADMIN_EMAILS.includes(authEmail);
         await loadPricingConfig();
         const gPromo = getActiveGlobalPromo();
         const hasGlobalFreePro = !String(uid).startsWith('guest_') && gPromo && gPromo.mode === 'free_plan' && (gPromo.targetPlan || 'pro') === 'pro';
@@ -1069,22 +1594,17 @@ app.get('/api/user-plan', async (req, res) => {
         const cached = userPlanMemoryCache.get(uid);
         if (!gPromo && cached && (Date.now() - cached.ts < USER_PLAN_CACHE_TTL_MS)) {
             if (cached.expiry && new Date(cached.expiry) < new Date()) {
-                return res.json({ success: true, plan: 'free', expiry: null, cached: true });
+                userPlanMemoryCache.delete(uid);
+            } else {
+                return res.json({ success: true, plan: cached.plan, expiry: cached.expiry, queuedPlans: cached.queuedPlans || [], cached: true });
             }
-            return res.json({ success: true, plan: cached.plan, expiry: cached.expiry, cached: true });
         }
 
-        const { data, error } = await supabase.from('user_plans').select('*').eq('firebase_uid', uid).single();
-
-        let plan = data || { plan_id: 'free' };
-
-        // Check Expiry
-        if (plan.plan_expiry && new Date(plan.plan_expiry) < new Date()) {
-            plan.plan_id = 'free';
-        }
-
-        let resolvedPlan = plan.plan_id || 'free';
-        let resolvedExpiry = resolvedPlan === 'free' ? null : (plan.plan_expiry || null);
+        // Resolve active plan & auto-promote any queued Coding Arena plan after Pro ends
+        const resolvedState = await resolveUserSubscriptionState(uid);
+        let resolvedPlan = resolvedState.plan;
+        let resolvedExpiry = resolvedState.expiry;
+        const queuedPlans = resolvedState.queuedPlans || [];
         let isGlobalPromo = false;
         let promoExpiresAt = null;
         if (!isGuestUid && gPromo && gPromo.mode === 'free_plan') {
@@ -1097,10 +1617,10 @@ app.get('/api/user-plan', async (req, res) => {
             }
         }
         if (!isGlobalPromo) {
-            userPlanMemoryCache.set(uid, { plan: resolvedPlan, expiry: resolvedExpiry, ts: Date.now() });
+            userPlanMemoryCache.set(uid, { plan: resolvedPlan, expiry: resolvedExpiry, queuedPlans, ts: Date.now() });
         }
 
-        res.json({ success: true, plan: resolvedPlan, expiry: resolvedExpiry, isGlobalPromo, promoExpiresAt });
+        res.json({ success: true, plan: resolvedPlan, expiry: resolvedExpiry, queuedPlans, isGlobalPromo, promoExpiresAt });
     } catch (error) {
         console.error("Get Plan Error:", error);
         res.status(500).json({ success: false, error: 'Unable to fetch plan status.' });

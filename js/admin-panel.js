@@ -490,6 +490,109 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     return u?.email && SUPER_ADMIN_EMAILS.includes(u.email.toLowerCase());
   }
 
+  // ── Multi-branch Co-Admin helpers (comma-separated, zero DB migration) ───
+  function _parseBranchList(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.map(v => String(v || '').trim()).filter(Boolean);
+    return String(val).split(',').map(v => v.trim()).filter(Boolean);
+  }
+  function _getAssignedBranchPairs(assignedBranchVal, assignedBranchNameVal) {
+    const ids = _parseBranchList(assignedBranchVal);
+    const names = _parseBranchList(assignedBranchNameVal);
+    return ids.map((id, i) => ({ id, name: names[i] || id.toUpperCase() }));
+  }
+  function _buildCoAdminBranchSelectHtml(assignedBranchVal, assignedBranchNameVal, placeholder) {
+    const pairs = _getAssignedBranchPairs(assignedBranchVal, assignedBranchNameVal);
+    if (pairs.length === 1) {
+      return {
+        disabled: true,
+        options: `<option value="${escapeHtml(pairs[0].id)}">${escapeHtml(pairs[0].name)}</option>`
+      };
+    }
+    if (pairs.length > 1) {
+      return {
+        disabled: false,
+        options: `<option value="">${escapeHtml(placeholder || 'All My Branches')}</option>` +
+          pairs.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')
+      };
+    }
+    return { disabled: false, options: '' };
+  }
+  function _matchesAssignedBranch(noteBranch, assignedBranchVal) {
+    const ids = _parseBranchList(assignedBranchVal);
+    if (ids.length === 0) return true; // All Branches
+    const nb = String(noteBranch || '').trim().toLowerCase();
+    if (!nb) return false;
+    return ids.some(id => {
+      const bObj = window.GlobalData?.branches?.find(b => b.id === id);
+      const bName = bObj ? bObj.name.toLowerCase() : id.toLowerCase();
+      return nb === bName || nb === id.toLowerCase();
+    });
+  }
+  window._caSelectedBranches = window._caSelectedBranches || [];
+  window._apRenderCaBranchChips = function () {
+    const tray = document.getElementById('ca-branch-chips');
+    if (!tray) return;
+    const list = window._caSelectedBranches || [];
+    if (list.length === 0) {
+      tray.innerHTML = `<span style="font-size:.72rem;color:rgba(255,255,255,.38);">No branches selected — choose <strong>🌐 All Branches</strong> or pick one or more branches.</span>`;
+      return;
+    }
+    const isAll = list.length === 1 && list[0].id === '__all__';
+    if (isAll) {
+      tray.innerHTML = `
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:#bae6fd;font-size:.72rem;font-weight:600;">
+          🌐 All Branches (Full College)
+          <button type="button" onclick="window._caSelectedBranches=[];window._apRenderCaBranchChips();" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:.82rem;line-height:1;padding:0;" title="Remove">×</button>
+        </span>`;
+      return;
+    }
+    tray.innerHTML = list.map((b, i) => `
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.38);color:#e9d5ff;font-size:.72rem;font-weight:600;">
+        🌿 ${escapeHtml(b.name || b.id)}
+        <button type="button" onclick="window._apRemoveCaBranchChip(${i})" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:.82rem;line-height:1;padding:0;" title="Remove branch">×</button>
+      </span>
+    `).join('') + `<button type="button" onclick="window._caSelectedBranches=[];window._apRenderCaBranchChips();" style="background:none;border:none;color:rgba(255,255,255,.45);font-size:.7rem;cursor:pointer;text-decoration:underline;margin-left:4px;">Clear all</button>`;
+  };
+  window._apAddCaBranchChip = function (selectEl) {
+    if (!selectEl) return;
+    const id = String(selectEl.value || '').trim();
+    if (!id) return;
+    if (id === '__all__') {
+      window._caSelectedBranches = [{ id: '__all__', name: 'All Branches' }];
+    } else {
+      const name = selectEl.options[selectEl.selectedIndex]?.dataset?.name || selectEl.options[selectEl.selectedIndex]?.text || id;
+      window._caSelectedBranches = (window._caSelectedBranches || []).filter(b => b.id !== '__all__');
+      if (!window._caSelectedBranches.some(b => b.id === id)) {
+        window._caSelectedBranches.push({ id, name });
+      }
+    }
+    selectEl.value = '';
+    window._apRenderCaBranchChips();
+  };
+  window._apRemoveCaBranchChip = function (idx) {
+    window._caSelectedBranches = (window._caSelectedBranches || []).filter((_, i) => i !== idx);
+    window._apRenderCaBranchChips();
+  };
+  window._apEditCoAdmin = function (email, collegeId, branchIdsCsv, branchNamesCsv) {
+    const emailInput = document.getElementById('ca-email-input');
+    const collegeSelect = document.getElementById('ca-college-select');
+    if (emailInput) emailInput.value = email || '';
+    if (collegeSelect) {
+      collegeSelect.value = collegeId || '';
+      if (typeof window._apRefreshBranchDropdowns === 'function') window._apRefreshBranchDropdowns();
+    }
+    const ids = _parseBranchList(branchIdsCsv);
+    const names = _parseBranchList(branchNamesCsv);
+    window._caSelectedBranches = ids.length > 0
+      ? ids.map((id, i) => ({ id, name: names[i] || id }))
+      : [{ id: '__all__', name: 'All Branches' }];
+    window._apRenderCaBranchChips();
+    emailInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    emailInput?.focus();
+    if (window.showToast) window.showToast(`✏️ Editing branches for ${email}`);
+  };
+
   function isCoAdmin(u) {
     return u?.role === 'coadmin' && u?.assignedCollege;
   }
@@ -701,13 +804,16 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>
                       ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>` : `<input type="text" value="${assignedCollegeName || assignedCollege}" disabled style="opacity:.6" />`}
-                    <select id="cm-s-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSubjects()">
-                      ${!superAdmin && assignedBranch ? `<option value="${assignedBranch}">${assignedBranchName || assignedBranch.toUpperCase()}</option>` : `
-                      <option value="">All Branches</option>
-                      <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
-                      ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
-                      `}
-                    </select>
+                    ${(() => {
+                      const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'All My Branches') : null;
+                      return `<select id="cm-s-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSubjects()">
+                        ${bm ? bm.options : `
+                        <option value="">All Branches</option>
+                        <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
+                        ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
+                        `}
+                      </select>`;
+                    })()}
                     <select id="cm-s-sem" onchange="window._cmLoadSubjects()">
                       <option value="">All Semesters</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Semesters</option>
@@ -724,13 +830,16 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <select id="cm-new-subject-college" ${!superAdmin ? 'disabled' : ''} onchange="window._apRefreshBranchDropdowns?.();window._apRefreshSemesterDropdowns?.()">
                         ${superAdmin ? `<option value="">Select College</option><option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}` : `<option value="${assignedCollege}">${assignedCollegeName}</option>`}
                       </select>
-                      <select id="cm-new-subject-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.()">
-                        ${!superAdmin && assignedBranch ? `<option value="${assignedBranch}">${assignedBranchName || assignedBranch.toUpperCase()}</option>` : `
-                        <option value="">Select Branch</option>
-                        <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
-                        ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
-                        `}
-                      </select>
+                      ${(() => {
+                        const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
+                        return `<select id="cm-new-subject-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.()">
+                          ${bm ? bm.options : `
+                          <option value="">Select Branch</option>
+                          <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
+                          ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
+                          `}
+                        </select>`;
+                      })()}
                     </div>
                     <select id="cm-new-subject-sem">
                       <option value="">Select Semester</option>
@@ -752,13 +861,16 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>
                       ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                     </select>` : `<input type="text" value="${assignedCollegeName || assignedCollege}" disabled style="opacity:.6" />`}
-                    <select id="cm-syl-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSyllabusList()">
-                      ${!superAdmin && assignedBranch ? `<option value="${assignedBranch}">${assignedBranchName || assignedBranch.toUpperCase()}</option>` : `
-                      <option value="">Select Branch</option>
-                      <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
-                      ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
-                      `}
-                    </select>
+                    ${(() => {
+                      const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
+                      return `<select id="cm-syl-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="window._apRefreshSemesterDropdowns?.();window._cmLoadSyllabusList()">
+                        ${bm ? bm.options : `
+                        <option value="">Select Branch</option>
+                        <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
+                        ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
+                        `}
+                      </select>`;
+                    })()}
                     <select id="cm-syl-sem" onchange="window._cmLoadSyllabusList()">
                       <option value="">Select Semester</option>
                       <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Semesters</option>
@@ -927,15 +1039,19 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                 </div>
                 <div class="ca-form" style="grid-template-columns: 1fr 1fr 1fr auto;">
                   <input type="email" id="ca-email-input" placeholder="Enter user email (e.g. john@college.edu)" />
-                  <select id="ca-college-select">
+                  <select id="ca-college-select" onchange="window._caSelectedBranches=[];window._apRenderCaBranchChips();if(window._apRefreshBranchDropdowns)window._apRefreshBranchDropdowns();">
                     <option value="">— Select College —</option>
                     ${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}" data-name="${c.name}">${c.name}</option>`).join('')}
                   </select>
-                  <select id="ca-branch-select">
-                    <option value="">— All Branches —</option>
+                  <select id="ca-branch-select" onchange="window._apAddCaBranchChip(this)">
+                    <option value="">— Select Branch —</option>
+                    <option value="__all__" data-name="All Branches">🌐 All Branches</option>
                     ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}" data-name="${b.name}">${b.name}</option>`).join('')}
                   </select>
-                  <button class="apb apb-ok" onclick="window._apAssignCoAdmin()">+ Assign</button>
+                  <button class="apb apb-ok" onclick="window._apAssignCoAdmin()">+ Assign / Save</button>
+                </div>
+                <div id="ca-branch-chips" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 1.25rem .85rem;min-height:22px;">
+                  <span style="font-size:.72rem;color:rgba(255,255,255,.38);">No branches selected — choose <strong>🌐 All Branches</strong> or pick one or more branches.</span>
                 </div>
                 <div class="ap-list" id="ap-coadmin-list">
                   <div class="ap-loader"><div class="ap-spin"></div><p>Loading co-admins…</p></div>
@@ -1461,13 +1577,16 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
                       <select id="tt-college">
                         ${superAdmin ? `<option value="">Select College</option><option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global (Default for all)</option>${(window.GlobalData?.colleges || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}` : `<option value="${assignedCollege}">${assignedCollegeName}</option>`}
                       </select>
-                      <select id="tt-branch" ${!superAdmin && assignedBranch ? 'disabled' : ''} onchange="if(window._ttUpdateSubjects) window._ttUpdateSubjects()">
-                        ${!superAdmin && assignedBranch ? `<option value="${assignedBranch}">${assignedBranchName || assignedBranch.toUpperCase()}</option>` : `
-                        <option value="">Select Branch</option>
-                        <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
-                        ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
-                        `}
-                      </select>
+                      ${(() => {
+                        const bm = (!superAdmin && assignedBranch) ? _buildCoAdminBranchSelectHtml(assignedBranch, assignedBranchName, 'Select Branch') : null;
+                        return `<select id="tt-branch" ${bm && bm.disabled ? 'disabled' : ''} onchange="if(window._ttUpdateSubjects) window._ttUpdateSubjects()">
+                          ${bm ? bm.options : `
+                          <option value="">Select Branch</option>
+                          <option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>
+                          ${(window.GlobalData?.branches || []).map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
+                          `}
+                        </select>`;
+                      })()}
                     </div>
                     <div class="cm-row-grid">
                         <select id="tt-sem" onchange="if(window._ttUpdateSubjects) window._ttUpdateSubjects()">
@@ -1642,20 +1761,14 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       if (pData) {
         let filteredP = pData;
         if (branch) {
-          const branchObj = window.GlobalData?.branches?.find(b => b.id === branch);
-          const bName = branchObj ? branchObj.name.toLowerCase() : branch.toLowerCase();
-          const bId = branch.toLowerCase();
-          filteredP = pData.filter(n => n.branch && (n.branch.toLowerCase() === bName || n.branch.toLowerCase() === bId));
+          filteredP = pData.filter(n => _matchesAssignedBranch(n.branch, branch));
         }
         pending += filteredP.length;
       }
       if (aData) {
         let filteredA = aData;
         if (branch) {
-          const branchObj = window.GlobalData?.branches?.find(b => b.id === branch);
-          const bName = branchObj ? branchObj.name.toLowerCase() : branch.toLowerCase();
-          const bId = branch.toLowerCase();
-          filteredA = aData.filter(n => n.branch && (n.branch.toLowerCase() === bName || n.branch.toLowerCase() === bId));
+          filteredA = aData.filter(n => _matchesAssignedBranch(n.branch, branch));
         }
         approved += filteredA.length;
       }
@@ -1708,12 +1821,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
       if (hasError && data.length === 0) throw new Error(errMsg);
 
-      // Filter combined results by branch ID or Name client-side
+      // Filter combined results by assigned branch(es) client-side
       if (branch) {
-        const branchObj = window.GlobalData?.branches?.find(b => b.id === branch);
-        const bName = branchObj ? branchObj.name.toLowerCase() : branch.toLowerCase();
-        const bId = branch.toLowerCase();
-        data = data.filter(n => n.branch && (n.branch.toLowerCase() === bName || n.branch.toLowerCase() === bId));
+        data = data.filter(n => _matchesAssignedBranch(n.branch, branch));
       }
 
       // Sort combined results
@@ -1904,12 +2014,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
       if (hasError && data.length === 0) throw new Error(errMsg);
 
-      // Filter combined results by branch ID or Name client-side
+      // Filter combined results by assigned branch(es) client-side
       if (branch) {
-        const branchObj = window.GlobalData?.branches?.find(b => b.id === branch);
-        const bName = branchObj ? branchObj.name.toLowerCase() : branch.toLowerCase();
-        const bId = branch.toLowerCase();
-        data = data.filter(n => n.branch && (n.branch.toLowerCase() === bName || n.branch.toLowerCase() === bId));
+        data = data.filter(n => _matchesAssignedBranch(n.branch, branch));
       }
 
       data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
@@ -1941,12 +2048,20 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
 
     list.innerHTML = data.map(ca => {
-      const branchLabel = ca.branch_name ? ` | 🌿 ${ca.branch_name}` : ' | 🌐 All Branches';
+      const bNames = _parseBranchList(ca.branch_name);
+      const branchLabel = bNames.length > 0
+        ? bNames.map(n => `<span style="display:inline-flex;align-items:center;padding:2px 8px;margin:2px 3px 2px 0;border-radius:999px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.28);color:#e9d5ff;font-size:.7rem;font-weight:600;">🌿 ${escapeHtml(n)}</span>`).join('')
+        : `<span style="color:rgba(255,255,255,.55);font-size:.76rem;">🌐 All Branches</span>`;
+      const escEmail = String(ca.email || '').replace(/'/g, "\\'");
+      const escCollege = String(ca.college_id || '').replace(/'/g, "\\'");
+      const escBIds = String(ca.branch_id || '').replace(/'/g, "\\'");
+      const escBNames = String(ca.branch_name || '').replace(/'/g, "\\'");
       return `
-          <div class="ca-row" id="ca-${ca.id}" style="grid-template-columns: 1fr 1.2fr auto;">
-            <div class="ca-email">📧 ${ca.email}</div>
-            <div class="ca-college">🏫 ${ca.college_name || ca.college_id}${branchLabel}</div>
-            <button class="apb apb-no" style="padding:.4rem .8rem;font-size:.75rem;" onclick="window._apRemoveCoAdmin('${ca.id}', '${ca.email}')">✕ Remove</button>
+          <div class="ca-row" id="ca-${ca.id}" style="grid-template-columns: 1fr 1.4fr auto auto;">
+            <div class="ca-email">📧 ${escapeHtml(ca.email)}</div>
+            <div class="ca-college" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">🏫 ${escapeHtml(ca.college_name || ca.college_id)} <span style="opacity:.35;margin:0 3px;">|</span> ${branchLabel}</div>
+            <button class="apb" style="padding:.4rem .75rem;font-size:.75rem;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);color:#ddd6fe;" onclick="window._apEditCoAdmin('${escEmail}','${escCollege}','${escBIds}','${escBNames}')">✎ Edit</button>
+            <button class="apb apb-no" style="padding:.4rem .8rem;font-size:.75rem;" onclick="window._apRemoveCoAdmin('${ca.id}', '${escEmail}')">✕ Remove</button>
           </div>`;
     }).join('');
   }
@@ -2113,7 +2228,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     }
   };
 
-  // ── Actions: Assign Co-Admin (superadmin only) ───────────────────────────
+  // ── Actions: Assign Co-Admin (superadmin only, supports multiple branches) ─
   window._apAssignCoAdmin = async function () {
     const emailInput = document.getElementById('ca-email-input');
     const collegeSelect = document.getElementById('ca-college-select');
@@ -2121,8 +2236,19 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
     const email = emailInput?.value?.trim().toLowerCase();
     const collegeId = collegeSelect?.value;
     const collegeName = collegeSelect?.options[collegeSelect.selectedIndex]?.dataset?.name || collegeId;
-    const branchId = branchSelect?.value || null;
-    const branchName = branchSelect?.options[branchSelect.selectedIndex]?.dataset?.name || '';
+
+    // Include any branch currently selected in the dropdown + already added chips
+    if (branchSelect && branchSelect.value) {
+      window._apAddCaBranchChip(branchSelect);
+    }
+    const selectedBranches = window._caSelectedBranches || [];
+    if (selectedBranches.length === 0) {
+      if (window.showToast) window.showToast('❌ Please select at least one branch or choose All Branches.', 'error');
+      return;
+    }
+    const isAllBranches = selectedBranches.length === 1 && selectedBranches[0].id === '__all__';
+    const branchId = isAllBranches ? null : selectedBranches.map(b => b.id).join(',');
+    const branchName = isAllBranches ? '' : selectedBranches.map(b => b.name).join(', ');
 
     if (!email || !email.includes('@')) {
       if (window.showToast) window.showToast('❌ Please enter a valid email.', 'error');
@@ -2135,14 +2261,15 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
     const u = getCurrentUser();
     try {
-      const ctx = await _apVerifyActiveAcademicContext(collegeId, null, branchId);
-      const resolvedBranchUuid = ctx?.branch?.id || null;
+      const singleBranchId = (!isAllBranches && selectedBranches.length === 1) ? selectedBranches[0].id : null;
+      const ctx = await _apVerifyActiveAcademicContext(collegeId, null, singleBranchId);
+      const resolvedBranchUuid = (!isAllBranches && selectedBranches.length === 1) ? (ctx?.branch?.id || null) : null;
       const sb = await getSB();
 
       // Check if already exists
       const { data: existing } = await sb.from('co_admins').select('id').ilike('email', email);
       if (existing && existing.length > 0) {
-        // Update college assignment
+        // Update college + multi-branch assignment
         const { error } = await sb.from('co_admins').update({
           email,
           college_id: collegeId,
@@ -2152,7 +2279,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           academic_branch_id: resolvedBranchUuid
         }).eq('id', existing[0].id);
         if (error) throw error;
-        if (window.showToast) window.showToast(`✅ Co-Admin updated: ${email} → ${collegeName}${branchName ? ` (${branchName})` : ''}`);
+        if (window.showToast) window.showToast(`✅ Co-Admin updated: ${email} → ${collegeName}${branchName ? ` (${branchName})` : ' (All Branches)'}`);
       } else {
         const { error } = await sb.from('co_admins').insert([{
           email,
@@ -2164,7 +2291,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
           assigned_by: u?.email || 'admin'
         }]);
         if (error) throw error;
-        if (window.showToast) window.showToast(`✅ ${email} assigned as Co-Admin for ${collegeName}${branchName ? ` (${branchName})` : ''}`);
+        if (window.showToast) window.showToast(`✅ ${email} assigned as Co-Admin for ${collegeName}${branchName ? ` (${branchName})` : ' (All Branches)'}`);
       }
       // Keep users.role synced for this email
       sb.from('users').update({ role: 'coadmin' }).ilike('email', email).then(() => {}).catch(() => {});
@@ -2172,6 +2299,8 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       emailInput.value = '';
       collegeSelect.value = '';
       if (branchSelect) branchSelect.value = '';
+      window._caSelectedBranches = [];
+      window._apRenderCaBranchChips();
       await loadCoAdmins(await getSB());
       await loadStats(await getSB(), null);
 
@@ -2245,7 +2374,11 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
     let q = sb.from('college_subjects').select('*').order('created_at', { ascending: false });
     if (college) q = q.eq('college_id', college);
-    if (branch) q = q.eq('branch_id', branch);
+    if (branch) {
+      const bIds = _parseBranchList(branch);
+      if (bIds.length === 1) q = q.eq('branch_id', bIds[0]);
+      else if (bIds.length > 1) q = q.in('branch_id', bIds);
+    }
 
     const { data, error } = await q;
     if (error) { list.innerHTML = `<div class="ap-err">⚠️ ${error.message}</div>`; return; }
@@ -2286,7 +2419,11 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       const sb = await getSB();
       let q = sb.from('college_subjects').select('*').order('created_at', { ascending: false });
       if (college) q = q.eq('college_id', college);
-      if (branch) q = q.eq('branch_id', branch);
+      if (branch) {
+        const bIds = _parseBranchList(branch);
+        if (bIds.length === 1) q = q.eq('branch_id', bIds[0]);
+        else if (bIds.length > 1) q = q.in('branch_id', bIds);
+      }
       if (sem) q = q.eq('semester', sem);
       const { data, error } = await q;
       if (error) throw error;
@@ -2649,7 +2786,7 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       { id: 'cm-s-branch', collegeId: document.getElementById('cm-s-college')?.value || '', placeholder: 'All Branches', includeGlobal: true },
       { id: 'cm-new-subject-branch', collegeId: document.getElementById('cm-new-subject-college')?.value || '', placeholder: 'Select Branch', includeGlobal: true },
       { id: 'cm-syl-branch', collegeId: document.getElementById('cm-syl-college')?.value || '', placeholder: 'Select Branch', includeGlobal: true },
-      { id: 'ca-branch-select', collegeId: document.getElementById('ca-college-select')?.value || '', placeholder: 'All Branches (Full College)', includeGlobal: false },
+      { id: 'ca-branch-select', collegeId: document.getElementById('ca-college-select')?.value || '', placeholder: '— Select Branch —', includeGlobal: false, includeAllBranches: true },
       { id: 'tt-branch', collegeId: document.getElementById('tt-college')?.value || '', placeholder: 'Select Branch', includeGlobal: false }
     ];
     for (const t of targets) {
@@ -2658,8 +2795,10 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
       const prev = el.value;
       const branches = getLiveAdminBranches(t.collegeId);
       const globalOpt = t.includeGlobal ? `<option value="global" style="color:#a78bfa;font-weight:bold;">🌐 Global / All Branches</option>` : '';
+      const allBranchesOpt = t.includeAllBranches ? `<option value="__all__" data-name="All Branches">🌐 All Branches</option>` : '';
       el.innerHTML = `<option value="">${escapeHtml(t.placeholder)}</option>` +
         globalOpt +
+        allBranchesOpt +
         branches.map(b => `<option value="${escapeHtml(b.id)}" data-name="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
       if (prev && Array.from(el.options).some(o => o.value === prev)) {
         el.value = prev;
@@ -3763,12 +3902,9 @@ window.getViewerUrl = function(url, title, id) { if (id) return '/pages/view?id=
 
       if (hasError && data.length === 0) throw new Error(errMsg);
 
-      // Filter combined results by branch ID or Name client-side
+      // Filter combined results by assigned branch(es) client-side
       if (branch) {
-        const branchObj = window.GlobalData?.branches?.find(b => b.id === branch);
-        const bName = branchObj ? branchObj.name.toLowerCase() : branch.toLowerCase();
-        const bId = branch.toLowerCase();
-        data = data.filter(n => n.branch && (n.branch.toLowerCase() === bName || n.branch.toLowerCase() === bId));
+        data = data.filter(n => _matchesAssignedBranch(n.branch, branch));
       }
 
       // Sort combined results

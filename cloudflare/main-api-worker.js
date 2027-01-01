@@ -139,6 +139,7 @@ const SUPER_ADMIN_ONLY_WRITE_TABLES = new Set([
   'global_stream_templates',
   'global_branch_templates',
   'pricing_config',
+  'user_subscriptions',
   'co_admins',
   'dashboard_stats'
 ]);
@@ -152,6 +153,10 @@ const TABLE_COLUMNS = {
     'referral_code', 'role', 'plan_id', 'plan_status', 'plan_expiry', 'ai_coach_count',
     'ai_coach_last_reset', 'model_papers_count', 'model_papers_last_reset',
     'ai_summary_count', 'ai_summary_last_reset', 'created_at', 'updated_at'
+  ]),
+  user_subscriptions: new Set([
+    'id', 'uid', 'plan_tier', 'duration_days', 'starts_at', 'ends_at',
+    'source', 'payment_id', 'coupon_code', 'status', 'created_at', 'updated_at'
   ]),
   notes: new Set([
     'id', 'status', 'title', 'type', 'description', 'subject_id', 'subject_name', 'college_id',
@@ -969,7 +974,7 @@ export default {
         return jsonResponse({ success: true, cached: true, ...payload }, 200, reqOrigin);
       }
 
-      // 5. Fast In-Memory Cached User Plan (Instant Paid UI Hydration, 0 KV ops)
+      // 5. Fast In-Memory Cached User Plan with Queued Subscription Resolution (Instant Paid UI Hydration, 0 KV ops)
       if (request.method === 'GET' && path === '/api/user-plan') {
         const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
         const cacheKey = `user_plan:${user.uid}`;
@@ -983,16 +988,80 @@ export default {
           const cached = _memGet(_userPlanMemCache, cacheKey);
           if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
         }
+
+        const nowMs = Date.now();
+        const nowIso = new Date(nowMs).toISOString();
         const row = await env.DB.prepare(
           'SELECT uid, plan_id, plan_status, plan_expiry, ai_coach_count, model_papers_count FROM users WHERE uid = ? LIMIT 1'
         )
           .bind(user.uid)
           .first();
 
-        let planId = row?.plan_id || 'free';
-        if (row?.plan_expiry && new Date(row.plan_expiry).getTime() < Date.now()) {
-          planId = 'free';
+        const rawPlanId = String(row?.plan_id || 'free').trim().toLowerCase();
+        let planId = (rawPlanId === 'pro' || rawPlanId.startsWith('pro_') || rawPlanId === 'premium_scholar' || rawPlanId === 'scholar')
+          ? 'pro'
+          : ((rawPlanId === 'coding_arena' || rawPlanId.startsWith('coding_arena_') || rawPlanId.startsWith('arena')) ? 'coding_arena' : 'free');
+        let planExpiry = row?.plan_expiry || null;
+        let queuedPlans = [];
+
+        // Resolve from user_subscriptions queue (auto-promotes queued Coding Arena after Pro ends)
+        try {
+          const { results: subRows } = await env.DB.prepare(
+            `SELECT id, plan_tier, duration_days, starts_at, ends_at, source, status
+             FROM user_subscriptions
+             WHERE uid = ? AND status IN ('active', 'queued')
+             ORDER BY starts_at ASC`
+          ).bind(user.uid).all();
+
+          if (Array.isArray(subRows) && subRows.length > 0) {
+            const liveRows = [];
+            for (const s of subRows) {
+              const eMs = new Date(s.ends_at).getTime();
+              if (!Number.isFinite(eMs) || eMs <= nowMs) {
+                await env.DB.prepare(
+                  `UPDATE user_subscriptions SET status = 'expired', updated_at = ? WHERE id = ?`
+                ).bind(nowIso, s.id).run();
+              } else {
+                liveRows.push(s);
+              }
+            }
+            if (liveRows.length > 0) {
+              const first = liveRows[0];
+              if (first.status !== 'active') {
+                await env.DB.prepare(
+                  `UPDATE user_subscriptions SET status = 'active', updated_at = ? WHERE id = ?`
+                ).bind(nowIso, first.id).run();
+              }
+              planId = first.plan_tier;
+              planExpiry = first.ends_at;
+              queuedPlans = liveRows.slice(1).map(q => ({
+                tier: q.plan_tier,
+                startsAt: q.starts_at,
+                endsAt: q.ends_at,
+                durationDays: q.duration_days,
+                source: q.source
+              }));
+              if (row && (row.plan_id !== planId || row.plan_expiry !== planExpiry)) {
+                await env.DB.prepare(
+                  `UPDATE users SET plan_id = ?, plan_expiry = ?, updated_at = ? WHERE uid = ?`
+                ).bind(planId, planExpiry, nowIso, user.uid).run();
+              }
+            } else {
+              planId = 'free';
+              planExpiry = null;
+            }
+          } else if (planExpiry && new Date(planExpiry).getTime() <= nowMs) {
+            planId = 'free';
+            planExpiry = null;
+          }
+        } catch (_) {
+          // Table may not be migrated yet; fall back cleanly to users row
+          if (planExpiry && new Date(planExpiry).getTime() <= nowMs) {
+            planId = 'free';
+            planExpiry = null;
+          }
         }
+
         let isGlobalPromo = false;
         let promoExpiresAt = null;
         if (activePromo && activePromo.mode === 'free_plan') {
@@ -1006,7 +1075,8 @@ export default {
         const payload = {
           plan_id: planId,
           plan_status: row?.plan_status || 'active',
-          plan_expiry: isGlobalPromo ? promoExpiresAt : (row?.plan_expiry || null),
+          plan_expiry: isGlobalPromo ? promoExpiresAt : planExpiry,
+          queued_plans: queuedPlans,
           is_global_promo: isGlobalPromo,
           promo_expires_at: promoExpiresAt,
           ai_coach_count: row?.ai_coach_count || 0,
@@ -1395,12 +1465,58 @@ export default {
 
           const newCount = Number(owner.referral_count || 0) + 1;
           let proUnlocked = false;
-          if (newCount >= 15 && (!owner.plan_expiry || new Date(owner.plan_expiry).getTime() < Date.now() || owner.plan_id !== 'pro')) {
-            const expIso = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-            await env.DB.prepare(
-              'UPDATE users SET referral_count = ?, plan_id = ?, plan_status = ?, plan_expiry = ?, updated_at = ? WHERE uid = ?'
-            ).bind(newCount, 'pro', 'active', expIso, nowIso, owner.uid).run();
-            proUnlocked = true;
+          if (newCount >= 15) {
+            const nowMs = Date.now();
+            const nowIsoRef = new Date(nowMs).toISOString();
+            const dayMs = 24 * 60 * 60 * 1000;
+            let proMs = 30 * dayMs;
+            let arenaMs = 0;
+
+            try {
+              const { results: existingSubs } = await env.DB.prepare(
+                `SELECT id, plan_tier, starts_at, ends_at, status FROM user_subscriptions WHERE uid = ? AND status IN ('active', 'queued')`
+              ).bind(owner.uid).all();
+              if (Array.isArray(existingSubs) && existingSubs.length > 0) {
+                for (const s of existingSubs) {
+                  const eMs = new Date(s.ends_at).getTime();
+                  if (!Number.isFinite(eMs) || eMs <= nowMs) continue;
+                  const rem = Math.max(0, eMs - Math.max(nowMs, new Date(s.starts_at).getTime()));
+                  const t = String(s.plan_tier || '').toLowerCase();
+                  if (t === 'pro' || t.startsWith('pro_')) proMs += rem;
+                  else if (t === 'coding_arena' || t.startsWith('coding_arena_')) arenaMs += rem;
+                }
+                for (const s of existingSubs) {
+                  await env.DB.prepare(`UPDATE user_subscriptions SET status = 'expired', updated_at = ? WHERE id = ?`).bind(nowIsoRef, s.id).run();
+                }
+              } else if (owner.plan_expiry && new Date(owner.plan_expiry).getTime() > nowMs) {
+                const rem = new Date(owner.plan_expiry).getTime() - nowMs;
+                const t = String(owner.plan_id || '').toLowerCase();
+                if (t === 'pro' || t.startsWith('pro_')) proMs += rem;
+                else if (t === 'coding_arena' || t.startsWith('coding_arena_')) arenaMs += rem;
+              }
+              const proEndIso = new Date(nowMs + proMs).toISOString();
+              await env.DB.prepare(
+                `INSERT INTO user_subscriptions (id, uid, plan_tier, duration_days, starts_at, ends_at, source, payment_id, status, created_at, updated_at)
+                 VALUES (?, ?, 'pro', ?, ?, ?, 'referral', ?, 'active', ?, ?)`
+              ).bind(crypto.randomUUID(), owner.uid, Math.max(1, Math.round(proMs / dayMs)), nowIsoRef, proEndIso, `ref_${owner.uid}_${newCount}`, nowIsoRef, nowIsoRef).run();
+              if (arenaMs > 0) {
+                const arenaEndIso = new Date(nowMs + proMs + arenaMs).toISOString();
+                await env.DB.prepare(
+                  `INSERT INTO user_subscriptions (id, uid, plan_tier, duration_days, starts_at, ends_at, source, status, created_at, updated_at)
+                   VALUES (?, ?, 'coding_arena', ?, ?, ?, 'queued_carryover', 'queued', ?, ?)`
+                ).bind(crypto.randomUUID(), owner.uid, Math.max(1, Math.round(arenaMs / dayMs)), proEndIso, arenaEndIso, nowIsoRef, nowIsoRef).run();
+              }
+              await env.DB.prepare(
+                'UPDATE users SET referral_count = ?, plan_id = ?, plan_status = ?, plan_expiry = ?, updated_at = ? WHERE uid = ?'
+              ).bind(newCount, 'pro', 'active', proEndIso, nowIsoRef, owner.uid).run();
+              proUnlocked = true;
+            } catch (_) {
+              const expIso = new Date(nowMs + proMs).toISOString();
+              await env.DB.prepare(
+                'UPDATE users SET referral_count = ?, plan_id = ?, plan_status = ?, plan_expiry = ?, updated_at = ? WHERE uid = ?'
+              ).bind(newCount, 'pro', 'active', expIso, nowIso, owner.uid).run();
+              proUnlocked = true;
+            }
           } else {
             await env.DB.prepare(
               'UPDATE users SET referral_count = ?, updated_at = ? WHERE uid = ?'

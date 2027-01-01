@@ -6819,6 +6819,36 @@ function renderTabContent(tabId) {
                     `);
                 }
 
+                // Render any queued plans (e.g. paused Coding Arena resuming right after Pro ends)
+                const queuedList = Array.isArray(activePlanObj.queuedPlans)
+                    ? activePlanObj.queuedPlans
+                    : (Array.isArray(activePlanObj.queued_plans) ? activePlanObj.queued_plans : []);
+                queuedList.forEach((q) => {
+                    const qKey = q.tier === 'pro' ? 'pro' : 'coding_arena';
+                    const qInfo = PLAN_DATA[qKey] || { name: q.tier === 'pro' ? 'Premium Scholar' : 'Coding Arena Premium' };
+                    const qStart = q.startsAt ? new Date(q.startsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'After current plan';
+                    const qEnd = q.endsAt ? new Date(q.endsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                    nodes.push(`
+                        <div class="sub-ph-item" style="border-color:rgba(96,165,250,0.3);background:rgba(96,165,250,0.04);">
+                            <span class="sub-ph-node" style="color:#60a5fa;border-color:rgba(96,165,250,0.45);">◷</span>
+                            <div class="sub-ph-row">
+                                <div class="sub-ph-main">
+                                    <div class="sub-ph-date" style="color:#60a5fa;">UP NEXT · QUEUED AUTOMATICALLY</div>
+                                    <div class="sub-ph-plan">${qInfo.name}</div>
+                                    <div class="sub-ph-meta">
+                                        <span>Starts ${_subEsc(qStart)}${qEnd ? ` · Ends ${_subEsc(qEnd)}` : ''}</span>
+                                        <span class="sub-ph-ref">${Number(q.durationDays || 0)} Days Queued</span>
+                                    </div>
+                                </div>
+                                <div class="sub-ph-right">
+                                    <span class="sub-ph-amt" style="font-size:0.86rem;color:#60a5fa;">Paused</span>
+                                    <span class="sub-ph-status" style="background:rgba(96,165,250,0.15);color:#60a5fa;">QUEUED</span>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                });
+
                 txs.forEach((p, idx) => {
                     const invNo = p.invoice?.invoiceNumber || '';
                     const dt = new Date(p.created_at || Date.now());
@@ -16071,13 +16101,20 @@ window.handleAISummaryGeneration = async function (subject) {
         if (uid) {
             const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
             const apiUrls = isLocal
-                ? ['http://localhost:3000', 'https://skil-matrix-server.onrender.com']
+                ? ['http://localhost:3005', 'https://skil-matrix-server.onrender.com']
                 : ['https://skil-matrix-server.onrender.com'];
+            const usageHeaders = { 'Content-Type': 'application/json' };
+            try {
+                if (window.auth?.currentUser && typeof window.auth.currentUser.getIdToken === 'function') {
+                    const tok = await window.auth.currentUser.getIdToken();
+                    if (tok) usageHeaders['Authorization'] = `Bearer ${tok}`;
+                }
+            } catch (_) { }
             for (const apiUrl of apiUrls) {
                 try {
                     const usageRes = await fetch(`${apiUrl}/api/use-feature`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: usageHeaders,
                         body: JSON.stringify({ uid, feature: 'aiSummary' })
                     });
                     if (usageRes.status === 404 || usageRes.status === 405) continue;
