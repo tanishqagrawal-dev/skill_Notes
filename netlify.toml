@@ -201,12 +201,12 @@
 
 [[redirects]]
   from = "/reviews"
-  to = "/reviews.html"
+  to = "/index.html"
   status = 200
 
 [[redirects]]
   from = "/reviews.html"
-  to = "/reviews.html"
+  to = "/index.html"
   status = 200
 
 [[redirects]]
