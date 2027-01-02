@@ -1555,6 +1555,10 @@ export default {
             ).bind(newCount, nowIso, owner.uid).run();
           }
 
+          // Immediately invalidate user plan & leaderboard/catalog cache so Leaderboard, Profile & Admin update live!
+          _userPlanMemCache.delete(`user_plan:${owner.uid}`);
+          await invalidateCatalogCache(env, 'users');
+
           return jsonResponse({
             success: true,
             referral_count: newCount,

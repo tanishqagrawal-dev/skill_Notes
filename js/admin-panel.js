@@ -4011,34 +4011,49 @@ window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id
     }
   };
 
-  // ── Referrals Tracker ───────────────────────────────────────────────────
+  // ── Referrals Tracker (15 Unique Referrals = 1 Mo Free Scholar Pro) ──────
   async function loadReferrals(sb) {
     const list = document.getElementById('ap-referrals-list');
     if (!list) return;
 
-    const { data, error } = await sb.from('profiles')
-      .select('id, name, email, referral_count, referral_points')
+    const { data, error } = await sb.from('users')
+      .select('uid, full_name, email, referral_count, plan_id')
       .gt('referral_count', 0)
       .order('referral_count', { ascending: false });
 
-    if (error) { list.innerHTML = `<div class="ap-err">⚠️ ${error.message}</div>`; return; }
+    if (error) {
+      list.innerHTML = `<div class="ap-err">⚠️ Could not load referrals: ${error.message}</div>`;
+      return;
+    }
     if (!data || data.length === 0) {
       list.innerHTML = `<div class="ap-empty"><div class="ap-empty-ico">🔗</div><h3>No Referrals Yet</h3><p>Users haven't referred anyone yet.</p></div>`;
       return;
     }
 
-    list.innerHTML = data.map((u, i) => `
-          <div class="ap-item" style="animation-delay:${i * 40}ms">
-            <div>
-              <div class="ap-title" style="margin-bottom:0.25rem">${u.name || 'Scholar'}</div>
-              <div class="ap-meta">${u.email}</div>
+    list.innerHTML = data.map((u, i) => {
+      const count = Number(u.referral_count || 0);
+      const goal = 15;
+      const pct = Math.min(100, Math.round((count / goal) * 100));
+      const unlocked = count >= goal;
+      const displayName = u.full_name || u.name || 'Scholar';
+      return `
+          <div class="ap-item" style="animation-delay:${i * 40}ms; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <div style="min-width:0; flex:1;">
+              <div class="ap-title" style="margin-bottom:0.2rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span>${displayName}</span>
+                ${unlocked ? `<span style="font-size:0.65rem; font-weight:700; color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.34); padding:2px 8px; border-radius:999px;">✓ Pro Unlocked</span>` : ''}
+              </div>
+              <div class="ap-meta">${u.email || '—'}</div>
+              <div style="margin-top:6px; height:5px; width:100%; max-width:220px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;">
+                <div style="height:100%; width:${pct}%; background:${unlocked ? '#34d399' : '#e5c17b'}; border-radius:999px;"></div>
+              </div>
             </div>
-            <div style="text-align:right">
-              <div style="font-weight:bold; color:#00d2ff; font-size:1.1rem">${u.referral_count} <span style="font-size:0.75rem; font-weight:normal; color:rgba(255,255,255,0.5)">Refs</span></div>
-              <div style="color:#9d50bb; font-size:0.85rem">+${u.referral_points} XP</div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-weight:800; color:#e5c17b; font-size:1.12rem; font-family:'JetBrains Mono',monospace;">${count} <span style="font-size:0.75rem; font-weight:600; color:rgba(255,255,255,0.5);">/ ${goal} Refs</span></div>
+              <div style="color:${unlocked ? '#34d399' : '#94a3b8'}; font-size:0.76rem; margin-top:2px;">${unlocked ? '1 Mo Scholar Pro Earned' : `${goal - count} more for 1 Mo Pro`}</div>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+    }).join('');
   }
 
   window._apLoadReferrals = async function () {
@@ -4047,7 +4062,9 @@ window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id
     try {
       const sb = await getSB();
       await loadReferrals(sb);
-    } catch (e) { }
+    } catch (e) {
+      if (list) list.innerHTML = `<div class="ap-err">⚠️ Refresh failed: ${e.message || 'Unknown error'}</div>`;
+    }
   };
 
   // ── Coders Tracker ───────────────────────────────────────────────────
