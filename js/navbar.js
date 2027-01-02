@@ -62,14 +62,29 @@ function renderNavbar() {
                 <!-- CENTER ZONE: Nav links truly centered -->
                 <div class="nav-links" id="nav-links">
                     <div class="mobile-sidebar-branding" style="display: none; align-items: flex-start; justify-content: space-between; width: 100%; box-sizing: border-box; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                        <div class="mobile-drawer-top" style="display: none;">
+                            <div class="mobile-drawer-brand" onclick="window.location.href='${basePath}'" style="cursor:pointer;">
+                                <div class="lp-nav-monogram lp-logo-wrap mobile-drawer-logo" aria-hidden="true">
+                                    <img src="${basePath}assets/logo_transparent.png?v=7.0" alt="SKiL MATRiX" class="lp-brand-logo-img">
+                                </div>
+                                <span class="logo-text mobile-drawer-wordmark">SKiL MATRiX</span>
+                            </div>
+                        </div>
                         <div id="mobile-profile-container" style="flex: 1; margin-bottom: 0; display: flex; flex-direction: column;"></div>
                         <div class="mobile-close-btn" id="mobile-close-btn" style="font-size: 2.2rem; color: rgba(255, 255, 255, 0.6); text-shadow: none; font-weight: 300; cursor: pointer; padding: 0; line-height: 1; margin-left: 15px; margin-top: 5px;">&times;</div>
                     </div>
                     <div class="nav-menu-items">
-                        <a href="${getLinkPath('pages/dashboard')}" class="${currentPage === 'dashboard' && window.location.search === '' && window.location.hash === '' ? 'active' : ''}">Dashboard</a>
-                        <a href="${getLinkPath('pages/dashboard')}#/notes" class="${currentPage === 'dashboard' && window.location.hash.includes('notes') ? 'active' : ''}">Notes Hub</a>
+                        <a href="${getLinkPath('pages/dashboard')}" class="${currentPage === 'dashboard' && window.location.search === '' && window.location.hash === '' ? 'active' : ''}">
+                            <span class="m-nav-label"><span class="m-nav-ico" style="display:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Dashboard</span>
+                        </a>
+                        <a href="${getLinkPath('pages/dashboard')}#/notes" class="${currentPage === 'dashboard' && window.location.hash.includes('notes') ? 'active' : ''}">
+                            <span class="m-nav-label"><span class="m-nav-ico" style="display:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>Notes Hub</span>
+                        </a>
                         <div class="nav-dropdown" id="tools-dropdown-container">
-                            <a href="javascript:void(0)" class="dropdown-toggle" id="tools-dropdown-toggle">Tools <span class="dropdown-arrow">▼</span></a>
+                            <a href="javascript:void(0)" class="dropdown-toggle" id="tools-dropdown-toggle">
+                                <span class="m-nav-label"><span class="m-nav-ico" style="display:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>Tools</span>
+                                <span class="dropdown-arrow">▼</span>
+                            </a>
                             <div class="dropdown-menu">
                                 <a href="${getLinkPath('pages/dashboard')}?tab=ai-tools" class="dropdown-item">
                                     <div class="dropdown-text">
@@ -115,8 +130,12 @@ function renderNavbar() {
                                 </a>
                             </div>
                         </div>
-                        <a href="${getLinkPath('pages/dashboard')}?tab=leaderboard" class="${currentPage === 'dashboard' && window.location.search.includes('tab=leaderboard') ? 'active' : ''}">Leaderboard</a>
-                        <a href="https://chat.whatsapp.com/JRfWjBhzkALJHPgeMAnNvT" target="_blank" rel="noopener noreferrer">Community</a>
+                        <a href="${getLinkPath('pages/dashboard')}?tab=leaderboard" class="${currentPage === 'dashboard' && window.location.search.includes('tab=leaderboard') ? 'active' : ''}">
+                            <span class="m-nav-label"><span class="m-nav-ico" style="display:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>Leaderboard</span>
+                        </a>
+                        <a href="https://chat.whatsapp.com/JRfWjBhzkALJHPgeMAnNvT" target="_blank" rel="noopener noreferrer">
+                            <span class="m-nav-label"><span class="m-nav-ico" style="display:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Community</span>
+                        </a>
                     </div>
                 </div>
                 <!-- RIGHT ZONE: Actions pinned to right corner -->

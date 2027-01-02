@@ -13839,3 +13839,865 @@ html[data-theme="light"] body.lp-page .lp-prefooter-card p { color: #5C564D !imp
 html[data-theme="light"] body.lp-page .lp-prefooter-card .lp-btn-primary { background: #171512 !important; color: #FAF8F4 !important; border-color: #171512 !important; }
 html[data-theme="light"] body.lp-page .lp-prefooter-card .lp-btn-outline { background: #FAF8F4 !important; color: #171512 !important; border-color: rgba(23, 21, 18, 0.2) !important; }
 html[data-theme="light"] body.lp-page .lp-prefooter-card::after { background: linear-gradient(90deg, transparent 0%, rgba(156, 121, 84, 0.35) 40%, #9C7954 55%, rgba(156, 121, 84, 0.35) 70%, transparent 100%) !important; }
+
+
+/* ==========================================================================
+   LANDING PAGE LIGHT MODE FIX — PROFILE DROPDOWN & MOBILE DRAWER (?v=64.5)
+   Strictly scoped to html[data-theme="light"]. Dark Mode 100% untouched.
+   ========================================================================== */
+html[data-theme="light"] body.lp-page #profile-dropdown-menu,
+html[data-theme="light"] body.lp-page .profile-dropdown-menu {
+    background: #fffdf8 !important;
+    border: 1px solid rgba(20, 24, 33, 0.14) !important;
+    box-shadow: 0 18px 42px rgba(22, 18, 13, 0.14) !important;
+}
+
+html[data-theme="light"] body.lp-page .dropdown-profile-header,
+html[data-theme="light"] body.lp-page #mobile-profile-container .dropdown-profile-header {
+    background: #f7f1e5 !important;
+    border: 1px solid rgba(138, 90, 16, 0.28) !important;
+    border-radius: 12px !important;
+}
+
+html[data-theme="light"] body.lp-page .dropdown-profile-header div[style*="color: #ffffff"],
+html[data-theme="light"] body.lp-page .dropdown-profile-header div[style*="font-weight: 700"],
+html[data-theme="light"] body.lp-page #mobile-profile-container .dropdown-profile-header div[style*="font-weight: 700"] {
+    color: #16120d !important;
+}
+
+html[data-theme="light"] body.lp-page .dropdown-profile-header div[style*="color: #8f9bb3"],
+html[data-theme="light"] body.lp-page #mobile-profile-container .dropdown-profile-header div[style*="color: #8f9bb3"] {
+    color: #5b5349 !important;
+}
+
+html[data-theme="light"] body.lp-page .profile-dropdown-link,
+html[data-theme="light"] body.lp-page #mobile-profile-container .profile-dropdown-link {
+    color: #1c1813 !important;
+}
+
+html[data-theme="light"] body.lp-page .profile-dropdown-link i:not(.fa-power-off),
+html[data-theme="light"] body.lp-page #mobile-profile-container .profile-dropdown-link i:not(.fa-power-off) {
+    color: #4a4136 !important;
+}
+
+html[data-theme="light"] body.lp-page .profile-dropdown-link:hover,
+html[data-theme="light"] body.lp-page #mobile-profile-container .profile-dropdown-link:hover {
+    background: rgba(138, 90, 16, 0.08) !important;
+    color: #8a5a10 !important;
+}
+
+html[data-theme="light"] body.lp-page .profile-dropdown-link.logout-btn,
+html[data-theme="light"] body.lp-page #mobile-profile-container .profile-dropdown-link.logout-btn {
+    color: #dc2626 !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] body.lp-page .profile-dropdown-link.logout-btn i,
+html[data-theme="light"] body.lp-page #mobile-profile-container .profile-dropdown-link.logout-btn i {
+    color: #dc2626 !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] body.lp-page #profile-dropdown-menu div[style*="height: 1px"],
+html[data-theme="light"] body.lp-page #mobile-profile-container div[style*="height: 1px"],
+html[data-theme="light"] body.lp-page .mobile-sidebar-branding {
+    background-color: transparent !important;
+    border-bottom-color: rgba(20, 24, 33, 0.12) !important;
+}
+
+html[data-theme="light"] body.lp-page #profile-dropdown-menu div[style*="height: 1px"] {
+    background: rgba(20, 24, 33, 0.10) !important;
+}
+
+/* Mobile Drawer Nav Links & Controls in Light Mode */
+html[data-theme="light"] body.lp-page #nav-links.active,
+html[data-theme="light"] body.lp-page .nav-links.active {
+    background: #fcf8f0 !important;
+    border-left: 1px solid rgba(20, 24, 33, 0.10) !important;
+    box-shadow: -16px 0 42px rgba(22, 18, 13, 0.16) !important;
+}
+
+html[data-theme="light"] body.lp-page #nav-links a:not(.logout-btn):not(.btn-go-premium),
+html[data-theme="light"] body.lp-page #nav-links .nav-link,
+html[data-theme="light"] body.lp-page #nav-links .dropdown-toggle,
+html[data-theme="light"] body.lp-page #nav-links .nav-dropdown > a,
+html[data-theme="light"] body.lp-page #nav-links .nav-dropdown > span,
+html[data-theme="light"] body.lp-page #nav-links .dropdown-arrow {
+    color: #1c1813 !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] body.lp-page #nav-links .dropdown-item {
+    color: #3a332a !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] body.lp-page #nav-links .dropdown-item:hover,
+html[data-theme="light"] body.lp-page #nav-links .nav-link:hover {
+    color: #8a5a10 !important;
+    background: rgba(138, 90, 16, 0.08) !important;
+}
+
+html[data-theme="light"] body.lp-page #mobile-close-btn,
+html[data-theme="light"] body.lp-page .mobile-close-btn {
+    color: #16120d !important;
+    background: rgba(20, 24, 33, 0.06) !important;
+    border-color: rgba(20, 24, 33, 0.16) !important;
+    opacity: 1 !important;
+}
+
+
+/* ==========================================================================
+   LANDING PAGE MOBILE SIDEBAR — EXECUTIVE SYSTEMATIC REDESIGN (?v=64.6)
+   Applies to BOTH Dark Mode & Light Mode (<= 992px ONLY). Desktop untouched.
+   ========================================================================== */
+@media (max-width: 992px) {
+    body.lp-page #nav-links.active,
+    body.lp-page .nav-links.active {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: auto !important;
+        width: min(320px, 86vw) !important;
+        height: 100dvh !important;
+        padding: 1rem 1rem 1.25rem !important;
+        border-radius: 20px 0 0 20px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        box-sizing: border-box !important;
+        z-index: 9999 !important;
+        background: #0d0f14 !important;
+        border-left: 1px solid rgba(229, 193, 123, 0.20) !important;
+        box-shadow: -20px 0 50px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    /* Drawer Header Row (Profile + Close Button cleanly aligned) */
+    body.lp-page #nav-links .mobile-sidebar-branding {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        width: 100% !important;
+        margin: 0 0 0.85rem !important;
+        padding: 0 0 0.85rem !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+        box-sizing: border-box !important;
+        flex-shrink: 0 !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container .dropdown-profile-header {
+        margin: 0 !important;
+        padding: 0.65rem 0.72rem !important;
+        border-radius: 13px !important;
+        background: rgba(255, 255, 255, 0.04) !important;
+        border: 1px solid rgba(229, 193, 123, 0.26) !important;
+        box-sizing: border-box !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container .profile-dropdown-link.logout-btn {
+        height: 36px !important;
+        padding: 0 12px !important;
+        border-radius: 10px !important;
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        background: rgba(239, 68, 68, 0.10) !important;
+        border: 1px solid rgba(239, 68, 68, 0.28) !important;
+        color: #f87171 !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container div[style*="height: 1px"] {
+        display: none !important;
+    }
+    body.lp-page #nav-links #mobile-close-btn {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        font-size: 1.3rem !important;
+        font-weight: 400 !important;
+        line-height: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        color: #f5f1eb !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Systematic Nav Menu Rows — Zero awkward gaps! */
+    body.lp-page #nav-links .nav-menu-items {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+    body.lp-page #nav-links .nav-menu-items > a,
+    body.lp-page #nav-links #tools-dropdown-toggle,
+    body.lp-page #nav-links .nav-dropdown > .dropdown-toggle {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        padding: 0 14px !important;
+        margin: 0 !important;
+        border-radius: 12px !important;
+        font-size: 0.94rem !important;
+        font-weight: 600 !important;
+        letter-spacing: -0.01em !important;
+        text-decoration: none !important;
+        color: #f3ede2 !important;
+        background: rgba(255, 255, 255, 0.025) !important;
+        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        box-sizing: border-box !important;
+        opacity: 1 !important;
+        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+    }
+    body.lp-page #nav-links .nav-menu-items > a:hover,
+    body.lp-page #nav-links .nav-menu-items > a.active,
+    body.lp-page #nav-links #tools-dropdown-toggle:hover,
+    body.lp-page #nav-links .nav-dropdown.active > #tools-dropdown-toggle {
+        background: rgba(229, 193, 123, 0.12) !important;
+        border-color: rgba(229, 193, 123, 0.34) !important;
+        color: #e5c17b !important;
+    }
+
+    /* Tools Dropdown — NO Phantom Gap When Closed! */
+    body.lp-page #nav-links .nav-dropdown,
+    body.lp-page #nav-links #tools-dropdown-container {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        position: static !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+    body.lp-page #nav-links #tools-dropdown-toggle .dropdown-arrow {
+        font-size: 0.66rem !important;
+        color: #e5c17b !important;
+        margin-left: auto !important;
+        opacity: 0.9 !important;
+        transition: transform 0.2s ease !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active #tools-dropdown-toggle .dropdown-arrow {
+        transform: rotate(180deg) !important;
+    }
+    body.lp-page #nav-links .nav-dropdown:not(.active) .dropdown-menu {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-menu {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+        position: static !important;
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        width: 100% !important;
+        margin: 6px 0 2px !important;
+        padding: 8px !important;
+        border-radius: 12px !important;
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+    }
+    body.lp-page #nav-links .dropdown-item {
+        padding: 8px 10px !important;
+        border-radius: 9px !important;
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        text-decoration: none !important;
+        border: none !important;
+        background: transparent !important;
+    }
+    body.lp-page #nav-links .dropdown-title {
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        color: #f5f1eb !important;
+        line-height: 1.25 !important;
+    }
+    body.lp-page #nav-links .dropdown-desc {
+        font-size: 0.71rem !important;
+        color: #94a3b8 !important;
+        line-height: 1.3 !important;
+        margin-top: 2px !important;
+    }
+    body.lp-page #nav-links .dropdown-item:hover {
+        background: rgba(229, 193, 123, 0.10) !important;
+    }
+
+    /* ── LIGHT MODE SYSTEMATIC OVERRIDES (Warm Ivory & Antique Bronze) ── */
+    html[data-theme="light"] body.lp-page #nav-links.active,
+    html[data-theme="light"] body.lp-page .nav-links.active {
+        background: #fcf8f0 !important;
+        border-left: 1px solid rgba(20, 24, 33, 0.10) !important;
+        box-shadow: -18px 0 46px rgba(22, 18, 13, 0.16) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .mobile-sidebar-branding {
+        border-bottom-color: rgba(20, 24, 33, 0.12) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #mobile-profile-container .dropdown-profile-header {
+        background: #f5eee0 !important;
+        border: 1px solid rgba(138, 90, 16, 0.28) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #mobile-profile-container .profile-dropdown-link.logout-btn {
+        background: rgba(220, 38, 38, 0.08) !important;
+        border: 1px solid rgba(220, 38, 38, 0.24) !important;
+        color: #b91c1c !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #mobile-profile-container .profile-dropdown-link.logout-btn i {
+        color: #b91c1c !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #mobile-close-btn {
+        background: rgba(20, 24, 33, 0.06) !important;
+        border: 1px solid rgba(20, 24, 33, 0.16) !important;
+        color: #16120d !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-menu-items > a,
+    html[data-theme="light"] body.lp-page #nav-links #tools-dropdown-toggle,
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown > .dropdown-toggle {
+        color: #16120d !important;
+        -webkit-text-fill-color: #16120d !important;
+        background: #f7f2e8 !important;
+        border: 1px solid rgba(20, 24, 33, 0.10) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-menu-items > a:hover,
+    html[data-theme="light"] body.lp-page #nav-links .nav-menu-items > a.active,
+    html[data-theme="light"] body.lp-page #nav-links #tools-dropdown-toggle:hover,
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active > #tools-dropdown-toggle {
+        background: #efe4cc !important;
+        border-color: rgba(138, 90, 16, 0.36) !important;
+        color: #7a4d09 !important;
+        -webkit-text-fill-color: #7a4d09 !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #tools-dropdown-toggle .dropdown-arrow {
+        color: #8a5a10 !important;
+        -webkit-text-fill-color: #8a5a10 !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-menu {
+        background: #f5eee0 !important;
+        border: 1px solid rgba(20, 24, 33, 0.10) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .dropdown-title {
+        color: #16120d !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .dropdown-desc {
+        color: #5b5349 !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .dropdown-item:hover {
+        background: rgba(138, 90, 16, 0.10) !important;
+    }
+}
+
+
+/* ==========================================================================
+   MOBILE SIDEBAR — ULTRA-LUXURY ALIGNMENT & POLISH (?v=64.7)
+   Zero overlapping close btn, crisp CSS chevron, NAVIGATION label, no emojis.
+   Strictly <= 992px ONLY. Both Dark (Obsidian/Gold) & Light (Ivory/Bronze).
+   ========================================================================== */
+@media (max-width: 992px) {
+    body.lp-page #nav-links.active,
+    body.lp-page .nav-links.active {
+        padding: 1.15rem 1.05rem 1.4rem !important;
+        background: linear-gradient(180deg, #101217 0%, #090b0f 100%) !important;
+        border-left: 1px solid rgba(229, 193, 123, 0.24) !important;
+        box-shadow: -24px 0 60px rgba(0, 0, 0, 0.72), inset 1px 0 0 rgba(255, 255, 255, 0.04) !important;
+    }
+
+    /* Fix close button overlapping profile card: clean dedicated header row above card */
+    body.lp-page #nav-links .mobile-sidebar-branding {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.7rem !important;
+        padding: 0 0 1rem !important;
+        margin: 0 0 0.9rem !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    body.lp-page #nav-links .mobile-sidebar-branding::before {
+        content: "SKiL MATRiX";
+        display: flex !important;
+        align-items: center !important;
+        height: 34px !important;
+        padding-right: 44px !important;
+        font-family: 'Cinzel', Georgia, serif !important;
+        font-size: 0.92rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.14em !important;
+        color: #e5c17b !important;
+    }
+    body.lp-page #nav-links #mobile-close-btn {
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        width: 34px !important;
+        height: 34px !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(229, 193, 123, 0.28) !important;
+        color: #f5f1eb !important;
+        box-shadow: none !important;
+    }
+
+    /* Profile Card — full width, crisp hairline border */
+    body.lp-page #nav-links #mobile-profile-container {
+        width: 100% !important;
+        gap: 0.6rem !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container .dropdown-profile-header {
+        width: 100% !important;
+        padding: 0.78rem 0.85rem !important;
+        border-radius: 14px !important;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+        border: 1px solid rgba(229, 193, 123, 0.28) !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container .profile-dropdown-link.logout-btn {
+        height: 38px !important;
+        border-radius: 11px !important;
+        font-size: 0.81rem !important;
+        letter-spacing: 0.02em !important;
+        background: rgba(220, 38, 38, 0.09) !important;
+        border: 1px solid rgba(248, 113, 113, 0.24) !important;
+        color: #fca5a5 !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container .profile-dropdown-link.logout-btn i {
+        color: #f87171 !important;
+    }
+
+    /* Subtle Executive Eyebrow above menu rows */
+    body.lp-page #nav-links .nav-menu-items {
+        gap: 7px !important;
+    }
+    body.lp-page #nav-links .nav-menu-items::before {
+        content: "NAVIGATION";
+        display: block !important;
+        padding: 0 4px 4px !important;
+        font-size: 0.63rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.16em !important;
+        color: rgba(229, 193, 123, 0.68) !important;
+    }
+
+    /* Uniform Luxury 46px Rows with subtle left gold accent on active/hover */
+    body.lp-page #nav-links .nav-menu-items > a,
+    body.lp-page #nav-links #tools-dropdown-toggle,
+    body.lp-page #nav-links .nav-dropdown > .dropdown-toggle {
+        height: 46px !important;
+        min-height: 46px !important;
+        padding: 0 15px !important;
+        border-radius: 12px !important;
+        font-size: 0.92rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.005em !important;
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.07) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025) !important;
+    }
+
+    /* Replace chunky triangle ▼ with crisp minimal CSS hairline chevron */
+    body.lp-page #nav-links #tools-dropdown-toggle .dropdown-arrow {
+        font-size: 0 !important;
+        width: 8px !important;
+        height: 8px !important;
+        border-right: 1.8px solid #e5c17b !important;
+        border-bottom: 1.8px solid #e5c17b !important;
+        transform: rotate(45deg) translateY(-1px) !important;
+        display: inline-block !important;
+        margin-right: 2px !important;
+        transition: transform 0.2s ease !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active #tools-dropdown-toggle .dropdown-arrow {
+        transform: rotate(-135deg) translateY(-1px) !important;
+    }
+
+    /* Light Mode Luxury Mirror (Warm Ivory & Antique Bronze) */
+    html[data-theme="light"] body.lp-page #nav-links.active,
+    html[data-theme="light"] body.lp-page .nav-links.active {
+        background: linear-gradient(180deg, #fdfaf3 0%, #f5efe2 100%) !important;
+        border-left: 1px solid rgba(20, 24, 33, 0.11) !important;
+        box-shadow: -20px 0 50px rgba(22, 18, 13, 0.15) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .mobile-sidebar-branding {
+        border-bottom-color: rgba(20, 24, 33, 0.11) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .mobile-sidebar-branding::before {
+        color: #16120d !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #mobile-close-btn {
+        background: rgba(20, 24, 33, 0.05) !important;
+        border: 1px solid rgba(20, 24, 33, 0.15) !important;
+        color: #16120d !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #mobile-profile-container .dropdown-profile-header {
+        background: #fffdf8 !important;
+        border: 1px solid rgba(138, 90, 16, 0.26) !important;
+        box-shadow: 0 4px 12px rgba(42, 32, 16, 0.05) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #mobile-profile-container .profile-dropdown-link.logout-btn {
+        background: rgba(220, 38, 38, 0.07) !important;
+        border: 1px solid rgba(220, 38, 38, 0.22) !important;
+        color: #b91c1c !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-menu-items::before {
+        color: #8a5a10 !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-menu-items > a,
+    html[data-theme="light"] body.lp-page #nav-links #tools-dropdown-toggle,
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown > .dropdown-toggle {
+        background: #fffdf8 !important;
+        border: 1px solid rgba(20, 24, 33, 0.10) !important;
+        box-shadow: 0 2px 6px rgba(42, 32, 16, 0.035) !important;
+        color: #16120d !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links #tools-dropdown-toggle .dropdown-arrow {
+        border-right-color: #8a5a10 !important;
+        border-bottom-color: #8a5a10 !important;
+    }
+}
+
+
+/* ==========================================================================
+   MOBILE SIDEBAR — EXACT BRAND LOGO, LUXURY ICONS & TOOLS CARDS (?v=64.8)
+   Desktop (> 992px): 100% untouched.
+   ========================================================================== */
+@media (max-width: 992px) {
+    /* Replace CSS ::before text with REAL landing page logo + exact wordmark */
+    body.lp-page #nav-links .mobile-sidebar-branding::before {
+        content: none !important;
+        display: none !important;
+    }
+    body.lp-page #nav-links .mobile-drawer-top {
+        display: flex !important;
+        align-items: center !important;
+        min-height: 36px !important;
+        padding-right: 44px !important;
+    }
+    body.lp-page #nav-links .mobile-drawer-brand {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+    body.lp-page #nav-links .mobile-drawer-logo {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+        padding: 2px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border: 1px solid rgba(229, 193, 123, 0.42) !important;
+        background: #0d0f14 !important;
+        overflow: hidden !important;
+        flex-shrink: 0 !important;
+    }
+    body.lp-page #nav-links .mobile-drawer-logo img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        border-radius: 50% !important;
+        display: block !important;
+    }
+    body.lp-page #nav-links .mobile-drawer-wordmark {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-size: 1.08rem !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.02em !important;
+        color: #f5f1eb !important;
+        line-height: 1 !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .mobile-drawer-wordmark {
+        color: #16120d !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .mobile-drawer-logo {
+        background: #fffdf8 !important;
+        border-color: rgba(138, 90, 16, 0.36) !important;
+    }
+
+    /* Separate Luxury Floating Card Boxes with Icons (No Merged Table Look!) */
+    body.lp-page #nav-links .nav-menu-items {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 9px !important;
+    }
+    body.lp-page #nav-links .nav-menu-items > a,
+    body.lp-page #nav-links #tools-dropdown-toggle,
+    body.lp-page #nav-links .nav-dropdown > .dropdown-toggle {
+        height: 48px !important;
+        min-height: 48px !important;
+        padding: 0 13px !important;
+        border-radius: 13px !important;
+        font-family: 'Inter', 'Plus Jakarta Sans', sans-serif !important;
+        font-size: 0.92rem !important;
+        font-weight: 600 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        box-sizing: border-box !important;
+    }
+    body.lp-page #nav-links .m-nav-label {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 11px !important;
+        min-width: 0 !important;
+    }
+    body.lp-page #nav-links .m-nav-ico {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 9px !important;
+        background: rgba(229, 193, 123, 0.12) !important;
+        border: 1px solid rgba(229, 193, 123, 0.24) !important;
+        color: #e5c17b !important;
+        flex-shrink: 0 !important;
+    }
+    body.lp-page #nav-links .m-nav-ico svg {
+        width: 15px !important;
+        height: 15px !important;
+        display: block !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .m-nav-ico {
+        background: rgba(138, 90, 16, 0.09) !important;
+        border: 1px solid rgba(138, 90, 16, 0.22) !important;
+        color: #8a5a10 !important;
+    }
+
+    /* Luxury Expanded Tools Card Container (pushes Leaderboard & Community cleanly below) */
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-menu {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        margin: 8px 0 2px !important;
+        padding: 9px !important;
+        border-radius: 14px !important;
+        background: rgba(18, 21, 28, 0.92) !important;
+        border: 1px solid rgba(229, 193, 123, 0.24) !important;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-item {
+        padding: 10px 12px !important;
+        border-radius: 10px !important;
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        transition: border-color 0.18s ease, background 0.18s ease !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-item:hover {
+        background: rgba(229, 193, 123, 0.10) !important;
+        border-color: rgba(229, 193, 123, 0.34) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-menu {
+        background: #f3ece0 !important;
+        border: 1px solid rgba(138, 90, 16, 0.24) !important;
+        box-shadow: 0 10px 24px rgba(42, 32, 16, 0.08) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-item {
+        background: #fffdf8 !important;
+        border: 1px solid rgba(20, 24, 33, 0.08) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-item:hover {
+        background: #fbf3e3 !important;
+        border-color: rgba(138, 90, 16, 0.36) !important;
+    }
+}
+
+
+/* ==========================================================================
+   MOBILE SIDEBAR — TIGHT TOP + FLOATING LUXURY TOOLS SLIDER (?v=64.9)
+   Profile/Logout shifted up cleanly, larger 52px nav cards, smooth animated
+   Tools panel floating OVER Leaderboard & Community. Both Dark & Light.
+   ========================================================================== */
+@keyframes mToolsSlideIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 992px) {
+    body.lp-page #nav-links.active,
+    body.lp-page .nav-links.active {
+        padding: 0.9rem 1rem 1.25rem !important;
+        overflow-y: auto !important;
+    }
+
+    /* Compact Top Header + Profile + Logout (shifted up neatly) */
+    body.lp-page #nav-links .mobile-sidebar-branding {
+        gap: 0.55rem !important;
+        padding: 0 0 0.72rem !important;
+        margin: 0 0 0.7rem !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container {
+        gap: 0.45rem !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container .dropdown-profile-header {
+        padding: 0.62rem 0.75rem !important;
+        border-radius: 13px !important;
+    }
+    body.lp-page #nav-links #mobile-profile-container .profile-dropdown-link.logout-btn {
+        height: 34px !important;
+        min-height: 34px !important;
+        font-size: 0.79rem !important;
+    }
+
+    /* Larger, crisp 52px Navigation Cards */
+    body.lp-page #nav-links .nav-menu-items {
+        position: relative !important;
+        gap: 9px !important;
+        padding-bottom: 1.5rem !important;
+    }
+    body.lp-page #nav-links .nav-menu-items::before {
+        padding: 0 4px 2px !important;
+    }
+    body.lp-page #nav-links .nav-menu-items > a,
+    body.lp-page #nav-links #tools-dropdown-toggle,
+    body.lp-page #nav-links .nav-dropdown > .dropdown-toggle {
+        height: 52px !important;
+        min-height: 52px !important;
+        padding: 0 14px !important;
+        border-radius: 14px !important;
+        font-size: 0.96rem !important;
+    }
+    body.lp-page #nav-links .m-nav-ico {
+        width: 33px !important;
+        height: 33px !important;
+        border-radius: 10px !important;
+    }
+    body.lp-page #nav-links .m-nav-ico svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
+
+    /* Tools Floating Luxury Slider — Opens cleanly OVER Leaderboard & Community */
+    body.lp-page #nav-links #tools-dropdown-container {
+        position: relative !important;
+        z-index: 50 !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-menu {
+        position: absolute !important;
+        top: calc(100% + 8px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-height: 58vh !important;
+        overflow-y: auto !important;
+        margin: 0 !important;
+        padding: 10px !important;
+        border-radius: 16px !important;
+        z-index: 60 !important;
+        background: rgba(15, 17, 23, 0.96) !important;
+        backdrop-filter: blur(22px) !important;
+        -webkit-backdrop-filter: blur(22px) !important;
+        border: 1px solid rgba(229, 193, 123, 0.34) !important;
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+        animation: mToolsSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+        transform-origin: top center !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-item {
+        padding: 10px 12px !important;
+        border-radius: 11px !important;
+        background: rgba(255, 255, 255, 0.035) !important;
+        border: 1px solid rgba(255, 255, 255, 0.07) !important;
+        transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-item:hover,
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-item:active {
+        transform: translateX(3px) !important;
+        background: rgba(229, 193, 123, 0.12) !important;
+        border-color: rgba(229, 193, 123, 0.38) !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-title {
+        font-size: 0.86rem !important;
+        font-weight: 700 !important;
+        color: #f5f1eb !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-desc {
+        font-size: 0.72rem !important;
+        color: #9ca3af !important;
+        margin-top: 2px !important;
+    }
+
+    /* Light Mode Mirror for Floating Luxury Tools Slider */
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-menu {
+        background: rgba(255, 253, 248, 0.98) !important;
+        border: 1px solid rgba(138, 90, 16, 0.30) !important;
+        box-shadow: 0 20px 44px rgba(42, 32, 16, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-item {
+        background: #f7f1e5 !important;
+        border: 1px solid rgba(20, 24, 33, 0.08) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-item:hover,
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-item:active {
+        background: #f0e4cc !important;
+        border-color: rgba(138, 90, 16, 0.38) !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-title {
+        color: #16120d !important;
+    }
+    html[data-theme="light"] body.lp-page #nav-links .nav-dropdown.active .dropdown-desc {
+        color: #5b5349 !important;
+    }
+}
+
+
+/* ==========================================================================
+   MOBILE SIDEBAR — IN-FLOW ANIMATED TOOLS ACCORDION (?v=64.10)
+   Fixes Leaderboard & Community being covered/unscrollable when Tools opens.
+   Keeps smooth slide-in animation & luxury card styling in Dark & Light modes.
+   ========================================================================== */
+@media (max-width: 992px) {
+    body.lp-page #nav-links.active,
+    body.lp-page .nav-links.active {
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 2.25rem !important;
+    }
+    body.lp-page #nav-links .nav-dropdown.active .dropdown-menu {
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 8px 0 4px !important;
+        width: 100% !important;
+        animation: mToolsSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+    body.lp-page #nav-links .nav-menu-items {
+        padding-bottom: 1.5rem !important;
+    }
+}
