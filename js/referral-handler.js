@@ -487,16 +487,28 @@
     }
 
     // ─────────────────────────────────────────────
-    //  Referral code generator (deterministic from email)
+    //  Referral code generator (deterministic full-email dual hash)
     // ─────────────────────────────────────────────
     window.generateReferralCode = function (email) {
         if (!email) return '';
-        const cleaned = email.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        const s = String(email).trim().toLowerCase();
         const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let h1 = 2166136261 >>> 0; // FNV-1a
+        let h2 = 5381 >>> 0;       // djb2
+        for (let i = 0; i < s.length; i++) {
+            const ch = s.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 16777619) >>> 0;
+            h2 = (Math.imul(h2, 33) ^ ch) >>> 0;
+        }
         let code = '';
+        let a = h1;
+        let b = h2;
         for (let i = 0; i < 8; i++) {
-            const charIdx = (cleaned.charCodeAt(i % cleaned.length) ^ (i * 37)) % charset.length;
-            code += charset[Math.abs(charIdx)];
+            const mix = (a ^ Math.imul(b, 0x9e3779b1) ^ Math.imul(i + 1, 40503)) >>> 0;
+            code += charset[mix % charset.length];
+            a = ((a >>> 5) | (a << 27)) >>> 0;
+            a = (a + 0x7f4a7c15) >>> 0;
+            b = (Math.imul(b, 1664525) + 1013904223) >>> 0;
         }
         return code;
     };
