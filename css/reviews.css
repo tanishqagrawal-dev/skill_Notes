@@ -2194,3 +2194,84 @@ body.lp-page .lp-rv-right .review-card-h-v2 .rc-see-more-btn {
         min-height: 224px !important;
     }
 }
+
+
+/* ==========================================================================
+   EXPANDED REVIEW CARD — FIXED BOX HEIGHT + INNER SCROLLABLE TEXT (?v=11.8)
+   Card NEVER overflows, breaks neighbors, or overlaps footer on See More!
+   ========================================================================== */
+body.lp-page .lp-rv-right .review-card-h-v2,
+body.lp-page .lp-rv-right .review-card-h-v2.is-expanded {
+    height: 232px !important;
+    min-height: 232px !important;
+    max-height: 232px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2 > div:first-child {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-text-wrapper {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    margin-bottom: 6px !important;
+    overflow: hidden !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-text-v2,
+body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-text-v2.expanded {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-right: 6px !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(229, 193, 123, 0.45) transparent !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-text-v2::-webkit-scrollbar {
+    display: block !important;
+    width: 4px !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-text-v2::-webkit-scrollbar-thumb {
+    background: rgba(229, 193, 123, 0.45) !important;
+    border-radius: 999px !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-text-v2::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+html[data-theme="light"] body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-text-v2 {
+    scrollbar-color: rgba(138, 90, 16, 0.42) transparent !important;
+}
+html[data-theme="light"] body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-text-v2::-webkit-scrollbar-thumb {
+    background: rgba(138, 90, 16, 0.42) !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2.is-expanded .rc-see-more-btn {
+    align-self: flex-start !important;
+    flex-shrink: 0 !important;
+    margin-top: 6px !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2 .rc-footer-v2 {
+    flex-shrink: 0 !important;
+    position: relative !important;
+    z-index: 2 !important;
+    margin-top: auto !important;
+    padding-top: 8px !important;
+}
+@media (max-width: 640px) {
+    body.lp-page .lp-rv-right .review-card-h-v2,
+    body.lp-page .lp-rv-right .review-card-h-v2.is-expanded {
+        height: 224px !important;
+        min-height: 224px !important;
+        max-height: 224px !important;
+    }
+}

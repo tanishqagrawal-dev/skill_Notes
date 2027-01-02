@@ -1930,13 +1930,31 @@ export async function renderCodingArena() {
                             const m = tierMeta[rk] || { order: rk + 3, label: `RANK #${rk}`, icon: '🏅', color: '#94a3b8', border: 'rgba(255,255,255,0.1)', bg: '#101319', avatarBg: 'rgba(255,255,255,0.08)', pad: '0.9rem' };
                             const initial = escW((String(w.name || 'S').trim()[0] || 'S').toUpperCase());
                             const xpFormatted = Number(w.monthly_xp || 0).toLocaleString();
+                            // Resolve real profile photo (direct field first, then fallback to cached Global/Monthly leaderboard)
+                            let avatarUrl = String(w.avatar || w.avatar_url || w.photo || '').trim();
+                            if (!avatarUrl && window._caLbCacheByMode) {
+                                const pool = []
+                                    .concat(window._caLbCacheByMode.global?.data || [])
+                                    .concat(window._caLbCacheByMode.monthly?.data || []);
+                                const wUid = String(w.uid || w.user_uid || w.firebase_uid || '').trim();
+                                const wName = String(w.name || '').trim().toLowerCase();
+                                const match = pool.find(u =>
+                                    (wUid && String(u.uid || u.id || u.firebase_uid || '').trim() === wUid) ||
+                                    (wName && String(u.name || u.full_name || '').trim().toLowerCase() === wName)
+                                );
+                                if (match) avatarUrl = String(match.avatar || match.avatar_url || match.photo || '').trim();
+                            }
+                            const avSize = rk === 1 ? 42 : 36;
+                            const avatarInner = avatarUrl
+                                ? `<img src="${escW(avatarUrl)}" alt="${escW(w.name || 'Winner')}" referrerpolicy="no-referrer" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" onerror="this.remove();this.parentElement.textContent='${initial}';">`
+                                : initial;
                             return `<div style="order:${m.order};background:${m.bg};border:1px solid ${m.border};border-radius:12px;padding:${m.pad};display:flex;flex-direction:column;gap:0.75rem;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);">
                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                                     <span style="font-size:0.62rem;font-weight:800;letter-spacing:0.7px;color:${m.color};background:rgba(255,255,255,0.05);border:1px solid ${m.border};padding:2px 8px;border-radius:999px;">${m.icon} ${m.label}</span>
                                     <span style="font-size:0.62rem;font-weight:700;color:#34d399;">🎁 1 Mo Pro</span>
                                 </div>
                                 <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                                    <div style="width:${rk === 1 ? 42 : 36}px;height:${rk === 1 ? 42 : 36}px;border-radius:50%;background:${m.avatarBg};border:1.5px solid ${m.color};color:${m.color};font-weight:800;font-size:${rk === 1 ? '1rem' : '0.88rem'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">${initial}</div>
+                                    <div style="width:${avSize}px;height:${avSize}px;border-radius:50%;background:${m.avatarBg};border:1.5px solid ${m.color};color:${m.color};font-weight:800;font-size:${rk === 1 ? '1rem' : '0.88rem'};display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">${avatarInner}</div>
                                     <div style="min-width:0;flex:1;">
                                         <div style="font-size:${rk === 1 ? '0.95rem' : '0.86rem'};font-weight:800;color:#f4f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escW(w.name)}</div>
                                         <div style="font-size:0.68rem;color:#8e95a2;margin-top:1px;">Official Certificate Issued</div>

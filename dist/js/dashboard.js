@@ -1,7 +1,7 @@
 window.getViewerUrl = function (url, title, id) { if (id) return '/pages/view?id=' + id + '&v=lux2026v2'; if (!url) return '#'; try { return '/pages/view?u=' + btoa(encodeURIComponent(url)) + '&t=' + btoa(encodeURIComponent(title || 'Document')) + '&v=lux2026v2'; } catch (e) { return url; } };
-import { globalNotes } from '../data/globalNotes.js?v=mydfr4xc-jxic';
-import { RoutingSystem } from './routing.js?v=mydfr4xc-jxic';
-import { initGlobalAnalytics } from './analytics.js?v=mydfr4xc-jxic';
+import { globalNotes } from '../data/globalNotes.js?v=mxwcvrvx-x6y2';
+import { RoutingSystem } from './routing.js?v=mxwcvrvx-x6y2';
+import { initGlobalAnalytics } from './analytics.js?v=mxwcvrvx-x6y2';
 
 // Capture landing-page subject search query (?q=<subjectId>) before any pushState/replaceState runs
 const _initialLandingSearchQ = new URLSearchParams(window.location.search).get('q');
@@ -11,7 +11,7 @@ let _codingArenaModulePromise = null;
 async function getRenderCodingArena() {
     if (typeof window.renderCodingArena === 'function') return window.renderCodingArena;
     if (!_codingArenaModulePromise) {
-        _codingArenaModulePromise = import('./coding-arena.js?v=2.0');
+        _codingArenaModulePromise = import('./coding-arena.js?v=2.1');
     }
     const mod = await _codingArenaModulePromise;
     return mod.renderCodingArena;
@@ -1167,7 +1167,7 @@ window.refreshAcademicData = () => {
     return initDynamicAcademicData(true);
 };
 
-import { supabase } from './supabase-config.js?v=mydfr4xc-jxic';
+import { supabase } from './supabase-config.js?v=mxwcvrvx-x6y2';
 
 async function initNotesSync() {
     if (isNotesSyncInit) return;
