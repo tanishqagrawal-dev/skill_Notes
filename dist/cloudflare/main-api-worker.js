@@ -1463,7 +1463,12 @@ export default {
 
       // ─── Authenticated Atomic Referral Claim (NO XP/SP · 15 unique email => 1 Mo Scholar Pro) ───
       if (path === '/api/referral/claim' && request.method === 'POST') {
-        const user = await verifyFirebaseAuth(request, env);
+        let user = null;
+        try {
+          user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+        } catch (authErr) {
+          return jsonResponse({ success: false, error: authErr.message || 'Unauthorized' }, 401, reqOrigin);
+        }
         if (!user || !user.uid || !user.email) {
           return jsonResponse({ success: false, error: 'Unauthorized' }, 401, reqOrigin);
         }
