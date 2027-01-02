@@ -1462,34 +1462,34 @@ export async function renderCodingArena() {
     if (_isGuestUser) {
         return `
             <div id="ca-auth-gate" style="display:flex; justify-content:center; align-items:center; min-height:72vh; padding:1.5rem; position:relative;">
-                <div style="position:relative; background:linear-gradient(145deg,#0B0E17 0%,#06080E 100%); border:1px solid rgba(255,255,255,0.1); border-radius:24px; padding:2.5rem 2rem; max-width:440px; width:100%; box-shadow:0 24px 60px rgba(0,0,0,0.75); text-align:center; overflow:hidden;">
-                    <div style="position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#7B61FF,#00F2FF,#E5C158);"></div>
-                    <div style="width:64px; height:64px; margin:0 auto 1.25rem; border-radius:16px; background:rgba(0,242,255,0.08); border:1px solid rgba(0,242,255,0.25); display:flex; align-items:center; justify-content:center;">
-                        <i class="fa-solid fa-code" style="font-size:1.6rem; color:#00F2FF;"></i>
+                <div class="ca-gate-card" style="position:relative; background:linear-gradient(165deg,#13161d 0%,#0b0d12 100%); border:1px solid rgba(229,193,123,0.26); border-radius:22px; padding:2.25rem 2rem 1.85rem; max-width:430px; width:100%; box-shadow:0 26px 65px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.04); text-align:center; overflow:hidden; box-sizing:border-box;">
+                    <div class="ca-gate-hairline" style="position:absolute; top:0; left:10%; right:10%; height:1.5px; background:linear-gradient(90deg,transparent,#e5c17b,transparent);"></div>
+                    <div class="ca-gate-icon" style="width:58px; height:58px; margin:0 auto 1.1rem; border-radius:15px; background:rgba(229,193,123,0.10); border:1px solid rgba(229,193,123,0.34); display:flex; align-items:center; justify-content:center;">
+                        <i class="fa-solid fa-code" style="font-size:1.4rem; color:#e5c17b;"></i>
                     </div>
-                    <div style="font-size:10px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:#E5C158; margin-bottom:8px;">Authenticated Access Only</div>
-                    <h2 style="margin:0 0 8px; font-size:1.55rem; font-weight:800; color:#FFFFFF;">Sign in to Coding Arena</h2>
-                    <p style="margin:0 0 1.5rem; font-size:0.9rem; color:#94A3B8; line-height:1.55;">Solve 2,000+ DSA problems, track your XP, and rank on the verified Leaderboard. Guest accounts cannot submit or earn XP.</p>
+                    <div class="ca-gate-eyebrow" style="font-size:0.64rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#e5c17b; margin-bottom:7px;">Authenticated Access Only</div>
+                    <h2 class="ca-gate-title" style="margin:0 0 8px; font-size:1.5rem; font-weight:800; color:#f5f1eb; letter-spacing:-0.02em;">Sign in to Coding Arena</h2>
+                    <p class="ca-gate-sub" style="margin:0 0 1.45rem; font-size:0.86rem; color:#9ca3af; line-height:1.55;">Solve 2,000+ DSA problems, track your XP, and rank on the verified Leaderboard. Guest accounts cannot submit or earn XP.</p>
 
-                    <button id="ca-gate-google-btn" onclick="window.caInlineGoogleLogin()" style="width:100%; padding:12px 16px; border-radius:12px; background:#FFFFFF; color:#0F172A; font-weight:700; font-size:0.92rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px;">
+                    <button id="ca-gate-google-btn" class="ca-gate-google" onclick="window.caInlineGoogleLogin()" style="width:100%; height:44px; padding:0 16px; border-radius:11px; background:#f5f1eb; color:#14120e; font-weight:700; font-size:0.9rem; border:1px solid rgba(255,255,255,0.2); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px;">
                         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" height="18" alt="Google">
                         <span>Continue with Google</span>
                     </button>
 
-                    <div style="display:flex; align-items:center; gap:10px; margin:12px 0; color:#64748B; font-size:11px; text-transform:uppercase; letter-spacing:1px;">
+                    <div class="ca-gate-divider" style="display:flex; align-items:center; gap:10px; margin:12px 0; color:#6b7280; font-size:0.66rem; font-weight:600; text-transform:uppercase; letter-spacing:0.12em;">
                         <span style="flex:1; height:1px; background:rgba(255,255,255,0.08);"></span>
                         <span>or email</span>
                         <span style="flex:1; height:1px; background:rgba(255,255,255,0.08);"></span>
                     </div>
 
                     <form onsubmit="window.caInlineEmailLogin(event)" style="display:flex; flex-direction:column; gap:10px; text-align:left;">
-                        <input id="ca-gate-email" type="email" required placeholder="you@example.com" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; background:#05070C; border:1px solid rgba(255,255,255,0.12); color:#FFFFFF; font-size:0.9rem; outline:none;">
-                        <input id="ca-gate-pass" type="password" required placeholder="Password" style="width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; background:#05070C; border:1px solid rgba(255,255,255,0.12); color:#FFFFFF; font-size:0.9rem; outline:none;">
-                        <button id="ca-gate-submit-btn" type="submit" style="width:100%; padding:11px 16px; border-radius:10px; background:linear-gradient(135deg,#7B61FF 0%,#00D4FF 100%); color:#FFFFFF; font-weight:700; font-size:0.9rem; border:none; cursor:pointer; margin-top:2px;">
+                        <input id="ca-gate-email" class="ca-gate-input" type="email" required placeholder="you@example.com" style="width:100%; height:42px; box-sizing:border-box; padding:0 14px; border-radius:10px; background:#090b0f; border:1px solid rgba(255,255,255,0.12); color:#f5f1eb; font-size:0.88rem; outline:none;">
+                        <input id="ca-gate-pass" class="ca-gate-input" type="password" required placeholder="Password" style="width:100%; height:42px; box-sizing:border-box; padding:0 14px; border-radius:10px; background:#090b0f; border:1px solid rgba(255,255,255,0.12); color:#f5f1eb; font-size:0.88rem; outline:none;">
+                        <button id="ca-gate-submit-btn" class="ca-gate-submit" type="submit" style="width:100%; height:44px; padding:0 16px; border-radius:11px; background:linear-gradient(135deg,#e5c17b 0%,#c79b47 100%); color:#12100c; font-weight:800; font-size:0.9rem; border:none; cursor:pointer; margin-top:4px; box-shadow:0 8px 20px rgba(229,193,123,0.22);">
                             Sign In &amp; Enter Arena →
                         </button>
                     </form>
-                    <div id="ca-gate-err" style="margin-top:10px; font-size:12px; color:#FB7185; min-height:16px;"></div>
+                    <div id="ca-gate-err" style="margin-top:10px; font-size:12px; color:#f87171; min-height:14px;"></div>
                 </div>
             </div>
         `;

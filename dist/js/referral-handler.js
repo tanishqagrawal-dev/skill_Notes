@@ -1,1 +1,505 @@
-function _0x49c4(_0x1a0cbf,_0x410be8){_0x1a0cbf=_0x1a0cbf-0x1d9;const _0x359489=_0x2cc4();let _0x5c40a4=_0x359489[_0x1a0cbf];if(_0x49c4['xPmwdz']===undefined){var _0x1ee51b=function(_0x36b03e){const _0xb8f175='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x422fce='',_0x4c4574='';for(let _0x343ae0=0x0,_0x233e36,_0x3fd4d9,_0x56a81a=0x0;_0x3fd4d9=_0x36b03e['charAt'](_0x56a81a++);~_0x3fd4d9&&(_0x233e36=_0x343ae0%0x4?_0x233e36*0x40+_0x3fd4d9:_0x3fd4d9,_0x343ae0++%0x4)?_0x422fce+=String['fromCharCode'](0xff&_0x233e36>>(-0x2*_0x343ae0&0x6)):0x0){_0x3fd4d9=_0xb8f175['indexOf'](_0x3fd4d9);}for(let _0xce525=0x0,_0x574543=_0x422fce['length'];_0xce525<_0x574543;_0xce525++){_0x4c4574+='%'+('00'+_0x422fce['charCodeAt'](_0xce525)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x4c4574);};_0x49c4['urLbwE']=_0x1ee51b,_0x49c4['YQIYvO']={},_0x49c4['xPmwdz']=!![];}const _0x37715=_0x359489[0x0],_0x2cc497=_0x1a0cbf+_0x37715,_0x49c47f=_0x49c4['YQIYvO'][_0x2cc497];return!_0x49c47f?(_0x5c40a4=_0x49c4['urLbwE'](_0x5c40a4),_0x49c4['YQIYvO'][_0x2cc497]=_0x5c40a4):_0x5c40a4=_0x49c47f,_0x5c40a4;}function _0x2cc4(){const _0x1ae609=['C2TPBerI','w1jLzMvYCMfSxsbjBNnLCNqGzMfPBgvKoG','w1jLzMvYCMfSxsbszwzLCNjLCIbUB3qGzM91BMqGzM9YignVzgu6','nda1r1Dsuu15','mti2ndC5ognLAM5RzG','pc9KAxy+cIaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGica8yNv0Dg9Uihr5Cgu9iMj1DhrVBIiGy2XHC3m9iNnRBs1YzwyTDg9HC3qTy2XVC2uIigfYAweTBgfIzwW9iKrPC21PC3mIpIz0Aw1LCZS8l2j1DhrVBJ4kicaGicaGica','l2fWAs9YzwzLCNjHBc9SB29RDxa/y29Kzt0','Dg9vChbLCKnHC2u','DMLZAxrVCL9LBwfPBa','C2LUz2XL','C2vSzwn0','CMvHC29U','AgLZDg9YEq','w1jLzMvYCMfSxsbtA2LWCgLUzYdIGjqGC2vSzI1YzwzLCNjHBa','re9nq29UDgvUDeXVywrLza','AhjLzG','mJGWy05JrLDR','ChjVy2vZC1jLzMvYCMfSt25mB2DPBG','C2TPChbLza','mtC5odvtA0nmsgO','w1jLzMvYCMfSxsdINiuG','ifjLywnOide1ihrVihvUBg9JAYaXie1VBNrOifnJAg9SyxiGuhjVlG','zgL2','x3jLzLnc','Aw5Uzxjive1m','zNjVBq','AwqSignYzwf0zwrFyxq','yM9KEq','BMfTzq','Bg9JyxrPB24','w1jLzMvYCMfSxsbtA2LWCgLUzYdIGjqGu3vWywjHC2uGChjVzMLSzsbWCMuTzxHPC3rLza','Dg9ju09tDhjPBMC','C2v0sxrLBq','uhjVz3jLC3mGDxbKyxrLzcb0BYa','CMvTB3zLsxrLBq','ic8G','mZyWndi1oezHDxPbsq','x19WCM90B19F','q0zFtufjtL9bueLFvvjm','C3rYAw5NAwz5','w1jLzMvYCMfSxsbwzxjPzMLLzcbPBNzPDguGy29Kzsa','ihzLCMLMAwvKigLUDML0zxmU','CMvWBgfJzq','C2vHCMnO','B25JBgLJAW','CMvMzxjYywXFy29UDMvYDgvK','DxbKyxrL','y2XHC3nmAxn0','CMvWBgfJzvn0yxrL','vw5PCxvLieLUDML0zsbwzxjPzMLLza','Dg9mB3DLCKnHC2u','w1jLzMvYCMfSxsbtA2LWCgLUzYdIGjqGDMLZAxrVCIbLBwfPBcbHBhjLywr5ihvZzwqGysbYzwzLCNjHBa','BgLTAxq','igzVCIbZAwDUDxaGDMvYAwzPy2f0Aw9U','zxHJzxb0Aw9U','Aw5MBW','z2v0sxrLBq','cIaGicaGicaGlNnRBs1YzwyTDg9HC3qGEWOGicaGicaGicaGicbWB3nPDgLVBJOGzML4zwq7cIaGicaGicaGicaGihjPz2H0oIaYmNb4oWOGicaGicaGicaGicbIB3r0B206idiYChG7cIaGicaGicaGicaGihDPzhrOoIbTAw4OmZKWChGSignHBgmOmtaWDNCGlsaZmNb4ksK7cIaGicaGicaGicaGihbHzgrPBMC6ide1ChGGmtHWEdSkicaGicaGicaGicaGyM9YzgvYlxjHzgL1CZOGmtzWEdSkicaGicaGicaGicaGyMfJA2DYB3vUzdOGCMDIysGXmIWGocWGmJaSidaUotyPoWOGicaGicaGicaGicbIB3jKzxi6idfWEcbZB2XPzcbYz2jHkde5mIWGmtmYlcaYntiSidaUmZqPoWOGicaGicaGicaGicbIB3GTC2HHzg93oIaWidiYChGGntrWEcbYz2jHkdaSidaSidaSidaUnJiPlcbPBNnLDcaWidfWEcaWihjNyMeOmJu1lcaYntuSidi1nsWGmc4WnsK7cIaGicaGicaGicaGigjHy2TKCM9WlwzPBhrLCJOGyMX1CIGXnNb4ktSkicaGicaGicaGicaGlxDLyMTPDc1IywnRzhjVCc1MAwX0zxi6igjSDxiOmtzWEcK7cIaGicaGicaGicaGignVBg9YoIaJrJvgmuvcoWOGicaGicaGicaGicbMB250lwzHBwLSEtOGj1bSDxmGsMfRyxj0ysbtyw5ZjYWGj0LUDgvYjYWGlwfWCgXLlxn5C3rLBsWGqMXPBMTnywntExn0zw1gB250lcbZyw5ZlxnLCMLMoWOGicaGicaGicaGicbKAxnWBgf5oIbMBgv4oWOGicaGicaGicaGicbHBgLNBI1PDgvTCZOGzMXLEc1ZDgfYDdSkicaGicaGicaGicaGz2fWoIaXm3b4oWOGicaGicaGicaGicb6lwLUzgv4oIa5otK5otSkicaGicaGicaGicaGB3bHy2L0EtOGmdSkicaGicaGicaGicaGDhjHBNnMB3jToIb0CMfUC2XHDgvzkde4ChGPoWOGicaGicaGicaGicb0CMfUC2L0Aw9UoIbVCgfJAxr5idaUmZvZign1yMLJlwjLEMLLCIGWlJiYlcaXlcaWlJm2lcaXksWGDhjHBNnMB3jTidaUmZvZign1yMLJlwjLEMLLCIGWlJiYlcaXlcaWlJm2lcaXktSkicaGicaGicb9cIaGicaGicaGlNnRBs1YzwyTDg9HC3qUAxmTDMLZAwjSzsb7cIaGicaGicaGicaGig9WywnPDhK6ide7cIaGicaGicaGicaGihrYyw5ZzM9YBtOGDhjHBNnSyxrLwsGWktSkicaGicaGicb9cIaGicaGicaGlNnRBs1YzwyTDg9HC3qTAwnVBIb7cIaGicaGicaGicaGihDPzhrOoIaZnhb4oWOGicaGicaGicaGicbOzwLNAhq6idm0ChG7cIaGicaGicaGicaGigjVCMrLCI1YywrPDxm6ideWChG7cIaGicaGicaGicaGigzSzxGTC2HYAw5RoIaWoWOGicaGicaGicaGicbKAxnWBgf5oIbMBgv4oWOGicaGicaGicaGicbHBgLNBI1PDgvTCZOGy2vUDgvYoWOGicaGicaGicaGicbQDxn0Awz5lwnVBNrLBNq6ignLBNrLCJSkicaGicaGicaGicaGyMfJA2DYB3vUzdOGCMDIysGXnJCSideZosWGmJuWlcaWlJe0ktSkicaGicaGicaGicaGyM9YzgvYoIaXChGGC29SAwqGCMDIysGXotiSideZmIWGmJuYlcaWlJmYktSkicaGicaGicaGicaGy29SB3i6icnKogi0zMu7cIaGicaGicaGFqOGicaGicaGic5ZA20TCMvMlxrVyxn0lwv5zwjYB3CGEWOGicaGicaGicaGicbMB250lwzHBwLSEtOGj0PLDejYywLUCYbnB25VjYWGBw9UB3nWywnLoWOGicaGicaGicaGicbMB250lxnPEMu6idaUnJjYzw07cIaGicaGicaGicaGigzVBNqTD2vPz2H0oIa2mda7cIaGicaGicaGicaGigXLDhrLCI1ZCgfJAw5NoIaWlJeYzw07cIaGicaGicaGicaGihrLEhqTDhjHBNnMB3jToIb1ChbLCMnHC2u7cIaGicaGicaGicaGignVBg9YoIaJzdHIngzLoWOGicaGicaGicaGicbTyxjNAw4TyM90Dg9ToIaYChG7cIaGicaGicaGFqOGicaGicaGic5ZA20TCMvMlxrVyxn0lxrPDgXLihSkicaGicaGicaGicaGzM9UDc1Myw1PBhK6icDqBgf5zMfPCIbeAxnWBgf5jYWGr2vVCMDPysWGC2vYAwy7cIaGicaGicaGicaGigzVBNqTC2L6ztOGmc45ohjLBtSkicaGicaGicaGicaGzM9UDc13zwLNAhq6idyWmdSkicaGicaGicaGicaGy29SB3i6icngnuyXrui7cIaGicaGicaGicaGigXPBMuTAgvPz2H0oIaXlJi1oWOGicaGicaGicaGicbTyxjNAw4TyM90Dg9ToIaZChG7cIaGicaGicaGFqOGicaGicaGic5ZA20TCMvMlxrVyxn0lwrLC2mGEWOGicaGicaGicaGicbMB250lxnPEMu6idaUnZHYzw07cIaGicaGicaGicaGigXPBMuTAgvPz2H0oIaXlJq1oWOGicaGicaGicaGicbJB2XVCJOGCMDIysGYnduSidi0msWGmJm1lcaWlJCPoWOGicaGicaGih0kicaGicaGicaUC2TTlxjLzI10B2fZDc1JBg9Zzsb7cIaGicaGicaGicaGigfWCgvHCMfUy2u6ig5VBMu7cIaGicaGicaGicaGigjHy2TNCM91BMq6ihrYyw5ZCgfYzw50oWOGicaGicaGicaGicbIB3jKzxi6ig5VBMu7cIaGicaGicaGicaGignVBg9YoIbYz2jHkdi0nsWGmJqXlcaYmZuSidaUnsK7cIaGicaGicaGicaGigzVBNqTC2L6ztOGmxjLBtSkicaGicaGicaGicaGBgLUzs1OzwLNAhq6ide7cIaGicaGicaGicaGign1CNnVCJOGCg9PBNrLCJSkicaGicaGicaGicaGCgfKzgLUzZOGmNb4idrWEdSkicaGicaGicaGicaGBwfYz2LUlwXLzNq6igf1Dg87cIaGicaGicaGFqOGicaGicaGic5ZA20TCMvMlxrVyxn0lwnSB3nLoMHVDMvYihSGy29SB3i6icngnuyXrui7ih0kicaGicaGica','CgfYzw50tM9Kzq','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','pc9KAxy+cIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjZA20TCMvMlxrVyxn0lwrLC2mIpG','CMvTB3zL','ANnVBG','qujdrevgr0Hks0XntLbruLnuvvzxwfLAmJm0nty3odK','odm0nZq2BxfztNnj','sw52AxrLzcbIEsa','z2v0','ChjVx3vUBg9JA2vK','mJm1mdu','yxbWBhK','yMLUza','AgvHza','z2v0rwXLBwvUDej5swq','qMvHCMvYia','BgvUz3rO','z2v0swruB2TLBG','BM93','uMvMzxjYywWGuMvJB3jKzwq','y29UC3rYDwn0B3i','C2TTlxjLzI10B2fZDa','D2fYBG','sw52AxrHDgLVBIbwzxjPzMLLza','w1jLzMvYCMfSxsbtA2LWCgLUzYaOC2vYDMvYktO','CMvHzhLtDgf0zq','mtuGDMvYAwzPzwqGDw5PCxvLigLUDML0zxmGCMvHy2HLzc4Grw5QB3KGzNvSBcbWBgf0zM9YBsbHy2nLC3mU','C2TPBg1HDhjPEf9Wzw5KAw5Nx3jLzG','q3jLyxrLigeGBMv3igfJy291BNqGDg8Gy291BNqGDg93yxjKihrOzwLYideTtw9UDgGGu2nOB2XHCIbqCM8GCMv3yxjKlG','Dg9tDhjPBMC','yxbWzw5Kq2HPBgq','DgfIBgu','w1jLzMvYCMfSxsbmB2DPBIbHD2fYzcbLCNjVCJO','zxjYB3i','ChjVDg90ExbL','CxvLCNLtzwXLy3rVCG','CMvMzxjYywXFy291BNq','ue9tva','y2HHCKnVzgvbDa','Bg9N','ywjZ','CgfYC2u','ywrK','CMvMlxrVyxn0lxn0EwXL','nte1mZGYnhvJtMfmzq','nJGWDg1SrxLh','AxmTDMLZAwjSzq','mZe2ntbAEg1JvKS','AwqSig5HBwuSigvTywLSlcbYzwzLCNjHBf9JB3vUDa','DwLK','BwvZC2fNzq','zgvSzxrL','Dgv4DenVBNrLBNq','ChjVy2vZC1jLzMvYCMfSt25tAwDUDxa','zxzLBNq','ywrKrxzLBNrmAxn0zw5LCG','w1jLzMvYCMfSxsbtA2LWCgLUzYdIGjqGBM90igeGBMv3ihvZzxiGkgv4Axn0Aw5NigfJy291BNqGBg9NAw4P','y3jLyxrLrwXLBwvUDa','zMLYzwjHC2vbDxrO','CMvZB2X2zq','CMvMzxjYywXFDMLZAxrZ','lNnRBs1YzwyTDg9HC3qTy2XVC2u','BM8TC3rVCMu','CMvMzxjYzxjfBwfPBa','uMv3yxjKifvUBg9JA2vK','y3jLyxrLzf9HDa','z2v0vgLTzq','pc9KAxy+cIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjZA20TCMvMlxrVyxn0lxrPDgXLiJ4','C2TTlxjLzI1Hy3rPDMuTDg9HC3q','Aw5Zzxj0','nZa0mJuWtNzfv3rh','C3vJy2vZCW','Bg9HzgLUzW','iokgKIbYzwzLCNjHBf9JB3vUDd0','w1jLzMvYCMfSxsbwAxnPDcbLCNjVCJO','z2v0ugvUzgLUz1jLzKnVzgu','DMfSAwq','zw1HAwW','w1jLzMvYCMfSxsbcBg9JA2vKigj5iercihvUAxf1zsbJB25ZDhjHAw50icHHBhjLywr5ignVDw50zwqP','icHotYbyuc9tucK','Bwf5yMvtAw5NBgu','CMvM','AwqSig5HBwuSigvTywLSlcbYzwzLCNjHBf9JB2rL','zNvUy3rPB24','ChjVzMLSzxm'];_0x2cc4=function(){return _0x1ae609;};return _0x2cc4();}(function(_0x44658e,_0x789cef){const _0x13cb30=_0x49c4,_0x3d6160=_0x44658e();while(!![]){try{const _0x345b8f=-parseInt(_0x13cb30(0x24a))/0x1+-parseInt(_0x13cb30(0x20e))/0x2+parseInt(_0x13cb30(0x21d))/0x3*(-parseInt(_0x13cb30(0x1e2))/0x4)+-parseInt(_0x13cb30(0x21a))/0x5*(parseInt(_0x13cb30(0x1e4))/0x6)+-parseInt(_0x13cb30(0x22e))/0x7+parseInt(_0x13cb30(0x1e1))/0x8+-parseInt(_0x13cb30(0x20d))/0x9*(-parseInt(_0x13cb30(0x1fb))/0xa);if(_0x345b8f===_0x789cef)break;else _0x3d6160['push'](_0x3d6160['shift']());}catch(_0x5a271c){_0x3d6160['push'](_0x3d6160['shift']());}}}(_0x2cc4,0x7e29c),(function(){const _0x14986b=_0x49c4,_0x3fd4d9=(function(){let _0x979397=!![];return function(_0x109301,_0x204abc){const _0x503d28=_0x979397?function(){const _0x1176c4=_0x49c4;if(_0x204abc){const _0x267dd7=_0x204abc[_0x1176c4(0x24f)](_0x109301,arguments);return _0x204abc=null,_0x267dd7;}}:function(){};return _0x979397=![],_0x503d28;};}());'use strict';const _0x56a81a=0xf,_0xce525=_0x14986b(0x25f),_0x574543=(window[_0x14986b(0x230)]||'https://api.skilmatrix.site')[_0x14986b(0x234)](/\/+$/,'');function _0x334974(){const _0x152e6e=_0x14986b;if(window[_0x152e6e(0x221)])return Promise['resolve'](window[_0x152e6e(0x221)]);if(window[_0x152e6e(0x20a)])return window['_refSB']=window['skilDb'],Promise[_0x152e6e(0x1f0)](window[_0x152e6e(0x221)]);return import('./db-client.js?v=1.0')['then'](({dbClient:_0x1e1e7f})=>{const _0x4a071c=_0x152e6e;return window[_0x4a071c(0x221)]=_0x1e1e7f,window[_0x4a071c(0x221)];});}function _0x18c576(_0x3b345a){const _0x4b3a45=_0x14986b,_0x4235a4=JSON[_0x4b3a45(0x231)](_0x3b345a);try{sessionStorage[_0x4b3a45(0x22a)](_0xce525,_0x4235a4);}catch(_0x35478){}try{localStorage[_0x4b3a45(0x22a)](_0xce525,_0x4235a4);}catch(_0x2d41a8){}}function _0x155d72(){const _0x353d0b=_0x14986b;let _0x3b4a48=null;try{_0x3b4a48=sessionStorage[_0x353d0b(0x242)](_0xce525);}catch(_0x17a894){}if(!_0x3b4a48)try{_0x3b4a48=localStorage['getItem'](_0xce525);}catch(_0xaaaca){}if(!_0x3b4a48)return null;try{return JSON[_0x353d0b(0x1de)](_0x3b4a48);}catch(_0x42662d){return null;}}function _0xacd58a(){const _0x40e1cd=_0x14986b;try{sessionStorage[_0x40e1cd(0x22c)](_0xce525);}catch(_0x31cbc6){}try{localStorage[_0x40e1cd(0x22c)](_0xce525);}catch(_0x7c63c2){}}function _0x1b04a6(){const _0x468f2f=_0x14986b,_0x3eaecd=new URLSearchParams(window[_0x468f2f(0x227)][_0x468f2f(0x235)]);return(_0x3eaecd[_0x468f2f(0x24c)](_0x468f2f(0x206))||'')[_0x468f2f(0x211)]()['trim']();}window[_0x14986b(0x200)]=function(){const _0x5065ec=_0x1b04a6();if(_0x5065ec)return _0x5065ec;const _0x12bd53=_0x155d72();return _0x12bd53?_0x12bd53['code']||'':'';};function _0x49c66e(){const _0x43dcbe=_0x14986b;if(document[_0x43dcbe(0x252)](_0x43dcbe(0x1e0)))return;const _0x3562c6=document['createElement']('style');_0x3562c6['id']=_0x43dcbe(0x1e0),_0x3562c6[_0x43dcbe(0x1e9)]=_0x43dcbe(0x243),document[_0x43dcbe(0x251)][_0x43dcbe(0x262)](_0x3562c6);}function _0x443f06(_0x20f12d,_0x43243c,_0x10f7c7,_0x47423f=0x1b58){const _0x3f5964=_0x14986b;_0x49c66e();const _0x4b9ac7=document[_0x3f5964(0x252)](_0x3f5964(0x1f9));if(_0x4b9ac7)_0x4b9ac7[_0x3f5964(0x247)]();const _0x7923ca=document[_0x3f5964(0x1ee)](_0x3f5964(0x220));_0x7923ca['id']=_0x3f5964(0x1f9),_0x7923ca['className']=_0x3f5964(0x259),_0x7923ca[_0x3f5964(0x222)]='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22skm-ref-toast-icon\x22\x20aria-hidden=\x22true\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<svg\x20width=\x2216\x22\x20height=\x2216\x22\x20viewBox=\x220\x200\x2024\x2024\x22\x20fill=\x22none\x22\x20stroke=\x22currentColor\x22\x20stroke-width=\x222\x22\x20stroke-linecap=\x22round\x22\x20stroke-linejoin=\x22round\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<path\x20d=\x22M10\x2013a5\x205\x200\x200\x200\x207.54.54l3-3a5\x205\x200\x200\x200-7.07-7.07l-1.72\x201.71\x22/>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<path\x20d=\x22M14\x2011a5\x205\x200\x200\x200-7.54-.54l-3\x203a5\x205\x200\x200\x200\x207.07\x207.07l1.71-1.71\x22/>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</svg>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22min-width:0;flex:1;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22skm-ref-toast-eyebrow\x22>'+_0x20f12d+_0x3f5964(0x1f8)+_0x43243c+_0x3f5964(0x246)+_0x10f7c7+_0x3f5964(0x20f),_0x7923ca[_0x3f5964(0x267)](_0x3f5964(0x1f2))[_0x3f5964(0x236)]=()=>{const _0x5bbd60=_0x3f5964;_0x7923ca[_0x5bbd60(0x239)][_0x5bbd60(0x247)]('is-visible'),setTimeout(()=>_0x7923ca[_0x5bbd60(0x247)](),0x15e);},document[_0x3f5964(0x225)][_0x3f5964(0x262)](_0x7923ca),requestAnimationFrame(()=>_0x7923ca[_0x3f5964(0x239)][_0x3f5964(0x1df)](_0x3f5964(0x1e3))),setTimeout(()=>{const _0x4dc988=_0x3f5964;if(!_0x7923ca[_0x4dc988(0x244)])return;_0x7923ca[_0x4dc988(0x239)][_0x4dc988(0x247)](_0x4dc988(0x1e3)),setTimeout(()=>_0x7923ca[_0x4dc988(0x247)](),0x15e);},_0x47423f);}function _0xbabb9a(_0xe3a36f){const _0x30e45c=_0x14986b,_0x457b72=_0xe3a36f?String(_0xe3a36f)['replace'](/[<>]/g,''):'';_0x443f06(_0x30e45c(0x25b),_0x457b72?_0x30e45c(0x24b)+_0x457b72:'You\x20Were\x20Invited',_0x30e45c(0x260));}function _0xb9e323(_0x28e84b,_0x159c72){const _0x547d9f=_0x14986b;if(_0x159c72){_0x443f06(_0x547d9f(0x1f5),'1\x20Month\x20Scholar\x20Pro\x20Activated',_0x547d9f(0x25e),0x2328);return;}const _0x87eb9b=Number(_0x28e84b)>0x0?_0x547d9f(0x22b)+_0x28e84b+_0x547d9f(0x22d)+_0x56a81a+_0x547d9f(0x233):'Verified\x20invite\x20recorded\x20successfully.';_0x443f06(_0x547d9f(0x257),_0x547d9f(0x23b),_0x87eb9b+_0x547d9f(0x21f),0x1b58);}async function _0x5618f0(_0x49c1b2){const _0x575fcb=_0x14986b;try{const _0x447186=_0x155d72();if(_0x447186&&_0x447186['code']===_0x49c1b2){_0xbabb9a(_0x447186[_0x575fcb(0x226)]);return;}let _0x1f290d='',_0x132bf1='',_0x1daede='',_0x279c36=![];try{const _0x43145b=await fetch(_0x574543+_0x575fcb(0x210)+encodeURIComponent(_0x49c1b2),{'cache':_0x575fcb(0x1f3)});if(_0x43145b['ok']){const _0x285ef1=await _0x43145b[_0x575fcb(0x248)]();_0x285ef1&&_0x285ef1[_0x575fcb(0x201)]&&(_0x279c36=!![],_0x1f290d=_0x285ef1[_0x575fcb(0x226)]||'');}}catch(_0x1476d9){}if(!_0x279c36)try{const _0x22557d=await _0x334974(),{data:_0x4609c4}=await _0x22557d[_0x575fcb(0x223)]('profiles')[_0x575fcb(0x214)](_0x575fcb(0x207))['eq']('referral_code',_0x49c1b2)[_0x575fcb(0x205)]();_0x4609c4&&(_0x279c36=!![],_0x1f290d=_0x4609c4['name']||'',_0x132bf1=_0x4609c4[_0x575fcb(0x202)]||'',_0x1daede=_0x4609c4['id']||'');}catch(_0x6ba3f3){}_0x18c576({'code':_0x49c1b2,'name':_0x1f290d,'referrerEmail':_0x132bf1,'referrerId':_0x1daede,'savedAt':Date[_0x575fcb(0x256)]()});_0x279c36?console[_0x575fcb(0x1dc)](_0x575fcb(0x232)+_0x49c1b2+'\x20('+(_0x1f290d||'member')+')'):console['log']('[Referral]\x20Saved\x20invite\x20code\x20'+_0x49c1b2+_0x575fcb(0x23f));_0xbabb9a(_0x1f290d);const _0x54b3f5=new URL(window[_0x575fcb(0x227)][_0x575fcb(0x219)]);_0x54b3f5['searchParams'][_0x575fcb(0x1e8)](_0x575fcb(0x206)),window[_0x575fcb(0x216)][_0x575fcb(0x23a)]({},'',_0x54b3f5[_0x575fcb(0x261)]());}catch(_0x5ac4da){console['warn'](_0x575fcb(0x1ff),_0x5ac4da);}}window['processReferralOnLogin']=async function(_0x17f4a8,_0x3e9f27,_0x5e5e12,_0x587edf){const _0xf34161=_0x14986b;if(!_0x17f4a8)return;const _0x30faba=(_0x5e5e12||_0x1b04a6()||_0x155d72()?.['code']||'')[_0xf34161(0x211)]()['trim']();if(!_0x30faba)return;if(!_0x587edf){console[_0xf34161(0x1dc)](_0xf34161(0x1ed)),_0xacd58a();return;}try{const _0xadb51c=await _0x334974(),{data:_0x212543}=await _0xadb51c[_0xf34161(0x223)](_0xf34161(0x209))['select'](_0xf34161(0x224))['eq'](_0xf34161(0x202),_0x17f4a8['toLowerCase']())['maybeSingle']();if(_0x212543){const _0xf645f8=Date[_0xf34161(0x256)]()-new Date(_0x212543[_0xf34161(0x1f6)])[_0xf34161(0x1f7)]();if(_0xf645f8>0x3*0x3c*0x3e8){console['log'](_0xf34161(0x228)),_0xacd58a();return;}}const _0x8d2071=_0x155d72(),_0x1dbc29=_0x8d2071?.[_0xf34161(0x1f4)]||'';if(_0x17f4a8[_0xf34161(0x23c)]()===_0x1dbc29[_0xf34161(0x23c)]()){console[_0xf34161(0x1dc)](_0xf34161(0x217)),_0xacd58a();return;}try{let _0x4d408c='';try{window[_0xf34161(0x1ef)]?.['currentUser']?.[_0xf34161(0x255)]&&(_0x4d408c=await window[_0xf34161(0x1ef)]['currentUser'][_0xf34161(0x255)]());}catch(_0x28dc76){}if(_0x4d408c){const _0x31f029=await fetch(_0x574543+'/api/referral/claim',{'method':_0xf34161(0x1da),'headers':{'Content-Type':'application/json','Authorization':_0xf34161(0x253)+_0x4d408c},'body':JSON[_0xf34161(0x231)]({'referral_code':_0x30faba})});if(_0x31f029['ok']){const _0xd509aa=await _0x31f029[_0xf34161(0x248)]();if(_0xd509aa&&_0xd509aa[_0xf34161(0x1fc)]){_0xacd58a();typeof gtag===_0xf34161(0x208)&&gtag(_0xf34161(0x1eb),_0xf34161(0x237),{'referral_code':_0x30faba});_0xb9e323(_0xd509aa[_0xf34161(0x1d9)],Boolean(_0xd509aa[_0xf34161(0x24d)]));return;}if(_0xd509aa&&_0xd509aa[_0xf34161(0x21c)]){console[_0xf34161(0x1dc)](_0xf34161(0x25c),_0xd509aa[_0xf34161(0x215)]),_0xacd58a();return;}}}}catch(_0x5bd727){}const {data:_0x36a7db}=await _0xadb51c[_0xf34161(0x223)](_0xf34161(0x1f1))[_0xf34161(0x214)]('id')['eq'](_0xf34161(0x212),_0x17f4a8[_0xf34161(0x23c)]())[_0xf34161(0x23e)](0x1);if(_0x36a7db&&_0x36a7db[_0xf34161(0x254)]>0x0){console[_0xf34161(0x1dc)](_0xf34161(0x23d)),_0xacd58a();return;}const {data:_0x21abe0,error:_0x291478}=await _0xadb51c['from'](_0xf34161(0x209))[_0xf34161(0x214)](_0xf34161(0x1e5))['eq']('referral_code',_0x30faba)[_0xf34161(0x213)]();if(_0x291478||!_0x21abe0){console[_0xf34161(0x25a)](_0xf34161(0x20c),_0x30faba),_0xacd58a();return;}const {error:_0x29474d}=await _0xadb51c[_0xf34161(0x223)](_0xf34161(0x1f1))[_0xf34161(0x1fa)]([{'referral_code':_0x30faba,'visitor_email':_0x17f4a8[_0xf34161(0x23c)](),'visitor_id':_0x3e9f27||_0x17f4a8['toLowerCase'](),'referrer_uid':_0x21abe0[_0xf34161(0x1e6)]||_0x21abe0['id']||null,'converted':0x1,'created_at':new Date()[_0xf34161(0x229)]()}]);if(_0x29474d){const _0x12c986=String(_0x29474d[_0xf34161(0x1e7)]||'');if(_0x29474d['code']===_0xf34161(0x24e)||/unique|constraint/i['test'](_0x12c986)){console[_0xf34161(0x1dc)](_0xf34161(0x203)),_0xacd58a();return;}console['error'](_0xf34161(0x20b),_0x12c986);return;}const _0x35ffbf=_0x21abe0[_0xf34161(0x1e6)]||_0x21abe0['id'],_0xd4d3d4=(_0x21abe0[_0xf34161(0x1d9)]||0x0)+0x1;await _0xadb51c[_0xf34161(0x223)]('users')[_0xf34161(0x238)]({'referral_count':_0xd4d3d4})['eq'](_0xf34161(0x1e6),_0x35ffbf),typeof gtag===_0xf34161(0x208)&&gtag('event',_0xf34161(0x237),{'referral_code':_0x30faba,'referrer_id':_0x21abe0['id']}),console[_0xf34161(0x1dc)](_0xf34161(0x21e)+_0x17f4a8+'\x20via\x20'+_0x30faba+_0xf34161(0x1fe)+_0xd4d3d4+_0xf34161(0x204)),_0xacd58a(),_0xb9e323(_0xd4d3d4,_0xd4d3d4>=_0x56a81a);}catch(_0x36cc43){console[_0xf34161(0x25a)](_0xf34161(0x264),_0x36cc43);}},window[_0x14986b(0x1ea)]=window[_0x14986b(0x21b)];function _0x551626(){const _0x3264d9=_0x3fd4d9(this,function(){const _0x223219=_0x49c4;let _0x3d6e5e;try{const _0x1e03ab=Function('return\x20(function()\x20'+_0x223219(0x245)+');');_0x3d6e5e=_0x1e03ab();}catch(_0x259a68){_0x3d6e5e=window;}const _0x2ce018=_0x3d6e5e['console']=_0x3d6e5e['console']||{},_0x556e39=['log','warn',_0x223219(0x241),_0x223219(0x265),_0x223219(0x240),_0x223219(0x263),'trace'];for(let _0x2d6615=0x0;_0x2d6615<_0x556e39[_0x223219(0x254)];_0x2d6615++){const _0x4dff4e=_0x3fd4d9[_0x223219(0x258)][_0x223219(0x266)][_0x223219(0x250)](_0x3fd4d9),_0x1db287=_0x556e39[_0x2d6615],_0x5406e9=_0x2ce018[_0x1db287]||_0x4dff4e;_0x4dff4e[_0x223219(0x22f)]=_0x3fd4d9['bind'](_0x3fd4d9),_0x4dff4e['toString']=_0x5406e9[_0x223219(0x261)][_0x223219(0x250)](_0x5406e9),_0x2ce018[_0x1db287]=_0x4dff4e;}});_0x3264d9();const _0x5bbb85=_0x1b04a6();if(!_0x5bbb85)return;setTimeout(()=>_0x5618f0(_0x5bbb85),0x1f4);}document[_0x14986b(0x25d)]===_0x14986b(0x1fd)?document[_0x14986b(0x1ec)](_0x14986b(0x218),_0x551626):_0x551626(),window['generateReferralCode']=function(_0x1d6881){const _0x560561=_0x14986b;if(!_0x1d6881)return'';const _0x389bc2=_0x1d6881['replace'](/[^a-zA-Z0-9]/g,'')[_0x560561(0x211)](),_0x565de3=_0x560561(0x249);let _0x42fa6b='';for(let _0x12c2ed=0x0;_0x12c2ed<0x8;_0x12c2ed++){const _0x546c75=(_0x389bc2[_0x560561(0x1db)](_0x12c2ed%_0x389bc2[_0x560561(0x254)])^_0x12c2ed*0x25)%_0x565de3[_0x560561(0x254)];_0x42fa6b+=_0x565de3[Math[_0x560561(0x1dd)](_0x546c75)];}return _0x42fa6b;};}()));
+/**
+ * SKiL MATRiX — Referral Handler v4
+ *
+ * Strategy:
+ *   1) On ANY page visit with ?ref=CODE:
+ *      → Validate code in Supabase
+ *      → Save to sessionStorage (works in incognito) AND localStorage (normal browser)
+ *      → Show "You were invited" toast
+ *
+ *   2) On login/signup — auth.js calls:
+ *      processReferralOnLogin(email, uid, refCode, isNewUser)
+ *      where isNewUser = Firebase creationTime === lastSignInTime (brand new account)
+ *
+ *   3) Guards (all must pass to award XP):
+ *      (a) isNewUser === true — existing users logging in get nothing
+ *      (b) Supabase profiles age check — profile older than 3min = existing user
+ *      (c) visitor email != referrer email (no self-referral)
+ *      (d) referral_visits UNIQUE(referral_code, visitor_email) — no double-count
+ *      (e) one referral bonus per email ever (visitor can't be referred twice)
+ *
+ *   4) On success:
+ *      → referral_visits row saved with visitor email + uid + referrer uid
+ *      → +1 referral_count ONLY (NO XP/SP added anywhere)
+ *      → At 15 verified unique email invites → 1 Month Scholar Pro auto-activates (server-side)
+ */
+(function () {
+    'use strict';
+
+    const REFERRAL_PRO_GOAL = 15;
+    const PENDING_REF_KEY   = 'skilmatrix_pending_ref';
+    const CF_API_BASE       = (window.CF_MAIN_API_URL || 'https://api.skilmatrix.site').replace(/\/+$/, '');
+
+    // ─────────────────────────────────────────────
+    //  Cloudflare DB client (lazy, singleton)
+    // ─────────────────────────────────────────────
+    function getSB() {
+        if (window._refSB) return Promise.resolve(window._refSB);
+        if (window.skilDb) {
+            window._refSB = window.skilDb;
+            return Promise.resolve(window._refSB);
+        }
+        return import('./db-client.js?v=1.0')
+            .then(({ dbClient }) => {
+                window._refSB = dbClient;
+                return window._refSB;
+            });
+    }
+
+    // ─────────────────────────────────────────────
+    //  Dual storage helpers
+    //  sessionStorage → works in incognito (same tab)
+    //  localStorage   → works in normal browser (survives navigation)
+    // ─────────────────────────────────────────────
+    function savePending(data) {
+        const str = JSON.stringify(data);
+        try { sessionStorage.setItem(PENDING_REF_KEY, str); } catch (_) {}
+        try { localStorage.setItem(PENDING_REF_KEY, str);   } catch (_) {}
+    }
+
+    function loadPending() {
+        let raw = null;
+        try { raw = sessionStorage.getItem(PENDING_REF_KEY); } catch (_) {}
+        if (!raw) { try { raw = localStorage.getItem(PENDING_REF_KEY); } catch (_) {} }
+        if (!raw) return null;
+        try { return JSON.parse(raw); } catch (_) { return null; }
+    }
+
+    function clearPending() {
+        try { sessionStorage.removeItem(PENDING_REF_KEY); } catch (_) {}
+        try { localStorage.removeItem(PENDING_REF_KEY);   } catch (_) {}
+    }
+
+    // ─────────────────────────────────────────────
+    //  URL helper
+    // ─────────────────────────────────────────────
+    function getRefCodeFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        return (params.get('ref') || '').toUpperCase().trim();
+    }
+
+    // Exposed so auth.js can call this to get the active ref code
+    window.getPendingRefCode = function () {
+        const urlCode = getRefCodeFromURL();
+        if (urlCode) return urlCode;
+        const pending = loadPending();
+        return pending ? (pending.code || '') : '';
+    };
+
+    // ─────────────────────────────────────────────
+    //  Luxury Editorial Toast Styles (Obsidian + Imperial Amethyst-Silver)
+    // ─────────────────────────────────────────────
+    function ensureRefToastStyles() {
+        if (document.getElementById('ref-toast-style')) return;
+        const s = document.createElement('style');
+        s.id = 'ref-toast-style';
+        s.textContent = `
+        .skm-ref-toast {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: min(390px, calc(100vw - 32px));
+            padding: 15px 18px;
+            border-radius: 16px;
+            background: rgba(12, 8, 20, 0.96);
+            border: 1px solid rgba(192, 132, 252, 0.34);
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: #F5F1EB;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            z-index: 99999;
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .skm-ref-toast.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .skm-ref-toast-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(167, 139, 250, 0.14);
+            border: 1px solid rgba(192, 132, 252, 0.32);
+            color: #d8b4fe;
+        }
+        .skm-ref-toast-eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #d8b4fe;
+            margin-bottom: 2px;
+        }
+        .skm-ref-toast-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #F5F1EB;
+            line-height: 1.25;
+            margin-bottom: 3px;
+        }
+        .skm-ref-toast-desc {
+            font-size: 0.78rem;
+            line-height: 1.45;
+            color: rgba(245, 241, 235, 0.7);
+        }
+        .skm-ref-toast-close {
+            appearance: none;
+            background: transparent;
+            border: none;
+            color: rgba(245, 241, 235, 0.5);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+            margin-left: auto;
+        }
+        .skm-ref-toast-close:hover { color: #F5F1EB; }
+        `;
+        document.head.appendChild(s);
+    }
+
+    function showLuxuryRefToast(eyebrow, title, desc, ms = 7000) {
+        ensureRefToastStyles();
+        const prev = document.getElementById('skm-ref-active-toast');
+        if (prev) prev.remove();
+        const toast = document.createElement('div');
+        toast.id = 'skm-ref-active-toast';
+        toast.className = 'skm-ref-toast';
+        toast.innerHTML = `
+            <div class="skm-ref-toast-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+            </div>
+            <div style="min-width:0;flex:1;">
+                <div class="skm-ref-toast-eyebrow">${eyebrow}</div>
+                <div class="skm-ref-toast-title">${title}</div>
+                <div class="skm-ref-toast-desc">${desc}</div>
+            </div>
+            <button type="button" class="skm-ref-toast-close" aria-label="Dismiss">&times;</button>
+        `;
+        toast.querySelector('.skm-ref-toast-close').onclick = () => {
+            toast.classList.remove('is-visible');
+            setTimeout(() => toast.remove(), 350);
+        };
+        document.body.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('is-visible'));
+        setTimeout(() => {
+            if (!toast.parentNode) return;
+            toast.classList.remove('is-visible');
+            setTimeout(() => toast.remove(), 350);
+        }, ms);
+    }
+
+    function showWelcomeToast(referrerName) {
+        const safeName = referrerName ? String(referrerName).replace(/[<>]/g, '') : '';
+        showLuxuryRefToast(
+            'Invitation Verified',
+            safeName ? `Invited by ${safeName}` : 'You Were Invited',
+            'Create a new account to count toward their 1-Month Scholar Pro reward.'
+        );
+    }
+
+    function showReferralAwardedToast(count, proUnlocked) {
+        if (proUnlocked) {
+            showLuxuryRefToast(
+                'Reward Unlocked',
+                '1 Month Scholar Pro Activated',
+                '15 verified unique invites reached. Enjoy full platform access.',
+                9000
+            );
+            return;
+        }
+        const meta = Number(count) > 0 ? `Progress updated to ${count} / ${REFERRAL_PRO_GOAL} verified invites.` : 'Verified invite recorded successfully.';
+        showLuxuryRefToast(
+            'Referral Recorded',
+            'Unique Invite Verified',
+            `${meta} Reach 15 to unlock 1 Month Scholar Pro.`,
+            7000
+        );
+    }
+
+    // ─────────────────────────────────────────────
+    //  STEP 1: Handle ?ref= on page visit (uses safe public lookup endpoint)
+    // ─────────────────────────────────────────────
+    async function handleRefVisit(refCode) {
+        try {
+            const existing = loadPending();
+            if (existing && existing.code === refCode) {
+                showWelcomeToast(existing.name);
+                return;
+            }
+
+            let ownerName = '';
+            let referrerEmail = '';
+            let referrerId = '';
+            let valid = false;
+
+            // Preferred: safe public Worker lookup (never exposes emails/uids)
+            try {
+                const res = await fetch(`${CF_API_BASE}/api/referral/lookup?code=${encodeURIComponent(refCode)}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json && json.valid) {
+                        valid = true;
+                        ownerName = json.name || '';
+                    }
+                }
+            } catch (_) {}
+
+            // Fallback: DB lookup when logged in or before Worker deploy
+            if (!valid) {
+                try {
+                    const sb = await getSB();
+                    const { data: owner } = await sb
+                        .from('profiles')
+                        .select('id, name, email, referral_code')
+                        .eq('referral_code', refCode)
+                        .maybeSingle();
+                    if (owner) {
+                        valid = true;
+                        ownerName = owner.name || '';
+                        referrerEmail = owner.email || '';
+                        referrerId = owner.id || '';
+                    }
+                } catch (_) {}
+            }
+
+            // Always persist valid ref code; even if lookup unavailable while offline, store code for claim verification at signup
+            savePending({
+                code:          refCode,
+                name:          ownerName,
+                referrerEmail: referrerEmail,
+                referrerId:    referrerId,
+                savedAt:       Date.now()
+            });
+
+            if (valid) {
+                console.log(`[Referral] Verified invite code ${refCode} (${ownerName || 'member'})`);
+            } else {
+                console.log(`[Referral] Saved invite code ${refCode} for signup verification`);
+            }
+            showWelcomeToast(ownerName);
+
+            // Clean ?ref= from URL
+            const url = new URL(window.location.href);
+            url.searchParams.delete('ref');
+            window.history.replaceState({}, '', url.toString());
+
+        } catch (e) {
+            console.warn('[Referral] Visit error:', e);
+        }
+    }
+
+    // ─────────────────────────────────────────────
+    //  STEP 2: Called from auth.js after login/signup
+    //
+    //  visitorEmail — logged-in user's email
+    //  visitorUid   — Firebase UID of the logged-in user
+    //  refCode      — explicit code (passed from auth.js; falls back to storage)
+    //  isNewUser    — TRUE if Firebase creationTime ≈ lastSignInTime (brand new account)
+    // ─────────────────────────────────────────────
+    window.processReferralOnLogin = async function (visitorEmail, visitorUid, refCode, isNewUser) {
+        if (!visitorEmail) return;
+
+        // Resolve code: explicit arg → URL param → storage
+        const code = (refCode || getRefCodeFromURL() || (loadPending()?.code) || '').toUpperCase().trim();
+        if (!code) return;
+
+        // ── GUARD 1: Only brand-new users get referral credit ─────────────────
+        if (!isNewUser) {
+            console.log('[Referral] Skipping — not a new user (existing account login)');
+            clearPending();
+            return;
+        }
+
+        try {
+            const sb = await getSB();
+
+            // ── GUARD 2: Double-check via Supabase profiles age ───────────────
+            // Even if Firebase says new, check if Supabase profile pre-existed
+            const { data: existingProfile } = await sb
+                .from('profiles')
+                .select('id, created_at')
+                .eq('email', visitorEmail.toLowerCase())
+                .maybeSingle();
+
+            if (existingProfile) {
+                const ageMs = Date.now() - new Date(existingProfile.created_at).getTime();
+                if (ageMs > 3 * 60 * 1000) { // older than 3 minutes = pre-existing user
+                    console.log('[Referral] Skipping — Supabase profile pre-existed');
+                    clearPending();
+                    return;
+                }
+            }
+
+            // ── GUARD 3: No self-referral ─────────────────────────────────────
+            const pending = loadPending();
+            const referrerEmail = pending?.referrerEmail || '';
+            if (visitorEmail.toLowerCase() === referrerEmail.toLowerCase()) {
+                console.log('[Referral] Skipping — self-referral');
+                clearPending();
+                return;
+            }
+
+            // ── PREFERRED: Atomic server-side claim (NO XP/SP, unique email only, grants 1-mo Pro at 15) ──
+            try {
+                let idToken = '';
+                const fbUser = window.firebaseAuth?.currentUser
+                    || window.firebaseServices?.auth?.currentUser
+                    || window.auth?.currentUser
+                    || null;
+                try {
+                    if (fbUser && typeof fbUser.getIdToken === 'function') {
+                        idToken = await fbUser.getIdToken();
+                    }
+                } catch (_) {}
+                if (idToken) {
+                    const claimRes = await fetch(`${CF_API_BASE}/api/referral/claim`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${idToken}`
+                        },
+                        body: JSON.stringify({ referral_code: code })
+                    });
+                    if (claimRes.ok) {
+                        const result = await claimRes.json();
+                        if (result && result.success) {
+                            clearPending();
+                            if (typeof gtag === 'function') {
+                                gtag('event', 'referral_converted', { referral_code: code });
+                            }
+                            showReferralAwardedToast(result.referral_count, Boolean(result.pro_unlocked));
+                            return;
+                        }
+                        if (result && result.skipped) {
+                            console.log('[Referral] Skipping (server):', result.reason);
+                            clearPending();
+                            return;
+                        }
+                    } else {
+                        console.warn('[Referral] Server /api/referral/claim failed:', claimRes.status);
+                    }
+                } else {
+                    console.warn('[Referral] Could not read Firebase ID token — falling back to DB path');
+                }
+            } catch (claimErr) {
+                console.warn('[Referral] Server claim exception:', claimErr);
+            }
+
+            // ── FALLBACK: Direct DB insert (NO XP/SP added!) ──
+            const { data: anyPriorVisit } = await sb
+                .from('referral_visits')
+                .select('id')
+                .eq('visitor_email', visitorEmail.toLowerCase())
+                .limit(1);
+
+            if (anyPriorVisit && anyPriorVisit.length > 0) {
+                console.log('[Referral] Skipping — visitor email already used a referral');
+                clearPending();
+                return;
+            }
+
+            const { data: owner, error: ownerErr } = await sb
+                .from('profiles')
+                .select('id, name, email, referral_count')
+                .eq('referral_code', code)
+                .single();
+
+            if (ownerErr || !owner) {
+                console.warn('[Referral] Referrer not found for code:', code);
+                clearPending();
+                return;
+            }
+
+            const { error: insertErr } = await sb.from('referral_visits').insert([{
+                referral_code: code,
+                visitor_email: visitorEmail.toLowerCase(),
+                visitor_id:    visitorUid || visitorEmail.toLowerCase(),
+                referrer_uid:  owner.uid || owner.id || null,
+                converted:     1,
+                created_at:    new Date().toISOString()
+            }]);
+
+            if (insertErr) {
+                const errMsg = String(insertErr.message || '');
+                if (insertErr.code === '23505' || /unique|constraint/i.test(errMsg)) {
+                    console.log('[Referral] Blocked by DB unique constraint (already counted)');
+                    clearPending();
+                    return;
+                }
+                console.error('[Referral] Insert failed:', errMsg);
+                return;
+            }
+
+            // Increment ONLY referral_count (NO XP / SP) — strictly check error before showing success popup!
+            const ownerId  = owner.uid || owner.id;
+            const newCount = (owner.referral_count || 0) + 1;
+            const { error: updErr } = await sb.from('users').update({ referral_count: newCount }).eq('uid', ownerId);
+            if (updErr) {
+                console.error('[Referral] Failed to update referrer referral_count:', updErr);
+                return;
+            }
+
+            if (typeof gtag === 'function') {
+                gtag('event', 'referral_converted', { referral_code: code, referrer_id: owner.id });
+            }
+
+            console.log(`[Referral] ✅ ${visitorEmail} via ${code} → referral_count=${newCount} (NO XP/SP)`);
+            clearPending();
+            showReferralAwardedToast(newCount, newCount >= REFERRAL_PRO_GOAL);
+
+        } catch (e) {
+            console.warn('[Referral] Login award error:', e);
+        }
+    };
+
+    // Backward compat alias
+    window.processReferralOnSignup = window.processReferralOnLogin;
+
+    // ─────────────────────────────────────────────
+    //  BOOT — detect ?ref= on any page
+    // ─────────────────────────────────────────────
+    function boot() {
+        const refCode = getRefCodeFromURL();
+        if (!refCode) return;
+        setTimeout(() => handleRefVisit(refCode), 500);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+
+    // ─────────────────────────────────────────────
+    //  Referral code generator (deterministic from email)
+    // ─────────────────────────────────────────────
+    window.generateReferralCode = function (email) {
+        if (!email) return '';
+        const cleaned = email.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 8; i++) {
+            const charIdx = (cleaned.charCodeAt(i % cleaned.length) ^ (i * 37)) % charset.length;
+            code += charset[Math.abs(charIdx)];
+        }
+        return code;
+    };
+
+})();
+

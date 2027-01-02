@@ -19168,3 +19168,52 @@ html body.dashboard-body.dash-light-mode .ca-mobile-lock-btn {
         line-height: 1.42 !important;
     }
 }
+
+
+/* ==========================================================================
+   CODING ARENA AUTH GATE — EXECUTIVE LIGHT & DARK POLISH (?v=lux2026z69)
+   ========================================================================== */
+#ca-auth-gate .ca-gate-input:focus {
+    border-color: #e5c17b !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-card {
+    background: #fcf8f0 !important;
+    border: 1px solid rgba(138, 90, 16, 0.28) !important;
+    box-shadow: 0 22px 54px rgba(42, 32, 16, 0.14) !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-hairline {
+    background: linear-gradient(90deg, transparent, #8a5a10, transparent) !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-icon {
+    background: rgba(138, 90, 16, 0.10) !important;
+    border-color: rgba(138, 90, 16, 0.30) !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-icon i,
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-eyebrow {
+    color: #8a5a10 !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-title {
+    color: #16120d !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-sub,
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-divider {
+    color: #5b5349 !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-divider span[style*="height:1px"] {
+    background: rgba(20, 24, 33, 0.12) !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-google {
+    background: #ffffff !important;
+    color: #16120d !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-input {
+    background: #fffdf8 !important;
+    color: #16120d !important;
+    border: 1px solid rgba(20, 24, 33, 0.16) !important;
+}
+html body.dashboard-body.dash-light-mode #ca-auth-gate .ca-gate-submit {
+    background: #1b1712 !important;
+    color: #f9f4ea !important;
+    box-shadow: 0 8px 20px rgba(27, 23, 18, 0.22) !important;
+}

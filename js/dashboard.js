@@ -11,7 +11,7 @@ let _codingArenaModulePromise = null;
 async function getRenderCodingArena() {
     if (typeof window.renderCodingArena === 'function') return window.renderCodingArena;
     if (!_codingArenaModulePromise) {
-        _codingArenaModulePromise = import('./coding-arena.js?v=2.1');
+        _codingArenaModulePromise = import('./coding-arena.js?v=2.2');
     }
     const mod = await _codingArenaModulePromise;
     return mod.renderCodingArena;

@@ -358,9 +358,13 @@
             // ── PREFERRED: Atomic server-side claim (NO XP/SP, unique email only, grants 1-mo Pro at 15) ──
             try {
                 let idToken = '';
+                const fbUser = window.firebaseAuth?.currentUser
+                    || window.firebaseServices?.auth?.currentUser
+                    || window.auth?.currentUser
+                    || null;
                 try {
-                    if (window.firebaseAuth?.currentUser?.getIdToken) {
-                        idToken = await window.firebaseAuth.currentUser.getIdToken();
+                    if (fbUser && typeof fbUser.getIdToken === 'function') {
+                        idToken = await fbUser.getIdToken();
                     }
                 } catch (_) {}
                 if (idToken) {
@@ -387,9 +391,15 @@
                             clearPending();
                             return;
                         }
+                    } else {
+                        console.warn('[Referral] Server /api/referral/claim failed:', claimRes.status);
                     }
+                } else {
+                    console.warn('[Referral] Could not read Firebase ID token — falling back to DB path');
                 }
-            } catch (_) {}
+            } catch (claimErr) {
+                console.warn('[Referral] Server claim exception:', claimErr);
+            }
 
             // ── FALLBACK: Direct DB insert (NO XP/SP added!) ──
             const { data: anyPriorVisit } = await sb
@@ -436,10 +446,14 @@
                 return;
             }
 
-            // Increment ONLY referral_count (NO XP / SP)
+            // Increment ONLY referral_count (NO XP / SP) — strictly check error before showing success popup!
             const ownerId  = owner.uid || owner.id;
             const newCount = (owner.referral_count || 0) + 1;
-            await sb.from('users').update({ referral_count: newCount }).eq('uid', ownerId);
+            const { error: updErr } = await sb.from('users').update({ referral_count: newCount }).eq('uid', ownerId);
+            if (updErr) {
+                console.error('[Referral] Failed to update referrer referral_count:', updErr);
+                return;
+            }
 
             if (typeof gtag === 'function') {
                 gtag('event', 'referral_converted', { referral_code: code, referrer_id: owner.id });
