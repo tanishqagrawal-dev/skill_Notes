@@ -5,8 +5,13 @@
     <script>
         (function () {
             try {
-                var saved = localStorage.getItem('skm_landing_theme') || 'dark';
+                var saved = localStorage.getItem('skm_theme') || localStorage.getItem('skm_landing_theme') || localStorage.getItem('skm_dash_theme') || localStorage.getItem('theme') || 'dark';
                 document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+                window.addEventListener('storage', function (e) {
+                    if (e.key === 'skm_theme' || e.key === 'skm_landing_theme' || e.key === 'skm_dash_theme' || e.key === 'theme') {
+                        document.documentElement.setAttribute('data-theme', e.newValue === 'light' ? 'light' : 'dark');
+                    }
+                });
             } catch (e) {
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
@@ -1346,7 +1351,12 @@
                 var html = document.documentElement;
                 var next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
                 html.setAttribute('data-theme', next);
-                try { localStorage.setItem('skm_landing_theme', next); } catch (e) {}
+                try {
+                    localStorage.setItem('skm_theme', next);
+                    localStorage.setItem('skm_landing_theme', next);
+                    localStorage.setItem('skm_dash_theme', next);
+                    localStorage.setItem('theme', next);
+                } catch (e) {}
             };
 
             document.addEventListener('DOMContentLoaded', function () {

@@ -240,7 +240,8 @@
     <script>
         (function () {
             try {
-                if (localStorage.getItem('theme') === 'light') {
+                var _t = localStorage.getItem('skm_theme') || localStorage.getItem('skm_landing_theme') || localStorage.getItem('skm_dash_theme') || localStorage.getItem('theme') || 'dark';
+                if (_t === 'light') {
                     document.body.classList.add('dash-light-mode');
                 }
             } catch (e) {}
@@ -789,7 +790,8 @@
         // Restore saved Dashboard Dark/Light preference + show Admin Panel link immediately for Admins
         (function () {
             try {
-                if (localStorage.getItem('skm_dash_theme') === 'light') {
+                const _savedTheme = localStorage.getItem('skm_theme') || localStorage.getItem('skm_landing_theme') || localStorage.getItem('skm_dash_theme') || localStorage.getItem('theme') || 'dark';
+                if (_savedTheme === 'light') {
                     document.body.classList.add('dash-light-mode');
                 }
                 const authRaw = localStorage.getItem('auth_user_full');
@@ -821,9 +823,21 @@
             }
             window.toggleDashboardTheme = function () {
                 const isLight = document.body.classList.toggle('dash-light-mode');
-                try { localStorage.setItem('skm_dash_theme', isLight ? 'light' : 'dark'); } catch (_) {}
+                const mode = isLight ? 'light' : 'dark';
+                try {
+                    localStorage.setItem('skm_theme', mode);
+                    localStorage.setItem('skm_landing_theme', mode);
+                    localStorage.setItem('skm_dash_theme', mode);
+                    localStorage.setItem('theme', mode);
+                } catch (_) {}
                 syncThemeBtn();
             };
+            window.addEventListener('storage', function (e) {
+                if (e.key === 'skm_theme' || e.key === 'skm_landing_theme' || e.key === 'skm_dash_theme' || e.key === 'theme') {
+                    document.body.classList.toggle('dash-light-mode', e.newValue === 'light');
+                    syncThemeBtn();
+                }
+            });
             syncThemeBtn();
         })();
 
