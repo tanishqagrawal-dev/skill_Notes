@@ -584,6 +584,14 @@ class SKiLReviewsEngine {
     startInfiniteLoop() {
         if (this.animFrameId) {
             cancelAnimationFrame(this.animFrameId);
+            this.animFrameId = null;
+        }
+
+        // On the new Landing Page, the pure GPU CSS 2-half marquee handles a
+        // mathematically seamless 0px-drift circle loop — disable the old
+        // scrollLeft loop so the two never fight or jump back to card #1.
+        if (document.body && document.body.classList.contains('lp-page')) {
+            return;
         }
 
         const track = document.getElementById('reviews-grid-container');
@@ -660,15 +668,47 @@ class SKiLReviewsEngine {
     }
 
     async updateSupabaseLikesREST(reviewId, supabaseId, reviewText, newCount) {
-        const db = await this.getSupabaseClient();
-        if (!db) return;
         const targetId = supabaseId || (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(reviewId)) || /^\d+$/.test(String(reviewId)) ? String(reviewId) : null);
-        if (targetId) {
-            try { await db.from('student_reviews').update({ likes: newCount }).eq('id', targetId); } catch (e) {}
+
+        // 1. Primary: Atomic public RPC on Cloudflare D1 (works for BOTH Guests & Logged-In users!)
+        try {
+            const h = window.location.hostname;
+            const apiBase = (h === 'localhost' || h === '127.0.0.1') ? 'https://api.skilmatrix.site' : 'https://api.skilmatrix.site';
+            const resp = await fetch(`${apiBase}/api/rpc/like_review`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    p_review_id: targetId || '',
+                    p_review_text: (reviewText || '').trim()
+                })
+            });
+            if (resp.ok) {
+                const json = await resp.json();
+                if (json && json.success && typeof json.likes === 'number') {
+                    return { ok: true, likes: json.likes };
+                }
+            }
+        } catch (e) {
+            console.warn('Cloudflare atomic like_review RPC note:', e);
         }
-        if (reviewText && reviewText.trim()) {
-            try { await db.from('student_reviews').update({ likes: newCount }).eq('review', reviewText.trim()); } catch (e) {}
+
+        // 2. Fallback: authenticated dbClient update (if RPC not yet deployed)
+        const db = await this.getSupabaseClient();
+        if (!db) return { ok: false };
+        try {
+            if (targetId) {
+                const { error } = await db.from('student_reviews').update({ likes: newCount }).eq('id', targetId);
+                if (!error) return { ok: true, likes: newCount };
+                console.warn('Cloudflare D1 like update error:', error);
+            } else if (reviewText && reviewText.trim()) {
+                const { error } = await db.from('student_reviews').update({ likes: newCount }).eq('review', reviewText.trim());
+                if (!error) return { ok: true, likes: newCount };
+                console.warn('Cloudflare D1 like fallback error:', error);
+            }
+        } catch (e) {
+            console.warn('Cloudflare D1 like fallback exception:', e);
         }
+        return { ok: false };
     }
 
     async deleteSupabaseReviewREST(reviewId, supabaseId, reviewText) {
@@ -1297,26 +1337,29 @@ class SKiLReviewsEngine {
         // 4. Broadcast across all open browser tabs
         this.broadcastReviewEvent({ type: 'LIKE', reviewId: stringId, signature: targetSig, likes: newLikeCount });
 
-        // 5. Sync to Supabase via Direct REST API (Guaranteed delivery)
+        // 5. Sync once to Cloudflare D1 (atomic public RPC — works for Guests & Logged-In users)
         if (!stringId.startsWith('demo_')) {
-            this.updateSupabaseLikesREST(stringId, target?.supabaseId, target?.review, newLikeCount);
+            const likeRes = await this.updateSupabaseLikesREST(stringId, target?.supabaseId, target?.review, newLikeCount);
+            if (likeRes && likeRes.ok) {
+                if (typeof likeRes.likes === 'number' && target && likeRes.likes !== target.likes) {
+                    target.likes = likeRes.likes;
+                    localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+                    this.updateLikeButtonDOM(stringId, likeRes.likes, true);
+                }
+            } else {
+                // Honest rollback: never leave a fake red heart when DB rejected the write!
+                this.likedReviewIds.delete(stringId);
+                if (targetSig) this.likedReviewIds.delete(targetSig);
+                localStorage.setItem('skm_liked_reviews', JSON.stringify(Array.from(this.likedReviewIds)));
+                if (target) target.likes = currentLikes;
+                localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+                this.updateLikeButtonDOM(stringId, currentLikes, false);
+                this.showToast('⚠️ Like could not be saved. Please try again.');
+                return;
+            }
         }
 
-        // 6. Also sync via Supabase SDK if loaded
-        try {
-            const sb = await this.getSupabaseClient();
-            if (sb && !stringId.startsWith('demo_')) {
-                const sbId = target?.supabaseId || (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(stringId) || /^\d+$/.test(stringId) ? stringId : null);
-                if (sbId) {
-                    await sb.from('student_reviews').update({ likes: newLikeCount }).eq('id', sbId).catch(() => {});
-                }
-                if (target && target.review) {
-                    await sb.from('student_reviews').update({ likes: newLikeCount }).eq('review', target.review.trim()).catch(() => {});
-                }
-            }
-        } catch (e) {}
-
-        // 7. Sync to Firestore in background
+        // 6. Sync to Firestore backup in background (atomic increment)
         try {
             if (window.firebaseServices && window.firebaseServices.db && !stringId.startsWith('demo_')) {
                 const { db, doc, updateDoc, increment, collection, query, where, getDocs } = window.firebaseServices;
@@ -1607,6 +1650,7 @@ class SKiLReviewsEngine {
         }
 
         if (this.reviews.length === 0) {
+            this._lastRenderedSig = '';
             grid.innerHTML = `
                 <div style="flex: 0 0 100%; text-align: center; padding: 1.5rem 1rem; background: #070b14; border: 1px dashed rgba(255,255,255,0.1); border-radius: 12px;">
                     <i class="fas fa-comment-dots" style="font-size: 1.4rem; color: #6366f1; margin-bottom: 0.3rem;"></i>
@@ -1617,6 +1661,16 @@ class SKiLReviewsEngine {
             this.updateCarouselState();
             return;
         }
+
+        // Skip redundant DOM rebuilds when reviews haven't actually changed
+        // (prevents resetting the seamless CSS marquee back to card #1 on Auth/Firestore re-emit!)
+        const currentSig = this.reviews.map(r =>
+            `${r.id || ''}:${r.rating || ''}:${r.likes || 0}:${(r.review || '').length}:${this.isMyReview(r) ? 1 : 0}`
+        ).join('|') + `|exp:${this.expandedReviewKeys.size}`;
+        if (currentSig === this._lastRenderedSig && grid.querySelector('.lp-rv-half')) {
+            return;
+        }
+        this._lastRenderedSig = currentSig;
 
         // Render each card uniquely while preserving any user-expanded review cards
         grid.innerHTML = this.reviews.map(r => this.renderCardHTML(r)).join('');

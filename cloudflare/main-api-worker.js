@@ -1118,6 +1118,38 @@ export default {
           return jsonResponse({ success: true }, 200, reqOrigin);
         }
 
+        if (rpcName === 'like_review') {
+          const rid = String(body.p_review_id || body.review_id || body.id || '').trim();
+          const rText = String(body.p_review_text || body.review_text || '').trim();
+          if (!rid && !rText) {
+            return jsonResponse({ success: false, error: 'Missing review id' }, 400, reqOrigin);
+          }
+          let updated = null;
+          if (rid) {
+            const res = await env.DB.prepare('UPDATE student_reviews SET likes = COALESCE(likes, 0) + 1 WHERE id = ?')
+              .bind(rid)
+              .run();
+            if (res?.meta?.changes > 0) {
+              updated = await env.DB.prepare('SELECT id, likes FROM student_reviews WHERE id = ? LIMIT 1')
+                .bind(rid)
+                .first();
+            }
+          }
+          if (!updated && rText) {
+            await env.DB.prepare('UPDATE student_reviews SET likes = COALESCE(likes, 0) + 1 WHERE TRIM(review) = ?')
+              .bind(rText)
+              .run();
+            updated = await env.DB.prepare('SELECT id, likes FROM student_reviews WHERE TRIM(review) = ? LIMIT 1')
+              .bind(rText)
+              .first();
+          }
+          if (!updated) {
+            return jsonResponse({ success: false, error: 'Review not found' }, 404, reqOrigin);
+          }
+          await invalidateCatalogCache(env, 'student_reviews');
+          return jsonResponse({ success: true, id: updated.id, likes: Number(updated.likes || 0) }, 200, reqOrigin);
+        }
+
         const user = internal ? null : await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
 
         if (rpcName === 'increment_user_stats') {

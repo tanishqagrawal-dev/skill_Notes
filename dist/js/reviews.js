@@ -1,1 +1,1738 @@
-const _0x52d8cb=_0x491a;function _0x491a(_0x563616,_0x5c9dc6){_0x563616=_0x563616-0xb3;const _0x4af336=_0x3581();let _0x42d274=_0x4af336[_0x563616];if(_0x491a['LficpP']===undefined){var _0x32a0bf=function(_0x2f5ad7){const _0x16d764='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x5360e3='',_0x438d75='';for(let _0x41ce76=0x0,_0x59d27c,_0xd187d3,_0x552244=0x0;_0xd187d3=_0x2f5ad7['charAt'](_0x552244++);~_0xd187d3&&(_0x59d27c=_0x41ce76%0x4?_0x59d27c*0x40+_0xd187d3:_0xd187d3,_0x41ce76++%0x4)?_0x5360e3+=String['fromCharCode'](0xff&_0x59d27c>>(-0x2*_0x41ce76&0x6)):0x0){_0xd187d3=_0x16d764['indexOf'](_0xd187d3);}for(let _0x2cddc1=0x0,_0xb80be5=_0x5360e3['length'];_0x2cddc1<_0xb80be5;_0x2cddc1++){_0x438d75+='%'+('00'+_0x5360e3['charCodeAt'](_0x2cddc1)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x438d75);};_0x491a['cXxcJS']=_0x32a0bf,_0x491a['VptEBV']={},_0x491a['LficpP']=!![];}const _0x37af28=_0x4af336[0x0],_0x3581d3=_0x563616+_0x37af28,_0x491a85=_0x491a['VptEBV'][_0x3581d3];return!_0x491a85?(_0x42d274=_0x491a['cXxcJS'](_0x42d274),_0x491a['VptEBV'][_0x3581d3]=_0x42d274):_0x42d274=_0x491a85,_0x42d274;}(function(_0x1c572d,_0x51ec05){const _0x1c35f6=_0x491a,_0x5624a3=_0x1c572d();while(!![]){try{const _0x105e23=parseInt(_0x1c35f6(0x192))/0x1*(-parseInt(_0x1c35f6(0x1a6))/0x2)+-parseInt(_0x1c35f6(0xe6))/0x3*(-parseInt(_0x1c35f6(0xec))/0x4)+-parseInt(_0x1c35f6(0x1a9))/0x5+-parseInt(_0x1c35f6(0x20e))/0x6+parseInt(_0x1c35f6(0x23f))/0x7+-parseInt(_0x1c35f6(0x22b))/0x8*(parseInt(_0x1c35f6(0x1c9))/0x9)+parseInt(_0x1c35f6(0xf2))/0xa;if(_0x105e23===_0x51ec05)break;else _0x5624a3['push'](_0x5624a3['shift']());}catch(_0x34d3a8){_0x5624a3['push'](_0x5624a3['shift']());}}}(_0x3581,0x4b903));const _0x32a0bf=(function(){let _0xd187d3=!![];return function(_0x552244,_0x2cddc1){const _0xb80be5=_0xd187d3?function(){const _0x22f16a=_0x491a;if(_0x2cddc1){const _0xd713a7=_0x2cddc1[_0x22f16a(0x14e)](_0x552244,arguments);return _0x2cddc1=null,_0xd713a7;}}:function(){};return _0xd187d3=![],_0xb80be5;};}()),_0x42d274=_0x32a0bf(this,function(){const _0x3d08f1=_0x491a,_0x21e461=function(){const _0x575138=_0x491a;let _0x316a47;try{_0x316a47=Function('return\x20(function()\x20'+_0x575138(0x1e3)+');')();}catch(_0x1fee2a){_0x316a47=window;}return _0x316a47;},_0x419e2f=_0x21e461(),_0x2a751a=_0x419e2f[_0x3d08f1(0x16b)]=_0x419e2f[_0x3d08f1(0x16b)]||{},_0x48f013=[_0x3d08f1(0x249),_0x3d08f1(0x112),_0x3d08f1(0x233),'error',_0x3d08f1(0x180),'table',_0x3d08f1(0x220)];for(let _0x55cc59=0x0;_0x55cc59<_0x48f013[_0x3d08f1(0xc2)];_0x55cc59++){const _0x33a64c=_0x32a0bf[_0x3d08f1(0xd7)]['prototype']['bind'](_0x32a0bf),_0x45da73=_0x48f013[_0x55cc59],_0x7a3416=_0x2a751a[_0x45da73]||_0x33a64c;_0x33a64c[_0x3d08f1(0x11e)]=_0x32a0bf[_0x3d08f1(0x135)](_0x32a0bf),_0x33a64c[_0x3d08f1(0x17c)]=_0x7a3416[_0x3d08f1(0x17c)]['bind'](_0x7a3416),_0x2a751a[_0x45da73]=_0x33a64c;}});_0x42d274();function _0x3581(){const _0x26a992=['nZeXndK1zgHwse5p','z2v0sxrLBq','4PIf4PIf4PIf4PIfidqUmcaOr3jLyxqP','C3rVCfbYB3bHz2f0Aw9U','CNyTy2HHCI1JB3vUDa','y29UBMvJDeXPDMveyxrHyMfZzq','ohvAr3zAEG','yxv0Af91C2vYx2z1BgW','C2nHBgu','CMvWBgfJzq','A2v5','C2nYB2XS','odm3nZe1mgniz2DSta','C2v0DxbbDxrOt2jZzxj2zxi','zMfSC2u','Cg9PBNrLCLr5Cgu','AgfUzgXLuMvTB3rLsw5Zzxj0','jNf1B3q7','CMvUzgvYu3rHDhm','Dg9Nz2XL','iJ48l2K+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2j1DhrVBJ4kicaGicaGicaGicaGicaGicaGicaGicaG','4PIf4PIf4PIf4PIf4PIfiduUmcaOrxHJzwXSzw50kq','yxjJ','C3r1zgvUDf9YzxzPzxDZ','C2v0DxbsyxrPBMDtzwXLy3rVCG','zgLZCgXHEu5HBwu','revmrvrf','DgfUAxnOCwfNCMf3ywWXmtaZqgDTywLSlMnVBq','y29SBgvNzq','C2v0sxrLBq','u3r1zgvUDa','Dw5KzwzPBMvK','zgvSzxrLzfnPz25HDhvYzxm','zMeTy2HLDNjVBI1KB3DU','C2HVDW','Cg9ZDgDYzxnFy2HHBMDLCW','u3vWywjHC2uGCMv2Awv3igLUC2vYDcbUB3rLoG','y29Z','yxbWzw5Kq2HPBgq','C3r1zgvUDf9YzxzPzxDFC3vIBwL0DgvK','Bg9HzgLUzW','AgfUzgXLuMvTB3rLrgvSzxrL','C2v0qxr0CMLIDxrL','vgfWihrVihjHDguGkdhIGjm1ifn0yxjZkq','D2fYBG','pc9ZCgfUpGOGicaGicaGicaGicaGicaGicaGicaGica8l2j1DhrVBJ4kicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGica8l2rPDJ4kicaGicaGica','Dhj1zq','AxmTzxHWyw5Kzwq','4PIf4PIfidiUmcaOrMfPCIK','4PQG77IpifLVDsbJyw4GB25SEsbKzwXLDguGEw91CIbVD24GCMv2Awv3lG','CM90yxrL','AgfUzgXLrgvSzxrL','C3LUy1jLDMLLD1rVrgf0ywjHC2vZ','DMLZAwjPBgL0Evn0yxrL','AgvHCNqTCg9WCgLUzW','ywrTAw4','x19WCM90B19F','lNjJlxrLEhqTDJi','pc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNjJlxn1yI1JB21Wywn0iJ4','zgvJyxK','jMD0oW','pgKGy2XHC3m9iMzHCYbMys1ZDgfYiJ48l2K+','jImWmZK7','AxmTy2XHBxbLza','Bwf4','zgvTB18','zMLSDgvY','C3vWywjHC2u','C3rHCNrjBMzPBML0zuXVB3a','AxnbCNjHEq','C2TTx2rLBgv0zwrFC2LNBMf0DxjLCW','z2XVyMfSqwXWAge','CMvZAxPL','zMLSBa','CNyTDg9HC3q','zM9JDxm','ifjLDMLLD3m','teLlrq','CMvZDg9Yzq','yMLUza','C3rHDc1HDMCTC2nVCMu','BNvTyMvY','z2v0vgLTzq','CM90yxrPB25tCgvLza','CgHVDg9vuKW','y2f0y2G','yNjVywrJyxn0q2HHBM5LBa','C2vSzwn0zwrsyxrPBMC','AgfUzgXLuMv2Awv3u3vIBwL0','BM9Uzq','CMvTB3zL','Aw5Zzxj0','C3vWzxjHzg1PBG','CMf0Aw5N','z3jHDML0Eq','DxnLCI1HDxrOlxn0yxrLlwjHCG','CMfJzq','AgfUzgXLsw5JB21PBMDcCM9HzgnHC3q','zgv0ywLS','zgLHBw9Uza','C2vSzwn0','CNyTAw5WDxqTBMfTzq','CNyTAw5WDxqTyNjHBMnO','iJ4kicaGicaGicaGicaGicaGidXKAxy+cIaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICMmTAgvHzgvYlxyYiJ4kicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICMmTyxv0Ag9YlxyYiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGia','yxbWBhK','4PQG77IpifjLDMLLDYbZyxzLzcbSB2nHBgX5ig9UihLVDxiGD2fSBc4','AxmTBg9HzgLUzW','AxmTy2vUDgvYzwq','AxnozxC','y2XPy2S','AxnnEvjLDMLLDW','pc9ZCgfUpG','CMvUzgvYu3rHCNnive1m','su5trvju','tKvxx1jfvKLfvW','zgvSzxrLu3vWywjHC2vszxzPzxDsrvnu','C2TPBg1HDhjPEdnaz21HAwWUy29T','C3LUy0rHDgfIyxnLuMv2Awv3C0XPC3q','DMLZAwjSzq','zMLSDgvYlxjLC3vSDhmTy291BNq','8j+uKIbqBgvHC2uGC2LNBIbPBIb3AxrOieDVB2DSzsb0BYbWDwjSAxnOihLVDxiGCMv2Awv3lG','yxv0Ac9Jyw5JzwXSzwqTCg9WDxaTCMvXDwvZDa','Bw91C2vLBNrLCG','cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cGOGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNjJlxrLEhqTD3jHChbLCIi+cIaGicaGicaGicaGicaGicaGicaGicaGidXWignSyxnZpsjYyY10zxH0lxyYia','vxb2B3rLifjLDMLLDW','4PIfideUmcaOtMvLzhmGv29YAYK','Dg91y2HZDgfYDa','y3vYCMvUDfvZzxi','ywrKrxzLBNrmAxn0zw5LCG','C2nYB2XSvg8','y2HHCKf0','zMfY','CgXHy2vOB2XKzxi','y29UC29Szq','lNjJlxnLzs1TB3jLlwj0BG','CgfNzxmVBg9NAw4UAhrTBa','DgL0Bgu','y2XVC2vqyxrO','Bw92zvrV','ic8GntaW','cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8yNv0Dg9Uihr5Cgu9iMj1DhrVBIiGy2XHC3m9iNjJlxnLzs1TB3jLlwj0BIiGyxjPys1LEhbHBMrLzd0I','D29IyMXL','BgLTAxq','AxngAw5PDgu','y29Kzq','BMv3BhKTC3vIBwL0DgvK','iZm4yMrMoa','zM9YrwfJAa','y2XPzw50v2LKDgG','zxnJyxbLsfrnta','Dg9tDhjPBMC','zgLZCgXHEq','pc9KAxy+','AhjLzG','zxHJzxb0Aw9U','iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGici','C2f2zq','rw5NAw5LzxjPBMCGu3r1zgvUDa','CMv2xW','CM91BMq','C2LU','B2zMC2v0v2LKDgG','cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICMmTC3vIlxyYiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaG','Aw5SAw5LlwzSzxG','i2y0m2y1zq','4P2K77IpifvWDM90zwqGjIbmB2nRzwqHifrOyw5RihLVDse','cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjHDxrOlxvZzxiTChjLDMLLDY1JB21Wywn0iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica','C2TPBfjLDMLLD3m','DxnLCG','CxvLCNLtzwXLy3rVCKfSBa','C2HHCgu','DhLWzq','mti1otGZAxrcCLvz','pgLTzYbZCMm9iG','pc9ZCgfUpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica','zMXLEa','C2nYB2XStgvMDa','AxnvC2vYsw50zxjHy3rPBMC','yw5PBuzYyw1Lswq','iZa2yJzKna','BsbHz28','cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjYyY1Uyw1LlwnVBci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0Iyxv0Ac11C2vYlw5HBwuTy29TCgfJDci+','B3jKzxi','CMvMCMvZAerHDgfIyxnLuMv2Awv3CW','4PQG77IpifbSzwfZzsb3CML0zsb5B3vYihjLDMLLDYbLEhbLCMLLBMnLlG','uMv2Awv3ihn1yM1PDcbLCNjVCJO','pc9KAxy+jYi+','pgrPDIbJBgfZCZ0Iyxv0Ac11C2vYlwf2yxrHCI1PBML0AwfSlwnVBxbHy3qIpG','DhjPz2DLCLbHCNr5ug9WCgvY','jMX0oW','CNyTDg9HC3qTBM90AwzPy2f0Aw9U','C2HVD1rVyxn0','mNf0tfHHvG','x3bVBgXjBNrLCNzHBa','C2TTx3vZzxjFCMv2Awv3C19JywnOzq','mJy4nte1menzEffLza','C2nYB2XSug9Z','pgKGy2XHC3m9iMzHCIbMys1ZDgfYiJ48l2K+pgKGy2XHC3m9iMzHCIbMys1ZDgfYiJ48l2K+pgKGy2XHC3m9iMzHCIbMys1ZDgfYiJ48l2K+pgKGy2XHC3m9iMzHCIbMys1ZDgfYiJ48l2K+pgKGy2XHC3m9iMzHCIbMys1ZDgfYiJ48l2K+','BMfTzq','BwLU','CNyTy29UzMv0DgKTy2fUDMfZ','mc4W','yNrUlwnHCM91C2vSlxjPz2H0','lMXPA2uTy291BNq','sNvZDcbUB3C','C2nYB2XSsgvPz2H0','BMv3vMfSDwu','DxbKyxrLtgLRzuj1DhrVBKrptq','pgKGy2XHC3m9iMzHCYbMys1JAxjJBguTBM90y2GGzMeTC3bPBIi+pc9PpIa8C3bHBJ5qDwjSAxnOAw5NifjLDMLLDY4UlJWVC3bHBJ4','zxzLBNruExbL','B25bDxrOu3rHDgvdAgfUz2vK','C3r5Bgu','DwLK','AxnhDwvZDa','CgHVDg8','C2nYB2XSqNK','u3r1zgvUDcbszxzPzxDLCG','ywrK','y3jLyxrLzef0','CMvUzgvYq2fYzeHutuW','B25TzxnZywDL','CNyTz29Vz2XLlwXVz2LUlwj0BG','4PQG77IpienVDwXKig5VDcbJB21WBgv0zsbhB29NBguGC2LNBIbPBI4','C2v0DxbdyxjVDxnLBenVBNrYB2XZ','y2HHBM5LBa','Dg91y2HJyw5JzwW','zMLYzxn0B3jLswq','ovLWDuXXsW','D29IyMXLu3bLzwq','D2LKDgG','zxzLBNq','iJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXPignSyxnZpsjMyxmGzMeTAgvHCNqIpJWVAt4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXZCgfUignSyxnZpsjSAwTLlwnVDw50iJ4','CMv2Awv3','cIaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMf1DgGTDxnLCI1WCMv2Awv3lwnVBxbHy3qIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0Iyxv0Ac11C2vYlwf2yxrHCI1PBML0AwfSlwnVBxbHy3qIpJXPignSyxnZpsjMyxmGzMeTDxnLCI1NCMfKDwf0zsi+pc9PpJWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICMmTBMfTzs1JB2WIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMf1DgGTDxnLCI1Uyw1LlwnVBxbHy3qIpLn0DwrLBNqGuMv2Awv3zxi8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjYyY1ZDwiTy29TCgfJDci+phnWyw4GC3r5Bgu9iMnVBg9YoIaJzMjIzJi0oYi+pgKGy2XHC3m9iMzHCYbMys1SB2nRiIbZDhLSzt0IzM9UDc1ZAxPLoJaUnNjLBtSIpJWVAt4Gu2LNBIbPBIbYzxf1AxjLzcb0BYbWB3n0pc9ZCgfUpJWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGicaGica8yNv0Dg9Uihr5Cgu9iMj1DhrVBIiGy2XHC3m9iMj0BI1NB29NBguTyxv0Ac1TAwnYBYiGAwq9iNj2lwDVB2DSzs1SB2DPBI1IDg4IpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgLTzYbZCMm9iMH0DhbZoI8VD3D3lMDZDgf0AwmUy29Tl2zPCMvIyxnLANmVDwKVmI4WlJaVAw1Hz2vZl2f1DgGVz29Vz2XLlNn2zYiGywX0psjhB29NBguIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGphnWyw4+u2LNBIbPBJWVC3bHBJ4kicaGicaGicaGicaGicaGicaGicaGicaGpc9IDxr0B24+cIaGicaGicaGicaGicaGicaGicaG','re9nq29UDgvUDeXVywrLza','Dgv4DenVBNrLBNq','BxLszxzPzxDlzxLZ','DgHLBG','C2TPBf9YzxzPzxDZx3n5BMnFyNvZ','C2nYB2XSv2LKDgG','BMv3','cIaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGica8l2rPDJ4kcIaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjYyY1MB290zxiTDJiIpGOGicaGicaGicaGicaGicaGicaGidXZCgfUignSyxnZpsjYyY10Aw1LlxyYiJ48AsbJBgfZCZ0IzMfYigzHlwnSB2nRiJ48l2K+ia','lI4VANmVzgiTy2XPzw50lMPZp3y9ms4W','lJaGu3rHCNm','AgfUzgXLuMvTB3rLvxbKyxrL','C2L6zq','x3bHDxnLvgLTzxi','qI5uzwnOic8Grw5NAw5LzxjPBMC','CMv2Awv3CY1NCMLKlwnVBNrHAw5LCG','cIaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMf1DgGTDxnLCI1WCMv2Awv3lwnVBxbHy3qIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaG','iIbHBhq9iG','z2v0','iIbJBgfZCZ0Iyxv0Ac11C2vYlwLTzY1JB21Wywn0iIbYzwzLCNjLCNbVBgLJEt0IBM8TCMvMzxjYzxiIig9UzxjYB3i9iNrOAxmUB3v0zxjive1mpsC8zgL2ignSyxnZpvWNyxv0Ac11C2vYlwf2yxrHCI1PBML0AwfSlwnVBxbHy3rCjZ4','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','zgjdBgLLBNq','C2v0','CNyTDgv4DgfYzwe','y2HPBgrYzw4','iIbKyxrHlxjLDMLLDY1RzxK9iG','4PYfifDLBgnVBwuG','cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iNjJlxnJB3jLlwjHzgDLlxyYiJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXPignSyxnZpsjMyxmGzMeTC3rHCIiGC3r5Bgu9iMnVBg9YoIaJzMjIzJi0oYi+pc9PpIa','u2vLie1VCMu','y2XHC3nmAxn0','C2jF','ug9WCgvYigfUAw1HDgLVBIbUB3rLoG','z2v0u3vWywjHC2vdBgLLBNq','i2zMzMzMzG','Dg9vChbLCKnHC2u','pgKGy2XHC3m9iMzHCYbMys1ZDgfYlwHHBgyTywX0iJ48l2K+','C3rHDc1YAwjIB24TC3rHCNm','pc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidXKAxyGy2XHC3m9iMf1DgGTDMvYAwzPzwqTyMfKz2uTCgLSBci+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgKGy2XHC3m9iMzHCYbMys1JAgvJAY1JAxjJBguIpJWVAt4GvMvYAwzPzwqG4PYtcIaGicaGicaGicaGicaGicaGicaGicaGicaGica8l2rPDJ4kicaGicaGicaGicaGicaGicaGicaGicaG','Ag92zxjLza','DMLZAwjPBgL0EwnOyw5Nzq','pc9ZCgfUpIa8AsbJBgfZCZ0IzMfZia','CMfUzg9T','zNvUy3rPB24','zMv0y2HtDxbHyMfZzvjLDMLLD3nsrvnu','y2XHC3noyw1L','lI9KyI1JBgLLBNqUANm/DJ0XlJa','iIbVBMnSAwnRpsj3Aw5KB3CUC2TPBfjLDMLLD3mUAgfUzgXLtgLRzsGN','zgvKDxbSAwnHDgvszxzPzxDZ','ChvZAa','lNjLDMLLDY1JyxjKlwGTDJi','zgf0ys12ywW','y2XPzw50sgvPz2H0','Cgf1C2vbDxrVu2nYB2XSqNjPzwzSEq','Bg9JyxrPB24','Dg9gAxHLza','i2zIyMyYna','BgLRzwq','zxjYB3i','pc9KAxy+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICMmTC3vIlwnVBxbHy3qIpG','rMLYzxn0B3jLihjLDMLLDYbZyxzLig5VDgu6','zMLSBfn0EwXL','B2XK','Aw5Uzxjive1m','mti5mdK4nfHQEKfYwq','CMLIyM9U','zgL2','r29Vz2XLihnPz24TAw4GC3rHDhvZoG','pgKGy2XHC3m9iMzHCYbMys1ZCgfYA2XLCYiGC3r5Bgu9iMnVBg9YoInMyMjMmJq7iJ48l2K+idXZCgfUpG','4PQG77IpifbSzwfZzsb3CML0zsbHDcbSzwfZDca4ignOyxjHy3rLCNmU','DxbKyxrL','BM93','jYWGzxzLBNqPiIb0AxrSzt0IrgvSzxrLig15ihjLDMLLDYiGyxjPys1SywjLBd0IrgvSzxrLifjLDMLLDYi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgKGy2XHC3m9iMzHCYbMys10CMfZAc1HBhqIpJWVAt4kicaGicaGicaGicaGicaGicaGicaGicaGicaGidWVyNv0Dg9UpGOGicaGicaGicaGicaGicaGicaGicaGica','Aw5UzxjizwLNAhq','CMvM','CM90yxrPB24','zw1HAwW','z2v0rwXLBwvUDej5swq','vxb2B3rLzcaOtg9JA2vKkq','zgvSzxrL','BNvSBa','x3rVyxn0vgLTzxi','DhjHy2u','CMv2Awv3CY10CMfJAY1JB250ywLUzxi','C2v0DxbdCM9ZC1rHyLn5BMm','CMvUzgvYuMv2Awv3CW','Cg9ZDe1LC3nHz2u','yxv0Aa','zgf0ys1YzxzPzxCTA2v5','z2v0qxr0CMLIDxrL','C3vWywjHC2vjza','BwvYz2vszxzPzxDZ','pgrPDIbJBgfZCZ0ICMmTyxzHDgfYlwLUAxrPywWTDJiIpG','mtG2odK2ogfWCMjmqq','ww91CIboyw1LicHLlMCUia','DhjPBq','cIaGicaGicaGicaGicaGicaGicaGicaGidWVzgL2pGOGicaGicaGicaGicaGicaGicaGidWVzgL2pGOkicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjYyY1ZDgfYCY12mIi+cIaGicaGicaGicaGicaGicaGicaGicaGia','CxvLCNLtzwXLy3rVCG','yNrUlxn1yM1PDc1YzxzPzxCTywn0Aw9U','CgfYzw50tM9Kzq','yNjHBMnO','Aw5MBW','yxv0Ac1YzwfKEq','CMv2Awv3CW','iZyZnJzMmq','BMvLzhmTyxv0Aa','y3jLyxrLrwXLBwvUDa','BgLRzxm','AcbHz28','zMLUza','CMvHBhrPBwvFC3r1zgvUDf9YzxzPzxDZ','ww91CIboyw1LicHtAwDUigLUihDPDgGGr29Vz2XLkq','BgLRzwrszxzPzxDjzhm','nZy0odiWyMrpC1nt','y3jLyxrLzf9HDa','zNjVBq','C3rHCNrZv2L0Aa','i2vJndG5oq','Dg91y2G','vvbeqvrf','C21VB3rO','zMXVB3i','zxHWyw5Kzwq','Bg9N','y2LYy2XL','DgvZDa','iZeWyJK4mq','pgKGy2XHC3m9iMzHCYbMys1WyxbLCI1WBgfUzsi+pc9PpIa8C3bHBJ5tDwjTAxqGuMv2Awv3pc9ZCgfUpG','jYWGDgHPCYKIigfYAweTBgfIzwW9iKXPA2uGuMv2Awv3iIb0AxrSzt0I','y2XVC2vZDa','C2TPBerI','DgvTCf8','DMfSDwu','i2e4ntvMnW','C2v0DxbfDMvUDeXPC3rLBMvYCW','yNrUlwnHCM91C2vSlwXLzNq','zMLYzwjHC2vtzxj2AwnLCW','DMfSDwvZ','C3bHBG','4PIf4PIf4PIfidmUmcaOr29VzcK','CM9Szq','rMLYzxn0B3jLihjLDMLLDYbKzwXLDguGBM90ztO','cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICMmTBMfTzs1JB2WIpGOGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjHDxrOlxvZzxiTBMfTzs1JB21Wywn0iJ4','AM9PBG','C2TTx215x3jLDMLLD19RzxLZ','zMeTy2HLDNjVBI11Ca','Bw8GywDV','yNjVywrJyxn0uMv2Awv3rxzLBNq','z2v0q29UDgv4Da','Dg9ju09tDhjPBMC','cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8zgL2ignSyxnZpsjYyY1Uyw1LlwnVBc12mIi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGpgrPDIbJBgfZCZ0ICMmTBMfTzs12mIi+cIaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGicaGidXZCgfUpG','ywXWAge','z2v0uMv2Awv3u2LNBMf0DxjL','w2rHDgeTBgLRzs1Pzd0I','Dg9mB3DLCKnHC2u','yxjPys1LEhbHBMrLza','BgvUz3rO','lMLUDgvYywn0AxzLlxn0yxiTDJi','C3rHCG','zM9YBwf0uMvSyxrPDMvuAw1L','x2LZu3vIBwL0DgLUzW','zxHWyw5KzwrszxzPzxDlzxLZ','Dw5ZAgLMDa','yMvNAw5qyxrO','CgfYC2u','yw5NBgvnAw4','ywn0AxzL','C3rYAw5NAwz5','DxbKyxrLq2fYB3vZzwXtDgf0zq','Bw91C2vSzwf2zq','BwfW','BgLUzvrV','AgfZ','i2mWodrMyW','DMvYAwzPzwq','Aw5WDxq','AgfUzgXLr29Vz2XLtg9NAw4','y29UC3rYDwn0B3i','BwvZC2fNzq','cIaGicaGicaGicaGicaGicaGicaGicaGicaGica8yNv0Dg9Uihr5Cgu9iMj1DhrVBIiGy2XHC3m9iNjJlwrLBgv0zs1IDg4TDJiIig9Uy2XPy2S9iNDPBMrVDY5ZA2LSuMv2Awv3CY5Oyw5KBgvezwXLDguOjW','z2v0q3vYCMvUDfvZzxi','yM9KEq','C2TTx2XPA2vKx3jLDMLLD3m','y2XLyxjszwn0','q2XVDwrMBgfYzsbYzxzPzxDZigzLDgnOig5VDgu6','jMfTCdS','vMvYAwzPzwqGu3r1zgvUDa','CMfUzg9Tvvvjra','uMvJzw50BhK','y29SB3i','CNyTC3rHCI1MzwvKyMfJAW','iIbJBgfZCZ0ICMmTyxzHDgfYlxyYiIbYzwzLCNjLCNbVBgLJEt0IBM8TCMvMzxjYzxiIig9UzxjYB3i9iNrOAxmUB3v0zxjive1mpsC8zgL2ignSyxnZpvWNCMmTyxzHDgfYlwLUAxrPywWTDJjCjZ4'];_0x3581=function(){return _0x26a992;};return _0x3581();}class SKiLReviewsEngine{constructor(){const _0x2beb5d=_0x491a;this['reviews']=[],this[_0x2beb5d(0x13d)]=0x0,this[_0x2beb5d(0x23e)]=new Set(JSON[_0x2beb5d(0xca)](localStorage['getItem'](_0x2beb5d(0xdc))||'[]')),this[_0x2beb5d(0x1d2)]=new Set(JSON[_0x2beb5d(0xca)](localStorage[_0x2beb5d(0xe7)]('skm_my_review_keys')||'[]')),this[_0x2beb5d(0x106)]=new Set(JSON[_0x2beb5d(0xca)](localStorage[_0x2beb5d(0xe7)](_0x2beb5d(0x12c))||'[]')),this[_0x2beb5d(0xc7)]=new Set(),this[_0x2beb5d(0x198)]=null,this['isUserInteracting']=![],this[_0x2beb5d(0x1aa)]=0x0,this[_0x2beb5d(0x1dc)]=null,this[_0x2beb5d(0xc6)]=![],this[_0x2beb5d(0x13c)]=null;try{const _0x143b20=JSON[_0x2beb5d(0xca)](localStorage['getItem'](_0x2beb5d(0x1a8))||'[]');if(Array['isArray'](_0x143b20)&&_0x143b20[_0x2beb5d(0xc2)]>0x0){const _0x299309=_0x143b20[_0x2beb5d(0x128)](_0x366d4c=>_0x366d4c&&!String(_0x366d4c['id'])[_0x2beb5d(0x242)](_0x2beb5d(0x127)));this[_0x2beb5d(0x235)]=this[_0x2beb5d(0x1fe)](_0x299309);}else this[_0x2beb5d(0x235)]=[];}catch(_0x3d4a77){this[_0x2beb5d(0x235)]=[];}localStorage['setItem'](_0x2beb5d(0x1a8),JSON[_0x2beb5d(0xcd)](this[_0x2beb5d(0x235)])),this['init']();}['init'](){const _0x697e7f=_0x491a;this[_0x697e7f(0x254)](),this[_0x697e7f(0xfe)](),this[_0x697e7f(0x1c5)](),this[_0x697e7f(0xf3)](),this[_0x697e7f(0x222)](),this[_0x697e7f(0xf8)](),this[_0x697e7f(0x223)](),this[_0x697e7f(0x12a)](),this['connectLiveDatabase']();}['escapeHTML'](_0x1383bb){const _0x403fe0=_0x491a;if(!_0x1383bb)return'';return String(_0x1383bb)[_0x403fe0(0xef)](/&/g,_0x403fe0(0xdf))[_0x403fe0(0xef)](/</g,_0x403fe0(0x1a3))[_0x403fe0(0xef)](/>/g,_0x403fe0(0x122))['replace'](/"/g,_0x403fe0(0xf7))[_0x403fe0(0xef)](/'/g,_0x403fe0(0x124));}[_0x52d8cb(0xda)](){const _0x114057=_0x52d8cb;let _0x56ab4b=null;window[_0x114057(0x256)]&&window['firebaseServices'][_0x114057(0x225)]&&(_0x56ab4b=window[_0x114057(0x256)][_0x114057(0x225)][_0x114057(0x165)]);if(!_0x56ab4b)try{_0x56ab4b=JSON[_0x114057(0xca)](localStorage['getItem'](_0x114057(0xed))||localStorage['getItem']('user')||_0x114057(0x21e));}catch(_0x5c846b){}return _0x56ab4b;}[_0x52d8cb(0x154)](_0x391284){const _0x5ce0b3=_0x52d8cb;if(!_0x391284)return![];if(_0x391284['id']&&String(_0x391284['id'])[_0x5ce0b3(0x242)](_0x5ce0b3(0x127)))return![];const _0x2e1926=this[_0x5ce0b3(0xda)]();if(!_0x2e1926||_0x2e1926['isGuest'])return![];if(_0x2e1926[_0x5ce0b3(0x25a)]===_0x5ce0b3(0x11d)||_0x2e1926['role']===_0x5ce0b3(0x142)||_0x2e1926['isAdmin']||_0x2e1926[_0x5ce0b3(0x21a)]&&(_0x2e1926['email'][_0x5ce0b3(0xc0)]()===_0x5ce0b3(0x15a)||_0x2e1926[_0x5ce0b3(0x21a)][_0x5ce0b3(0xc0)]()===_0x5ce0b3(0x101)))return!![];if(_0x391284[_0x5ce0b3(0x21a)]&&_0x2e1926[_0x5ce0b3(0x21a)]&&_0x391284[_0x5ce0b3(0x21a)][_0x5ce0b3(0x22d)]()[_0x5ce0b3(0xc0)]()===_0x2e1926[_0x5ce0b3(0x21a)][_0x5ce0b3(0x22d)]()[_0x5ce0b3(0xc0)]())return!![];const _0x589736=this[_0x5ce0b3(0x1d2)];if(_0x589736&&_0x589736['size']>0x0){if(_0x391284['id']&&_0x589736['has'](String(_0x391284['id'])))return!![];const _0x103b3b=this['getReviewSignature'](_0x391284);if(_0x103b3b&&_0x589736['has'](_0x103b3b))return!![];}return![];}[_0x52d8cb(0xbe)](_0x5daa8d){const _0x4812b9=_0x52d8cb;if(!_0x5daa8d)return'';if(_0x5daa8d['id']&&String(_0x5daa8d['id'])[_0x4812b9(0x242)](_0x4812b9(0x127)))return String(_0x5daa8d['id']);const _0x228546=(_0x5daa8d[_0x4812b9(0x1ce)]||'')[_0x4812b9(0x22d)]()[_0x4812b9(0xc0)]()['replace'](/\s+/g,'\x20'),_0x4136ba=(_0x5daa8d[_0x4812b9(0x1ac)]||'')[_0x4812b9(0x22d)]()[_0x4812b9(0xc0)]();if(_0x228546)return _0x4136ba+'::'+_0x228546;return String(_0x5daa8d['id']||Math['random']());}[_0x52d8cb(0x1fe)](_0x51b906){const _0x484053=_0x52d8cb;if(!Array['isArray'](_0x51b906))return[];const _0x312138=new Map();for(const _0x3403f7 of _0x51b906){if(!_0x3403f7)continue;if(_0x3403f7['id']&&String(_0x3403f7['id'])['startsWith'](_0x484053(0x127)))continue;const _0x328380=this['getReviewSignature'](_0x3403f7);if(!_0x328380)continue;if(this['deletedSignatures'][_0x484053(0xd2)](_0x328380)||_0x3403f7['id']&&this[_0x484053(0x106)][_0x484053(0xd2)](String(_0x3403f7['id'])))continue;const _0x5c5ca4=typeof _0x3403f7[_0x484053(0x239)]===_0x484053(0x137)?_0x3403f7[_0x484053(0x239)]:parseInt(_0x3403f7[_0x484053(0x239)],0xa)||0x0,_0x42fbb6=_0x3403f7['id']&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i[_0x484053(0x24b)](String(_0x3403f7['id'])),_0x5d9516=_0x3403f7[_0x484053(0x228)]||(_0x42fbb6?String(_0x3403f7['id']):null),_0x36feb9=_0x3403f7[_0x484053(0x1c8)]||(!_0x42fbb6&&_0x3403f7['id']&&!String(_0x3403f7['id'])[_0x484053(0x242)](_0x484053(0x184))&&!String(_0x3403f7['id'])['startsWith'](_0x484053(0x1ed))&&!String(_0x3403f7['id'])['startsWith'](_0x484053(0x127))?String(_0x3403f7['id']):null);if(_0x312138[_0x484053(0xd2)](_0x328380)){const _0x4db329=_0x312138[_0x484053(0x1e1)](_0x328380),_0x9b6a23=typeof _0x4db329[_0x484053(0x239)]==='number'?_0x4db329[_0x484053(0x239)]:parseInt(_0x4db329[_0x484053(0x239)],0xa)||0x0,_0x1dcd56=_0x3403f7['id']&&!String(_0x3403f7['id'])[_0x484053(0x242)](_0x484053(0x184))&&!String(_0x3403f7['id'])['startsWith'](_0x484053(0x251)),_0x11b2a9=_0x4db329['id']&&!String(_0x4db329['id'])['startsWith']('rev_')&&!String(_0x4db329['id'])[_0x484053(0x242)](_0x484053(0x251)),_0x142a06=Math[_0x484053(0x126)](_0x9b6a23,_0x5c5ca4),_0x44e2ee={..._0x4db329,..._0x3403f7,'supabaseId':_0x5d9516||_0x4db329[_0x484053(0x228)]||null,'firestoreId':_0x36feb9||_0x4db329['firestoreId']||null,'id':_0x1dcd56?String(_0x3403f7['id']):_0x11b2a9?String(_0x4db329['id']):String(_0x3403f7['id']||_0x4db329['id']),'likes':_0x142a06,'isNew':_0x4db329[_0x484053(0x152)]&&!_0x1dcd56};_0x312138[_0x484053(0x1e5)](_0x328380,_0x44e2ee);}else _0x312138['set'](_0x328380,{..._0x3403f7,'id':String(_0x3403f7['id']||'rev_'+Date['now']()),'supabaseId':_0x5d9516,'firestoreId':_0x36feb9,'likes':_0x5c5ca4});}return Array[_0x484053(0x241)](_0x312138[_0x484053(0x257)]())['sort']((_0x479810,_0x44ec14)=>{const _0x2f271f=_0x484053,_0x1e55b7=new Date(_0x479810[_0x2f271f(0x1c0)]||_0x479810[_0x2f271f(0x240)]||0x0)[_0x2f271f(0x138)](),_0x589968=new Date(_0x44ec14['createdAt']||_0x44ec14[_0x2f271f(0x240)]||0x0)[_0x2f271f(0x138)]();return _0x589968-_0x1e55b7;});}[_0x52d8cb(0x229)](_0x3b57f2){const _0x24ffb5=_0x52d8cb,_0x9bcd45=[...this[_0x24ffb5(0x235)]];Array[_0x24ffb5(0x12b)](_0x3b57f2)&&_0x9bcd45[_0x24ffb5(0x1ff)](..._0x3b57f2),this[_0x24ffb5(0x235)]=this['deduplicateReviews'](_0x9bcd45);}[_0x52d8cb(0x222)](){const _0x1b67db=_0x52d8cb;if(typeof BroadcastChannel!==_0x1b67db(0x105))try{this[_0x1b67db(0x13c)]=new BroadcastChannel(_0x1b67db(0x1d4)),this[_0x1b67db(0x13c)][_0x1b67db(0x1c2)]=_0x235d9c=>{const _0x517593=_0x1b67db;this[_0x517593(0x147)](_0x235d9c['data']);};}catch(_0x4561c6){}window[_0x1b67db(0x166)]('storage',_0x184f98=>{const _0x31cc9c=_0x1b67db;if(_0x184f98[_0x31cc9c(0xf0)]===_0x31cc9c(0x1a8)&&_0x184f98[_0x31cc9c(0x1b4)])try{const _0x5c5c52=JSON['parse'](_0x184f98[_0x31cc9c(0x1b4)]);Array[_0x31cc9c(0x12b)](_0x5c5c52)&&(this[_0x31cc9c(0x235)]=this[_0x31cc9c(0x1fe)](_0x5c5c52),this[_0x31cc9c(0xf8)](),this[_0x31cc9c(0x223)]());}catch(_0x4296b3){}if(_0x184f98[_0x31cc9c(0xf0)]===_0x31cc9c(0xdc)&&_0x184f98[_0x31cc9c(0x1b4)])try{this[_0x31cc9c(0x23e)]=new Set(JSON[_0x31cc9c(0xca)](_0x184f98['newValue'])),this['renderReviews']();}catch(_0x1c9e44){}if(_0x184f98[_0x31cc9c(0xf0)]===_0x31cc9c(0x12c)&&_0x184f98[_0x31cc9c(0x1b4)])try{this[_0x31cc9c(0x106)]=new Set(JSON['parse'](_0x184f98['newValue'])),this[_0x31cc9c(0x235)]=this[_0x31cc9c(0x1fe)](this[_0x31cc9c(0x235)]),this[_0x31cc9c(0xf8)](),this[_0x31cc9c(0x223)]();}catch(_0x77d424){}});}[_0x52d8cb(0xb9)](_0x4b80fe){const _0x4bbed5=_0x52d8cb;if(this[_0x4bbed5(0x13c)])try{this['broadcastChannel'][_0x4bbed5(0x224)](_0x4b80fe);}catch(_0x32ce29){}}[_0x52d8cb(0x147)](_0xe08766){const _0x243bdd=_0x52d8cb;if(!_0xe08766||typeof _0xe08766!=='object')return;if(_0xe08766[_0x243bdd(0x191)]===_0x243bdd(0x100)){const {reviewId:_0x1e16a2,signature:_0x5efcd6}=_0xe08766;if(_0x1e16a2)this[_0x243bdd(0x106)][_0x243bdd(0x1bf)](String(_0x1e16a2));if(_0x5efcd6)this[_0x243bdd(0x106)][_0x243bdd(0x1bf)](_0x5efcd6);this[_0x243bdd(0x235)]=this[_0x243bdd(0x235)][_0x243bdd(0x128)](_0x173352=>String(_0x173352['id'])!==String(_0x1e16a2)&&(!_0x5efcd6||this[_0x243bdd(0xbe)](_0x173352)!==_0x5efcd6)),this['renderStats'](),this[_0x243bdd(0x223)]();}else{if(_0xe08766[_0x243bdd(0x191)]===_0x243bdd(0x133)){const {reviewId:_0x6acad8,signature:_0x6f5dd9,likes:_0x728163}=_0xe08766,_0x364500=this[_0x243bdd(0x235)][_0x243bdd(0x23b)](_0x461465=>_0x6acad8&&String(_0x461465['id'])===String(_0x6acad8)||_0x6f5dd9&&this[_0x243bdd(0xbe)](_0x461465)===_0x6f5dd9);_0x364500&&(_0x364500[_0x243bdd(0x239)]=_0x728163);const _0x1b0418=_0x6acad8&&this['likedReviewIds'][_0x243bdd(0xd2)](String(_0x6acad8))||_0x6f5dd9&&this[_0x243bdd(0x23e)][_0x243bdd(0xd2)](_0x6f5dd9);this[_0x243bdd(0x1b5)](_0x6acad8,_0x728163,_0x1b0418),localStorage[_0x243bdd(0x103)](_0x243bdd(0x1a8),JSON[_0x243bdd(0xcd)](this[_0x243bdd(0x235)]));}else _0xe08766['type']===_0x243bdd(0x158)&&_0xe08766['review']&&(this[_0x243bdd(0x229)]([_0xe08766[_0x243bdd(0x1ce)]]),this[_0x243bdd(0xf8)](),this[_0x243bdd(0x223)]());}}[_0x52d8cb(0x1b5)](_0x12ec79,_0x470185,_0x595358){const _0x1c1922=_0x52d8cb,_0x2c015c=String(_0x12ec79),_0xd1d2e2=document[_0x1c1922(0x18f)](_0x1c1922(0xbf)+_0x2c015c+'\x22]');_0xd1d2e2[_0x1c1922(0x179)](_0x11d788=>{const _0x2c1c43=_0x1c1922;_0x595358!==undefined&&(_0x11d788[_0x2c1c43(0x1ec)]['toggle'](_0x2c1c43(0x207),!!_0x595358),_0x11d788['setAttribute'](_0x2c1c43(0x16e),_0x595358?_0x2c1c43(0x21c):_0x2c1c43(0x162)));const _0x286191=_0x11d788[_0x2c1c43(0x22f)](_0x2c1c43(0x1b1));_0x286191&&(_0x286191[_0x2c1c43(0x1d1)]=typeof _0x470185===_0x2c1c43(0x137)?_0x470185:parseInt(_0x470185,0xa)||0x0);const _0x2df193=_0x11d788[_0x2c1c43(0x22f)]('i');_0x2df193&&(_0x2df193[_0x2c1c43(0x1ec)][_0x2c1c43(0x140)](_0x2c1c43(0x11c)),void _0x2df193[_0x2c1c43(0x187)],_0x2df193[_0x2c1c43(0x1ec)][_0x2c1c43(0x1bf)](_0x2c1c43(0x11c)));});}['setupAuthObserver'](){const _0x110545=_0x52d8cb,_0x4a44b2=_0x57e8f9=>{const _0x491df9=_0x491a,_0x394168=document['getElementById'](_0x491df9(0x145)),_0x3c70e7=document['getElementById'](_0x491df9(0x230)),_0x20033d=document[_0x491df9(0x21b)](_0x491df9(0x14b));if(_0x57e8f9&&!_0x57e8f9[_0x491df9(0x1bb)]){let _0x524791=_0x57e8f9[_0x491df9(0xff)]||_0x57e8f9['name']||'';if(!_0x524791){if(_0x57e8f9[_0x491df9(0x21a)]){const _0x53d6d3=_0x57e8f9[_0x491df9(0x21a)]['split']('@')[0x0];_0x524791=_0x53d6d3[_0x491df9(0x168)](0x0)['toUpperCase']()+_0x53d6d3['slice'](0x1);}else _0x524791='Verified\x20Student';}const _0xa06876=this['escapeHTML'](_0x524791),_0x2100f6=_0x57e8f9[_0x491df9(0x13a)]||_0x57e8f9['photo']||'',_0x5d16f6=this[_0x491df9(0x17b)](_0x57e8f9[_0x491df9(0x21a)]||''),_0x519c4e=(_0xa06876||'S')[_0x491df9(0x168)](0x0)[_0x491df9(0x1f1)]();_0x20033d&&((!_0x20033d['value']||_0x20033d[_0x491df9(0x252)]===_0x491df9(0x1be))&&(_0x20033d[_0x491df9(0x252)]=_0x524791),_0x20033d[_0x491df9(0x16a)]=_0x491df9(0x22c)+_0xa06876+')'),_0x394168&&(_0x394168['innerHTML']=_0x491df9(0x1df)+(_0x2100f6?'<img\x20src=\x22'+_0x2100f6+'\x22\x20alt=\x22'+_0xa06876+_0x491df9(0x1e2)+_0x519c4e+_0x491df9(0x1a0):_0x491df9(0x1a1)+_0x519c4e+_0x491df9(0x17e))+_0x491df9(0x19b)+_0xa06876+_0x491df9(0x209)+(_0x5d16f6||_0x491df9(0x183))+'</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22auth-verified-badge-pill\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22fas\x20fa-check-circle\x22></i>\x20Verified\x20✓\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'),_0x3c70e7&&!this[_0x491df9(0xc6)]&&(_0x3c70e7['classList'][_0x491df9(0x140)]('needs-auth'),_0x3c70e7[_0x491df9(0x20d)]=_0x491df9(0x24d));}else{_0x20033d&&(_0x20033d[_0x491df9(0x16a)]=_0x491df9(0x23d));if(_0x394168){_0x394168[_0x491df9(0x20d)]=_0x491df9(0x1cf);const _0x3bb5ee=document['getElementById'](_0x491df9(0x1c3));_0x3bb5ee&&_0x3bb5ee[_0x491df9(0x166)](_0x491df9(0x153),()=>this[_0x491df9(0xd6)]());}_0x3c70e7&&!this[_0x491df9(0xc6)]&&(_0x3c70e7['classList'][_0x491df9(0x1bf)]('needs-auth'),_0x3c70e7[_0x491df9(0x20d)]='<i\x20class=\x22fab\x20fa-google\x22></i>\x20<span>Sign\x20In\x20with\x20Google\x20to\x20Submit</span>');}};window[_0x110545(0x256)]&&window[_0x110545(0x256)][_0x110545(0x225)]&&window[_0x110545(0x256)][_0x110545(0x1b8)](window[_0x110545(0x256)][_0x110545(0x225)],_0x4a35ab=>{_0x4a44b2(_0x4a35ab),this['renderReviews']();});window[_0x110545(0x166)](_0x110545(0x234),_0x1d77dd=>{const _0x5bb89b=_0x110545;_0x1d77dd[_0x5bb89b(0x148)]&&(_0x1d77dd[_0x5bb89b(0x148)]['currentUser']||_0x1d77dd[_0x5bb89b(0x148)][_0x5bb89b(0x18e)])&&(_0x4a44b2(_0x1d77dd[_0x5bb89b(0x148)]['currentUser']||_0x1d77dd['detail']['user']),this[_0x5bb89b(0x223)]());});try{const _0x4f7c40=JSON['parse'](localStorage[_0x110545(0xe7)](_0x110545(0xed))||localStorage[_0x110545(0xe7)]('user')||_0x110545(0x21e));if(_0x4f7c40)_0x4a44b2(_0x4f7c40);else _0x4a44b2(null);}catch(_0x4e11ad){_0x4a44b2(null);}}async[_0x52d8cb(0xd6)](){const _0x56f862=_0x52d8cb;try{if(window[_0x56f862(0x256)]&&window[_0x56f862(0x256)][_0x56f862(0x225)]){const {auth:_0x4bfb26,provider:_0x12cc4f,signInWithPopup:_0x2ae2bd}=window[_0x56f862(0x256)],_0x466343=await _0x2ae2bd(_0x4bfb26,_0x12cc4f);if(_0x466343&&_0x466343[_0x56f862(0x18e)]){const _0x3a92d2=_0x466343[_0x56f862(0x18e)],_0x2115a0={'id':_0x3a92d2[_0x56f862(0x1ba)],'uid':_0x3a92d2[_0x56f862(0x1ba)],'name':_0x3a92d2[_0x56f862(0xff)]||_0x56f862(0xe0),'displayName':_0x3a92d2[_0x56f862(0xff)]||_0x56f862(0xe0),'email':_0x3a92d2[_0x56f862(0x21a)],'photo':_0x3a92d2[_0x56f862(0x13a)]||'','photoURL':_0x3a92d2['photoURL']||'','isGuest':![]};localStorage[_0x56f862(0x103)](_0x56f862(0xed),JSON[_0x56f862(0xcd)](_0x2115a0)),this[_0x56f862(0x1a5)](_0x56f862(0x1e9)+(_0x3a92d2[_0x56f862(0xff)]||_0x56f862(0x104))+'!\x20You\x20are\x20now\x20verified.');const _0x1163ab=document[_0x56f862(0x21b)](_0x56f862(0x145));if(_0x1163ab){const _0x1e0f19=this[_0x56f862(0x17b)](_0x2115a0[_0x56f862(0x1ac)]),_0x550c68=(_0x1e0f19||'S')[_0x56f862(0x168)](0x0)['toUpperCase']();_0x1163ab[_0x56f862(0x20d)]=_0x56f862(0x18c)+(_0x2115a0[_0x56f862(0x1bc)]?_0x56f862(0x193)+_0x2115a0['photo']+_0x56f862(0x1e0)+_0x1e0f19+_0x56f862(0x1e2)+_0x550c68+_0x56f862(0x1a0):_0x56f862(0x1a1)+_0x550c68+_0x56f862(0x17e))+_0x56f862(0xb4)+_0x1e0f19+_0x56f862(0x120)+(_0x2115a0[_0x56f862(0x21a)]||_0x56f862(0x183))+_0x56f862(0x1f4);}const _0x522a39=document[_0x56f862(0x21b)](_0x56f862(0x230));return _0x522a39&&(_0x522a39[_0x56f862(0x1ec)][_0x56f862(0x140)](_0x56f862(0x237)),_0x522a39[_0x56f862(0x20d)]='<i\x20class=\x22fas\x20fa-paper-plane\x22></i>\x20<span>Submit\x20Review</span>'),_0x2115a0;}}else window[_0x56f862(0x204)][_0x56f862(0x17f)]=_0x56f862(0x16d);}catch(_0x209b24){console['warn'](_0x56f862(0x211),_0x209b24),_0x209b24&&_0x209b24[_0x56f862(0x176)]!=='auth/popup-closed-by-user'&&_0x209b24['code']!==_0x56f862(0x15f)&&this[_0x56f862(0x1a5)](_0x56f862(0x1c4));}return null;}['setupRatingSelector'](){const _0x40bb16=_0x52d8cb,_0x388d9=document['getElementById']('rv-star-container'),_0x687502=document[_0x40bb16(0x21b)](_0x40bb16(0xe4));if(!_0x388d9||!_0x687502)return;const _0x1b130c={0x1:_0x40bb16(0x163),0x2:_0x40bb16(0x116),0x3:_0x40bb16(0x259),0x4:_0x40bb16(0xe8),0x5:_0x40bb16(0xfb)},_0x2a16d1=_0x1eb316=>{const _0x10d417=_0x40bb16,_0xc4b992=_0x388d9[_0x10d417(0x18f)](_0x10d417(0xc3));_0xc4b992[_0x10d417(0x179)]((_0x2efadd,_0x25cb22)=>{const _0x1479b9=_0x10d417,_0x5993e2=_0x25cb22+0x1,_0x358833=_0x1eb316>0x0&&_0x5993e2<=_0x1eb316;_0x2efadd[_0x1479b9(0x1ec)]['toggle'](_0x1479b9(0xcc),_0x358833),_0x2efadd[_0x1479b9(0x1ec)][_0x1479b9(0xf9)]('fas',_0x358833),_0x2efadd[_0x1479b9(0x1ec)][_0x1479b9(0xf9)](_0x1479b9(0x169),!_0x358833);}),_0x1eb316>0x0?_0x687502[_0x10d417(0x1d1)]=_0x1b130c[_0x1eb316]||_0x1eb316+_0x10d417(0x1d9):_0x687502[_0x10d417(0x1d1)]=_0x10d417(0x111);};_0x2a16d1(this[_0x40bb16(0x13d)]);const _0x34867b=_0x388d9[_0x40bb16(0x18f)]('.interactive-star-v2');_0x34867b[_0x40bb16(0x179)](_0x532cfb=>{const _0x658e0c=_0x40bb16;_0x532cfb['addEventListener'](_0x658e0c(0x160),()=>{const _0x56eb18=_0x658e0c,_0x2686dc=parseInt(_0x532cfb[_0x56eb18(0x227)]('data-val'),0xa);_0x34867b[_0x56eb18(0x179)]((_0x237701,_0x19612e)=>{const _0x39ec24=_0x56eb18,_0x1feecf=_0x19612e+0x1<=_0x2686dc;_0x237701['classList'][_0x39ec24(0xf9)]('hovered',_0x1feecf),_0x237701[_0x39ec24(0x1ec)][_0x39ec24(0xf9)]('fas',_0x1feecf),_0x237701[_0x39ec24(0x1ec)][_0x39ec24(0xf9)]('far',!_0x1feecf);}),_0x687502[_0x56eb18(0x1d1)]=_0x1b130c[_0x2686dc];}),_0x532cfb[_0x658e0c(0x166)](_0x658e0c(0xcf),()=>{const _0x316c5d=_0x658e0c;_0x34867b[_0x316c5d(0x179)](_0x51fafe=>_0x51fafe[_0x316c5d(0x1ec)][_0x316c5d(0x140)](_0x316c5d(0x1f5))),_0x2a16d1(this['selectedRating']);});const _0x297e7e=_0x141425=>{const _0x49f417=_0x658e0c;this['selectedRating']=parseInt(_0x532cfb[_0x49f417(0x227)](_0x49f417(0x201)),0xa),_0x2a16d1(this['selectedRating']);};_0x532cfb[_0x658e0c(0x166)](_0x658e0c(0x153),_0x297e7e),_0x532cfb[_0x658e0c(0x166)](_0x658e0c(0x164),_0x297e7e,{'passive':!![]});});}[_0x52d8cb(0x1c5)](){const _0xbcfcbb=_0x52d8cb,_0x2b86c5=document[_0xbcfcbb(0x21b)]('reviews-grid-container'),_0x516fd4=document[_0xbcfcbb(0x21b)](_0xbcfcbb(0x221))||_0x2b86c5,_0x35407a=document[_0xbcfcbb(0x21b)](_0xbcfcbb(0x255)),_0x1ed8d1=document[_0xbcfcbb(0x21b)]('btn-carousel-right');_0x35407a&&_0x2b86c5&&_0x35407a['addEventListener'](_0xbcfcbb(0x153),()=>{const _0x27d3ca=_0xbcfcbb;this['pauseAutoScrollBriefly'](0xbb8),_0x2b86c5[_0x27d3ca(0x1bd)]({'left':-0x14c,'behavior':'smooth'}),setTimeout(()=>{const _0x2fb99b=_0x27d3ca;if(_0x2b86c5)this[_0x2fb99b(0x1aa)]=_0x2b86c5[_0x2fb99b(0x196)];},0x17c);});_0x1ed8d1&&_0x2b86c5&&_0x1ed8d1['addEventListener'](_0xbcfcbb(0x153),()=>{const _0x29125d=_0xbcfcbb;this[_0x29125d(0x203)](0xbb8),_0x2b86c5[_0x29125d(0x1bd)]({'left':0x14c,'behavior':'smooth'}),setTimeout(()=>{const _0x555a14=_0x29125d;if(_0x2b86c5)this['scrollPos']=_0x2b86c5[_0x555a14(0x196)];},0x17c);});const _0xc0f40f=_0x52320d=>{const _0x3d5bcb=_0xbcfcbb;if(_0x52320d&&_0x52320d[_0x3d5bcb(0xf5)]===_0x3d5bcb(0x244))return;clearTimeout(this[_0x3d5bcb(0x1dc)]),this['isUserInteracting']=!![];if(_0x2b86c5)this[_0x3d5bcb(0x1aa)]=_0x2b86c5[_0x3d5bcb(0x196)];},_0x1c4a20=_0x14bde4=>{const _0x259ac1=_0xbcfcbb;if(_0x14bde4&&_0x14bde4[_0x259ac1(0xf5)]===_0x259ac1(0x244))return;clearTimeout(this['_pauseTimer']),this[_0x259ac1(0x1dc)]=setTimeout(()=>{const _0x4c1f22=_0x259ac1;if(_0x2b86c5)this['scrollPos']=_0x2b86c5[_0x4c1f22(0x196)];this['isUserInteracting']=![];},0xfa);};_0x516fd4&&(_0x516fd4['addEventListener']('mouseenter',_0xc0f40f),_0x516fd4['addEventListener'](_0xbcfcbb(0xcf),_0x1c4a20),_0x516fd4['addEventListener'](_0xbcfcbb(0x164),()=>{const _0x258a37=_0xbcfcbb;clearTimeout(this[_0x258a37(0x1dc)]),this[_0x258a37(0x197)]=!![];if(_0x2b86c5)this[_0x258a37(0x1aa)]=_0x2b86c5[_0x258a37(0x196)];},{'passive':!![]}),_0x516fd4['addEventListener']('touchend',()=>{const _0x249ac6=_0xbcfcbb;this[_0x249ac6(0x203)](0x708);},{'passive':!![]}),_0x516fd4[_0xbcfcbb(0x166)](_0xbcfcbb(0x1c7),()=>{const _0x63b096=_0xbcfcbb;this[_0x63b096(0x203)](0x3e8);},{'passive':!![]})),_0x2b86c5&&_0x2b86c5[_0xbcfcbb(0x166)](_0xbcfcbb(0xf1),()=>{const _0x5c3be6=_0xbcfcbb;this[_0x5c3be6(0x197)]&&(this[_0x5c3be6(0x1aa)]=_0x2b86c5[_0x5c3be6(0x196)]);},{'passive':!![]}),window[_0xbcfcbb(0x166)](_0xbcfcbb(0x12e),()=>this[_0xbcfcbb(0xce)]());}[_0x52d8cb(0x12a)](){const _0x2d2a41=_0x52d8cb;this['animFrameId']&&cancelAnimationFrame(this[_0x2d2a41(0x198)]);const _0x314477=document[_0x2d2a41(0x21b)](_0x2d2a41(0x1de));if(!_0x314477)return;const _0xec53e9=()=>{const _0x3cfa23=_0x2d2a41;if(_0x314477&&_0x314477[_0x3cfa23(0x1e7)][_0x3cfa23(0xc2)]>0x1&&!this['isUserInteracting']&&this[_0x3cfa23(0xc7)][_0x3cfa23(0x1db)]===0x0){const _0x5380db=_0x314477[_0x3cfa23(0x1d5)]-_0x314477[_0x3cfa23(0x17a)];_0x5380db>0xc&&(this[_0x3cfa23(0x1aa)]>=_0x5380db-0x1?(this[_0x3cfa23(0x1aa)]=0x0,_0x314477[_0x3cfa23(0x167)]({'left':0x0,'behavior':'smooth'}),this[_0x3cfa23(0x203)](0x9c4)):(this[_0x3cfa23(0x1aa)]=(Number[_0x3cfa23(0x175)](this['scrollPos'])?this[_0x3cfa23(0x1aa)]:_0x314477[_0x3cfa23(0x196)])+0.55,_0x314477[_0x3cfa23(0x196)]=Math[_0x3cfa23(0x185)](this[_0x3cfa23(0x1aa)])));}this[_0x3cfa23(0x198)]=requestAnimationFrame(_0xec53e9);};this[_0x2d2a41(0x198)]=requestAnimationFrame(_0xec53e9);}[_0x52d8cb(0x203)](_0x3e2e27=0x9c4){const _0x3a1ca5=_0x52d8cb;this['isUserInteracting']=!![],clearTimeout(this['_pauseTimer']),this[_0x3a1ca5(0x1dc)]=setTimeout(()=>{const _0x1b5b2a=_0x3a1ca5,_0x4525f6=document['getElementById'](_0x1b5b2a(0x1de));_0x4525f6&&(this[_0x1b5b2a(0x1aa)]=_0x4525f6[_0x1b5b2a(0x196)]),this['isUserInteracting']=![];},_0x3e2e27);}[_0x52d8cb(0x254)](){const _0x55afa0=_0x52d8cb,_0xc424ac=document[_0x55afa0(0x21b)]('rv-textarea'),_0x1036d0=document[_0x55afa0(0x21b)](_0x55afa0(0xea));_0xc424ac&&_0x1036d0&&_0xc424ac[_0x55afa0(0x166)](_0x55afa0(0xd5),()=>{const _0x27ec90=_0x55afa0;_0x1036d0[_0x27ec90(0x1d1)]=_0xc424ac[_0x27ec90(0x252)][_0x27ec90(0xc2)]+_0x27ec90(0x171);});const _0x5ad1e6=document[_0x55afa0(0x21b)]('rv-submit-form');_0x5ad1e6&&_0x5ad1e6[_0x55afa0(0x166)]('submit',_0x81f761=>this[_0x55afa0(0x13e)](_0x81f761));}async[_0x52d8cb(0x1fa)](){const _0x3f9343=_0x52d8cb;try{const _0x2de402=await this['getSupabaseClient']();if(!_0x2de402)return null;const {data:_0x3b39b8,error:_0x4060d9}=await _0x2de402[_0x3f9343(0x241)]('student_reviews')['select']('*')[_0x3f9343(0x19c)]('created_at',{'ascending':![]})[_0x3f9343(0x174)](0x32);if(!_0x4060d9&&Array[_0x3f9343(0x12b)](_0x3b39b8))return _0x3b39b8;}catch(_0x18d183){console[_0x3f9343(0x112)](_0x3f9343(0xde),_0x18d183);}return null;}async['updateSupabaseLikesREST'](_0x42d38e,_0x34dc0d,_0x4715f4,_0x40c046){const _0x141be7=_0x52d8cb,_0x2bca27=await this['getSupabaseClient']();if(!_0x2bca27)return;const _0x559297=_0x34dc0d||(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i[_0x141be7(0x24b)](String(_0x42d38e))||/^\d+$/['test'](String(_0x42d38e))?String(_0x42d38e):null);if(_0x559297)try{await _0x2bca27[_0x141be7(0x241)]('student_reviews')[_0x141be7(0x214)]({'likes':_0x40c046})['eq']('id',_0x559297);}catch(_0x38b435){}if(_0x4715f4&&_0x4715f4[_0x141be7(0x22d)]())try{await _0x2bca27[_0x141be7(0x241)](_0x141be7(0xfd))['update']({'likes':_0x40c046})['eq'](_0x141be7(0x1ce),_0x4715f4[_0x141be7(0x22d)]());}catch(_0x40ec09){}}async[_0x52d8cb(0x159)](_0x3dc81e,_0x1ff20d,_0x5b2b93){const _0xaf5888=_0x52d8cb,_0x5f5da6=await this[_0xaf5888(0x1ef)]();if(!_0x5f5da6)return;const _0x2ca4cf=_0x1ff20d||(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i[_0xaf5888(0x24b)](String(_0x3dc81e))||/^\d+$/[_0xaf5888(0x24b)](String(_0x3dc81e))?String(_0x3dc81e):null);if(_0x2ca4cf)try{await _0x5f5da6[_0xaf5888(0x241)]('student_reviews')[_0xaf5888(0x21d)]()['eq']('id',_0x2ca4cf);}catch(_0x345200){}if(_0x5b2b93&&_0x5b2b93[_0xaf5888(0x22d)]())try{await _0x5f5da6['from'](_0xaf5888(0xfd))['delete']()['eq']('review',_0x5b2b93[_0xaf5888(0x22d)]());}catch(_0x221542){}}async[_0x52d8cb(0x1ef)](){const _0x377d4c=_0x52d8cb;if(window['skilDb']&&typeof window['skilDb'][_0x377d4c(0x241)]==='function')return window[_0x377d4c(0x250)];if(window['supabase']&&typeof window[_0x377d4c(0x129)][_0x377d4c(0x241)]==='function')return window[_0x377d4c(0x129)];try{const _0xa315fb=await import(_0x377d4c(0x1fc))[_0x377d4c(0x13b)](()=>null)||await import(_0x377d4c(0x1d8))[_0x377d4c(0x13b)](()=>null);if(_0xa315fb&&_0xa315fb[_0x377d4c(0x1e4)])return window['skilDb']=_0xa315fb['dbClient'],window[_0x377d4c(0x129)]=_0xa315fb[_0x377d4c(0x1e4)],_0xa315fb[_0x377d4c(0x1e4)];}catch(_0x262804){}return null;}[_0x52d8cb(0x15b)](_0x1b0a90){const _0x2f0464=_0x52d8cb;if(!Array[_0x2f0464(0x12b)](_0x1b0a90))return;const _0x420201=_0x1b0a90['map'](_0x35bbd4=>{const _0x5004df=_0x2f0464,_0x33532c=_0x35bbd4['id']&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i[_0x5004df(0x24b)](String(_0x35bbd4['id']));return{'id':_0x35bbd4['id']?String(_0x35bbd4['id']):_0x5004df(0x1ed)+(_0x35bbd4[_0x5004df(0x240)]||Date['now']()),'supabaseId':_0x35bbd4[_0x5004df(0x228)]||(_0x33532c?String(_0x35bbd4['id']):null),'firestoreId':_0x35bbd4[_0x5004df(0x1c8)]||(!_0x33532c&&_0x35bbd4['id']&&!String(_0x35bbd4['id'])['startsWith'](_0x5004df(0x184))&&!String(_0x35bbd4['id'])[_0x5004df(0x242)](_0x5004df(0x1ed))&&!String(_0x35bbd4['id'])[_0x5004df(0x242)](_0x5004df(0x127))?String(_0x35bbd4['id']):null),'name':_0x35bbd4['name']||'Verified\x20Student','photo':_0x35bbd4[_0x5004df(0x1bc)]||'','email':_0x35bbd4[_0x5004df(0x21a)]||'','branch':_0x35bbd4[_0x5004df(0x232)]||_0x35bbd4[_0x5004df(0x102)]||_0x5004df(0x183),'rating':parseFloat(_0x35bbd4[_0x5004df(0x143)])||0x5,'review':_0x35bbd4['review']||'','likes':_0x35bbd4[_0x5004df(0x239)]!==undefined&&_0x35bbd4['likes']!==null&&!isNaN(parseInt(_0x35bbd4[_0x5004df(0x239)],0xa))?parseInt(_0x35bbd4[_0x5004df(0x239)],0xa):0x0,'verified':_0x35bbd4[_0x5004df(0xd4)]!==![],'createdAt':_0x35bbd4[_0x5004df(0x240)]||_0x35bbd4[_0x5004df(0x1c0)]||new Date()[_0x5004df(0xbb)]()};})['filter'](_0x177685=>{const _0x1ced65=_0x2f0464,_0x258da2=this['getReviewSignature'](_0x177685);return!this[_0x1ced65(0x106)][_0x1ced65(0xd2)](_0x258da2)&&!this['deletedSignatures'][_0x1ced65(0xd2)](String(_0x177685['id']));}),_0x129fa9=Date[_0x2f0464(0x215)](),_0x26aa8d=this[_0x2f0464(0x235)]['filter'](_0x218306=>{const _0x141a58=_0x2f0464;if(_0x218306['id']&&String(_0x218306['id'])[_0x141a58(0x242)](_0x141a58(0x184))&&!_0x218306[_0x141a58(0x228)]&&!_0x218306[_0x141a58(0x1c8)]){const _0x51ede6=parseInt(String(_0x218306['id'])[_0x141a58(0xef)](_0x141a58(0x184),''),0xa);if(!isNaN(_0x51ede6)&&_0x129fa9-_0x51ede6<0x4e20)return!![];}return![];}),_0x19b86c=[..._0x26aa8d,..._0x420201];this[_0x2f0464(0x235)]=this[_0x2f0464(0x1fe)](_0x19b86c),localStorage[_0x2f0464(0x103)]('skm_user_reviews_cache',JSON['stringify'](this[_0x2f0464(0x235)])),this[_0x2f0464(0xf8)](),this[_0x2f0464(0x223)]();}[_0x52d8cb(0x10f)](_0x3acabe,_0x3614dd){const _0x8cda70=_0x52d8cb,_0x4ea71a=_0x3acabe?String(_0x3acabe):'',_0x4e5e42=_0x3614dd?this['getReviewSignature'](_0x3614dd):'';if(_0x4ea71a)this['deletedSignatures'][_0x8cda70(0x1bf)](_0x4ea71a);if(_0x4e5e42)this['deletedSignatures'][_0x8cda70(0x1bf)](_0x4e5e42);localStorage[_0x8cda70(0x103)](_0x8cda70(0x12c),JSON[_0x8cda70(0xcd)](Array[_0x8cda70(0x241)](this[_0x8cda70(0x106)]))),this[_0x8cda70(0x235)]=this[_0x8cda70(0x235)][_0x8cda70(0x128)](_0x3d2e36=>{if(_0x4ea71a&&String(_0x3d2e36['id'])===_0x4ea71a)return![];if(_0x4e5e42&&this['getReviewSignature'](_0x3d2e36)===_0x4e5e42)return![];return!![];}),localStorage[_0x8cda70(0x103)](_0x8cda70(0x1a8),JSON['stringify'](this[_0x8cda70(0x235)])),this[_0x8cda70(0xf8)](),this[_0x8cda70(0x223)]();}[_0x52d8cb(0x1da)](_0x138a93){const _0xd4514=_0x52d8cb;if(!_0x138a93)return;const _0x23d514={'id':_0x138a93['id']?String(_0x138a93['id']):'','name':_0x138a93[_0xd4514(0x1ac)]||_0xd4514(0xe0),'photo':_0x138a93['photo']||'','email':_0x138a93[_0xd4514(0x21a)]||'','branch':_0x138a93['branch']||_0x138a93[_0xd4514(0x102)]||_0xd4514(0x183),'rating':parseFloat(_0x138a93[_0xd4514(0x143)])||0x5,'review':_0x138a93['review']||'','likes':_0x138a93[_0xd4514(0x239)]!==undefined&&_0x138a93[_0xd4514(0x239)]!==null&&!isNaN(parseInt(_0x138a93['likes'],0xa))?parseInt(_0x138a93[_0xd4514(0x239)],0xa):0x0,'verified':_0x138a93['verified']!==![],'createdAt':_0x138a93[_0xd4514(0x240)]||_0x138a93[_0xd4514(0x1c0)]||new Date()[_0xd4514(0xbb)]()},_0x122691=this['getReviewSignature'](_0x23d514);if(this[_0xd4514(0x106)]['has'](_0x122691)||_0x23d514['id']&&this['deletedSignatures'][_0xd4514(0xd2)](_0x23d514['id']))return;let _0x3f5cb0=![];this['reviews']=this[_0xd4514(0x235)][_0xd4514(0xd0)](_0x5c4d0c=>{const _0x526c76=_0xd4514;if(_0x23d514['id']&&String(_0x5c4d0c['id'])===_0x23d514['id']||_0x122691&&this[_0x526c76(0xbe)](_0x5c4d0c)===_0x122691)return _0x3f5cb0=!![],{..._0x5c4d0c,..._0x23d514,'isNew':![]};return _0x5c4d0c;}),!_0x3f5cb0&&(this[_0xd4514(0x235)][_0xd4514(0xc8)](_0x23d514),this[_0xd4514(0x235)]=this[_0xd4514(0x1fe)](this[_0xd4514(0x235)])),localStorage[_0xd4514(0x103)]('skm_user_reviews_cache',JSON[_0xd4514(0xcd)](this[_0xd4514(0x235)])),this[_0xd4514(0xf8)](),this[_0xd4514(0x223)](),_0x23d514['id']&&this[_0xd4514(0x1b5)](_0x23d514['id'],_0x23d514[_0xd4514(0x239)],this[_0xd4514(0x23e)][_0xd4514(0xd2)](_0x23d514['id']));}[_0x52d8cb(0xf6)](_0x27e365){const _0x2013ed=_0x52d8cb;if(!_0x27e365)return;const _0x4b94f6={'id':_0x27e365['id']?String(_0x27e365['id']):'rev_'+Date[_0x2013ed(0x215)](),'name':_0x27e365['name']||_0x2013ed(0xe0),'photo':_0x27e365[_0x2013ed(0x1bc)]||'','email':_0x27e365['email']||'','branch':_0x27e365['branch']||_0x27e365['college']||_0x2013ed(0x183),'rating':parseFloat(_0x27e365[_0x2013ed(0x143)])||0x5,'review':_0x27e365[_0x2013ed(0x1ce)]||'','likes':_0x27e365[_0x2013ed(0x239)]!==undefined&&_0x27e365[_0x2013ed(0x239)]!==null&&!isNaN(parseInt(_0x27e365[_0x2013ed(0x239)],0xa))?parseInt(_0x27e365[_0x2013ed(0x239)],0xa):0x0,'verified':_0x27e365[_0x2013ed(0xd4)]!==![],'createdAt':_0x27e365['created_at']||_0x27e365[_0x2013ed(0x1c0)]||new Date()[_0x2013ed(0xbb)](),'isNew':![]},_0xd8f4a4=this[_0x2013ed(0xbe)](_0x4b94f6);if(this['deletedSignatures']['has'](_0xd8f4a4)||_0x4b94f6['id']&&this['deletedSignatures'][_0x2013ed(0xd2)](_0x4b94f6['id']))return;this['reviews']=this[_0x2013ed(0x1fe)]([_0x4b94f6,...this['reviews']]),localStorage[_0x2013ed(0x103)]('skm_user_reviews_cache',JSON['stringify'](this[_0x2013ed(0x235)])),this[_0x2013ed(0xf8)](),this[_0x2013ed(0x223)]();}async[_0x52d8cb(0xeb)](){const _0x19bb45=_0x52d8cb;this[_0x19bb45(0x1fa)]()[_0x19bb45(0x1d3)](_0x3582c3=>{const _0xa83b87=_0x19bb45;Array[_0xa83b87(0x12b)](_0x3582c3)&&this[_0xa83b87(0x15b)](_0x3582c3);});try{const _0x355e5c=await this['getSupabaseClient']();if(_0x355e5c){const {data:_0x1e8442,error:_0x11b6b9}=await _0x355e5c[_0x19bb45(0x241)](_0x19bb45(0xfd))[_0x19bb45(0x14a)]('*')[_0x19bb45(0x19c)](_0x19bb45(0x240),{'ascending':![]})[_0x19bb45(0x174)](0x32);!_0x11b6b9&&Array[_0x19bb45(0x12b)](_0x1e8442)&&this[_0x19bb45(0x15b)](_0x1e8442);try{_0x355e5c[_0x19bb45(0x1c6)](_0x19bb45(0x23c))['on'](_0x19bb45(0x109),{'event':'*','schema':'public','table':_0x19bb45(0xfd)},_0x56e4bf=>{const _0x1925f5=_0x19bb45;if(_0x56e4bf[_0x1925f5(0x1b7)]===_0x1925f5(0x100))this['handleRemoteDelete'](_0x56e4bf[_0x1925f5(0x20c)]?.['id'],_0x56e4bf[_0x1925f5(0x20c)]),this[_0x1925f5(0x19d)]();else{if(_0x56e4bf[_0x1925f5(0x1b7)]===_0x1925f5(0x245))this['handleRemoteUpdate'](_0x56e4bf['new']);else _0x56e4bf[_0x1925f5(0x1b7)]===_0x1925f5(0x157)&&this[_0x1925f5(0xf6)](_0x56e4bf[_0x1925f5(0x1d6)]);}})['subscribe']();}catch(_0x162b6f){console[_0x19bb45(0x112)]('Supabase\x20Realtime\x20subscription\x20note:',_0x162b6f);}}}catch(_0x5a5e48){console[_0x19bb45(0x112)]('Supabase\x20reviews\x20load\x20note:',_0x5a5e48);}document[_0x19bb45(0x166)](_0x19bb45(0x1f6),()=>{const _0x19f400=_0x19bb45;document[_0x19f400(0x11b)]===_0x19f400(0x15c)&&this[_0x19f400(0x19d)]();}),window[_0x19bb45(0x166)](_0x19bb45(0x131),()=>{const _0x2f9838=_0x19bb45;this[_0x2f9838(0x19d)]();}),!this[_0x19bb45(0x1a7)]&&(this[_0x19bb45(0x1a7)]=setInterval(()=>{const _0x430aea=_0x19bb45;this[_0x430aea(0x19d)]();},0x1f40));}async[_0x52d8cb(0x19d)](){const _0x487ace=_0x52d8cb,_0x5c5792=await this[_0x487ace(0x1fa)]();Array[_0x487ace(0x12b)](_0x5c5792)&&this['syncDatabaseReviewsList'](_0x5c5792);}[_0x52d8cb(0x1a2)](){const _0x1c635d=_0x52d8cb;try{let _0x2339bc=document[_0x1c635d(0x21b)](_0x1c635d(0x1ae));!_0x2339bc&&(_0x2339bc=document['createElement']('canvas'),_0x2339bc['id']=_0x1c635d(0x1ae),document[_0x1c635d(0xdb)][_0x1c635d(0x10c)](_0x2339bc));const _0x37ce2d=_0x2339bc[_0x1c635d(0xba)]('2d'),_0x194826=_0x2339bc[_0x1c635d(0x1cb)]=window['innerWidth'],_0x1c13f8=_0x2339bc['height']=window[_0x1c635d(0x217)],_0x4738d5=[_0x1c635d(0x206),'#f59e0b',_0x1c635d(0x236),'#818cf8',_0x1c635d(0x199),_0x1c635d(0x178),_0x1c635d(0x24c),'#34d399',_0x1c635d(0x243),_0x1c635d(0x18a),_0x1c635d(0x253),_0x1c635d(0xd3),_0x1c635d(0x1f0)],_0x2eb144=[],_0x2edea6=[{'x':_0x194826*0.12,'y':_0x1c13f8*0.85,'angleMin':-0x4b,'angleMax':-0x19,'speed':0x14},{'x':_0x194826*0.88,'y':_0x1c13f8*0.85,'angleMin':-0x9b,'angleMax':-0x69,'speed':0x14},{'x':_0x194826*0.5,'y':_0x1c13f8*0.7,'angleMin':-0x78,'angleMax':-0x3c,'speed':0x12}],_0x268da0=[_0x1c635d(0x20f),_0x1c635d(0xc4),_0x1c635d(0x24a),_0x1c635d(0x149)];_0x2edea6[_0x1c635d(0x179)](_0x14ff34=>{const _0x4701f6=_0x1c635d,_0x219e6b=Math[_0x4701f6(0x1ad)](0x41,Math['max'](0x23,Math[_0x4701f6(0x247)](_0x194826/0x20)));for(let _0x3db09e=0x0;_0x3db09e<_0x219e6b;_0x3db09e++){const _0x5a3dc1=_0x14ff34[_0x4701f6(0xcb)]+Math[_0x4701f6(0x1f8)]()*(_0x14ff34['angleMax']-_0x14ff34['angleMin']),_0x5b0129=_0x5a3dc1*Math['PI']/0xb4,_0x1a6e38=_0x14ff34['speed']*(0.65+Math[_0x4701f6(0x1f8)]()*0.7),_0x5c9bfe=_0x268da0[Math[_0x4701f6(0x247)](Math[_0x4701f6(0x1f8)]()*_0x268da0['length'])];_0x2eb144[_0x4701f6(0x1ff)]({'x':_0x14ff34['x']+(Math[_0x4701f6(0x1f8)]()-0.5)*0x1e,'y':_0x14ff34['y']+(Math[_0x4701f6(0x1f8)]()-0.5)*0x14,'vx':Math[_0x4701f6(0x10b)](_0x5b0129)*_0x1a6e38,'vy':Math[_0x4701f6(0x186)](_0x5b0129)*_0x1a6e38,'gravity':0.32+Math[_0x4701f6(0x1f8)]()*0.12,'drag':0.975,'size':_0x5c9bfe==='star'?Math[_0x4701f6(0x1f8)]()*0x7+0x7:Math['random']()*0x8+0x5,'color':_0x4738d5[Math[_0x4701f6(0x247)](Math['random']()*_0x4738d5[_0x4701f6(0xc2)])],'rotation':Math[_0x4701f6(0x1f8)]()*0x168,'rotationSpeed':(Math['random']()-0.5)*0x10,'wobble':Math[_0x4701f6(0x1f8)]()*0xa,'wobbleSpeed':Math[_0x4701f6(0x1f8)]()*0.1+0.05,'alpha':0x1,'decay':Math[_0x4701f6(0x1f8)]()*0.008+0.006,'shape':_0x5c9bfe});}});const _0x26d83d=(_0x425c42,_0x28eab9,_0x3b80f8,_0x12bab5,_0x1c2248,_0x576e00)=>{const _0x3583c7=_0x1c635d;let _0x18f6ce=Math['PI']/0x2*0x3,_0x3178f6=_0x425c42,_0x35845a=_0x28eab9;const _0x2c79c2=Math['PI']/_0x3b80f8;_0x37ce2d[_0x3583c7(0xc9)](),_0x37ce2d[_0x3583c7(0x170)](_0x425c42,_0x28eab9-_0x12bab5);for(let _0x5806f5=0x0;_0x5806f5<_0x3b80f8;_0x5806f5++){_0x3178f6=_0x425c42+Math[_0x3583c7(0x10b)](_0x18f6ce)*_0x12bab5,_0x35845a=_0x28eab9+Math['sin'](_0x18f6ce)*_0x12bab5,_0x37ce2d['lineTo'](_0x3178f6,_0x35845a),_0x18f6ce+=_0x2c79c2,_0x3178f6=_0x425c42+Math[_0x3583c7(0x10b)](_0x18f6ce)*_0x1c2248,_0x35845a=_0x28eab9+Math[_0x3583c7(0x186)](_0x18f6ce)*_0x1c2248,_0x37ce2d[_0x3583c7(0xd1)](_0x3178f6,_0x35845a),_0x18f6ce+=_0x2c79c2;}_0x37ce2d[_0x3583c7(0xd1)](_0x425c42,_0x28eab9-_0x12bab5),_0x37ce2d[_0x3583c7(0x16f)](),_0x37ce2d[_0x3583c7(0x20b)]=_0x576e00,_0x37ce2d[_0x3583c7(0x12f)]();};let _0x57abd9;const _0x48ec6d=Date['now'](),_0x3b0041=()=>{const _0x186c72=_0x1c635d,_0x17d5b8=Date['now']()-_0x48ec6d;_0x37ce2d[_0x186c72(0xdd)](0x0,0x0,_0x194826,_0x1c13f8);let _0x3638b0=0x0;for(let _0x2a3c23=0x0;_0x2a3c23<_0x2eb144[_0x186c72(0xc2)];_0x2a3c23++){const _0x5b7745=_0x2eb144[_0x2a3c23];if(_0x5b7745['alpha']<=0x0)continue;_0x3638b0++,_0x5b7745['x']+=_0x5b7745['vx'],_0x5b7745['y']+=_0x5b7745['vy'],_0x5b7745['vy']+=_0x5b7745[_0x186c72(0x144)],_0x5b7745['vx']*=_0x5b7745['drag'],_0x5b7745['rotation']+=_0x5b7745[_0x186c72(0x139)],_0x5b7745['wobble']+=_0x5b7745[_0x186c72(0x1ca)],_0x5b7745[_0x186c72(0xbd)]-=_0x5b7745[_0x186c72(0x121)];const _0x265256=Math[_0x186c72(0x10b)](_0x5b7745[_0x186c72(0x173)]);_0x37ce2d[_0x186c72(0x182)](),_0x37ce2d[_0x186c72(0x12d)]=Math[_0x186c72(0x126)](0x0,Math[_0x186c72(0x1ad)](0x1,_0x5b7745['alpha'])),_0x37ce2d['translate'](_0x5b7745['x'],_0x5b7745['y']),_0x37ce2d[_0x186c72(0x118)](_0x5b7745[_0x186c72(0x219)]*Math['PI']/0xb4);if(_0x5b7745[_0x186c72(0x190)]===_0x186c72(0xc4))_0x26d83d(0x0,0x0,0x5,_0x5b7745[_0x186c72(0x1db)],_0x5b7745[_0x186c72(0x1db)]*0.45,_0x5b7745[_0x186c72(0xe3)]);else{if(_0x5b7745[_0x186c72(0x190)]===_0x186c72(0x20f))_0x37ce2d[_0x186c72(0xee)](0x1,_0x265256),_0x37ce2d[_0x186c72(0x20b)]=_0x5b7745[_0x186c72(0xe3)],_0x37ce2d['fillRect'](-_0x5b7745[_0x186c72(0x1db)]/0x2,-_0x5b7745['size']*1.6/0x2,_0x5b7745['size'],_0x5b7745[_0x186c72(0x1db)]*1.6);else _0x5b7745[_0x186c72(0x190)]==='diamond'?(_0x37ce2d['scale'](_0x265256,0x1),_0x37ce2d['beginPath'](),_0x37ce2d[_0x186c72(0x170)](0x0,-_0x5b7745[_0x186c72(0x1db)]),_0x37ce2d[_0x186c72(0xd1)](_0x5b7745[_0x186c72(0x1db)]*0.7,0x0),_0x37ce2d['lineTo'](0x0,_0x5b7745[_0x186c72(0x1db)]),_0x37ce2d['lineTo'](-_0x5b7745['size']*0.7,0x0),_0x37ce2d[_0x186c72(0x16f)](),_0x37ce2d[_0x186c72(0x20b)]=_0x5b7745['color'],_0x37ce2d[_0x186c72(0x12f)]()):(_0x37ce2d['beginPath'](),_0x37ce2d[_0x186c72(0xfc)](0x0,0x0,_0x5b7745[_0x186c72(0x1db)]/0x2,0x0,Math['PI']*0x2),_0x37ce2d['fillStyle']=_0x5b7745[_0x186c72(0xe3)],_0x37ce2d[_0x186c72(0x12f)]());}_0x37ce2d[_0x186c72(0x134)]();}if(_0x3638b0>0x0&&_0x17d5b8<0x1068)_0x57abd9=requestAnimationFrame(_0x3b0041);else{_0x37ce2d[_0x186c72(0xdd)](0x0,0x0,_0x194826,_0x1c13f8);if(_0x2339bc[_0x186c72(0x231)])_0x2339bc[_0x186c72(0x231)]['removeChild'](_0x2339bc);}};_0x57abd9=requestAnimationFrame(_0x3b0041);}catch(_0x2ae246){console[_0x1c635d(0x112)](_0x1c635d(0x1ee),_0x2ae246);}}async['handleReviewSubmit'](_0x1f6c9c){const _0x5313e4=_0x52d8cb;if(_0x1f6c9c&&_0x1f6c9c['preventDefault'])_0x1f6c9c['preventDefault']();const _0x297036=document[_0x5313e4(0x21b)](_0x5313e4(0x230)),_0x1c7cf7=document[_0x5313e4(0x21b)](_0x5313e4(0x1e6)),_0x248286=document[_0x5313e4(0x21b)](_0x5313e4(0x14b)),_0x1b2e01=document['getElementById'](_0x5313e4(0x14c));let _0x2cc32d=this[_0x5313e4(0xda)]();if(!_0x2cc32d||_0x2cc32d[_0x5313e4(0x1bb)]){this[_0x5313e4(0x1a5)](_0x5313e4(0x15e));const _0x4f3b14=await this['handleGoogleLogin']();if(!_0x4f3b14)return;_0x2cc32d=_0x4f3b14;}if(this[_0x5313e4(0x13d)]===0x0){this[_0x5313e4(0x1a5)]('⚠️\x20Please\x20tap\x20a\x20star\x20to\x20give\x20a\x20rating\x20(1\x20to\x205\x20stars).');return;}if(!_0x1c7cf7||!_0x1c7cf7[_0x5313e4(0x252)]['trim']()){this[_0x5313e4(0x1a5)](_0x5313e4(0x19e));return;}const _0xe0321b=_0x1c7cf7['value'][_0x5313e4(0x22d)]();if(_0xe0321b['length']<0x8){this[_0x5313e4(0x1a5)](_0x5313e4(0x213));return;}if(this['_isSubmitting'])return;this[_0x5313e4(0xc6)]=!![];_0x297036&&(_0x297036['disabled']=!![],_0x297036[_0x5313e4(0x1ec)]['add'](_0x5313e4(0x150)),_0x297036[_0x5313e4(0x20d)]=_0x5313e4(0x1b6));try{const _0x32993c=_0x248286?_0x248286['value'][_0x5313e4(0x22d)]():'',_0x52f271=_0x32993c||_0x2cc32d?.['displayName']||_0x2cc32d?.[_0x5313e4(0x1ac)]||_0x5313e4(0xe0),_0x3eeed2=_0x2cc32d?.[_0x5313e4(0x13a)]||_0x2cc32d?.[_0x5313e4(0x1bc)]||'',_0x59a8b8=_0x2cc32d?.[_0x5313e4(0x21a)]||'',_0x4adacc=_0x1b2e01?.['value']['trim']()||_0x5313e4(0x1dd),_0x26e75b=!![],_0xe52829={'id':'rev_'+Date[_0x5313e4(0x215)](),'name':_0x52f271,'photo':_0x3eeed2,'email':_0x59a8b8,'branch':_0x4adacc,'rating':this[_0x5313e4(0x13d)],'review':_0xe0321b,'likes':0x0,'verified':_0x26e75b,'isNew':!![],'createdAt':new Date()[_0x5313e4(0xbb)]()},_0x1961da=this['getReviewSignature'](_0xe52829);if(this[_0x5313e4(0x106)]['has'](_0xe52829['id']))this['deletedSignatures']['delete'](_0xe52829['id']);if(_0x1961da&&this[_0x5313e4(0x106)][_0x5313e4(0xd2)](_0x1961da))this[_0x5313e4(0x106)][_0x5313e4(0x21d)](_0x1961da);localStorage[_0x5313e4(0x103)]('skm_deleted_signatures',JSON[_0x5313e4(0xcd)](Array[_0x5313e4(0x241)](this['deletedSignatures']))),this['myReviewKeys'][_0x5313e4(0x1bf)](_0xe52829['id']),this['myReviewKeys'][_0x5313e4(0x1bf)](_0x1961da),localStorage[_0x5313e4(0x103)]('skm_my_review_keys',JSON[_0x5313e4(0xcd)](Array[_0x5313e4(0x241)](this[_0x5313e4(0x1d2)]))),this[_0x5313e4(0x235)]=this['deduplicateReviews']([_0xe52829,...this[_0x5313e4(0x235)]]),this[_0x5313e4(0x1aa)]=0x0,this[_0x5313e4(0xf8)](),this[_0x5313e4(0x223)]();const _0x595b8b=document[_0x5313e4(0x21b)](_0x5313e4(0x1de));if(_0x595b8b)_0x595b8b[_0x5313e4(0x167)]({'left':0x0,'behavior':_0x5313e4(0x246)});localStorage[_0x5313e4(0x103)]('skm_user_reviews_cache',JSON[_0x5313e4(0xcd)](this[_0x5313e4(0x235)])),_0x1c7cf7[_0x5313e4(0x252)]='';const _0xa32024=document[_0x5313e4(0x21b)]('rv-char-count');if(_0xa32024)_0xa32024[_0x5313e4(0x1d1)]='0\x20/\x20500';this[_0x5313e4(0x1a2)](),this[_0x5313e4(0x1a5)]('🎉\x20Review\x20Live!\x20Thank\x20you\x20for\x20rating\x20SKiL\x20MATRiX!'),this[_0x5313e4(0x11a)](_0xe52829);}catch(_0xdcf4dd){console[_0x5313e4(0x208)](_0x5313e4(0x19f),_0xdcf4dd),this[_0x5313e4(0x1a5)](_0x5313e4(0x14f));}finally{this[_0x5313e4(0xc6)]=![],_0x297036&&(_0x297036['disabled']=![],_0x297036[_0x5313e4(0x1ec)][_0x5313e4(0x140)](_0x5313e4(0x150)),_0x297036[_0x5313e4(0x20d)]=_0x5313e4(0x24d));}}async[_0x52d8cb(0x11a)](_0x2cfd55){const _0x45fd15=_0x52d8cb;try{const _0x43319e=await this[_0x45fd15(0x1ef)]();if(_0x43319e){const _0x3809ca=crypto[_0x45fd15(0xe1)]?crypto[_0x45fd15(0xe1)]():String(Date[_0x45fd15(0x215)]()),{data:_0x215234,error:_0x2928cf}=await _0x43319e[_0x45fd15(0x241)](_0x45fd15(0xfd))[_0x45fd15(0x141)]([{'id':_0x3809ca,'name':_0x2cfd55[_0x45fd15(0x1ac)],'photo':_0x2cfd55['photo'],'email':_0x2cfd55[_0x45fd15(0x21a)],'branch':_0x2cfd55[_0x45fd15(0x232)],'rating':_0x2cfd55[_0x45fd15(0x143)],'review':_0x2cfd55[_0x45fd15(0x1ce)],'likes':_0x2cfd55[_0x45fd15(0x239)]||0x0,'verified':_0x2cfd55[_0x45fd15(0xd4)]?0x1:0x0,'created_at':_0x2cfd55[_0x45fd15(0x1c0)]||new Date()[_0x45fd15(0xbb)]()}]);!_0x2928cf&&(_0x2cfd55[_0x45fd15(0x228)]=_0x3809ca,_0x2cfd55['id']=_0x3809ca,this['myReviewKeys'][_0x45fd15(0x1bf)](_0x3809ca),localStorage[_0x45fd15(0x103)]('skm_my_review_keys',JSON[_0x45fd15(0xcd)](Array[_0x45fd15(0x241)](this[_0x45fd15(0x1d2)]))),localStorage[_0x45fd15(0x103)](_0x45fd15(0x1a8),JSON[_0x45fd15(0xcd)](this[_0x45fd15(0x235)])),this[_0x45fd15(0x223)]());}}catch(_0x1aa548){console[_0x45fd15(0x112)](_0x45fd15(0x10a),_0x1aa548);}try{if(window[_0x45fd15(0x256)]&&window['firebaseServices']['db']){const {db:_0x4cc5f2,collection:_0x255ad9,addDoc:_0x3920c7,serverTimestamp:_0xc3cd99}=window[_0x45fd15(0x256)],_0x2b262c=_0x3920c7(_0x255ad9(_0x4cc5f2,_0x45fd15(0xfd)),{'name':_0x2cfd55[_0x45fd15(0x1ac)],'photo':_0x2cfd55['photo'],'email':_0x2cfd55[_0x45fd15(0x21a)],'branch':_0x2cfd55['branch'],'rating':_0x2cfd55[_0x45fd15(0x143)],'review':_0x2cfd55[_0x45fd15(0x1ce)],'likes':_0x2cfd55['likes']||0x0,'verified':_0x2cfd55['verified'],'createdAt':_0x2cfd55[_0x45fd15(0x1c0)],'serverTime':_0xc3cd99()}),_0x5b2dbd=new Promise((_0xde2523,_0x285e33)=>setTimeout(()=>_0x285e33(new Error('Firestore\x20insert\x20timeout')),0xfa0)),_0x4a2968=await Promise[_0x45fd15(0x146)]([_0x2b262c,_0x5b2dbd]);_0x4a2968&&_0x4a2968['id']&&(_0x2cfd55[_0x45fd15(0x1c8)]=_0x4a2968['id'],this['myReviewKeys'][_0x45fd15(0x1bf)](_0x4a2968['id']),localStorage[_0x45fd15(0x103)](_0x45fd15(0xb6),JSON[_0x45fd15(0xcd)](Array[_0x45fd15(0x241)](this[_0x45fd15(0x1d2)]))),localStorage[_0x45fd15(0x103)](_0x45fd15(0x1a8),JSON['stringify'](this[_0x45fd15(0x235)])),this[_0x45fd15(0x223)]());}}catch(_0x4580e2){console[_0x45fd15(0x112)](_0x45fd15(0x20a),_0x4580e2[_0x45fd15(0xd8)]||_0x4580e2);}this[_0x45fd15(0xb9)]({'type':_0x45fd15(0x158),'review':_0x2cfd55});try{typeof gtag===_0x45fd15(0x1f9)&&gtag(_0x45fd15(0x1cc),_0x45fd15(0x10d),{'rating':_0x2cfd55[_0x45fd15(0x143)],'branch':_0x2cfd55[_0x45fd15(0x232)]});}catch(_0x1c016f){}}async['handleLike'](_0xde390c,_0x1fc11a){const _0x1c4e11=_0x52d8cb;if(!_0xde390c)return;const _0x1b4f67=String(_0xde390c),_0x147be9=this[_0x1c4e11(0x235)][_0x1c4e11(0x23b)](_0x3025f8=>String(_0x3025f8['id'])===_0x1b4f67),_0x3b4141=_0x147be9?this[_0x1c4e11(0xbe)](_0x147be9):'';if(this['likedReviewIds'][_0x1c4e11(0xd2)](_0x1b4f67)||_0x3b4141&&this[_0x1c4e11(0x23e)][_0x1c4e11(0xd2)](_0x3b4141)){this[_0x1c4e11(0x1a5)]('🔒\x20You\x20already\x20upvoted\x20this\x20review.\x20Upvotes\x20are\x20locked!');return;}this[_0x1c4e11(0x23e)][_0x1c4e11(0x1bf)](_0x1b4f67);if(_0x3b4141)this['likedReviewIds']['add'](_0x3b4141);localStorage[_0x1c4e11(0x103)]('skm_liked_reviews',JSON['stringify'](Array[_0x1c4e11(0x241)](this['likedReviewIds'])));const _0x5b8475=_0x147be9&&typeof _0x147be9[_0x1c4e11(0x239)]===_0x1c4e11(0x137)?_0x147be9[_0x1c4e11(0x239)]:parseInt(_0x147be9?.[_0x1c4e11(0x239)],0xa)||0x0,_0xf71053=_0x5b8475+0x1;_0x147be9&&(_0x147be9[_0x1c4e11(0x239)]=_0xf71053);localStorage[_0x1c4e11(0x103)]('skm_user_reviews_cache',JSON[_0x1c4e11(0xcd)](this[_0x1c4e11(0x235)])),this[_0x1c4e11(0x1b5)](_0x1b4f67,_0xf71053,!![]),this['broadcastReviewEvent']({'type':_0x1c4e11(0x133),'reviewId':_0x1b4f67,'signature':_0x3b4141,'likes':_0xf71053});!_0x1b4f67[_0x1c4e11(0x242)](_0x1c4e11(0x127))&&this['updateSupabaseLikesREST'](_0x1b4f67,_0x147be9?.[_0x1c4e11(0x228)],_0x147be9?.[_0x1c4e11(0x1ce)],_0xf71053);try{const _0x4aa2e2=await this['getSupabaseClient']();if(_0x4aa2e2&&!_0x1b4f67[_0x1c4e11(0x242)](_0x1c4e11(0x127))){const _0x120f64=_0x147be9?.[_0x1c4e11(0x228)]||(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i[_0x1c4e11(0x24b)](_0x1b4f67)||/^\d+$/['test'](_0x1b4f67)?_0x1b4f67:null);_0x120f64&&await _0x4aa2e2[_0x1c4e11(0x241)](_0x1c4e11(0xfd))[_0x1c4e11(0x214)]({'likes':_0xf71053})['eq']('id',_0x120f64)['catch'](()=>{}),_0x147be9&&_0x147be9[_0x1c4e11(0x1ce)]&&await _0x4aa2e2[_0x1c4e11(0x241)]('student_reviews')['update']({'likes':_0xf71053})['eq'](_0x1c4e11(0x1ce),_0x147be9[_0x1c4e11(0x1ce)][_0x1c4e11(0x22d)]())['catch'](()=>{});}}catch(_0x244578){}try{if(window[_0x1c4e11(0x256)]&&window[_0x1c4e11(0x256)]['db']&&!_0x1b4f67[_0x1c4e11(0x242)](_0x1c4e11(0x127))){const {db:_0x1aaf0a,doc:_0x3dc599,updateDoc:_0x1e616b,increment:_0x4a19ab,collection:_0x54937a,query:_0x1f730c,where:_0xa56264,getDocs:_0x15afa9}=window['firebaseServices'],_0x5afe66=_0x147be9?.[_0x1c4e11(0x1c8)]||(!_0x1b4f67[_0x1c4e11(0x242)](_0x1c4e11(0x184))&&!_0x1b4f67[_0x1c4e11(0x242)](_0x1c4e11(0x1ed))&&!/^[0-9a-f]{8}-/i[_0x1c4e11(0x24b)](_0x1b4f67)?_0x1b4f67:null);if(_0x5afe66)try{const _0x470bcf=_0x3dc599(_0x1aaf0a,_0x1c4e11(0xfd),_0x5afe66);await _0x1e616b(_0x470bcf,{'likes':_0x4a19ab(0x1)});}catch(_0x386145){}if(_0x147be9&&_0x147be9[_0x1c4e11(0x1ce)]&&_0x1f730c&&_0xa56264&&_0x15afa9)try{const _0x634f44=_0x1f730c(_0x54937a(_0x1aaf0a,'student_reviews'),_0xa56264(_0x1c4e11(0x1ce),'==',_0x147be9['review']['trim']())),_0x40042d=await _0x15afa9(_0x634f44);_0x40042d['forEach'](async _0x582a68=>{const _0x13d18f=_0x1c4e11;await _0x1e616b(_0x582a68[_0x13d18f(0x218)],{'likes':_0x4a19ab(0x1)})['catch'](()=>{});});}catch(_0x131bc2){}}}catch(_0x5867ad){}this['showToast'](_0x1c4e11(0x18b));}async[_0x52d8cb(0x119)](_0x57fa27,_0x50168b){const _0x3d5d21=_0x52d8cb;if(_0x50168b&&_0x50168b['stopPropagation'])_0x50168b[_0x3d5d21(0xe9)]();const _0x185da2=this[_0x3d5d21(0xda)]();if(!_0x185da2||_0x185da2[_0x3d5d21(0x1bb)]){this[_0x3d5d21(0x1a5)]('🔒\x20Please\x20sign\x20in\x20to\x20manage\x20your\x20review.');return;}const _0x3559c7=this[_0x3d5d21(0x235)][_0x3d5d21(0x23b)](_0x4c385b=>String(_0x4c385b['id'])===String(_0x57fa27));if(!_0x3559c7)return;if(!this[_0x3d5d21(0x154)](_0x3559c7)){this['showToast'](_0x3d5d21(0x117));return;}if(!confirm('Are\x20you\x20sure\x20you\x20want\x20to\x20remove\x20your\x20review\x20from\x20the\x20wall?'))return;const _0x501c53=this[_0x3d5d21(0xbe)](_0x3559c7),_0x156cd6=(_0x3559c7?.['review']||'')['trim'](),_0x2e30bc=(_0x3559c7?.[_0x3d5d21(0x21a)]||'')['trim'](),_0x33ad73=_0x3559c7?.['supabaseId']||(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i['test'](String(_0x57fa27))||/^\d+$/['test'](String(_0x57fa27))?String(_0x57fa27):null),_0x2b40fd=_0x3559c7?.[_0x3d5d21(0x1c8)]||(!String(_0x57fa27)['startsWith'](_0x3d5d21(0x127))&&!String(_0x57fa27)[_0x3d5d21(0x242)](_0x3d5d21(0x184))&&!String(_0x57fa27)['startsWith']('sb_')&&!/^[0-9a-f]{8}-/i[_0x3d5d21(0x24b)](String(_0x57fa27))?String(_0x57fa27):null);if(_0x57fa27)this[_0x3d5d21(0x106)][_0x3d5d21(0x1bf)](String(_0x57fa27));if(_0x501c53)this[_0x3d5d21(0x106)][_0x3d5d21(0x1bf)](_0x501c53);if(_0x33ad73)this['deletedSignatures'][_0x3d5d21(0x1bf)](_0x33ad73);if(_0x2b40fd)this[_0x3d5d21(0x106)][_0x3d5d21(0x1bf)](_0x2b40fd);localStorage[_0x3d5d21(0x103)](_0x3d5d21(0x12c),JSON[_0x3d5d21(0xcd)](Array[_0x3d5d21(0x241)](this[_0x3d5d21(0x106)]))),this[_0x3d5d21(0x235)]=this[_0x3d5d21(0x235)]['filter'](_0xf9ac3a=>String(_0xf9ac3a['id'])!==String(_0x57fa27)&&(!_0x501c53||this['getReviewSignature'](_0xf9ac3a)!==_0x501c53));if(_0x57fa27)this['myReviewKeys'][_0x3d5d21(0x21d)](String(_0x57fa27));if(_0x501c53)this['myReviewKeys'][_0x3d5d21(0x21d)](_0x501c53);if(_0x33ad73)this[_0x3d5d21(0x1d2)][_0x3d5d21(0x21d)](_0x33ad73);if(_0x2b40fd)this['myReviewKeys'][_0x3d5d21(0x21d)](_0x2b40fd);localStorage[_0x3d5d21(0x103)](_0x3d5d21(0xb6),JSON[_0x3d5d21(0xcd)](Array[_0x3d5d21(0x241)](this[_0x3d5d21(0x1d2)]))),localStorage[_0x3d5d21(0x103)](_0x3d5d21(0x1a8),JSON[_0x3d5d21(0xcd)](this[_0x3d5d21(0x235)])),this['renderStats'](),this[_0x3d5d21(0x223)](),this[_0x3d5d21(0x1a5)]('🗑️\x20Review\x20removed\x20from\x20the\x20wall.'),this[_0x3d5d21(0xb9)]({'type':_0x3d5d21(0x100),'reviewId':String(_0x57fa27),'signature':_0x501c53}),this['deleteSupabaseReviewREST'](_0x57fa27,_0x33ad73,_0x156cd6);try{const _0x3cc8e4=await this[_0x3d5d21(0x1ef)]();if(_0x3cc8e4){if(_0x156cd6)await _0x3cc8e4[_0x3d5d21(0x241)](_0x3d5d21(0xfd))['delete']()['eq']('review',_0x156cd6)['catch'](()=>{});if(_0x33ad73)await _0x3cc8e4[_0x3d5d21(0x241)]('student_reviews')[_0x3d5d21(0x21d)]()['eq']('id',_0x33ad73)[_0x3d5d21(0x13b)](()=>{});}}catch(_0x3688fa){}try{if(window[_0x3d5d21(0x256)]&&window['firebaseServices']['db']){const {db:_0x219759,doc:_0x56e0f8,deleteDoc:_0x1393e7,collection:_0x4b120e,query:_0x48a51b,where:_0x179dfb,getDocs:_0x3dda47}=window[_0x3d5d21(0x256)];if(_0x2b40fd)try{await _0x1393e7(_0x56e0f8(_0x219759,'student_reviews',_0x2b40fd));}catch(_0x28097f){}if(_0x156cd6&&_0x48a51b&&_0x179dfb&&_0x3dda47)try{const _0x1bd98d=_0x48a51b(_0x4b120e(_0x219759,_0x3d5d21(0xfd)),_0x179dfb(_0x3d5d21(0x1ce),'==',_0x156cd6)),_0x12910d=await _0x3dda47(_0x1bd98d);_0x12910d[_0x3d5d21(0x179)](async _0x34e4b6=>{const _0x27b8b6=_0x3d5d21;await _0x1393e7(_0x34e4b6['ref'])[_0x27b8b6(0x13b)](()=>{});});}catch(_0xa2061){}}}catch(_0x8024df){console['warn'](_0x3d5d21(0xb3),_0x8024df);}}['toggleExpand'](_0x3f99fe){const _0xee0ed5=_0x52d8cb;if(!_0x3f99fe)return;const _0x14570b=_0x3f99fe[_0xee0ed5(0x24f)](_0xee0ed5(0x200)),_0x6c6e4a=_0x3f99fe['closest']('.rc-text-wrapper');if(!_0x6c6e4a)return;const _0x2ce4ed=_0x6c6e4a[_0xee0ed5(0x22f)](_0xee0ed5(0x11f));if(!_0x2ce4ed)return;const _0x50f9ed=_0x2ce4ed[_0xee0ed5(0x1ec)][_0xee0ed5(0xf9)](_0xee0ed5(0x248));_0x2ce4ed[_0xee0ed5(0x1ec)][_0xee0ed5(0xf9)](_0xee0ed5(0x125),!_0x50f9ed);if(_0x14570b){_0x14570b[_0xee0ed5(0x1ec)][_0xee0ed5(0xf9)](_0xee0ed5(0x115),_0x50f9ed);const _0xa8ad24=_0x14570b[_0xee0ed5(0x227)](_0xee0ed5(0x226));if(_0xa8ad24){if(_0x50f9ed)this[_0xee0ed5(0xc7)][_0xee0ed5(0x1bf)](_0xa8ad24);else this['expandedReviewKeys'][_0xee0ed5(0x21d)](_0xa8ad24);}}const _0x3177b2=_0x3f99fe['querySelector'](_0xee0ed5(0x258)),_0xd48580=_0x3f99fe[_0xee0ed5(0x22f)]('i');if(_0x3177b2)_0x3177b2[_0xee0ed5(0x1d1)]=_0x50f9ed?'See\x20Less':_0xee0ed5(0x1eb);_0xd48580&&(_0xd48580['className']=_0x50f9ed?'fas\x20fa-chevron-up':'fas\x20fa-chevron-down');_0x3f99fe[_0xee0ed5(0x110)](_0xee0ed5(0xc1),_0x50f9ed?_0xee0ed5(0x114):_0xee0ed5(0xf4));if(_0x50f9ed)clearTimeout(this[_0xee0ed5(0x1dc)]),this[_0xee0ed5(0x197)]=!![];else this['expandedReviewKeys']['size']===0x0&&this[_0xee0ed5(0x203)](0x708);}[_0x52d8cb(0xce)](){const _0x131ca2=_0x52d8cb,_0x253580=document[_0x131ca2(0x21b)](_0x131ca2(0x221)),_0x16816b=document[_0x131ca2(0x21b)](_0x131ca2(0x1de)),_0x46a98c=document[_0x131ca2(0x21b)](_0x131ca2(0x255)),_0x1bee43=document[_0x131ca2(0x21b)](_0x131ca2(0x1b0));if(_0x16816b&&_0x253580){const _0x693276=_0x16816b[_0x131ca2(0x1d5)]>_0x16816b[_0x131ca2(0x17a)]+0x6;_0x253580['classList'][_0x131ca2(0xf9)]('is-scrollable',_0x693276),_0x16816b[_0x131ca2(0x1ec)][_0x131ca2(0xf9)](_0x131ca2(0x151),!_0x693276);if(_0x46a98c)_0x46a98c[_0x131ca2(0x1b9)][_0x131ca2(0x17d)]=_0x693276?_0x131ca2(0x195):_0x131ca2(0x13f);if(_0x1bee43)_0x1bee43[_0x131ca2(0x1b9)]['display']=_0x693276?_0x131ca2(0x195):_0x131ca2(0x13f);}document[_0x131ca2(0x18f)](_0x131ca2(0x200))[_0x131ca2(0x179)](_0xbe767=>{const _0x2726c8=_0x131ca2,_0x5134e7=_0xbe767[_0x2726c8(0x22f)](_0x2726c8(0x11f)),_0x4d9db0=_0xbe767[_0x2726c8(0x22f)](_0x2726c8(0x16c));if(!_0x5134e7||!_0x4d9db0)return;if(_0x5134e7['classList']['contains']('expanded')){_0x4d9db0['style'][_0x2726c8(0x17d)]='inline-flex';return;}const _0xcf85a0=_0x5134e7[_0x2726c8(0x1b3)]>_0x5134e7[_0x2726c8(0x202)]+0x2;_0x4d9db0['style']['display']=_0xcf85a0?_0x2726c8(0x189):'none';});}[_0x52d8cb(0xf8)](){const _0x3df6c3=_0x52d8cb;let _0x364c04=0x0,_0x2365bc=0x0;for(const _0x45ed5c of this[_0x3df6c3(0x235)]){const _0x4505b2=parseFloat(_0x45ed5c[_0x3df6c3(0x143)]);!isNaN(_0x4505b2)&&_0x4505b2>0x0&&(_0x364c04+=_0x4505b2,_0x2365bc++);}const _0x2598e2=this[_0x3df6c3(0x235)][_0x3df6c3(0xc2)],_0x48c329=_0x2365bc>0x0?_0x364c04/_0x2365bc:0x0,_0x4d1f68=_0x2365bc>0x0?(Math[_0x3df6c3(0x185)](_0x48c329*0xa)/0xa)[_0x3df6c3(0x205)](0x1):_0x3df6c3(0x1af),_0x5aebe8=document[_0x3df6c3(0x21b)](_0x3df6c3(0x136)),_0x48abf0=document[_0x3df6c3(0x21b)]('stat-total-voices'),_0x446094=document[_0x3df6c3(0x21b)](_0x3df6c3(0x1f3)),_0xf892ad=document['getElementById'](_0x3df6c3(0x15d));if(_0x5aebe8)_0x5aebe8[_0x3df6c3(0x1d1)]=_0x4d1f68;if(_0x48abf0)_0x48abf0[_0x3df6c3(0x1d1)]=_0x2598e2[_0x3df6c3(0x17c)]();if(_0xf892ad)_0xf892ad[_0x3df6c3(0x1d1)]=_0x2598e2+_0x3df6c3(0x132);_0x446094&&(_0x2365bc>0x0?_0x446094[_0x3df6c3(0x20d)]=this[_0x3df6c3(0x156)](_0x48c329):_0x446094[_0x3df6c3(0x20d)]=_0x3df6c3(0x1ab));}[_0x52d8cb(0x1c1)](_0x2c808e){const _0xbcd893=_0x52d8cb,_0x3457a7=this[_0xbcd893(0xbe)](_0x2c808e),_0xa794f0=String(_0x2c808e['id']||_0x3457a7),_0x44b123=this['expandedReviewKeys'][_0xbcd893(0xd2)](_0xa794f0),_0x538f8e=this[_0xbcd893(0x23e)][_0xbcd893(0xd2)](String(_0x2c808e['id']))||_0x3457a7&&this[_0xbcd893(0x23e)]['has'](_0x3457a7),_0x467652=this[_0xbcd893(0xc5)](_0x2c808e[_0xbcd893(0x1c0)]||_0x2c808e['created_at']),_0x351144=this[_0xbcd893(0x17b)](_0x2c808e[_0xbcd893(0x1ac)]||_0xbcd893(0xe0)),_0x13f6fa=this['escapeHTML'](_0x2c808e[_0xbcd893(0x232)]||_0xbcd893(0x183)),_0x1262df=String(_0x2c808e[_0xbcd893(0x1ce)]||'')[_0xbcd893(0x22d)](),_0x29064d=this[_0xbcd893(0x17b)](_0x1262df),_0x2b648b=(_0x351144||'S')[_0xbcd893(0x168)](0x0)[_0xbcd893(0x1f1)](),_0x399513=parseFloat(_0x2c808e['rating'])||0x5,_0x3f9257=_0x1262df[_0xbcd893(0xc2)]>0x55||/[\r\n]/[_0xbcd893(0x24b)](_0x1262df)||_0x44b123,_0x2224af=this[_0xbcd893(0x154)](_0x2c808e),_0x27218a=typeof _0x2c808e[_0xbcd893(0x239)]==='number'?_0x2c808e[_0xbcd893(0x239)]:parseInt(_0x2c808e[_0xbcd893(0x239)],0xa)||0x0;return'\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22review-card-h-v2\x20'+(_0x2c808e[_0xbcd893(0x152)]?_0xbcd893(0x177):'')+'\x20'+(_0x44b123?_0xbcd893(0x115):'')+_0xbcd893(0x1e8)+this[_0xbcd893(0x17b)](_0xa794f0)+_0xbcd893(0x14d)+(_0x2c808e[_0xbcd893(0x1bc)]?'<img\x20src=\x22'+_0x2c808e[_0xbcd893(0x1bc)]+_0xbcd893(0x1e0)+_0x351144+_0xbcd893(0xe5)+_0x2b648b+_0xbcd893(0x1a0):_0xbcd893(0x22a)+_0x2b648b+_0xbcd893(0x17e))+_0xbcd893(0xbc)+_0x351144+_0xbcd893(0x194)+(_0x2c808e['verified']!==![]?'<span\x20title=\x22Verified\x20Student\x22><i\x20class=\x22fas\x20fa-check-circle\x22\x20style=\x22color:#10b981;\x20font-size:0.68rem;\x22></i></span>':'')+_0xbcd893(0x188)+_0x13f6fa+_0xbcd893(0x1ea)+_0x399513[_0xbcd893(0x205)](0x1)+_0xbcd893(0x22e)+this[_0xbcd893(0x156)](_0x399513)+_0xbcd893(0x161)+(_0x3f9257?_0x44b123?_0xbcd893(0x248):_0xbcd893(0x125):'')+_0xbcd893(0x181)+_0x29064d+'\x22\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'+(_0x3f9257?_0xbcd893(0x172)+(_0x44b123?'true':'false')+'\x22\x20onclick=\x22window.skilReviews\x20&&\x20window.skilReviews.toggleExpand(this)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span>'+(_0x44b123?'See\x20Less':'See\x20More')+_0xbcd893(0x1f7)+(_0x44b123?_0xbcd893(0xb7):_0xbcd893(0x107))+_0xbcd893(0xfa):'')+_0xbcd893(0x1d7)+_0x467652+'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22rc-actions-group\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'+(_0x2224af?_0xbcd893(0xd9)+_0x2c808e['id']+_0xbcd893(0x216):'')+'\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20type=\x22button\x22\x20class=\x22rc-like-btn-v2\x20'+(_0x538f8e?'liked':'')+'\x22\x20data-like-id=\x22'+_0x2c808e['id']+_0xbcd893(0x1fd)+_0x2c808e['id']+_0xbcd893(0x24e)+(_0x538f8e?'Upvoted\x20(Locked)':_0xbcd893(0x162))+_0xbcd893(0x1cd)+_0x27218a+_0xbcd893(0x113);}[_0x52d8cb(0x223)](){const _0x1b467e=_0x52d8cb,_0xb7bc54=document[_0x1b467e(0x21b)](_0x1b467e(0x1de));if(!_0xb7bc54)return;const _0x2ef37f=document[_0x1b467e(0x21b)](_0x1b467e(0x15d));_0x2ef37f&&(_0x2ef37f[_0x1b467e(0x1d1)]=this['reviews'][_0x1b467e(0xc2)]+_0x1b467e(0x132));if(this[_0x1b467e(0x235)]['length']===0x0){_0xb7bc54['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22flex:\x200\x200\x20100%;\x20text-align:\x20center;\x20padding:\x201.5rem\x201rem;\x20background:\x20#070b14;\x20border:\x201px\x20dashed\x20rgba(255,255,255,0.1);\x20border-radius:\x2012px;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22fas\x20fa-comment-dots\x22\x20style=\x22font-size:\x201.4rem;\x20color:\x20#6366f1;\x20margin-bottom:\x200.3rem;\x22></i>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<h4\x20style=\x22color:#f8fafc;\x20margin-bottom:0.2rem;\x20font-size:\x200.85rem;\x22>No\x20reviews\x20yet</h4>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<p\x20style=\x22color:#94a3b8;\x20font-size:0.75rem;\x20margin:0;\x22>Be\x20the\x20first\x20student\x20to\x20rate\x20SKiL\x20MATRiX\x20in\x20the\x20composer\x20box\x20above!</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20',this[_0x1b467e(0xce)]();return;}_0xb7bc54['innerHTML']=this[_0x1b467e(0x235)][_0x1b467e(0xd0)](_0x18ee4e=>this[_0x1b467e(0x1c1)](_0x18ee4e))[_0x1b467e(0xb5)](''),requestAnimationFrame(()=>this[_0x1b467e(0xce)]());}['renderStarsHTML'](_0x224150){const _0x4e97f7=_0x52d8cb;let _0x76c37e='';for(let _0x49c184=0x1;_0x49c184<=0x5;_0x49c184++){if(_0x224150>=_0x49c184)_0x76c37e+=_0x4e97f7(0x123);else _0x224150>=_0x49c184-0.5?_0x76c37e+=_0x4e97f7(0x1f2):_0x76c37e+='<i\x20class=\x22far\x20fa-star\x22></i>';}return _0x76c37e;}[_0x52d8cb(0xc5)](_0x17bf33){const _0x10fc5b=_0x52d8cb;if(!_0x17bf33)return _0x10fc5b(0xe2);try{const _0x3c526b=new Date(_0x17bf33),_0x5e2162=new Date(),_0x2481d0=Math[_0x10fc5b(0x247)]((_0x5e2162-_0x3c526b)/0x3e8);if(_0x2481d0<0x3c)return _0x10fc5b(0x1b2);if(_0x2481d0<0xe10)return Math[_0x10fc5b(0x247)](_0x2481d0/0x3c)+_0x10fc5b(0x19a);if(_0x2481d0<0x15180)return Math[_0x10fc5b(0x247)](_0x2481d0/0xe10)+_0x10fc5b(0x23a);if(_0x2481d0<0x278d00)return Math[_0x10fc5b(0x247)](_0x2481d0/0x15180)+'d\x20ago';return Math[_0x10fc5b(0x247)](_0x2481d0/0x278d00)+_0x10fc5b(0xb8);}catch(_0x3aa685){return'Recently';}}[_0x52d8cb(0x1a5)](_0x496f1b){const _0x112a9e=_0x52d8cb;let _0x4dcd14=document[_0x112a9e(0x21b)](_0x112a9e(0x130));!_0x4dcd14&&(_0x4dcd14=document[_0x112a9e(0x238)](_0x112a9e(0x210)),_0x4dcd14['id']=_0x112a9e(0x130),_0x4dcd14[_0x112a9e(0x1fb)]=_0x112a9e(0x1a4),document[_0x112a9e(0xdb)]['appendChild'](_0x4dcd14)),_0x4dcd14['innerHTML']=_0x112a9e(0x212)+_0x496f1b+_0x112a9e(0x155),_0x4dcd14[_0x112a9e(0x1ec)]['add'](_0x112a9e(0x108)),clearTimeout(this[_0x112a9e(0x21f)]),this[_0x112a9e(0x21f)]=setTimeout(()=>{const _0x414691=_0x112a9e;_0x4dcd14[_0x414691(0x1ec)]['remove'](_0x414691(0x108));},0xc80);}}document['readyState']===_0x52d8cb(0x10e)?document[_0x52d8cb(0x166)](_0x52d8cb(0x1d0),()=>{const _0x21bc2c=_0x52d8cb;window[_0x21bc2c(0x18d)]=new SKiLReviewsEngine();}):window[_0x52d8cb(0x18d)]=new SKiLReviewsEngine();
+/**
+ * SKiL MATRiX - Real Student Reviews & Ratings Engine
+ * Deep Obsidian & Indigo Theme • Unique Cards (Strict Deduplication) • Seamless Auth & Verified Reviews
+ * Dual Real-Time Sync with Cloudflare D1 and Firebase Firestore.
+ */
+
+class SKiLReviewsEngine {
+    constructor() {
+        this.reviews = [];
+        this.selectedRating = 0; // Starts at 0 by default (unselected)
+        this.likedReviewIds = new Set(JSON.parse(localStorage.getItem('skm_liked_reviews') || '[]'));
+        this.myReviewKeys = new Set(JSON.parse(localStorage.getItem('skm_my_review_keys') || '[]'));
+        this.deletedSignatures = new Set(JSON.parse(localStorage.getItem('skm_deleted_signatures') || '[]'));
+        this.expandedReviewKeys = new Set();
+        this.animFrameId = null;
+        this.isUserInteracting = false;
+        this.scrollPos = 0;
+        this._pauseTimer = null;
+        this._isSubmitting = false;
+        this.broadcastChannel = null;
+        
+        // 1. Load locally cached real reviews and purge any previous fake/demo reviews
+        try {
+            const localSaved = JSON.parse(localStorage.getItem('skm_user_reviews_cache') || '[]');
+            if (Array.isArray(localSaved) && localSaved.length > 0) {
+                const realReviews = localSaved.filter(r => r && !String(r.id).startsWith('demo_'));
+                this.reviews = this.deduplicateReviews(realReviews);
+            } else {
+                this.reviews = [];
+            }
+        } catch (e) {
+            this.reviews = [];
+        }
+
+        // Clean local cache with real entries only
+        localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+
+        // 2. Initialize UI immediately
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.setupRatingSelector();
+        this.setupCarouselControls();
+        this.setupAuthObserver();
+        this.setupCrossTabSync();
+        
+        // Render UI immediately
+        this.renderStats();
+        this.renderReviews();
+        this.startInfiniteLoop();
+
+        // 3. Connect live database in background
+        this.connectLiveDatabase();
+    }
+
+    escapeHTML(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    getCurrentUser() {
+        let currentUser = null;
+        if (window.firebaseServices && window.firebaseServices.auth) {
+            currentUser = window.firebaseServices.auth.currentUser;
+        }
+        if (!currentUser) {
+            try {
+                currentUser = JSON.parse(localStorage.getItem('auth_user_full') || localStorage.getItem('user') || 'null');
+            } catch (err) {}
+        }
+        return currentUser;
+    }
+
+    isMyReview(r) {
+        if (!r) return false;
+        if (r.id && String(r.id).startsWith('demo_')) return false;
+
+        const user = this.getCurrentUser();
+        // If not logged in, visitors/guests can NEVER delete any review
+        if (!user || user.isGuest) return false;
+
+        // Admin override (Admin can delete/moderate reviews)
+        if (user.role === 'admin' || user.role === 'superadmin' || user.isAdmin || 
+            (user.email && (user.email.toLowerCase() === 'skilmatrix3@gmail.com' || user.email.toLowerCase() === 'tanishqagrawal1103@gmail.com'))) {
+            return true;
+        }
+
+        // 1. Strict match by verified user email
+        if (r.email && user.email && r.email.trim().toLowerCase() === user.email.trim().toLowerCase()) {
+            return true;
+        }
+
+        // 2. Strict match by stored session submission keys
+        const myKeys = this.myReviewKeys;
+        if (myKeys && myKeys.size > 0) {
+            if (r.id && myKeys.has(String(r.id))) return true;
+            const sig = this.getReviewSignature(r);
+            if (sig && myKeys.has(sig)) return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Generate unique signature for a review to prevent duplicate cards
+     */
+    getReviewSignature(r) {
+        if (!r) return '';
+        if (r.id && String(r.id).startsWith('demo_')) return String(r.id);
+        const normReview = (r.review || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const normName = (r.name || '').trim().toLowerCase();
+        if (normReview) {
+            return `${normName}::${normReview}`;
+        }
+        return String(r.id || Math.random());
+    }
+
+    /**
+     * Deduplicate an array of reviews keeping the most authoritative version
+     * Filters out any reviews marked as deleted
+     */
+    deduplicateReviews(list) {
+        if (!Array.isArray(list)) return [];
+        const seen = new Map();
+        
+        for (const item of list) {
+            if (!item) continue;
+            if (item.id && String(item.id).startsWith('demo_')) continue;
+            const sig = this.getReviewSignature(item);
+            if (!sig) continue;
+            
+            // If marked as deleted by user, skip it everywhere
+            if (this.deletedSignatures.has(sig) || (item.id && this.deletedSignatures.has(String(item.id)))) {
+                continue;
+            }
+
+            const itemLikes = typeof item.likes === 'number' ? item.likes : (parseInt(item.likes, 10) || 0);
+            const isItemUUID = item.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(item.id));
+            const itemSbId = item.supabaseId || (isItemUUID ? String(item.id) : null);
+            const itemFsId = item.firestoreId || (!isItemUUID && item.id && !String(item.id).startsWith('rev_') && !String(item.id).startsWith('sb_') && !String(item.id).startsWith('demo_') ? String(item.id) : null);
+            
+            if (seen.has(sig)) {
+                const existing = seen.get(sig);
+                const existingLikes = typeof existing.likes === 'number' ? existing.likes : (parseInt(existing.likes, 10) || 0);
+                const isItemDB = item.id && !String(item.id).startsWith('rev_') && !String(item.id).startsWith('temp_');
+                const isExistingDB = existing.id && !String(existing.id).startsWith('rev_') && !String(existing.id).startsWith('temp_');
+                
+                const combinedLikes = Math.max(existingLikes, itemLikes);
+
+                const merged = {
+                    ...existing,
+                    ...item,
+                    supabaseId: itemSbId || existing.supabaseId || null,
+                    firestoreId: itemFsId || existing.firestoreId || null,
+                    id: (isItemDB ? String(item.id) : (isExistingDB ? String(existing.id) : String(item.id || existing.id))),
+                    likes: combinedLikes,
+                    isNew: existing.isNew && !isItemDB
+                };
+                seen.set(sig, merged);
+            } else {
+                seen.set(sig, {
+                    ...item,
+                    id: String(item.id || 'rev_' + Date.now()),
+                    supabaseId: itemSbId,
+                    firestoreId: itemFsId,
+                    likes: itemLikes
+                });
+            }
+        }
+        
+        return Array.from(seen.values()).sort((a, b) => {
+            const timeA = new Date(a.createdAt || a.created_at || 0).getTime();
+            const timeB = new Date(b.createdAt || b.created_at || 0).getTime();
+            return timeB - timeA;
+        });
+    }
+
+    mergeReviews(newReviews) {
+        const combined = [...this.reviews];
+        if (Array.isArray(newReviews)) {
+            combined.push(...newReviews);
+        }
+
+        this.reviews = this.deduplicateReviews(combined);
+    }
+
+    setupCrossTabSync() {
+        // 1. Zero-latency BroadcastChannel sync across all open tabs
+        if (typeof BroadcastChannel !== 'undefined') {
+            try {
+                this.broadcastChannel = new BroadcastChannel('skil_reviews_sync_bus');
+                this.broadcastChannel.onmessage = (event) => {
+                    this.handleIncomingBroadcast(event.data);
+                };
+            } catch (e) {}
+        }
+
+        // 2. Storage event listener (fallback multi-window sync)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'skm_user_reviews_cache' && e.newValue) {
+                try {
+                    const updated = JSON.parse(e.newValue);
+                    if (Array.isArray(updated)) {
+                        this.reviews = this.deduplicateReviews(updated);
+                        this.renderStats();
+                        this.renderReviews();
+                    }
+                } catch (err) {}
+            }
+            if (e.key === 'skm_liked_reviews' && e.newValue) {
+                try {
+                    this.likedReviewIds = new Set(JSON.parse(e.newValue));
+                    this.renderReviews();
+                } catch (err) {}
+            }
+            if (e.key === 'skm_deleted_signatures' && e.newValue) {
+                try {
+                    this.deletedSignatures = new Set(JSON.parse(e.newValue));
+                    this.reviews = this.deduplicateReviews(this.reviews);
+                    this.renderStats();
+                    this.renderReviews();
+                } catch (err) {}
+            }
+        });
+    }
+
+    broadcastReviewEvent(data) {
+        if (this.broadcastChannel) {
+            try {
+                this.broadcastChannel.postMessage(data);
+            } catch (e) {}
+        }
+    }
+
+    handleIncomingBroadcast(msg) {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'DELETE') {
+            const { reviewId, signature } = msg;
+            if (reviewId) this.deletedSignatures.add(String(reviewId));
+            if (signature) this.deletedSignatures.add(signature);
+            this.reviews = this.reviews.filter(r => String(r.id) !== String(reviewId) && (!signature || this.getReviewSignature(r) !== signature));
+            this.renderStats();
+            this.renderReviews();
+        } else if (msg.type === 'LIKE') {
+            const { reviewId, signature, likes } = msg;
+            const target = this.reviews.find(r => (reviewId && String(r.id) === String(reviewId)) || (signature && this.getReviewSignature(r) === signature));
+            if (target) {
+                target.likes = likes;
+            }
+            const isThisUserLiked = (reviewId && this.likedReviewIds.has(String(reviewId))) || (signature && this.likedReviewIds.has(signature));
+            this.updateLikeButtonDOM(reviewId, likes, isThisUserLiked);
+            localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+        } else if (msg.type === 'NEW_REVIEW' && msg.review) {
+            this.mergeReviews([msg.review]);
+            this.renderStats();
+            this.renderReviews();
+        }
+    }
+
+    updateLikeButtonDOM(reviewId, count, isLiked) {
+        const stringId = String(reviewId);
+        const allMatchingBtns = document.querySelectorAll(`[data-like-id="${stringId}"]`);
+        allMatchingBtns.forEach(btn => {
+            if (isLiked !== undefined) {
+                btn.classList.toggle('liked', !!isLiked);
+                btn.setAttribute('title', isLiked ? 'Upvoted (Locked)' : 'Upvote Review');
+            }
+            const countSpan = btn.querySelector('.like-count');
+            if (countSpan) {
+                countSpan.textContent = typeof count === 'number' ? count : (parseInt(count, 10) || 0);
+            }
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.classList.remove('heart-popping');
+                void icon.offsetWidth; // Trigger reflow
+                icon.classList.add('heart-popping');
+            }
+        });
+    }
+
+    setupAuthObserver() {
+        const updateAuthUI = (user) => {
+            const authBar = document.getElementById('user-auth-state-bar');
+            const submitBtn = document.getElementById('btn-submit-review-action');
+            const nameInput = document.getElementById('rv-input-name');
+
+            if (user && !user.isGuest) {
+                let rawName = user.displayName || user.name || '';
+                if (!rawName) {
+                    if (user.email) {
+                        const prefix = user.email.split('@')[0];
+                        rawName = prefix.charAt(0).toUpperCase() + prefix.slice(1);
+                    } else {
+                        rawName = 'Verified Student';
+                    }
+                }
+                const name = this.escapeHTML(rawName);
+                const photo = user.photoURL || user.photo || '';
+                const email = this.escapeHTML(user.email || '');
+                const initial = (name || 'S').charAt(0).toUpperCase();
+
+                // Prefill custom name field if not manually modified
+                if (nameInput) {
+                    if (!nameInput.value || nameInput.value === 'Student Reviewer') {
+                        nameInput.value = rawName;
+                    }
+                    nameInput.placeholder = `Your Name (e.g. ${name})`;
+                }
+                
+                if (authBar) {
+                    authBar.innerHTML = `
+                        <div class="auth-user-preview-compact">
+                            ${photo 
+                                ? `<img src="${photo}" alt="${name}" class="auth-user-img-compact" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'auth-user-avatar-initial-compact\\'>${initial}</div>'">` 
+                                : `<div class="auth-user-avatar-initial-compact">${initial}</div>`
+                            }
+                            <div class="rc-name-col">
+                                <div class="auth-user-name-compact">${name}</div>
+                                <div class="rc-sub-compact">${email || 'Engineering Student'}</div>
+                            </div>
+                        </div>
+                        <div class="auth-verified-badge-pill">
+                            <i class="fas fa-check-circle"></i> Verified ✓
+                        </div>
+                    `;
+                }
+
+                if (submitBtn && !this._isSubmitting) {
+                    submitBtn.classList.remove('needs-auth');
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> <span>Submit Review</span>';
+                }
+            } else {
+                if (nameInput) {
+                    nameInput.placeholder = 'Your Name (Sign in with Google)';
+                }
+
+                if (authBar) {
+                    authBar.innerHTML = `
+                        <div class="auth-user-preview-compact">
+                            <div class="auth-user-avatar-initial-compact"><i class="fas fa-user-graduate"></i></div>
+                            <div class="rc-name-col">
+                                <div class="auth-user-name-compact">Student Reviewer</div>
+                                <div class="rc-sub-compact"><span style="color: #fbbf24;"><i class="fas fa-lock" style="font-size:0.6rem;"></i> Sign in required to post</span></div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-google-auth-micro" id="rv-google-login-btn">
+                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                            <span>Sign in</span>
+                        </button>
+                    `;
+
+                    const googleBtn = document.getElementById('rv-google-login-btn');
+                    if (googleBtn) {
+                        googleBtn.addEventListener('click', () => this.handleGoogleLogin());
+                    }
+                }
+
+                if (submitBtn && !this._isSubmitting) {
+                    submitBtn.classList.add('needs-auth');
+                    submitBtn.innerHTML = '<i class="fab fa-google"></i> <span>Sign In with Google to Submit</span>';
+                }
+            }
+        };
+
+        // 1. Firebase Auth state listener
+        if (window.firebaseServices && window.firebaseServices.auth) {
+            window.firebaseServices.onAuthStateChanged(window.firebaseServices.auth, (user) => {
+                updateAuthUI(user);
+                this.renderReviews();
+            });
+        }
+
+        // 2. Custom global auth-ready listener
+        window.addEventListener('auth-ready', (e) => {
+            if (e.detail && (e.detail.currentUser || e.detail.user)) {
+                updateAuthUI(e.detail.currentUser || e.detail.user);
+                this.renderReviews();
+            }
+        });
+        
+        // 3. Fallback from local storage caches
+        try {
+            const cached = JSON.parse(localStorage.getItem('auth_user_full') || localStorage.getItem('user') || 'null');
+            if (cached) updateAuthUI(cached);
+            else updateAuthUI(null);
+        } catch (e) {
+            updateAuthUI(null);
+        }
+    }
+
+    async handleGoogleLogin() {
+        try {
+            if (window.firebaseServices && window.firebaseServices.auth) {
+                const { auth, provider, signInWithPopup } = window.firebaseServices;
+                const result = await signInWithPopup(auth, provider);
+                if (result && result.user) {
+                    const user = result.user;
+                    const userData = {
+                        id: user.uid,
+                        uid: user.uid,
+                        name: user.displayName || 'Verified Student',
+                        displayName: user.displayName || 'Verified Student',
+                        email: user.email,
+                        photo: user.photoURL || '',
+                        photoURL: user.photoURL || '',
+                        isGuest: false
+                    };
+                    localStorage.setItem('auth_user_full', JSON.stringify(userData));
+                    this.showToast(`✅ Welcome ${user.displayName || 'Student'}! You are now verified.`);
+                    
+                    const authBar = document.getElementById('user-auth-state-bar');
+                    if (authBar) {
+                        const name = this.escapeHTML(userData.name);
+                        const initial = (name || 'S').charAt(0).toUpperCase();
+                        authBar.innerHTML = `
+                            <div class="auth-user-preview-compact">
+                                ${userData.photo 
+                                    ? `<img src="${userData.photo}" alt="${name}" class="auth-user-img-compact" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'auth-user-avatar-initial-compact\\'>${initial}</div>'">` 
+                                    : `<div class="auth-user-avatar-initial-compact">${initial}</div>`
+                                }
+                                <div class="rc-name-col">
+                                    <div class="auth-user-name-compact">${name}</div>
+                                    <div class="rc-sub-compact">${userData.email || 'Engineering Student'}</div>
+                                </div>
+                            </div>
+                            <div class="auth-verified-badge-pill">
+                                <i class="fas fa-check-circle"></i> Verified ✓
+                            </div>
+                        `;
+                    }
+                    const submitBtn = document.getElementById('btn-submit-review-action');
+                    if (submitBtn) {
+                        submitBtn.classList.remove('needs-auth');
+                        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> <span>Submit Review</span>';
+                    }
+                    return userData;
+                }
+            } else {
+                window.location.href = 'pages/login.html';
+            }
+        } catch (err) {
+            console.warn('Google sign-in status:', err);
+            if (err && err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+                this.showToast('⚠️ Could not complete Google sign in.');
+            }
+        }
+        return null;
+    }
+
+    setupRatingSelector() {
+        const starContainer = document.getElementById('rv-star-container');
+        const feedbackText = document.getElementById('rv-star-feedback');
+        if (!starContainer || !feedbackText) return;
+
+        const starLabels = {
+            1: '★ 1.0 (Needs Work)',
+            2: '★★ 2.0 (Fair)',
+            3: '★★★ 3.0 (Good)',
+            4: '★★★★ 4.0 (Great)',
+            5: '★★★★★ 5.0 (Excellent)'
+        };
+
+        const updateStarsUI = (rating) => {
+            const stars = starContainer.querySelectorAll('.interactive-star-v2');
+            stars.forEach((star, index) => {
+                const starVal = index + 1;
+                const isFilled = rating > 0 && starVal <= rating;
+                star.classList.toggle('active', isFilled);
+                star.classList.toggle('fas', isFilled);
+                star.classList.toggle('far', !isFilled);
+            });
+
+            if (rating > 0) {
+                feedbackText.textContent = starLabels[rating] || `${rating}.0 Stars`;
+            } else {
+                feedbackText.textContent = 'Tap to rate (1–5 Stars)';
+            }
+        };
+
+        // Start at 0 by default
+        updateStarsUI(this.selectedRating);
+
+        const stars = starContainer.querySelectorAll('.interactive-star-v2');
+        stars.forEach((star) => {
+            star.addEventListener('mouseenter', () => {
+                const hoverVal = parseInt(star.getAttribute('data-val'), 10);
+                stars.forEach((s, idx) => {
+                    const isHovered = idx + 1 <= hoverVal;
+                    s.classList.toggle('hovered', isHovered);
+                    s.classList.toggle('fas', isHovered);
+                    s.classList.toggle('far', !isHovered);
+                });
+                feedbackText.textContent = starLabels[hoverVal];
+            });
+
+            star.addEventListener('mouseleave', () => {
+                stars.forEach(s => s.classList.remove('hovered'));
+                updateStarsUI(this.selectedRating);
+            });
+
+            const selectStar = (e) => {
+                this.selectedRating = parseInt(star.getAttribute('data-val'), 10);
+                updateStarsUI(this.selectedRating);
+            };
+
+            star.addEventListener('click', selectStar);
+            star.addEventListener('touchstart', selectStar, { passive: true });
+        });
+    }
+
+    setupCarouselControls() {
+        const track = document.getElementById('reviews-grid-container');
+        const trackContainer = document.getElementById('reviews-track-container') || track;
+        const btnLeft = document.getElementById('btn-carousel-left');
+        const btnRight = document.getElementById('btn-carousel-right');
+
+        if (btnLeft && track) {
+            btnLeft.addEventListener('click', () => {
+                this.pauseAutoScrollBriefly(3000);
+                track.scrollBy({ left: -332, behavior: 'smooth' });
+                setTimeout(() => { if (track) this.scrollPos = track.scrollLeft; }, 380);
+            });
+        }
+
+        if (btnRight && track) {
+            btnRight.addEventListener('click', () => {
+                this.pauseAutoScrollBriefly(3000);
+                track.scrollBy({ left: 332, behavior: 'smooth' });
+                setTimeout(() => { if (track) this.scrollPos = track.scrollLeft; }, 380);
+            });
+        }
+
+        const handleEnter = (e) => {
+            if (e && e.pointerType === 'touch') return;
+            clearTimeout(this._pauseTimer);
+            this.isUserInteracting = true;
+            if (track) this.scrollPos = track.scrollLeft;
+        };
+
+        const handleLeave = (e) => {
+            if (e && e.pointerType === 'touch') return;
+            clearTimeout(this._pauseTimer);
+            this._pauseTimer = setTimeout(() => {
+                if (track) this.scrollPos = track.scrollLeft;
+                this.isUserInteracting = false;
+            }, 250);
+        };
+
+        if (trackContainer) {
+            trackContainer.addEventListener('mouseenter', handleEnter);
+            trackContainer.addEventListener('mouseleave', handleLeave);
+
+            trackContainer.addEventListener('touchstart', () => {
+                clearTimeout(this._pauseTimer);
+                this.isUserInteracting = true;
+                if (track) this.scrollPos = track.scrollLeft;
+            }, { passive: true });
+            trackContainer.addEventListener('touchend', () => {
+                this.pauseAutoScrollBriefly(1800);
+            }, { passive: true });
+            trackContainer.addEventListener('touchcancel', () => {
+                this.pauseAutoScrollBriefly(1000);
+            }, { passive: true });
+        }
+
+        if (track) {
+            track.addEventListener('scroll', () => {
+                if (this.isUserInteracting) {
+                    this.scrollPos = track.scrollLeft;
+                }
+            }, { passive: true });
+        }
+
+        window.addEventListener('resize', () => this.updateCarouselState());
+    }
+
+    startInfiniteLoop() {
+        if (this.animFrameId) {
+            cancelAnimationFrame(this.animFrameId);
+            this.animFrameId = null;
+        }
+
+        // On the new Landing Page, the pure GPU CSS 2-half marquee handles a
+        // mathematically seamless 0px-drift circle loop — disable the old
+        // scrollLeft loop so the two never fight or jump back to card #1.
+        if (document.body && document.body.classList.contains('lp-page')) {
+            return;
+        }
+
+        const track = document.getElementById('reviews-grid-container');
+        if (!track) return;
+
+        const loopTicker = () => {
+            if (
+                track &&
+                track.children.length > 1 &&
+                !this.isUserInteracting &&
+                this.expandedReviewKeys.size === 0
+            ) {
+                const maxScroll = track.scrollWidth - track.clientWidth;
+                if (maxScroll > 12) {
+                    if (this.scrollPos >= maxScroll - 1) {
+                        this.scrollPos = 0;
+                        track.scrollTo({ left: 0, behavior: 'smooth' });
+                        this.pauseAutoScrollBriefly(2500);
+                    } else {
+                        // Keep fractional float accumulator so low-step increments never round back to 0
+                        this.scrollPos = (Number.isFinite(this.scrollPos) ? this.scrollPos : track.scrollLeft) + 0.55;
+                        track.scrollLeft = Math.round(this.scrollPos);
+                    }
+                }
+            }
+
+            this.animFrameId = requestAnimationFrame(loopTicker);
+        };
+
+        this.animFrameId = requestAnimationFrame(loopTicker);
+    }
+
+    pauseAutoScrollBriefly(delayMs = 2500) {
+        this.isUserInteracting = true;
+        clearTimeout(this._pauseTimer);
+        this._pauseTimer = setTimeout(() => {
+            const track = document.getElementById('reviews-grid-container');
+            if (track) {
+                this.scrollPos = track.scrollLeft;
+            }
+            this.isUserInteracting = false;
+        }, delayMs);
+    }
+
+    setupEventListeners() {
+        const textarea = document.getElementById('rv-textarea');
+        const charCounter = document.getElementById('rv-char-count');
+        if (textarea && charCounter) {
+            textarea.addEventListener('input', () => {
+                charCounter.textContent = `${textarea.value.length} / 500`;
+            });
+        }
+
+        const form = document.getElementById('rv-submit-form');
+        if (form) {
+            form.addEventListener('submit', (e) => this.handleReviewSubmit(e));
+        }
+    }
+
+    async fetchSupabaseReviewsREST() {
+        try {
+            const db = await this.getSupabaseClient();
+            if (!db) return null;
+            const { data, error } = await db
+                .from('student_reviews')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(50);
+            if (!error && Array.isArray(data)) return data;
+        } catch (e) {
+            console.warn('Cloudflare reviews fetch note:', e);
+        }
+        return null;
+    }
+
+    async updateSupabaseLikesREST(reviewId, supabaseId, reviewText, newCount) {
+        const targetId = supabaseId || (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(reviewId)) || /^\d+$/.test(String(reviewId)) ? String(reviewId) : null);
+
+        // 1. Primary: Atomic public RPC on Cloudflare D1 (works for BOTH Guests & Logged-In users!)
+        try {
+            const h = window.location.hostname;
+            const apiBase = (h === 'localhost' || h === '127.0.0.1') ? 'https://api.skilmatrix.site' : 'https://api.skilmatrix.site';
+            const resp = await fetch(`${apiBase}/api/rpc/like_review`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    p_review_id: targetId || '',
+                    p_review_text: (reviewText || '').trim()
+                })
+            });
+            if (resp.ok) {
+                const json = await resp.json();
+                if (json && json.success && typeof json.likes === 'number') {
+                    return { ok: true, likes: json.likes };
+                }
+            }
+        } catch (e) {
+            console.warn('Cloudflare atomic like_review RPC note:', e);
+        }
+
+        // 2. Fallback: authenticated dbClient update (if RPC not yet deployed)
+        const db = await this.getSupabaseClient();
+        if (!db) return { ok: false };
+        try {
+            if (targetId) {
+                const { error } = await db.from('student_reviews').update({ likes: newCount }).eq('id', targetId);
+                if (!error) return { ok: true, likes: newCount };
+                console.warn('Cloudflare D1 like update error:', error);
+            } else if (reviewText && reviewText.trim()) {
+                const { error } = await db.from('student_reviews').update({ likes: newCount }).eq('review', reviewText.trim());
+                if (!error) return { ok: true, likes: newCount };
+                console.warn('Cloudflare D1 like fallback error:', error);
+            }
+        } catch (e) {
+            console.warn('Cloudflare D1 like fallback exception:', e);
+        }
+        return { ok: false };
+    }
+
+    async deleteSupabaseReviewREST(reviewId, supabaseId, reviewText) {
+        const db = await this.getSupabaseClient();
+        if (!db) return;
+        const targetId = supabaseId || (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(reviewId)) || /^\d+$/.test(String(reviewId)) ? String(reviewId) : null);
+        if (targetId) {
+            try { await db.from('student_reviews').delete().eq('id', targetId); } catch (e) {}
+        }
+        if (reviewText && reviewText.trim()) {
+            try { await db.from('student_reviews').delete().eq('review', reviewText.trim()); } catch (e) {}
+        }
+    }
+
+    async getSupabaseClient() {
+        if (window.skilDb && typeof window.skilDb.from === 'function') return window.skilDb;
+        if (window.supabase && typeof window.supabase.from === 'function') return window.supabase;
+        try {
+            const m = await import('./db-client.js?v=1.0').catch(() => null)
+                   || await import('../js/db-client.js?v=1.0').catch(() => null);
+            if (m && m.dbClient) {
+                window.skilDb = m.dbClient;
+                window.supabase = m.dbClient;
+                return m.dbClient;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    /**
+     * Reconcile database reviews with local cache (authoritative sync from Supabase)
+     */
+    syncDatabaseReviewsList(dbList) {
+        if (!Array.isArray(dbList)) return;
+
+        const formattedDbReviews = dbList.map(item => {
+            const isUUID = item.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(item.id));
+            return {
+                id: item.id ? String(item.id) : ('sb_' + (item.created_at || Date.now())),
+                supabaseId: item.supabaseId || (isUUID ? String(item.id) : null),
+                firestoreId: item.firestoreId || (!isUUID && item.id && !String(item.id).startsWith('rev_') && !String(item.id).startsWith('sb_') && !String(item.id).startsWith('demo_') ? String(item.id) : null),
+                name: item.name || 'Verified Student',
+                photo: item.photo || '',
+                email: item.email || '',
+                branch: item.branch || item.college || 'Engineering Student',
+                rating: parseFloat(item.rating) || 5.0,
+                review: item.review || '',
+                likes: (item.likes !== undefined && item.likes !== null && !isNaN(parseInt(item.likes, 10))) ? parseInt(item.likes, 10) : 0,
+                verified: item.verified !== false,
+                createdAt: item.created_at || item.createdAt || new Date().toISOString()
+            };
+        }).filter(item => {
+            const sig = this.getReviewSignature(item);
+            return !this.deletedSignatures.has(sig) && !this.deletedSignatures.has(String(item.id));
+        });
+
+        // Retain only genuinely pending local submissions (created less than 20s ago that have not landed in DB yet)
+        const now = Date.now();
+        const pendingLocal = this.reviews.filter(r => {
+            if (r.id && String(r.id).startsWith('rev_') && !r.supabaseId && !r.firestoreId) {
+                const ts = parseInt(String(r.id).replace('rev_', ''), 10);
+                if (!isNaN(ts) && now - ts < 20000) return true;
+            }
+            return false;
+        });
+
+        // Database is authoritative: replace cached reviews with live database list + pending
+        const combined = [...pendingLocal, ...formattedDbReviews];
+        this.reviews = this.deduplicateReviews(combined);
+        localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+        this.renderStats();
+        this.renderReviews();
+    }
+
+    handleRemoteDelete(deletedId, oldData) {
+        const idStr = deletedId ? String(deletedId) : '';
+        const oldSig = oldData ? this.getReviewSignature(oldData) : '';
+
+        if (idStr) this.deletedSignatures.add(idStr);
+        if (oldSig) this.deletedSignatures.add(oldSig);
+        localStorage.setItem('skm_deleted_signatures', JSON.stringify(Array.from(this.deletedSignatures)));
+
+        this.reviews = this.reviews.filter(r => {
+            if (idStr && String(r.id) === idStr) return false;
+            if (oldSig && this.getReviewSignature(r) === oldSig) return false;
+            return true;
+        });
+
+        localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+        this.renderStats();
+        this.renderReviews();
+    }
+
+    handleRemoteUpdate(item) {
+        if (!item) return;
+        const formatted = {
+            id: item.id ? String(item.id) : '',
+            name: item.name || 'Verified Student',
+            photo: item.photo || '',
+            email: item.email || '',
+            branch: item.branch || item.college || 'Engineering Student',
+            rating: parseFloat(item.rating) || 5.0,
+            review: item.review || '',
+            likes: (item.likes !== undefined && item.likes !== null && !isNaN(parseInt(item.likes, 10))) ? parseInt(item.likes, 10) : 0,
+            verified: item.verified !== false,
+            createdAt: item.created_at || item.createdAt || new Date().toISOString()
+        };
+
+        const targetSig = this.getReviewSignature(formatted);
+        if (this.deletedSignatures.has(targetSig) || (formatted.id && this.deletedSignatures.has(formatted.id))) {
+            return;
+        }
+
+        let found = false;
+        this.reviews = this.reviews.map(r => {
+            if ((formatted.id && String(r.id) === formatted.id) || (targetSig && this.getReviewSignature(r) === targetSig)) {
+                found = true;
+                return { ...r, ...formatted, isNew: false };
+            }
+            return r;
+        });
+
+        if (!found) {
+            this.reviews.unshift(formatted);
+            this.reviews = this.deduplicateReviews(this.reviews);
+        }
+
+        localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+        this.renderStats();
+        this.renderReviews();
+
+        if (formatted.id) {
+            this.updateLikeButtonDOM(formatted.id, formatted.likes, this.likedReviewIds.has(formatted.id));
+        }
+    }
+
+    handleRemoteInsert(item) {
+        if (!item) return;
+        const formatted = {
+            id: item.id ? String(item.id) : ('rev_' + Date.now()),
+            name: item.name || 'Verified Student',
+            photo: item.photo || '',
+            email: item.email || '',
+            branch: item.branch || item.college || 'Engineering Student',
+            rating: parseFloat(item.rating) || 5.0,
+            review: item.review || '',
+            likes: (item.likes !== undefined && item.likes !== null && !isNaN(parseInt(item.likes, 10))) ? parseInt(item.likes, 10) : 0,
+            verified: item.verified !== false,
+            createdAt: item.created_at || item.createdAt || new Date().toISOString(),
+            isNew: false
+        };
+
+        const sig = this.getReviewSignature(formatted);
+        if (this.deletedSignatures.has(sig) || (formatted.id && this.deletedSignatures.has(formatted.id))) {
+            return;
+        }
+
+        this.reviews = this.deduplicateReviews([formatted, ...this.reviews]);
+        localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+        this.renderStats();
+        this.renderReviews();
+    }
+
+    async connectLiveDatabase() {
+        // 1. Initial Load via REST API (Instant, guaranteed, authoritative)
+        this.fetchSupabaseReviewsREST().then(restData => {
+            if (Array.isArray(restData)) {
+                this.syncDatabaseReviewsList(restData);
+            }
+        });
+
+        // 2. Fetch from Supabase SDK & Subscribe to Real-Time Postgres Changes
+        try {
+            const sb = await this.getSupabaseClient();
+            if (sb) {
+                const { data, error } = await sb
+                    .from('student_reviews')
+                    .select('*')
+                    .order('created_at', { ascending: false })
+                    .limit(50);
+
+                if (!error && Array.isArray(data)) {
+                    this.syncDatabaseReviewsList(data);
+                }
+
+                // Real-Time Subscription for Supabase
+                try {
+                    sb.channel('realtime_student_reviews')
+                        .on(
+                            'postgres_changes',
+                            { event: '*', schema: 'public', table: 'student_reviews' },
+                            (payload) => {
+                                if (payload.eventType === 'DELETE') {
+                                    this.handleRemoteDelete(payload.old?.id, payload.old);
+                                    this.refreshDatabaseReviews();
+                                } else if (payload.eventType === 'UPDATE') {
+                                    this.handleRemoteUpdate(payload.new);
+                                } else if (payload.eventType === 'INSERT') {
+                                    this.handleRemoteInsert(payload.new);
+                                }
+                            }
+                        )
+                        .subscribe();
+                } catch (chErr) {
+                    console.warn('Supabase Realtime subscription note:', chErr);
+                }
+            }
+        } catch (sbErr) {
+            console.warn('Supabase reviews load note:', sbErr);
+        }
+
+        // 3. Tab focus & visibility change listener (Auto-refresh instantly when returning from Supabase dashboard)
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                this.refreshDatabaseReviews();
+            }
+        });
+        window.addEventListener('focus', () => {
+            this.refreshDatabaseReviews();
+        });
+
+        // 4. Periodic lightweight cloud refresh (every 8s) to guarantee real-time sync with Supabase
+        if (!this._pollInterval) {
+            this._pollInterval = setInterval(() => {
+                this.refreshDatabaseReviews();
+            }, 8000);
+        }
+    }
+
+    async refreshDatabaseReviews() {
+        const restData = await this.fetchSupabaseReviewsREST();
+        if (Array.isArray(restData)) {
+            this.syncDatabaseReviewsList(restData);
+        }
+    }
+
+    /**
+     * Grand Confetti / Party Popper celebration animation with multi-cannons & rich particle shapes
+     */
+    triggerPartyPopper() {
+        try {
+            let canvas = document.getElementById('rv-confetti-canvas');
+            if (!canvas) {
+                canvas = document.createElement('canvas');
+                canvas.id = 'rv-confetti-canvas';
+                document.body.appendChild(canvas);
+            }
+            
+            const ctx = canvas.getContext('2d');
+            const width = (canvas.width = window.innerWidth);
+            const height = (canvas.height = window.innerHeight);
+
+            const colors = [
+                '#fbbf24', '#f59e0b', // Gold / Amber
+                '#6366f1', '#818cf8', // Indigo
+                '#06b6d4', '#38bdf8', // Cyan / Sky
+                '#10b981', '#34d399', // Emerald
+                '#ec4899', '#f43f5e', // Pink / Rose
+                '#a855f7', '#c084fc', // Violet / Purple
+                '#ffffff'             // Sparkle White
+            ];
+
+            const particles = [];
+            // Cannon positions: Left corner, Right corner, and Center
+            const cannons = [
+                { x: width * 0.12, y: height * 0.85, angleMin: -75, angleMax: -25, speed: 20 },
+                { x: width * 0.88, y: height * 0.85, angleMin: -155, angleMax: -105, speed: 20 },
+                { x: width * 0.50, y: height * 0.70, angleMin: -120, angleMax: -60, speed: 18 }
+            ];
+
+            const shapes = ['ribbon', 'star', 'circle', 'diamond'];
+
+            cannons.forEach(cannon => {
+                const count = Math.min(65, Math.max(35, Math.floor(width / 32)));
+                for (let i = 0; i < count; i++) {
+                    const angleDeg = cannon.angleMin + Math.random() * (cannon.angleMax - cannon.angleMin);
+                    const angleRad = (angleDeg * Math.PI) / 180;
+                    const speed = cannon.speed * (0.65 + Math.random() * 0.7);
+                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                    
+                    particles.push({
+                        x: cannon.x + (Math.random() - 0.5) * 30,
+                        y: cannon.y + (Math.random() - 0.5) * 20,
+                        vx: Math.cos(angleRad) * speed,
+                        vy: Math.sin(angleRad) * speed,
+                        gravity: 0.32 + Math.random() * 0.12,
+                        drag: 0.975,
+                        size: shape === 'star' ? (Math.random() * 7 + 7) : (Math.random() * 8 + 5),
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rotation: Math.random() * 360,
+                        rotationSpeed: (Math.random() - 0.5) * 16,
+                        wobble: Math.random() * 10,
+                        wobbleSpeed: Math.random() * 0.1 + 0.05,
+                        alpha: 1,
+                        decay: Math.random() * 0.008 + 0.006,
+                        shape: shape
+                    });
+                }
+            });
+
+            const drawStar = (cx, cy, spikes, outerRadius, innerRadius, fill) => {
+                let rot = (Math.PI / 2) * 3;
+                let x = cx;
+                let y = cy;
+                const step = Math.PI / spikes;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    x = cx + Math.cos(rot) * outerRadius;
+                    y = cy + Math.sin(rot) * outerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+
+                    x = cx + Math.cos(rot) * innerRadius;
+                    y = cy + Math.sin(rot) * innerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+                }
+                ctx.lineTo(cx, cy - outerRadius);
+                ctx.closePath();
+                ctx.fillStyle = fill;
+                ctx.fill();
+            };
+
+            let animationId;
+            const startTime = Date.now();
+
+            const render = () => {
+                const elapsed = Date.now() - startTime;
+                ctx.clearRect(0, 0, width, height);
+
+                let aliveCount = 0;
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    if (p.alpha <= 0) continue;
+                    aliveCount++;
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.vx *= p.drag;
+                    p.rotation += p.rotationSpeed;
+                    p.wobble += p.wobbleSpeed;
+                    p.alpha -= p.decay;
+
+                    const wobbleScale = Math.cos(p.wobble);
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+
+                    if (p.shape === 'star') {
+                        drawStar(0, 0, 5, p.size, p.size * 0.45, p.color);
+                    } else if (p.shape === 'ribbon') {
+                        ctx.scale(1, wobbleScale);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size * 1.6 / 2, p.size, p.size * 1.6);
+                    } else if (p.shape === 'diamond') {
+                        ctx.scale(wobbleScale, 1);
+                        ctx.beginPath();
+                        ctx.moveTo(0, -p.size);
+                        ctx.lineTo(p.size * 0.7, 0);
+                        ctx.lineTo(0, p.size);
+                        ctx.lineTo(-p.size * 0.7, 0);
+                        ctx.closePath();
+                        ctx.fillStyle = p.color;
+                        ctx.fill();
+                    } else {
+                        // Circle
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
+                }
+
+                if (aliveCount > 0 && elapsed < 4200) {
+                    animationId = requestAnimationFrame(render);
+                } else {
+                    ctx.clearRect(0, 0, width, height);
+                    if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+                }
+            };
+
+            animationId = requestAnimationFrame(render);
+        } catch (e) {
+            console.warn('Popper animation note:', e);
+        }
+    }
+
+    async handleReviewSubmit(e) {
+        if (e && e.preventDefault) e.preventDefault();
+
+        const submitBtn = document.getElementById('btn-submit-review-action');
+        const textarea = document.getElementById('rv-textarea');
+        const nameInput = document.getElementById('rv-input-name');
+        const branchInput = document.getElementById('rv-input-branch');
+
+        // Check authentication: ONLY signed-in users can submit
+        let currentUser = this.getCurrentUser();
+        if (!currentUser || currentUser.isGuest) {
+            this.showToast('🔒 Please sign in with Google to publish your review.');
+            const loggedIn = await this.handleGoogleLogin();
+            if (!loggedIn) {
+                return;
+            }
+            currentUser = loggedIn;
+        }
+
+        if (this.selectedRating === 0) {
+            this.showToast('⚠️ Please tap a star to give a rating (1 to 5 stars).');
+            return;
+        }
+
+        if (!textarea || !textarea.value.trim()) {
+            this.showToast('⚠️ Please write your review experience.');
+            return;
+        }
+
+        const reviewText = textarea.value.trim();
+        if (reviewText.length < 8) {
+            this.showToast('⚠️ Please write at least 8 characters.');
+            return;
+        }
+
+        // Guard against duplicate simultaneous clicks
+        if (this._isSubmitting) return;
+        this._isSubmitting = true;
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('is-loading');
+            submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>Publishing Review...</span>';
+        }
+
+        try {
+            const customName = nameInput ? nameInput.value.trim() : '';
+            const studentName = customName || currentUser?.displayName || currentUser?.name || 'Verified Student';
+            const studentPhoto = currentUser?.photoURL || currentUser?.photo || '';
+            const studentEmail = currentUser?.email || '';
+            const branch = branchInput?.value.trim() || 'B.Tech / Engineering';
+            const isVerified = true;
+
+            const newReview = {
+                id: 'rev_' + Date.now(),
+                name: studentName,
+                photo: studentPhoto,
+                email: studentEmail,
+                branch: branch,
+                rating: this.selectedRating,
+                review: reviewText,
+                likes: 0,
+                verified: isVerified,
+                isNew: true,
+                createdAt: new Date().toISOString()
+            };
+
+            // Clean any prior deleted signatures for this new review
+            const newSig = this.getReviewSignature(newReview);
+            if (this.deletedSignatures.has(newReview.id)) this.deletedSignatures.delete(newReview.id);
+            if (newSig && this.deletedSignatures.has(newSig)) this.deletedSignatures.delete(newSig);
+            localStorage.setItem('skm_deleted_signatures', JSON.stringify(Array.from(this.deletedSignatures)));
+
+            // Track ownership so user can delete their review
+            this.myReviewKeys.add(newReview.id);
+            this.myReviewKeys.add(newSig);
+            localStorage.setItem('skm_my_review_keys', JSON.stringify(Array.from(this.myReviewKeys)));
+
+            // 1. Instant Optimistic UI update with Strict Deduplication
+            this.reviews = this.deduplicateReviews([newReview, ...this.reviews]);
+            this.scrollPos = 0;
+            this.renderStats();
+            this.renderReviews();
+
+            // Smooth scroll horizontal track to the front
+            const track = document.getElementById('reviews-grid-container');
+            if (track) track.scrollTo({ left: 0, behavior: 'smooth' });
+
+            // 2. Persist to local cache immediately
+            localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+
+            // Reset inputs
+            textarea.value = '';
+            const charCounter = document.getElementById('rv-char-count');
+            if (charCounter) charCounter.textContent = '0 / 500';
+
+            // 🎉 Trigger grand celebratory party popper confetti
+            this.triggerPartyPopper();
+            this.showToast('🎉 Review Live! Thank you for rating SKiL MATRiX!');
+
+            // 3. Asynchronously sync to Supabase & Firestore in background (Non-blocking)
+            this.syncReviewToDatabases(newReview);
+
+        } catch (err) {
+            console.error('Review submit error:', err);
+            this.showToast('⚠️ Review saved locally on your wall.');
+        } finally {
+            // Reset submit button state
+            this._isSubmitting = false;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('is-loading');
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> <span>Submit Review</span>';
+            }
+        }
+    }
+
+    async syncReviewToDatabases(reviewData) {
+        // 1. Cloudflare D1 Insert via dbClient
+        try {
+            const db = await this.getSupabaseClient();
+            if (db) {
+                const newId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+                const { data: sbData, error } = await db.from('student_reviews').insert([{
+                    id: newId,
+                    name: reviewData.name,
+                    photo: reviewData.photo,
+                    email: reviewData.email,
+                    branch: reviewData.branch,
+                    rating: reviewData.rating,
+                    review: reviewData.review,
+                    likes: reviewData.likes || 0,
+                    verified: reviewData.verified ? 1 : 0,
+                    created_at: reviewData.createdAt || new Date().toISOString()
+                }]);
+                if (!error) {
+                    reviewData.supabaseId = newId;
+                    reviewData.id = newId;
+                    this.myReviewKeys.add(newId);
+                    localStorage.setItem('skm_my_review_keys', JSON.stringify(Array.from(this.myReviewKeys)));
+                    localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+                    this.renderReviews();
+                }
+            }
+        } catch (sbErr) {
+            console.warn('Supabase review insert note:', sbErr);
+        }
+
+        // 2. Firestore Insert (with 4s timeout protection)
+        try {
+            if (window.firebaseServices && window.firebaseServices.db) {
+                const { db, collection, addDoc, serverTimestamp } = window.firebaseServices;
+                const addPromise = addDoc(collection(db, 'student_reviews'), {
+                    name: reviewData.name,
+                    photo: reviewData.photo,
+                    email: reviewData.email,
+                    branch: reviewData.branch,
+                    rating: reviewData.rating,
+                    review: reviewData.review,
+                    likes: reviewData.likes || 0,
+                    verified: reviewData.verified,
+                    createdAt: reviewData.createdAt,
+                    serverTime: serverTimestamp()
+                });
+
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error('Firestore insert timeout')), 4000)
+                );
+
+                const docRef = await Promise.race([addPromise, timeoutPromise]);
+                if (docRef && docRef.id) {
+                    reviewData.firestoreId = docRef.id;
+                    this.myReviewKeys.add(docRef.id);
+                    localStorage.setItem('skm_my_review_keys', JSON.stringify(Array.from(this.myReviewKeys)));
+                    localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+                    this.renderReviews();
+                }
+            }
+        } catch (dbErr) {
+            console.warn('Firestore review save note:', dbErr.message || dbErr);
+        }
+
+        // Broadcast to other open tabs
+        this.broadcastReviewEvent({ type: 'NEW_REVIEW', review: reviewData });
+
+        // 3. Analytics event
+        try {
+            if (typeof gtag === 'function') {
+                gtag('event', 'student_review_submitted', {
+                    rating: reviewData.rating,
+                    branch: reviewData.branch
+                });
+            }
+        } catch (e) {}
+    }
+
+    /**
+     * Permanent Locked Like / Upvote System (1 Upvote per student, strictly locked)
+     * Synchronizes live to Supabase & Firestore so all students worldwide see the exact same count
+     */
+    async handleLike(reviewId, btnEl) {
+        if (!reviewId) return;
+
+        const stringId = String(reviewId);
+        const target = this.reviews.find(r => String(r.id) === stringId);
+        const targetSig = target ? this.getReviewSignature(target) : '';
+        
+        // Locked: If already upvoted, do not allow removing or decreasing
+        if (this.likedReviewIds.has(stringId) || (targetSig && this.likedReviewIds.has(targetSig))) {
+            this.showToast('🔒 You already upvoted this review. Upvotes are locked!');
+            return;
+        }
+
+        // 1. Lock the upvote permanently for this user
+        this.likedReviewIds.add(stringId);
+        if (targetSig) this.likedReviewIds.add(targetSig);
+        localStorage.setItem('skm_liked_reviews', JSON.stringify(Array.from(this.likedReviewIds)));
+
+        const currentLikes = target && typeof target.likes === 'number' ? target.likes : (parseInt(target?.likes, 10) || 0);
+        const newLikeCount = currentLikes + 1;
+
+        if (target) {
+            target.likes = newLikeCount;
+        }
+
+        // 2. Persist to local cache immediately
+        localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+
+        // 3. Update all matching buttons across the DOM with locked liked status
+        this.updateLikeButtonDOM(stringId, newLikeCount, true);
+
+        // 4. Broadcast across all open browser tabs
+        this.broadcastReviewEvent({ type: 'LIKE', reviewId: stringId, signature: targetSig, likes: newLikeCount });
+
+        // 5. Sync once to Cloudflare D1 (atomic public RPC — works for Guests & Logged-In users)
+        if (!stringId.startsWith('demo_')) {
+            const likeRes = await this.updateSupabaseLikesREST(stringId, target?.supabaseId, target?.review, newLikeCount);
+            if (likeRes && likeRes.ok) {
+                if (typeof likeRes.likes === 'number' && target && likeRes.likes !== target.likes) {
+                    target.likes = likeRes.likes;
+                    localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+                    this.updateLikeButtonDOM(stringId, likeRes.likes, true);
+                }
+            } else {
+                // Honest rollback: never leave a fake red heart when DB rejected the write!
+                this.likedReviewIds.delete(stringId);
+                if (targetSig) this.likedReviewIds.delete(targetSig);
+                localStorage.setItem('skm_liked_reviews', JSON.stringify(Array.from(this.likedReviewIds)));
+                if (target) target.likes = currentLikes;
+                localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+                this.updateLikeButtonDOM(stringId, currentLikes, false);
+                this.showToast('⚠️ Like could not be saved. Please try again.');
+                return;
+            }
+        }
+
+        // 6. Sync to Firestore backup in background (atomic increment)
+        try {
+            if (window.firebaseServices && window.firebaseServices.db && !stringId.startsWith('demo_')) {
+                const { db, doc, updateDoc, increment, collection, query, where, getDocs } = window.firebaseServices;
+                const fsId = target?.firestoreId || (!stringId.startsWith('rev_') && !stringId.startsWith('sb_') && !/^[0-9a-f]{8}-/i.test(stringId) ? stringId : null);
+                if (fsId) {
+                    try {
+                        const docRef = doc(db, 'student_reviews', fsId);
+                        await updateDoc(docRef, { likes: increment(1) });
+                    } catch (err) {}
+                }
+                if (target && target.review && query && where && getDocs) {
+                    try {
+                        const q = query(collection(db, 'student_reviews'), where('review', '==', target.review.trim()));
+                        const snap = await getDocs(q);
+                        snap.forEach(async (d) => {
+                            await updateDoc(d.ref, { likes: increment(1) }).catch(() => {});
+                        });
+                    } catch (err) {}
+                }
+            }
+        } catch (e) {}
+
+        this.showToast('❤️ Upvoted & Locked! Thank you!');
+    }
+
+    async handleDelete(reviewId, event) {
+        if (event && event.stopPropagation) event.stopPropagation();
+
+        const currentUser = this.getCurrentUser();
+        if (!currentUser || currentUser.isGuest) {
+            this.showToast('🔒 Please sign in to manage your review.');
+            return;
+        }
+
+        const target = this.reviews.find(r => String(r.id) === String(reviewId));
+        if (!target) return;
+
+        if (!this.isMyReview(target)) {
+            this.showToast('⚠️ You can only delete your own review.');
+            return;
+        }
+
+        if (!confirm('Are you sure you want to remove your review from the wall?')) {
+            return;
+        }
+
+        const targetSig = this.getReviewSignature(target);
+        const reviewText = (target?.review || '').trim();
+        const reviewEmail = (target?.email || '').trim();
+        const supabaseId = target?.supabaseId || (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(reviewId)) || /^\d+$/.test(String(reviewId)) ? String(reviewId) : null);
+        const firestoreId = target?.firestoreId || (!String(reviewId).startsWith('demo_') && !String(reviewId).startsWith('rev_') && !String(reviewId).startsWith('sb_') && !/^[0-9a-f]{8}-/i.test(String(reviewId)) ? String(reviewId) : null);
+
+        // 1. Record in deleted signatures so it never re-appears locally
+        if (reviewId) this.deletedSignatures.add(String(reviewId));
+        if (targetSig) this.deletedSignatures.add(targetSig);
+        if (supabaseId) this.deletedSignatures.add(supabaseId);
+        if (firestoreId) this.deletedSignatures.add(firestoreId);
+        localStorage.setItem('skm_deleted_signatures', JSON.stringify(Array.from(this.deletedSignatures)));
+
+        // 2. Instant local removal
+        this.reviews = this.reviews.filter(r => String(r.id) !== String(reviewId) && (!targetSig || this.getReviewSignature(r) !== targetSig));
+        if (reviewId) this.myReviewKeys.delete(String(reviewId));
+        if (targetSig) this.myReviewKeys.delete(targetSig);
+        if (supabaseId) this.myReviewKeys.delete(supabaseId);
+        if (firestoreId) this.myReviewKeys.delete(firestoreId);
+        localStorage.setItem('skm_my_review_keys', JSON.stringify(Array.from(this.myReviewKeys)));
+        localStorage.setItem('skm_user_reviews_cache', JSON.stringify(this.reviews));
+
+        this.renderStats();
+        this.renderReviews();
+        this.showToast('🗑️ Review removed from the wall.');
+
+        // 3. Broadcast deletion to all open browser tabs
+        this.broadcastReviewEvent({ type: 'DELETE', reviewId: String(reviewId), signature: targetSig });
+
+        // 4. Supabase Cloud Delete (Direct REST API + SDK)
+        this.deleteSupabaseReviewREST(reviewId, supabaseId, reviewText);
+        try {
+            const sb = await this.getSupabaseClient();
+            if (sb) {
+                if (reviewText) await sb.from('student_reviews').delete().eq('review', reviewText).catch(() => {});
+                if (supabaseId) await sb.from('student_reviews').delete().eq('id', supabaseId).catch(() => {});
+            }
+        } catch (e) {}
+
+        // 5. Firestore Cloud Delete
+        try {
+            if (window.firebaseServices && window.firebaseServices.db) {
+                const { db, doc, deleteDoc, collection, query, where, getDocs } = window.firebaseServices;
+                if (firestoreId) {
+                    try {
+                        await deleteDoc(doc(db, 'student_reviews', firestoreId));
+                    } catch (err) {}
+                }
+                if (reviewText && query && where && getDocs) {
+                    try {
+                        const q = query(collection(db, 'student_reviews'), where('review', '==', reviewText));
+                        const snap = await getDocs(q);
+                        snap.forEach(async (d) => {
+                            await deleteDoc(d.ref).catch(() => {});
+                        });
+                    } catch (err) {}
+                }
+            }
+        } catch (e) {
+            console.warn('Firestore review delete note:', e);
+        }
+    }
+
+    toggleExpand(btn) {
+        if (!btn) return;
+        const card = btn.closest('.review-card-h-v2');
+        const textWrapper = btn.closest('.rc-text-wrapper');
+        if (!textWrapper) return;
+        const p = textWrapper.querySelector('.rc-text-v2');
+        if (!p) return;
+
+        const isExpanded = p.classList.toggle('expanded');
+        p.classList.toggle('is-clamped', !isExpanded);
+        if (card) {
+            card.classList.toggle('is-expanded', isExpanded);
+            const key = card.getAttribute('data-review-key');
+            if (key) {
+                if (isExpanded) this.expandedReviewKeys.add(key);
+                else this.expandedReviewKeys.delete(key);
+            }
+        }
+
+        const span = btn.querySelector('span');
+        const icon = btn.querySelector('i');
+        if (span) span.textContent = isExpanded ? 'See Less' : 'See More';
+        if (icon) {
+            icon.className = isExpanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        }
+        btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+
+        if (isExpanded) {
+            clearTimeout(this._pauseTimer);
+            this.isUserInteracting = true;
+        } else if (this.expandedReviewKeys.size === 0) {
+            this.pauseAutoScrollBriefly(1800);
+        }
+    }
+
+    updateCarouselState() {
+        const trackContainer = document.getElementById('reviews-track-container');
+        const track = document.getElementById('reviews-grid-container');
+        const btnLeft = document.getElementById('btn-carousel-left');
+        const btnRight = document.getElementById('btn-carousel-right');
+
+        if (track && trackContainer) {
+            const canScroll = track.scrollWidth > track.clientWidth + 6;
+            trackContainer.classList.toggle('is-scrollable', canScroll);
+            track.classList.toggle('is-centered', !canScroll);
+            if (btnLeft) btnLeft.style.display = canScroll ? 'flex' : 'none';
+            if (btnRight) btnRight.style.display = canScroll ? 'flex' : 'none';
+        }
+
+        // Only show "See More" when text actually overflows 3 clamped lines (or is already expanded)
+        document.querySelectorAll('.review-card-h-v2').forEach(card => {
+            const p = card.querySelector('.rc-text-v2');
+            const btn = card.querySelector('.rc-see-more-btn');
+            if (!p || !btn) return;
+            if (p.classList.contains('expanded')) {
+                btn.style.display = 'inline-flex';
+                return;
+            }
+            const needsToggle = p.scrollHeight > p.clientHeight + 2;
+            btn.style.display = needsToggle ? 'inline-flex' : 'none';
+        });
+    }
+
+    renderStats() {
+        let sumRatings = 0;
+        let validCount = 0;
+
+        for (const r of this.reviews) {
+            const val = parseFloat(r.rating);
+            if (!isNaN(val) && val > 0) {
+                sumRatings += val;
+                validCount++;
+            }
+        }
+
+        const totalReviews = this.reviews.length;
+        const avgNum = validCount > 0 ? (sumRatings / validCount) : 0;
+        const avgScore = validCount > 0 ? (Math.round(avgNum * 10) / 10).toFixed(1) : '0.0';
+
+        const avgEl = document.getElementById('stat-avg-score');
+        const countEl = document.getElementById('stat-total-voices');
+        const ribbonStarsEl = document.getElementById('stat-ribbon-stars');
+        const filterCountEl = document.getElementById('filter-results-count');
+
+        if (avgEl) avgEl.textContent = avgScore;
+        if (countEl) countEl.textContent = totalReviews.toString();
+        if (filterCountEl) filterCountEl.textContent = `${totalReviews} Reviews`;
+
+        if (ribbonStarsEl) {
+            if (validCount > 0) {
+                ribbonStarsEl.innerHTML = this.renderStarsHTML(avgNum);
+            } else {
+                ribbonStarsEl.innerHTML = '<i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i><i class="far fa-star"></i>';
+            }
+        }
+    }
+
+    renderCardHTML(review) {
+        const sig = this.getReviewSignature(review);
+        const cardKey = String(review.id || sig);
+        const isExpanded = this.expandedReviewKeys.has(cardKey);
+        const isLiked = this.likedReviewIds.has(String(review.id)) || (sig && this.likedReviewIds.has(sig));
+        const timeAgo = this.formatRelativeTime(review.createdAt || review.created_at);
+        const safeName = this.escapeHTML(review.name || 'Verified Student');
+        const safeBranch = this.escapeHTML(review.branch || 'Engineering Student');
+        const rawReview = String(review.review || '').trim();
+        const safeReview = this.escapeHTML(rawReview);
+        const initial = (safeName || 'S').charAt(0).toUpperCase();
+        const ratingNum = parseFloat(review.rating) || 5.0;
+        const hasToggleCandidate = rawReview.length > 85 || /[\r\n]/.test(rawReview) || isExpanded;
+        const isOwner = this.isMyReview(review);
+        const displayLikes = typeof review.likes === 'number' ? review.likes : (parseInt(review.likes, 10) || 0);
+
+        return `
+            <div class="review-card-h-v2 ${review.isNew ? 'newly-submitted' : ''} ${isExpanded ? 'is-expanded' : ''}" data-review-key="${this.escapeHTML(cardKey)}">
+                <div>
+                    <div class="rc-header-v2">
+                        <div class="rc-author-v2">
+                            ${review.photo 
+                                ? `<img src="${review.photo}" alt="${safeName}" class="rc-avatar-v2" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'rc-avatar-initial-v2\\'>${initial}</div>'">`
+                                : `<div class="rc-avatar-initial-v2">${initial}</div>`
+                            }
+                            <div class="rc-name-col-v2">
+                                <div class="rc-name-v2">
+                                    <span>${safeName}</span>
+                                    ${review.verified !== false ? `<span title="Verified Student"><i class="fas fa-check-circle" style="color:#10b981; font-size:0.68rem;"></i></span>` : ''}
+                                </div>
+                                <div class="rc-sub-v2">
+                                    ${safeBranch}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rc-score-badge-v2">
+                            <i class="fas fa-star" style="color: #fbbf24;"></i> ${ratingNum.toFixed(1)}
+                        </div>
+                    </div>
+
+                    <div class="rc-stars-v2">
+                        ${this.renderStarsHTML(ratingNum)}
+                    </div>
+
+                    <div class="rc-text-wrapper">
+                        <p class="rc-text-v2 ${hasToggleCandidate ? (isExpanded ? 'expanded' : 'is-clamped') : ''}">
+                            "${safeReview}"
+                        </p>
+                        ${hasToggleCandidate ? `
+                            <button type="button" class="rc-see-more-btn" aria-expanded="${isExpanded ? 'true' : 'false'}" onclick="window.skilReviews && window.skilReviews.toggleExpand(this)">
+                                <span>${isExpanded ? 'See Less' : 'See More'}</span> <i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div class="rc-footer-v2">
+                    <span class="rc-time-v2"><i class="far fa-clock"></i> ${timeAgo}</span>
+                    <div class="rc-actions-group">
+                        ${isOwner ? `
+                            <button type="button" class="rc-delete-btn-v2" onclick="window.skilReviews.handleDelete('${review.id}', event)" title="Delete my review" aria-label="Delete Review">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        ` : ''}
+                        <button type="button" class="rc-like-btn-v2 ${isLiked ? 'liked' : ''}" data-like-id="${review.id}" onclick="window.skilReviews.handleLike('${review.id}', this)" aria-label="Like Review" title="${isLiked ? 'Upvoted (Locked)' : 'Upvote Review'}">
+                            <i class="fas fa-heart"></i>
+                            <span class="like-count">${displayLikes}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    renderReviews() {
+        const grid = document.getElementById('reviews-grid-container');
+        if (!grid) return;
+
+        const countInfo = document.getElementById('filter-results-count');
+        if (countInfo) {
+            countInfo.textContent = `${this.reviews.length} Reviews`;
+        }
+
+        if (this.reviews.length === 0) {
+            this._lastRenderedSig = '';
+            grid.innerHTML = `
+                <div style="flex: 0 0 100%; text-align: center; padding: 1.5rem 1rem; background: #070b14; border: 1px dashed rgba(255,255,255,0.1); border-radius: 12px;">
+                    <i class="fas fa-comment-dots" style="font-size: 1.4rem; color: #6366f1; margin-bottom: 0.3rem;"></i>
+                    <h4 style="color:#f8fafc; margin-bottom:0.2rem; font-size: 0.85rem;">No reviews yet</h4>
+                    <p style="color:#94a3b8; font-size:0.75rem; margin:0;">Be the first student to rate SKiL MATRiX in the composer box above!</p>
+                </div>
+            `;
+            this.updateCarouselState();
+            return;
+        }
+
+        // Skip redundant DOM rebuilds when reviews haven't actually changed
+        // (prevents resetting the seamless CSS marquee back to card #1 on Auth/Firestore re-emit!)
+        const currentSig = this.reviews.map(r =>
+            `${r.id || ''}:${r.rating || ''}:${r.likes || 0}:${(r.review || '').length}:${this.isMyReview(r) ? 1 : 0}`
+        ).join('|') + `|exp:${this.expandedReviewKeys.size}`;
+        if (currentSig === this._lastRenderedSig && grid.querySelector('.lp-rv-half')) {
+            return;
+        }
+        this._lastRenderedSig = currentSig;
+
+        // Render each card uniquely while preserving any user-expanded review cards
+        grid.innerHTML = this.reviews.map(r => this.renderCardHTML(r)).join('');
+        requestAnimationFrame(() => this.updateCarouselState());
+    }
+
+    renderStarsHTML(rating) {
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+            if (rating >= i) {
+                stars += '<i class="fas fa-star"></i>';
+            } else if (rating >= i - 0.5) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            } else {
+                stars += '<i class="far fa-star"></i>';
+            }
+        }
+        return stars;
+    }
+
+    formatRelativeTime(isoString) {
+        if (!isoString) return 'Recently';
+        try {
+            const date = new Date(isoString);
+            const now = new Date();
+            const diffSeconds = Math.floor((now - date) / 1000);
+
+            if (diffSeconds < 60) return 'Just now';
+            if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}m ago`;
+            if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}h ago`;
+            if (diffSeconds < 2592000) return `${Math.floor(diffSeconds / 86400)}d ago`;
+            return `${Math.floor(diffSeconds / 2592000)}mo ago`;
+        } catch (e) {
+            return 'Recently';
+        }
+    }
+
+    showToast(message) {
+        let toast = document.getElementById('rv-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'rv-toast';
+            toast.className = 'rv-toast-notification';
+            document.body.appendChild(toast);
+        }
+
+        toast.innerHTML = `<i class="fas fa-sparkles" style="color:#fbbf24;"></i> <span>${message}</span>`;
+        toast.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3200);
+    }
+}
+
+// Global initialization
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        window.skilReviews = new SKiLReviewsEngine();
+    });
+} else {
+    window.skilReviews = new SKiLReviewsEngine();
+}
+
+

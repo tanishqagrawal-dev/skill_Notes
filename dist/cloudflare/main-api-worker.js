@@ -1,1 +1,1995 @@
-const _0x37b8e1=_0x5df7;(function(_0x364afe,_0xb62a33){const _0x480408=_0x5df7,_0x31e652=_0x364afe();while(!![]){try{const _0x35ac1f=-parseInt(_0x480408(0x176))/0x1*(-parseInt(_0x480408(0x2da))/0x2)+parseInt(_0x480408(0x2d6))/0x3+-parseInt(_0x480408(0x22b))/0x4*(-parseInt(_0x480408(0x2be))/0x5)+-parseInt(_0x480408(0x1e9))/0x6+-parseInt(_0x480408(0x30a))/0x7+-parseInt(_0x480408(0x2de))/0x8*(parseInt(_0x480408(0x2a2))/0x9)+-parseInt(_0x480408(0x2f4))/0xa*(parseInt(_0x480408(0x1ff))/0xb);if(_0x35ac1f===_0xb62a33)break;else _0x31e652['push'](_0x31e652['shift']());}catch(_0x3030eb){_0x31e652['push'](_0x31e652['shift']());}}}(_0x2560,0xe42a2));const _0x1dbbc4=(function(){let _0x31cf5f=!![];return function(_0x33a3ad,_0x2eda55){const _0x2fa6cd=_0x31cf5f?function(){if(_0x2eda55){const _0x1a58a7=_0x2eda55['apply'](_0x33a3ad,arguments);return _0x2eda55=null,_0x1a58a7;}}:function(){};return _0x31cf5f=![],_0x2fa6cd;};}()),_0x38f087=_0x1dbbc4(this,function(){const _0x11af63=_0x5df7,_0x5614a5=function(){const _0x52e626=_0x5df7;let _0x1e3826;try{_0x1e3826=Function(_0x52e626(0x297)+_0x52e626(0x2f3)+');')();}catch(_0x2acec1){_0x1e3826=window;}return _0x1e3826;},_0x522a08=_0x5614a5(),_0x2243ef=_0x522a08[_0x11af63(0x238)]=_0x522a08['console']||{},_0x21075b=[_0x11af63(0x234),_0x11af63(0x290),'info','error',_0x11af63(0x20a),_0x11af63(0x17e),_0x11af63(0x2ca)];for(let _0x485d63=0x0;_0x485d63<_0x21075b[_0x11af63(0x310)];_0x485d63++){const _0x3257c4=_0x1dbbc4['constructor'][_0x11af63(0x307)][_0x11af63(0x116)](_0x1dbbc4),_0x42219b=_0x21075b[_0x485d63],_0x355945=_0x2243ef[_0x42219b]||_0x3257c4;_0x3257c4[_0x11af63(0x244)]=_0x1dbbc4[_0x11af63(0x116)](_0x1dbbc4),_0x3257c4['toString']=_0x355945[_0x11af63(0x25d)][_0x11af63(0x116)](_0x355945),_0x2243ef[_0x42219b]=_0x3257c4;}});_0x38f087();const FIREBASE_JWKS_URL=_0x37b8e1(0x2b7);let cachedJwks=null,cachedJwksAt=0x0;const ALLOWED_ORIGINS=[_0x37b8e1(0x287),_0x37b8e1(0x1fa),_0x37b8e1(0x31a),_0x37b8e1(0x146),'http://localhost:3005',_0x37b8e1(0x177),'http://localhost:5500',_0x37b8e1(0x185),_0x37b8e1(0x293),_0x37b8e1(0x192)],SUPER_ADMIN_EMAILS=new Set(['tanishqagrawal1103@gmail.com',_0x37b8e1(0x2e9)]),PUBLIC_READ_TABLES=new Set([_0x37b8e1(0x2c2),_0x37b8e1(0x2d5),_0x37b8e1(0x168),'college_subjects',_0x37b8e1(0x25e),'global_stream_templates',_0x37b8e1(0x18d),'pricing_config',_0x37b8e1(0x2b6),_0x37b8e1(0x271),_0x37b8e1(0x2a5),_0x37b8e1(0x1a7),'users',_0x37b8e1(0x258)]),CACHEABLE_CATALOG_TABLES=new Set([_0x37b8e1(0x12b),_0x37b8e1(0x2a5)]),_catalogMemCache=new Map(),_catalogVersions=new Map(),_userPlanMemCache=new Map(),_pricingMemCache=new Map();async function getCachedPricingConfig(_0xee522a){const _0x368e6f=_0x37b8e1,_0x23ecef=_memGet(_pricingMemCache,'pricing_config_v1');if(_0x23ecef)return _0x23ecef;const _0x4f9ae5=await _0xee522a['DB'][_0x368e6f(0x2b2)]('SELECT\x20id,\x20plans,\x20coupons\x20FROM\x20pricing_config\x20WHERE\x20id\x20=\x201\x20LIMIT\x201')[_0x368e6f(0x1dc)](),_0x43e7a1={'plans':_0x4f9ae5?.[_0x368e6f(0x261)]?safeJsonParse(_0x4f9ae5['plans'],{}):{},'coupons':_0x4f9ae5?.['coupons']?safeJsonParse(_0x4f9ae5[_0x368e6f(0x129)],{}):{}};return _memSet(_pricingMemCache,_0x368e6f(0x1b7),_0x43e7a1,0xea60),_0x43e7a1;}function _memGet(_0x48def5,_0x541948){const _0x1455ae=_0x37b8e1,_0x142b3b=_0x48def5['get'](_0x541948);if(!_0x142b3b)return null;if(_0x142b3b[_0x1455ae(0x139)]<=Date[_0x1455ae(0x10e)]())return _0x48def5[_0x1455ae(0x2b5)](_0x541948),null;return _0x142b3b[_0x1455ae(0x27e)];}function _memSet(_0x43d617,_0x2c5dfd,_0x540233,_0x17a8de,_0x267fe8=0xfa){const _0x263375=_0x37b8e1;if(_0x43d617['size']>=_0x267fe8){const _0x3aa456=_0x43d617[_0x263375(0x1bd)]()[_0x263375(0x283)]()[_0x263375(0x27e)];if(_0x3aa456!==undefined)_0x43d617[_0x263375(0x2b5)](_0x3aa456);}_0x43d617[_0x263375(0x23a)](_0x2c5dfd,{'value':_0x540233,'expiresAt':Date[_0x263375(0x10e)]()+_0x17a8de});}async function buildCatalogCacheKey(_0x1826f2,_0x2b63c7,_0x131212){const _0x4a7969=_0x37b8e1,_0x4ce9b3=_catalogVersions[_0x4a7969(0x127)](_0x2b63c7)||'1',_0x36c802=await crypto['subtle'][_0x4a7969(0x148)](_0x4a7969(0x313),new TextEncoder()[_0x4a7969(0x1e5)](JSON['stringify'](_0x131212))),_0x5749b7=Array['from'](new Uint8Array(_0x36c802))[_0x4a7969(0x2cc)](0x0,0xc)[_0x4a7969(0x134)](_0x4ce0cb=>_0x4ce0cb[_0x4a7969(0x25d)](0x10)['padStart'](0x2,'0'))[_0x4a7969(0x2ff)]('');return _0x4a7969(0x125)+_0x2b63c7+':v'+_0x4ce9b3+':'+_0x5749b7;}async function invalidateCatalogCache(_0x5c969f,_0xc028a7){const _0x452887=_0x37b8e1,_0x2f460a=_0xc028a7===_0x452887(0x1a7)?[_0x452887(0x1a7),_0x452887(0x2a5)]:[_0xc028a7],_0x1148ad=String(Date[_0x452887(0x10e)]());for(const _0x3a8d20 of _0x2f460a){_catalogVersions[_0x452887(0x23a)](_0x3a8d20,_0x1148ad);}}const localRateMap=new Map();async function checkRateLimit(_0x2e2d0f,_0x5c13db,_0x5d990f,_0x198c3c){const _0x57b770=_0x37b8e1;if(isInternalCall(_0x2e2d0f,_0x5c13db))return{'allowed':!![]};const _0x3ff183=_0x2e2d0f[_0x57b770(0x1d4)][_0x57b770(0x127)](_0x57b770(0x1a8))||_0x57b770(0x207),_0x34c89b=Math[_0x57b770(0x1ba)](Date[_0x57b770(0x10e)]()/0xea60),_0x42ed3c=_0x5d990f+':'+_0x3ff183+':'+_0x34c89b,_0x511d38=localRateMap['get'](_0x42ed3c)||0x0;if(_0x511d38>=_0x198c3c)return{'allowed':![]};localRateMap['set'](_0x42ed3c,_0x511d38+0x1);if(localRateMap['size']>0x7d0){const _0x2f5021=':'+_0x34c89b;for(const _0xda1d92 of localRateMap[_0x57b770(0x1bd)]()){if(!_0xda1d92['endsWith'](_0x2f5021))localRateMap[_0x57b770(0x2b5)](_0xda1d92);}}return{'allowed':!![]};}const ADMIN_WRITE_TABLES=new Set([_0x37b8e1(0x2c2),'academic_streams',_0x37b8e1(0x168),_0x37b8e1(0x12b),'exam_timetable','global_stream_templates',_0x37b8e1(0x18d),_0x37b8e1(0x1e8),_0x37b8e1(0x2f5),_0x37b8e1(0x271)]),SUPER_ADMIN_ONLY_WRITE_TABLES=new Set([_0x37b8e1(0x2c2),'academic_streams','academic_branches',_0x37b8e1(0x159),'global_branch_templates',_0x37b8e1(0x1e8),_0x37b8e1(0x210),_0x37b8e1(0x2f5),_0x37b8e1(0x271)]),TABLE_COLUMNS={'users':new Set([_0x37b8e1(0x23c),'email',_0x37b8e1(0x206),_0x37b8e1(0x17f),_0x37b8e1(0x1dd),_0x37b8e1(0x10a),_0x37b8e1(0x1d3),_0x37b8e1(0x137),_0x37b8e1(0x1a9),_0x37b8e1(0x1f3),_0x37b8e1(0x156),_0x37b8e1(0x2b8),'xp',_0x37b8e1(0x2a6),_0x37b8e1(0x135),_0x37b8e1(0x236),_0x37b8e1(0x28e),_0x37b8e1(0x268),_0x37b8e1(0x154),'coding_streak',_0x37b8e1(0x1e0),_0x37b8e1(0x2e4),_0x37b8e1(0x1ae),_0x37b8e1(0x1b6),_0x37b8e1(0x226),_0x37b8e1(0x269),_0x37b8e1(0x157),_0x37b8e1(0x286),_0x37b8e1(0x145),_0x37b8e1(0x19e),_0x37b8e1(0x189),_0x37b8e1(0x21a),_0x37b8e1(0x140)]),'user_subscriptions':new Set(['id',_0x37b8e1(0x23c),'plan_tier',_0x37b8e1(0x2c6),_0x37b8e1(0x2bc),_0x37b8e1(0x24a),_0x37b8e1(0x141),_0x37b8e1(0x2f2),'coupon_code',_0x37b8e1(0x10c),_0x37b8e1(0x21a),_0x37b8e1(0x140)]),'notes':new Set(['id',_0x37b8e1(0x10c),'title',_0x37b8e1(0x1c8),_0x37b8e1(0x16a),_0x37b8e1(0x23d),_0x37b8e1(0x20e),_0x37b8e1(0x10a),_0x37b8e1(0x137),_0x37b8e1(0x1de),_0x37b8e1(0x1f3),_0x37b8e1(0x2b8),'unit',_0x37b8e1(0x130),_0x37b8e1(0x2c8),_0x37b8e1(0x2fe),_0x37b8e1(0x28d),'legacy_file_url',_0x37b8e1(0x1c9),_0x37b8e1(0x2ab),_0x37b8e1(0x2d9),_0x37b8e1(0x136),_0x37b8e1(0x13a),_0x37b8e1(0x21a),_0x37b8e1(0x140)]),'payment_logs':new Set(['id','firebase_uid',_0x37b8e1(0x25c),_0x37b8e1(0x233),'razorpay_order_id','razorpay_payment_id',_0x37b8e1(0x1ae),_0x37b8e1(0x1f4),_0x37b8e1(0x10c),_0x37b8e1(0x21a)]),'pricing_config':new Set(['id',_0x37b8e1(0x261),_0x37b8e1(0x129)]),'co_admins':new Set(['id',_0x37b8e1(0x200),_0x37b8e1(0x10a),'college_name',_0x37b8e1(0x1f3),'branch_name',_0x37b8e1(0x1f0),_0x37b8e1(0x29e),_0x37b8e1(0x1c2),_0x37b8e1(0x21a)]),'referral_visits':new Set(['id','referral_code',_0x37b8e1(0x1d2),_0x37b8e1(0x251),_0x37b8e1(0x2b0),_0x37b8e1(0x2b3),_0x37b8e1(0x21a)]),'colleges':new Set(['id',_0x37b8e1(0x128),_0x37b8e1(0x288),'status',_0x37b8e1(0x26b),'sort_order',_0x37b8e1(0x26c),_0x37b8e1(0x21a),_0x37b8e1(0x140)]),'academic_streams':new Set(['id',_0x37b8e1(0x10a),_0x37b8e1(0x1de),_0x37b8e1(0x128),_0x37b8e1(0x1f7),_0x37b8e1(0x124),'is_active','version',_0x37b8e1(0x21a),_0x37b8e1(0x140)]),'academic_branches':new Set(['id',_0x37b8e1(0x137),_0x37b8e1(0x10a),'branch_key','name',_0x37b8e1(0x1f7),_0x37b8e1(0x124),_0x37b8e1(0x188),_0x37b8e1(0x26b),_0x37b8e1(0x26c),_0x37b8e1(0x21a),'updated_at']),'college_subjects':new Set(['id','college_id','stream_key',_0x37b8e1(0x1f3),_0x37b8e1(0x2b8),_0x37b8e1(0x20e),_0x37b8e1(0x158),_0x37b8e1(0x16a),_0x37b8e1(0x278),_0x37b8e1(0x27c),_0x37b8e1(0x1f7),'academic_stream_id',_0x37b8e1(0x1f0),_0x37b8e1(0x2c3),_0x37b8e1(0x21a)]),'exam_timetable':new Set(['id',_0x37b8e1(0x1ac),_0x37b8e1(0x2fd),_0x37b8e1(0x2b8),'subject','exam_date','created_at']),'global_stream_templates':new Set(['id','stream_key','name','icon','sort_order',_0x37b8e1(0x26b),'version',_0x37b8e1(0x21a),_0x37b8e1(0x140)]),'global_branch_templates':new Set(['id',_0x37b8e1(0x2a8),_0x37b8e1(0x250),'name','icon','sort_order',_0x37b8e1(0x26b),_0x37b8e1(0x26c),_0x37b8e1(0x21a),'updated_at']),'student_reviews':new Set(['id',_0x37b8e1(0x128),'photo','email',_0x37b8e1(0x2fd),_0x37b8e1(0x175),'review','likes',_0x37b8e1(0x112),'created_at']),'dashboard_stats':new Set(['id',_0x37b8e1(0x304),_0x37b8e1(0x2d9),_0x37b8e1(0x136),'resources',_0x37b8e1(0x140)]),'generated_papers':new Set(['id',_0x37b8e1(0x23d),_0x37b8e1(0x20e),'exam_type',_0x37b8e1(0x11f),_0x37b8e1(0x114),_0x37b8e1(0x21a)]),'ai_outputs':new Set(['id','user_uid',_0x37b8e1(0x1c8),'subject',_0x37b8e1(0x11f),_0x37b8e1(0x21a)]),'note_bookmarks':new Set(['id',_0x37b8e1(0x1e1),'note_id',_0x37b8e1(0x2f8),_0x37b8e1(0x2bd),_0x37b8e1(0x2a3),'semester',_0x37b8e1(0x21a)]),'note_reports':new Set(['id',_0x37b8e1(0x213),_0x37b8e1(0x2ec),_0x37b8e1(0x319),_0x37b8e1(0x10c),_0x37b8e1(0x21a)])};function corsHeaders(_0x3af8d1='',_0x514e6f={}){const _0x85c41b=_0x37b8e1,_0xbd6e33=ALLOWED_ORIGINS[_0x85c41b(0x1f1)](_0x3af8d1)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/[_0x85c41b(0x1f6)](_0x3af8d1)?_0x3af8d1:_0x85c41b(0x287);return{'Access-Control-Allow-Origin':_0xbd6e33,'Access-Control-Allow-Methods':_0x85c41b(0x29a),'Access-Control-Allow-Headers':_0x85c41b(0x309),'X-Content-Type-Options':_0x85c41b(0x162),'X-Frame-Options':_0x85c41b(0x229),'Referrer-Policy':'strict-origin-when-cross-origin','Vary':'Origin',..._0x514e6f};}async function getPdfHmacKey(_0x2799d9){const _0x3a37e2=_0x37b8e1,_0x6e031a=new TextEncoder()['encode'](String(_0x2799d9||'skm-pdf-guard-v1'));return crypto[_0x3a37e2(0x143)][_0x3a37e2(0x211)](_0x3a37e2(0x23b),_0x6e031a,{'name':'HMAC','hash':_0x3a37e2(0x313)},![],['sign',_0x3a37e2(0x196)]);}async function signPdfToken(_0x40a04b,_0x5b1c10,_0x4da8e9=0x384){const _0x6c8c98=_0x37b8e1,_0x2d321e=Math['floor'](Date[_0x6c8c98(0x10e)]()/0x3e8)+_0x4da8e9,_0x261680=_0x40a04b+':'+_0x2d321e,_0x15c390=await getPdfHmacKey(_0x5b1c10),_0x20ee85=await crypto[_0x6c8c98(0x143)][_0x6c8c98(0x12c)](_0x6c8c98(0x300),_0x15c390,new TextEncoder()[_0x6c8c98(0x1e5)](_0x261680)),_0x2d3333=Array['from'](new Uint8Array(_0x20ee85))[_0x6c8c98(0x134)](_0x13a283=>_0x13a283[_0x6c8c98(0x25d)](0x10)[_0x6c8c98(0x28b)](0x2,'0'))[_0x6c8c98(0x2ff)]('');return _0x2d321e+'.'+_0x2d3333;}async function verifyPdfToken(_0x258d7a,_0x5e9050,_0x3c2e1d){const _0x286be1=_0x37b8e1;if(!_0x5e9050||typeof _0x5e9050!==_0x286be1(0x1f8)||!_0x5e9050[_0x286be1(0x1f1)]('.'))return![];const [_0xae5e00,_0x1910e9]=_0x5e9050[_0x286be1(0x152)]('.'),_0x4964cb=Number(_0xae5e00);if(!Number[_0x286be1(0x1e3)](_0x4964cb)||_0x4964cb<Math[_0x286be1(0x1ba)](Date[_0x286be1(0x10e)]()/0x3e8))return![];if(!_0x1910e9||_0x1910e9[_0x286be1(0x310)]!==0x40||!/^[0-9a-f]+$/i[_0x286be1(0x1f6)](_0x1910e9))return![];const _0x1e8a11=_0x258d7a+':'+_0x4964cb,_0x20c452=await getPdfHmacKey(_0x3c2e1d),_0x47559d=new Uint8Array(_0x1910e9[_0x286be1(0x2f7)](/.{2}/g)['map'](_0x34ed1f=>parseInt(_0x34ed1f,0x10)));return crypto[_0x286be1(0x143)][_0x286be1(0x196)](_0x286be1(0x300),_0x20c452,_0x47559d,new TextEncoder()['encode'](_0x1e8a11));}function isAllowedViewerOrigin(_0x28f2b7){const _0x2706f7=_0x37b8e1,_0x4219da=_0x28f2b7['headers'][_0x2706f7(0x127)]('Origin')||'',_0x417439=_0x28f2b7[_0x2706f7(0x1d4)][_0x2706f7(0x127)]('Referer')||'',_0x436de3=_0x4e3871=>{const _0x2a4143=_0x2706f7;if(!_0x4e3871)return![];try{const _0x385f38=new URL(_0x4e3871);return _0x385f38['hostname']===_0x2a4143(0x2fc)||_0x385f38['hostname']===_0x2a4143(0x25f)||_0x385f38[_0x2a4143(0x193)]==='docs.google.com'||_0x385f38[_0x2a4143(0x193)]===_0x2a4143(0x25b)||_0x385f38[_0x2a4143(0x193)][_0x2a4143(0x179)](_0x2a4143(0x197))||_0x385f38['hostname']===_0x2a4143(0x1a0)||_0x385f38[_0x2a4143(0x193)]===_0x2a4143(0x21e);}catch{return![];}};if(_0x4219da)return _0x436de3(_0x4219da);if(_0x417439)return _0x436de3(_0x417439);return![];}function jsonResponse(_0x3ee72c,_0x18ab89=0xc8,_0x9f2d8d=''){const _0x208f50=_0x37b8e1;return new Response(JSON[_0x208f50(0x15f)](_0x3ee72c),{'status':_0x18ab89,'headers':corsHeaders(_0x9f2d8d,{'Content-Type':_0x208f50(0x1c3)})});}function base64UrlToUint8Array(_0x52388b){const _0x5774fd=_0x37b8e1,_0x3d7d4c='='[_0x5774fd(0x2c5)]((0x4-_0x52388b[_0x5774fd(0x310)]%0x4)%0x4),_0x542e7d=(_0x52388b+_0x3d7d4c)[_0x5774fd(0x1ea)](/-/g,'+')[_0x5774fd(0x1ea)](/_/g,'/'),_0x85479d=atob(_0x542e7d),_0x4bf856=new Uint8Array(_0x85479d[_0x5774fd(0x310)]);for(let _0x41cf1f=0x0;_0x41cf1f<_0x85479d['length'];_0x41cf1f++)_0x4bf856[_0x41cf1f]=_0x85479d[_0x5774fd(0x16b)](_0x41cf1f);return _0x4bf856;}async function getFirebaseJwks(){const _0x5f0409=_0x37b8e1;if(cachedJwks&&Date['now']()-cachedJwksAt<0xe10*0x3e8)return cachedJwks;const _0x572e48=await fetch(FIREBASE_JWKS_URL);if(!_0x572e48['ok'])throw new Error('Failed\x20to\x20fetch\x20Firebase\x20JWKS');const _0x63524d=await _0x572e48[_0x5f0409(0x30f)]();return cachedJwks=_0x63524d[_0x5f0409(0x1bd)]||[],cachedJwksAt=Date[_0x5f0409(0x10e)](),cachedJwks;}async function verifyFirebaseToken(_0x3709da,_0x48dd54){const _0x4cd3e8=_0x37b8e1;if(!_0x3709da||!_0x3709da[_0x4cd3e8(0x219)](_0x4cd3e8(0x272)))throw new Error(_0x4cd3e8(0x23f));const _0x29a824=_0x3709da[_0x4cd3e8(0x2cc)](0x7)[_0x4cd3e8(0x27d)](),_0x5546de=_0x29a824[_0x4cd3e8(0x152)]('.');if(_0x5546de[_0x4cd3e8(0x310)]!==0x3)throw new Error('Invalid\x20JWT\x20format');const _0x9737dd=JSON[_0x4cd3e8(0x301)](new TextDecoder()[_0x4cd3e8(0x15d)](base64UrlToUint8Array(_0x5546de[0x0]))),_0xe96c27=JSON[_0x4cd3e8(0x301)](new TextDecoder()[_0x4cd3e8(0x15d)](base64UrlToUint8Array(_0x5546de[0x1]))),_0x26b95e=Math[_0x4cd3e8(0x1ba)](Date[_0x4cd3e8(0x10e)]()/0x3e8);if(!_0xe96c27[_0x4cd3e8(0x255)]||_0xe96c27[_0x4cd3e8(0x255)]<_0x26b95e)throw new Error(_0x4cd3e8(0x22f));if(_0x48dd54&&_0xe96c27[_0x4cd3e8(0x1df)]!==_0x48dd54)throw new Error(_0x4cd3e8(0x237));if(!_0xe96c27['sub']||_0xe96c27[_0x4cd3e8(0x1bf)]?.[_0x4cd3e8(0x1b4)]==='anonymous')throw new Error(_0x4cd3e8(0x289));const _0x15370b=await getFirebaseJwks(),_0x7b0be3=_0x15370b['find'](_0x5323da=>_0x5323da[_0x4cd3e8(0x2e7)]===_0x9737dd[_0x4cd3e8(0x2e7)]);if(!_0x7b0be3)throw new Error('Signing\x20key\x20not\x20found');const _0x475b8c=await crypto[_0x4cd3e8(0x143)][_0x4cd3e8(0x211)]('jwk',_0x7b0be3,{'name':_0x4cd3e8(0x15b),'hash':_0x4cd3e8(0x313)},![],[_0x4cd3e8(0x196)]),_0x367429=base64UrlToUint8Array(_0x5546de[0x2]),_0x5884f6=new TextEncoder()[_0x4cd3e8(0x1e5)](_0x5546de[0x0]+'.'+_0x5546de[0x1]),_0xb58260=await crypto[_0x4cd3e8(0x143)][_0x4cd3e8(0x196)](_0x4cd3e8(0x15b),_0x475b8c,_0x367429,_0x5884f6);if(!_0xb58260)throw new Error('Invalid\x20JWT\x20signature');return{'uid':_0xe96c27['sub'],'email':(_0xe96c27[_0x4cd3e8(0x200)]||'')[_0x4cd3e8(0x28f)](),'name':_0xe96c27[_0x4cd3e8(0x128)]||(_0xe96c27[_0x4cd3e8(0x200)]?_0xe96c27['email'][_0x4cd3e8(0x152)]('@')[0x0]:_0x4cd3e8(0x279)),'avatar':_0xe96c27[_0x4cd3e8(0x1c4)]||''};}function isInternalCall(_0x11c0f3,_0x3eb6f7){const _0x4d07c4=_0x37b8e1,_0x20a657=(_0x11c0f3[_0x4d07c4(0x1d4)]['get'](_0x4d07c4(0x308))||'')[_0x4d07c4(0x27d)](),_0x257f78=(_0x3eb6f7[_0x4d07c4(0x19f)]||'')[_0x4d07c4(0x27d)]();return Boolean(_0x257f78&&_0x20a657&&_0x20a657===_0x257f78);}function getActiveGlobalPromo(_0x2d316e){const _0xc76485=_0x37b8e1,_0x305a75=_0x2d316e&&typeof _0x2d316e===_0xc76485(0x218)?_0x2d316e[_0xc76485(0x199)]:null;if(!_0x305a75||!_0x305a75[_0xc76485(0x245)])return null;const _0x34eb34=Date[_0xc76485(0x10e)]();if(_0x305a75[_0xc76485(0x246)]&&new Date(_0x305a75[_0xc76485(0x246)])[_0xc76485(0x1b1)]()>_0x34eb34)return null;if(_0x305a75[_0xc76485(0x139)]&&new Date(_0x305a75['expiresAt'])[_0xc76485(0x1b1)]()<=_0x34eb34)return null;return _0x305a75;}function _0x5df7(_0x27915f,_0x4fd679){_0x27915f=_0x27915f-0x10a;const _0x28d704=_0x2560();let _0x38f087=_0x28d704[_0x27915f];if(_0x5df7['mMjRJz']===undefined){var _0x1dbbc4=function(_0x28e36){const _0x70b0f6='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x213fee='',_0x5188d6='';for(let _0x580fd2=0x0,_0x340002,_0x31cf5f,_0x33a3ad=0x0;_0x31cf5f=_0x28e36['charAt'](_0x33a3ad++);~_0x31cf5f&&(_0x340002=_0x580fd2%0x4?_0x340002*0x40+_0x31cf5f:_0x31cf5f,_0x580fd2++%0x4)?_0x213fee+=String['fromCharCode'](0xff&_0x340002>>(-0x2*_0x580fd2&0x6)):0x0){_0x31cf5f=_0x70b0f6['indexOf'](_0x31cf5f);}for(let _0x2eda55=0x0,_0x2fa6cd=_0x213fee['length'];_0x2eda55<_0x2fa6cd;_0x2eda55++){_0x5188d6+='%'+('00'+_0x213fee['charCodeAt'](_0x2eda55)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x5188d6);};_0x5df7['BfqeXT']=_0x1dbbc4,_0x5df7['PRpOMV']={},_0x5df7['mMjRJz']=!![];}const _0x4e8c3a=_0x28d704[0x0],_0x2560ea=_0x27915f+_0x4e8c3a,_0x5df73f=_0x5df7['PRpOMV'][_0x2560ea];return!_0x5df73f?(_0x38f087=_0x5df7['BfqeXT'](_0x38f087),_0x5df7['PRpOMV'][_0x2560ea]=_0x38f087):_0x38f087=_0x5df73f,_0x38f087;}function filterPublicSeasonalCoupons(_0x396672){const _0xa1d091=_0x37b8e1,_0x255391=_0x396672&&typeof _0x396672===_0xa1d091(0x218)?_0x396672:{},_0x5598d8=Date['now'](),_0x163d74={};for(const [_0x516a39,_0x3f760b]of Object['entries'](_0x255391)){if(!_0x3f760b||typeof _0x3f760b!==_0xa1d091(0x218)||!_0x3f760b[_0xa1d091(0x18c)])continue;if(_0x3f760b[_0xa1d091(0x139)]&&new Date(_0x3f760b['expiresAt'])[_0xa1d091(0x1b1)]()<=_0x5598d8)continue;if(_0x3f760b[_0xa1d091(0x1bb)]&&(Number(_0x3f760b[_0xa1d091(0x22e)])||0x0)>=Number(_0x3f760b[_0xa1d091(0x1bb)]))continue;if(!(Number(_0x3f760b[_0xa1d091(0x305)])>0x0)||Number(_0x3f760b[_0xa1d091(0x305)])>=0x64)continue;_0x163d74[_0x516a39]={'discount':Number(_0x3f760b[_0xa1d091(0x305)]),'isSeasonal':!![],'label':_0x3f760b[_0xa1d091(0x2af)]||'','expiresAt':_0x3f760b[_0xa1d091(0x139)]||null};}return _0x163d74;}function isSuperAdminUser(_0x263f26){const _0x198d29=_0x37b8e1;if(!_0x263f26||!_0x263f26[_0x198d29(0x200)])return![];return SUPER_ADMIN_EMAILS['has'](String(_0x263f26['email'])[_0x198d29(0x27d)]()['toLowerCase']());}function _0x2560(){const _0x3dec18=['ywnHzgvTAwnFy3jLyxrLx3n0CMvHBv93AxrOx2f1zgL0','y28TywrTAw4','zxHW','A2v5','ywnHzgvTAwnFDxbKyxrLx2DSB2jHBf9ZDhjLyw1FDgvTCgXHDgvFD2L0Af9HDwrPDa','z2vUzxjHDgvKx3bHCgvYCW','vg9Vig1HBNKGCMvXDwvZDhmUifbSzwfZzsbZBg93igrVD24GysbTB21LBNqU','BwLU','DMLLDY5VzMzPy2vHChbZlMXPDMuUy29T','DxnLCL9Uyw1L','Dg9tDhjPBMC','zxHHBv90Aw1LDgfIBgu','D3D3lNnRAwXTyxrYAxGUC2L0zq','C2TPBg1HDhjPEc1TywLUlwfWAq','CgXHBNm','BM90zv9IB29RBwfYA3m','C3vIAMvJDeLK','Cf9Yzxf1zxn0x2LK','l2fWAs9OzwfSDgG','t0zgu0vuia','y29FywrTAw4','CMvMzxjYywXFCg9PBNrZ','ywLFy29Hy2HFy291BNq','Cgf0Aa','AxnFywn0AxzL','DMvYC2LVBG','uergx1njr05jtKDFu0vduKvu','u3rYzwfTig5VDcbMB3vUzc4','DxnLCL9WBgfUoG','BhrL','zgfZAgjVyxjKx3n0yxrZ','qMvHCMvYia','vvbeqvrfigfJywrLBwLJx2jYyw5JAgvZcIaGicaGicaGicaGicbtrvqGBMfTzsa9ienpquXfu0nfkd8Sig5HBwuPlcbPy29Uid0Gq09btevtq0uOpYWGAwnVBIKScIaGicaGicaGicaGicaGicaGC29YDf9VCMrLCIa9ienpquXfu0nfkd8SihnVCNrFB3jKzxiPlcb0B3rHBf9Zzw1LC3rLCNmGpsbdt0fmrvndrsG/lcb0B3rHBf9Zzw1LC3rLCNmPlaOGicaGicaGicaGicaGicaGigLZx2fJDgL2zsa9ienpquXfu0nfkd8SigLZx2fJDgL2zsKScIaGicaGicaGicaGicaGicaGDMvYC2LVBIa9ihzLCNnPB24GkYaXlcb1CgrHDgvKx2f0id0Gzgf0zxrPBwuOj25VDYCPcIaGicaGicaGicaGicbxsevsrsbPzca9id8','sg90BgLUA2LUzYbUB3qGCgvYBwL0DgvK','tM90iezVDw5K','EhbFyw1VDw50','l2fWAs9ZDg9YywDLl3vWBg9Hza','C3LSBgfIDxm','u2nOB2XHCG','su5trvjuieLove8GDxnLCL9ZDwjZy3jPChrPB25ZicHPzcWGDwLKlcbWBgfUx3rPzxiSigr1CMf0Aw9Ux2rHExmSihn0yxj0C19HDcWGzw5KC19HDcWGC291CMnLlcbWyxLTzw50x2LKlcbZDgf0DxmSignYzwf0zwrFyxqSihvWzgf0zwrFyxqPcIaGicaGicaGicaGicaGicaGvKfmvuvticG/lca/lcaNChjVjYWGpYWGpYWGpYWGj3jLzMvYCMfSjYWGpYWGj2fJDgL2zsCSid8Sid8P','Dw5ZAgLMDa','y3jLyxrLzf9IEq','DhjPBq','DMfSDwu','DM90zv9UB3rL','q1jfqvrfifrbqKXfieLgie5pvcbfweLtvfmGz2vUzxjHDgvKx3bHCgvYCYaOcIaGicaGicaGicaGicaGAwqGvevyvcbquKLnqvjzieTfwsWkicaGicaGicaGicaGicbZDwjQzwn0x2LKifrfwfqScIaGicaGicaGicaGicaGC3vIAMvJDf9Uyw1LifrfwfqGtK9uie5vteWScIaGicaGicaGicaGicaGzxHHBv90ExbLifrfwfqGtK9uie5vteWScIaGicaGicaGicaGicaGy29UDgvUDcburvHuie5pvcbovuXmlaOGicaGicaGicaGicaGigDLBMvYyxrLzf9IEsburvHulaOGicaGicaGicaGicaGignYzwf0zwrFyxqGvevyvcberuzbvuXuicHKyxrLDgLTzsGNBM93jYKPcIaGicaGicaGicaGicK','ywnHzgvTAwnFDxbKyxrLx2DSB2jHBf9ICMfUy2HFDgvTCgXHDgvFD2L0Af9HDwrPDa','ywnHzgvTAwnFDxbKyxrLx2jYyw5JAf93AxrOx2f1zgL0','BMv4Da','yM9VBgvHBG','y250','Bw9KzwXFCgfWzxjZx2nVDw50','Ahr0Chm6lY9ZA2LSBwf0CML4lNnPDgu','Bg9NBW','r3vLC3qGDxnLCNmGBM90igfSBg93zwq','C2vSzwn0','CgfKu3rHCNq','zgvSzxrLzc1JB2XSzwDLCY8','CJjFA2v5','CMvMzxjYywXFy291BNq','Dg9mB3DLCKnHC2u','D2fYBG','l2fWAs9HC3nLDhmV','vvbeqvrfig5VDgvZifnfvcb2Awv3CYa9ienpquXfu0nfkhzPzxDZlcaWksaRideGv0HfuKuGAwqGpsa/','Ahr0CdOVlZeYnY4WlJaUmtOZmda1','y29SBgvNzv9PzcbYzxf1AxjLza','DgfYz2v0ugXHBG','Cf9ICMfUy2HFA2v5','CMv0DxjUicHMDw5JDgLVBIGPia','zMLSzv91CMW','yNL0zxm','r0vulcbqt1nulcbqvvqSifbbvenilcberuXfveuSie9qveLptLm','AwXPA2u','revtqW','y29S','ywnHzgvTAwnFC3rYzwfTx2LK','DxbSB2fKC19KzwX0yq','q1jfqvrfifrbqKXfieLgie5pvcbfweLtvfmGBM90zv9YzxbVCNrZicGkicaGicaGicaGicaGicbPzcburvHuifbssu1buLKGs0vzlaOGicaGicaGicaGicaGig5VDgvFAwqGvevyvcbot1qGtLvmtcWkicaGicaGicaGicaGicbYzxbVCNrLzf9IEsburvHulaOGicaGicaGicaGicaGihjLyxnVBIburvHulaOGicaGicaGicaGicaGihn0yxr1CYburvHuierfrKfvtfqGj3bLBMrPBMCNlaOGicaGicaGicaGicaGignYzwf0zwrFyxqGvevyvcberuzbvuXuicHKyxrLDgLTzsGNBM93jYKPcIaGicaGicaGicaGicK','tK9urvnFqLvds0vu','mtC5mtu0t3nyD0P6','C3vIAMvJDa','v0HfuKuG','yxbWCM92zwrFBM90zxm','C3rYzwfR','ig5VDguGzMLSzsHZksbMywLSzwqGDg8GBw92zsaO','C3rYzwfTx3rLBxbSyxrLx2LK','zMLSDgvY','CxvLCNK','ywXSB3DFzg93BMXVywq','id0GpYbmsu1jvcaX','u3vWzxiGqwrTAw4GCgvYBwLZC2LVBIbYzxf1AxjLza','tM8GDMfSAwqGy29SDw1UCYb0BYb1CgrHDgu','BgfIzwW','DMLZAxrVCL9LBwfPBa','u0vmrunuigLKiezst00GywnHzgvTAwnFC3rYzwfTCYbxsevsrsbJB2XSzwDLx2LKid0GpYbbtKqGC3rYzwfTx2TLEsa9id8','ChjLCgfYzq','y29UDMvYDgvK','l2fWAs9Hzg1PBI9JB2XSzwDLCY9HCMnOAxzLlxn0B3jHz2u','zgvSzxrL','C3r1zgvUDf9YzxzPzxDZ','Ahr0Chm6lY93D3CUz29Vz2XLyxbPCY5JB20VC2vYDMLJzv9Hy2nVDw50CY92ms9QD2SVC2vJDxjLDg9Rzw5aC3LZDgvTlMDZzxj2AwnLywnJB3vUDc5JB20','C2vTzxn0zxi','qNjHBMnOig5VDcbMB3vUzc4','ieLove8G','CMvWB3j0CW','C3rHCNrZx2f0','DxjS','ndvgvuvICKO','Cf9Py29U','ChjV','C2nOB2XHCG','y29SBgvNzxm','y3jLzgL0CW','Aw52ywXPzf9JB2rL','CMvWzwf0','zhvYyxrPB25Fzgf5CW','rKLsrujbu0vFufjpsKvdvf9jra','DxbSB2fKzxjFBMfTzq','Bw9Kzq','DhjHy2u','Aw5JCMvTzw50x25VDgvFDMLLDW','C2XPy2u','l2fWAs9YzwzLCNjHBc9JBgfPBq','su5trvjuieLove8Gz2XVyMfSx2jYyw5JAf90zw1WBgf0zxmGkgLKlcbZDhjLyw1FDgvTCgXHDgvFAwqSigjYyw5JAf9RzxKSig5HBwuSigLJB24SihnVCNrFB3jKzxiSigLZx2fJDgL2zsWGDMvYC2LVBIKkicaGicaGicaGicaGifzbtfvfuYaOpYWGpYWGpYWGpYWGpYWGpYWGpYWGmsK','y29KAw5Nx2fYzw5H','yNL0zuXLBMD0Aa','q1jfqvrfifrbqKXfieLgie5pvcbfweLtvfmGywLFB3v0Chv0CYaOcIaGicaGicaGicaGicaGAwqGvevyvcbquKLnqvjzieTfwsWkicaGicaGicaGicaGicb1C2vYx3vPzcburvHuie5pvcbovuXmlaOGicaGicaGicaGicaGihr5CguGvevyvcWkicaGicaGicaGicaGicbZDwjQzwn0ifrfwfqScIaGicaGicaGicaGicaGy29UDgvUDcburvHulaOGicaGicaGicaGicaGignYzwf0zwrFyxqGvevyvcberuzbvuXuicHKyxrLDgLTzsGNBM93jYKPcIaGicaGicaGicaGicK','y2XLyxi','q29UDgvUDc1mzw5NDgG','ieLtie5vteW','ywnHzgvTAwnFC3rYzwfTCW','ndG5mJGYm2X1vu9lsa','u0vmrunuigLKlcbZDgf0DxmSihrPDgXLlcbYmL9RzxKSigXLz2fJEv9MAwXLx3vYBcbguK9nig5VDgvZifDirvjfigLKid0GpYbmsu1jvcaX','ywLFB3v0Chv0CW','DMLLD3m','mti5mZq1nLjWsenuzG','u0vmrunuienpvu5ukcOPieftignUDcbguK9nig5VDgvZcIaGicaGicaGicaGicbxsevsrsbmt1DfuIHJB2XSzwDLx2LKksa9ieXpv0vskd8PcIaGicaGicaGicaGicaGieforcbYmL9RzxKGsvmGtK9uie5vteWGqu5eifrssu0OCJjFA2v5ksaHpsaNjWOGicaGicaGicaGicaGicbbtKqGCJjFA2v5ie5pvcbmsuTfid8','BMvX','zw50CMLLCW','ndbmqLrYtuW','yxbWBgLJyxrPB24VDM5KlM9Wzw54BwXMB3jTyxrZlw9MzMLJzwrVy3vTzw50lNbYzxnLBNrHDgLVBM1SlNbYzxnLBNrHDgLVBG','DMvYC2LVBIa9ihzLCNnPB24GkYaX','vvbeqvrfigDSB2jHBf9ZDhjLyw1FDgvTCgXHDgvZcIaGicaGicaGicaGicbtrvqGBMfTzsa9ienpquXfu0nfkd8Sig5HBwuPlcbPy29Uid0Gq09btevtq0uOpYWGAwnVBIKScIaGicaGicaGicaGicaGicaGC29YDf9VCMrLCIa9ienpquXfu0nfkd8SihnVCNrFB3jKzxiPlcbPC19Hy3rPDMuGpsbdt0fmrvndrsG/lcbPC19Hy3rPDMuPlaOGicaGicaGicaGicaGicaGihzLCNnPB24Gpsb2zxjZAw9UicSGmsWGDxbKyxrLzf9HDca9igrHDgv0Aw1LkcDUB3CNkqOGicaGicaGicaGicaGv0HfuKuGAwqGpsa/','te9xrviO','ywnHzgvTAwnFDxbKyxrLx3n0CMvHBv93AxrOx2f1zgL0','CM9Szq','revmrvrfiezst00GzxHHBv90Aw1LDgfIBguGv0HfuKuGte9xrviOy29SBgvNzsKGpsbmt1DfuIG/kq','CgXHBL90AwvY','A2LK','Cgf5BwvUDf9SB2DZ','C2TPBg1HDhjPEdnaz21HAwWUy29T','vvbeqvrfigfJywrLBwLJx3n0CMvHBxmkicaGicaGicaGicaGifnfvcbUyw1Lid0Gq09btevtq0uOpYWGBMfTzsKSigLJB24Gpsbdt0fmrvndrsG/lcbPy29UksWkicaGicaGicaGicaGicaGicbZB3j0x29YzgvYid0Gq09btevtq0uOpYWGC29YDf9VCMrLCIKSigLZx2fJDgL2zsa9ienpquXfu0nfkd8SigLZx2fJDgL2zsKScIaGicaGicaGicaGicaGicaGDMvYC2LVBIa9ihzLCNnPB24GkYaXlcb1CgrHDgvKx2f0id0Gzgf0zxrPBwuOj25VDYCPcIaGicaGicaGicaGicbxsevsrsbPzca9id8','l2fWAs9Hzg1PBI9ZDhjLyw1Zl2rLBgv0zq','CMvWB3j0zwrFyNK','u0vmrunuicOGrLjptsbNBg9IywXFyNjHBMnOx3rLBxbSyxrLCYbxsevsrsbPC19Hy3rPDMuGpsaX','revmrvrfiezst00GywnHzgvTAwnFyNjHBMnOzxmGv0HfuKuGte9xrviOy29SBgvNzv9PzcKGpsbmt1DfuIG/kq','zNjLzq','ugfYzw50ihn0CMvHBsbPCYbHCMnOAxzLzc4','BgLRzq','Cgf5BwvUDf9Pza','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','mtbkwK1Yu0W','y29FywrTAw5Z','u0vmrunuigz1BgXFBMfTzsWGzw1HAwWGrLjptsb1C2vYCYbxsevsrsb1AwqGpsa/ieXjtuLuide','Bwf0y2G','DgL0Bgu','l2fWAs9ZDg9YywDLlwnVBMzPzW','sw50zxjUywWGrxjYB3i','idW9id8','C2TPBg1HDhjPEc5ZAxrL','yNjHBMnO','DxbSB2fKzxjFzw1HAwW','AM9PBG','se1bqW','CgfYC2u','BM90x251BgW','vvbeqvrfihvZzxjFC3vIC2nYAxb0Aw9UCYbtrvqGC3rHDhvZid0Gj2fJDgL2zsCSihvWzgf0zwrFyxqGpsa/ifDirvjfigLKid0GpW','C3r1zgvUDhm','zgLZy291BNq','ue9tva','ChjVDg90ExbL','wc1jBNrLCM5HBc1tzwnYzxq','q29UDgvUDc1uExbLlcbbDxrOB3jPEMf0Aw9UlcbyluLUDgvYBMfSlvnLy3jLDa','mtC3nJy3mevhBeflsG','yM9VA21HCMTZ','ChvIBgLJlcbTyxGTywDLptG2ndaW','yxjJAgL2zwrFCgfYzw50','yxbWBgLJyxrPB24VDM5KlM1Zlwv4y2vS','ANnVBG','BgvUz3rO','y29Kzq','CMvXDwvZDf9Pza','u0Hblti1nG','uMvMzxjLCG','z3rL','u0vmrunuicOGrLjptsb1C2vYCYbxsevsrsb1AwqGpsa/ieXjtuLuide','y3vZDg9Ttwv0ywrHDge','u0vmrunuicOGrLjptsbNBg9IywXFyNjHBMnOx3rLBxbSyxrLCYbxsevsrsbPzca9id8','CMvHC29U','Ahr0Chm6lY9ZA2LSlw1HDhjPEc1Zzxj2zxiUB25Yzw5KzxiUy29T','y29SBgvNzv9Pza','qxv0Ag9YAxPHDgLVBG','C3rHDhvZ','CMvMxW','BM93','revmrvrfiezst00GywnHzgvTAwnFC3rYzwfTCYbxsevsrsbPzca9id8','ChjVxW','ieLtie5pvcbovuXm','DMvYAwzPzwq','ksbwquXvrvmGka','z2vUzxjHDgvKx2j5','vw5HDxrOB3jPEMvK','yMLUza','C2TTlxbKzI1NDwfYzc12mq','ksbetYbvuerbveuGu0vuia','Cf90B3rHBf9Zzw1LC3rLCNm','Ahr0Ce1LDgfKyxrH','u0vmrunuigLKlcbWBgfUx3rPzxiSihn0yxj0C19HDcWGzw5KC19HDcWGC3rHDhvZiezst00GDxnLCL9ZDwjZy3jPChrPB25ZifDirvjfihvPzca9id8Gqu5eihn0yxr1CYbjtIaOj2fJDgL2zsCSicDXDwv1zwqNkq','q1jfqvrfieLorevyieLgie5pvcbfweLtvfmGAwr4x2jVB2TTyxjRC191C2vYie9oig5VDgvFyM9VA21HCMTZkhvZzxjFDwLKlcbUB3rLx2LKkq','u0vmrunuicOGrLjptsbJB2XSzwDLCYbxsevsrsbPzca9id8','y29Hzg1PBG','y29UDgvUDa','zg9JDw1LBNq','q1jfqvrfieLorevyieLgie5pvcbfweLtvfmGAwr4x3jLCg9YDhnFDxnLCIbptIbUB3rLx3jLCg9YDhmOCMvWB3j0zwrFyNKSig5VDgvFAwqP','u0vmrunuihvPzcbguK9nihvZzxjZifDirvjfieXpv0vskgvTywLSksa9ieXpv0vskd8PieXjtuLuide','Dg9ju09tDhjPBMC','C29YDf9VCMrLCG','y2f0oG','DxnLCL9Pza','z2v0','BMfTzq','y291Cg9UCW','t3jPz2LU','y29SBgvNzv9ZDwjQzwn0CW','C2LNBG','DxbSB2fKC19HBw91BNq','ksbetYbot1risu5h','zw1HAwXFywXYzwfKEv9YzwzLCNjLza','DxbSB2fKzxjFDwLK','sw52ywXPzcb0ywjSzq','Cgf0Ag5HBwu','B2jQzwn0CW','BwfW','DxbSB2fKCW','zg93BMXVywrZ','C3rYzwfTx2LK','y2f0y2G','zxHWAxjLC0f0','BgLRzxm','BwvZC2fNzq','ywn0AxzL','Cf9UB3rLx2LK','yxbWCM92zwq','uJiGyNvJA2v0ig5VDcbIB3vUza','DxbKyxrLzf9HDa','C291CMnL','C2TPBgWTBM90zxm','C3vIDgXL','su5trvjuieLove8Gz2XVyMfSx3n0CMvHBv90zw1WBgf0zxmGkgLKlcbZDhjLyw1FA2v5lcbUyw1LlcbPy29UlcbZB3j0x29YzgvYlcbPC19Hy3rPDMuSihzLCNnPB24PcIaGicaGicaGicaGicbwquXvrvmGkd8Sid8Sid8Sid8Sid8Sid8SideP','Bw9KzwXFCgfWzxjZx2XHC3rFCMvZzxq','Ahr0CdOVl2XVy2fSAg9ZDdOZmdaW','u3r1zgvUDa','zgLNzxn0','vvbeqvrfig5VDgvZifnfvcbSAwTLCYa9ie1bwcGWlcbdt0fmrvndrsHSAwTLCYWGmcKGkYa/ksbxsevsrsbPzca9id8','l2fWAs9YzwzLCNjHBc9SB29RDxa','ie9sia','Bwv0yq','su5trvjuieLove8GywnHzgvTAwnFC3rYzwfTCYaOAwqSignVBgXLz2vFAwqSihn0CMvHBv9RzxKSig5HBwuSigLJB24SihnVCNrFB3jKzxiSigLZx2fJDgL2zsWGDMvYC2LVBIKkicaGicaGicaGicaGifzbtfvfuYaOpYWGpYWGpYWGpYWGpYWGpYWGpYWGmsK','ugfYzw50ihn0CMvHBsbUB3qGzM91BMqU','u0vmrunuihvPzcWGzw1HAwWSigz1BgXFBMfTzsWGCMvMzxjYywXFy291BNqSihbSyw5FAwqSihbSyw5FzxHWAxj5iezst00GDxnLCNmGv0HfuKuGvvbqrviOCMvMzxjYywXFy29KzsKGpsa/ieXjtuLuide','y2HHBMDLCW','yNvJA2v0','C3bSAxq','ifDirvjfihvPzca9id8','y29KAw5Nx3HW','y3vYC29Y','yNjHBMnOx25HBwu','ywLFy29Hy2HFBgfZDf9YzxnLDa','C3vIAMvJDf9JB2rL','z2XVyMfSx3n0CMvHBv90zw1WBgf0zxm','u0vmrunuicOGrLjptsa','uLnbu1nblvblq1mXlxyXxZu','yxnJzw5KAw5N','zgvJB2rL','uMv0AxjLzcbLBMrWB2LUDa','C3rYAw5NAwz5','vvbeqvrfigDSB2jHBf9ICMfUy2HFDgvTCgXHDgvZcIaGicaGicaGicaGicbtrvqGBMfTzsa9ienpquXfu0nfkd8Sig5HBwuPlcbPy29Uid0Gq09btevtq0uOpYWGAwnVBIKScIaGicaGicaGicaGicaGicaGC29YDf9VCMrLCIa9ienpquXfu0nfkd8SihnVCNrFB3jKzxiPlcbPC19Hy3rPDMuGpsbdt0fmrvndrsG/lcbPC19Hy3rPDMuPlaOGicaGicaGicaGicaGicaGihzLCNnPB24Gpsb2zxjZAw9UicSGmsWGDxbKyxrLzf9HDca9igrHDgv0Aw1LkcDUB3CNkqOGicaGicaGicaGicaGv0HfuKuGAwqGpsa/','q1jfqvrfieLorevyieLgie5pvcbfweLtvfmGAwr4x2fPx291Dhb1DhnFDxnLCIbptIbHAv9VDxrWDxrZkhvZzxjFDwLKlcbJCMvHDgvKx2f0kq','BM9ZBMLMzG','rgvSzxrLihjLCxvPCMvZigeGzMLSDgvY','ChvIBgLJlcbTyxGTywDLptmWma','vvbeqvrfihvZzxjFC3vIC2nYAxb0Aw9UCYbtrvqGC3rHDhvZid0Gj2v4CgLYzwqNlcb1CgrHDgvKx2f0id0GpYbxsevsrsbPzca9id8','C3rYzwfTx2LKigLZihjLCxvPCMvK','Cg9W','ywnHzgvTAwnFyNjHBMnOzxm','vvbeqvrfihvZzxjZifnfvcbWBgfUx2LKid0GpYWGCgXHBL9LEhbPCNKGpsa/lcb1CgrHDgvKx2f0id0GpYbxsevsrsb1AwqGpsa/','zgvZy3jPChrPB24','y2HHCKnVzgvbDa','t04Gq09orKXjq1qO','vvbeqvrfihvZzxjZifnfvcbYzwzLCNjHBf9JB3vUDca9id8SihbSyw5FAwqGpsa/lcbWBgfUx3n0yxr1CYa9id8SihbSyw5FzxHWAxj5id0GpYWGDxbKyxrLzf9HDca9id8Gv0HfuKuGDwLKid0GpW','u0vmrunuigz1BgXFBMfTzsWGCMvMzxjYywXFy29KzsbguK9nihvZzxjZifDirvjfifvquevskhjLzMvYCMfSx2nVzguPid0GpYbmsu1jvcaX','ice9id8','Cf9Pza','u0vmrunuicOGrLjptsbNBg9IywXFC3rYzwfTx3rLBxbSyxrLCYbxsevsrsbPzca9id8','yxjYyxLcDwzMzxi','Cf9ZDgf0Dxm','CM91BMq','CMf0Aw5N','mNHcBKPNCq','Ahr0CdOVl2XVy2fSAg9ZDdO1mdaW','ieLoicG','zw5KC1DPDgG','iefora','tM90zsbUB3qGzM91BMq','y29WEv9NBg9IywXFDgvTCgXHDgvZx3rVx2nVBgXLz2u','DxbZzxj0','DgfIBgu','yxzHDgfYx2TLEq','q1jfqvrfifrbqKXfieLgie5pvcbfweLtvfmGBM90zv9IB29RBwfYA3mGkaOGicaGicaGicaGicaGigLKifrfwfqGufjjtufswsblrvKScIaGicaGicaGicaGicaGDxnLCL91AwqGvevyvcbot1qGtLvmtcWkicaGicaGicaGicaGicbUB3rLx2LKifrfwfqGtK9uie5vteWScIaGicaGicaGicaGicaGDgL0BguGvevyvcWkicaGicaGicaGicaGicb1CMWGvevyvcWkicaGicaGicaGicaGicbZDwjQzwn0ifrfwfqScIaGicaGicaGicaGicaGC2vTzxn0zxiGvevyvcWkicaGicaGicaGicaGicbJCMvHDgvKx2f0ifrfwfqGrevgqvvmvcaOzgf0zxrPBwuOj25VDYCPkqOGicaGicaGicaGicaP','Cf9Uyw1L','ChjPDMf0zsWGBM8TC3rVCMu','vw5HyMXLihrVigXVywqGzg9JDw1LBNq','q29UDgvUDc1uExbL','Ahr0CdOVlZeYnY4WlJaUmtOZmdaW','t1busu9ouW','Cf9ZB3j0x29YzgvY','Dg90ywXFC2vTzxn0zxjZ','ywLFC3vTBwfYEv9Syxn0x3jLC2v0','yMf0y2G','DxnLCL9WBgfUCW','AxntzwfZB25HBa','z2XVyMfSx2jYyw5JAf90zw1WBgf0zxm','su5trvjuieLove8GDxnLCL9ZDwjZy3jPChrPB25ZicHPzcWGDwLKlcbWBgfUx3rPzxiSigr1CMf0Aw9Ux2rHExmSihn0yxj0C19HDcWGzw5KC19HDcWGC291CMnLlcbZDgf0DxmSignYzwf0zwrFyxqSihvWzgf0zwrFyxqPcIaGicaGicaGicaGicaGicaGicbwquXvrvmGkd8Sid8SicDJB2rPBMDFyxjLBMeNlca/lca/lca/lcaNCxvLDwvKx2nHCNj5B3zLCICSicDXDwv1zwqNlca/lca/kq','Ahr0Chm6lY9HCgKUC2TPBg1HDhjPEc5ZAxrLl2fWAs9UB3rLCY8','zxjYB3i','Bwv0Ag9K','Ahr0CdOVlZeYnY4WlJaUmtO1ntaW','Ag9ZDg5HBwu','sevbra','DxnLCNm','DMvYAwz5','lM9MzMLJzwfWChmUBgL2zs5JB20','Aw5Zzxj0','x19NBg9IywXFChjVBw9FxW','Bg9NB3mV','ieforca','u0vmrunuicOGrLjptsbNBg9IywXFC3rYzwfTx3rLBxbSyxrLCYbxsevsrsbPC19Hy3rPDMuGpsaX','DwLKlcbMDwXSx25HBwuSigf2yxrHCL91CMWSignVBgXLz2vFAwqSignVBgXLz2vFBMfTzsWGyNjHBMnOx2LKlcb4CcWGC3rYzwfRlcb1CgXVywrZlcbMB2n1C21PBNv0zxmSihjLzMvYCMfSx2nVDw50lcbYzwzLCNjHBf9WB2LUDhmSignVzgLUz194CcWGy29KAw5Nx3n0CMvHAW','ywLFC3vTBwfYEv9JB3vUDa','q0zFsu5urvjoquXFu0vduKvu','Bg9JywXOB3n0','zMLYzwjHC2vFDwLK','u0vmrunuicOGrLjptsbHy2fKzw1Py19ZDhjLyw1ZifDirvjfigLKid0GpW','ywXS','Dg9vChbLCKnHC2u','revmrvrfiezst00G','su5trvju','BM90zxm','q0yTq29UBMvJDgLUzY1jua','C3rYzwfTx25HBwu','u0vmrunuigLKlcbJB2XSzwDLx2LKlcbPC19Hy3rPDMuGrLjptsbHy2fKzw1Py19ZDhjLyw1ZifDirvjfigLKid0GpW','qxv0AgvUDgLJyxrPB24GCMvXDwLYzwq','y29SBgvNzq','u3vWzxiGqwrTAw4GywnJzxnZihjLCxvPCMvK','CgXHBL9Pza','zNvUy3rPB24','ig1PC3nPBMCGAw4GuJiPlG','z2v0vgLTzq','Cf92B3rLx3r5Cgu','x3nRBuDLBLbHCgvYC1jLywr5','C2LNBL9PBL9WCM92AwrLCG','y29KAw5Nx2fYzw5HxW','CgXHBL9ZDgf0Dxm','ChjPy2LUz19JB25MAwDFDJe','zgLZCgXHEv9Uyw1L','qwrTAw4GCgvYBwLZC2LVBIbYzxf1AxjLza','zMXVB3i','Bwf4vxnLCW','CgvUzgLUzW','A2v5CW','vg9Vig1HBNKGDxbSB2fKCY4GugXLyxnLihDHAxqGysbTAw51DguU','zMLYzwjHC2u','lNbKzIi','BM90zv9YzxbVCNrZ','yxnZAwDUzwrFyNK','yxbWBgLJyxrPB24VANnVBG','CgLJDhvYzq','DxbKyxrL','icH1CgXVywrLCL91AwqGpsa/ie9sieXpv0vskhvWBg9HzgvYx2vTywLSksa9ieXpv0vskd8Pkq','BM90x2zVDw5K','DhLWzq','zMLSzv9ZAxPL','id4GpW','l2fWAs9KyI9XDwvYEq','su5trvjuieLove8GCMvMzxjYywXFDMLZAxrZicHPzcWGCMvMzxjYywXFy29KzsWGCMvMzxjYzxjFDwLKlcb2AxnPDg9Yx2LKlcb2AxnPDg9Yx2vTywLSlcbJB252zxj0zwqSignYzwf0zwrFyxqPifzbtfvfuYaOpYWGpYWGpYWGpYWGpYWGmsWGpYK','t1jerviGqLKG','u0vmrunuia','ChvZAa','ksbmsuTfieXpv0vskd8P','x3nRBvjLCg9YDhnszwfKEq','CMvMzxjYzxjFDwLK','y29SBgvNzv9Uyw1L','AgvHzgvYCW','CgrMx3vYBa','CgfYyw1Z','su5trvjuieLove8GywnHzgvTAwnFC3rYzwfTCYaOAwqSignVBgXLz2vFAwqSihn0CMvHBv9RzxKSig5HBwuSigLJB24SihnVCNrFB3jKzxiSigLZx2fJDgL2zsWGDMvYC2LVBIKkicaGicaGicaGicaGicaGicbwquXvrvmGkd8Sid8Sid8Sid8Sid8Sid8SideSideP','yxbWBgLJyxrPB24VDM5KlM9Wzw54BwXMB3jTyxrZlw9MzMLJzwrVy3vTzw50lNnWCMvHzhnOzwv0BwWUC2HLzxq','x3nRBufPt3v0Chv0C1jLywr5','yM9KEq','yxbWBgLJyxrPB24VB2n0zxqTC3rYzwfT','zMLYC3q','yxzHDgfYx3vYBa','C3rYzwfTx2TLEq','yxvK','CMvMzxjYywXFy29Kzq','DxnLCL91Awq','twLZC2LUzYb1CgrHDguGzgf0yq','AxngAw5PDgu','vvbeqvrfig5VDgvZifnfvcbYmL9RzxKGpsa/lcbMAwXLx3vYBca9id8Gv0HfuKuGAwqGpsa/','zw5JB2rL','twvTyMvY','su5trvjuie9sieLhtK9srsbjtLrpigfJywrLBwLJx2jYyw5JAgvZicHPzcWGC3rYzwfTx2LKlcbJB2XSzwDLx2LKlcbICMfUy2HFA2v5lcbUyw1LlcbPy29UlcbZB3j0x29YzgvYlcbPC19Hy3rPDMuSihzLCNnPB24PcIaGicaGicaGicaGicaGifzbtfvfuYaOpYWGpYWGpYWGpYWGpYWGpYWGpYWGmsWGmsK','ChjPy2LUz19JB25MAwC','ntiXndyZmgzNvMzyDa','CMvWBgfJzq','ChjLBwL1Bv9Zy2HVBgfY','y29UDgvUDfr5Cgu','u0vmrunuigLKlcbYmL9RzxKSigzPBgvFDxjSiezst00GBM90zxmkicaGicaGicaGicaGifDirvjfieXpv0vskgnVBgXLz2vFAwqPid0Gte9xrviOpYKkicaGicaGicaGicaGicaGqu5eihiYx2TLEsbjuYbot1qGtLvmtcbbtKqGvfjjtsHYmL9RzxKPice9icCNcIaGicaGicaGicaGicaGieforcbYmL9RzxKGtK9uieXjs0uGpWOGicaGicaGicaGicaGteLnsvqGpW','BgvNywn5x2zPBgvFDxjS','ywrTAw4','ywnHzgvTAwnFyNjHBMnOx2LK','Aw5JBhvKzxm','D2fPDfvUDgLS','yNjHBMnOx2LK','yw1VDw50x3bHAwq','AgfZ','DgvZDa','AwnVBG','C3rYAw5N','revmrvrfiezst00GywnHzgvTAwnFyNjHBMnOzxmGv0HfuKuGC3rYzwfTx2LKid0GpW','Ahr0Chm6lY93D3CUC2TPBg1HDhjPEc5ZAxrL','AxnFBNvSBa','Cf9ZDhjLyw1FAwq','Cf9SB2DV','r0vu','mJGXmZK0mtLlyvfvrwW','zw1HAwW','yxbWBgLJyxrPB24VDM5KlM1ZlxbVD2vYCg9PBNq','Cf9JB2XSzwDLx2LK','CgHVDg9FDxjS','vvbeqvrfig5VDgvZifnfvcbYmL9RzxKGpsa/lcbMAwXLx3vYBca9ie5vteWGv0HfuKuGAwqGpsa/','qxjJAgL2zwqGy29SBgvNzsbHC3nLDhmGCMvXDwLYzsbtDxbLCIbbzg1PBIbHy2nLC3m','zNvSBf9Uyw1L','yw5VBG','u0vmrunuicOGrLjptsbHy2fKzw1Py19ICMfUy2HLCYbxsevsrsbPzca9id8','ywnHzgvTAwnFy3jLyxrLx2DSB2jHBf9ICMfUy2HFDgvTCgXHDgvFD2L0Af9HDwrPDa','zxHJzxb0Aw9U','zM9JDxnFzgvSDge','id49id8','Chv0','C3vIAMvJDf9Uyw1L','Ahr0Chm6lY9HCgKUC2TPBg1HDhjPEc5ZAxrLl2fWAs9HC3nLDhmV','DxnLCL9ZDwjZy3jPChrPB25Z','Aw1WB3j0s2v5','u0vmrunuigLKiezst00Gy29FywrTAw5ZifDirvjfieXpv0vskgvTywLSksa9id8GteLnsvqGmq','BM90zv9Pza','u0vmrunuigLKlcbZDgf0DxmSihrPDgXLlcbKzxnJCMLWDgLVBIWGC3vIAMvJDf9PzcWGC3vIAMvJDf9Uyw1LlcbJB2XSzwDLx2LKlcbZDhjLyw1FAwqSihn0CMvHBv9RzxKScIaGicaGicaGicaGicaGicaGigjYyw5JAf9PzcWGC2vTzxn0zxiSihvUAxqSihvWBg9HzgvYx25HBwuSigfSBg93x2rVD25SB2fKlcb2Awv3CYWGzg93BMXVywrZlcbSAwTLCYWGy3jLyxrLzf9HDcWGCJjFA2v5lcbSzwDHy3LFzMLSzv91CMWkicaGicaGicaGicbguK9nig5VDgvZifDirvjfigLKid0GpYbmsu1jvcaX','CMfUzg9Tvvvjra','lNbKzG','vvbeqvrfihvZzxjZcIaGicaGicaGicaGicbtrvqGEhaGpsbdt0fmrvndrsH4CcWGmcKGkYa/laOGicaGicaGicaGicaGicaGihvWBg9HzhmGpsbdt0fmrvndrsH1CgXVywrZlcaWksaRid8ScIaGicaGicaGicaGicaGicaGzM9JDxnTAw51DgvZid0Gq09btevtq0uOzM9JDxnTAw51DgvZlcaWksaRid8ScIaGicaGicaGicaGicaGicaGC3rYzwfRid0Gq09btevtq0uOpYWGC3rYzwfRksWkicaGicaGicaGicaGicaGicb1CgrHDgvKx2f0id0Gzgf0zxrPBwuOj25VDYCPcIaGicaGicaGicaGicbxsevsrsb1AwqGpsa/','B2jQzwn0','C3rHCNrZv2L0Aa','y3jLyxrLzf9HDa','u0vmrunuihjVBguGrLjptsb1C2vYCYbxsevsrsb1AwqGpsa/ieXjtuLuide','revmrvrfiezst00Gy29SBgvNzxmGv0HfuKuGte9xrviOAwqPid0Gte9xrviOpYK','DMfS','mti3lJaUmc4X','ywXSB3DLza','u3vWzxiGqwrTAw4GywnJzxnZihjLCxvPCMvKigzVCIb0AgLZihn0B3jHz2uGCgf0Aa','revmrvrfiezst00GywnHzgvTAwnFC3rYzwfTCYbxsevsrsbmt1DfuIHJB2XSzwDLx2LKksa9ieXpv0vskd8P','vMfSAwqGDMLLD2vYihrVA2vUihjLCxvPCMvKig9Yigv4CgLYzwqUifbSzwfZzsbYzwzYzxnOihzPzxDLCI4','yxbWBgLJyxrPB24VCgrM','C2vHCMnOugfYyw1Z','vxbKyxrLihjLCxvPCMvZigeGzMLSDgvY','CgXHBL9LEhbPCNK','rMfPBgvKignSzwfUAw5NigXVz29ZigzVCIa','idWGpW','u0fnru9ssuDjtG','Cf9ZDhjLyw1FA2v5','nZK1odG0BLDKBLbw','C3rYzwfT','u0vmrunuienpvu5ukcOPieftignUDcbguK9nia','DxnLCW','vg9Rzw4GzxHWAxjLza','vvbeqvrfia','DxbKyxrLzf9HDca9igrHDgv0Aw1LkcDUB3CNkq','C3fS','DxnLCL9LBwfPBa','Bg9N','zNjLzv9WBgfU','zM9JDxnTAw51DgvZ','sw52ywXPzcb0B2TLBIbHDwrPzw5Jzq','y29UC29Szq','y29SBgvNzv9PzcbPCYbYzxf1AxjLza','C2v0','CMf3','DwLK','C3vIAMvJDf9Pza','qwrTAw4GywnJzxnZihjLCxvPCMvK','twLZC2LUzYbbDxrOB3jPEMf0Aw9UiejLyxjLCIb0B2TLBG','Bwf4','zMLUza','u0vmrunuihvPzcWGCgXHBL9PzcWGCgXHBL9ZDgf0DxmSihbSyw5FzxHWAxj5lcbHAv9JB2fJAf9JB3vUDcWGBw9KzwXFCgfWzxjZx2nVDw50iezst00GDxnLCNmGv0HfuKuGDwLKid0GpYbmsu1jvcaX','CNvU','x19WCM90B19F','zw5HyMXLza','C3rHCNrZqxq','qvnd','ChjVzMLSzxm','sw52ywXPzcbMAwXLihnPEMuGkg1HEcaYnu1ckq','zw5KC19HDa','Cf9PC19Hy3rPDMu','id0GpW','iezst00G','Aw5JCMvTzw50x3vZzxjFC3rHDhm','yxbWBgLJyxrPB24VDM5KlM9Wzw54BwXMB3jTyxrZlw9MzMLJzwrVy3vTzw50lNDVCMrWCM9JzxnZAw5NBwWUzg9JDw1LBNq','yNjHBMnOx2TLEq','DMLZAxrVCL9Pza','AxnbCNjHEq'];_0x2560=function(){return _0x3dec18;};return _0x2560();}async function isAdminUser(_0x55db10,_0x9a5e3b){const _0x6abdc5=_0x37b8e1;if(!_0x9a5e3b)return![];if(isSuperAdminUser(_0x9a5e3b))return!![];const _0x159448=await _0x55db10['DB'][_0x6abdc5(0x2b2)](_0x6abdc5(0x212))[_0x6abdc5(0x116)](_0x9a5e3b[_0x6abdc5(0x200)])['first']();if(_0x159448)return!![];const _0x114899=await _0x55db10['DB']['prepare'](_0x6abdc5(0x21b))[_0x6abdc5(0x116)](_0x9a5e3b[_0x6abdc5(0x23c)])[_0x6abdc5(0x1dc)](),_0x38438e=String(_0x114899?.[_0x6abdc5(0x2e4)]||'')[_0x6abdc5(0x28f)]();return _0x38438e===_0x6abdc5(0x1ef)||_0x38438e===_0x6abdc5(0x267)||_0x38438e===_0x6abdc5(0x11e)||_0x38438e===_0x6abdc5(0x254);}function resolveTableAlias(_0x536459){const _0x32da13=_0x37b8e1;if(_0x536459===_0x32da13(0x248)||_0x536459===_0x32da13(0x18b))return{'table':_0x32da13(0x195),'forcedFilters':[]};if(_0x536459===_0x32da13(0x30b))return{'table':_0x32da13(0x262),'forcedFilters':[]};if(_0x536459===_0x32da13(0x2bb))return{'table':_0x32da13(0x1c1),'forcedFilters':[]};if(_0x536459==='approved_notes')return{'table':'notes','forcedFilters':[{'col':_0x32da13(0x10c),'op':'eq','val':'approved'}]};if(_0x536459==='pending_notes')return{'table':_0x32da13(0x1a7),'forcedFilters':[{'col':'status','op':'eq','val':_0x32da13(0x1bc)}]};return{'table':_0x536459,'forcedFilters':[]};}function mapColumnAlias(_0x4d99b1,_0x2a7327){const _0x345206=_0x37b8e1;if(_0x4d99b1===_0x345206(0x195)){if(_0x2a7327==='id'||_0x2a7327===_0x345206(0x1a1))return _0x345206(0x23c);if(_0x2a7327===_0x345206(0x128)||_0x2a7327===_0x345206(0x1b8))return _0x345206(0x206);if(_0x2a7327==='collegename')return'college_name';if(_0x2a7327===_0x345206(0x1ac))return'college_id';if(_0x2a7327==='stream')return _0x345206(0x137);if(_0x2a7327===_0x345206(0x2fd))return _0x345206(0x1f3);if(_0x2a7327==='avatar'||_0x2a7327===_0x345206(0x203))return'avatar_url';}if(_0x4d99b1===_0x345206(0x1a7)){if(_0x2a7327===_0x345206(0x1ac))return _0x345206(0x10a);if(_0x2a7327===_0x345206(0x22c))return _0x345206(0x137);if(_0x2a7327===_0x345206(0x2fd))return _0x345206(0x1f3);if(_0x2a7327===_0x345206(0x2a3)||_0x2a7327==='subjectName')return _0x345206(0x20e);if(_0x2a7327===_0x345206(0x263))return'subject_id';if(_0x2a7327===_0x345206(0x126))return _0x345206(0x130);if(_0x2a7327==='file_url'||_0x2a7327===_0x345206(0x2bd)||_0x2a7327===_0x345206(0x1d5))return _0x345206(0x1ee);if(_0x2a7327==='storage_key')return'r2_key';}return _0x2a7327;}function mapRowAliasesForWrite(_0x10310c,_0x5047ad){const _0x291acd=_0x37b8e1;if(!_0x5047ad||typeof _0x5047ad!==_0x291acd(0x218))return _0x5047ad;const _0x449156={};for(const [_0x2d3097,_0x57a41d]of Object[_0x291acd(0x2dd)](_0x5047ad)){const _0x1f9029=mapColumnAlias(_0x10310c,_0x2d3097);if(_0x449156[_0x1f9029]===undefined)_0x449156[_0x1f9029]=_0x57a41d;}return _0x449156;}function safeJsonParse(_0x2bdffb,_0x48d0d6={}){const _0x539d54=_0x37b8e1;if(_0x2bdffb&&typeof _0x2bdffb===_0x539d54(0x218))return _0x2bdffb;if(typeof _0x2bdffb!==_0x539d54(0x1f8)||!_0x2bdffb['trim']())return _0x48d0d6;try{return JSON['parse'](_0x2bdffb);}catch{return _0x48d0d6;}}function normalizeRowForClient(_0x521291,_0x3a23f0,_0x2fdd22=![]){const _0x29dde8=_0x37b8e1;if(!_0x3a23f0||typeof _0x3a23f0!=='object')return _0x3a23f0;if(_0x521291==='notes'){const _0x13fe61=_0x2fdd22?{..._0x3a23f0}:sanitizeNoteRow(_0x3a23f0);return _0x13fe61[_0x29dde8(0x2ab)]=_0x13fe61[_0x29dde8(0x2ab)]!==0x0&&_0x13fe61[_0x29dde8(0x2ab)]!==![],_0x13fe61;}if(_0x521291===_0x29dde8(0x195))return enrichUserRow(_0x3a23f0);if(_0x521291===_0x29dde8(0x1e8))return{..._0x3a23f0,'plans':safeJsonParse(_0x3a23f0[_0x29dde8(0x261)],{}),'coupons':safeJsonParse(_0x3a23f0[_0x29dde8(0x129)],{})};if(_0x521291===_0x29dde8(0x2c2)||_0x521291==='academic_streams'||_0x521291==='academic_branches'||_0x521291==='global_stream_templates'||_0x521291===_0x29dde8(0x18d))return{..._0x3a23f0,'is_active':_0x3a23f0[_0x29dde8(0x26b)]!==0x0&&_0x3a23f0['is_active']!==![]};if(_0x521291===_0x29dde8(0x2b6))return{..._0x3a23f0,'verified':_0x3a23f0[_0x29dde8(0x112)]!==0x0&&_0x3a23f0[_0x29dde8(0x112)]!==![]};if(_0x521291==='referral_visits')return{..._0x3a23f0,'converted':_0x3a23f0['converted']!==0x0&&_0x3a23f0[_0x29dde8(0x2b3)]!==![]};return _0x3a23f0;}function enrichUserRow(_0x28d9ba){const _0x3a388a=_0x37b8e1;if(!_0x28d9ba||typeof _0x28d9ba!==_0x3a388a(0x218))return _0x28d9ba;return{..._0x28d9ba,'id':_0x28d9ba['uid'],'firebase_uid':_0x28d9ba[_0x3a388a(0x23c)],'name':_0x28d9ba[_0x3a388a(0x206)]||_0x3a388a(0x279),'collegename':_0x28d9ba[_0x3a388a(0x1d3)]||_0x28d9ba[_0x3a388a(0x10a)]||_0x3a388a(0x147),'avatar':_0x28d9ba[_0x3a388a(0x1dd)]||null};}function sanitizeNoteRow(_0x2aeeb9){const _0xa13a2=_0x37b8e1;if(!_0x2aeeb9||typeof _0x2aeeb9!==_0xa13a2(0x218))return _0x2aeeb9;const _0x4a85fd={..._0x2aeeb9};delete _0x4a85fd[_0xa13a2(0x28d)],delete _0x4a85fd[_0xa13a2(0x1ee)];const _0x5972d0=_0x4a85fd['id']?_0xa13a2(0x18f)+encodeURIComponent(_0x4a85fd['id'])+'/pdf':'';return{..._0x4a85fd,'subject':_0x4a85fd[_0xa13a2(0x20e)]||'','subjectName':_0x4a85fd[_0xa13a2(0x20e)]||'','subjectId':_0x4a85fd[_0xa13a2(0x23d)]||'','college':_0x4a85fd[_0xa13a2(0x10a)]||'','stream':_0x4a85fd[_0xa13a2(0x137)]||_0x4a85fd[_0xa13a2(0x1de)]||'','branch':_0x4a85fd[_0xa13a2(0x1f3)]||'','user_id':_0x4a85fd[_0xa13a2(0x130)]||'','file_url':_0x5972d0,'url':_0x5972d0};}function parseOrExpr(_0x58273c,_0x198482,_0x2c9397){const _0x3fb3bc=_0x37b8e1;if(!_0x2c9397||typeof _0x2c9397!=='string')return{'sql':'','params':[]};const _0x3893a5=_0x2c9397[_0x3fb3bc(0x152)](',')[_0x3fb3bc(0x134)](_0x54ebc2=>_0x54ebc2[_0x3fb3bc(0x27d)]())['filter'](Boolean),_0x10d31b=[],_0xf786dd=[];for(const _0x211d76 of _0x3893a5){const _0x5726e3=_0x211d76[_0x3fb3bc(0x2f7)](/^([a-zA-Z0-9_]+)\.(eq|neq|ilike|like|gt|gte|lt|lte)\.(.*)$/);if(!_0x5726e3)continue;const _0x3149db=mapColumnAlias(_0x58273c,_0x5726e3[0x1]);if(!_0x198482[_0x3fb3bc(0x1f5)](_0x3149db))continue;const _0x4a3788=_0x5726e3[0x2];let _0x3a1ab0=_0x5726e3[0x3][_0x3fb3bc(0x27d)]();(_0x3a1ab0[_0x3fb3bc(0x219)]('\x22')&&_0x3a1ab0['endsWith']('\x22')||_0x3a1ab0[_0x3fb3bc(0x219)]('\x27')&&_0x3a1ab0['endsWith']('\x27'))&&(_0x3a1ab0=_0x3a1ab0['slice'](0x1,-0x1));if(_0x4a3788==='eq')_0x10d31b[_0x3fb3bc(0x1cf)](_0x3149db+_0x3fb3bc(0x24c)),_0xf786dd[_0x3fb3bc(0x1cf)](_0x3a1ab0);else{if(_0x4a3788===_0x3fb3bc(0x2dc))_0x10d31b['push'](_0x3149db+_0x3fb3bc(0x16f)),_0xf786dd[_0x3fb3bc(0x1cf)](_0x3a1ab0);else{if(_0x4a3788===_0x3fb3bc(0x29b)||_0x4a3788===_0x3fb3bc(0x2f1))_0x10d31b['push'](_0x3fb3bc(0x2e2)+_0x3149db+_0x3fb3bc(0x1d0)),_0xf786dd['push'](_0x3a1ab0);else{if(_0x4a3788==='gt')_0x10d31b[_0x3fb3bc(0x1cf)](_0x3149db+'\x20>\x20?'),_0xf786dd[_0x3fb3bc(0x1cf)](_0x3a1ab0);else{if(_0x4a3788===_0x3fb3bc(0x315))_0x10d31b['push'](_0x3149db+_0x3fb3bc(0x20c)),_0xf786dd[_0x3fb3bc(0x1cf)](_0x3a1ab0);else{if(_0x4a3788==='lt')_0x10d31b[_0x3fb3bc(0x1cf)](_0x3149db+_0x3fb3bc(0x228)),_0xf786dd[_0x3fb3bc(0x1cf)](_0x3a1ab0);else{if(_0x4a3788===_0x3fb3bc(0x270))_0x10d31b[_0x3fb3bc(0x1cf)](_0x3149db+'\x20<=\x20?'),_0xf786dd['push'](_0x3a1ab0);}}}}}}}return{'sql':_0x10d31b[_0x3fb3bc(0x310)]?'('+_0x10d31b['join'](_0x3fb3bc(0x14b))+')':'','params':_0xf786dd};}function buildWhere(_0x588dcf,_0x185da6,_0x4d0432=[],_0x1946d9=null){const _0x6e8729=_0x37b8e1,_0x5b9f79=[],_0x131957=[];for(const _0x507b68 of _0x4d0432){const _0x59f925=mapColumnAlias(_0x588dcf,_0x507b68[_0x6e8729(0x29d)]);if(!_0x185da6[_0x6e8729(0x1f5)](_0x59f925))continue;const _0x54c94c=(_0x507b68['op']||'eq')[_0x6e8729(0x28f)]();if(_0x507b68[_0x6e8729(0x21d)]===undefined&&_0x54c94c!==_0x6e8729(0x1fb)&&_0x54c94c!==_0x6e8729(0x302)){_0x5b9f79[_0x6e8729(0x1cf)]('1\x20=\x200');continue;}if(_0x54c94c==='eq'){if(_0x507b68[_0x6e8729(0x21d)]===null)_0x5b9f79[_0x6e8729(0x1cf)](_0x59f925+'\x20IS\x20NULL');else _0x5b9f79[_0x6e8729(0x1cf)](_0x59f925+'\x20=\x20?'),_0x131957['push'](_0x507b68['val']);}else{if(_0x54c94c===_0x6e8729(0x1fb))_0x5b9f79[_0x6e8729(0x1cf)](_0x59f925+_0x6e8729(0x2d4));else{if(_0x54c94c===_0x6e8729(0x302))_0x5b9f79[_0x6e8729(0x1cf)](_0x59f925+_0x6e8729(0x111));else{if(_0x54c94c===_0x6e8729(0x2dc))_0x5b9f79[_0x6e8729(0x1cf)](_0x59f925+_0x6e8729(0x16f)),_0x131957[_0x6e8729(0x1cf)](_0x507b68[_0x6e8729(0x21d)]);else{if(_0x54c94c==='in'&&Array[_0x6e8729(0x252)](_0x507b68['val'])&&_0x507b68[_0x6e8729(0x21d)]['length'])_0x5b9f79['push'](_0x59f925+_0x6e8729(0x178)+_0x507b68[_0x6e8729(0x21d)][_0x6e8729(0x134)](()=>'?')['join'](',\x20')+')'),_0x131957[_0x6e8729(0x1cf)](..._0x507b68[_0x6e8729(0x21d)]);else{if(_0x54c94c===_0x6e8729(0x29b)||_0x54c94c===_0x6e8729(0x2f1))_0x5b9f79['push'](_0x6e8729(0x2e2)+_0x59f925+_0x6e8729(0x1d0)),_0x131957[_0x6e8729(0x1cf)](_0x507b68[_0x6e8729(0x21d)]);else{if(_0x54c94c==='gt')_0x5b9f79[_0x6e8729(0x1cf)](_0x59f925+_0x6e8729(0x1ca)),_0x131957[_0x6e8729(0x1cf)](_0x507b68[_0x6e8729(0x21d)]);else{if(_0x54c94c===_0x6e8729(0x315))_0x5b9f79[_0x6e8729(0x1cf)](_0x59f925+_0x6e8729(0x20c)),_0x131957[_0x6e8729(0x1cf)](_0x507b68[_0x6e8729(0x21d)]);else{if(_0x54c94c==='lt')_0x5b9f79[_0x6e8729(0x1cf)](_0x59f925+'\x20<\x20?'),_0x131957[_0x6e8729(0x1cf)](_0x507b68[_0x6e8729(0x21d)]);else _0x54c94c==='lte'&&(_0x5b9f79['push'](_0x59f925+_0x6e8729(0x2fb)),_0x131957[_0x6e8729(0x1cf)](_0x507b68[_0x6e8729(0x21d)]));}}}}}}}}}if(_0x1946d9){const _0x28924b=parseOrExpr(_0x588dcf,_0x185da6,_0x1946d9);_0x28924b[_0x6e8729(0x232)]&&(_0x5b9f79[_0x6e8729(0x1cf)](_0x28924b[_0x6e8729(0x232)]),_0x131957[_0x6e8729(0x1cf)](..._0x28924b[_0x6e8729(0x1d6)]));}return{'sql':_0x5b9f79[_0x6e8729(0x310)]?_0x6e8729(0x2a4)+_0x5b9f79[_0x6e8729(0x2ff)](_0x6e8729(0x19b)):'','params':_0x131957};}export default{async 'fetch'(_0x37d10e,_0x36a3e7,_0x14516d){const _0x9a66d1=_0x37b8e1,_0x4193c7=_0x37d10e[_0x9a66d1(0x1d4)][_0x9a66d1(0x127)]('Origin')||'';if(_0x37d10e['method']===_0x9a66d1(0x186))return new Response(null,{'status':0xcc,'headers':corsHeaders(_0x4193c7)});const _0x2f4f57=new URL(_0x37d10e['url']),_0x14179b=_0x2f4f57[_0x9a66d1(0x132)];try{if(_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x1fe)&&_0x14179b===_0x9a66d1(0x265))return jsonResponse({'ok':!![],'service':_0x9a66d1(0x260),'ts':Date[_0x9a66d1(0x10e)]()},0xc8,_0x4193c7);if(_0x14179b===_0x9a66d1(0x2f9))return jsonResponse({'error':_0x9a66d1(0x15e)},0x19a,_0x4193c7);if(_0x37d10e[_0x9a66d1(0x191)]==='POST'&&_0x14179b===_0x9a66d1(0x277)){const _0x5b4015=await checkRateLimit(_0x37d10e,_0x36a3e7,'upload',0x1e);if(!_0x5b4015[_0x9a66d1(0x21f)])return jsonResponse({'error':_0x9a66d1(0x1be)},0x1ad,_0x4193c7);const _0x5d6895=await verifyFirebaseToken(_0x37d10e['headers'][_0x9a66d1(0x127)]('Authorization'),_0x36a3e7[_0x9a66d1(0x2c7)]||'skill-notes');if(!_0x36a3e7[_0x9a66d1(0x2a1)])return jsonResponse({'error':_0x9a66d1(0x13f)},0x1f4,_0x4193c7);const _0x4f512e=(_0x2f4f57['searchParams'][_0x9a66d1(0x127)](_0x9a66d1(0x151))||_0x9a66d1(0x135))[_0x9a66d1(0x1ea)](/[^a-zA-Z0-9_-]/g,''),_0x11a103=(_0x2f4f57['searchParams']['get'](_0x9a66d1(0x26a))||_0x5d6895['uid']+'_'+Date[_0x9a66d1(0x10e)]())[_0x9a66d1(0x1ea)](/^\/+/,'')['replace'](/\.\./g,''),_0x299c86=_0x11a103[_0x9a66d1(0x219)](_0x4f512e+'/')?_0x11a103:_0x4f512e+'/'+_0x11a103;if(_0x299c86[_0x9a66d1(0x219)](_0x9a66d1(0x28c))||_0x299c86['startsWith'](_0x9a66d1(0x19a))){if(!isInternalCall(_0x37d10e,_0x36a3e7)&&!SUPER_ADMIN_EMAILS[_0x9a66d1(0x1f5)](String(_0x5d6895?.[_0x9a66d1(0x200)]||'')[_0x9a66d1(0x28f)]()))return jsonResponse({'error':_0x9a66d1(0x220)},0x193,_0x4193c7);}const _0x3f8456=_0x37d10e[_0x9a66d1(0x1d4)][_0x9a66d1(0x127)]('Content-Type')||_0x9a66d1(0x1db),_0x4208f1=await _0x37d10e[_0x9a66d1(0x172)]();if(!_0x4208f1||_0x4208f1[_0x9a66d1(0x2d0)]===0x0||_0x4208f1['byteLength']>0x19*0x400*0x400)return jsonResponse({'error':_0x9a66d1(0x249)},0x190,_0x4193c7);return await _0x36a3e7['NOTES_BUCKET']['put'](_0x299c86,_0x4208f1,{'httpMetadata':{'contentType':_0x3f8456}}),jsonResponse({'success':!![],'key':_0x299c86,'publicUrl':_0x9a66d1(0x20f)+_0x299c86},0xc8,_0x4193c7);}if(_0x37d10e['method']==='POST'&&_0x14179b===_0x9a66d1(0x2b4)){const _0x1f3abb=isInternalCall(_0x37d10e,_0x36a3e7);let _0x57ffed=null;if(!_0x1f3abb){_0x57ffed=await verifyFirebaseToken(_0x37d10e[_0x9a66d1(0x1d4)]['get'](_0x9a66d1(0x10b)),_0x36a3e7['FIREBASE_PROJECT_ID']||_0x9a66d1(0x142));if(!SUPER_ADMIN_EMAILS[_0x9a66d1(0x1f5)](String(_0x57ffed?.[_0x9a66d1(0x200)]||'')[_0x9a66d1(0x28f)]()))return jsonResponse({'error':_0x9a66d1(0x1ad)},0x193,_0x4193c7);}const _0x296bcf=await _0x37d10e[_0x9a66d1(0x30f)]()['catch'](()=>({})),_0x52e38b=String(_0x296bcf[_0x9a66d1(0x10a)]||'')[_0x9a66d1(0x27d)]()[_0x9a66d1(0x28f)](),_0x538fec=String(_0x296bcf[_0x9a66d1(0x1d3)]||_0x52e38b)[_0x9a66d1(0x27d)](),_0x29b917=_0x296bcf['skip_missing']===!![];if(!_0x52e38b)return jsonResponse({'error':_0x9a66d1(0x239)},0x190,_0x4193c7);const _0x368c77=(_0x538fec||_0x52e38b)[_0x9a66d1(0x28f)]()[_0x9a66d1(0x1ea)](/[^a-z0-9]+/g,'-')[_0x9a66d1(0x1ea)](/^-+|-+$/g,'')||_0x52e38b,_0x152536='deleted-colleges/'+_0x368c77;let _0x431ad8=0x0,_0x10c334=0x0,_0x32bd5f=0x0;const _0x2ca1d5=[],_0x172e2f=[];let _0x5c0799=0x0,_0x476e72=0x0,_0x3f3419=0x0,_0x1c22be=0x0,_0x4daf0e=![];const _0x22c51e=0x32;if(_0x36a3e7[_0x9a66d1(0x2a1)]){const {results:_0x5f154f}=await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x1ed))[_0x9a66d1(0x116)](_0x52e38b,_0x152536+'/%',_0x22c51e)[_0x9a66d1(0x1a3)]();for(const _0x252b91 of _0x5f154f||[]){const _0x43329e=String(_0x252b91[_0x9a66d1(0x28d)]||'')[_0x9a66d1(0x27d)]();if(!_0x43329e||_0x43329e[_0x9a66d1(0x219)](_0x152536+'/'))continue;let _0x5a739d=![],_0x558ad3='';try{const _0x2d5c62=await _0x36a3e7[_0x9a66d1(0x2a1)][_0x9a66d1(0x127)](_0x43329e);if(!_0x2d5c62){_0x29b917?(await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x204))[_0x9a66d1(0x116)](_0x152536+'/missing_'+String(_0x252b91['id'])[_0x9a66d1(0x1ea)](/[^a-zA-Z0-9_-]/g,'_'),_0x252b91['id'])[_0x9a66d1(0x243)](),_0x32bd5f+=0x1):(_0x2ca1d5[_0x9a66d1(0x1cf)]({'id':_0x252b91['id'],'r2_key':_0x43329e}),_0x172e2f[_0x9a66d1(0x1cf)](_0x43329e),_0x10c334+=0x1);continue;}const _0x210754=(_0x43329e[_0x9a66d1(0x152)]('/')[_0x9a66d1(0x167)]()||'file.pdf')['replace'](/[^a-zA-Z0-9._-]/g,'_'),_0x200b5f=String(_0x252b91['id']||crypto[_0x9a66d1(0x215)]())['replace'](/[^a-zA-Z0-9_-]/g,'_');_0x558ad3=_0x152536+'/'+_0x200b5f+'_'+_0x210754,await _0x36a3e7[_0x9a66d1(0x2a1)][_0x9a66d1(0x20d)](_0x558ad3,_0x2d5c62[_0x9a66d1(0x1da)],{'httpMetadata':_0x2d5c62['httpMetadata']||undefined,'customMetadata':{..._0x2d5c62[_0x9a66d1(0x317)]||{},'archived_from_college_id':_0x52e38b,'archived_from_college_name':_0x538fec,'original_key':_0x43329e}}),_0x5a739d=!![];const _0x381ee5=_0x252b91['file_url']&&String(_0x252b91[_0x9a66d1(0x298)])['includes'](_0x9a66d1(0x291))?_0x9a66d1(0x20f)+_0x558ad3:_0x252b91[_0x9a66d1(0x298)];await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x1e4))['bind'](_0x558ad3,_0x381ee5??null,_0x252b91['id'])[_0x9a66d1(0x243)](),await _0x36a3e7[_0x9a66d1(0x2a1)][_0x9a66d1(0x2b5)](_0x43329e),_0x431ad8+=0x1;}catch(_0x39b268){_0x5a739d&&_0x558ad3&&await _0x36a3e7[_0x9a66d1(0x2a1)][_0x9a66d1(0x2b5)](_0x558ad3)[_0x9a66d1(0x138)](()=>{}),console[_0x9a66d1(0x290)]('Failed\x20moving\x20R2\x20object\x20'+_0x43329e+':',_0x39b268?.[_0x9a66d1(0x13b)]||_0x39b268),_0x172e2f[_0x9a66d1(0x1cf)](_0x43329e),_0x10c334+=0x1;}}const _0x55877d=await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x2db))[_0x9a66d1(0x116)](_0x52e38b,_0x152536+'/%')[_0x9a66d1(0x1dc)]();_0x5c0799=Number(_0x55877d?.['cnt']||0x0);if(_0x5c0799===0x0&&_0x10c334===0x0)try{let _0x2fe9b9=undefined;do{const _0x1cc089=await _0x36a3e7[_0x9a66d1(0x2a1)]['list']({'prefix':'logos/'+_0x52e38b+'_','cursor':_0x2fe9b9});for(const _0x380c7f of _0x1cc089?.[_0x9a66d1(0x133)]||[]){await _0x36a3e7['NOTES_BUCKET']['delete'](_0x380c7f[_0x9a66d1(0x256)]),_0x476e72+=0x1;}_0x2fe9b9=_0x1cc089?.['truncated']?_0x1cc089[_0x9a66d1(0x155)]:undefined;}while(_0x2fe9b9);}catch(_0xcb0620){console[_0x9a66d1(0x290)](_0x9a66d1(0x227)+_0x52e38b+':',_0xcb0620?.[_0x9a66d1(0x13b)]||_0xcb0620);}}let _0x1a3916=0x0,_0x1ff144=0x0,_0x5ef6fe=0x0;if(_0x5c0799===0x0&&_0x10c334===0x0){const _0x33114f=await _0x36a3e7['DB'][_0x9a66d1(0x18a)]([_0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2ee))['bind'](_0x52e38b),_0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x221))[_0x9a66d1(0x116)](_0x52e38b),_0x36a3e7['DB'][_0x9a66d1(0x2b2)]('DELETE\x20FROM\x20college_subjects\x20WHERE\x20LOWER(college_id)\x20=\x20LOWER(?)')[_0x9a66d1(0x116)](_0x52e38b),_0x36a3e7['DB'][_0x9a66d1(0x2b2)]('DELETE\x20FROM\x20co_admins\x20WHERE\x20LOWER(college_id)\x20=\x20LOWER(?)')['bind'](_0x52e38b),_0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2e5))[_0x9a66d1(0x116)](_0x52e38b),_0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x21c))['bind'](_0x52e38b)]);_0x3f3419=Number(_0x33114f?.[0x0]?.[_0x9a66d1(0x14c)]?.[_0x9a66d1(0x150)]||0x0),_0x1c22be=Number(_0x33114f?.[0x1]?.[_0x9a66d1(0x14c)]?.[_0x9a66d1(0x150)]||0x0),_0x1a3916=Number(_0x33114f?.[0x2]?.[_0x9a66d1(0x14c)]?.[_0x9a66d1(0x150)]||0x0),_0x1ff144=Number(_0x33114f?.[0x3]?.[_0x9a66d1(0x14c)]?.[_0x9a66d1(0x150)]||0x0),_0x5ef6fe=Number(_0x33114f?.[0x4]?.[_0x9a66d1(0x14c)]?.[_0x9a66d1(0x150)]||0x0),_0x4daf0e=!![];}await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x2c2)),await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x2d5)),await invalidateCatalogCache(_0x36a3e7,'academic_branches'),await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x12b)),await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x1a7));const _0xa34ef2=_0x10c334>0x0?_0x10c334+_0x9a66d1(0x2a7)+_0x2ca1d5[_0x9a66d1(0x310)]+_0x9a66d1(0x1b0):null;return jsonResponse({'success':_0x10c334===0x0,'error':_0xa34ef2,'archive_folder':_0x152536,'moved_notes':_0x431ad8,'skipped_missing':_0x32bd5f,'failed_moves':_0x10c334,'missing_notes':_0x2ca1d5,'failed_keys':_0x172e2f,'remaining_notes':_0x5c0799,'deleted_logos':_0x476e72,'deleted_branches':_0x3f3419,'deleted_streams':_0x1c22be,'deleted_subjects':_0x1a3916,'deleted_co_admins':_0x1ff144,'deleted_timetable':_0x5ef6fe,'deleted_college':_0x4daf0e},_0x10c334>0x0&&_0x431ad8===0x0?0x199:0xc8,_0x4193c7);}if(_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x306)&&_0x14179b===_0x9a66d1(0x2eb)){const _0x11aeb5=isInternalCall(_0x37d10e,_0x36a3e7);if(!_0x11aeb5){const _0x2d3584=await verifyFirebaseToken(_0x37d10e[_0x9a66d1(0x1d4)][_0x9a66d1(0x127)](_0x9a66d1(0x10b)),_0x36a3e7[_0x9a66d1(0x2c7)]||_0x9a66d1(0x142));if(!SUPER_ADMIN_EMAILS['has'](String(_0x2d3584?.['email']||'')[_0x9a66d1(0x28f)]()))return jsonResponse({'error':_0x9a66d1(0x1ad)},0x193,_0x4193c7);}const _0x43e3bb=await _0x37d10e['json']()[_0x9a66d1(0x138)](()=>({})),_0x2ad918=String(_0x43e3bb['stream_id']||'')['trim']();if(!_0x2ad918)return jsonResponse({'error':_0x9a66d1(0x166)},0x190,_0x4193c7);const _0x402353=await _0x36a3e7['DB']['batch']([_0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x1f9))['bind'](_0x2ad918),_0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x10f))['bind'](_0x2ad918)]),_0x1834a9=Number(_0x402353?.[0x0]?.['meta']?.['changes']||0x0),_0x3074ff=Number(_0x402353?.[0x1]?.['meta']?.['changes']||0x0);return await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x168)),await invalidateCatalogCache(_0x36a3e7,'academic_streams'),jsonResponse({'success':!![],'deleted_branches':_0x1834a9,'deleted_streams':_0x3074ff},0xc8,_0x4193c7);}const _0x703988=_0x14179b['match'](/^\/api\/assets\/(.+)$/);if((_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x1fe)||_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x194))&&_0x703988){const _0x39febf=decodeURIComponent(_0x703988[0x1])['replace'](/\.\./g,'');if(_0x39febf['startsWith'](_0x9a66d1(0x28c))){const _0x465b0b=isInternalCall(_0x37d10e,_0x36a3e7);if(!_0x465b0b){const _0x25c818=await verifyFirebaseToken(_0x37d10e[_0x9a66d1(0x1d4)][_0x9a66d1(0x127)]('Authorization'),_0x36a3e7[_0x9a66d1(0x2c7)]||'skill-notes');if(!SUPER_ADMIN_EMAILS[_0x9a66d1(0x1f5)](String(_0x25c818?.['email']||'')[_0x9a66d1(0x28f)]()))return jsonResponse({'error':_0x9a66d1(0x205)},0x193,_0x4193c7);}}if(!_0x36a3e7[_0x9a66d1(0x2a1)])return jsonResponse({'error':_0x9a66d1(0x13f)},0x1f4,_0x4193c7);const _0x3dae53=await _0x36a3e7[_0x9a66d1(0x2a1)][_0x9a66d1(0x127)](_0x39febf);if(!_0x3dae53)return jsonResponse({'error':'Asset\x20not\x20found'},0x194,_0x4193c7);return new Response(_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x194)?null:_0x3dae53[_0x9a66d1(0x1da)],{'status':0xc8,'headers':corsHeaders(_0x4193c7,{'Content-Type':_0x3dae53[_0x9a66d1(0x11a)]?.[_0x9a66d1(0x1ec)]||_0x9a66d1(0x1db),'Cache-Control':_0x9a66d1(0x30c)})});}const _0x41ab18=_0x14179b['match'](/^\/api\/notes\/([^/]+)\/(?:pdf|file\.[a-z0-9]+)$/);if((_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x1fe)||_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x194))&&_0x41ab18){const _0x19d62e=await checkRateLimit(_0x37d10e,_0x36a3e7,'pdf',0x78);if(!_0x19d62e[_0x9a66d1(0x21f)])return jsonResponse({'error':'Too\x20many\x20PDF\x20requests.\x20Please\x20wait\x20a\x20minute.'},0x1ad,_0x4193c7);const _0x114408=decodeURIComponent(_0x41ab18[0x1]),_0x26e03c=_0x2f4f57[_0x9a66d1(0x224)][_0x9a66d1(0x127)]('t')||'',_0x24d2ce=(_0x36a3e7[_0x9a66d1(0x26d)]||_0x36a3e7[_0x9a66d1(0x19f)]||_0x9a66d1(0x117))[_0x9a66d1(0x27d)](),_0x4d324f=await verifyPdfToken(_0x114408,_0x26e03c,_0x24d2ce);if(!_0x4d324f&&!isInternalCall(_0x37d10e,_0x36a3e7))return jsonResponse({'error':_0x9a66d1(0x222)},0x193,_0x4193c7);if((_0x37d10e[_0x9a66d1(0x1d4)][_0x9a66d1(0x127)](_0x9a66d1(0x12a))||_0x37d10e[_0x9a66d1(0x1d4)][_0x9a66d1(0x127)](_0x9a66d1(0x314)))&&!isAllowedViewerOrigin(_0x37d10e)&&!isInternalCall(_0x37d10e,_0x36a3e7))return jsonResponse({'error':_0x9a66d1(0x274)},0x193,_0x4193c7);const _0x3fb94f=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2d7))[_0x9a66d1(0x116)](_0x114408)[_0x9a66d1(0x1dc)]();if(!_0x3fb94f)return jsonResponse({'error':'Resource\x20not\x20found'},0x194,_0x4193c7);if(_0x3fb94f[_0x9a66d1(0x28d)]&&_0x36a3e7[_0x9a66d1(0x2a1)]){const _0x516632=await _0x36a3e7['NOTES_BUCKET'][_0x9a66d1(0x127)](_0x3fb94f['r2_key']);if(!_0x516632)return jsonResponse({'error':'PDF\x20object\x20not\x20found'},0x194,_0x4193c7);const _0x116b84=String(_0x3fb94f[_0x9a66d1(0x2f8)]||_0x9a66d1(0x120))[_0x9a66d1(0x1ea)](/[^a-zA-Z0-9._ -]/g,'_'),_0x14d551=String(_0x3fb94f[_0x9a66d1(0x28d)])[_0x9a66d1(0x2f7)](/\.(pdf|pptx|ppt|docx|doc|xlsx|xls)$/i),_0x40927b=_0x14d551?'.'+_0x14d551[0x1][_0x9a66d1(0x28f)]():_0x9a66d1(0x216),_0x5b01f5={'.pdf':_0x9a66d1(0x223),'.pptx':_0x9a66d1(0x2df),'.ppt':_0x9a66d1(0x201),'.docx':_0x9a66d1(0x24f),'.doc':'application/msword','.xlsx':_0x9a66d1(0x1d8),'.xls':_0x9a66d1(0x30e)},_0x1f1cd2=_0x516632[_0x9a66d1(0x11a)]?.[_0x9a66d1(0x1ec)]||_0x5b01f5[_0x40927b]||'application/pdf',_0x225e7f={'Content-Type':_0x1f1cd2,'Content-Disposition':'inline;\x20filename=\x22'+_0x116b84+_0x40927b+'\x22','Cache-Control':_0x9a66d1(0x164),'Accept-Ranges':_0x9a66d1(0x299),'X-Content-Type-Options':_0x9a66d1(0x162)};if(typeof _0x516632['size']==='number')_0x225e7f[_0x9a66d1(0x2d3)]=String(_0x516632['size']);return new Response(_0x37d10e['method']===_0x9a66d1(0x194)?null:_0x516632[_0x9a66d1(0x1da)],{'status':0xc8,'headers':corsHeaders(_0x4193c7,_0x225e7f)});}if(_0x3fb94f[_0x9a66d1(0x1ee)]){const _0x444497=await fetch(_0x3fb94f['legacy_file_url']);if(!_0x444497['ok'])return jsonResponse({'error':_0x9a66d1(0x183)},0x1f6,_0x4193c7);const _0x2669bd=String(_0x3fb94f[_0x9a66d1(0x2f8)]||'document')[_0x9a66d1(0x1ea)](/[^a-zA-Z0-9._ -]/g,'_');return new Response(_0x37d10e['method']===_0x9a66d1(0x194)?null:_0x444497[_0x9a66d1(0x1da)],{'status':0xc8,'headers':corsHeaders(_0x4193c7,{'Content-Type':_0x444497['headers'][_0x9a66d1(0x127)](_0x9a66d1(0x184))||_0x9a66d1(0x223),'Content-Disposition':'inline;\x20filename=\x22'+_0x2669bd+_0x9a66d1(0x1c0),'Cache-Control':_0x9a66d1(0x182),'X-Content-Type-Options':'nosniff'})});}return jsonResponse({'error':'PDF\x20source\x20unavailable'},0x194,_0x4193c7);}const _0x4d335f=_0x14179b[_0x9a66d1(0x2f7)](/^\/api\/notes\/([^/]+)$/);if(_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x1fe)&&_0x4d335f){const _0x55a4b6=decodeURIComponent(_0x4d335f[0x1]),_0x4464a1=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x214))[_0x9a66d1(0x116)](_0x55a4b6)['first']();if(!_0x4464a1)return jsonResponse({'error':_0x9a66d1(0x17b)},0x194,_0x4193c7);const _0x258e13=String(_0x4464a1[_0x9a66d1(0x28d)]||_0x4464a1['legacy_file_url']||''),_0x1b6155=_0x258e13[_0x9a66d1(0x152)](/[?#]/)[0x0][_0x9a66d1(0x2f7)](/\.(pdf|pptx|ppt|docx|doc|xlsx|xls)$/i),_0x159649=_0x1b6155?'.'+_0x1b6155[0x1][_0x9a66d1(0x28f)]():_0x9a66d1(0x216);delete _0x4464a1['r2_key'],delete _0x4464a1[_0x9a66d1(0x1ee)];const _0x24a90f=_0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x292))[_0x9a66d1(0x116)](_0x55a4b6)[_0x9a66d1(0x243)]()[_0x9a66d1(0x138)](()=>{});_0x14516d&&typeof _0x14516d[_0x9a66d1(0x1f2)]===_0x9a66d1(0x1af)?_0x14516d[_0x9a66d1(0x1f2)](_0x24a90f):await _0x24a90f;const _0x23b7b3=(_0x36a3e7[_0x9a66d1(0x26d)]||_0x36a3e7[_0x9a66d1(0x19f)]||_0x9a66d1(0x117))[_0x9a66d1(0x27d)](),_0x3eaba6=await signPdfToken(_0x55a4b6,_0x23b7b3,0x384);return jsonResponse({'success':!![],'note':{..._0x4464a1,'fileExt':_0x159649,'allow_download':_0x4464a1['allow_download']!==0x0,'views':(_0x4464a1[_0x9a66d1(0x2d9)]||0x0)+0x1,'pdfToken':_0x3eaba6}},0xc8,_0x4193c7);}if(_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x1fe)&&_0x14179b==='/api/pricing-config'){const _0x2dd85a=isInternalCall(_0x37d10e,_0x36a3e7),_0x50a73a=await getCachedPricingConfig(_0x36a3e7),_0x4cc757=_0x2dd85a?_0x50a73a[_0x9a66d1(0x129)]||{}:filterPublicSeasonalCoupons(_0x50a73a[_0x9a66d1(0x129)]),_0x51dc24=getActiveGlobalPromo(_0x50a73a[_0x9a66d1(0x261)]),_0xd6a054={'plans':_0x50a73a[_0x9a66d1(0x261)]||{},'coupons':_0x4cc757,'globalPromo':_0x51dc24,'config':{'plans':_0x50a73a[_0x9a66d1(0x261)]||{},'coupons':_0x4cc757,'globalPromo':_0x51dc24}};return jsonResponse({'success':!![],'cached':!![],..._0xd6a054},0xc8,_0x4193c7);}if(_0x37d10e['method']===_0x9a66d1(0x1fe)&&_0x14179b==='/api/user-plan'){const _0x4bd8b5=await verifyFirebaseToken(_0x37d10e[_0x9a66d1(0x1d4)][_0x9a66d1(0x127)](_0x9a66d1(0x10b)),_0x36a3e7[_0x9a66d1(0x2c7)]||_0x9a66d1(0x142)),_0x481c0f=_0x9a66d1(0x26f)+_0x4bd8b5[_0x9a66d1(0x23c)];let _0x259cb3=null;try{const _0x21f124=await getCachedPricingConfig(_0x36a3e7);_0x259cb3=getActiveGlobalPromo(_0x21f124[_0x9a66d1(0x261)]);}catch(_0x16c41c){}if(!_0x259cb3){const _0x577a64=_memGet(_userPlanMemCache,_0x481c0f);if(_0x577a64)return jsonResponse({'success':!![],'cached':!![],..._0x577a64},0xc8,_0x4193c7);}const _0x118979=Date[_0x9a66d1(0x10e)](),_0x636099=new Date(_0x118979)[_0x9a66d1(0x123)](),_0x36b460=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x242))[_0x9a66d1(0x116)](_0x4bd8b5['uid'])[_0x9a66d1(0x1dc)](),_0x4fc0f0=String(_0x36b460?.[_0x9a66d1(0x1ae)]||_0x9a66d1(0x2ef))['trim']()[_0x9a66d1(0x28f)]();let _0x1d09a5=_0x4fc0f0===_0x9a66d1(0x2c0)||_0x4fc0f0[_0x9a66d1(0x219)](_0x9a66d1(0x110))||_0x4fc0f0===_0x9a66d1(0x1eb)||_0x4fc0f0===_0x9a66d1(0x2c1)?_0x9a66d1(0x2c0):_0x4fc0f0===_0x9a66d1(0x2cf)||_0x4fc0f0[_0x9a66d1(0x219)](_0x9a66d1(0x1b5))||_0x4fc0f0[_0x9a66d1(0x219)]('arena')?'coding_arena':'free',_0x197fa6=_0x36b460?.[_0x9a66d1(0x226)]||null,_0xf0981=[];try{const {results:_0x1e6745}=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)]('SELECT\x20id,\x20plan_tier,\x20duration_days,\x20starts_at,\x20ends_at,\x20source,\x20status\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20FROM\x20user_subscriptions\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20WHERE\x20uid\x20=\x20?\x20AND\x20status\x20IN\x20(\x27active\x27,\x20\x27queued\x27)\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20ORDER\x20BY\x20starts_at\x20ASC')[_0x9a66d1(0x116)](_0x4bd8b5['uid'])[_0x9a66d1(0x1a3)]();if(Array[_0x9a66d1(0x252)](_0x1e6745)&&_0x1e6745[_0x9a66d1(0x310)]>0x0){const _0x54e0c7=[];for(const _0x7c7191 of _0x1e6745){const _0x5a74ac=new Date(_0x7c7191[_0x9a66d1(0x24a)])[_0x9a66d1(0x1b1)]();!Number[_0x9a66d1(0x1e3)](_0x5a74ac)||_0x5a74ac<=_0x118979?await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x165))[_0x9a66d1(0x116)](_0x636099,_0x7c7191['id'])['run']():_0x54e0c7[_0x9a66d1(0x1cf)](_0x7c7191);}if(_0x54e0c7[_0x9a66d1(0x310)]>0x0){const _0x48c66a=_0x54e0c7[0x0];_0x48c66a[_0x9a66d1(0x10c)]!==_0x9a66d1(0x13c)&&await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x303))[_0x9a66d1(0x116)](_0x636099,_0x48c66a['id'])[_0x9a66d1(0x243)](),_0x1d09a5=_0x48c66a[_0x9a66d1(0x2e6)],_0x197fa6=_0x48c66a[_0x9a66d1(0x24a)],_0xf0981=_0x54e0c7[_0x9a66d1(0x2cc)](0x1)[_0x9a66d1(0x134)](_0x56de35=>({'tier':_0x56de35[_0x9a66d1(0x2e6)],'startsAt':_0x56de35[_0x9a66d1(0x2bc)],'endsAt':_0x56de35['ends_at'],'durationDays':_0x56de35[_0x9a66d1(0x2c6)],'source':_0x56de35[_0x9a66d1(0x141)]})),_0x36b460&&(_0x36b460[_0x9a66d1(0x1ae)]!==_0x1d09a5||_0x36b460[_0x9a66d1(0x226)]!==_0x197fa6)&&await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x169))[_0x9a66d1(0x116)](_0x1d09a5,_0x197fa6,_0x636099,_0x4bd8b5[_0x9a66d1(0x23c)])[_0x9a66d1(0x243)]();}else _0x1d09a5=_0x9a66d1(0x2ef),_0x197fa6=null;}else _0x197fa6&&new Date(_0x197fa6)[_0x9a66d1(0x1b1)]()<=_0x118979&&(_0x1d09a5='free',_0x197fa6=null);}catch(_0x5ec7e8){_0x197fa6&&new Date(_0x197fa6)[_0x9a66d1(0x1b1)]()<=_0x118979&&(_0x1d09a5='free',_0x197fa6=null);}let _0x1bc5b6=![],_0x13591a=null;if(_0x259cb3&&_0x259cb3[_0x9a66d1(0x2c9)]===_0x9a66d1(0x235)){const _0x2d1788=_0x259cb3[_0x9a66d1(0x295)]||_0x9a66d1(0x2c0);(_0x2d1788===_0x9a66d1(0x2c0)||_0x2d1788==='coding_arena'&&_0x1d09a5===_0x9a66d1(0x2ef))&&(_0x1d09a5=_0x2d1788,_0x1bc5b6=!![],_0x13591a=_0x259cb3[_0x9a66d1(0x139)]||null);}const _0x45f6a8={'plan_id':_0x1d09a5,'plan_status':_0x36b460?.[_0x9a66d1(0x1b6)]||_0x9a66d1(0x13c),'plan_expiry':_0x1bc5b6?_0x13591a:_0x197fa6,'queued_plans':_0xf0981,'is_global_promo':_0x1bc5b6,'promo_expires_at':_0x13591a,'ai_coach_count':_0x36b460?.[_0x9a66d1(0x269)]||0x0,'model_papers_count':_0x36b460?.['model_papers_count']||0x0};return!_0x1bc5b6&&_memSet(_userPlanMemCache,_0x481c0f,_0x45f6a8,0xea60,0x1f4),jsonResponse({'success':!![],'cached':![],..._0x45f6a8},0xc8,_0x4193c7);}const _0x8017be=_0x14179b[_0x9a66d1(0x2f7)](/^\/api\/db\/rpc\/([^/]+)$/);if(_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x306)&&_0x8017be){const _0x3dd043=_0x8017be[0x1],_0x38bda7=isInternalCall(_0x37d10e,_0x36a3e7),_0x15f24a=await _0x37d10e[_0x9a66d1(0x30f)]()['catch'](()=>({}));if(_0x3dd043===_0x9a66d1(0x2cb)){const _0x44b695=_0x15f24a[_0x9a66d1(0x13d)]||_0x15f24a[_0x9a66d1(0x213)]||_0x15f24a['id'];return _0x44b695&&(await _0x36a3e7['DB']['prepare']('UPDATE\x20notes\x20SET\x20views\x20=\x20COALESCE(views,\x200)\x20+\x201\x20WHERE\x20id\x20=\x20?')['bind'](_0x44b695)[_0x9a66d1(0x243)](),await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x1a7))),jsonResponse({'success':!![]},0xc8,_0x4193c7);}if(_0x3dd043===_0x9a66d1(0x27f)){const _0x470840=_0x15f24a[_0x9a66d1(0x13d)]||_0x15f24a['note_id']||_0x15f24a['id'],_0x587483=Number(_0x15f24a[_0x9a66d1(0x1b2)]??0x0);if(_0x470840&&_0x587483!==0x0){const _0x5da76d=_0x587483>0x0?0x1:-0x1;await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x149))[_0x9a66d1(0x116)](_0x5da76d,_0x470840)[_0x9a66d1(0x243)](),await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x1a7));}return jsonResponse({'success':!![]},0xc8,_0x4193c7);}const _0x228034=_0x38bda7?null:await verifyFirebaseToken(_0x37d10e['headers'][_0x9a66d1(0x127)]('Authorization'),_0x36a3e7['FIREBASE_PROJECT_ID']||_0x9a66d1(0x142));if(_0x3dd043===_0x9a66d1(0x24e)){const _0x5bbc20=_0x38bda7?_0x15f24a[_0x9a66d1(0x23c)]||_0x15f24a[_0x9a66d1(0x126)]:_0x228034['uid'],_0x47a717=Number(_0x15f24a['xp_delta']??_0x15f24a[_0x9a66d1(0x276)]??_0x15f24a['xp']??0x0)||0x0,_0x492128=Number(_0x15f24a[_0x9a66d1(0x29f)]??_0x15f24a[_0x9a66d1(0x12d)]??_0x15f24a['uploads']??0x0)||0x0,_0x1b86a8=Number(_0x15f24a[_0x9a66d1(0x20b)]??_0x15f24a['focusminutes_amount']??_0x15f24a['focus_amount']??_0x15f24a[_0x9a66d1(0x236)]??0x0)||0x0,_0x2dbc1b=_0x15f24a[_0x9a66d1(0x2a6)]!==undefined?Number(_0x15f24a[_0x9a66d1(0x2a6)]):null;return await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x217))['bind'](_0x47a717,_0x492128,_0x1b86a8,_0x2dbc1b,_0x5bbc20)[_0x9a66d1(0x243)](),jsonResponse({'success':!![]},0xc8,_0x4193c7);}if(!_0x38bda7&&!await isAdminUser(_0x36a3e7,_0x228034))return jsonResponse({'error':_0x9a66d1(0x23e)},0x193,_0x4193c7);if(_0x3dd043===_0x9a66d1(0x253)){const _0x297fb0=_0x15f24a[_0x9a66d1(0x170)]||_0x15f24a['id']||crypto['randomUUID'](),_0x270642=_0x15f24a[_0x9a66d1(0x202)]||_0x15f24a['college_id'],_0x3fa5b1=_0x15f24a[_0x9a66d1(0x22a)]||_0x15f24a[_0x9a66d1(0x1de)],_0x1df250=_0x15f24a[_0x9a66d1(0x181)]||_0x15f24a[_0x9a66d1(0x128)],_0x20e380=_0x15f24a[_0x9a66d1(0x2bf)]||_0x15f24a[_0x9a66d1(0x1f7)]||'🎓',_0x4b1fa2=Number(_0x15f24a[_0x9a66d1(0x187)]??_0x15f24a[_0x9a66d1(0x124)]??0x0),_0x21c377=(_0x15f24a[_0x9a66d1(0x24b)]??_0x15f24a[_0x9a66d1(0x26b)])===![]?0x0:0x1;await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x14d))['bind'](_0x297fb0,_0x270642,_0x3fa5b1,_0x1df250,_0x20e380,_0x4b1fa2,_0x21c377)[_0x9a66d1(0x243)]();const _0x3e440e=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x1a2))[_0x9a66d1(0x116)](_0x297fb0)[_0x9a66d1(0x1dc)]();return await invalidateCatalogCache(_0x36a3e7,'academic_streams'),jsonResponse({'status':'ok','success':!![],'id':_0x297fb0,'stream':_0x3e440e?normalizeRowForClient(_0x9a66d1(0x2d5),_0x3e440e,!![]):{'id':_0x297fb0,'college_id':_0x270642,'stream_key':_0x3fa5b1,'name':_0x1df250,'icon':_0x20e380,'sort_order':_0x4b1fa2,'is_active':_0x21c377===0x1,'version':0x1},'request_id':_0x15f24a[_0x9a66d1(0x264)]||_0x15f24a['request_id']||null},0xc8,_0x4193c7);}if(_0x3dd043===_0x9a66d1(0x2e3)){const _0x22f6c0=_0x15f24a[_0x9a66d1(0x170)]||_0x15f24a['id'],_0x17331b=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)]('SELECT\x20*\x20FROM\x20academic_streams\x20WHERE\x20id\x20=\x20?')[_0x9a66d1(0x116)](_0x22f6c0)['first']();if(!_0x17331b)return jsonResponse({'status':'not_found','error':_0x9a66d1(0x26e)},0xc8,_0x4193c7);const _0x112465=_0x15f24a[_0x9a66d1(0x24b)]??_0x15f24a['is_active'];await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2ea))['bind'](_0x15f24a[_0x9a66d1(0x181)]??_0x15f24a[_0x9a66d1(0x128)]??null,_0x15f24a[_0x9a66d1(0x2bf)]??_0x15f24a[_0x9a66d1(0x1f7)]??null,_0x15f24a['p_sort_order']??_0x15f24a[_0x9a66d1(0x124)]??null,_0x112465===undefined?null:_0x112465?0x1:0x0,_0x22f6c0)[_0x9a66d1(0x243)]();const _0x5bb296=await _0x36a3e7['DB']['prepare']('SELECT\x20*\x20FROM\x20academic_streams\x20WHERE\x20id\x20=\x20?')['bind'](_0x22f6c0)[_0x9a66d1(0x1dc)]();return await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x2d5)),jsonResponse({'status':'ok','success':!![],'stream':_0x5bb296?normalizeRowForClient(_0x9a66d1(0x2d5),_0x5bb296,!![]):null,'request_id':_0x15f24a[_0x9a66d1(0x264)]||_0x15f24a[_0x9a66d1(0x312)]||null},0xc8,_0x4193c7);}if(_0x3dd043==='academic_create_branch_with_audit'){const _0x5335fb=_0x15f24a[_0x9a66d1(0x170)]||_0x15f24a['id']||crypto[_0x9a66d1(0x215)](),_0x55a566=_0x15f24a[_0x9a66d1(0x1fc)]||_0x15f24a[_0x9a66d1(0x137)]||null;let _0x13cbda=_0x15f24a['p_college_id']||_0x15f24a[_0x9a66d1(0x10a)]||null;if(!_0x13cbda&&_0x55a566){const _0x381700=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x1aa))[_0x9a66d1(0x116)](_0x55a566)[_0x9a66d1(0x1dc)]();if(!_0x381700)return jsonResponse({'status':_0x9a66d1(0x1c7),'error':_0x9a66d1(0x14e)},0xc8,_0x4193c7);if(_0x381700['is_active']===0x0)return jsonResponse({'status':_0x9a66d1(0x30d),'error':_0x9a66d1(0x2f0)},0xc8,_0x4193c7);_0x13cbda=_0x381700['college_id'];}if(!_0x13cbda)return jsonResponse({'status':_0x9a66d1(0x190),'error':'college_id\x20or\x20valid\x20stream_id\x20is\x20required.'},0xc8,_0x4193c7);const _0x55f5cc=_0x15f24a['p_branch_key']||_0x15f24a[_0x9a66d1(0x250)],_0x269ca1=_0x15f24a['p_name']||_0x15f24a[_0x9a66d1(0x128)],_0x1a6cf5=_0x15f24a[_0x9a66d1(0x2bf)]||_0x15f24a[_0x9a66d1(0x1f7)]||'💻',_0x195416=Number(_0x15f24a[_0x9a66d1(0x187)]??_0x15f24a[_0x9a66d1(0x124)]??0x0),_0x5a0015=Math[_0x9a66d1(0x25a)](0xc,Math['max'](0x1,parseInt(_0x15f24a[_0x9a66d1(0x119)]??_0x15f24a[_0x9a66d1(0x188)]??0x8,0xa)||0x8)),_0x130d5c=(_0x15f24a['p_is_active']??_0x15f24a[_0x9a66d1(0x26b)])===![]?0x0:0x1;await _0x36a3e7['DB'][_0x9a66d1(0x2b2)]('INSERT\x20INTO\x20academic_branches\x20(id,\x20stream_id,\x20college_id,\x20branch_key,\x20name,\x20icon,\x20sort_order,\x20total_semesters,\x20is_active,\x20version)\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20VALUES\x20(?,\x20?,\x20?,\x20?,\x20?,\x20?,\x20?,\x20?,\x20?,\x201)')[_0x9a66d1(0x116)](_0x5335fb,_0x55a566,_0x13cbda,_0x55f5cc,_0x269ca1,_0x1a6cf5,_0x195416,_0x5a0015,_0x130d5c)['run']();const _0xcf670d=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x208))[_0x9a66d1(0x116)](_0x5335fb)['first']();return await invalidateCatalogCache(_0x36a3e7,'academic_branches'),jsonResponse({'status':'ok','success':!![],'id':_0x5335fb,'branch':_0xcf670d?normalizeRowForClient('academic_branches',_0xcf670d,!![]):{'id':_0x5335fb,'stream_id':_0x55a566,'college_id':_0x13cbda,'branch_key':_0x55f5cc,'name':_0x269ca1,'icon':_0x1a6cf5,'sort_order':_0x195416,'total_semesters':_0x5a0015,'is_active':_0x130d5c===0x1,'version':0x1},'request_id':_0x15f24a[_0x9a66d1(0x264)]||_0x15f24a['request_id']||null},0xc8,_0x4193c7);}if(_0x3dd043===_0x9a66d1(0x282)){const _0x18893c=_0x15f24a[_0x9a66d1(0x170)]||_0x15f24a['id'],_0x547869=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x208))['bind'](_0x18893c)[_0x9a66d1(0x1dc)]();if(!_0x547869)return jsonResponse({'status':'not_found','error':_0x9a66d1(0x2b9)},0xc8,_0x4193c7);const _0x107846=_0x15f24a[_0x9a66d1(0x24b)]??_0x15f24a[_0x9a66d1(0x26b)],_0x5422df=_0x15f24a[_0x9a66d1(0x119)]??_0x15f24a['total_semesters'],_0x43ca67=_0x5422df!==undefined&&_0x5422df!==null?Math[_0x9a66d1(0x25a)](0xc,Math[_0x9a66d1(0x240)](0x1,parseInt(_0x5422df,0xa)||0x8)):null;await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x273))['bind'](_0x15f24a[_0x9a66d1(0x181)]??_0x15f24a[_0x9a66d1(0x128)]??null,_0x15f24a[_0x9a66d1(0x2bf)]??_0x15f24a[_0x9a66d1(0x1f7)]??null,_0x15f24a['p_sort_order']??_0x15f24a[_0x9a66d1(0x124)]??null,_0x43ca67,_0x107846===undefined?null:_0x107846?0x1:0x0,_0x18893c)[_0x9a66d1(0x243)]();const _0x118684=await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x208))[_0x9a66d1(0x116)](_0x18893c)[_0x9a66d1(0x1dc)]();return await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x168)),jsonResponse({'status':'ok','success':!![],'branch':_0x118684?normalizeRowForClient(_0x9a66d1(0x168),_0x118684,!![]):null,'request_id':_0x15f24a[_0x9a66d1(0x264)]||_0x15f24a[_0x9a66d1(0x312)]||null},0xc8,_0x4193c7);}if(_0x3dd043===_0x9a66d1(0x17c)){const _0x340295=_0x15f24a[_0x9a66d1(0x202)]||_0x15f24a[_0x9a66d1(0x10a)];if(!_0x340295)return jsonResponse({'error':_0x9a66d1(0x294)},0x190,_0x4193c7);const {results:_0x5385a8}=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x19c))[_0x9a66d1(0x1a3)](),{results:_0xeb551c}=await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x2ed))[_0x9a66d1(0x1a3)](),_0x28e14a=new Map();for(const _0x31186c of _0x5385a8||[]){const _0x37e643=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2b1))['bind'](_0x340295,_0x31186c[_0x9a66d1(0x1de)])['first'](),_0xc559fc=_0x37e643?.['id']||crypto[_0x9a66d1(0x215)]();_0x28e14a[_0x9a66d1(0x23a)](_0x31186c['id'],_0xc559fc),!_0x37e643&&await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x1d7))['bind'](_0xc559fc,_0x340295,_0x31186c['stream_key'],_0x31186c[_0x9a66d1(0x128)],_0x31186c[_0x9a66d1(0x1f7)]||'🎓',_0x31186c['sort_order']||0x0)['run']();}for(const _0x3bdec of _0xeb551c||[]){const _0x49b6b4=_0x28e14a[_0x9a66d1(0x127)](_0x3bdec[_0x9a66d1(0x2a8)]);if(!_0x49b6b4)continue;await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x1e7))[_0x9a66d1(0x116)](crypto[_0x9a66d1(0x215)](),_0x49b6b4,_0x340295,_0x3bdec[_0x9a66d1(0x250)],_0x3bdec[_0x9a66d1(0x128)],_0x3bdec['icon']||'💻',_0x3bdec['sort_order']||0x0)[_0x9a66d1(0x243)]();}return await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x2d5)),await invalidateCatalogCache(_0x36a3e7,'academic_branches'),jsonResponse({'success':!![],'copied':!![]},0xc8,_0x4193c7);}if(_0x3dd043==='academic_upsert_college_with_audit'){const _0x4caf6d=_0x15f24a['p_id']||_0x15f24a['id'],_0x360afd=_0x15f24a['p_name']||_0x15f24a[_0x9a66d1(0x128)],_0x91e8a8=_0x15f24a[_0x9a66d1(0x1fd)]??_0x15f24a[_0x9a66d1(0x288)]??null,_0xb347cc=_0x15f24a[_0x9a66d1(0x173)]||_0x15f24a[_0x9a66d1(0x10c)]||_0x9a66d1(0x13c);await _0x36a3e7['DB'][_0x9a66d1(0x2b2)]('INSERT\x20INTO\x20colleges\x20(id,\x20name,\x20logo,\x20status,\x20version,\x20created_at,\x20updated_at)\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20VALUES\x20(?,\x20?,\x20?,\x20?,\x201,\x20datetime(\x27now\x27),\x20datetime(\x27now\x27))\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20ON\x20CONFLICT(id)\x20DO\x20UPDATE\x20SET\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20name\x20=\x20excluded.name,\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20logo\x20=\x20COALESCE(excluded.logo,\x20colleges.logo),\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20status\x20=\x20COALESCE(excluded.status,\x20colleges.status),\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20version\x20=\x20colleges.version\x20+\x201,\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20updated_at\x20=\x20datetime(\x27now\x27)')[_0x9a66d1(0x116)](_0x4caf6d,_0x360afd,_0x91e8a8,_0xb347cc)['run']();const _0x146e0e=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x11d))[_0x9a66d1(0x116)](_0x4caf6d)['first']();return await invalidateCatalogCache(_0x36a3e7,_0x9a66d1(0x2c2)),jsonResponse({'status':'ok','success':!![],'college':_0x146e0e||{'id':_0x4caf6d,'name':_0x360afd,'logo':_0x91e8a8,'status':_0xb347cc},'request_id':_0x15f24a[_0x9a66d1(0x264)]||_0x15f24a[_0x9a66d1(0x312)]||null},0xc8,_0x4193c7);}if(_0x3dd043==='academic_create_global_stream_template_with_audit'){const _0x1f5f1d=_0x15f24a['p_id']||_0x15f24a['id']||crypto[_0x9a66d1(0x215)]();await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x144))[_0x9a66d1(0x116)](_0x1f5f1d,_0x15f24a['p_stream_key']||_0x15f24a[_0x9a66d1(0x1de)],_0x15f24a['p_name']||_0x15f24a['name'],_0x15f24a[_0x9a66d1(0x2bf)]||_0x15f24a['icon']||'🎓',Number(_0x15f24a[_0x9a66d1(0x187)]??_0x15f24a['sort_order']??0x0),_0x15f24a[_0x9a66d1(0x24b)]===![]?0x0:0x1)[_0x9a66d1(0x243)]();const _0x467d52=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x171))[_0x9a66d1(0x116)](_0x1f5f1d)['first']();return jsonResponse({'status':'ok','success':!![],'id':_0x1f5f1d,'stream':_0x467d52?normalizeRowForClient(_0x9a66d1(0x159),_0x467d52,!![]):null,'request_id':_0x15f24a[_0x9a66d1(0x264)]||_0x15f24a[_0x9a66d1(0x312)]||null},0xc8,_0x4193c7);}if(_0x3dd043===_0x9a66d1(0x257)){const _0x449c8a=_0x15f24a[_0x9a66d1(0x170)]||_0x15f24a['id'],_0x2d6475=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x171))[_0x9a66d1(0x116)](_0x449c8a)[_0x9a66d1(0x1dc)]();if(!_0x2d6475)return jsonResponse({'status':'not_found','error':'Global\x20stream\x20template\x20not\x20found.'},0xc8,_0x4193c7);await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x2e1))[_0x9a66d1(0x116)](_0x15f24a[_0x9a66d1(0x181)]??_0x15f24a[_0x9a66d1(0x128)]??null,_0x15f24a[_0x9a66d1(0x2bf)]??_0x15f24a['icon']??null,_0x15f24a[_0x9a66d1(0x187)]??_0x15f24a[_0x9a66d1(0x124)]??null,_0x15f24a[_0x9a66d1(0x24b)]===undefined?null:_0x15f24a['p_is_active']?0x1:0x0,_0x449c8a)[_0x9a66d1(0x243)]();const _0x1ceae2=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x171))[_0x9a66d1(0x116)](_0x449c8a)[_0x9a66d1(0x1dc)]();return jsonResponse({'status':'ok','success':!![],'stream':_0x1ceae2?normalizeRowForClient(_0x9a66d1(0x159),_0x1ceae2,!![]):null,'request_id':_0x15f24a[_0x9a66d1(0x264)]||_0x15f24a[_0x9a66d1(0x312)]||null},0xc8,_0x4193c7);}if(_0x3dd043===_0x9a66d1(0x209)){const _0xc977be=_0x15f24a[_0x9a66d1(0x170)]||_0x15f24a['id']||crypto[_0x9a66d1(0x215)]();await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2ce))[_0x9a66d1(0x116)](_0xc977be,_0x15f24a['p_stream_template_id']||_0x15f24a[_0x9a66d1(0x2a8)]||null,_0x15f24a[_0x9a66d1(0x296)]||_0x15f24a[_0x9a66d1(0x250)],_0x15f24a[_0x9a66d1(0x181)]||_0x15f24a[_0x9a66d1(0x128)],_0x15f24a[_0x9a66d1(0x2bf)]||_0x15f24a[_0x9a66d1(0x1f7)]||'💻',Number(_0x15f24a[_0x9a66d1(0x187)]??_0x15f24a[_0x9a66d1(0x124)]??0x0),_0x15f24a['p_is_active']===![]?0x0:0x1)[_0x9a66d1(0x243)]();const _0x56d4bc=await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x318))[_0x9a66d1(0x116)](_0xc977be)[_0x9a66d1(0x1dc)]();return jsonResponse({'status':'ok','success':!![],'id':_0xc977be,'branch':_0x56d4bc?normalizeRowForClient(_0x9a66d1(0x18d),_0x56d4bc,!![]):null,'request_id':_0x15f24a['p_request_id']||_0x15f24a['request_id']||null},0xc8,_0x4193c7);}if(_0x3dd043===_0x9a66d1(0x281)){const _0x3f4ce2=_0x15f24a[_0x9a66d1(0x170)]||_0x15f24a['id'],_0x43bfcb=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x318))['bind'](_0x3f4ce2)[_0x9a66d1(0x1dc)]();if(!_0x43bfcb)return jsonResponse({'status':_0x9a66d1(0x1c7),'error':'Global\x20branch\x20template\x20not\x20found.'},0xc8,_0x4193c7);await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x160))[_0x9a66d1(0x116)](_0x15f24a[_0x9a66d1(0x181)]??_0x15f24a[_0x9a66d1(0x128)]??null,_0x15f24a[_0x9a66d1(0x2bf)]??_0x15f24a['icon']??null,_0x15f24a[_0x9a66d1(0x187)]??_0x15f24a[_0x9a66d1(0x124)]??null,_0x15f24a[_0x9a66d1(0x24b)]===undefined?null:_0x15f24a['p_is_active']?0x1:0x0,_0x3f4ce2)[_0x9a66d1(0x243)]();const _0x182e2c=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x318))[_0x9a66d1(0x116)](_0x3f4ce2)['first']();return jsonResponse({'status':'ok','success':!![],'branch':_0x182e2c?normalizeRowForClient(_0x9a66d1(0x18d),_0x182e2c,!![]):null,'request_id':_0x15f24a[_0x9a66d1(0x264)]||_0x15f24a['request_id']||null},0xc8,_0x4193c7);}return jsonResponse({'error':'Unknown\x20RPC:\x20'+_0x3dd043},0x194,_0x4193c7);}if(_0x14179b===_0x9a66d1(0x14a)&&_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x1fe)){const _0x124eb0=String(_0x2f4f57[_0x9a66d1(0x224)][_0x9a66d1(0x127)](_0x9a66d1(0x311))||'')[_0x9a66d1(0x27d)]()[_0x9a66d1(0x1a4)]();if(!_0x124eb0||_0x124eb0[_0x9a66d1(0x310)]<0x4||_0x124eb0['length']>0x14)return jsonResponse({'valid':![]},0xc8,_0x4193c7);try{const _0x6bc56d=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x16e))[_0x9a66d1(0x116)](_0x124eb0)['first']();if(!_0x6bc56d)return jsonResponse({'valid':![]},0xc8,_0x4193c7);const _0x11206b=String(_0x6bc56d['full_name']||_0x9a66d1(0x1e6))['trim']()[_0x9a66d1(0x152)](/\s+/)[0x0];return jsonResponse({'valid':!![],'referral_code':_0x6bc56d[_0x9a66d1(0x1e0)],'name':_0x11206b},0xc8,_0x4193c7);}catch(_0x3480e7){return jsonResponse({'valid':![],'error':_0x3480e7[_0x9a66d1(0x13b)]},0x1f4,_0x4193c7);}}if(_0x14179b===_0x9a66d1(0x2cd)&&_0x37d10e[_0x9a66d1(0x191)]===_0x9a66d1(0x306)){const _0x4be610=await verifyFirebaseAuth(_0x37d10e,_0x36a3e7);if(!_0x4be610||!_0x4be610['uid']||!_0x4be610[_0x9a66d1(0x200)])return jsonResponse({'success':![],'error':_0x9a66d1(0x115)},0x191,_0x4193c7);let _0x48d7e3={};try{_0x48d7e3=await _0x37d10e[_0x9a66d1(0x30f)]();}catch(_0x50c511){}const _0x222706=String(_0x48d7e3[_0x9a66d1(0x1e0)]||'')[_0x9a66d1(0x27d)]()['toUpperCase'](),_0x3aa18c=String(_0x4be610[_0x9a66d1(0x200)])['trim']()[_0x9a66d1(0x28f)]();if(!_0x222706)return jsonResponse({'success':![],'skipped':!![],'reason':'missing_code'},0xc8,_0x4193c7);try{const _0x14d928=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x14f))[_0x9a66d1(0x116)](_0x222706)[_0x9a66d1(0x1dc)]();if(!_0x14d928)return jsonResponse({'success':![],'skipped':!![],'reason':_0x9a66d1(0x2c4)},0xc8,_0x4193c7);if(_0x14d928[_0x9a66d1(0x23c)]===_0x4be610[_0x9a66d1(0x23c)]||String(_0x14d928[_0x9a66d1(0x200)]||'')[_0x9a66d1(0x28f)]()===_0x3aa18c)return jsonResponse({'success':![],'skipped':!![],'reason':'self_referral'},0xc8,_0x4193c7);const _0x82688e=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)]('SELECT\x20id\x20FROM\x20referral_visits\x20WHERE\x20LOWER(visitor_email)\x20=\x20?\x20LIMIT\x201')['bind'](_0x3aa18c)['first']();if(_0x82688e)return jsonResponse({'success':![],'skipped':!![],'reason':_0x9a66d1(0x12f)},0xc8,_0x4193c7);const _0x4fba07=crypto[_0x9a66d1(0x215)](),_0x50e135=new Date()[_0x9a66d1(0x123)]();await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x1cc))['bind'](_0x4fba07,_0x222706,_0x14d928[_0x9a66d1(0x23c)],_0x4be610[_0x9a66d1(0x23c)],_0x3aa18c,_0x50e135)['run']();const _0xd7faf4=Number(_0x14d928['referral_count']||0x0)+0x1;let _0xc88818=![];if(_0xd7faf4>=0xf){const _0x396378=Date[_0x9a66d1(0x10e)](),_0x3e488f=new Date(_0x396378)[_0x9a66d1(0x123)](),_0x38059e=0x18*0x3c*0x3c*0x3e8;let _0x31c485=0x1e*_0x38059e,_0x516f9c=0x0;try{const {results:_0x4dd689}=await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x11b))[_0x9a66d1(0x116)](_0x14d928['uid'])[_0x9a66d1(0x1a3)]();if(Array[_0x9a66d1(0x252)](_0x4dd689)&&_0x4dd689[_0x9a66d1(0x310)]>0x0){for(const _0x1ec7e6 of _0x4dd689){const _0x33012c=new Date(_0x1ec7e6['ends_at'])[_0x9a66d1(0x1b1)]();if(!Number[_0x9a66d1(0x1e3)](_0x33012c)||_0x33012c<=_0x396378)continue;const _0x12ff31=Math[_0x9a66d1(0x240)](0x0,_0x33012c-Math['max'](_0x396378,new Date(_0x1ec7e6[_0x9a66d1(0x2bc)])[_0x9a66d1(0x1b1)]())),_0x5b98b4=String(_0x1ec7e6[_0x9a66d1(0x2e6)]||'')[_0x9a66d1(0x28f)]();if(_0x5b98b4===_0x9a66d1(0x2c0)||_0x5b98b4[_0x9a66d1(0x219)]('pro_'))_0x31c485+=_0x12ff31;else{if(_0x5b98b4===_0x9a66d1(0x2cf)||_0x5b98b4[_0x9a66d1(0x219)](_0x9a66d1(0x1b5)))_0x516f9c+=_0x12ff31;}}for(const _0x1d91a4 of _0x4dd689){await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x165))['bind'](_0x3e488f,_0x1d91a4['id'])['run']();}}else{if(_0x14d928['plan_expiry']&&new Date(_0x14d928[_0x9a66d1(0x226)])[_0x9a66d1(0x1b1)]()>_0x396378){const _0x9536e2=new Date(_0x14d928[_0x9a66d1(0x226)])[_0x9a66d1(0x1b1)]()-_0x396378,_0x4ee3a0=String(_0x14d928[_0x9a66d1(0x1ae)]||'')[_0x9a66d1(0x28f)]();if(_0x4ee3a0===_0x9a66d1(0x2c0)||_0x4ee3a0[_0x9a66d1(0x219)](_0x9a66d1(0x110)))_0x31c485+=_0x9536e2;else{if(_0x4ee3a0===_0x9a66d1(0x2cf)||_0x4ee3a0['startsWith']('coding_arena_'))_0x516f9c+=_0x9536e2;}}}const _0x2b934e=new Date(_0x396378+_0x31c485)['toISOString']();await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x27a))[_0x9a66d1(0x116)](crypto[_0x9a66d1(0x215)](),_0x14d928[_0x9a66d1(0x23c)],Math[_0x9a66d1(0x240)](0x1,Math[_0x9a66d1(0x174)](_0x31c485/_0x38059e)),_0x3e488f,_0x2b934e,_0x9a66d1(0x10d)+_0x14d928['uid']+'_'+_0xd7faf4,_0x3e488f,_0x3e488f)[_0x9a66d1(0x243)]();if(_0x516f9c>0x0){const _0x5aba40=new Date(_0x396378+_0x31c485+_0x516f9c)[_0x9a66d1(0x123)]();await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x18e))[_0x9a66d1(0x116)](crypto['randomUUID'](),_0x14d928[_0x9a66d1(0x23c)],Math[_0x9a66d1(0x240)](0x1,Math[_0x9a66d1(0x174)](_0x516f9c/_0x38059e)),_0x2b934e,_0x5aba40,_0x3e488f,_0x3e488f)[_0x9a66d1(0x243)]();}await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x16d))[_0x9a66d1(0x116)](_0xd7faf4,_0x9a66d1(0x2c0),'active',_0x2b934e,_0x3e488f,_0x14d928[_0x9a66d1(0x23c)])[_0x9a66d1(0x243)](),_0xc88818=!![];}catch(_0x5e46d3){const _0x30e25a=new Date(_0x396378+_0x31c485)[_0x9a66d1(0x123)]();await _0x36a3e7['DB']['prepare']('UPDATE\x20users\x20SET\x20referral_count\x20=\x20?,\x20plan_id\x20=\x20?,\x20plan_status\x20=\x20?,\x20plan_expiry\x20=\x20?,\x20updated_at\x20=\x20?\x20WHERE\x20uid\x20=\x20?')['bind'](_0xd7faf4,_0x9a66d1(0x2c0),_0x9a66d1(0x13c),_0x30e25a,_0x50e135,_0x14d928[_0x9a66d1(0x23c)])[_0x9a66d1(0x243)](),_0xc88818=!![];}}else await _0x36a3e7['DB'][_0x9a66d1(0x2b2)]('UPDATE\x20users\x20SET\x20referral_count\x20=\x20?,\x20updated_at\x20=\x20?\x20WHERE\x20uid\x20=\x20?')[_0x9a66d1(0x116)](_0xd7faf4,_0x50e135,_0x14d928[_0x9a66d1(0x23c)])[_0x9a66d1(0x243)]();return jsonResponse({'success':!![],'referral_count':_0xd7faf4,'goal':0xf,'pro_unlocked':_0xc88818},0xc8,_0x4193c7);}catch(_0x1303f4){return jsonResponse({'success':![],'error':_0x1303f4[_0x9a66d1(0x13b)]},0x1f4,_0x4193c7);}}if(_0x37d10e['method']===_0x9a66d1(0x306)&&_0x14179b===_0x9a66d1(0x1cb)){const _0x1ad626=await checkRateLimit(_0x37d10e,_0x36a3e7,_0x9a66d1(0x2aa),0x12c);if(!_0x1ad626[_0x9a66d1(0x21f)])return jsonResponse({'error':_0x9a66d1(0x259)},0x1ad,_0x4193c7);const _0x199cd0=await _0x37d10e['json'](),{table:_0x4f9d27,action:action=_0x9a66d1(0x28a),columns:columns='*',filters:filters=[],orExpr:orExpr=null,order:order=null,limit:limit=null,offset:offset=null,data:data=null,single:single=![],countOnly:countOnly=![]}=_0x199cd0,{table:_0x935a3f,forcedFilters:_0xfe546f}=resolveTableAlias(_0x4f9d27),_0x3d73fd=TABLE_COLUMNS[_0x935a3f];if(!_0x3d73fd)return jsonResponse({'error':_0x9a66d1(0x131)},0x190,_0x4193c7);_0x935a3f===_0x9a66d1(0x258)&&!globalThis['_skmGenPapersReady']&&(await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x280))['run'](),await _0x36a3e7['DB'][_0x9a66d1(0x2b2)]('CREATE\x20INDEX\x20IF\x20NOT\x20EXISTS\x20idx_gen_papers_lookup\x20ON\x20generated_papers(subject_name,\x20exam_type)')[_0x9a66d1(0x243)]()[_0x9a66d1(0x138)](()=>{}),globalThis[_0x9a66d1(0x1b3)]=!![]);_0x935a3f===_0x9a66d1(0x2d8)&&!globalThis[_0x9a66d1(0x1d9)]&&(await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2d1))[_0x9a66d1(0x243)](),await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x161))['run']()['catch'](()=>{}),globalThis[_0x9a66d1(0x1d9)]=!![]);_0x935a3f==='note_bookmarks'&&!globalThis['_skmBookmarksReady']&&(await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x180))[_0x9a66d1(0x243)](),await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x11c))[_0x9a66d1(0x243)]()['catch'](()=>{}),globalThis['_skmBookmarksReady']=!![]);_0x935a3f===_0x9a66d1(0x1c1)&&!globalThis[_0x9a66d1(0x1d1)]&&(await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2a0))[_0x9a66d1(0x243)](),await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x121))[_0x9a66d1(0x243)]()['catch'](()=>{}),globalThis['_skmReportsReady']=!![]);const _0x3ae464=isInternalCall(_0x37d10e,_0x36a3e7);let _0x5ead17=null;!_0x3ae464&&_0x37d10e['headers']['get'](_0x9a66d1(0x10b))&&(_0x5ead17=await verifyFirebaseToken(_0x37d10e[_0x9a66d1(0x1d4)][_0x9a66d1(0x127)]('Authorization'),_0x36a3e7[_0x9a66d1(0x2c7)]||_0x9a66d1(0x142)));const _0x480861=_0x3ae464||isSuperAdminUser(_0x5ead17);if(action==='select'){if(!_0x3ae464&&!PUBLIC_READ_TABLES['has'](_0x4f9d27)&&!PUBLIC_READ_TABLES[_0x9a66d1(0x1f5)](_0x935a3f)){if(!_0x5ead17)return jsonResponse({'error':_0x9a66d1(0x1ab)},0x191,_0x4193c7);}}else{if(!_0x3ae464&&!_0x5ead17)return jsonResponse({'error':_0x9a66d1(0x1ab)},0x191,_0x4193c7);if(!_0x3ae464&&SUPER_ADMIN_ONLY_WRITE_TABLES['has'](_0x935a3f)){if(!_0x480861)return jsonResponse({'error':_0x9a66d1(0x2ad)},0x193,_0x4193c7);}else{if(!_0x3ae464&&ADMIN_WRITE_TABLES[_0x9a66d1(0x1f5)](_0x935a3f)){const _0x20125a=await isAdminUser(_0x36a3e7,_0x5ead17);if(!_0x20125a)return jsonResponse({'error':_0x9a66d1(0x1b9)},0x193,_0x4193c7);}}}const _0x4f9a21=[..._0xfe546f,...Array[_0x9a66d1(0x252)](filters)?filters:[]];action===_0x9a66d1(0x28a)&&!_0x480861&&_0x935a3f===_0x9a66d1(0x2e8)&&_0x4f9a21[_0x9a66d1(0x1cf)]({'col':'firebase_uid','op':'eq','val':_0x5ead17[_0x9a66d1(0x23c)]});action==='select'&&!_0x480861&&_0x935a3f===_0x9a66d1(0x262)&&_0x4f9a21[_0x9a66d1(0x1cf)]({'col':_0x9a66d1(0x1e1),'op':'eq','val':_0x5ead17[_0x9a66d1(0x23c)]});action===_0x9a66d1(0x28a)&&!_0x480861&&_0x935a3f===_0x9a66d1(0x2d8)&&_0x4f9a21[_0x9a66d1(0x1cf)]({'col':_0x9a66d1(0x1e1),'op':'eq','val':_0x5ead17['uid']});action==='select'&&!_0x480861&&_0x935a3f===_0x9a66d1(0x1c1)&&(!await isAdminUser(_0x36a3e7,_0x5ead17)&&_0x4f9a21['push']({'col':_0x9a66d1(0x2ec),'op':'eq','val':_0x5ead17['uid']}));if(action===_0x9a66d1(0x28a)){const {sql:_0x4bd00f,params:_0x25e01a}=buildWhere(_0x935a3f,_0x3d73fd,_0x4f9a21,orExpr);if(countOnly){const _0x3d1322=_0x36a3e7['DB']['prepare'](_0x9a66d1(0x22d)+_0x935a3f+'\x20'+_0x4bd00f),_0x11d40d=_0x25e01a[_0x9a66d1(0x310)]?await _0x3d1322['bind'](..._0x25e01a)[_0x9a66d1(0x1dc)]():await _0x3d1322[_0x9a66d1(0x1dc)]();return jsonResponse({'data':[],'count':_0x11d40d?.[_0x9a66d1(0x285)]||0x0,'error':null},0xc8,_0x4193c7);}let _0x13af41='*';if(columns&&columns!=='*'){const _0x15a607=String(columns)['split'](',')[_0x9a66d1(0x134)](_0x119b08=>mapColumnAlias(_0x935a3f,_0x119b08['trim']()))['filter'](_0x618366=>_0x3d73fd[_0x9a66d1(0x1f5)](_0x618366));if(_0x935a3f===_0x9a66d1(0x1a7)&&_0x15a607['length']&&!_0x15a607[_0x9a66d1(0x1f1)]('id'))_0x15a607[_0x9a66d1(0x27b)]('id');if(_0x935a3f==='users'&&_0x15a607['length']&&!_0x15a607['includes'](_0x9a66d1(0x23c)))_0x15a607['unshift']('uid');if(_0x15a607[_0x9a66d1(0x310)])_0x13af41=[...new Set(_0x15a607)][_0x9a66d1(0x2ff)](',\x20');}!_0x3ae464&&_0x935a3f===_0x9a66d1(0x195)&&!_0x5ead17&&(_0x13af41=_0x9a66d1(0x19d));let _0x419f25='';if(order&&order[_0x9a66d1(0x29d)]){const _0x45192d=mapColumnAlias(_0x935a3f,order[_0x9a66d1(0x29d)]);_0x3d73fd[_0x9a66d1(0x1f5)](_0x45192d)&&(_0x419f25=_0x9a66d1(0x1cd)+_0x45192d+'\x20'+(order[_0x9a66d1(0x15c)]===![]?_0x9a66d1(0x29c):_0x9a66d1(0x247)));}const _0x44a54c=CACHEABLE_CATALOG_TABLES[_0x9a66d1(0x1f5)](_0x4f9d27)?_0x4f9d27:CACHEABLE_CATALOG_TABLES['has'](_0x935a3f)?_0x935a3f:null;let _0x2ffe88=null;if(!_0x3ae464&&_0x44a54c){_0x2ffe88=await buildCatalogCacheKey(_0x36a3e7,_0x44a54c,{'rawTable':_0x4f9d27,'selectCols':_0x13af41,'allFilters':_0x4f9a21,'orExpr':orExpr,'order':order,'limit':limit,'offset':offset,'single':single});const _0x3f8973=_memGet(_catalogMemCache,_0x2ffe88);if(_0x3f8973)return jsonResponse({..._0x3f8973,'cached':!![]},0xc8,_0x4193c7);}const _0x36d57c=limit?'LIMIT\x20'+Math[_0x9a66d1(0x25a)](0x3e8,Math['max'](0x1,Number(limit))):'',_0x460978=offset?_0x9a66d1(0x266)+Math['max'](0x0,Number(offset)):'',_0x431024=_0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x1ce)+_0x13af41+_0x9a66d1(0x24d)+_0x935a3f+'\x20'+_0x4bd00f+'\x20'+_0x419f25+'\x20'+_0x36d57c+'\x20'+_0x460978),{results:_0x5e7008}=_0x25e01a['length']?await _0x431024['bind'](..._0x25e01a)['all']():await _0x431024[_0x9a66d1(0x1a3)](),_0x58bbe5=_0x480861||(_0x5ead17?await isAdminUser(_0x36a3e7,_0x5ead17):![]),_0x77464f=(_0x5e7008||[])[_0x9a66d1(0x134)](_0x202ffb=>{const _0x578efe=_0x9a66d1,_0x424c72=normalizeRowForClient(_0x935a3f,_0x202ffb,_0x3ae464);!_0x480861&&_0x935a3f===_0x578efe(0x1e8)&&_0x424c72&&typeof _0x424c72===_0x578efe(0x218)&&(_0x424c72['coupons']=filterPublicSeasonalCoupons(_0x424c72[_0x578efe(0x129)]));if(!_0x480861&&_0x935a3f==='users'&&_0x424c72&&typeof _0x424c72===_0x578efe(0x218)){const _0x4eccad=_0x424c72[_0x578efe(0x23c)]||_0x424c72['id'];if(!_0x5ead17||_0x4eccad!==_0x5ead17['uid']){delete _0x424c72[_0x578efe(0x1ae)],delete _0x424c72[_0x578efe(0x1b6)],delete _0x424c72[_0x578efe(0x226)],delete _0x424c72[_0x578efe(0x2e4)],delete _0x424c72[_0x578efe(0x269)],delete _0x424c72[_0x578efe(0x157)],delete _0x424c72[_0x578efe(0x286)],delete _0x424c72['model_papers_last_reset'];if(!_0x58bbe5)delete _0x424c72[_0x578efe(0x200)];}}return _0x424c72;}),_0x33c440={'data':single?_0x77464f[0x0]||null:_0x77464f,'count':_0x77464f[_0x9a66d1(0x310)],'error':null};if(_0x2ffe88){const _0x8a4c3f=_0x44a54c===_0x9a66d1(0x2a5)?0xea60:0x1d4c0;_memSet(_catalogMemCache,_0x2ffe88,_0x33c440,_0x8a4c3f,0xfa);}return jsonResponse(_0x33c440,0xc8,_0x4193c7);}if(action===_0x9a66d1(0x198)||action===_0x9a66d1(0x17d)){const _0x36f23a=Array['isArray'](data)?data:[data],_0xbbc4aa=[];for(const _0xdcd69 of _0x36f23a){if(!_0xdcd69||typeof _0xdcd69!==_0x9a66d1(0x218))continue;const _0x1db748=mapRowAliasesForWrite(_0x935a3f,_0xdcd69);!_0x480861&&_0x935a3f==='users'&&(!await isAdminUser(_0x36a3e7,_0x5ead17)&&(_0x1db748[_0x9a66d1(0x23c)]=_0x5ead17['uid']),delete _0x1db748[_0x9a66d1(0x1ae)],delete _0x1db748[_0x9a66d1(0x1b6)],delete _0x1db748[_0x9a66d1(0x226)],delete _0x1db748[_0x9a66d1(0x2e4)]);if(_0x935a3f===_0x9a66d1(0x262)&&!_0x3ae464&&_0x5ead17){_0x1db748[_0x9a66d1(0x1e1)]=_0x5ead17['uid'];if(!_0x1db748['id']&&_0x1db748[_0x9a66d1(0x213)])_0x1db748['id']=_0x5ead17['uid']+'_'+_0x1db748[_0x9a66d1(0x213)];}_0x935a3f===_0x9a66d1(0x2d8)&&!_0x3ae464&&_0x5ead17&&(_0x1db748['user_uid']=_0x5ead17[_0x9a66d1(0x23c)]);_0x935a3f===_0x9a66d1(0x1c1)&&!_0x3ae464&&_0x5ead17&&(_0x1db748[_0x9a66d1(0x2ec)]=_0x5ead17[_0x9a66d1(0x23c)],_0x1db748[_0x9a66d1(0x10c)]='pending');if(_0x935a3f===_0x9a66d1(0x1a7)){if(_0x4f9d27===_0x9a66d1(0x2a5))_0x1db748[_0x9a66d1(0x10c)]=_0x9a66d1(0x13e);else{if(_0x4f9d27==='pending_notes'){_0x1db748[_0x9a66d1(0x10c)]='pending';if(!_0x3ae464&&_0x5ead17)_0x1db748[_0x9a66d1(0x130)]=_0x5ead17[_0x9a66d1(0x23c)];}}}if(_0x935a3f===_0x9a66d1(0x2e8)){if(!_0x1db748['id'])_0x1db748['id']=crypto[_0x9a66d1(0x215)]();if(_0x1db748[_0x9a66d1(0x1a1)]&&(!_0x1db748['user_name']||!_0x1db748[_0x9a66d1(0x233)])){const _0x1fa740=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x2f6))[_0x9a66d1(0x116)](_0x1db748[_0x9a66d1(0x1a1)])['first']();_0x1fa740&&(_0x1db748[_0x9a66d1(0x25c)]=_0x1db748[_0x9a66d1(0x25c)]||_0x1fa740[_0x9a66d1(0x206)]||null,_0x1db748['user_email']=_0x1db748['user_email']||_0x1fa740[_0x9a66d1(0x200)]||null);}}!_0x1db748['id']&&_0x935a3f!==_0x9a66d1(0x195)&&_0x935a3f!==_0x9a66d1(0x1e8)&&_0x935a3f!==_0x9a66d1(0x271)&&(_0x1db748['id']=crypto[_0x9a66d1(0x215)]());const _0x3d74bb=Object['keys'](_0x1db748)[_0x9a66d1(0x2a9)](_0x9bd763=>_0x3d73fd[_0x9a66d1(0x1f5)](_0x9bd763));if(!_0x3d74bb[_0x9a66d1(0x310)])continue;const _0x335717=_0x3d74bb[_0x9a66d1(0x134)](_0x29e1d5=>{const _0x3ef99d=_0x9a66d1,_0x2c2fee=_0x1db748[_0x29e1d5];if(typeof _0x2c2fee===_0x3ef99d(0x284))return _0x2c2fee?0x1:0x0;if(_0x2c2fee!==null&&typeof _0x2c2fee===_0x3ef99d(0x218))return JSON[_0x3ef99d(0x15f)](_0x2c2fee);return _0x2c2fee;}),_0x59f507=action===_0x9a66d1(0x17d)||_0x935a3f==='notes'&&_0x4f9d27==='approved_notes'?'INSERT':_0x9a66d1(0x1a6),_0x12e34e=_0x935a3f===_0x9a66d1(0x195)?'uid':'id';let _0x1b36b3=![];if(_0x935a3f==='users'&&action===_0x9a66d1(0x17d)&&_0x1db748['email']){const _0x53b98d=await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x122))[_0x9a66d1(0x116)](String(_0x1db748[_0x9a66d1(0x200)])[_0x9a66d1(0x27d)]())[_0x9a66d1(0x1dc)]();if(_0x53b98d&&_0x53b98d[_0x9a66d1(0x23c)]!==_0x1db748[_0x9a66d1(0x23c)]){const _0x8d1c59=_0x3ae464||_0x5ead17?.[_0x9a66d1(0x200)]&&String(_0x5ead17[_0x9a66d1(0x200)])['trim']()[_0x9a66d1(0x28f)]()===String(_0x1db748['email'])[_0x9a66d1(0x27d)]()[_0x9a66d1(0x28f)]();if(_0x8d1c59){const _0x2b0910=_0x3d74bb[_0x9a66d1(0x2a9)](_0x1fd2f1=>_0x1fd2f1!=='uid'&&_0x1fd2f1!==_0x9a66d1(0x200));if(_0x2b0910['length']){const _0x390519=_0x2b0910[_0x9a66d1(0x134)](_0x7586c0=>{const _0x4c5328=_0x9a66d1,_0x3dc2ae=_0x1db748[_0x7586c0];if(typeof _0x3dc2ae===_0x4c5328(0x284))return _0x3dc2ae?0x1:0x0;if(_0x3dc2ae!==null&&typeof _0x3dc2ae===_0x4c5328(0x218))return JSON[_0x4c5328(0x15f)](_0x3dc2ae);return _0x3dc2ae;});await _0x36a3e7['DB'][_0x9a66d1(0x2b2)]('UPDATE\x20users\x20SET\x20'+_0x2b0910[_0x9a66d1(0x134)](_0x2409d4=>_0x2409d4+_0x9a66d1(0x24c))[_0x9a66d1(0x2ff)](',\x20')+_0x9a66d1(0x153))[_0x9a66d1(0x116)](..._0x390519,_0x53b98d[_0x9a66d1(0x23c)])[_0x9a66d1(0x243)]();}_0x1b36b3=!![];const _0x130bcc=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x316))[_0x9a66d1(0x116)](_0x53b98d[_0x9a66d1(0x23c)])[_0x9a66d1(0x1dc)]();_0xbbc4aa['push'](_0x130bcc?normalizeRowForClient(_0x935a3f,_0x130bcc,_0x3ae464):_0x1db748);}else delete _0x1db748['email'];}}if(!_0x1b36b3){const _0x31e490=Object[_0x9a66d1(0x1bd)](_0x1db748)[_0x9a66d1(0x2a9)](_0x59c4df=>_0x3d73fd[_0x9a66d1(0x1f5)](_0x59c4df)),_0x2b4134=_0x31e490[_0x9a66d1(0x134)](_0x29779b=>{const _0x6bf110=_0x9a66d1,_0x365853=_0x1db748[_0x29779b];if(typeof _0x365853===_0x6bf110(0x284))return _0x365853?0x1:0x0;if(_0x365853!==null&&typeof _0x365853===_0x6bf110(0x218))return JSON[_0x6bf110(0x15f)](_0x365853);return _0x365853;});if(action==='upsert'||_0x935a3f===_0x9a66d1(0x1a7)&&_0x4f9d27===_0x9a66d1(0x2a5)){const _0x4d1c93=_0x31e490[_0x9a66d1(0x2a9)](_0x24a48f=>_0x24a48f!==_0x12e34e),_0x8cf81f=_0x4d1c93['length']?_0x9a66d1(0x16c)+_0x12e34e+_0x9a66d1(0x118)+_0x4d1c93['map'](_0x33601f=>_0x33601f+'\x20=\x20excluded.'+_0x33601f)[_0x9a66d1(0x2ff)](',\x20'):_0x9a66d1(0x16c)+_0x12e34e+_0x9a66d1(0x12e);await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x59f507+_0x9a66d1(0x2ba)+_0x935a3f+'\x20('+_0x31e490[_0x9a66d1(0x2ff)](',\x20')+_0x9a66d1(0x113)+_0x31e490[_0x9a66d1(0x134)](()=>'?')[_0x9a66d1(0x2ff)](',\x20')+')\x20'+_0x8cf81f)[_0x9a66d1(0x116)](..._0x2b4134)[_0x9a66d1(0x243)]();}else await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x59f507+_0x9a66d1(0x2ba)+_0x935a3f+'\x20('+_0x31e490[_0x9a66d1(0x2ff)](',\x20')+_0x9a66d1(0x113)+_0x31e490[_0x9a66d1(0x134)](()=>'?')[_0x9a66d1(0x2ff)](',\x20')+')')[_0x9a66d1(0x116)](..._0x2b4134)[_0x9a66d1(0x243)]();const _0x4d9047=_0x1db748[_0x12e34e];if((single||_0x935a3f===_0x9a66d1(0x2e8))&&_0x4d9047!==undefined&&_0x4d9047!==null){const _0x3b5b52=await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x15a)+_0x935a3f+'\x20WHERE\x20'+_0x12e34e+_0x9a66d1(0x2ac))[_0x9a66d1(0x116)](_0x4d9047)['first']();_0xbbc4aa[_0x9a66d1(0x1cf)](_0x3b5b52?normalizeRowForClient(_0x935a3f,_0x3b5b52,_0x3ae464):_0x1db748);}else _0xbbc4aa[_0x9a66d1(0x1cf)](_0x1db748);}}_0x935a3f===_0x9a66d1(0x1e8)&&(_pricingMemCache[_0x9a66d1(0x2d2)](),_userPlanMemCache[_0x9a66d1(0x2d2)]());if(_0x935a3f==='users')for(const _0x3bd5fe of _0x36f23a){const _0x33579f=_0x3bd5fe?.[_0x9a66d1(0x23c)]||_0x3bd5fe?.['id']||_0x3bd5fe?.[_0x9a66d1(0x1a1)];if(_0x33579f)_userPlanMemCache['delete']('user_plan:'+_0x33579f);}return await invalidateCatalogCache(_0x36a3e7,_0x935a3f),jsonResponse({'data':single?_0xbbc4aa[0x0]||null:_0xbbc4aa,'error':null},0xc8,_0x4193c7);}if(action===_0x9a66d1(0x1c5)){if(!data||typeof data!==_0x9a66d1(0x218))return jsonResponse({'error':_0x9a66d1(0x1e2)},0x190,_0x4193c7);const _0x4b92e2=mapRowAliasesForWrite(_0x935a3f,data);!_0x480861&&_0x935a3f===_0x9a66d1(0x195)&&(!await isAdminUser(_0x36a3e7,_0x5ead17)&&_0x4f9a21[_0x9a66d1(0x1cf)]({'col':_0x9a66d1(0x23c),'op':'eq','val':_0x5ead17[_0x9a66d1(0x23c)]}),delete _0x4b92e2['plan_id'],delete _0x4b92e2['plan_status'],delete _0x4b92e2[_0x9a66d1(0x226)],delete _0x4b92e2[_0x9a66d1(0x2e4)]);const _0x48d208=Object[_0x9a66d1(0x1bd)](_0x4b92e2)[_0x9a66d1(0x2a9)](_0x3a7df2=>_0x3d73fd[_0x9a66d1(0x1f5)](_0x3a7df2));if(!_0x48d208['length'])return jsonResponse({'error':_0x9a66d1(0x2ae)},0x190,_0x4193c7);const _0x39bcf8=_0x48d208['map'](_0x2f271c=>{const _0x337345=_0x9a66d1,_0x26e73d=_0x4b92e2[_0x2f271c];if(typeof _0x26e73d===_0x337345(0x284))return _0x26e73d?0x1:0x0;if(_0x26e73d!==null&&typeof _0x26e73d===_0x337345(0x218))return JSON['stringify'](_0x26e73d);return _0x26e73d;}),_0x33cb25=_0x48d208[_0x9a66d1(0x134)](_0x1b7b2f=>_0x1b7b2f+'\x20=\x20?');(_0x935a3f===_0x9a66d1(0x2c2)||_0x935a3f==='academic_streams'||_0x935a3f===_0x9a66d1(0x168)||_0x935a3f==='global_stream_templates'||_0x935a3f==='global_branch_templates')&&(!_0x48d208[_0x9a66d1(0x1f1)](_0x9a66d1(0x26c))&&_0x3d73fd[_0x9a66d1(0x1f5)](_0x9a66d1(0x26c))&&_0x33cb25[_0x9a66d1(0x1cf)](_0x9a66d1(0x2e0)),!_0x48d208[_0x9a66d1(0x1f1)](_0x9a66d1(0x140))&&_0x3d73fd[_0x9a66d1(0x1f5)](_0x9a66d1(0x140))&&_0x33cb25['push'](_0x9a66d1(0x231)));const {sql:_0x97e616,params:_0x4853a9}=buildWhere(_0x935a3f,_0x3d73fd,_0x4f9a21,orExpr);if(!_0x97e616)return jsonResponse({'error':_0x9a66d1(0x225)},0x190,_0x4193c7);await _0x36a3e7['DB'][_0x9a66d1(0x2b2)](_0x9a66d1(0x230)+_0x935a3f+'\x20SET\x20'+_0x33cb25[_0x9a66d1(0x2ff)](',\x20')+'\x20'+_0x97e616)[_0x9a66d1(0x116)](..._0x39bcf8,..._0x4853a9)[_0x9a66d1(0x243)]();_0x935a3f===_0x9a66d1(0x1e8)&&(_pricingMemCache[_0x9a66d1(0x2d2)](),_userPlanMemCache[_0x9a66d1(0x2d2)]());if(_0x935a3f===_0x9a66d1(0x195)){const _0x2a155b=_0x4f9a21[_0x9a66d1(0x241)](_0x1e7acc=>mapColumnAlias(_0x9a66d1(0x195),_0x1e7acc?.[_0x9a66d1(0x29d)])===_0x9a66d1(0x23c)&&_0x1e7acc?.['op']==='eq'&&_0x1e7acc?.['val']);if(_0x2a155b)_userPlanMemCache[_0x9a66d1(0x2b5)](_0x9a66d1(0x26f)+_0x2a155b[_0x9a66d1(0x21d)]);}return await invalidateCatalogCache(_0x36a3e7,_0x935a3f),jsonResponse({'data':[_0x4b92e2],'error':null},0xc8,_0x4193c7);}if(action===_0x9a66d1(0x2b5)){let _0x4eae8d='';const _0x3582cd=[];if(!_0x3ae464&&!await isAdminUser(_0x36a3e7,_0x5ead17)){if(_0x935a3f===_0x9a66d1(0x262)&&!_0x3ae464&&_0x5ead17){row[_0x9a66d1(0x1e1)]=_0x5ead17[_0x9a66d1(0x23c)];if(!row['id']&&row[_0x9a66d1(0x213)])row['id']=_0x5ead17['uid']+'_'+row[_0x9a66d1(0x213)];}_0x935a3f===_0x9a66d1(0x2d8)&&!_0x3ae464&&_0x5ead17&&(row['user_uid']=_0x5ead17[_0x9a66d1(0x23c)]);_0x935a3f===_0x9a66d1(0x1c1)&&!_0x3ae464&&_0x5ead17&&(row['reported_by']=_0x5ead17['uid'],row[_0x9a66d1(0x10c)]='pending');if(_0x935a3f===_0x9a66d1(0x1a7))_0x5ead17[_0x9a66d1(0x200)]?(_0x4eae8d=_0x9a66d1(0x1c6),_0x3582cd[_0x9a66d1(0x1cf)](_0x5ead17['uid'],_0x5ead17[_0x9a66d1(0x200)])):_0x4f9a21[_0x9a66d1(0x1cf)]({'col':_0x9a66d1(0x130),'op':'eq','val':_0x5ead17[_0x9a66d1(0x23c)]});else{if(_0x935a3f==='note_bookmarks')_0x4f9a21[_0x9a66d1(0x1cf)]({'col':_0x9a66d1(0x1e1),'op':'eq','val':_0x5ead17[_0x9a66d1(0x23c)]});else return jsonResponse({'error':_0x9a66d1(0x1b9)},0x193,_0x4193c7);}}const {sql:_0x57a265,params:_0x365f6b}=buildWhere(_0x935a3f,_0x3d73fd,_0x4f9a21,orExpr);if(!_0x57a265)return jsonResponse({'error':_0x9a66d1(0x163)},0x190,_0x4193c7);const _0x2c7544=_0x4eae8d?_0x57a265+_0x9a66d1(0x17a)+_0x4eae8d:_0x57a265;return await _0x36a3e7['DB']['prepare'](_0x9a66d1(0x1a5)+_0x935a3f+'\x20'+_0x2c7544)[_0x9a66d1(0x116)](..._0x365f6b,..._0x3582cd)['run'](),await invalidateCatalogCache(_0x36a3e7,_0x935a3f),jsonResponse({'data':[],'error':null},0xc8,_0x4193c7);}}return jsonResponse({'error':_0x9a66d1(0x275)},0x194,_0x4193c7);}catch(_0x15cc1f){const _0x13ccb1=_0x15cc1f?.[_0x9a66d1(0x13b)]||_0x9a66d1(0x2fa),_0x30dd8d=/token|auth|guest|expired|bearer/i[_0x9a66d1(0x1f6)](_0x13ccb1)?0x191:0x1f4;return jsonResponse({'error':_0x13ccb1},_0x30dd8d,_0x4193c7);}}};
+/**
+ * SKiL MATRiX Main Platform — Cloudflare Worker (D1 + KV + R2 + Firebase JWT Auth)
+ * Phase 2: Replaces Supabase REST/RPC/Storage with zero URL/key leaks.
+ */
+
+const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let cachedJwks = null;
+let cachedJwksAt = 0;
+
+const ALLOWED_ORIGINS = [
+  'https://skilmatrix.site',
+  'https://www.skilmatrix.site',
+  'https://skil-matrix-server.onrender.com',
+  'http://localhost:3000',
+  'http://localhost:3005',
+  'http://localhost:5000',
+  'http://localhost:5500',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:3005',
+  'http://127.0.0.1:5500'
+];
+
+const SUPER_ADMIN_EMAILS = new Set([
+  'tanishqagrawal1103@gmail.com',
+  'skilmatrix3@gmail.com'
+]);
+
+const PUBLIC_READ_TABLES = new Set([
+  'colleges',
+  'academic_streams',
+  'academic_branches',
+  'college_subjects',
+  'exam_timetable',
+  'global_stream_templates',
+  'global_branch_templates',
+  'pricing_config',
+  'student_reviews',
+  'dashboard_stats',
+  'approved_notes',
+  'notes',
+  'users',
+  'generated_papers'
+]);
+
+const CACHEABLE_CATALOG_TABLES = new Set([
+  'college_subjects',
+  'approved_notes'
+]);
+
+const _catalogMemCache = new Map();
+const _catalogVersions = new Map();
+const _userPlanMemCache = new Map();
+const _pricingMemCache = new Map();
+
+async function getCachedPricingConfig(env) {
+  const mem = _memGet(_pricingMemCache, 'pricing_config_v1');
+  if (mem) return mem;
+  const row = await env.DB.prepare('SELECT id, plans, coupons FROM pricing_config WHERE id = 1 LIMIT 1').first();
+  const fullPayload = {
+    plans: row?.plans ? safeJsonParse(row.plans, {}) : {},
+    coupons: row?.coupons ? safeJsonParse(row.coupons, {}) : {}
+  };
+  _memSet(_pricingMemCache, 'pricing_config_v1', fullPayload, 60000);
+  return fullPayload;
+}
+
+function _memGet(map, key) {
+  const entry = map.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    map.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function _memSet(map, key, value, ttlMs, maxEntries = 250) {
+  if (map.size >= maxEntries) {
+    const firstKey = map.keys().next().value;
+    if (firstKey !== undefined) map.delete(firstKey);
+  }
+  map.set(key, { value, expiresAt: Date.now() + ttlMs });
+}
+
+async function buildCatalogCacheKey(env, tableKey, queryObj) {
+  const ver = _catalogVersions.get(tableKey) || '1';
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(JSON.stringify(queryObj))
+  );
+  const hashHex = Array.from(new Uint8Array(digest)).slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `cat:${tableKey}:v${ver}:${hashHex}`;
+}
+
+async function invalidateCatalogCache(env, table) {
+  const targets = table === 'notes' ? ['notes', 'approved_notes'] : [table];
+  const nextVer = String(Date.now());
+  for (const t of targets) {
+    _catalogVersions.set(t, nextVer);
+  }
+}
+
+const localRateMap = new Map();
+
+async function checkRateLimit(request, env, bucket, maxPerMinute) {
+  if (isInternalCall(request, env)) return { allowed: true };
+  const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+  const minuteSlot = Math.floor(Date.now() / 60000);
+  const key = `${bucket}:${ip}:${minuteSlot}`;
+  const current = localRateMap.get(key) || 0;
+  if (current >= maxPerMinute) return { allowed: false };
+  localRateMap.set(key, current + 1);
+  if (localRateMap.size > 2000) {
+    const prefix = `:${minuteSlot}`;
+    for (const k of localRateMap.keys()) {
+      if (!k.endsWith(prefix)) localRateMap.delete(k);
+    }
+  }
+  return { allowed: true };
+}
+
+const ADMIN_WRITE_TABLES = new Set([
+  'colleges',
+  'academic_streams',
+  'academic_branches',
+  'college_subjects',
+  'exam_timetable',
+  'global_stream_templates',
+  'global_branch_templates',
+  'pricing_config',
+  'co_admins',
+  'dashboard_stats'
+]);
+
+const SUPER_ADMIN_ONLY_WRITE_TABLES = new Set([
+  'colleges',
+  'academic_streams',
+  'academic_branches',
+  'global_stream_templates',
+  'global_branch_templates',
+  'pricing_config',
+  'user_subscriptions',
+  'co_admins',
+  'dashboard_stats'
+]);
+
+// Safe column whitelists (prevents SQL injection on dynamic queries)
+const TABLE_COLUMNS = {
+  users: new Set([
+    'uid', 'email', 'full_name', 'avatar_key', 'avatar_url', 'college_id', 'college_name',
+    'stream_id', 'stream_name', 'branch_id', 'branch_name', 'semester', 'xp', 'streak',
+    'uploads', 'focusminutes', 'referral_count', 'referral_points', 'coding_xp', 'coding_streak',
+    'referral_code', 'role', 'plan_id', 'plan_status', 'plan_expiry', 'ai_coach_count',
+    'ai_coach_last_reset', 'model_papers_count', 'model_papers_last_reset',
+    'ai_summary_count', 'ai_summary_last_reset', 'created_at', 'updated_at'
+  ]),
+  user_subscriptions: new Set([
+    'id', 'uid', 'plan_tier', 'duration_days', 'starts_at', 'ends_at',
+    'source', 'payment_id', 'coupon_code', 'status', 'created_at', 'updated_at'
+  ]),
+  notes: new Set([
+    'id', 'status', 'title', 'type', 'description', 'subject_id', 'subject_name', 'college_id',
+    'stream_id', 'stream_key', 'branch_id', 'semester', 'unit', 'uploader_uid',
+    'uploader_name', 'uploader_email', 'r2_key', 'legacy_file_url', 'file_size',
+    'allow_download', 'views', 'downloads', 'likes', 'created_at', 'updated_at'
+  ]),
+  payment_logs: new Set([
+    'id', 'firebase_uid', 'user_name', 'user_email', 'razorpay_order_id',
+    'razorpay_payment_id', 'plan_id', 'amount_paid', 'status', 'created_at'
+  ]),
+  pricing_config: new Set(['id', 'plans', 'coupons']),
+  co_admins: new Set([
+    'id', 'email', 'college_id', 'college_name', 'branch_id', 'branch_name',
+    'academic_branch_id', 'academic_stream_id', 'assigned_by', 'created_at'
+  ]),
+  referral_visits: new Set(['id', 'referral_code', 'referrer_uid', 'visitor_id', 'visitor_email', 'converted', 'created_at']),
+  colleges: new Set(['id', 'name', 'logo', 'status', 'is_active', 'sort_order', 'version', 'created_at', 'updated_at']),
+  academic_streams: new Set(['id', 'college_id', 'stream_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
+  academic_branches: new Set(['id', 'stream_id', 'college_id', 'branch_key', 'name', 'icon', 'sort_order', 'total_semesters', 'is_active', 'version', 'created_at', 'updated_at']),
+  college_subjects: new Set([
+    'id', 'college_id', 'stream_key', 'branch_id', 'semester', 'subject_name',
+    'subject_code', 'description', 'syllabus', 'created_by', 'icon',
+    'academic_stream_id', 'academic_branch_id', 'credits', 'created_at'
+  ]),
+  exam_timetable: new Set(['id', 'college', 'branch', 'semester', 'subject', 'exam_date', 'created_at']),
+  global_stream_templates: new Set(['id', 'stream_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
+  global_branch_templates: new Set(['id', 'stream_template_id', 'branch_key', 'name', 'icon', 'sort_order', 'is_active', 'version', 'created_at', 'updated_at']),
+  student_reviews: new Set(['id', 'name', 'photo', 'email', 'branch', 'rating', 'review', 'likes', 'verified', 'created_at']),
+  dashboard_stats: new Set(['id', 'students', 'views', 'downloads', 'resources', 'updated_at']),
+  generated_papers: new Set(['id', 'subject_id', 'subject_name', 'exam_type', 'content', 'generated_by', 'created_at']),
+  ai_outputs: new Set(['id', 'user_uid', 'type', 'subject', 'content', 'created_at']),
+  note_bookmarks: new Set(['id', 'user_uid', 'note_id', 'title', 'url', 'subject', 'semester', 'created_at']),
+  note_reports: new Set(['id', 'note_id', 'reported_by', 'reason', 'status', 'created_at'])
+};
+
+function corsHeaders(requestOrigin = '', extra = {}) {
+  const allowed =
+    ALLOWED_ORIGINS.includes(requestOrigin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin)
+      ? requestOrigin
+      : 'https://skilmatrix.site';
+  return {
+    'Access-Control-Allow-Origin': allowed,
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Internal-Secret',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Vary': 'Origin',
+    ...extra
+  };
+}
+
+async function getPdfHmacKey(secretStr) {
+  const raw = new TextEncoder().encode(String(secretStr || 'skm-pdf-guard-v1'));
+  return crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+async function signPdfToken(noteId, secretStr, ttlSeconds = 900) {
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const payload = `${noteId}:${exp}`;
+  const key = await getPdfHmacKey(secretStr);
+  const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  const sigHex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${exp}.${sigHex}`;
+}
+
+async function verifyPdfToken(noteId, token, secretStr) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return false;
+  const [expStr, sigHex] = token.split('.');
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
+  if (!sigHex || sigHex.length !== 64 || !/^[0-9a-f]+$/i.test(sigHex)) return false;
+  const payload = `${noteId}:${exp}`;
+  const key = await getPdfHmacKey(secretStr);
+  const sigBytes = new Uint8Array(sigHex.match(/.{2}/g).map((h) => parseInt(h, 16)));
+  return crypto.subtle.verify('HMAC', key, sigBytes, new TextEncoder().encode(payload));
+}
+
+function isAllowedViewerOrigin(request) {
+  const origin = request.headers.get('Origin') || '';
+  const referer = request.headers.get('Referer') || '';
+  const check = (val) => {
+    if (!val) return false;
+    try {
+      const u = new URL(val);
+      return (
+        u.hostname === 'skilmatrix.site' ||
+        u.hostname === 'www.skilmatrix.site' ||
+        u.hostname === 'docs.google.com' ||
+        u.hostname === 'view.officeapps.live.com' ||
+        u.hostname.endsWith('.officeapps.live.com') ||
+        u.hostname === 'localhost' ||
+        u.hostname === '127.0.0.1'
+      );
+    } catch {
+      return false;
+    }
+  };
+  if (origin) return check(origin);
+  if (referer) return check(referer);
+  return false;
+}
+
+function jsonResponse(data, status = 200, requestOrigin = '') {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: corsHeaders(requestOrigin, { 'Content-Type': 'application/json' })
+  });
+}
+
+function base64UrlToUint8Array(str) {
+  const pad = '='.repeat((4 - (str.length % 4)) % 4);
+  const b64 = (str + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function getFirebaseJwks() {
+  if (cachedJwks && Date.now() - cachedJwksAt < 3600 * 1000) return cachedJwks;
+  const res = await fetch(FIREBASE_JWKS_URL);
+  if (!res.ok) throw new Error('Failed to fetch Firebase JWKS');
+  const data = await res.json();
+  cachedJwks = data.keys || [];
+  cachedJwksAt = Date.now();
+  return cachedJwks;
+}
+
+async function verifyFirebaseToken(authHeader, projectId) {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    throw new Error('Missing Authorization Bearer token');
+  }
+  const token = authHeader.slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 3) throw new Error('Invalid JWT format');
+
+  const header = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[0])));
+  const payload = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[1])));
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!payload.exp || payload.exp < nowSec) throw new Error('Token expired');
+  if (projectId && payload.aud !== projectId) throw new Error('Invalid token audience');
+  if (!payload.sub || payload.firebase?.sign_in_provider === 'anonymous') {
+    throw new Error('Guest users not allowed');
+  }
+
+  const keys = await getFirebaseJwks();
+  const jwk = keys.find((k) => k.kid === header.kid);
+  if (!jwk) throw new Error('Signing key not found');
+
+  const cryptoKey = await crypto.subtle.importKey(
+    'jwk',
+    jwk,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['verify']
+  );
+  const sigBytes = base64UrlToUint8Array(parts[2]);
+  const dataBytes = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+  const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, sigBytes, dataBytes);
+  if (!valid) throw new Error('Invalid JWT signature');
+
+  return {
+    uid: payload.sub,
+    email: (payload.email || '').toLowerCase(),
+    name: payload.name || (payload.email ? payload.email.split('@')[0] : 'Scholar'),
+    avatar: payload.picture || ''
+  };
+}
+
+function isInternalCall(request, env) {
+  const secret = (request.headers.get('X-Internal-Secret') || '').trim();
+  const expected = (env.CF_INTERNAL_SECRET || '').trim();
+  return Boolean(expected && secret && secret === expected);
+}
+
+function getActiveGlobalPromo(rawPlans) {
+  const p = rawPlans && typeof rawPlans === 'object' ? rawPlans.__global_promo__ : null;
+  if (!p || !p.enabled) return null;
+  const now = Date.now();
+  if (p.startsAt && new Date(p.startsAt).getTime() > now) return null;
+  if (p.expiresAt && new Date(p.expiresAt).getTime() <= now) return null;
+  return p;
+}
+
+function filterPublicSeasonalCoupons(rawCoupons) {
+  const coupons = (rawCoupons && typeof rawCoupons === 'object') ? rawCoupons : {};
+  const now = Date.now();
+  const out = {};
+  for (const [code, val] of Object.entries(coupons)) {
+    if (!val || typeof val !== 'object' || !val.isSeasonal) continue;
+    if (val.expiresAt && new Date(val.expiresAt).getTime() <= now) continue;
+    if (val.maxUses && (Number(val.uses) || 0) >= Number(val.maxUses)) continue;
+    if (!(Number(val.discount) > 0) || Number(val.discount) >= 100) continue;
+    out[code] = {
+      discount: Number(val.discount),
+      isSeasonal: true,
+      label: val.label || '',
+      expiresAt: val.expiresAt || null
+    };
+  }
+  return out;
+}
+
+function isSuperAdminUser(user) {
+  if (!user || !user.email) return false;
+  return SUPER_ADMIN_EMAILS.has(String(user.email).trim().toLowerCase());
+}
+
+async function isAdminUser(env, user) {
+  if (!user) return false;
+  if (isSuperAdminUser(user)) return true;
+  const co = await env.DB.prepare('SELECT id FROM co_admins WHERE LOWER(email) = ? LIMIT 1')
+    .bind(user.email)
+    .first();
+  if (co) return true;
+  const dbUser = await env.DB.prepare('SELECT role FROM users WHERE uid = ? LIMIT 1')
+    .bind(user.uid)
+    .first();
+  const r = String(dbUser?.role || '').toLowerCase();
+  return r === 'admin' || r === 'co_admin' || r === 'coadmin' || r === 'co-admin';
+}
+
+function resolveTableAlias(rawTable) {
+  if (rawTable === 'profiles' || rawTable === 'user_plans') return { table: 'users', forcedFilters: [] };
+  if (rawTable === 'bookmarks') return { table: 'note_bookmarks', forcedFilters: [] };
+  if (rawTable === 'reports') return { table: 'note_reports', forcedFilters: [] };
+  if (rawTable === 'approved_notes') return { table: 'notes', forcedFilters: [{ col: 'status', op: 'eq', val: 'approved' }] };
+  if (rawTable === 'pending_notes') return { table: 'notes', forcedFilters: [{ col: 'status', op: 'eq', val: 'pending' }] };
+  return { table: rawTable, forcedFilters: [] };
+}
+
+function mapColumnAlias(table, col) {
+  if (table === 'users') {
+    if (col === 'id' || col === 'firebase_uid') return 'uid';
+    if (col === 'name' || col === 'display_name') return 'full_name';
+    if (col === 'collegename') return 'college_name';
+    if (col === 'college') return 'college_id';
+    if (col === 'stream') return 'stream_id';
+    if (col === 'branch') return 'branch_id';
+    if (col === 'avatar' || col === 'photo_url') return 'avatar_url';
+  }
+  if (table === 'notes') {
+    if (col === 'college') return 'college_id';
+    if (col === 'stream') return 'stream_id';
+    if (col === 'branch') return 'branch_id';
+    if (col === 'subject' || col === 'subjectName') return 'subject_name';
+    if (col === 'subjectId') return 'subject_id';
+    if (col === 'user_id') return 'uploader_uid';
+    if (col === 'file_url' || col === 'url' || col === 'pdf_url') return 'legacy_file_url';
+    if (col === 'storage_key') return 'r2_key';
+  }
+  return col;
+}
+
+function mapRowAliasesForWrite(table, row) {
+  if (!row || typeof row !== 'object') return row;
+  const out = {};
+  for (const [k, v] of Object.entries(row)) {
+    const mapped = mapColumnAlias(table, k);
+    if (out[mapped] === undefined) out[mapped] = v;
+  }
+  return out;
+}
+
+function safeJsonParse(val, fallback = {}) {
+  if (val && typeof val === 'object') return val;
+  if (typeof val !== 'string' || !val.trim()) return fallback;
+  try {
+    return JSON.parse(val);
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeRowForClient(table, row, internal = false) {
+  if (!row || typeof row !== 'object') return row;
+  if (table === 'notes') {
+    const out = internal ? { ...row } : sanitizeNoteRow(row);
+    out.allow_download = out.allow_download !== 0 && out.allow_download !== false;
+    return out;
+  }
+  if (table === 'users') {
+    return enrichUserRow(row);
+  }
+  if (table === 'pricing_config') {
+    return {
+      ...row,
+      plans: safeJsonParse(row.plans, {}),
+      coupons: safeJsonParse(row.coupons, {})
+    };
+  }
+  if (
+    table === 'colleges' ||
+    table === 'academic_streams' ||
+    table === 'academic_branches' ||
+    table === 'global_stream_templates' ||
+    table === 'global_branch_templates'
+  ) {
+    return { ...row, is_active: row.is_active !== 0 && row.is_active !== false };
+  }
+  if (table === 'student_reviews') {
+    return { ...row, verified: row.verified !== 0 && row.verified !== false };
+  }
+  if (table === 'referral_visits') {
+    return { ...row, converted: row.converted !== 0 && row.converted !== false };
+  }
+  return row;
+}
+
+function enrichUserRow(row) {
+  if (!row || typeof row !== 'object') return row;
+  return {
+    ...row,
+    id: row.uid,
+    firebase_uid: row.uid,
+    name: row.full_name || 'Scholar',
+    collegename: row.college_name || row.college_id || 'Student',
+    avatar: row.avatar_url || null
+  };
+}
+
+function sanitizeNoteRow(row) {
+  if (!row || typeof row !== 'object') return row;
+  const copy = { ...row };
+  delete copy.r2_key;
+  delete copy.legacy_file_url;
+  const proxyPdfUrl = copy.id ? `https://api.skilmatrix.site/api/notes/${encodeURIComponent(copy.id)}/pdf` : '';
+  return {
+    ...copy,
+    subject: copy.subject_name || '',
+    subjectName: copy.subject_name || '',
+    subjectId: copy.subject_id || '',
+    college: copy.college_id || '',
+    stream: copy.stream_id || copy.stream_key || '',
+    branch: copy.branch_id || '',
+    user_id: copy.uploader_uid || '',
+    file_url: proxyPdfUrl,
+    url: proxyPdfUrl
+  };
+}
+
+function parseOrExpr(table, allowedCols, orExpr) {
+  if (!orExpr || typeof orExpr !== 'string') return { sql: '', params: [] };
+  const parts = orExpr.split(',').map((s) => s.trim()).filter(Boolean);
+  const subClauses = [];
+  const params = [];
+  for (const part of parts) {
+    const m = part.match(/^([a-zA-Z0-9_]+)\.(eq|neq|ilike|like|gt|gte|lt|lte)\.(.*)$/);
+    if (!m) continue;
+    const col = mapColumnAlias(table, m[1]);
+    if (!allowedCols.has(col)) continue;
+    const op = m[2];
+    let val = m[3].trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (op === 'eq') subClauses.push(`${col} = ?`), params.push(val);
+    else if (op === 'neq') subClauses.push(`${col} != ?`), params.push(val);
+    else if (op === 'ilike' || op === 'like') subClauses.push(`LOWER(${col}) LIKE LOWER(?)`), params.push(val);
+    else if (op === 'gt') subClauses.push(`${col} > ?`), params.push(val);
+    else if (op === 'gte') subClauses.push(`${col} >= ?`), params.push(val);
+    else if (op === 'lt') subClauses.push(`${col} < ?`), params.push(val);
+    else if (op === 'lte') subClauses.push(`${col} <= ?`), params.push(val);
+  }
+  return {
+    sql: subClauses.length ? `(${subClauses.join(' OR ')})` : '',
+    params
+  };
+}
+
+function buildWhere(table, allowedCols, filters = [], orExpr = null) {
+  const clauses = [];
+  const params = [];
+  for (const f of filters) {
+    const col = mapColumnAlias(table, f.col);
+    if (!allowedCols.has(col)) continue;
+    const op = (f.op || 'eq').toLowerCase();
+    if (f.val === undefined && op !== 'is_null' && op !== 'not_null') {
+      clauses.push('1 = 0');
+      continue;
+    }
+    if (op === 'eq') {
+      if (f.val === null) clauses.push(`${col} IS NULL`);
+      else {
+        clauses.push(`${col} = ?`);
+        params.push(f.val);
+      }
+    } else if (op === 'is_null') {
+      clauses.push(`${col} IS NULL`);
+    } else if (op === 'not_null') {
+      clauses.push(`${col} IS NOT NULL`);
+    } else if (op === 'neq') {
+      clauses.push(`${col} != ?`);
+      params.push(f.val);
+    } else if (op === 'in' && Array.isArray(f.val) && f.val.length) {
+      clauses.push(`${col} IN (${f.val.map(() => '?').join(', ')})`);
+      params.push(...f.val);
+    } else if (op === 'ilike' || op === 'like') {
+      clauses.push(`LOWER(${col}) LIKE LOWER(?)`);
+      params.push(f.val);
+    } else if (op === 'gt') {
+      clauses.push(`${col} > ?`);
+      params.push(f.val);
+    } else if (op === 'gte') {
+      clauses.push(`${col} >= ?`);
+      params.push(f.val);
+    } else if (op === 'lt') {
+      clauses.push(`${col} < ?`);
+      params.push(f.val);
+    } else if (op === 'lte') {
+      clauses.push(`${col} <= ?`);
+      params.push(f.val);
+    }
+  }
+  if (orExpr) {
+    const orParsed = parseOrExpr(table, allowedCols, orExpr);
+    if (orParsed.sql) {
+      clauses.push(orParsed.sql);
+      params.push(...orParsed.params);
+    }
+  }
+  return {
+    sql: clauses.length ? `WHERE ${clauses.join(' AND ')}` : '',
+    params
+  };
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const reqOrigin = request.headers.get('Origin') || '';
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: corsHeaders(reqOrigin) });
+    }
+
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    try {
+      // 0. Health Check
+      if (request.method === 'GET' && path === '/api/health') {
+        return jsonResponse({ ok: true, service: 'skilmatrix-main-api', ts: Date.now() }, 200, reqOrigin);
+      }
+
+      // 1. Retire /api/storage-config (Zero Supabase URLs/Keys)
+      if (path === '/api/storage-config') {
+        return jsonResponse({ error: 'Retired endpoint' }, 410, reqOrigin);
+      }
+
+      // 1.5 Private/Asset R2 Upload & Serving (Avatars, Logos, Notes)
+      if (request.method === 'POST' && path === '/api/storage/upload') {
+        const rl = await checkRateLimit(request, env, 'upload', 30);
+        if (!rl.allowed) return jsonResponse({ error: 'Too many uploads. Please wait a minute.' }, 429, reqOrigin);
+        const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+        if (!env.NOTES_BUCKET) return jsonResponse({ error: 'R2 bucket not bound' }, 500, reqOrigin);
+        const bucket = (url.searchParams.get('bucket') || 'uploads').replace(/[^a-zA-Z0-9_-]/g, '');
+        const rawPath = (url.searchParams.get('path') || `${user.uid}_${Date.now()}`).replace(/^\/+/, '').replace(/\.\./g, '');
+        const key = rawPath.startsWith(`${bucket}/`) ? rawPath : `${bucket}/${rawPath}`;
+        if (key.startsWith('deleted-colleges/') || key.startsWith('logos/')) {
+          if (!isInternalCall(request, env) && !SUPER_ADMIN_EMAILS.has(String(user?.email || '').toLowerCase())) {
+            return jsonResponse({ error: 'Super Admin access required for this storage path' }, 403, reqOrigin);
+          }
+        }
+        const contentType = request.headers.get('Content-Type') || 'application/octet-stream';
+        const buf = await request.arrayBuffer();
+        if (!buf || buf.byteLength === 0 || buf.byteLength > 25 * 1024 * 1024) {
+          return jsonResponse({ error: 'Invalid file size (max 25MB)' }, 400, reqOrigin);
+        }
+        await env.NOTES_BUCKET.put(key, buf, { httpMetadata: { contentType } });
+        return jsonResponse({ success: true, key, publicUrl: `https://api.skilmatrix.site/api/assets/${key}` }, 200, reqOrigin);
+      }
+
+      // 1.6 Super Admin: Delete college + cascade streams/branches + move notes into R2 folder + remove logo(s)
+      if (request.method === 'POST' && path === '/api/admin/colleges/archive-storage') {
+        const internal = isInternalCall(request, env);
+        let user = null;
+        if (!internal) {
+          user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+          if (!SUPER_ADMIN_EMAILS.has(String(user?.email || '').toLowerCase())) {
+            return jsonResponse({ error: 'Super Admin access required' }, 403, reqOrigin);
+          }
+        }
+        const body = await request.json().catch(() => ({}));
+        const collegeId = String(body.college_id || '').trim().toLowerCase();
+        const rawCollegeName = String(body.college_name || collegeId).trim();
+        const skipMissing = body.skip_missing === true;
+        if (!collegeId) return jsonResponse({ error: 'college_id is required' }, 400, reqOrigin);
+
+        const safeFolderName = (rawCollegeName || collegeId)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || collegeId;
+        const archiveFolder = `deleted-colleges/${safeFolderName}`;
+
+        let movedNotes = 0;
+        let failedMoves = 0;
+        let skippedMissing = 0;
+        const missingNotes = [];
+        const failedKeys = [];
+        let remainingNotes = 0;
+        let deletedLogos = 0;
+        let deletedBranches = 0;
+        let deletedStreams = 0;
+        let deletedCollege = false;
+        const BATCH_LIMIT = 50;
+
+        // A. Move up to BATCH_LIMIT R2 note files for this college into deleted-colleges/<college-name>/
+        //    Uses strict college_id match, collision-safe <noteId>_<filename> key, streaming obj.body, and rollback on DB error
+        if (env.NOTES_BUCKET) {
+          const { results: collegeNotes } = await env.DB.prepare(
+            `SELECT id, r2_key, file_url FROM notes
+             WHERE LOWER(college_id) = LOWER(?)
+               AND r2_key IS NOT NULL AND TRIM(r2_key) != ''
+               AND r2_key NOT LIKE ?
+             LIMIT ?`
+          ).bind(collegeId, `${archiveFolder}/%`, BATCH_LIMIT).all();
+
+          for (const note of (collegeNotes || [])) {
+            const oldKey = String(note.r2_key || '').trim();
+            if (!oldKey || oldKey.startsWith(`${archiveFolder}/`)) continue;
+            let putDone = false;
+            let newKey = '';
+            try {
+              const obj = await env.NOTES_BUCKET.get(oldKey);
+              if (!obj) {
+                if (skipMissing) {
+                  // Mark stale missing key with archived prefix so it no longer deadlocks deletion
+                  await env.DB.prepare(
+                    `UPDATE notes SET r2_key = ?, file_url = NULL WHERE id = ?`
+                  ).bind(`${archiveFolder}/missing_${String(note.id).replace(/[^a-zA-Z0-9_-]/g, '_')}`, note.id).run();
+                  skippedMissing += 1;
+                } else {
+                  missingNotes.push({ id: note.id, r2_key: oldKey });
+                  failedKeys.push(oldKey);
+                  failedMoves += 1;
+                }
+                continue;
+              }
+              const baseName = (oldKey.split('/').pop() || 'file.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+              const safeNoteId = String(note.id || crypto.randomUUID()).replace(/[^a-zA-Z0-9_-]/g, '_');
+              newKey = `${archiveFolder}/${safeNoteId}_${baseName}`;
+              await env.NOTES_BUCKET.put(newKey, obj.body, {
+                httpMetadata: obj.httpMetadata || undefined,
+                customMetadata: {
+                  ...(obj.customMetadata || {}),
+                  archived_from_college_id: collegeId,
+                  archived_from_college_name: rawCollegeName,
+                  original_key: oldKey
+                }
+              });
+              putDone = true;
+              const updatedUrl = note.file_url && String(note.file_url).includes('/api/assets/')
+                ? `https://api.skilmatrix.site/api/assets/${newKey}`
+                : note.file_url;
+              await env.DB.prepare(
+                `UPDATE notes SET r2_key = ?, file_url = ? WHERE id = ?`
+              ).bind(newKey, updatedUrl ?? null, note.id).run();
+              await env.NOTES_BUCKET.delete(oldKey);
+              movedNotes += 1;
+            } catch (moveErr) {
+              if (putDone && newKey) {
+                await env.NOTES_BUCKET.delete(newKey).catch(() => {});
+              }
+              console.warn(`Failed moving R2 object ${oldKey}:`, moveErr?.message || moveErr);
+              failedKeys.push(oldKey);
+              failedMoves += 1;
+            }
+          }
+
+          const remRow = await env.DB.prepare(
+            `SELECT COUNT(*) AS cnt FROM notes
+             WHERE LOWER(college_id) = LOWER(?)
+               AND r2_key IS NOT NULL AND TRIM(r2_key) != ''
+               AND r2_key NOT LIKE ?`
+          ).bind(collegeId, `${archiveFolder}/%`).first();
+          remainingNotes = Number(remRow?.cnt || 0);
+
+          // B. Only finalize logo + DB deletion once every note has been moved cleanly
+          if (remainingNotes === 0 && failedMoves === 0) {
+            try {
+              let cursor = undefined;
+              do {
+                const listed = await env.NOTES_BUCKET.list({ prefix: `logos/${collegeId}_`, cursor });
+                for (const obj of (listed?.objects || [])) {
+                  await env.NOTES_BUCKET.delete(obj.key);
+                  deletedLogos += 1;
+                }
+                cursor = listed?.truncated ? listed.cursor : undefined;
+              } while (cursor);
+            } catch (logoErr) {
+              console.warn(`Failed cleaning logos for ${collegeId}:`, logoErr?.message || logoErr);
+            }
+          }
+        }
+
+        // C. Cascade-delete dependent rows and college row atomically once archive is complete
+        let deletedSubjects = 0;
+        let deletedCoAdmins = 0;
+        let deletedTimetable = 0;
+        if (remainingNotes === 0 && failedMoves === 0) {
+          const batchRes = await env.DB.batch([
+            env.DB.prepare('DELETE FROM academic_branches WHERE LOWER(college_id) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM academic_streams WHERE LOWER(college_id) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM college_subjects WHERE LOWER(college_id) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM co_admins WHERE LOWER(college_id) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM exam_timetable WHERE LOWER(college) = LOWER(?)').bind(collegeId),
+            env.DB.prepare('DELETE FROM colleges WHERE LOWER(id) = LOWER(?)').bind(collegeId)
+          ]);
+          deletedBranches = Number(batchRes?.[0]?.meta?.changes || 0);
+          deletedStreams = Number(batchRes?.[1]?.meta?.changes || 0);
+          deletedSubjects = Number(batchRes?.[2]?.meta?.changes || 0);
+          deletedCoAdmins = Number(batchRes?.[3]?.meta?.changes || 0);
+          deletedTimetable = Number(batchRes?.[4]?.meta?.changes || 0);
+          deletedCollege = true;
+        }
+
+        await invalidateCatalogCache(env, 'colleges');
+        await invalidateCatalogCache(env, 'academic_streams');
+        await invalidateCatalogCache(env, 'academic_branches');
+        await invalidateCatalogCache(env, 'college_subjects');
+        await invalidateCatalogCache(env, 'notes');
+
+        const errorMsg = failedMoves > 0
+          ? `${failedMoves} note file(s) failed to move (${missingNotes.length} missing in R2).`
+          : null;
+
+        return jsonResponse({
+          success: failedMoves === 0,
+          error: errorMsg,
+          archive_folder: archiveFolder,
+          moved_notes: movedNotes,
+          skipped_missing: skippedMissing,
+          failed_moves: failedMoves,
+          missing_notes: missingNotes,
+          failed_keys: failedKeys,
+          remaining_notes: remainingNotes,
+          deleted_logos: deletedLogos,
+          deleted_branches: deletedBranches,
+          deleted_streams: deletedStreams,
+          deleted_subjects: deletedSubjects,
+          deleted_co_admins: deletedCoAdmins,
+          deleted_timetable: deletedTimetable,
+          deleted_college: deletedCollege
+        }, failedMoves > 0 && movedNotes === 0 ? 409 : 200, reqOrigin);
+      }
+
+      // 1.7 Super Admin: Atomic stream delete (deletes all child branches + stream in one D1 batch)
+      if (request.method === 'POST' && path === '/api/admin/streams/delete') {
+        const internal = isInternalCall(request, env);
+        if (!internal) {
+          const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+          if (!SUPER_ADMIN_EMAILS.has(String(user?.email || '').toLowerCase())) {
+            return jsonResponse({ error: 'Super Admin access required' }, 403, reqOrigin);
+          }
+        }
+        const body = await request.json().catch(() => ({}));
+        const streamId = String(body.stream_id || '').trim();
+        if (!streamId) return jsonResponse({ error: 'stream_id is required' }, 400, reqOrigin);
+        const batchRes = await env.DB.batch([
+          env.DB.prepare('DELETE FROM academic_branches WHERE stream_id = ?').bind(streamId),
+          env.DB.prepare('DELETE FROM academic_streams WHERE id = ?').bind(streamId)
+        ]);
+        const deletedBranches = Number(batchRes?.[0]?.meta?.changes || 0);
+        const deletedStreams = Number(batchRes?.[1]?.meta?.changes || 0);
+        await invalidateCatalogCache(env, 'academic_branches');
+        await invalidateCatalogCache(env, 'academic_streams');
+        return jsonResponse({
+          success: true,
+          deleted_branches: deletedBranches,
+          deleted_streams: deletedStreams
+        }, 200, reqOrigin);
+      }
+
+      const assetMatch = path.match(/^\/api\/assets\/(.+)$/);
+      if ((request.method === 'GET' || request.method === 'HEAD') && assetMatch) {
+        const key = decodeURIComponent(assetMatch[1]).replace(/\.\./g, '');
+        if (key.startsWith('deleted-colleges/')) {
+          const internal = isInternalCall(request, env);
+          if (!internal) {
+            const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+            if (!SUPER_ADMIN_EMAILS.has(String(user?.email || '').toLowerCase())) {
+              return jsonResponse({ error: 'Archived college assets require Super Admin access' }, 403, reqOrigin);
+            }
+          }
+        }
+        if (!env.NOTES_BUCKET) return jsonResponse({ error: 'R2 bucket not bound' }, 500, reqOrigin);
+        const obj = await env.NOTES_BUCKET.get(key);
+        if (!obj) return jsonResponse({ error: 'Asset not found' }, 404, reqOrigin);
+        return new Response(request.method === 'HEAD' ? null : obj.body, {
+          status: 200,
+          headers: corsHeaders(reqOrigin, {
+            'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream',
+            'Cache-Control': 'public, max-age=86400'
+          })
+        });
+      }
+
+      // 2. Private PDF / File Stream (Phase A: 15-min Signed HMAC Token + Origin Guard, Zero R2/Supabase URLs)
+      const pdfMatch = path.match(/^\/api\/notes\/([^/]+)\/(?:pdf|file\.[a-z0-9]+)$/);
+      if ((request.method === 'GET' || request.method === 'HEAD') && pdfMatch) {
+        const rl = await checkRateLimit(request, env, 'pdf', 120);
+        if (!rl.allowed) return jsonResponse({ error: 'Too many PDF requests. Please wait a minute.' }, 429, reqOrigin);
+        const noteId = decodeURIComponent(pdfMatch[1]);
+        const token = url.searchParams.get('t') || '';
+        const pdfSecret = (env.PDF_SIGNING_SECRET || env.CF_INTERNAL_SECRET || 'skm-pdf-guard-v1').trim();
+        const hasValidToken = await verifyPdfToken(noteId, token, pdfSecret);
+        if (!hasValidToken && !isInternalCall(request, env)) {
+          return jsonResponse({ error: 'Valid viewer token required or expired. Please refresh viewer.' }, 403, reqOrigin);
+        }
+        if ((request.headers.get('Origin') || request.headers.get('Referer')) && !isAllowedViewerOrigin(request) && !isInternalCall(request, env)) {
+          return jsonResponse({ error: 'Hotlinking not permitted' }, 403, reqOrigin);
+        }
+
+        const note = await env.DB.prepare(
+          'SELECT id, status, title, r2_key, legacy_file_url FROM notes WHERE id = ? LIMIT 1'
+        )
+          .bind(noteId)
+          .first();
+
+        if (!note) return jsonResponse({ error: 'Resource not found' }, 404, reqOrigin);
+
+        // Private R2 stream first
+        if (note.r2_key && env.NOTES_BUCKET) {
+          const obj = await env.NOTES_BUCKET.get(note.r2_key);
+          if (!obj) return jsonResponse({ error: 'PDF object not found' }, 404, reqOrigin);
+          const safeTitle = String(note.title || 'document').replace(/[^a-zA-Z0-9._ -]/g, '_');
+          const extMatch = String(note.r2_key).match(/\.(pdf|pptx|ppt|docx|doc|xlsx|xls)$/i);
+          const ext = extMatch ? `.${extMatch[1].toLowerCase()}` : '.pdf';
+          const mimeMap = {
+            '.pdf': 'application/pdf',
+            '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            '.ppt': 'application/vnd.ms-powerpoint',
+            '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            '.doc': 'application/msword',
+            '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            '.xls': 'application/vnd.ms-excel'
+          };
+          const contentType = obj.httpMetadata?.contentType || mimeMap[ext] || 'application/pdf';
+          const fileHeaders = {
+            'Content-Type': contentType,
+            'Content-Disposition': `inline; filename="${safeTitle}${ext}"`,
+            'Cache-Control': 'public, max-age=300',
+            'Accept-Ranges': 'bytes',
+            'X-Content-Type-Options': 'nosniff'
+          };
+          if (typeof obj.size === 'number') fileHeaders['Content-Length'] = String(obj.size);
+          return new Response(request.method === 'HEAD' ? null : obj.body, {
+            status: 200,
+            headers: corsHeaders(reqOrigin, fileHeaders)
+          });
+        }
+
+        // Server-side proxy fallback for legacy_file_url (still hides raw URL from browser!)
+        if (note.legacy_file_url) {
+          const upstream = await fetch(note.legacy_file_url);
+          if (!upstream.ok) return jsonResponse({ error: 'Unable to load document' }, 502, reqOrigin);
+          const safeTitle = String(note.title || 'document').replace(/[^a-zA-Z0-9._ -]/g, '_');
+          return new Response(request.method === 'HEAD' ? null : upstream.body, {
+            status: 200,
+            headers: corsHeaders(reqOrigin, {
+              'Content-Type': upstream.headers.get('Content-Type') || 'application/pdf',
+              'Content-Disposition': `inline; filename="${safeTitle}.pdf"`,
+              'Cache-Control': 'private, no-store',
+              'X-Content-Type-Options': 'nosniff'
+            })
+          });
+        }
+
+        return jsonResponse({ error: 'PDF source unavailable' }, 404, reqOrigin);
+      }
+
+      // 3. Safe Note Metadata + 15-min Signed PDF Token (Never returns r2_key or legacy_file_url)
+      const noteMetaMatch = path.match(/^\/api\/notes\/([^/]+)$/);
+      if (request.method === 'GET' && noteMetaMatch) {
+        const noteId = decodeURIComponent(noteMetaMatch[1]);
+        const note = await env.DB.prepare(
+          `SELECT id, status, title, description, subject_id, subject_name, college_id, stream_id, stream_key,
+                  branch_id, semester, unit, uploader_name, allow_download, views, downloads, likes, created_at, r2_key, legacy_file_url
+           FROM notes WHERE id = ? LIMIT 1`
+        )
+          .bind(noteId)
+          .first();
+        if (!note) return jsonResponse({ error: 'Note not found' }, 404, reqOrigin);
+        const srcHint = String(note.r2_key || note.legacy_file_url || '');
+        const extMatch = srcHint.split(/[?#]/)[0].match(/\.(pdf|pptx|ppt|docx|doc|xlsx|xls)$/i);
+        const fileExt = extMatch ? `.${extMatch[1].toLowerCase()}` : '.pdf';
+        delete note.r2_key;
+        delete note.legacy_file_url;
+        // Increment views reliably in D1 without blocking response
+        const viewUpdate = env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(noteId).run().catch(() => {});
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(viewUpdate);
+        } else {
+          await viewUpdate;
+        }
+        const pdfSecret = (env.PDF_SIGNING_SECRET || env.CF_INTERNAL_SECRET || 'skm-pdf-guard-v1').trim();
+        const pdfToken = await signPdfToken(noteId, pdfSecret, 900);
+        return jsonResponse({ success: true, note: { ...note, fileExt, allow_download: note.allow_download !== 0, views: (note.views || 0) + 1, pdfToken } }, 200, reqOrigin);
+      }
+
+      // 4. Fast In-Memory + D1 Cached Pricing Config (0 KV ops; public callers only receive active seasonal coupons)
+      if (request.method === 'GET' && path === '/api/pricing-config') {
+        const internalReq = isInternalCall(request, env);
+        const fullPayload = await getCachedPricingConfig(env);
+        const exposedCoupons = internalReq ? (fullPayload.coupons || {}) : filterPublicSeasonalCoupons(fullPayload.coupons);
+        const activeGlobalPromo = getActiveGlobalPromo(fullPayload.plans);
+        const payload = {
+          plans: fullPayload.plans || {},
+          coupons: exposedCoupons,
+          globalPromo: activeGlobalPromo,
+          config: { plans: fullPayload.plans || {}, coupons: exposedCoupons, globalPromo: activeGlobalPromo }
+        };
+        return jsonResponse({ success: true, cached: true, ...payload }, 200, reqOrigin);
+      }
+
+      // 5. Fast In-Memory Cached User Plan with Queued Subscription Resolution (Instant Paid UI Hydration, 0 KV ops)
+      if (request.method === 'GET' && path === '/api/user-plan') {
+        const user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+        const cacheKey = `user_plan:${user.uid}`;
+        let activePromo = null;
+        try {
+          const pData = await getCachedPricingConfig(env);
+          activePromo = getActiveGlobalPromo(pData.plans);
+        } catch (_) {}
+
+        if (!activePromo) {
+          const cached = _memGet(_userPlanMemCache, cacheKey);
+          if (cached) return jsonResponse({ success: true, cached: true, ...cached }, 200, reqOrigin);
+        }
+
+        const nowMs = Date.now();
+        const nowIso = new Date(nowMs).toISOString();
+        const row = await env.DB.prepare(
+          'SELECT uid, plan_id, plan_status, plan_expiry, ai_coach_count, model_papers_count FROM users WHERE uid = ? LIMIT 1'
+        )
+          .bind(user.uid)
+          .first();
+
+        const rawPlanId = String(row?.plan_id || 'free').trim().toLowerCase();
+        let planId = (rawPlanId === 'pro' || rawPlanId.startsWith('pro_') || rawPlanId === 'premium_scholar' || rawPlanId === 'scholar')
+          ? 'pro'
+          : ((rawPlanId === 'coding_arena' || rawPlanId.startsWith('coding_arena_') || rawPlanId.startsWith('arena')) ? 'coding_arena' : 'free');
+        let planExpiry = row?.plan_expiry || null;
+        let queuedPlans = [];
+
+        // Resolve from user_subscriptions queue (auto-promotes queued Coding Arena after Pro ends)
+        try {
+          const { results: subRows } = await env.DB.prepare(
+            `SELECT id, plan_tier, duration_days, starts_at, ends_at, source, status
+             FROM user_subscriptions
+             WHERE uid = ? AND status IN ('active', 'queued')
+             ORDER BY starts_at ASC`
+          ).bind(user.uid).all();
+
+          if (Array.isArray(subRows) && subRows.length > 0) {
+            const liveRows = [];
+            for (const s of subRows) {
+              const eMs = new Date(s.ends_at).getTime();
+              if (!Number.isFinite(eMs) || eMs <= nowMs) {
+                await env.DB.prepare(
+                  `UPDATE user_subscriptions SET status = 'expired', updated_at = ? WHERE id = ?`
+                ).bind(nowIso, s.id).run();
+              } else {
+                liveRows.push(s);
+              }
+            }
+            if (liveRows.length > 0) {
+              const first = liveRows[0];
+              if (first.status !== 'active') {
+                await env.DB.prepare(
+                  `UPDATE user_subscriptions SET status = 'active', updated_at = ? WHERE id = ?`
+                ).bind(nowIso, first.id).run();
+              }
+              planId = first.plan_tier;
+              planExpiry = first.ends_at;
+              queuedPlans = liveRows.slice(1).map(q => ({
+                tier: q.plan_tier,
+                startsAt: q.starts_at,
+                endsAt: q.ends_at,
+                durationDays: q.duration_days,
+                source: q.source
+              }));
+              if (row && (row.plan_id !== planId || row.plan_expiry !== planExpiry)) {
+                await env.DB.prepare(
+                  `UPDATE users SET plan_id = ?, plan_expiry = ?, updated_at = ? WHERE uid = ?`
+                ).bind(planId, planExpiry, nowIso, user.uid).run();
+              }
+            } else {
+              planId = 'free';
+              planExpiry = null;
+            }
+          } else if (planExpiry && new Date(planExpiry).getTime() <= nowMs) {
+            planId = 'free';
+            planExpiry = null;
+          }
+        } catch (_) {
+          // Table may not be migrated yet; fall back cleanly to users row
+          if (planExpiry && new Date(planExpiry).getTime() <= nowMs) {
+            planId = 'free';
+            planExpiry = null;
+          }
+        }
+
+        let isGlobalPromo = false;
+        let promoExpiresAt = null;
+        if (activePromo && activePromo.mode === 'free_plan') {
+          const target = activePromo.targetPlan || 'pro';
+          if (target === 'pro' || (target === 'coding_arena' && planId === 'free')) {
+            planId = target;
+            isGlobalPromo = true;
+            promoExpiresAt = activePromo.expiresAt || null;
+          }
+        }
+        const payload = {
+          plan_id: planId,
+          plan_status: row?.plan_status || 'active',
+          plan_expiry: isGlobalPromo ? promoExpiresAt : planExpiry,
+          queued_plans: queuedPlans,
+          is_global_promo: isGlobalPromo,
+          promo_expires_at: promoExpiresAt,
+          ai_coach_count: row?.ai_coach_count || 0,
+          model_papers_count: row?.model_papers_count || 0
+        };
+        if (!isGlobalPromo) {
+          _memSet(_userPlanMemCache, cacheKey, payload, 60000, 500);
+        }
+        return jsonResponse({ success: true, cached: false, ...payload }, 200, reqOrigin);
+      }
+
+      // 6. RPC Replacements
+      const rpcMatch = path.match(/^\/api\/db\/rpc\/([^/]+)$/);
+      if (request.method === 'POST' && rpcMatch) {
+        const rpcName = rpcMatch[1];
+        const internal = isInternalCall(request, env);
+        const body = await request.json().catch(() => ({}));
+
+        // Public note engagement RPCs (allowed for signed-in or guest readers)
+        if (rpcName === 'increment_note_view') {
+          const nid = body.p_note_id || body.note_id || body.id;
+          if (nid) {
+            await env.DB.prepare('UPDATE notes SET views = COALESCE(views, 0) + 1 WHERE id = ?').bind(nid).run();
+            await invalidateCatalogCache(env, 'notes');
+          }
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'vote_note') {
+          const nid = body.p_note_id || body.note_id || body.id;
+          const voteVal = Number(body.p_vote_type ?? 0);
+          if (nid && voteVal !== 0) {
+            const delta = voteVal > 0 ? 1 : -1;
+            await env.DB.prepare('UPDATE notes SET likes = MAX(0, COALESCE(likes, 0) + ?) WHERE id = ?')
+              .bind(delta, nid)
+              .run();
+            await invalidateCatalogCache(env, 'notes');
+          }
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'like_review') {
+          const rid = String(body.p_review_id || body.review_id || body.id || '').trim();
+          const rText = String(body.p_review_text || body.review_text || '').trim();
+          if (!rid && !rText) {
+            return jsonResponse({ success: false, error: 'Missing review id' }, 400, reqOrigin);
+          }
+          let updated = null;
+          if (rid) {
+            const res = await env.DB.prepare('UPDATE student_reviews SET likes = COALESCE(likes, 0) + 1 WHERE id = ?')
+              .bind(rid)
+              .run();
+            if (res?.meta?.changes > 0) {
+              updated = await env.DB.prepare('SELECT id, likes FROM student_reviews WHERE id = ? LIMIT 1')
+                .bind(rid)
+                .first();
+            }
+          }
+          if (!updated && rText) {
+            await env.DB.prepare('UPDATE student_reviews SET likes = COALESCE(likes, 0) + 1 WHERE TRIM(review) = ?')
+              .bind(rText)
+              .run();
+            updated = await env.DB.prepare('SELECT id, likes FROM student_reviews WHERE TRIM(review) = ? LIMIT 1')
+              .bind(rText)
+              .first();
+          }
+          if (!updated) {
+            return jsonResponse({ success: false, error: 'Review not found' }, 404, reqOrigin);
+          }
+          await invalidateCatalogCache(env, 'student_reviews');
+          return jsonResponse({ success: true, id: updated.id, likes: Number(updated.likes || 0) }, 200, reqOrigin);
+        }
+
+        const user = internal ? null : await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+
+        if (rpcName === 'increment_user_stats') {
+          const targetUid = internal ? (body.uid || body.user_id) : user.uid;
+          const xpDelta = Number(body.xp_delta ?? body.xp_amount ?? body.xp ?? 0) || 0;
+          const uploadsDelta = Number(body.uploads_delta ?? body.uploads_amount ?? body.uploads ?? 0) || 0;
+          const focusDelta = Number(body.focus_delta ?? body.focusminutes_amount ?? body.focus_amount ?? body.focusminutes ?? 0) || 0;
+          const streakVal = body.streak !== undefined ? Number(body.streak) : null;
+          await env.DB.prepare(
+            `UPDATE users
+             SET xp = COALESCE(xp, 0) + ?,
+                 uploads = COALESCE(uploads, 0) + ?,
+                 focusminutes = COALESCE(focusminutes, 0) + ?,
+                 streak = COALESCE(?, streak),
+                 updated_at = datetime('now')
+             WHERE uid = ?`
+          )
+            .bind(xpDelta, uploadsDelta, focusDelta, streakVal, targetUid)
+            .run();
+          return jsonResponse({ success: true }, 200, reqOrigin);
+        }
+
+        if (!internal && !(await isAdminUser(env, user))) {
+          return jsonResponse({ error: 'Admin access required' }, 403, reqOrigin);
+        }
+
+        if (rpcName === 'academic_create_stream_with_audit') {
+          const id = body.p_id || body.id || crypto.randomUUID();
+          const collegeId = body.p_college_id || body.college_id;
+          const streamKey = body.p_stream_key || body.stream_key;
+          const name = body.p_name || body.name;
+          const icon = body.p_icon || body.icon || '🎓';
+          const sortOrder = Number(body.p_sort_order ?? body.sort_order ?? 0);
+          const isActive = (body.p_is_active ?? body.is_active) === false ? 0 : 1;
+          await env.DB.prepare(
+            `INSERT INTO academic_streams (id, college_id, stream_key, name, icon, sort_order, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
+          )
+            .bind(id, collegeId, streamKey, name, icon, sortOrder, isActive)
+            .run();
+          const created = await env.DB.prepare('SELECT * FROM academic_streams WHERE id = ?').bind(id).first();
+          await invalidateCatalogCache(env, 'academic_streams');
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            id,
+            stream: created ? normalizeRowForClient('academic_streams', created, true) : { id, college_id: collegeId, stream_key: streamKey, name, icon, sort_order: sortOrder, is_active: isActive === 1, version: 1 },
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_update_stream_with_audit') {
+          const targetId = body.p_id || body.id;
+          const existing = await env.DB.prepare('SELECT * FROM academic_streams WHERE id = ?').bind(targetId).first();
+          if (!existing) {
+            return jsonResponse({ status: 'not_found', error: 'Stream not found.' }, 200, reqOrigin);
+          }
+          const activeFlag = body.p_is_active ?? body.is_active;
+          await env.DB.prepare(
+            `UPDATE academic_streams
+             SET name = COALESCE(?, name), icon = COALESCE(?, icon),
+                 sort_order = COALESCE(?, sort_order), is_active = COALESCE(?, is_active),
+                 version = version + 1, updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, activeFlag === undefined ? null : (activeFlag ? 1 : 0), targetId)
+            .run();
+          const updated = await env.DB.prepare('SELECT * FROM academic_streams WHERE id = ?').bind(targetId).first();
+          await invalidateCatalogCache(env, 'academic_streams');
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            stream: updated ? normalizeRowForClient('academic_streams', updated, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_create_branch_with_audit') {
+          const id = body.p_id || body.id || crypto.randomUUID();
+          const streamId = body.p_stream_id || body.stream_id || null;
+          let collegeId = body.p_college_id || body.college_id || null;
+          if (!collegeId && streamId) {
+            const parentStream = await env.DB.prepare('SELECT id, college_id, is_active FROM academic_streams WHERE id = ?').bind(streamId).first();
+            if (!parentStream) {
+              return jsonResponse({ status: 'not_found', error: 'Parent stream not found.' }, 200, reqOrigin);
+            }
+            if (parentStream.is_active === 0) {
+              return jsonResponse({ status: 'archived_parent', error: 'Parent stream is archived.' }, 200, reqOrigin);
+            }
+            collegeId = parentStream.college_id;
+          }
+          if (!collegeId) {
+            return jsonResponse({ status: 'error', error: 'college_id or valid stream_id is required.' }, 200, reqOrigin);
+          }
+          const branchKey = body.p_branch_key || body.branch_key;
+          const name = body.p_name || body.name;
+          const icon = body.p_icon || body.icon || '💻';
+          const sortOrder = Number(body.p_sort_order ?? body.sort_order ?? 0);
+          const totalSemesters = Math.min(12, Math.max(1, parseInt(body.p_total_semesters ?? body.total_semesters ?? 8, 10) || 8));
+          const isActive = (body.p_is_active ?? body.is_active) === false ? 0 : 1;
+          await env.DB.prepare(
+            `INSERT INTO academic_branches (id, stream_id, college_id, branch_key, name, icon, sort_order, total_semesters, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
+          )
+            .bind(id, streamId, collegeId, branchKey, name, icon, sortOrder, totalSemesters, isActive)
+            .run();
+          const created = await env.DB.prepare('SELECT * FROM academic_branches WHERE id = ?').bind(id).first();
+          await invalidateCatalogCache(env, 'academic_branches');
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            id,
+            branch: created ? normalizeRowForClient('academic_branches', created, true) : { id, stream_id: streamId, college_id: collegeId, branch_key: branchKey, name, icon, sort_order: sortOrder, total_semesters: totalSemesters, is_active: isActive === 1, version: 1 },
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_update_branch_with_audit') {
+          const targetId = body.p_id || body.id;
+          const existing = await env.DB.prepare('SELECT * FROM academic_branches WHERE id = ?').bind(targetId).first();
+          if (!existing) {
+            return jsonResponse({ status: 'not_found', error: 'Branch not found.' }, 200, reqOrigin);
+          }
+          const activeFlag = body.p_is_active ?? body.is_active;
+          const rawSems = body.p_total_semesters ?? body.total_semesters;
+          const totalSemesters = rawSems !== undefined && rawSems !== null
+            ? Math.min(12, Math.max(1, parseInt(rawSems, 10) || 8))
+            : null;
+          await env.DB.prepare(
+            `UPDATE academic_branches
+             SET name = COALESCE(?, name), icon = COALESCE(?, icon),
+                 sort_order = COALESCE(?, sort_order), total_semesters = COALESCE(?, total_semesters),
+                 is_active = COALESCE(?, is_active),
+                 version = version + 1, updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, totalSemesters, activeFlag === undefined ? null : (activeFlag ? 1 : 0), targetId)
+            .run();
+          const updated = await env.DB.prepare('SELECT * FROM academic_branches WHERE id = ?').bind(targetId).first();
+          await invalidateCatalogCache(env, 'academic_branches');
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            branch: updated ? normalizeRowForClient('academic_branches', updated, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'copy_global_templates_to_college') {
+          const collegeId = body.p_college_id || body.college_id;
+          if (!collegeId) return jsonResponse({ error: 'college_id required' }, 400, reqOrigin);
+          const { results: gStreams } = await env.DB.prepare('SELECT * FROM global_stream_templates WHERE is_active = 1').all();
+          const { results: gBranches } = await env.DB.prepare('SELECT * FROM global_branch_templates WHERE is_active = 1').all();
+          const streamIdMap = new Map();
+          for (const gs of (gStreams || [])) {
+            const existing = await env.DB.prepare('SELECT id FROM academic_streams WHERE college_id = ? AND stream_key = ?').bind(collegeId, gs.stream_key).first();
+            const sid = existing?.id || crypto.randomUUID();
+            streamIdMap.set(gs.id, sid);
+            if (!existing) {
+              await env.DB.prepare(
+                `INSERT INTO academic_streams (id, college_id, stream_key, name, icon, sort_order, is_active, version)
+                 VALUES (?, ?, ?, ?, ?, ?, 1, 1)`
+              ).bind(sid, collegeId, gs.stream_key, gs.name, gs.icon || '🎓', gs.sort_order || 0).run();
+            }
+          }
+          for (const gb of (gBranches || [])) {
+            const targetStreamId = streamIdMap.get(gb.stream_template_id);
+            if (!targetStreamId) continue;
+            await env.DB.prepare(
+              `INSERT OR IGNORE INTO academic_branches (id, stream_id, college_id, branch_key, name, icon, sort_order, is_active, version)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1)`
+            ).bind(crypto.randomUUID(), targetStreamId, collegeId, gb.branch_key, gb.name, gb.icon || '💻', gb.sort_order || 0).run();
+          }
+          await invalidateCatalogCache(env, 'academic_streams');
+          await invalidateCatalogCache(env, 'academic_branches');
+          return jsonResponse({ success: true, copied: true }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_upsert_college_with_audit') {
+          const collegeId = body.p_id || body.id;
+          const collegeName = body.p_name || body.name;
+          const collegeLogo = body.p_logo ?? body.logo ?? null;
+          const collegeStatus = body.p_status || body.status || 'active';
+          await env.DB.prepare(
+            `INSERT INTO colleges (id, name, logo, status, version, created_at, updated_at)
+             VALUES (?, ?, ?, ?, 1, datetime('now'), datetime('now'))
+             ON CONFLICT(id) DO UPDATE SET
+               name = excluded.name,
+               logo = COALESCE(excluded.logo, colleges.logo),
+               status = COALESCE(excluded.status, colleges.status),
+               version = colleges.version + 1,
+               updated_at = datetime('now')`
+          )
+            .bind(collegeId, collegeName, collegeLogo, collegeStatus)
+            .run();
+          const saved = await env.DB.prepare('SELECT * FROM colleges WHERE id = ?').bind(collegeId).first();
+          await invalidateCatalogCache(env, 'colleges');
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            college: saved || { id: collegeId, name: collegeName, logo: collegeLogo, status: collegeStatus },
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_create_global_stream_template_with_audit') {
+          const id = body.p_id || body.id || crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO global_stream_templates (id, stream_key, name, icon, sort_order, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, 1)`
+          )
+            .bind(id, body.p_stream_key || body.stream_key, body.p_name || body.name, body.p_icon || body.icon || '🎓', Number(body.p_sort_order ?? body.sort_order ?? 0), body.p_is_active === false ? 0 : 1)
+            .run();
+          const created = await env.DB.prepare('SELECT * FROM global_stream_templates WHERE id = ?').bind(id).first();
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            id,
+            stream: created ? normalizeRowForClient('global_stream_templates', created, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_update_global_stream_template_with_audit') {
+          const targetId = body.p_id || body.id;
+          const existing = await env.DB.prepare('SELECT * FROM global_stream_templates WHERE id = ?').bind(targetId).first();
+          if (!existing) {
+            return jsonResponse({ status: 'not_found', error: 'Global stream template not found.' }, 200, reqOrigin);
+          }
+          await env.DB.prepare(
+            `UPDATE global_stream_templates
+             SET name = COALESCE(?, name), icon = COALESCE(?, icon),
+                 sort_order = COALESCE(?, sort_order), is_active = COALESCE(?, is_active),
+                 version = version + 1, updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, body.p_is_active === undefined ? null : (body.p_is_active ? 1 : 0), targetId)
+            .run();
+          const updated = await env.DB.prepare('SELECT * FROM global_stream_templates WHERE id = ?').bind(targetId).first();
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            stream: updated ? normalizeRowForClient('global_stream_templates', updated, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_create_global_branch_template_with_audit') {
+          const id = body.p_id || body.id || crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO global_branch_templates (id, stream_template_id, branch_key, name, icon, sort_order, is_active, version)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
+          )
+            .bind(id, body.p_stream_template_id || body.stream_template_id || null, body.p_branch_key || body.branch_key, body.p_name || body.name, body.p_icon || body.icon || '💻', Number(body.p_sort_order ?? body.sort_order ?? 0), body.p_is_active === false ? 0 : 1)
+            .run();
+          const created = await env.DB.prepare('SELECT * FROM global_branch_templates WHERE id = ?').bind(id).first();
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            id,
+            branch: created ? normalizeRowForClient('global_branch_templates', created, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        if (rpcName === 'academic_update_global_branch_template_with_audit') {
+          const targetId = body.p_id || body.id;
+          const existing = await env.DB.prepare('SELECT * FROM global_branch_templates WHERE id = ?').bind(targetId).first();
+          if (!existing) {
+            return jsonResponse({ status: 'not_found', error: 'Global branch template not found.' }, 200, reqOrigin);
+          }
+          await env.DB.prepare(
+            `UPDATE global_branch_templates
+             SET name = COALESCE(?, name), icon = COALESCE(?, icon),
+                 sort_order = COALESCE(?, sort_order), is_active = COALESCE(?, is_active),
+                 version = version + 1, updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(body.p_name ?? body.name ?? null, body.p_icon ?? body.icon ?? null, body.p_sort_order ?? body.sort_order ?? null, body.p_is_active === undefined ? null : (body.p_is_active ? 1 : 0), targetId)
+            .run();
+          const updated = await env.DB.prepare('SELECT * FROM global_branch_templates WHERE id = ?').bind(targetId).first();
+          return jsonResponse({
+            status: 'ok',
+            success: true,
+            branch: updated ? normalizeRowForClient('global_branch_templates', updated, true) : null,
+            request_id: body.p_request_id || body.request_id || null
+          }, 200, reqOrigin);
+        }
+
+        return jsonResponse({ error: `Unknown RPC: ${rpcName}` }, 404, reqOrigin);
+      }
+
+      // 7. Generic Compatibility Query Route (Used by js/db-client.js & server.js)
+      // ─── Public Referral Code Lookup (safe — no email/uid exposed) ───
+      if (path === '/api/referral/lookup' && request.method === 'GET') {
+        const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+        if (!code || code.length < 4 || code.length > 20) {
+          return jsonResponse({ valid: false }, 200, reqOrigin);
+        }
+        try {
+          const row = await env.DB.prepare(
+            'SELECT full_name, referral_code FROM users WHERE UPPER(referral_code) = ? LIMIT 1'
+          ).bind(code).first();
+          if (!row) return jsonResponse({ valid: false }, 200, reqOrigin);
+          const firstName = String(row.full_name || 'Member').trim().split(/\s+/)[0];
+          return jsonResponse({ valid: true, referral_code: row.referral_code, name: firstName }, 200, reqOrigin);
+        } catch (err) {
+          return jsonResponse({ valid: false, error: err.message }, 500, reqOrigin);
+        }
+      }
+
+      // ─── Authenticated Atomic Referral Claim (NO XP/SP · 15 unique email => 1 Mo Scholar Pro) ───
+      if (path === '/api/referral/claim' && request.method === 'POST') {
+        const user = await verifyFirebaseAuth(request, env);
+        if (!user || !user.uid || !user.email) {
+          return jsonResponse({ success: false, error: 'Unauthorized' }, 401, reqOrigin);
+        }
+        let body = {};
+        try { body = await request.json(); } catch (_) {}
+        const code = String(body.referral_code || '').trim().toUpperCase();
+        const visitorEmail = String(user.email).trim().toLowerCase();
+        if (!code) return jsonResponse({ success: false, skipped: true, reason: 'missing_code' }, 200, reqOrigin);
+
+        try {
+          const owner = await env.DB.prepare(
+            'SELECT uid, email, full_name, referral_count, plan_id, plan_expiry FROM users WHERE UPPER(referral_code) = ? LIMIT 1'
+          ).bind(code).first();
+          if (!owner) return jsonResponse({ success: false, skipped: true, reason: 'invalid_code' }, 200, reqOrigin);
+          if (owner.uid === user.uid || String(owner.email || '').toLowerCase() === visitorEmail) {
+            return jsonResponse({ success: false, skipped: true, reason: 'self_referral' }, 200, reqOrigin);
+          }
+
+          const priorEmail = await env.DB.prepare(
+            'SELECT id FROM referral_visits WHERE LOWER(visitor_email) = ? LIMIT 1'
+          ).bind(visitorEmail).first();
+          if (priorEmail) {
+            return jsonResponse({ success: false, skipped: true, reason: 'email_already_referred' }, 200, reqOrigin);
+          }
+
+          const visitId = crypto.randomUUID();
+          const nowIso = new Date().toISOString();
+          await env.DB.prepare(
+            'INSERT INTO referral_visits (id, referral_code, referrer_uid, visitor_id, visitor_email, converted, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)'
+          ).bind(visitId, code, owner.uid, user.uid, visitorEmail, nowIso).run();
+
+          const newCount = Number(owner.referral_count || 0) + 1;
+          let proUnlocked = false;
+          if (newCount >= 15) {
+            const nowMs = Date.now();
+            const nowIsoRef = new Date(nowMs).toISOString();
+            const dayMs = 24 * 60 * 60 * 1000;
+            let proMs = 30 * dayMs;
+            let arenaMs = 0;
+
+            try {
+              const { results: existingSubs } = await env.DB.prepare(
+                `SELECT id, plan_tier, starts_at, ends_at, status FROM user_subscriptions WHERE uid = ? AND status IN ('active', 'queued')`
+              ).bind(owner.uid).all();
+              if (Array.isArray(existingSubs) && existingSubs.length > 0) {
+                for (const s of existingSubs) {
+                  const eMs = new Date(s.ends_at).getTime();
+                  if (!Number.isFinite(eMs) || eMs <= nowMs) continue;
+                  const rem = Math.max(0, eMs - Math.max(nowMs, new Date(s.starts_at).getTime()));
+                  const t = String(s.plan_tier || '').toLowerCase();
+                  if (t === 'pro' || t.startsWith('pro_')) proMs += rem;
+                  else if (t === 'coding_arena' || t.startsWith('coding_arena_')) arenaMs += rem;
+                }
+                for (const s of existingSubs) {
+                  await env.DB.prepare(`UPDATE user_subscriptions SET status = 'expired', updated_at = ? WHERE id = ?`).bind(nowIsoRef, s.id).run();
+                }
+              } else if (owner.plan_expiry && new Date(owner.plan_expiry).getTime() > nowMs) {
+                const rem = new Date(owner.plan_expiry).getTime() - nowMs;
+                const t = String(owner.plan_id || '').toLowerCase();
+                if (t === 'pro' || t.startsWith('pro_')) proMs += rem;
+                else if (t === 'coding_arena' || t.startsWith('coding_arena_')) arenaMs += rem;
+              }
+              const proEndIso = new Date(nowMs + proMs).toISOString();
+              await env.DB.prepare(
+                `INSERT INTO user_subscriptions (id, uid, plan_tier, duration_days, starts_at, ends_at, source, payment_id, status, created_at, updated_at)
+                 VALUES (?, ?, 'pro', ?, ?, ?, 'referral', ?, 'active', ?, ?)`
+              ).bind(crypto.randomUUID(), owner.uid, Math.max(1, Math.round(proMs / dayMs)), nowIsoRef, proEndIso, `ref_${owner.uid}_${newCount}`, nowIsoRef, nowIsoRef).run();
+              if (arenaMs > 0) {
+                const arenaEndIso = new Date(nowMs + proMs + arenaMs).toISOString();
+                await env.DB.prepare(
+                  `INSERT INTO user_subscriptions (id, uid, plan_tier, duration_days, starts_at, ends_at, source, status, created_at, updated_at)
+                   VALUES (?, ?, 'coding_arena', ?, ?, ?, 'queued_carryover', 'queued', ?, ?)`
+                ).bind(crypto.randomUUID(), owner.uid, Math.max(1, Math.round(arenaMs / dayMs)), proEndIso, arenaEndIso, nowIsoRef, nowIsoRef).run();
+              }
+              await env.DB.prepare(
+                'UPDATE users SET referral_count = ?, plan_id = ?, plan_status = ?, plan_expiry = ?, updated_at = ? WHERE uid = ?'
+              ).bind(newCount, 'pro', 'active', proEndIso, nowIsoRef, owner.uid).run();
+              proUnlocked = true;
+            } catch (_) {
+              const expIso = new Date(nowMs + proMs).toISOString();
+              await env.DB.prepare(
+                'UPDATE users SET referral_count = ?, plan_id = ?, plan_status = ?, plan_expiry = ?, updated_at = ? WHERE uid = ?'
+              ).bind(newCount, 'pro', 'active', expIso, nowIso, owner.uid).run();
+              proUnlocked = true;
+            }
+          } else {
+            await env.DB.prepare(
+              'UPDATE users SET referral_count = ?, updated_at = ? WHERE uid = ?'
+            ).bind(newCount, nowIso, owner.uid).run();
+          }
+
+          return jsonResponse({
+            success: true,
+            referral_count: newCount,
+            goal: 15,
+            pro_unlocked: proUnlocked
+          }, 200, reqOrigin);
+        } catch (err) {
+          return jsonResponse({ success: false, error: err.message }, 500, reqOrigin);
+        }
+      }
+
+      if (request.method === 'POST' && path === '/api/db/query') {
+        const rl = await checkRateLimit(request, env, 'query', 300);
+        if (!rl.allowed) return jsonResponse({ error: 'Too many requests. Please slow down a moment.' }, 429, reqOrigin);
+        const body = await request.json();
+        const {
+          table: rawTable,
+          action = 'select',
+          columns = '*',
+          filters = [],
+          orExpr = null,
+          order = null,
+          limit = null,
+          offset = null,
+          data = null,
+          single = false,
+          countOnly = false
+        } = body;
+
+        const { table, forcedFilters } = resolveTableAlias(rawTable);
+        const allowedCols = TABLE_COLUMNS[table];
+        if (!allowedCols) return jsonResponse({ error: 'Invalid table' }, 400, reqOrigin);
+
+        if (table === 'generated_papers' && !globalThis._skmGenPapersReady) {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS generated_papers (
+              id TEXT PRIMARY KEY,
+              subject_id TEXT,
+              subject_name TEXT NOT NULL,
+              exam_type TEXT NOT NULL,
+              content TEXT NOT NULL,
+              generated_by TEXT,
+              created_at TEXT DEFAULT (datetime('now'))
+            )`
+          ).run();
+          await env.DB.prepare(
+            `CREATE INDEX IF NOT EXISTS idx_gen_papers_lookup ON generated_papers(subject_name, exam_type)`
+          ).run().catch(() => {});
+          globalThis._skmGenPapersReady = true;
+        }
+        if (table === 'ai_outputs' && !globalThis._skmAiOutputsReady) {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS ai_outputs (
+              id TEXT PRIMARY KEY,
+              user_uid TEXT NOT NULL,
+              type TEXT,
+              subject TEXT,
+              content TEXT,
+              created_at TEXT DEFAULT (datetime('now'))
+            )`
+          ).run();
+          await env.DB.prepare(
+            `CREATE INDEX IF NOT EXISTS idx_ai_outputs_user ON ai_outputs(user_uid, created_at)`
+          ).run().catch(() => {});
+          globalThis._skmAiOutputsReady = true;
+        }
+        if (table === 'note_bookmarks' && !globalThis._skmBookmarksReady) {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS note_bookmarks (
+              id TEXT PRIMARY KEY,
+              user_uid TEXT NOT NULL,
+              note_id TEXT NOT NULL,
+              title TEXT,
+              url TEXT,
+              subject TEXT,
+              semester TEXT,
+              created_at TEXT DEFAULT (datetime('now'))
+            )`
+          ).run();
+          await env.DB.prepare(
+            `CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON note_bookmarks(user_uid, note_id)`
+          ).run().catch(() => {});
+          globalThis._skmBookmarksReady = true;
+        }
+        if (table === 'note_reports' && !globalThis._skmReportsReady) {
+          await env.DB.prepare(
+            `CREATE TABLE IF NOT EXISTS note_reports (
+              id TEXT PRIMARY KEY,
+              note_id TEXT NOT NULL,
+              reported_by TEXT,
+              reason TEXT,
+              status TEXT DEFAULT 'pending',
+              created_at TEXT DEFAULT (datetime('now'))
+            )`
+          ).run();
+          await env.DB.prepare(
+            `CREATE INDEX IF NOT EXISTS idx_reports_user ON note_reports(reported_by, note_id)`
+          ).run().catch(() => {});
+          globalThis._skmReportsReady = true;
+        }
+
+        const internal = isInternalCall(request, env);
+        let user = null;
+        if (!internal && request.headers.get('Authorization')) {
+          user = await verifyFirebaseToken(request.headers.get('Authorization'), env.FIREBASE_PROJECT_ID || 'skill-notes');
+        }
+        const isSuper = internal || isSuperAdminUser(user);
+
+        // Auth checks
+        if (action === 'select') {
+          if (!internal && !PUBLIC_READ_TABLES.has(rawTable) && !PUBLIC_READ_TABLES.has(table)) {
+            if (!user) return jsonResponse({ error: 'Authentication required' }, 401, reqOrigin);
+          }
+        } else {
+          if (!internal && !user) return jsonResponse({ error: 'Authentication required' }, 401, reqOrigin);
+          if (!internal && SUPER_ADMIN_ONLY_WRITE_TABLES.has(table)) {
+            if (!isSuper) return jsonResponse({ error: 'Super Admin permission required' }, 403, reqOrigin);
+          } else if (!internal && ADMIN_WRITE_TABLES.has(table)) {
+            const admin = await isAdminUser(env, user);
+            if (!admin) return jsonResponse({ error: 'Admin permission required' }, 403, reqOrigin);
+          }
+        }
+
+        const allFilters = [...forcedFilters, ...(Array.isArray(filters) ? filters : [])];
+        if (action === 'select' && !isSuper && table === 'payment_logs') {
+          allFilters.push({ col: 'firebase_uid', op: 'eq', val: user.uid });
+        }
+        if (action === 'select' && !isSuper && table === 'note_bookmarks') {
+          allFilters.push({ col: 'user_uid', op: 'eq', val: user.uid });
+        }
+        if (action === 'select' && !isSuper && table === 'ai_outputs') {
+          allFilters.push({ col: 'user_uid', op: 'eq', val: user.uid });
+        }
+        if (action === 'select' && !isSuper && table === 'note_reports') {
+          if (!(await isAdminUser(env, user))) {
+            allFilters.push({ col: 'reported_by', op: 'eq', val: user.uid });
+          }
+        }
+
+        if (action === 'select') {
+          const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
+          if (countOnly) {
+            const cStmt = env.DB.prepare(`SELECT COUNT(*) AS cnt FROM ${table} ${whereSql}`);
+            const cRow = params.length ? await cStmt.bind(...params).first() : await cStmt.first();
+            return jsonResponse({ data: [], count: cRow?.cnt || 0, error: null }, 200, reqOrigin);
+          }
+
+          let selectCols = '*';
+          if (columns && columns !== '*') {
+            const picked = String(columns)
+              .split(',')
+              .map((c) => mapColumnAlias(table, c.trim()))
+              .filter((c) => allowedCols.has(c));
+            if (table === 'notes' && picked.length && !picked.includes('id')) picked.unshift('id');
+            if (table === 'users' && picked.length && !picked.includes('uid')) picked.unshift('uid');
+            if (picked.length) selectCols = [...new Set(picked)].join(', ');
+          }
+          // Public leaderboard safety: never expose emails/plan tokens on unauthenticated users select
+          if (!internal && table === 'users' && !user) {
+            selectCols = 'uid, full_name, avatar_url, college_id, college_name, branch_id, xp, streak, uploads, focusminutes, referral_count, referral_points, coding_xp, coding_streak';
+          }
+
+          let orderSql = '';
+          if (order && order.col) {
+            const orderCol = mapColumnAlias(table, order.col);
+            if (allowedCols.has(orderCol)) {
+              orderSql = `ORDER BY ${orderCol} ${order.ascending === false ? 'DESC' : 'ASC'}`;
+            }
+          }
+          const cacheTableKey = CACHEABLE_CATALOG_TABLES.has(rawTable) ? rawTable : (CACHEABLE_CATALOG_TABLES.has(table) ? table : null);
+          let cacheKey = null;
+          if (!internal && cacheTableKey) {
+            cacheKey = await buildCatalogCacheKey(env, cacheTableKey, { rawTable, selectCols, allFilters, orExpr, order, limit, offset, single });
+            const cachedPayload = _memGet(_catalogMemCache, cacheKey);
+            if (cachedPayload) {
+              return jsonResponse({ ...cachedPayload, cached: true }, 200, reqOrigin);
+            }
+          }
+
+          const limitSql = limit ? `LIMIT ${Math.min(1000, Math.max(1, Number(limit)))}` : '';
+          const offsetSql = offset ? `OFFSET ${Math.max(0, Number(offset))}` : '';
+          const stmt = env.DB.prepare(`SELECT ${selectCols} FROM ${table} ${whereSql} ${orderSql} ${limitSql} ${offsetSql}`);
+          const { results } = params.length ? await stmt.bind(...params).all() : await stmt.all();
+
+          const isCallerAdmin = isSuper || (user ? await isAdminUser(env, user) : false);
+          const cleanResults = (results || []).map((r) => {
+            const norm = normalizeRowForClient(table, r, internal);
+            if (!isSuper && table === 'pricing_config' && norm && typeof norm === 'object') {
+              norm.coupons = filterPublicSeasonalCoupons(norm.coupons);
+            }
+            if (!isSuper && table === 'users' && norm && typeof norm === 'object') {
+              const rowUid = norm.uid || norm.id;
+              if (!user || rowUid !== user.uid) {
+                delete norm.plan_id;
+                delete norm.plan_status;
+                delete norm.plan_expiry;
+                delete norm.role;
+                delete norm.ai_coach_count;
+                delete norm.ai_coach_last_reset;
+                delete norm.model_papers_count;
+                delete norm.model_papers_last_reset;
+                if (!isCallerAdmin) delete norm.email;
+              }
+            }
+            return norm;
+          });
+          const responsePayload = { data: single ? (cleanResults[0] || null) : cleanResults, count: cleanResults.length, error: null };
+          if (cacheKey) {
+            const ttlMs = cacheTableKey === 'approved_notes' ? 60000 : 120000;
+            _memSet(_catalogMemCache, cacheKey, responsePayload, ttlMs, 250);
+          }
+          return jsonResponse(responsePayload, 200, reqOrigin);
+        }
+
+        if (action === 'insert' || action === 'upsert') {
+          const rows = Array.isArray(data) ? data : [data];
+          const savedRows = [];
+          for (const rawRow of rows) {
+            if (!rawRow || typeof rawRow !== 'object') continue;
+            const row = mapRowAliasesForWrite(table, rawRow);
+            if (!isSuper && table === 'users') {
+              if (!(await isAdminUser(env, user))) {
+                row.uid = user.uid;
+              }
+              delete row.plan_id;
+              delete row.plan_status;
+              delete row.plan_expiry;
+              delete row.role;
+            }
+            if (table === 'note_bookmarks' && !internal && user) {
+              row.user_uid = user.uid;
+              if (!row.id && row.note_id) row.id = `${user.uid}_${row.note_id}`;
+            }
+            if (table === 'ai_outputs' && !internal && user) {
+              row.user_uid = user.uid;
+            }
+            if (table === 'note_reports' && !internal && user) {
+              row.reported_by = user.uid;
+              row.status = 'pending';
+            }
+            if (table === 'notes') {
+              if (rawTable === 'approved_notes') row.status = 'approved';
+              else if (rawTable === 'pending_notes') {
+                row.status = 'pending';
+                if (!internal && user) row.uploader_uid = user.uid;
+              }
+            }
+            if (table === 'payment_logs') {
+              if (!row.id) row.id = crypto.randomUUID();
+              if (row.firebase_uid && (!row.user_name || !row.user_email)) {
+                const uRow = await env.DB.prepare('SELECT full_name, email FROM users WHERE uid = ? LIMIT 1')
+                  .bind(row.firebase_uid)
+                  .first();
+                if (uRow) {
+                  row.user_name = row.user_name || uRow.full_name || null;
+                  row.user_email = row.user_email || uRow.email || null;
+                }
+              }
+            }
+            if (!row.id && table !== 'users' && table !== 'pricing_config' && table !== 'dashboard_stats') {
+              row.id = crypto.randomUUID();
+            }
+            const keys = Object.keys(row).filter((k) => allowedCols.has(k));
+            if (!keys.length) continue;
+            const vals = keys.map((k) => {
+              const v = row[k];
+              if (typeof v === 'boolean') return v ? 1 : 0;
+              if (v !== null && typeof v === 'object') return JSON.stringify(v);
+              return v;
+            });
+            const verb = (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) ? 'INSERT' : 'INSERT';
+            const pkCol = table === 'users' ? 'uid' : 'id';
+            let handledEmailConflict = false;
+            if (table === 'users' && action === 'upsert' && row.email) {
+              const emailOwner = await env.DB.prepare('SELECT uid FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1')
+                .bind(String(row.email).trim())
+                .first();
+              if (emailOwner && emailOwner.uid !== row.uid) {
+                const callerOwnsEmail = internal || (user?.email && String(user.email).trim().toLowerCase() === String(row.email).trim().toLowerCase());
+                if (callerOwnsEmail) {
+                  const updateKeys = keys.filter((k) => k !== 'uid' && k !== 'email');
+                  if (updateKeys.length) {
+                    const uVals = updateKeys.map((k) => {
+                      const v = row[k];
+                      if (typeof v === 'boolean') return v ? 1 : 0;
+                      if (v !== null && typeof v === 'object') return JSON.stringify(v);
+                      return v;
+                    });
+                    await env.DB.prepare(`UPDATE users SET ${updateKeys.map((k) => `${k} = ?`).join(', ')} WHERE uid = ?`)
+                      .bind(...uVals, emailOwner.uid)
+                      .run();
+                  }
+                  handledEmailConflict = true;
+                  const saved = await env.DB.prepare('SELECT * FROM users WHERE uid = ? LIMIT 1').bind(emailOwner.uid).first();
+                  savedRows.push(saved ? normalizeRowForClient(table, saved, internal) : row);
+                } else {
+                  delete row.email;
+                }
+              }
+            }
+            if (!handledEmailConflict) {
+              const finalKeys = Object.keys(row).filter((k) => allowedCols.has(k));
+              const finalVals = finalKeys.map((k) => {
+                const v = row[k];
+                if (typeof v === 'boolean') return v ? 1 : 0;
+                if (v !== null && typeof v === 'object') return JSON.stringify(v);
+                return v;
+              });
+              if (action === 'upsert' || (table === 'notes' && rawTable === 'approved_notes')) {
+                const updateKeys = finalKeys.filter((k) => k !== pkCol);
+                const conflictSql = updateKeys.length
+                  ? `ON CONFLICT(${pkCol}) DO UPDATE SET ${updateKeys.map((k) => `${k} = excluded.${k}`).join(', ')}`
+                  : `ON CONFLICT(${pkCol}) DO NOTHING`;
+                await env.DB.prepare(`${verb} INTO ${table} (${finalKeys.join(', ')}) VALUES (${finalKeys.map(() => '?').join(', ')}) ${conflictSql}`)
+                  .bind(...finalVals)
+                  .run();
+              } else {
+                await env.DB.prepare(`${verb} INTO ${table} (${finalKeys.join(', ')}) VALUES (${finalKeys.map(() => '?').join(', ')})`)
+                  .bind(...finalVals)
+                  .run();
+              }
+              const pkVal = row[pkCol];
+              if ((single || table === 'payment_logs') && pkVal !== undefined && pkVal !== null) {
+                const saved = await env.DB.prepare(`SELECT * FROM ${table} WHERE ${pkCol} = ? LIMIT 1`).bind(pkVal).first();
+                savedRows.push(saved ? normalizeRowForClient(table, saved, internal) : row);
+              } else {
+                savedRows.push(row);
+              }
+            }
+          }
+          if (table === 'pricing_config') {
+            _pricingMemCache.clear();
+            _userPlanMemCache.clear();
+          }
+          if (table === 'users') {
+            for (const rawRow of rows) {
+              const targetUid = rawRow?.uid || rawRow?.id || rawRow?.firebase_uid;
+              if (targetUid) _userPlanMemCache.delete(`user_plan:${targetUid}`);
+            }
+          }
+          await invalidateCatalogCache(env, table);
+          return jsonResponse({ data: single ? (savedRows[0] || null) : savedRows, error: null }, 200, reqOrigin);
+        }
+
+        if (action === 'update') {
+          if (!data || typeof data !== 'object') return jsonResponse({ error: 'Missing update data' }, 400, reqOrigin);
+          const mappedData = mapRowAliasesForWrite(table, data);
+          if (!isSuper && table === 'users') {
+            if (!(await isAdminUser(env, user))) {
+              allFilters.push({ col: 'uid', op: 'eq', val: user.uid });
+            }
+            delete mappedData.plan_id;
+            delete mappedData.plan_status;
+            delete mappedData.plan_expiry;
+            delete mappedData.role;
+          }
+          const keys = Object.keys(mappedData).filter((k) => allowedCols.has(k));
+          if (!keys.length) return jsonResponse({ error: 'No valid columns to update' }, 400, reqOrigin);
+          const setVals = keys.map((k) => {
+            const v = mappedData[k];
+            if (typeof v === 'boolean') return v ? 1 : 0;
+            if (v !== null && typeof v === 'object') return JSON.stringify(v);
+            return v;
+          });
+          const setClauses = keys.map((k) => `${k} = ?`);
+          if (
+            (table === 'colleges' || table === 'academic_streams' || table === 'academic_branches' ||
+             table === 'global_stream_templates' || table === 'global_branch_templates')
+          ) {
+            if (!keys.includes('version') && allowedCols.has('version')) {
+              setClauses.push('version = version + 1');
+            }
+            if (!keys.includes('updated_at') && allowedCols.has('updated_at')) {
+              setClauses.push("updated_at = datetime('now')");
+            }
+          }
+          const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
+          if (!whereSql) return jsonResponse({ error: 'Update requires a filter' }, 400, reqOrigin);
+          await env.DB.prepare(`UPDATE ${table} SET ${setClauses.join(', ')} ${whereSql}`)
+            .bind(...setVals, ...params)
+            .run();
+          if (table === 'pricing_config') {
+            _pricingMemCache.clear();
+            _userPlanMemCache.clear();
+          }
+          if (table === 'users') {
+            const uidFilter = allFilters.find((f) => mapColumnAlias('users', f?.col) === 'uid' && f?.op === 'eq' && f?.val);
+            if (uidFilter) _userPlanMemCache.delete(`user_plan:${uidFilter.val}`);
+          }
+          await invalidateCatalogCache(env, table);
+          return jsonResponse({ data: [mappedData], error: null }, 200, reqOrigin);
+        }
+
+        if (action === 'delete') {
+          let extraOwnerSql = '';
+          const extraOwnerParams = [];
+          if (!internal && !(await isAdminUser(env, user))) {
+            if (table === 'note_bookmarks' && !internal && user) {
+              row.user_uid = user.uid;
+              if (!row.id && row.note_id) row.id = `${user.uid}_${row.note_id}`;
+            }
+            if (table === 'ai_outputs' && !internal && user) {
+              row.user_uid = user.uid;
+            }
+            if (table === 'note_reports' && !internal && user) {
+              row.reported_by = user.uid;
+              row.status = 'pending';
+            }
+            if (table === 'notes') {
+              if (user.email) {
+                extraOwnerSql = ' (uploader_uid = ? OR LOWER(uploader_email) = LOWER(?))';
+                extraOwnerParams.push(user.uid, user.email);
+              } else {
+                allFilters.push({ col: 'uploader_uid', op: 'eq', val: user.uid });
+              }
+            } else if (table === 'note_bookmarks') {
+              allFilters.push({ col: 'user_uid', op: 'eq', val: user.uid });
+            } else {
+              return jsonResponse({ error: 'Admin permission required' }, 403, reqOrigin);
+            }
+          }
+          const { sql: whereSql, params } = buildWhere(table, allowedCols, allFilters, orExpr);
+          if (!whereSql) return jsonResponse({ error: 'Delete requires a filter' }, 400, reqOrigin);
+          const finalWhere = extraOwnerSql ? `${whereSql} AND${extraOwnerSql}` : whereSql;
+          await env.DB.prepare(`DELETE FROM ${table} ${finalWhere}`).bind(...params, ...extraOwnerParams).run();
+          await invalidateCatalogCache(env, table);
+          return jsonResponse({ data: [], error: null }, 200, reqOrigin);
+        }
+      }
+
+      return jsonResponse({ error: 'Not Found' }, 404, reqOrigin);
+    } catch (err) {
+      const msg = err?.message || 'Internal Error';
+      const status = /token|auth|guest|expired|bearer/i.test(msg) ? 401 : 500;
+      return jsonResponse({ error: msg }, status, reqOrigin);
+    }
+  }
+};

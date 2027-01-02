@@ -1832,3 +1832,365 @@ html[data-theme="light"] body.lp-page .lp-rv-modal-close {
     border-color: rgba(23, 21, 18, 0.14) !important;
     color: #171512 !important;
 }
+
+
+/* ==========================================================================
+   REVIEWS SEAMLESS LOOP + GOLD STARS + VIEW ALL LUXURY MODAL (?v=11.5)
+   Matches Obsidian + Champagne Gold (Dark) & Warm Ivory + Antique Bronze (Light).
+   ========================================================================== */
+
+/* Rich Gold Rating Stars on BOTH Desktop & Mobile */
+body.lp-page .lp-rv-stat-line .ribbon-stars i.fas,
+body.lp-page .lp-rv-stat-line .ribbon-stars i.fa-star-half-alt,
+body.lp-page .lp-rv-stat-line .ribbon-stars i.fa-star {
+    color: #fbbf24 !important;
+}
+html[data-theme="light"] body.lp-page .lp-rv-stat-line .ribbon-stars i.fas,
+html[data-theme="light"] body.lp-page .lp-rv-stat-line .ribbon-stars i.fa-star-half-alt,
+html[data-theme="light"] body.lp-page .lp-rv-stat-line .ribbon-stars i.fa-star {
+    color: #c88719 !important;
+}
+
+/* Force pure GPU 0.00px-drift marquee without horizontal scrollbar conflict */
+body.lp-page .lp-rv-right .reviews-horizontal-track-container {
+    overflow: hidden !important;
+}
+body.lp-page .lp-rv-right .reviews-horizontal-track {
+    will-change: transform !important;
+    overflow: visible !important;
+    scroll-behavior: auto !important;
+}
+body.lp-page .lp-rv-right .reviews-horizontal-track.is-marquee-active {
+    animation: lpReviewsMarquee var(--rv-loop-dur, 24s) linear infinite !important;
+}
+
+/* View All Reviews Button */
+body.lp-page .lp-rv-view-all-btn {
+    border-color: rgba(229, 193, 123, 0.34) !important;
+    color: #f5f1eb !important;
+}
+body.lp-page .lp-rv-view-all-btn:hover {
+    border-color: #e5c17b !important;
+    background: rgba(229, 193, 123, 0.12) !important;
+    color: #e5c17b !important;
+}
+html[data-theme="light"] body.lp-page .lp-rv-view-all-btn {
+    border-color: rgba(138, 90, 16, 0.34) !important;
+    color: #16120d !important;
+}
+html[data-theme="light"] body.lp-page .lp-rv-view-all-btn:hover {
+    border-color: #8a5a10 !important;
+    background: rgba(138, 90, 16, 0.10) !important;
+    color: #7a4d09 !important;
+}
+
+/* Centered Luxury All Reviews Reader Modal */
+body.lp-page .lp-all-rv-dialog {
+    max-width: 780px !important;
+    width: min(780px, 94vw) !important;
+    max-height: 86vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    background: #101217 !important;
+    border: 1px solid rgba(229, 193, 123, 0.28) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.72) !important;
+}
+body.lp-page .lp-all-rv-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+    padding: 1.4rem 3.5rem 1.05rem 1.5rem !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    flex-shrink: 0 !important;
+}
+body.lp-page .lp-all-rv-title {
+    margin: 0 !important;
+    font-size: 1.32rem !important;
+    font-weight: 800 !important;
+    color: #f5f1eb !important;
+    letter-spacing: -0.02em !important;
+}
+body.lp-page .lp-all-rv-summary {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: rgba(229, 193, 123, 0.10) !important;
+    border: 1px solid rgba(229, 193, 123, 0.28) !important;
+    color: #e5c17b !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+}
+body.lp-page .lp-all-rv-star {
+    color: #fbbf24 !important;
+}
+body.lp-page .lp-all-rv-list {
+    padding: 1.2rem 1.4rem 1.5rem !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
+    gap: 0.9rem !important;
+}
+body.lp-page .lp-all-rv-card {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 16px !important;
+    padding: 1rem 1.1rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.55rem !important;
+    transition: border-color 0.2s ease !important;
+}
+body.lp-page .lp-all-rv-card:hover {
+    border-color: rgba(229, 193, 123, 0.34) !important;
+}
+body.lp-page .lp-all-rv-card-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+}
+body.lp-page .lp-all-rv-author {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+}
+body.lp-page .lp-all-rv-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, rgba(229, 193, 123, 0.28), rgba(184, 139, 58, 0.22)) !important;
+    border: 1px solid rgba(229, 193, 123, 0.42) !important;
+    color: #f5f1eb !important;
+    font-weight: 800 !important;
+    font-size: 0.88rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+}
+body.lp-page .lp-all-rv-avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+body.lp-page .lp-all-rv-name {
+    font-size: 0.88rem !important;
+    font-weight: 700 !important;
+    color: #f5f1eb !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+body.lp-page .lp-all-rv-verified {
+    color: #34d399 !important;
+    font-size: 0.78rem !important;
+}
+body.lp-page .lp-all-rv-branch {
+    font-size: 0.72rem !important;
+    color: #94a3b8 !important;
+}
+body.lp-page .lp-all-rv-badge {
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    background: rgba(251, 191, 36, 0.14) !important;
+    border: 1px solid rgba(251, 191, 36, 0.36) !important;
+    color: #fbbf24 !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+}
+body.lp-page .lp-all-rv-stars {
+    color: #fbbf24 !important;
+    font-size: 0.86rem !important;
+    letter-spacing: 2px !important;
+}
+body.lp-page .lp-all-rv-text {
+    margin: 0 !important;
+    font-size: 0.86rem !important;
+    line-height: 1.55 !important;
+    color: #e2e8f0 !important;
+}
+body.lp-page .lp-all-rv-foot {
+    margin-top: auto !important;
+    padding-top: 0.35rem !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+}
+body.lp-page .lp-all-rv-like {
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    color: #fb7185 !important;
+    background: rgba(244, 63, 94, 0.10) !important;
+    border: 1px solid rgba(244, 63, 94, 0.22) !important;
+    padding: 2px 9px !important;
+    border-radius: 999px !important;
+}
+body.lp-page .lp-all-rv-empty {
+    grid-column: 1 / -1 !important;
+    text-align: center !important;
+    padding: 2.5rem 1rem !important;
+    color: #94a3b8 !important;
+}
+
+/* Light Mode Luxury Mirror for All Reviews Modal */
+html[data-theme="light"] body.lp-page .lp-all-rv-dialog {
+    background: #fcf8f0 !important;
+    border: 1px solid rgba(138, 90, 16, 0.28) !important;
+    box-shadow: 0 28px 64px rgba(42, 32, 16, 0.22) !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-head {
+    border-bottom-color: rgba(20, 24, 33, 0.10) !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-title,
+html[data-theme="light"] body.lp-page .lp-all-rv-name {
+    color: #16120d !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-summary {
+    background: rgba(138, 90, 16, 0.09) !important;
+    border-color: rgba(138, 90, 16, 0.28) !important;
+    color: #7a4d09 !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-card {
+    background: #fffdf8 !important;
+    border-color: rgba(20, 24, 33, 0.10) !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-card:hover {
+    border-color: rgba(138, 90, 16, 0.36) !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-text {
+    color: #2f2820 !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-branch {
+    color: #6b6156 !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-avatar {
+    color: #16120d !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-stars,
+html[data-theme="light"] body.lp-page .lp-all-rv-badge {
+    color: #b45309 !important;
+}
+html[data-theme="light"] body.lp-page .lp-all-rv-badge {
+    background: rgba(245, 158, 11, 0.12) !important;
+    border-color: rgba(217, 119, 6, 0.32) !important;
+}
+@media (max-width: 640px) {
+    body.lp-page .lp-all-rv-list {
+        grid-template-columns: 1fr !important;
+        padding: 0.9rem 1rem 1.2rem !important;
+    }
+    body.lp-page .lp-all-rv-head {
+        padding: 1.15rem 3.2rem 0.9rem 1.1rem !important;
+    }
+}
+
+
+/* ==========================================================================
+   EXACT 0.00px INFINITE MARQUEE + HEADER "VIEW ALL" PILL (?v=11.6)
+   Fixes the 8px padding drift & repositions View All inside Verified Feedback bar.
+   ========================================================================== */
+body.lp-page .lp-rv-right .reviews-horizontal-track,
+body.lp-page .lp-rv-right .reviews-horizontal-track.is-centered {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    justify-content: flex-start !important;
+    width: max-content !important;
+}
+body.lp-page .lp-rv-half {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+@keyframes lpReviewsMarqueeExact {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(var(--rv-shift, -50%), 0, 0); }
+}
+body.lp-page .lp-rv-right .reviews-horizontal-track.is-marquee-active {
+    animation: lpReviewsMarqueeExact var(--rv-loop-dur, 40s) linear infinite !important;
+}
+
+/* Luxury "View All" Pill cleanly placed inside Verified Feedback box header */
+body.lp-page .lp-rv-box-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.75rem !important;
+}
+body.lp-page .lp-rv-view-all-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: 30px !important;
+    padding: 0 12px !important;
+    margin-left: auto !important;
+    border-radius: 999px !important;
+    background: rgba(229, 193, 123, 0.09) !important;
+    border: 1px solid rgba(229, 193, 123, 0.34) !important;
+    color: #e5c17b !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease !important;
+}
+body.lp-page .lp-rv-view-all-pill i {
+    font-size: 0.66rem !important;
+}
+body.lp-page .lp-rv-view-all-pill:hover {
+    background: rgba(229, 193, 123, 0.18) !important;
+    border-color: #e5c17b !important;
+    transform: translateY(-1px) !important;
+}
+html[data-theme="light"] body.lp-page .lp-rv-view-all-pill {
+    background: rgba(138, 90, 16, 0.09) !important;
+    border: 1px solid rgba(138, 90, 16, 0.32) !important;
+    color: #7a4d09 !important;
+}
+html[data-theme="light"] body.lp-page .lp-rv-view-all-pill:hover {
+    background: rgba(138, 90, 16, 0.16) !important;
+    border-color: #8a5a10 !important;
+}
+
+
+/* ==========================================================================
+   FIX CLIPPED "SEE MORE" BUTTON INSIDE REVIEW CARDS (?v=11.7)
+   Ensures full unclipped button spacing above footer on Desktop & Mobile.
+   ========================================================================== */
+body.lp-page .lp-rv-right .review-card-h-v2:not(.is-expanded) {
+    height: 232px !important;
+    min-height: 232px !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2 .rc-text-wrapper {
+    overflow: visible !important;
+    margin-bottom: 0.55rem !important;
+}
+body.lp-page .lp-rv-right .review-card-h-v2 .rc-see-more-btn {
+    position: relative !important;
+    z-index: 2 !important;
+    flex-shrink: 0 !important;
+    height: auto !important;
+    min-height: 24px !important;
+    line-height: 1.2 !important;
+    padding: 4px 11px !important;
+    margin-top: 8px !important;
+    overflow: visible !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+}
+@media (max-width: 640px) {
+    body.lp-page .lp-rv-right .review-card-h-v2:not(.is-expanded) {
+        height: 224px !important;
+        min-height: 224px !important;
+    }
+}

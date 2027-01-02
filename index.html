@@ -107,7 +107,7 @@
 
     <link rel="stylesheet" href="css/main.css?v=64.10">
     <link rel="preload" as="image" href="assets/hero_trophy_dark.jpg">
-    <link rel="stylesheet" href="css/reviews.css?v=11.4">
+    <link rel="stylesheet" href="css/reviews.css?v=11.7">
     <link rel="stylesheet" href="css/lockOverlay.css?v=6.0">
     <link rel="stylesheet" href="css/assistant-widget.css?v=7.2">
 
@@ -776,6 +776,10 @@
             <div class="lp-rv-right" data-motion="fade-up">
                 <div class="lp-rv-box-head">
                     <span class="lp-rv-box-label"><i class="lp-live-dot"></i> Verified Feedback</span>
+                    <button type="button" class="lp-rv-view-all-pill" onclick="window.openAllReviewsModal()" aria-label="View all student reviews">
+                        <span>View All</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </button>
                     <div class="carousel-nav-group">
                         <span class="filter-status-text-v2" id="filter-results-count" style="display:none;">0 Reviews</span>
                         <button type="button" class="btn-carousel-arrow" id="btn-carousel-left" aria-label="Previous Reviews"><i class="fas fa-chevron-left"></i></button>
@@ -975,7 +979,121 @@
         </div>
     </div>
 
+    <!-- All Reviews Centered Luxury Reader Modal -->
+    <div id="lp-all-reviews-modal" class="lp-rv-modal lp-all-rv-modal" role="dialog" aria-modal="true"
+        aria-labelledby="lp-all-rv-title" aria-hidden="true" style="display:none;"
+        onclick="if(event.target===this) window.closeAllReviewsModal()">
+        <div class="lp-rv-modal-dialog lp-all-rv-dialog">
+            <button type="button" class="lp-rv-modal-close" onclick="window.closeAllReviewsModal()" aria-label="Close all reviews">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="lp-all-rv-head">
+                <div>
+                    <span class="lp-kicker" style="margin-bottom:4px;">VERIFIED FEEDBACK</span>
+                    <h3 id="lp-all-rv-title" class="lp-all-rv-title">All Student Reviews</h3>
+                </div>
+                <div id="lp-all-rv-summary" class="lp-all-rv-summary"></div>
+            </div>
+            <div id="lp-all-rv-list" class="lp-all-rv-list"></div>
+        </div>
+    </div>
+
     <script>
+        window.openAllReviewsModal = function () {
+            var m = document.getElementById('lp-all-reviews-modal');
+            var list = document.getElementById('lp-all-rv-list');
+            var summary = document.getElementById('lp-all-rv-summary');
+            if (!m || !list) return;
+
+            var esc = function (s) {
+                return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            };
+
+            // Source real unique reviews directly from live window.skilReviews engine (or cache / DOM fallback)
+            var engine = window.skilReviews || window.skilReviewsEngine || window.reviewsEngine;
+            var items = (engine && Array.isArray(engine.reviews) && engine.reviews.length)
+                ? engine.reviews
+                : [];
+            if (!items.length) {
+                try {
+                    items = JSON.parse(localStorage.getItem('skm_user_reviews_cache') || '[]').filter(function (r) {
+                        return r && !String(r.id || '').startsWith('demo_');
+                    });
+                } catch (e) { items = []; }
+            }
+            if (!items.length) {
+                // DOM fallback: grab real rendered cards from first marquee half (deduplicated)
+                var seen = {};
+                var cards = document.querySelectorAll('#reviews-grid-container .lp-rv-half:first-child .review-card-h-v2, #reviews-grid-container > .review-card-h-v2');
+                cards.forEach(function (c) {
+                    var nm = (c.querySelector('.rc-name-v2, .rc-author-name, h4')?.textContent || 'Student').trim();
+                    var tx = (c.querySelector('.rc-text-v2, .rc-comment, p')?.textContent || '').trim();
+                    var key = nm + '|' + tx.slice(0, 30);
+                    if (tx && !seen[key]) {
+                        seen[key] = true;
+                        items.push({
+                            name: nm,
+                            branch: (c.querySelector('.rc-branch-v2, .rc-role, .rc-sub')?.textContent || '').trim(),
+                            rating: 5,
+                            text: tx,
+                            likes: Number(c.querySelector('.like-count')?.textContent || 0)
+                        });
+                    }
+                });
+            }
+
+            if (summary) {
+                var avgEl = document.getElementById('stat-avg-score');
+                var avg = avgEl ? avgEl.textContent : '5.0';
+                summary.innerHTML = '<span class="lp-all-rv-star">★</span> <strong>' + esc(avg) + '/5</strong> &bull; <span>' + items.length + ' ' + (items.length === 1 ? 'Review' : 'Reviews') + '</span>';
+            }
+
+            if (!items.length) {
+                list.innerHTML = '<div class="lp-all-rv-empty">No reviews yet. Be the first student to share your feedback!</div>';
+            } else {
+                list.innerHTML = items.map(function (r) {
+                    var name = esc(r.name || r.author_name || r.author || r.userName || 'Student');
+                    var branch = esc(r.branch || r.degree || r.college || r.subtitle || '');
+                    var ratingNum = Number(r.rating || r.stars || 5) || 5;
+                    var rating = Math.max(1, Math.min(5, Math.round(ratingNum)));
+                    var stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+                    var text = esc(r.text || r.comment || r.content || r.message || r.review || '');
+                    var likes = Number(r.likes || r.likes_count || 0);
+                    var initial = name.charAt(0).toUpperCase() || 'S';
+                    var avatarHtml = (r.photo || r.avatar)
+                        ? '<img src="' + esc(r.photo || r.avatar) + '" alt="' + name + '" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + initial + '\';">'
+                        : initial;
+                    return '<article class="lp-all-rv-card">' +
+                        '<div class="lp-all-rv-card-top">' +
+                            '<div class="lp-all-rv-author">' +
+                                '<div class="lp-all-rv-avatar">' + avatarHtml + '</div>' +
+                                '<div>' +
+                                    '<div class="lp-all-rv-name">' + name + ' <span class="lp-all-rv-verified" title="Verified Student">✓</span></div>' +
+                                    (branch ? '<div class="lp-all-rv-branch">' + branch + '</div>' : '') +
+                                '</div>' +
+                            '</div>' +
+                            '<span class="lp-all-rv-badge">★ ' + Number(r.rating || 5).toFixed(1) + '</span>' +
+                        '</div>' +
+                        '<div class="lp-all-rv-stars">' + stars + '</div>' +
+                        '<p class="lp-all-rv-text">“' + text + '”</p>' +
+                        '<div class="lp-all-rv-foot">' +
+                            '<span class="lp-all-rv-like">♥ ' + likes + '</span>' +
+                        '</div>' +
+                    '</article>';
+                }).join('');
+            }
+
+            m.style.display = 'flex';
+            m.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeAllReviewsModal = function () {
+            var m = document.getElementById('lp-all-reviews-modal');
+            if (!m) return;
+            m.style.display = 'none';
+            m.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        };
         window.openReviewModal = function () {
             var m = document.getElementById('lp-review-modal');
             if (!m) return;
@@ -994,6 +1112,8 @@
             if (e.key === 'Escape') {
                 var m = document.getElementById('lp-review-modal');
                 if (m && m.style.display === 'flex') window.closeReviewModal();
+                var am = document.getElementById('lp-all-reviews-modal');
+                if (am && am.style.display === 'flex') window.closeAllReviewsModal();
             }
         });
 
@@ -1049,14 +1169,17 @@
                     });
                 });
 
-                track.classList.remove('is-marquee-active');
+                track.classList.remove('is-marquee-active', 'is-centered');
                 track.innerHTML = '';
                 track.appendChild(halfA);
                 track.appendChild(halfB);
 
+                // Measure exact halfA pixel width so loop wraps with ZERO pixel drift (never snaps back!)
                 var totalCardsInHalf = repeats * originals.length;
-                var durSec = Math.max(18, Math.round((totalCardsInHalf * cardStep) / 28));
+                var exactHalfW = Math.round(halfA.getBoundingClientRect().width) || (totalCardsInHalf * cardStep);
+                var durSec = Math.max(18, Math.round(exactHalfW / 28));
                 track.style.setProperty('--rv-loop-dur', durSec + 's');
+                track.style.setProperty('--rv-shift', '-' + exactHalfW + 'px');
 
                 obs.observe(track, { childList: true });
                 busy = false;
@@ -1338,7 +1461,7 @@
     <script src="js/lockOverlay.js?v=6.0" defer></script>
     <script src="js/founders.js?v=6.0" defer></script>
     <script src="js/footer.js?v=6.0" defer></script>
-    <script src="js/reviews.js?v=6.0" defer></script>
+    <script src="js/reviews.js?v=6.4" defer></script>
     <script src="js/main.js?v=6.0" defer></script>
     <script src="js/referral-handler.js?v=3.0" defer></script>
     <script src="js/showcase.js" defer></script>
